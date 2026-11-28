@@ -123,7 +123,10 @@ async function strPE(U, km, h0, f, hTopp, avbryt) {
   const L = 2 * N, re = new Float64Array(L), im = new Float64Array(L), A = k * beta / (2 * Math.sqrt(2 * Math.PI * Math.LN2)), c = k * k * beta * beta / (8 * Math.LN2);
   for (let j = 0; j < L; j++) { const z = (j < N ? j : j - L) * dz; re[j] = A * (Math.exp(-c * (z - h0) ** 2) - Math.exp(-c * (z + h0) ** 2)); }
   const dx = km <= 100 ? 250 : 500, nsteg = Math.round(km * 1000 / dx), pr = new Float64Array(L), pi_ = new Float64Array(L);
-  for (let j = 0; j < L; j++) { const p = 2 * Math.PI * (j < N ? j : j - L) / (L * dz), ph = -p * p * dx / (2 * k); pr[j] = Math.cos(ph); pi_[j] = Math.sin(ph); }
+  // vinkelfilter: vagor brantare an ca thMax dampas mjukt (annars viks de tillbaka som brus i skuggan)
+  const pM = k * Math.sin(thMax);
+  for (let j = 0; j < L; j++) { const p = 2 * Math.PI * (j < N ? j : j - L) / (L * dz), ph = -p * p * dx / (2 * k), ap = Math.abs(p) / pM;
+    const w = ap < 0.6 ? 1 : ap > 1 ? 0 : 0.5 * (1 + Math.cos(Math.PI * (ap - 0.6) / 0.4)); pr[j] = Math.cos(ph) * w; pi_[j] = Math.sin(ph) * w; }
   const fon = new Float64Array(N); for (let j = 0; j < N; j++) { const z = j * dz; fon[j] = z < hTopp * 1.25 ? 1 : 0.5 * (1 + Math.cos(Math.PI * (z - hTopp * 1.25) / (Zt - hTopp * 1.25))); }
   const nr = 200, F = new Float32Array(nsteg * nr), mz = new Float64Array(N);
   for (let s = 1; s <= nsteg; s++) {
