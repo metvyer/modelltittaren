@@ -418,7 +418,7 @@ function ledRita() {
   else { $("ledTH2").hidden = true; ledRitaTH("ledTH", "g", "dN/dz – svart linje: dM/dz = 0 (ledskiktets topp/bas)"); }
   ledRitaProfil();
   $("ledTid").textContent = ledTidText(LED.t); $("ledReglage").max = D.nt - 1; $("ledReglage").value = LED.t;
-  ledMarkor(); ledVindKoll(); if (typeof ledKRita === "function") ledKRita();
+  ledMarkor(); ledVindKoll(); if (typeof ledKRita === "function") ledKRita(); if (typeof strRitaSnart === "function") strRitaSnart();   // 28/11: stralgang (stral.js)
 }
 let ledRaf = 0; const ledRitaSnart = () => { if (!ledRaf) ledRaf = requestAnimationFrame(() => { ledRaf = 0; ledRita(); }); };
 // laddningslage: snurra + stapel i status, gamla diagram slacks
@@ -586,11 +586,12 @@ function ledArLand(lat, lon) {
 function ledLage(nytt) {
   for (const e of document.querySelectorAll(".ledFrekv")) e.hidden = !LED_FREKV;
   const pa = nytt === "led"; $("vyLed").hidden = !pa; $("ledRuta").hidden = !pa; $("flikLed").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("led", pa);
-  if (!pa) { for (const id of ["kLed", "kLedK"]) { const g = $(id); if (g) g.textContent = ""; } LEDK.nyck = ""; return; }
+  if (!pa) { for (const id of ["kLed", "kLedK", "kStral"]) { const g = $(id); if (g) g.textContent = ""; } LEDK.nyck = ""; return; }
   $("underrubrik").textContent = "Ledskikt · refraktion ur MEPS medlem 0 (2,5 km, 65 nivåer)";
   ledMarkor(); ledUppdatera(); ledKRita();
 }
 function ledKartKlick(lat, lon, anda) {
+  if (typeof strKartKlick === "function" && strKartKlick(lat, lon)) return;   // 28/11: valjer linje for stralgang
   LED.lat = lat; LED.lon = lon; ledSpara(); ledMarkor();
   // 28/11 (Jakob: ledskikt ar inte sa intressant over land): landpunkt enligt kartan -> fraga i stallet for att hamta direkt
   if (!anda && ledArLand(lat, lon)) { $("ledPlats").textContent = (platsNamn(lat, lon) || "") + " " + lat.toFixed(2) + ", " + lon.toFixed(2);
