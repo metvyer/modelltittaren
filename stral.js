@@ -12,7 +12,7 @@
 // Under lagsta modellnivan (ca 12 m): over hav ytskiktsmodellen (ledAvd i led.js), over land standardgradient.
 // Terrang ingar INTE (ytan ar plan, hojd over modellens mark). Allt raknas i webblasaren.
 // Bryter: STR_PA = false slacker allt (knappar, rutor, kartlinje) utan att koden tas bort.
-const STR_PA = true;
+const STR_PA = false;   // 28/11 19:38 Jakob: slackt tills han sager till
 const STR_BETA = 3;           // antennens halveffektsbredd (grader) i PE
 const STR_STD = 0.118;        // standardgradient dM/dz (M per m) = dN/dz -39 N/km, anvands utanfor profilen
 const STR_FREKV = [[1e8, "100 MHz"], [3e8, "300 MHz"], [1e9, "1 GHz"], [3e9, "3 GHz"], [5.6e9, "5,6 GHz"], [9.4e9, "9,4 GHz"]];
