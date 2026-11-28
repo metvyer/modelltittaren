@@ -507,7 +507,7 @@ const LED_KARTOR_ALLA = [["av", "Ingen karta"], ["fmin", "Lägsta fångade frekv
 const LED_KARTOR = LED_KARTOR_ALLA.filter(k => LED_FREKV || !["fmin", "fA", "fang"].includes(k[0]));   // frekvenskartorna slackta (LED_FREKV)
 const LED_KF = [[1e8, "100 MHz (VHF)"], [3e8, "300 MHz (UHF)"], [1e9, "1 GHz (L)"], [3e9, "3 GHz (S)"], [5.6e9, "5,6 GHz (C)"], [9.4e9, "9,4 GHz (X)"], [1.6e10, "16 GHz (Ku)"], [3.5e10, "35 GHz (Ka)"]];
 const LED_FSTEG = [[3e8, "#3b0764", "< 300 MHz"], [1e9, "#7c3aed", "300 MHz–1 GHz"], [3e9, "#2563eb", "1–3 GHz"], [1e10, "#0891b2", "3–10 GHz"], [3e10, "#34d399", "10–30 GHz"], [1e99, "#d9f99d", "≥ 30 GHz"]];
-const LED_HSTEG = [[5, "#ccfbf1", "< 5 m"], [10, "#5eead4", "5–10 m"], [15, "#14b8a6", "10–15 m"], [20, "#0f766e", "15–20 m"], [30, "#134e4a", "20–30 m"], [1e9, "#7c2d12", "≥ 30 m (stabilt, osäkert)"]];
+const LED_HSTEG = [[2, "#fef9c3", "< 2 m"], [4, "#fde68a", "2–4"], [6, "#bef264", "4–6"], [8, "#4ade80", "6–8"], [10, "#2dd4bf", "8–10"], [12, "#0ea5e9", "10–12"], [15, "#3b82f6", "12–15"], [20, "#6366f1", "15–20"], [30, "#a21caf", "20–30"], [1e9, "#7c2d12", "≥ 30 m (stabilt, osäkert)"]];   // 28/11 kvall: tatare steg, de flesta ligger 4-12 m
 const LED_TYP = ["", "Ytledskikt", "Ytbaserat", "Upplyft"];
 let LEDK = { idx: null, idxT: 0, data: new Map(), cur: null, nyck: "" };
 const ledFdek = (k, i) => k ? Math.pow(10, i.fkod[0] + (k - 1) / i.fkod[1]) : NaN;
