@@ -166,3 +166,16 @@ jobs:
           git -c user.name="modelltittaren-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Förhämtat data + T/q $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
           rm -rf .git
+
+      # NYTT 28/11 (Ledskikt paket C): ledskiktskartan (hela MEPS, 10 km, nivaer till ca 3 km, var 3:e timme) - SIST,
+      # sa att den aldrig forsenar tid-hojd. Bara till R2 (led/<DTG>/ + led/index.json).
+      - name: Ledskiktskarta
+        id: led
+        run: python3 verktyg/forhamta.py forhamtat led || echo "Ledskiktskartan misslyckades"
+
+      - name: Ledskiktskartan till R2
+        if: steps.led.outputs.led == 'ja'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+        run: bash verktyg/led_till_r2.sh || echo "Ledskiktskartan till R2 misslyckades"

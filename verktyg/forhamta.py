@@ -755,6 +755,177 @@ def varv_brand(ut):
     return 0
 
 
+# NYTT 28/11 (Jakob, Ledskikt paket C): LEDSKIKTSKARTA. Hela MEPS-omradet i 10 km (var 4:e ruta, 268 x 238), var 3:e
+# timme +0..+66, ur det-filen (medlem 0). Per punkt och timme raknas (samma satt som led.js i sidan):
+#   - ledskikt i modellnivaerna fran lagsta nivan (ca 12 m) upp till ca 680 hPa (ca 3 km): M = N + 0,157 z, trapping dar
+#     M minskar uppat. For varje ledskikt tjocklek d (bas - topp) och styrka dM -> lagsta fangade frekvens
+#     f = c / (2,5 * d * sqrt(dM * 1e-6)) (vagledning, +-faktor 2). Det ledskikt som fangar LAGST frekvens sparas.
+#   - avdunstningsskiktet over hav (Monin-Obukhov, se led_avd): hojd och lagsta frekvens. Land = SFX_SST saknas.
+# OBS (Jakob 28/11): thredds kostnad = uppackning av hela falt (variabel x niva x timme), inte antal punkter.
+# Darfor bara nivaer upp till ca 3 km och var 3:e timme: ca 23 x (2 x ~30 + 4) = ~1500 falt per korning.
+# Fil per timme: led/<DTG>/l_<t>.bin.gz = 5 plan a ny*nx byte:
+#   0 fkod   lagsta fangade frekvens (alla ledskikt i nivaerna), 0 = inget ledskikt, annars 1 + 40*(log10 f - 7)
+#   1 typ    1 ytledskikt, 2 ytbaserat, 3 upplyft (for samma ledskikt), +8 = land
+#   2 topp   ledskiktets topp / 20 m (254 = 5080 m eller mer)
+#   3 avd    avdunstningsskiktets hojd * 2 (0,5 m), 0 = inget/land, 255 = 60 m eller mer (mycket stabilt, osakert)
+#   4 fkodA  avdunstningsskiktets lagsta frekvens (samma kod som plan 0)
+LED_K = {"y0": 0, "y1": 1068, "x0": 0, "x1": 948, "s": 4, "tider": list(range(0, 67, 3)), "ptopp": 680e2}
+LED_FKOD = (7.0, 40.0)   # kod = 1 + b * (log10 f - a)
+
+
+def led_psi(zeta):
+    """Stabilitetsfunktioner (psi_m, psi_h). Instabilt: Businger-Dyer; stabilt: Beljaars & Holtslag 1991."""
+    import numpy as np
+    z = np.asarray(zeta, dtype=np.float64)
+    zi = np.minimum(z, 0.0); x = (1 - 16 * zi) ** 0.25
+    pm_i = 2 * np.log((1 + x) / 2) + np.log((1 + x * x) / 2) - 2 * np.arctan(x) + np.pi / 2
+    ph_i = 2 * np.log((1 + x * x) / 2)
+    zs = np.maximum(z, 0.0); a, b, c, d = 1.0, 2.0 / 3.0, 5.0, 0.35; ex = np.exp(-d * zs)
+    pm_s = -(a * zs + b * (zs - c / d) * ex + b * c / d)
+    ph_s = -((1 + 2 * a * zs / 3) ** 1.5 + b * (zs - c / d) * ex + b * c / d - 1)
+    return np.where(z < 0, pm_i, pm_s), np.where(z < 0, ph_i, ph_s)
+
+
+def led_avd(sst, ps, tl, ql, pl, zl, u):
+    """Avdunstningsskiktet over hav (bulkmodell av NPS-typ, Monin-Obukhov). Alla argument arrayer (samma form):
+    sst havsytans temp (K, NaN = land), ps marktryck (Pa), tl/ql/pl/zl temp (K), specifik fukt, tryck (Pa) och hojd (m)
+    pa lagsta modellnivan, u vind 10 m (m/s). Returnerar (hojd m, dM, f Hz) - hojd 0 = inget skikt, NaN = land."""
+    import numpy as np
+    K, G, NY, GAM = 0.4, 9.80665, 1.5e-5, 0.2857
+    sst = np.asarray(sst, dtype=np.float64); hav = np.isfinite(sst)
+    ts = np.where(hav, sst, 280.0); es_ = 6.112 * np.exp(17.62 * (ts - 273.15) / (243.12 + ts - 273.15))
+    qs = 0.98 * 0.622 * es_ / (ps / 100 - 0.378 * es_)
+    th_l = tl * (ps / pl) ** GAM; dth = th_l - ts; dq = ql - qs; U = np.maximum(0.5, u); zt = np.maximum(2.0, zl)
+    us = 0.035 * U; L = np.full(ts.shape, 1e6); z0t = np.full(ts.shape, 1e-4)
+    for _ in range(20):
+        z0 = 0.011 * us * us / G + 0.11 * NY / us
+        z0t = np.minimum(1.15e-4, 5.5e-5 * (us * z0 / NY) ** -0.6)
+        pm, _ph = led_psi(10.0 / L); _pm, ph = led_psi(zt / L)
+        us = np.maximum(0.01, K * U / (np.log(10.0 / z0) - pm))
+        tst = K * dth / (np.log(zt / z0t) - ph); qst = K * dq / (np.log(zt / z0t) - ph)
+        tvst = tst * (1 + 0.61 * ql) + 0.61 * th_l * qst
+        tvst = np.where(np.abs(tvst) < 1e-6, np.where(tvst < 0, -1e-6, 1e-6), tvst)
+        L = np.clip(th_l * us * us / (K * G * tvst), -1e6, 1e6)
+        L = np.where(np.abs(L) < 1.0, np.sign(L) + (L == 0), L)
+    zz = np.geomspace(0.02, 60.0, 90).reshape((-1,) + (1,) * ts.ndim)
+    _pm, ph = led_psi(zz / L); lg = np.log(np.maximum(zz, z0t) / z0t) - ph
+    th = ts + tst / K * lg; q = np.maximum(0, qs + qst / K * lg)
+    p = ps * np.exp(-G * zz / (287.05 * ts)); T = th * (p / ps) ** GAM; e = q * (p / 100) / (0.622 + 0.378 * q)
+    M = 77.6 * (p / 100) / T + 3.73e5 * e / (T * T) + 0.157 * zz
+    i = np.argmin(M, axis=0); h = zz.reshape(-1)[i]; dM = M[0] - np.take_along_axis(M, i[None], axis=0)[0]
+    h = np.where((i == 0) | (dM <= 0) | (h < 0.5), 0.0, h)   # under 0,5 m = inget skikt (mattad luft)
+    with np.errstate(all="ignore"): f = np.where(h > 0, 3e8 / (2.5 * h * np.sqrt(np.maximum(dM, 1e-9) * 1e-6)), np.nan)
+    h = np.where(hav, h, np.nan)
+    return h, dM, f
+
+
+def led_fkod(f):
+    import numpy as np
+    with np.errstate(all="ignore"): k = 1 + np.round(LED_FKOD[1] * (np.log10(f) - LED_FKOD[0]))
+    return np.where(np.isfinite(k), np.clip(k, 1, 250), 0).astype(np.uint8)
+
+
+def led_ledskikt(M, z):
+    """M, z: (L, P) nerifran och upp (index 0 = lagsta nivan). Returnerar (f, typ, topp) for det ledskikt per punkt
+    som fangar lagst frekvens (f NaN = inget). Samma regler som ledLedskikt i led.js."""
+    import numpy as np
+    L, P = M.shape; neg = M[1:] < M[:-1]; start = np.zeros((L - 1, P), dtype=np.int16)
+    for i in range(1, L - 1): start[i] = np.where(neg[i - 1], start[i - 1], i)
+    fb = np.full(P, np.nan); typ = np.zeros(P, dtype=np.uint8); topp = np.zeros(P)
+    for i in range(L - 1):
+        top = neg[i] & (np.ones(P, bool) if i == L - 2 else ~neg[i + 1])
+        if not top.any(): continue
+        b = start[i]; Mt = M[i + 1]; Mb = np.take_along_axis(M, b[None].astype(np.int64), axis=0)[0]; dM = Mb - Mt
+        bas = np.zeros(P); funnen = np.zeros(P, bool)
+        for j in range(i, 0, -1):
+            c = top & ~funnen & (j <= b) & (M[j - 1] <= Mt)
+            if c.any():
+                a0, a1, m0, m1 = z[j - 1], z[j], M[j - 1], M[j]
+                with np.errstate(all="ignore"): bj = a0 + (a1 - a0) * (Mt - m0) / np.where(m1 - m0 == 0, 1, m1 - m0)
+                bas = np.where(c, bj, bas); funnen |= c
+        d = z[i + 1] - bas
+        with np.errstate(all="ignore"): f = np.where(top & (d > 0) & (dM > 0), 3e8 / (2.5 * d * np.sqrt(np.maximum(dM, 1e-9) * 1e-6)), np.nan)
+        t_ = np.where(funnen, 3, np.where(b == 0, 1, 2)).astype(np.uint8)
+        bat = np.isfinite(f) & ~(f >= fb)
+        fb = np.where(bat, f, fb); typ = np.where(bat, t_, typ); topp = np.where(bat, z[i + 1], topp)
+    return fb, typ, topp
+
+
+def varv_led(ut):
+    import gzip
+    import numpy as np
+    ldir = os.path.join(ut, "led"); os.makedirs(ldir, exist_ok=True)
+    dtg, nt = senaste_korning()
+    if not dtg: print("Ledskikt: ingen komplett korning."); return 0
+    try:
+        req = urllib.request.Request("https://modelltittaren.metvyer.workers.dev/r2/led/index.json", headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as r: g = json.load(r)
+        if g.get("dtg") == dtg and g.get("klar"): print(f"Ledskikt: {dtg} finns redan i R2."); return 0
+    except Exception as e: print(f"Ledskikt: inget index i R2 ({e})", flush=True)
+    t0 = time.time(); STAT["anrop"] = 0; STAT["byte"] = 0
+    st, txt = hamta(BAS + FIL(dtg) + ".ascii?ap,b", forsok=3, tidsgrans=60)
+    d = tolka1d(txt) if st == 200 else {}
+    ap, bk = np.array(d.get("ap") or []), np.array(d.get("b") or [])
+    if len(ap) < NIV or len(bk) < NIV: print("Ledskikt: ap/b saknas - avbryter"); return 0
+    k0 = 0
+    for k in range(NIV):
+        if ap[k] + bk[k] * 101325 >= LED_K["ptopp"]: k0 = max(0, k - 1); break
+    nk = NIV - k0
+    y0, y1, x0, x1, s_ = LED_K["y0"], LED_K["y1"], LED_K["x0"], LED_K["x1"], LED_K["s"]
+    ny, nx = (y1 - y0) // s_ + 1, (x1 - x0) // s_ + 1; n = ny * nx
+    tider = [t for t in LED_K["tider"] if t < nt]; yx = f"[{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"
+    print(f"Ledskikt: {dtg}, {ny}x{nx} (10 km), nivaer {k0}-{NIV - 1} ({nk} st), {len(tider)} tider", flush=True)
+    dirn = os.path.join(ldir, dtg); os.makedirs(dirn, exist_ok=True)
+
+    def yta(var):   # en markvariabel alla tider i ett anrop -> (len(tider), n)
+        a, b = tider[0], tider[-1]
+        v = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{var}[{a}:3:{b}][0]{yx}"), len(tider) * n)
+        return None if v is None else np.asarray(v, dtype=np.float64).reshape(len(tider), n)
+    PS, SST, WS = yta("surface_air_pressure"), yta("SFX_SST"), yta("wind_speed")
+    if PS is None: print("Ledskikt: marktryck saknas - avbryter"); return 0
+    if SST is None: print("  SFX_SST saknas - inget avdunstningsskikt, allt raknas som hav", flush=True)
+    if WS is None: print("  vind 10 m saknas - 5 m/s antas", flush=True)
+    klara = []
+    for j, t in enumerate(tider):
+        T = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"air_temperature_ml[{t}][{k0}:{NIV - 1}]{yx}"), nk * n)
+        Q = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"specific_humidity_ml[{t}][{k0}:{NIV - 1}]{yx}"), nk * n)
+        if T is None or Q is None: print(f"  +{t}: misslyckades - hoppar over", flush=True); continue
+        T = np.asarray(T, dtype=np.float64).reshape(nk, n)[::-1]; Q = np.maximum(0, np.asarray(Q, dtype=np.float64).reshape(nk, n)[::-1])
+        ps = PS[j]; p = (ap[k0:][::-1, None] + bk[k0:][::-1, None] * ps[None])
+        tv = T * (1 + 0.608 * Q); z = np.empty_like(T)
+        z[0] = 287.05 / 9.80665 * tv[0] * np.log(ps / p[0])
+        for i in range(1, nk): z[i] = z[i - 1] + 287.05 / 9.80665 * (tv[i] + tv[i - 1]) / 2 * np.log(p[i - 1] / p[i])
+        e = Q * (p / 100) / (0.622 + 0.378 * Q)
+        M = 77.6 * (p / 100) / T + 3.73e5 * e / (T * T) + 0.157 * z
+        bad = ~np.isfinite(M).all(axis=0) | (T.max(axis=0) > 400)
+        M = np.where(bad[None], 0, M)
+        f, typ, topp = led_ledskikt(M, z)
+        f = np.where(bad, np.nan, f)
+        sst = SST[j] if SST is not None else np.full(n, 280.0)
+        sst = np.where((sst > 250) & (sst < 320), sst, np.nan)
+        land = ~np.isfinite(sst)
+        h, _dM, fa = led_avd(sst, ps, T[0], Q[0], p[0], z[0], WS[j] if WS is not None else np.full(n, 5.0))
+        pl = np.zeros((5, n), dtype=np.uint8)
+        pl[0] = led_fkod(f); pl[1] = typ + np.where(land, 8, 0).astype(np.uint8)
+        pl[2] = np.where(np.isfinite(f), np.clip(np.round(topp / 20), 0, 254), 0)
+        pl[3] = np.where(np.isfinite(h) & (h > 0), np.where(h >= 59.5, 255, np.clip(np.round(h * 2), 1, 254)), 0)
+        pl[4] = np.where(np.isfinite(h) & (h > 0), led_fkod(fa), 0)
+        with gzip.open(os.path.join(dirn, f"l_{t}.bin.gz"), "wb", compresslevel=6) as fh: fh.write(pl.tobytes())
+        klara.append(t)
+        if j % 4 == 0 or j == len(tider) - 1:
+            hav = ~land; nl = int((pl[0][hav] > 0).sum()); na = int((pl[3][hav] > 0).sum())
+            print(f"  +{t} klart ({time.time() - t0:.0f} s): ledskikt i {nl} av {int(hav.sum())} havspunkter, avdunstningsskikt i {na}", flush=True)
+    if not klara: print("Ledskikt: inga timmar kunde hamtas."); shutil.rmtree(dirn, ignore_errors=True); return 0
+    idx = {"dtg": dtg, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "ny": ny, "nx": nx, "tider": klara,
+           "plan": ["fkod", "typ", "topp20", "avd2", "fkodA"], "fkod": list(LED_FKOD), "nivaer": [k0, NIV - 1],
+           "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    with open(os.path.join(ldir, "index.json"), "w", encoding="utf-8") as fh: json.dump(idx, fh, ensure_ascii=False)
+    mb = sum(os.path.getsize(os.path.join(dirn, x)) for x in os.listdir(dirn)) / 1e6
+    print(f"Ledskikt klart: {dtg}, {len(klara)} tider, {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.1f} MB fran thredds, {mb:.2f} MB filer")
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as fh: fh.write("led=ja\n")
+    return 0
+
+
 def main():
     ut = sys.argv[1] if len(sys.argv) > 1 else "forhamtat"
     if len(sys.argv) > 2 and sys.argv[2] == "tq":   # varv 2 (NYTT 19/11 em)
@@ -765,6 +936,8 @@ def main():
         return varv_qff(ut)
     if len(sys.argv) > 2 and sys.argv[2] == "vvmod":  # NYTT 23/11 kvall - modellvarden 2,5 km for VViS-stationerna (bara R2)
         return varv_vvmod(ut)
+    if len(sys.argv) > 2 and sys.argv[2] == "led":  # NYTT 28/11 - ledskiktskartan (bara R2)
+        return varv_led(ut)
     if len(sys.argv) > 2 and sys.argv[2] == "brand":  # NYTT 24/11 - SMHI:s brandriskprognos som kartor (bara R2)
         return varv_brand(ut)
     thdir = os.path.join(ut, "th")
