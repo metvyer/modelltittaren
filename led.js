@@ -75,6 +75,8 @@ function ledAvd(sst, ps, tl, ql, pl, zl, u) {
   let h = prof[iMin].z; const dM = prof[0].M - prof[iMin].M; if (iMin === 0 || dM <= 0 || h < 0.5) h = 0;
   return { h, dM, f: h > 0 ? ledFmin(h, dM) : NaN, L, us, tak: h >= 59.5, prof };
 }
+// bulk-Ri vid marken: ingen skjuvningssiffra (vinden ar 0 vid ytan per definition - siffran blir missvisande), bara vinden pa lagsta nivan
+const ledRiMarkText = r => "Vid marken (bulk, ytan–" + Math.round(r.z) + " m): Ri " + ledKomma(r.ri, Math.abs(r.ri) < 10 ? 2 : 0) + (r.ri < 0 ? " (instabilt)" : r.ri < 0.25 ? " (turbulens trolig)" : r.ri < 1 ? " (svag turbulens möjlig)" : " (stabilt)") + ", vind " + Math.round(r.skj * r.z / 100 * KT) + " kt på " + Math.round(r.z) + " m";
 // Richardsontal for ett skikt mellan tva punkter med vind (u, v i m/s) - Ri < 0,25 = turbulens troligt, < 0 = instabilt
 function ledRi(a, b) {
   if (!a || !b || !isFinite(a.u) || !isFinite(b.u)) return null; const dz = b.z - a.z; if (!(dz > 0)) return null;
@@ -282,13 +284,14 @@ function ledRitaProfil() {
   const W = 440, H = 420, G = { xL: 58, xR: W - 54, yT: 22, yB: H - 32 }; S.setAttribute("viewBox", "0 0 " + W + " " + H); S._G = G; S._typ = "prof";
   const syns = P.pt.filter(a => a.z >= LED.z0 - 1 && a.z <= LED.z1 + 1), bas = syns.length ? syns : P.pt;
   // Skew-T i hojdkoordinater: x = T-skala + (yB - y) (45 grader), sa att zoomen i hojd foljer de andra diagrammen
-  const skew = LED.skew, sk = y => skew ? (G.yB - y) : 0;
-  let tmin, tmax, sx;
+  // Skew-T i hojdkoordinater: isotermerna lutar 7 °C per km at hoger (standardatmosfaren star nastan lodratt), fran zoomens botten
+  const SKEW_K = 7, skew = LED.skew; let sx = 1; const sk = y => skew ? sx * SKEW_K * (ledZ(G, y) - LED.z0) / 1000 : 0;
+  let tmin, tmax;
   { let lo = 1e9, hi = -1e9; for (const a of bas) { lo = Math.min(lo, a.T - 273.15, isFinite(a.Td) ? a.Td : 1e9); hi = Math.max(hi, a.T - 273.15); }
     if (!skew) { tmin = Math.floor((lo - 2) / 5) * 5; tmax = Math.ceil((hi + 2) / 5) * 5; if (tmax - tmin < 10) tmax = tmin + 10; sx = (G.xR - G.xL) / (tmax - tmin); }
-    else { sx = (G.xR - G.xL) / 30; for (let it = 0; it < 3; it++) { let a0 = 1e9, a1 = -1e9;
-        for (const a of bas) { const y = ledY(G, a.z), u = c => c + sk(y) / sx; a0 = Math.min(a0, u(a.T - 273.15), isFinite(a.Td) ? u(a.Td) : 1e9); a1 = Math.max(a1, u(a.T - 273.15)); }
-        tmin = Math.floor(a0 - 2); tmax = Math.max(tmin + 20, Math.ceil(a1 + 3)); sx = (G.xR - G.xL) / (tmax - tmin); } } }
+    else { let a0 = 1e9, a1 = -1e9;
+      for (const a of bas) { const u = c => c + SKEW_K * (a.z - LED.z0) / 1000; a0 = Math.min(a0, u(a.T - 273.15), isFinite(a.Td) ? u(a.Td) : 1e9); a1 = Math.max(a1, u(a.T - 273.15)); }
+      tmin = Math.floor(a0 - 2); tmax = Math.max(tmin + 15, Math.ceil(a1 + 3)); sx = (G.xR - G.xL) / (tmax - tmin); } }
   const xT = (c, y) => G.xL + (c - tmin) * sx + sk(y);
   ledAxlar(S, G, pr);
   const g = ledKlipp(S, G, "klipLedProf");
@@ -308,7 +311,7 @@ function ledRitaProfil() {
   const yS = []; for (let i = 0; i <= 24; i++) yS.push(G.yB - (G.yB - G.yT) * i / 24);
   const kurva = (f, attr) => { let d = ""; for (const y of yS) { const c = f(ledZ(G, y), y); if (!isFinite(c)) continue; d += (d ? "L" : "M") + xT(c, y).toFixed(1) + " " + y.toFixed(1); } if (d) g.appendChild(el("path", { d, fill: "none", ...attr })); };
   const iSt = (tmax - tmin) > 30 ? 10 : 5;
-  for (let c = Math.floor((tmin - (skew ? (G.yB - G.yT) / sx : 0)) / iSt) * iSt; c <= tmax; c += iSt) {
+  for (let c = Math.floor((tmin - (skew ? SKEW_K * (LED.z1 - LED.z0) / 1000 : 0)) / iSt) * iSt; c <= tmax; c += iSt) {
     g.appendChild(el("line", { x1: xT(c, G.yB), x2: xT(c, G.yT), y1: G.yB, y2: G.yT, stroke: c === 0 ? "#2563eb" : skew ? "#7f1d1d" : ledFarg("--grid"), "stroke-width": c === 0 ? 0.9 : 0.4, opacity: skew && c !== 0 ? 0.45 : 1 }));
     if (c >= tmin) S.appendChild(el("text", { x: xT(c, G.yB), y: G.yB + 14, "font-size": 10, "text-anchor": "middle", fill: c < 0 ? "#2563eb" : c > 0 ? "#dc2626" : dim }, String(c).replace("-", "−"))); }
   if (skew) {
@@ -316,7 +319,7 @@ function ledRitaProfil() {
     for (let th = th0; th < th0 + 60; th += 2) kurva(z => th * Math.pow(pz(z) / 1e5, 0.2857) - 273.15, { stroke: "#a16207", "stroke-width": 0.55, opacity: 0.45 });
     for (const w of [1, 2, 3, 4, 5, 6, 8, 10, 12]) kurva(z => { const p = pz(z) / 100, e = w * p / (622 + w), l = Math.log(e / 6.112); return 243.12 * l / (17.62 - l); }, { stroke: "#6b8e5a", "stroke-width": 0.6, "stroke-dasharray": "4 3", opacity: 0.8 });
   }
-  S.appendChild(el("text", { x: (G.xL + G.xR) / 2, y: H - 4, "font-size": 10, "text-anchor": "middle", fill: dim }, skew ? "Skew-T (45°) – röd T, grön Td, lila = ledskikt, turkos = avdunstningsskikt" : "°C – röd T, grön Td"));
+  S.appendChild(el("text", { x: (G.xL + G.xR) / 2, y: H - 4, "font-size": 10, "text-anchor": "middle", fill: dim }, skew ? "Skew-T (isotermer lutar 7 °C/km) – röd T, grön Td, lila = ledskikt, turkos = avdunstning" : "°C – röd T, grön Td"));
   const linje = (f, farg, streck, w) => { let d = "", d2 = "";
     for (const a of P.pt) { const v = f(a); if (!isFinite(v)) continue; const y = ledY(G, a.z), s_ = xT(v, y).toFixed(1) + " " + y.toFixed(1); if (a.diag) d2 = "M" + s_; else { if (d2 && !d) d2 += "L" + s_; d += (d ? "L" : "M") + s_; } }
     g.appendChild(el("path", { d, fill: "none", stroke: farg, "stroke-width": w, "stroke-dasharray": streck || null }));
@@ -386,7 +389,7 @@ function ledRitaProfil() {
   else rad.push("<b>Inga ledskikt</b> (dM/dz < 0) " + ledTidText(LED.t) + " i modellens nivåer" + (LED.med2 ? " (2 m medräknad)" : "") + ".");
   if (pr.hav && LED.avd) rad.push(avd && avd.h > 0 ? "<b style='color:#0f766e'>Avdunstningsskikt</b> (ytskiktsmodell, havsyta " + ledKomma(pr.sst - 273.15, 1) + " °C, vind 10 m " + ledKomma(pr.ws, 1) + " m/s): höjd " + (avd.tak ? "≥ 60 m (mycket stabilt – osäkert)" : ledKomma(avd.h, 1) + " m") + ", ΔM " + ledKomma(avd.dM, 1) + " – <b>" + ledFangar(avd.f) + "</b>. <span class='dim'>Stabilitet " + (avd.L > 0 ? "stabil" : "instabil") + " (L = " + Math.round(avd.L) + " m).</span>"
     : "<b style='color:#0f766e'>Avdunstningsskikt:</b> inget (luften nära ytan är lika fuktig som vid havsytan, eller fuktigare).");
-  if (pr.rMark) rad.push("<span class='dim'>Vid marken (ytan–lägsta nivån " + Math.round(pr.rMark.z) + " m, bulk): " + ledRiText(pr.rMark) + "</span>");
+  if (pr.rMark) rad.push("<span class='dim'>" + ledRiMarkText(pr.rMark) + "</span>");
   lt.innerHTML = rad.join("<br>");
 }
 function ledTipsSkikt(s) {
@@ -481,7 +484,7 @@ function ledZoomKoppla(S) {
       if (sk) { const a = P.pt.reduce((b, c) => Math.abs(c.z - z) < Math.abs(b.z - z) ? c : b); txt += "\n" + ledTipsSkikt(sk) + "\nT " + ledKomma(a.T - 273.15, 1) + " °C, Td " + ledKomma(a.Td, 1) + " °C (nivån " + Math.round(a.z) + " m)"; }
       const L = ledLedskikt(P).filter(d => z >= d.bas - 1 && z <= d.topp + 1); for (const d of L) txt += "\n▶ " + d.typ + " " + Math.round(d.bas) + "–" + Math.round(d.topp) + " m, ΔM " + ledKomma(d.dM, 1) + ", " + ledFangar(d.f);
       if (pr.avd && pr.avd.h > 0 && LED.avd) txt += "\n▶ Avdunstningsskikt " + ledKomma(pr.avd.h, 1) + " m, " + ledFangar(pr.avd.f);
-      if (pr.rMark && pr.rMark.z >= z) txt += "\nVid marken: " + ledRiText(pr.rMark);
+      if (pr.rMark && pr.rMark.z >= z) txt += "\n" + ledRiMarkText(pr.rMark);
       visaKTips(txt + "\nKlicka = välj timmen", ev.clientX + 14, ev.clientY + 14); });
     S.addEventListener("pointerleave", () => { $("kTips").hidden = true; });
   }

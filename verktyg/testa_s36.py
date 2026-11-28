@@ -28,6 +28,8 @@ async def main():
         await s.screenshot(path="matprov/s36a.png", full_page=True)
         await s.evaluate("$('ledSkew').click(); $('ledRiK').click()"); await s.wait_for_timeout(1500)
         print("skew+ri:", await s.evaluate("LED.skew + ' ' + LED.ri + ' | prof paths ' + $('ledProfSvg').querySelectorAll('path').length + ', lila band ' + [...$('ledProfSvg').querySelectorAll('rect[fill=\"#7c3aed\"]')].length + ', Ri-rutor ' + [...$('ledTH').querySelectorAll('rect')].filter(r => /ledRi/.test(r.getAttribute('fill') || '')).length"))
+        await s.evaluate("(() => { const t = LED.data.prof.findIndex(pr => pr && ledLedskikt(ledSkikt(pr, true)).some(d => d.typ === 'Upplyft')); if (t >= 0) { LED.t = t; ledRita(); } })()"); await s.wait_for_timeout(1500)
+        print("timme med upplyft:", await s.evaluate("LED.t + ' | lodrata lila ' + [...$('ledGradSvg').querySelectorAll('line[stroke=\"#7c3aed\"]')].length + ', lila band ' + [...$('ledProfSvg').querySelectorAll('rect[fill=\"#7c3aed\"]')].length + ' | ' + $('ledLista').innerText.slice(0, 500).replace(/\\n/g, ' | ')"))
         await s.evaluate("$('ledProfSvg').scrollIntoView({block: 'center'})"); await s.wait_for_timeout(300)
         await s.screenshot(path="matprov/s36b.png", full_page=True)
         # zooma hogre -> mer vind hamtas

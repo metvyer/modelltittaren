@@ -639,7 +639,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 <div id="vyLed" hidden>
   <p class="karttips" style="margin-top:0">Klicka på kartan där du vill titta (lila kors). Temperatur och fukt på modellnivåerna upp till ca 5 km hämtas för alla timmar i senaste körningen (MEPS medlem 0, 2,5 km). Diagrammen visas under kartan.</p>
   <div class="pkontroller">
-    <button class="sek liten" id="ledSkew" aria-pressed="false" title="Profilen som Skew-T (45°, torradiabater, blandningskvot, vindflaggor) med ledskikten som lila band. Höjden följer zoomen i de andra diagrammen.">Skew-T</button><button class="sek liten" id="ledBredvid" aria-pressed="false" title="Gradienten dN/dz och M som kurvor i ett eget diagram bredvid (av/på)">dN/dz bredvid</button><button class="sek liten" id="ledRiK" aria-pressed="false" title="Turbulens: skikt med Richardsontal under 0,25 snedstreckade i tid-höjd (tätare under 0 = instabilt). Vinden på modellnivåerna hämtas upp till zoomens topp.">Turbulens (Ri)</button><button class="sek liten" id="ledAvdK" aria-pressed="true" title="Avdunstningsskiktet över hav (egen ytskiktsmodell, Monin-Obukhov, ur havsytans temperatur, lägsta nivån och vind 10 m) – turkos i diagrammen. En extra visning – ersätter inget.">Avdunstningsskikt</button>
+    <button class="sek liten" id="ledSkew" aria-pressed="false" title="Profilen som Skew-T (isotermerna lutar 7 °C/km, torradiabater, blandningskvot, vindflaggor) med ledskikten som lila band. Höjden följer zoomen i de andra diagrammen.">Skew-T</button><button class="sek liten" id="ledBredvid" aria-pressed="false" title="Gradienten dN/dz och M som kurvor i ett eget diagram bredvid (av/på)">dN/dz bredvid</button><button class="sek liten" id="ledRiK" aria-pressed="false" title="Turbulens: skikt med Richardsontal under 0,25 snedstreckade i tid-höjd (tätare under 0 = instabilt). Vinden på modellnivåerna hämtas upp till zoomens topp.">Turbulens (Ri)</button><button class="sek liten" id="ledAvdK" aria-pressed="true" title="Avdunstningsskiktet över hav (egen ytskiktsmodell, Monin-Obukhov, ur havsytans temperatur, lägsta nivån och vind 10 m) – turkos i diagrammen. En extra visning – ersätter inget.">Avdunstningsskikt</button>
     <div class="vaxel" role="group" aria-label="Total eller uppdelad"><button id="ledTot" title="Hela gradienten dN/dz">Total</button><button id="ledTQ" title="Uppdelad: temperaturens (inkl. tryckets) och fuktens bidrag till dN/dz">Temp + fukt</button></div>
     <div class="falt"><label for="ledTopp">Topp</label><select id="ledTopp"></select></div>
     <label class="falt" title="Ta med T2m och RH2m som lägsta punkt (2 m). De är diagnostiska – interpolerade i modellen mellan marken och lägsta nivån (ca 10 m) – och visas ljusare/streckade."><input type="checkbox" id="led2m"> inkl. 2 m</label>
@@ -2978,7 +2978,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1800"></script>
+<script src="led.js?v=20261128-1835"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
