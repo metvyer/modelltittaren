@@ -46,6 +46,9 @@ const ledFmin = (d, dM) => d > 0 && dM > 0 ? 3e8 / (2.5 * d * Math.sqrt(dM * 1e-
 function ledFText(f) { if (!isFinite(f)) return "–"; return f >= 1e9 ? ledKomma(f / 1e9, f < 1e10 ? 1 : 0) + " GHz" : Math.round(f / 1e6) + " MHz"; }
 const LED_BAND = [[3e7, "HF"], [3e8, "VHF"], [1e9, "UHF"], [2e9, "L"], [4e9, "S"], [8e9, "C"], [12e9, "X"], [18e9, "Ku"], [27e9, "K"], [40e9, "Ka"], [1e99, "mm-våg"]];
 function ledBand(f) { if (!isFinite(f)) return ""; for (const [g, n] of LED_BAND) if (f < g) return n; return ""; }
+// 28/11 kvall (Jakob): ALLT som visar frekvens ar slackt tills vidare - koden ligger kvar, satt true for att tanda igen
+const LED_FREKV = false;
+const ledFTill = (f, sep) => LED_FREKV && isFinite(f) ? sep + ledFangar(f) : "";
 const ledFangar = f => isFinite(f) ? "fångar ≳ " + ledFText(f) + " (" + ledBand(f) + (["HF", "VHF", "UHF"].includes(ledBand(f)) ? "" : "-band") + " och högre)" : "";
 // stabilitetsfunktioner (psi_m, psi_h): instabilt Businger-Dyer, stabilt Beljaars & Holtslag (1991)
 function ledPsi(z) {
@@ -372,10 +375,10 @@ function ledRitaProfil() {
     // 28/11: text per ledskikt vid toppen: typ, hojd m + FL, dM, lagsta fangade frekvens och band
     let senY = -1e9;
     for (const dd of L.slice().sort((a, b) => b.topp - a.topp)) { if (dd.topp < LED.z0 || dd.bas > LED.z1) continue; let y = Math.max(G2.yT + 10, ledY(G2, dd.topp) - 4); if (y - senY < 24) y = senY + 24; senY = y;
-      const t1 = dd.typ + " " + Math.round(dd.bas) + "–" + Math.round(dd.topp) + " m (FL" + String(Math.round(dd.FL)).padStart(3, "0") + ") ΔM " + ledKomma(dd.dM, 1), t2 = "≳ " + ledFText(dd.f) + " (" + ledBand(dd.f) + ")";
-      for (const [t, dy, fw] of [[t1, 0, 700], [t2, 11, 400]]) { S2.appendChild(el("text", { x: G2.xR - 3, y: y + dy, "font-size": 9.5, "font-weight": fw, "text-anchor": "end", fill: "#fff", stroke: "#fff", "stroke-width": 3 }, t));
+      const t1 = dd.typ + " " + Math.round(dd.bas) + "–" + Math.round(dd.topp) + " m (FL" + String(Math.round(dd.FL)).padStart(3, "0") + ") ΔM " + ledKomma(dd.dM, 1), t2 = LED_FREKV ? "≳ " + ledFText(dd.f) + " (" + ledBand(dd.f) + ")" : "";
+      for (const [t, dy, fw] of [[t1, 0, 700], [t2, 11, 400]].filter(x => x[0])) { S2.appendChild(el("text", { x: G2.xR - 3, y: y + dy, "font-size": 9.5, "font-weight": fw, "text-anchor": "end", fill: "#fff", stroke: "#fff", "stroke-width": 3 }, t));
         S2.appendChild(el("text", { x: G2.xR - 3, y: y + dy, "font-size": 9.5, "font-weight": fw, "text-anchor": "end", fill: "#5b21b6" }, t)); } }
-    if (avd && avd.h > 0 && avd.h >= LED.z0 && avd.h <= LED.z1) { const y = Math.min(G2.yB - 14, ledY(G2, avd.h) - 4), t = "Avdunstning " + ledKomma(avd.h, 1) + " m ≳ " + ledFText(avd.f) + " (" + ledBand(avd.f) + ")";
+    if (avd && avd.h > 0 && avd.h >= LED.z0 && avd.h <= LED.z1) { const y = Math.min(G2.yB - 14, ledY(G2, avd.h) - 4), t = "Avdunstning " + ledKomma(avd.h, 1) + " m" + (LED_FREKV ? " ≳ " + ledFText(avd.f) + " (" + ledBand(avd.f) + ")" : "");
       S2.appendChild(el("text", { x: G2.xR - 3, y, "font-size": 9.5, "text-anchor": "end", fill: "#fff", stroke: "#fff", "stroke-width": 3 }, t)); S2.appendChild(el("text", { x: G2.xR - 3, y, "font-size": 9.5, "text-anchor": "end", fill: "#0f766e", "font-weight": 700 }, t)); }
     for (const s of P.sk) { if (s.z1 < LED.z0 || s.z0 > LED.z1) continue; const y1 = ledY(G2, s.z1), y0 = ledY(G2, s.z0);
       const r = el("rect", { x: G2.xL, y: y1, width: G2.xR - G2.xL, height: Math.max(1, y0 - y1), fill: "transparent" }), ti = el("title"); ti.textContent = ledTipsSkikt(s); r.appendChild(ti); g2.appendChild(r); }
@@ -384,10 +387,10 @@ function ledRitaProfil() {
   const lt = $("ledLista"), rad = [];
   if (pr.harYta && !pr.hav) rad.push("<p class='ledland'><b>Landpunkt.</b> Ledskikt över land är sällan intressant – avdunstningsskiktet räknas bara över hav.</p>");
   if (L.length) rad.push("<b>Ledskikt " + ledTidText(LED.t) + ":</b><ul>" + L.map(d => "<li><b>" + d.typ + "</b>: bas " + Math.round(d.bas) + " m, topp " + Math.round(d.topp) + " m (FL" + String(Math.round(d.FL)).padStart(3, "0") + "), tjocklek " + Math.round(d.d) +
-    " m, styrka ΔM " + ledKomma(d.dM, 1) + " – <b>" + ledFangar(d.f) + "</b>" + (d.diag ? " <span class='dim'>(bara mellan 2 m och lägsta nivån – diagnostiskt, osäkert)</span>" : "") +
+    " m, styrka ΔM " + ledKomma(d.dM, 1) + (LED_FREKV ? " – <b>" + ledFangar(d.f) + "</b>" : "") + (d.diag ? " <span class='dim'>(bara mellan 2 m och lägsta nivån – diagnostiskt, osäkert)</span>" : "") +
     (d.rMin || d.rTopp ? "<br><span class='dim'>" + (d.rMin ? "I skiktet: " + ledRiText(d.rMin) : "") + (d.rTopp ? (d.rMin ? "; " : "") + "ovanför toppen: " + ledRiText(d.rTopp) : "") + "</span>" : "") + "</li>").join("") + "</ul>");
   else rad.push("<b>Inga ledskikt</b> (dM/dz < 0) " + ledTidText(LED.t) + " i modellens nivåer" + (LED.med2 ? " (2 m medräknad)" : "") + ".");
-  if (pr.hav && LED.avd) rad.push(avd && avd.h > 0 ? "<b style='color:#0f766e'>Avdunstningsskikt</b> (ytskiktsmodell, havsyta " + ledKomma(pr.sst - 273.15, 1) + " °C, vind 10 m " + ledKomma(pr.ws, 1) + " m/s): höjd " + (avd.tak ? "≥ 60 m (mycket stabilt – osäkert)" : ledKomma(avd.h, 1) + " m") + ", ΔM " + ledKomma(avd.dM, 1) + " – <b>" + ledFangar(avd.f) + "</b>. <span class='dim'>Stabilitet " + (avd.L > 0 ? "stabil" : "instabil") + " (L = " + Math.round(avd.L) + " m).</span>"
+  if (pr.hav && LED.avd) rad.push(avd && avd.h > 0 ? "<b style='color:#0f766e'>Avdunstningsskikt</b> (ytskiktsmodell, havsyta " + ledKomma(pr.sst - 273.15, 1) + " °C, vind 10 m " + ledKomma(pr.ws, 1) + " m/s): höjd " + (avd.tak ? "≥ 60 m (mycket stabilt – osäkert)" : ledKomma(avd.h, 1) + " m") + ", ΔM " + ledKomma(avd.dM, 1) + (LED_FREKV ? " – <b>" + ledFangar(avd.f) + "</b>" : "") + ". <span class='dim'>Stabilitet " + (avd.L > 0 ? "stabil" : "instabil") + " (L = " + Math.round(avd.L) + " m).</span>"
     : "<b style='color:#0f766e'>Avdunstningsskikt:</b> inget (luften nära ytan är lika fuktig som vid havsytan, eller fuktigare).");
   if (pr.rMark) rad.push("<span class='dim'>" + ledRiMarkText(pr.rMark) + "</span>");
   lt.innerHTML = rad.join("<br>");
@@ -482,8 +485,8 @@ function ledZoomKoppla(S) {
       const P = ledSkikt(pr, LED.med2), sk = P.sk.find(s => z >= s.z0 && z <= s.z1);
       let txt = ledTidText(t) + "\n" + Math.round(z) + " m ≈ FL" + String(Math.round(interpFL(P.pt, z, pr.ps))).padStart(3, "0");
       if (sk) { const a = P.pt.reduce((b, c) => Math.abs(c.z - z) < Math.abs(b.z - z) ? c : b); txt += "\n" + ledTipsSkikt(sk) + "\nT " + ledKomma(a.T - 273.15, 1) + " °C, Td " + ledKomma(a.Td, 1) + " °C (nivån " + Math.round(a.z) + " m)"; }
-      const L = ledLedskikt(P).filter(d => z >= d.bas - 1 && z <= d.topp + 1); for (const d of L) txt += "\n▶ " + d.typ + " " + Math.round(d.bas) + "–" + Math.round(d.topp) + " m, ΔM " + ledKomma(d.dM, 1) + ", " + ledFangar(d.f);
-      if (pr.avd && pr.avd.h > 0 && LED.avd) txt += "\n▶ Avdunstningsskikt " + ledKomma(pr.avd.h, 1) + " m, " + ledFangar(pr.avd.f);
+      const L = ledLedskikt(P).filter(d => z >= d.bas - 1 && z <= d.topp + 1); for (const d of L) txt += "\n▶ " + d.typ + " " + Math.round(d.bas) + "–" + Math.round(d.topp) + " m, ΔM " + ledKomma(d.dM, 1) + ledFTill(d.f, ", ");
+      if (pr.avd && pr.avd.h > 0 && LED.avd) txt += "\n▶ Avdunstningsskikt " + ledKomma(pr.avd.h, 1) + " m" + ledFTill(pr.avd.f, ", ");
       if (pr.rMark && pr.rMark.z >= z) txt += "\n" + ledRiMarkText(pr.rMark);
       visaKTips(txt + "\nKlicka = välj timmen", ev.clientX + 14, ev.clientY + 14); });
     S.addEventListener("pointerleave", () => { $("kTips").hidden = true; });
@@ -500,7 +503,8 @@ function ledZoomKoppla(S) {
 // R2 led/<DTG>/l_<t>.bin.gz (verktyg/forhamta.py varv_led): 10 km, var 3:e timme, 5 plan a ny*nx byte:
 // fkod (lagsta fangade frekvens, alla ledskikt i nivaerna), typ (+8 = land), topp/20 m, avdunstningsskiktets hojd*2, dess fkod.
 const LED_R2 = "https://modelltittaren.metvyer.workers.dev/r2/led/";
-const LED_KARTOR = [["av", "Ingen karta"], ["fmin", "Lägsta fångade frekvens – ledskikt i nivåerna"], ["avd", "Avdunstningsskiktets höjd (hav)"], ["fA", "Avdunstningsskiktets lägsta frekvens (hav)"], ["fang", "Fångas vald frekvens? (båda sorterna)"]];
+const LED_KARTOR_ALLA = [["av", "Ingen karta"], ["fmin", "Lägsta fångade frekvens – ledskikt i nivåerna"], ["avd", "Avdunstningsskiktets höjd (hav)"], ["fA", "Avdunstningsskiktets lägsta frekvens (hav)"], ["fang", "Fångas vald frekvens? (båda sorterna)"]];
+const LED_KARTOR = LED_KARTOR_ALLA.filter(k => LED_FREKV || !["fmin", "fA", "fang"].includes(k[0]));   // frekvenskartorna slackta (LED_FREKV)
 const LED_KF = [[1e8, "100 MHz (VHF)"], [3e8, "300 MHz (UHF)"], [1e9, "1 GHz (L)"], [3e9, "3 GHz (S)"], [5.6e9, "5,6 GHz (C)"], [9.4e9, "9,4 GHz (X)"], [1.6e10, "16 GHz (Ku)"], [3.5e10, "35 GHz (Ka)"]];
 const LED_FSTEG = [[3e8, "#3b0764", "< 300 MHz"], [1e9, "#7c3aed", "300 MHz–1 GHz"], [3e9, "#2563eb", "1–3 GHz"], [1e10, "#0891b2", "3–10 GHz"], [3e10, "#34d399", "10–30 GHz"], [1e99, "#d9f99d", "≥ 30 GHz"]];
 const LED_HSTEG = [[5, "#ccfbf1", "< 5 m"], [10, "#5eead4", "5–10 m"], [15, "#14b8a6", "10–15 m"], [20, "#0f766e", "15–20 m"], [30, "#134e4a", "20–30 m"], [1e9, "#7c2d12", "≥ 30 m (stabilt, osäkert)"]];
@@ -550,7 +554,7 @@ async function ledKRita() {
     preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges", opacity: 0.8 }));
   const d = new Date(kt.giltig);
   $("ledKInfo").textContent = "Kartan: " + VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z (+" + kt.t + " i " + i.dtg + ")" + (kt.diff ? " – närmaste sparade timme (var 3:e), " + (kt.diff > 0 ? kt.diff + " h senare" : -kt.diff + " h tidigare") + " än vald" : "") +
-    ". 10 km, nivåer upp till ca 3 km, land grått. Frekvensen är vägledning (±faktor 2). Hovra för värden.";
+    ". 10 km, nivåer upp till ca 3 km, land grått." + (LED_FREKV ? " Frekvensen är vägledning (±faktor 2)." : "") + " Hovra för värden.";
   ledKForkl();
 }
 function ledKForkl() {
@@ -568,8 +572,8 @@ function ledKTips(e) {
   if (x < 0 || y < 0 || x >= i.nx || y >= i.ny) return false;
   const q = y * i.nx + x, u = c.u, typ = u[n + q];
   let t = (typ & 8 ? "Land (ledskikt över land är sällan intressant)" : "Hav") + " · +" + c.t;
-  if (u[q]) t += "\n" + (LED_TYP[typ & 7] || "Ledskikt") + ", topp ca " + u[2 * n + q] * 20 + " m – " + ledFangar(ledFdek(u[q], i)); else t += "\nInget ledskikt i nivåerna (ca 12 m–3 km)";
-  if (!(typ & 8)) t += u[3 * n + q] ? "\nAvdunstningsskikt " + (u[3 * n + q] === 255 ? "≥ 60 m (stabilt, osäkert)" : ledKomma(u[3 * n + q] / 2, 1) + " m") + " – " + ledFangar(ledFdek(u[4 * n + q], i)) : "\nInget avdunstningsskikt";
+  if (u[q]) t += "\n" + (LED_TYP[typ & 7] || "Ledskikt") + ", topp ca " + u[2 * n + q] * 20 + " m" + ledFTill(ledFdek(u[q], i), " – "); else t += "\nInget ledskikt i nivåerna (ca 12 m–3 km)";
+  if (!(typ & 8)) t += u[3 * n + q] ? "\nAvdunstningsskikt " + (u[3 * n + q] === 255 ? "≥ 60 m (stabilt, osäkert)" : ledKomma(u[3 * n + q] / 2, 1) + " m") + ledFTill(ledFdek(u[4 * n + q], i), " – ") : "\nInget avdunstningsskikt";
   visaKTips(t + "\nKlicka = profil och tid-höjd här", e.clientX + 14, e.clientY + 14); return true;
 }
 function ledArLand(lat, lon) {
@@ -580,6 +584,7 @@ function ledArLand(lat, lon) {
 
 // ---------------- flik och klick ----------------
 function ledLage(nytt) {
+  for (const e of document.querySelectorAll(".ledFrekv")) e.hidden = !LED_FREKV;
   const pa = nytt === "led"; $("vyLed").hidden = !pa; $("ledRuta").hidden = !pa; $("flikLed").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("led", pa);
   if (!pa) { for (const id of ["kLed", "kLedK"]) { const g = $(id); if (g) g.textContent = ""; } LEDK.nyck = ""; return; }
   $("underrubrik").textContent = "Ledskikt · refraktion ur MEPS medlem 0 (2,5 km, 65 nivåer)";
@@ -604,7 +609,7 @@ function ledKartKlick(lat, lon, anda) {
   tp.addEventListener("change", () => { LED.topp = +tp.value; ledSpara(); ledNollstall(); });
   const m2 = $("led2m"); m2.checked = LED.med2; m2.addEventListener("change", () => { LED.med2 = m2.checked; ledSpara(); ledRita(); });
   $("ledAter").addEventListener("click", ledNollstall);
-  const ks = $("ledKarta"); for (const [k, t] of LED_KARTOR) ks.add(new Option(t, k)); ks.value = LED_KARTOR.some(x => x[0] === LED.karta) ? LED.karta : "fmin";
+  const ks = $("ledKarta"); for (const [k, t] of LED_KARTOR) ks.add(new Option(t, k)); ks.value = LED_KARTOR.some(x => x[0] === LED.karta) ? LED.karta : (LED_FREKV ? "fmin" : "avd"); LED.karta = ks.value;
   ks.addEventListener("change", () => { LED.karta = ks.value; ledSpara(); LEDK.nyck = ""; ledKRita(); });
   const kf = $("ledKf"); for (const [f, t] of LED_KF) kf.add(new Option("vid " + t, f)); kf.value = String(LED.kf); if (!kf.value) kf.value = "3000000000";
   kf.addEventListener("change", () => { LED.kf = +kf.value; ledSpara(); LEDK.nyck = ""; ledKRita(); });
