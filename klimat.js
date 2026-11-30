@@ -362,3 +362,176 @@ function klimLage(nytt) {
   new MutationObserver(() => { if (lage === "klim") klRitaKarta(); }).observe($("karta"), { attributes: true, attributeFilter: ["viewBox"] });
   if (typeof lage !== "undefined" && lage === "klim") klimLage("klim");
 })();
+
+// ===================================================================
+//  KLIMAT: TAF-KOLL OCH FÖRLOPP (NYTT 30/11, Jakob "kör")
+// ===================================================================
+// Läge "TAF-koll": klistra in en TAF -> flygplatsens station (SMHI-station närmast flygplatsen, eller METAR-arkivet)
+// -> för varje grupp: hur vanligt är vindläget vid den årstiden och de timmarna, och hur ofta har molnbas/sikt/by
+// varit som i gruppen när vinden var liknande (± 30°, ± 5 kt). PROB30/40 jämförs med andelen dygn.
+// Läge "Förlopp": villkor kl T1 (t.ex. sikt < 1000 m kl 06Z) -> hur ofta och när utfallet inträffar före kl T2.
+// Båda räknar på samma årstid (datum ± dygn) och år som "Fråga". Villkorad klimatologi - en rimlighetskontroll, inte facit.
+const KL_DAG = 86400e3;
+function klLageVal(l) {
+  KL.lage = l; lagra("mt:klimLage", l);
+  for (const [k, id, del] of [["fraga", "klLageFraga", "klFragaDel"], ["taf", "klLageTaf", "klTafDel"], ["forlopp", "klLageForlopp", "klForloppDel"]]) {
+    $(id).setAttribute("aria-pressed", String(l === k)); $(del).hidden = l !== k; }
+  $("klTimRad").hidden = l !== "fraga";
+  $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
+}
+// gemensam genomgång: alla index som ligger inom årstiden (mitt ± dd dygn) och åren
+function klIter(m, mittDag, dd, ar0, ar1, cb) {
+  const stg = (m.steg || 60) * 60e3, perDag = Math.round(KL_DAG / stg);
+  for (let i0 = 0; i0 < m.n; i0 += perDag) {
+    const t = m.t0 + i0 * stg, d = new Date(t), ar = d.getUTCFullYear(); if (ar < ar0 || ar > ar1) continue;
+    const doy = (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / KL_DAG; let a = Math.abs(doy - mittDag); a = Math.min(a, 365 - a); if (a > dd) continue;
+    for (let i = i0; i < Math.min(m.n, i0 + perDag); i++) { const tt = m.t0 + i * stg; cb(i, tt, Math.floor(tt / KL_DAG), Math.floor(tt / 3600e3) % 24, Math.floor(tt / 60e3) % 60); }
+  }
+}
+const klMittDag = d => (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / KL_DAG;
+async function klLadda(stor) { const D = {}; for (const s of stor) for (const p of KL_STOR[s].p || []) if (!D[p]) { const f = await klSerie(p); if (f) D[p] = f; } return D; }
+const klV = (D, s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
+
+// ---------------- TAF-tolkning (som verktyg/taf_poang.py) ----------------
+function klTafGrupp(tok) {
+  const o = {};
+  for (const t of tok) {
+    let m = /^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT$/.exec(t); if (m) { o.dd = m[1] === "VRB" ? null : +m[1]; o.ff = +m[2]; o.fx = m[3] ? +m[3] : null; continue; }
+    if (t === "CAVOK") { o.sikt = 9999; o.tak = 99999; o.wx = []; continue; }
+    if (/^\d{4}$/.test(t)) { o.sikt = +t; continue; }
+    m = /^(FEW|SCT|BKN|OVC|VV)(\d{3})/.exec(t); if (m) { if (/BKN|OVC|VV/.test(m[1])) o.tak = Math.min(o.tak ?? 99999, +m[2] * 100); else o.tak = o.tak ?? 99999; o.lagsta = Math.min(o.lagsta ?? 99999, +m[2] * 100); continue; }
+    if (/^(NSC|SKC|NCD|CLR)$/.test(t)) { o.tak = 99999; continue; }
+    if (t === "NSW") { o.wx = []; continue; }
+    if (/^[+-]?(VC)?(MI|BC|PR|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|PL|GR|GS|UP|BR|FG|FU|HZ)+$/.test(t)) (o.wx = o.wx || []).push(t);
+  }
+  return o;
+}
+function klLasTaf(txt) {
+  const t = txt.toUpperCase().replace(/=/g, " ").split(/\s+/).filter(Boolean);
+  const icao = t.find(x => /^[A-Z]{4}$/.test(x) && !["TAF", "AMD", "COR", "BECMG", "TEMPO", "CAVOK", "PROB"].includes(x));
+  const vi = t.findIndex(x => /^\d{4}\/\d{4}$/.test(x)); if (vi < 0 || !icao) throw new Error("hittar inte flygplats eller giltighet (t.ex. 0606/0615)");
+  const [g0, g1] = t[vi].split("/"), d0 = +g0.slice(0, 2), h0 = +g0.slice(2), rel = s => { let d = +s.slice(0, 2) - d0; if (d < 0) d += 31; return d * 24 + +s.slice(2, 4) - h0; };
+  const slut = rel(g1), G = []; let akt = { typ: "Grundläge", fran: 0, till: slut, tok: [] };
+  for (let k = vi + 1; k < t.length; k++) { const x = t[k];
+    if (x === "BECMG" || x === "TEMPO" || /^PROB\d0$/.test(x) || /^FM\d{6}$/.test(x)) {
+      G.push(akt); let typ = x; if (/^PROB/.test(x) && t[k + 1] === "TEMPO") { typ += " TEMPO"; k++; }
+      if (/^FM/.test(x)) { akt = { typ: "FM", fran: rel(x.slice(2, 6)), till: slut, tok: [] }; continue; }
+      const m = /^(\d{4})\/(\d{4})$/.exec(t[k + 1] || ""); akt = { typ, fran: m ? rel(m[1]) : 0, till: m ? rel(m[2]) : slut, tok: [] }; if (m) k++; continue; }
+    akt.tok.push(x); }
+  G.push(akt); for (const g of G) g.el = klTafGrupp(g.tok);
+  // effektivt läge per grupp: grundläge + BECMG/FM före gruppen; TEMPO/PROB = läget + gruppens element
+  let bas = { ...G[0].el };
+  for (const g of G) { if (g.typ === "Grundläge") { g.eff = { ...bas }; continue; }
+    if (g.typ === "FM") { bas = { ...g.el }; g.eff = { ...bas }; continue; }
+    if (g.typ === "BECMG") { bas = { ...bas, ...g.el }; g.eff = { ...bas }; g.till = slut; continue; }
+    g.eff = { ...bas, ...g.el }; }
+  return { icao, dag: d0, h0, slut, grupper: G, text: t.join(" ") };
+}
+// flygplats -> närmaste SMHI-station (helst "Flygplats" i namnet inom 15 km)
+function klStationFor(icao) {
+  const f = (typeof FLYG !== "undefined" ? FLYG : []).find(x => x[0] === icao); if (!f || !KL.smhi.length) return null;
+  const km_ = s => Math.hypot((s.lon - f[3]) * 111.32 * Math.cos(f[2] * Math.PI / 180), (s.lat - f[2]) * 110.57);
+  const akt = KL.smhi.filter(s => s.aktiv).map(s => ({ s, d: km_(s) })).sort((a, b) => a.d - b.d);
+  const fp = akt.find(a => a.d < 15 && /flygplats|flyg/i.test(a.s.namn)); return (fp || akt[0] || {}).s || null;
+}
+async function klTafKoll() {
+  const ut = $("klResultat"); ut.textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
+  let T; try { T = klLasTaf($("klTafText").value); } catch (e) { klStatus("Kunde inte läsa TAF:en: " + e.message); return; }
+  // station
+  if (KL.kalla === "metar") { if (KL.st !== T.icao) { KL.st = T.icao; klSpara(); klStationLista(); await klValjStation(); } }
+  else { const s = klStationFor(T.icao); if (!s) { klStatus("Hittar ingen SMHI-station nära " + T.icao + "."); return; }
+    if (KL.st !== s.id) { KL.st = s.id; klSpara(); klStationLista(); await klValjStation(); } }
+  if (!KL.meta) { klStatus(T.icao + ": stationen (" + klNamn(KL.st) + ") finns inte i arkivet än – tryck \"Hämta till arkivet\" och sedan Kolla TAF igen."); const b = $("klBestall"); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); return; }
+  const man = +$("klTafManad").value, ar = new Date().getUTCFullYear(), datum = new Date(Date.UTC(ar, man, Math.min(T.dag, 28 + (man === 1 ? 0 : 2)), T.h0));
+  const metar = KL.meta.kalla === "metar", takS = metar ? "tak" : "bas";
+  const D = await klLadda(["ff", "dd", "fx", "vis", takS, "rr"]); const m = KL.meta, mitt = klMittDag(datum), dd = +KL.dagar || 15, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
+  const rad = []; const pr = x => klTal(x, x < 10 ? 1 : 0) + " %";
+  for (const g of T.grupper) {
+    const tim = new Set(); for (let k = g.fran; k < g.till; k++) tim.add((T.h0 + k) % 24); if (!tim.size) continue;
+    const e = g.eff, harVind = isFinite(e.ff);
+    const vindOk = i => { if (!harVind) return true; const ff = klV(D, "ff", i), d_ = klV(D, "dd", i); if (!isFinite(ff) || Math.abs(ff - e.ff) > 5) return false;
+      if (e.dd == null || e.ff < 5 || ff < 5) return true; if (!isFinite(d_)) return false; const x = Math.abs(d_ - e.dd); return Math.min(x, 360 - x) <= 30; };
+    // påståenden att kolla i gruppen
+    const pst = [];
+    const takV = g.typ === "Grundläge" || g.el.tak !== undefined ? e.tak : undefined;
+    if (takV !== undefined) pst.push(takV < 5000 ? { n: (metar ? "molntak" : "lägsta molnbas") + " ≤ " + takV + " ft", f: i => { const x = klV(D, takS, i); return isFinite(x) ? x <= takV + 50 : null; } }
+                                                : { n: (metar ? "inget molntak under 1500 ft" : "molnbas ≥ 1500 ft"), f: i => { const x = klV(D, takS, i); return isFinite(x) ? x >= 1500 : null; } });
+    const siktV = g.typ === "Grundläge" || g.el.sikt !== undefined ? e.sikt : undefined;
+    if (siktV !== undefined && D[12]) pst.push(siktV < 5000 ? { n: "sikt ≤ " + siktV + " m", f: i => { const x = klV(D, "vis", i); return isFinite(x) ? x <= siktV * 1.05 : null; } }
+                                                    : { n: "sikt ≥ 5 km", f: i => { const x = klV(D, "vis", i); return isFinite(x) ? x >= 5000 : null; } });
+    if (g.el.fx && D[21]) pst.push({ n: "by ≥ " + (g.el.fx - 5) + " kt", f: i => { const x = klV(D, "fx", i); return isFinite(x) ? x >= g.el.fx - 5 : null; } });
+    if ((g.el.wx || []).some(w => /RA|SN|DZ|SH|PL|SG/.test(w)) && D[7]) pst.push({ n: "nederbörd ≥ 0,1 mm/h", f: i => { const x = klV(D, "rr", i); return isFinite(x) ? x >= 0.1 : null; } });
+    if ((g.el.wx || []).some(w => /FG/.test(w)) && D[12]) pst.push({ n: "dimma (sikt < 1000 m)", f: i => { const x = klV(D, "vis", i); return isFinite(x) ? x < 1000 : null; } });
+    let nAlla = 0, nVind = 0; const R = pst.map(() => ({ n: 0, ja: 0, dagar: new Set(), dagarJa: new Set() }));
+    klIter(m, mitt, dd, ar0, ar1, (i, tt, dk, h) => { if (!tim.has(h)) return; if (!isFinite(klV(D, "ff", i))) return; nAlla++; if (!vindOk(i)) return; nVind++;
+      pst.forEach((p, k) => { const v = p.f(i); if (v === null) return; R[k].n++; R[k].dagar.add(dk); if (v) { R[k].ja++; R[k].dagarJa.add(dk); } }); });
+    const prob = /^PROB(\d0)/.exec(g.typ), vindT = harVind ? (e.dd == null ? "VRB" : String(e.dd).padStart(3, "0")) + "/" + e.ff + " kt" : "–";
+    rad.push({ g, vindT, vindAndel: nAlla ? 100 * nVind / nAlla : NaN, nVind, R, pst, prob: prob ? +prob[1] : null });
+  }
+  // visning
+  const p0 = document.createElement("p"); p0.style.margin = "6px 0";
+  p0.textContent = T.icao + " → " + klNamn(KL.st, KL.meta.namn) + (metar ? " (METAR)" : " (SMHI-station)") + " · " + datum.toISOString().slice(0, 10) + " ± " + dd + " dygn" +
+    " · vind ± 30° och ± 5 kt · " + (metar ? "molntak = lägsta BKN/OVC/VV" : "OBS: SMHI:s lägsta molnbas räknar alla molnmängder, inte bara BKN/OVC – strängare än molntak");
+  ut.appendChild(p0);
+  const tab = document.createElement("table"); tab.className = "obvstat"; tab.innerHTML = "<tr><th>Grupp</th><th>Vind</th><th>Vindläget</th><th>Påstående (när vinden var liknande)</th></tr>";
+  const bed = (x, n) => n < 30 ? "för litet underlag" : x < 2 ? "mycket ovanligt" : x < 10 ? "ovanligt" : x < 30 ? "förekommer" : "vanligt";
+  for (const r of rad) {
+    const tr = document.createElement("tr"), td = h => { const c = document.createElement("td"); c.innerHTML = h; tr.appendChild(c); return c; };
+    td("<b>" + tfEscK(r.g.typ) + "</b><br><span class='karttips'>" + tfEscK(r.g.tok.join(" ")) + "</span>"); td(r.vindT);
+    td(isFinite(r.vindAndel) ? pr(r.vindAndel) + " av timmarna<br><span class='karttips'>" + r.nVind + " tim</span>" : "–");
+    td(r.pst.map((p, k) => { const q = r.R[k], x = q.n ? 100 * q.ja / q.n : NaN, xd = q.dagar.size ? 100 * q.dagarJa.size / q.dagar.size : NaN;
+      const b = bed(x, q.n), farg = b === "mycket ovanligt" ? "#dc2626" : b === "ovanligt" ? "#c2410c" : "inherit";
+      return tfEscK(p.n) + ": <b style='color:" + farg + "'>" + (isFinite(x) ? pr(x) : "–") + "</b> av timmarna, " + (isFinite(xd) ? pr(xd) : "–") + " av dygnen (" + q.n + " tim) – <i>" + b + "</i>" +
+        (r.prob ? "<br><span class='karttips'>Angiven sannolikhet " + r.prob + " % – klimatologin: " + (isFinite(xd) ? pr(xd) : "–") + " av dygnen</span>" : ""); }).join("<br>") || "<span class='karttips'>inget att kolla</span>");
+    tab.appendChild(tr); }
+  ut.appendChild(tab);
+  const not = document.createElement("p"); not.className = "karttips"; not.textContent = "Villkorad klimatologi: hur ofta det har hänt vid liknande vind, årstid och timmar – en rimlighetskontroll, inte facit. Ett ovanligt läge kan vara helt rätt prognos. Ändra ± dygn och år ovan för att se hur känsligt det är.";
+  ut.appendChild(not); klStatus("TAF-koll klar.");
+}
+const tfEscK = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// ---------------- Förlopp ----------------
+async function klForloppRakna() {
+  const ut = $("klResultat"); ut.textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
+  if (!KL.meta) { klStatus("Välj en station som finns i arkivet först."); return; }
+  const v1 = { s: $("klF1s").value, op: $("klF1op").value, a: $("klF1v").value }, v2 = { s: $("klF2s").value, op: $("klF2op").value, a: $("klF2v").value };
+  const T1 = +$("klFT1").value, T2 = +$("klFT2").value; if (!(T2 > T1)) { klStatus("Utfallets sluttid måste vara efter villkorets tid."); return; }
+  const D = await klLadda([v1.s, v2.s]), m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date();
+  const dagar = new Map();   // dygn -> { villkor: bool|null, forst: timme|null }
+  klIter(m, klMittDag(dat), +KL.dagar || 15, +KL.ar0 || 0, +KL.ar1 || 9999, (i, tt, dk, h, mi) => {
+    if (h === T1 && mi < 30 && !dagar.has(dk)) { const x = klV(D, v1.s, i); if (isFinite(x)) dagar.set(dk, { ok: klUppfyller(v1, x), forst: null }); }
+    const q = dagar.get(dk); if (!q || !q.ok || q.forst !== null) return;
+    if (h * 60 + mi > T1 * 60 && h * 60 + mi <= T2 * 60) { const y = klV(D, v2.s, i); if (isFinite(y) && klUppfyller(v2, y)) q.forst = h + mi / 60; }
+  });
+  const med = [...dagar.values()].filter(q => q.ok), ja = med.filter(q => q.forst !== null);
+  const fn = s => KL_STOR[s].n.toLowerCase(), opT = v => v.op === ">=" ? "≥" : v.op === "<=" ? "≤" : "mellan";
+  const p = document.createElement("p"); p.style.margin = "6px 0";
+  p.textContent = klNamn(KL.meta.id, KL.meta.namn) + " · " + (($("klDatum").value) || "i dag") + " ± " + KL.dagar + " dygn · dygn med " + fn(v1.s) + " " + opT(v1) + " " + v1.a + " " + KL_STOR[v1.s].e + " kl " + p2(T1) + "Z";
+  ut.appendChild(p);
+  if (!med.length) { ut.append("Inga dygn uppfyller villkoret (eller data saknas kl " + p2(T1) + "Z)."); return; }
+  const tab = document.createElement("table"); tab.className = "obvstat";
+  const r = (a, b) => { const tr = document.createElement("tr"), t1 = document.createElement("th"), t2 = document.createElement("td"); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); tab.appendChild(tr); };
+  r("Underlag", med.length + " dygn" + (med.length < 30 ? " – LITET UNDERLAG" : "") + " (av " + dagar.size + " dygn med data kl " + p2(T1) + "Z)");
+  r(fn(v2.s) + " " + opT(v2) + " " + v2.a + " " + KL_STOR[v2.s].e + " senast " + p2(T2) + "Z", klTal(100 * ja.length / med.length, 0) + " % (" + ja.length + " dygn)");
+  if (ja.length) { const t = ja.map(q => q.forst).sort((a, b) => a - b), md = t[Math.floor(t.length / 2)]; r("Median för när det inträffade", p2(Math.floor(md)) + ":" + p2(Math.round((md % 1) * 60)) + "Z"); }
+  ut.appendChild(tab);
+  // fördelning per timme
+  const sv = $("klHist"), n = T2 - T1, c = new Array(n + 1).fill(0); for (const q of med) c[q.forst === null ? n : Math.max(0, Math.min(n - 1, Math.ceil(q.forst) - T1 - 1))]++;   // obs kl 07 = hände 06-07
+  const W = 380, H = 140, xL = 34, xR = W - 6, yB = H - 30, bw = (xR - xL) / (n + 1), ymax = Math.max(1, ...c), Y = q => yB - q / ymax * (yB - 8);
+  sv.setAttribute("viewBox", "0 0 " + W + " " + H); const dim = ledFarg("--dim");
+  c.forEach((k, j) => { const x0 = xL + j * bw; sv.appendChild(el("rect", { x: x0 + 1, y: Y(k), width: bw - 2, height: yB - Y(k), fill: j === n ? "#94a3b8" : "#60a5fa" }));
+    sv.appendChild(el("text", { x: x0 + bw / 2, y: yB + 11, "font-size": 8.5, "text-anchor": "middle", fill: dim }, j === n ? "ej" : p2(T1 + j) + "–" + p2(T1 + j + 1)));
+    if (k) sv.appendChild(el("text", { x: x0 + bw / 2, y: Y(k) - 2, "font-size": 8.5, "text-anchor": "middle", fill: dim }, String(k))); });
+  sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, "Antal dygn per timme då det först inträffade (grått = inte före " + p2(T2) + "Z)"));
+  klStatus("Förlopp klart.");
+}
+(function klTafInit() {
+  if (!$("klLageFraga")) return;
+  $("klLageFraga").addEventListener("click", () => klLageVal("fraga")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));
+  const mn = $("klTafManad"); ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"].forEach((x, k) => mn.add(new Option(x, k))); mn.value = new Date().getUTCMonth();
+  $("klTafKolla").addEventListener("click", () => klTafKoll().catch(e => klStatus("Fel: " + e.message)));
+  for (const id of ["klF1s", "klF2s"]) { const s = $(id); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad) s.add(new Option(o.n + " (" + o.e + ")", x)); }
+  $("klF1s").value = "vis"; $("klF1op").value = "<="; $("klF1v").value = 1000; $("klF2s").value = "vis"; $("klF2op").value = ">="; $("klF2v").value = 3000; $("klFT1").value = 6; $("klFT2").value = 9;
+  $("klForloppKnapp").addEventListener("click", () => klForloppRakna().catch(e => klStatus("Fel: " + e.message)));
+  klLageVal(lasa("mt:klimLage") || "fraga");
+})();
