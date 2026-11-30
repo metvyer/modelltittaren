@@ -1029,7 +1029,8 @@ async function probVisa() {
     const nyck = P.dtg + ":" + v + ":" + lista.join(","); P.m0Lagat = P.m0Lagat instanceof Map ? P.m0Lagat : new Map();
     if ((u.has(0) || u.has(ENS_NYA)) && !(Date.now() - (P.m0Lagat.get(nyck) || 0) < 300e3)) { P.m0Lagat.set(nyck, Date.now()); let lagat = 0;
       try { for (const e of kand) { const lad = []; for (const t of lista) if (e.tider.includes(t)) { const k = nyckelE(e, t); let arr = minneHamta(k) || await DB.get(k); if (arr) lad.push([t, arr, k]); }
-          if (!lad.length) continue; await svFyllM0(e, e, lad, SAKN[pa.bitar] !== undefined ? SAKN[pa.bitar] : 255);
+          if (!lad.length) continue; const kb = await svFyllM0(e, e, lad, SAKN[pa.bitar] !== undefined ? SAKN[pa.bitar] : 255);
+          if (!kb) continue;   // 30/11: inget kom (det-korningen inte klar) -> rakna inte som kompletterat
           for (const [, arr, k] of lad) { await DB.put(k, arr); minneSatt(k, arr); lagat++; } } } catch (x) {}
       if (lagat) { status("Medlem 0 för " + pa.namn.split(",")[0].toLowerCase() + " kompletterad ur det-körningen.", ""); return probVisa(); }
       P.m0Saknas = nyck; clearTimeout(P.m0Tim); P.m0Tim = setTimeout(() => { if (lage === "p") probVisa(); }, 301e3); } }
