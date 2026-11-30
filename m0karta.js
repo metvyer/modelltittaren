@@ -58,8 +58,8 @@ const M0P = {
   isb:    { g: "Nederbörd och moln", namn: "Isbildning, högsta i kolumnen (BETA – testas, egen beräkning)", var: "isb", typ: "isb", enh: "cm/h", klass: [0.15, 0.6, 2.5, 7.5],
             pal: ["#2563eb", "#22c55e", "#facc15", "#dc2626"], konv: v => v, iso: [0.6, 2.5], hela: true },
   // 30/11 (Jakob): nivan (FL, tryckhojd) dar den egna isbildningen ar kraftigast - visas bara dar isbildningen ar minst spar
-  isbFL:  { g: "Nederbörd och moln", namn: "Isbildning, nivå för det högsta värdet (FL, BETA)", var: "isb", typ: "isb", enh: "FL", klass: [0, 50, 100, 150, 200, 250],
-            pal: ["#a16207", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777"], konv: v => v, iso: [100], hela: true },
+  isbFL:  { g: "Nederbörd och moln", namn: "Isbildning, nivå för det högsta värdet (FL, BETA)", var: "isb", typ: "isb", enh: "FL", klass: [0, 20, 40, 60, 80, 100, 150],
+            pal: ["#92400e", "#d97706", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777"], konv: v => v, iso: [100], hela: true },
   // Vind
   vind:   { g: "Vind", namn: "Medelvind 10 m", var: "wind_speed", enh: "kt", klass: [10, 15, 20, 25, 30, 40], konv: v => v * KT, iso: [15, 25, 34], isoVal: [10, 15, 20, 25, 27, 30, 34, 40] },
   by:     { g: "Vind", namn: "Byvind", var: "wind_speed_of_gust", enh: "kt", klass: [20, 25, 32, 40, 50, 64], konv: v => v * KT, iso: [25, 32, 45], isoVal: [20, 25, 27, 32, 40, 45, 50, 64] },
