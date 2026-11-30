@@ -58,7 +58,8 @@ def station(st):
         if not info: continue
         info = json.loads(info); per = [x["key"] for x in info.get("period", [])]
         if not meta.get("namn"):
-            meta.update(namn=info.get("name") or info.get("title"), lat=info.get("latitude"), lon=info.get("longitude"), hojd=info.get("height"))
+            t_ = info.get("title") or ""; t_ = t_.split(" - ", 1)[-1].split(":")[0].strip()   # "Lufttemperatur - Uppsala Flygplats: Välj ..." -> stationsnamnet
+            meta.update(namn=t_ or info.get("name"), lat=info.get("latitude"), lon=info.get("longitude"), hojd=info.get("height"))
             if info.get("position"): pos = info["position"][-1]; meta.update(lat=pos.get("latitude", meta["lat"]), lon=pos.get("longitude", meta["lon"]), hojd=pos.get("height", meta["hojd"]))
         v = []
         if "corrected-archive" in per:

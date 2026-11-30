@@ -37,11 +37,13 @@ async function klIndex() {
     KL.smhi = (j.station || []).filter(s => isFinite(s.latitude)).map(s => ({ id: String(s.key), namn: s.name, lat: s.latitude, lon: s.longitude, aktiv: !!s.active, fran: s.from, till: s.to })); } catch (e) {}
   klStationLista(); klRitaKarta();
 }
+// SMHI:s titel ser ut som "Lufttemperatur - Uppsala Flygplats: Välj tidsutsnitt" - plocka ut stationsnamnet
+const klNamn = (id, n) => { const s = KL.smhi.find(x => x.id === String(id)); if (s) return s.namn; return String(n || id).replace(/^.*? - /, "").replace(/:.*$/, ""); };
 const klIArkiv = id => KL.idx && KL.idx.stationer.find(s => s.id === id);
 function klStationLista() {
   const sel = $("klStation"); if (!sel) return; sel.textContent = "";
   const g1 = document.createElement("optgroup"); g1.label = "I arkivet";
-  for (const s of (KL.idx ? KL.idx.stationer : [])) g1.appendChild(new Option(s.namn + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
+  for (const s of (KL.idx ? KL.idx.stationer : [])) g1.appendChild(new Option(klNamn(s.id, s.namn) + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
   const g2 = document.createElement("optgroup"); g2.label = "Övriga aktiva SMHI-stationer (hämtas vid val)";
   for (const s of KL.smhi.filter(s => s.aktiv && !klIArkiv(s.id)).sort((a, b) => a.namn.localeCompare(b.namn, "sv"))) g2.appendChild(new Option(s.namn + " (" + s.id + ")", s.id));
   sel.append(g1, g2); sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; }
@@ -62,7 +64,7 @@ function klNarmast(e, maxPx) {
 }
 function klKartKlick(e) { const s = klNarmast(e, 18); if (s) { KL.st = s.id; klSpara(); $("klStation").value = s.id; klValjStation(); } }
 function klTips(e) { const s = klNarmast(e, 12); if (!s) { $("kTips").hidden = true; return true; } const a = klIArkiv(s.id);
-  visaKTips(s.namn + " (" + s.id + ")\n" + (a ? "I arkivet: " + new Date(a.fran).getUTCFullYear() + "–" + new Date(a.till).getUTCFullYear() + ", " + a.par.length + " parametrar" : "Inte i arkivet än – klicka för att hämta"), e.clientX + 14, e.clientY + 14); return true; }
+  visaKTips(klNamn(s.id, s.namn) + " (" + s.id + ")\n" + (a ? "I arkivet: " + new Date(a.fran).getUTCFullYear() + "–" + new Date(a.till).getUTCFullYear() + ", " + a.par.length + " parametrar" : "Inte i arkivet än – klicka för att hämta"), e.clientX + 14, e.clientY + 14); return true; }
 
 // ---------------- en station: meta + serier (bara de som behovs) ----------------
 async function klValjStation() {
@@ -72,7 +74,7 @@ async function klValjStation() {
   try { const r = await fetch(KL_URL + "/r2/klimat/" + KL.st + "/meta.json"); KL.meta = await r.json(); } catch (e) { klStatus("Kunde inte läsa arkivet (" + e.message + ")."); return; }
   const m = KL.meta, ar0 = new Date(m.t0).getUTCFullYear(), ar1 = new Date(m.t0 + (m.n - 1) * 3600e3).getUTCFullYear();
   const pn = { 1: "T", 39: "Td", 3: "vindriktning", 4: "vind", 21: "by", 12: "sikt", 13: "väder", 16: "molnmängd", 36: "molnbas", 28: "molnlager", 9: "tryck", 7: "nederbörd" };
-  klStatus(m.namn + " · " + ar0 + "–" + ar1 + " · " + Object.entries(m.par).filter(([k]) => pn[k]).map(([k, x]) => pn[k] + " från " + new Date(x.fran).getUTCFullYear()).join(", ") + " · byggd " + (m.byggd || "").slice(0, 10));
+  klStatus(klNamn(m.id, m.namn) + " · " + ar0 + "–" + ar1 + " · " + Object.entries(m.par).filter(([k]) => pn[k]).map(([k, x]) => pn[k] + " från " + new Date(x.fran).getUTCFullYear()).join(", ") + " · byggd " + (m.byggd || "").slice(0, 10));
   if (!$("klAr0").value) $("klAr0").placeholder = ar0; if (!$("klAr1").value) $("klAr1").placeholder = ar1;
 }
 async function klSerie(p) {
@@ -140,8 +142,8 @@ async function klRakna() {
   const M = KL_STOR[KL.mal], beh = new Set(M.p); for (const v of KL.villkor) for (const p of KL_STOR[v.s].p) beh.add(p);
   klStatus("Läser " + beh.size + " parametrar …");
   const D = {}; for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
-  const saknas = M.p.every(p => !D[p]); if (saknas) { klStatus(KL.meta.namn + " har inte " + M.n.toLowerCase() + "."); return; }
-  for (const v of KL.villkor) if (KL_STOR[v.s].p.some(p => !D[p]) && !(v.s === "bas")) { klStatus(KL.meta.namn + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
+  const saknas = M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
+  for (const v of KL.villkor) if (KL_STOR[v.s].p.some(p => !D[p]) && !(v.s === "bas")) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
   const fx = (s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
   const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dag = 86400e3;
   const mittDag = (Date.UTC(2001, dat.getUTCMonth(), dat.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag, dd = +KL.dagar || 0;
@@ -171,7 +173,7 @@ function klVisa(R) {
   const villT = KL.villkor.map(v => KL_STOR[v.s].n.toLowerCase() + " " + (v.op === "mellan" ? klTal(klNum(v.a)) + "–" + klTal(klNum(v.b)) : (v.op === ">=" ? "≥ " : "≤ ") + klTal(klNum(v.a))) + " " + KL_STOR[v.s].e).join(", ");
   const dat = $("klDatum").value || "i dag", h = +KL.h0 === 0 && +KL.h1 === 23 ? "alla timmar" : "kl " + p2(+KL.h0) + "–" + p2(+KL.h1) + "Z";
   const rub = document.createElement("p"); rub.style.margin = "6px 0"; rub.innerHTML = "";
-  rub.append(KL.meta.namn + " · " + dat + " ± " + KL.dagar + " dygn · " + h + (R.ar.length ? " · " + R.ar[0] + "–" + R.ar[R.ar.length - 1] + " (" + R.ar.length + " år)" : "") + (villT ? " · när " + villT : ""));
+  rub.append(klNamn(KL.meta.id, KL.meta.namn) + " · " + dat + " ± " + KL.dagar + " dygn · " + h + (R.ar.length ? " · " + R.ar[0] + "–" + R.ar[R.ar.length - 1] + " (" + R.ar.length + " år)" : "") + (villT ? " · när " + villT : ""));
   box.appendChild(rub);
   if (!R.n) { box.append("Inga timmar uppfyller villkoren (och har " + M.n.toLowerCase() + "). Vidga villkoren eller årstiden."); return; }
   const v = R.varden.sort((a, b) => a - b), pc = q => v[Math.min(v.length - 1, Math.floor(q * (v.length - 1)))], d = M.e === "ft" || M.e === "m" ? 0 : 1;
