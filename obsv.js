@@ -111,7 +111,7 @@ function obvRita() {
     const visT = fin(s.vis) ? (s.vis >= 9999 ? "" : s.vis >= 5000 ? Math.round(s.vis / 1000) + "km" : String(Math.round(s.vis / 100) * 100)) : "";
     txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", "middle");
     const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
-    txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 1000 ? "#c2410c" : "#334155");
+    txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
     if (fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
     if (s.rr > 0) txt(x + 9 * px, y + 3.5 * px, obvTal(s.rr, 1) + "mm", "#15803d", "start");
   }
@@ -126,7 +126,7 @@ function obvForkl() {
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, orange under 1000 ft), sikt + väder under, tryck uppe höger.");
+  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt + väder under, tryck uppe höger.");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
