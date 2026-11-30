@@ -686,7 +686,7 @@ export default {
     // hela historik till R2 (klimat/<st>/). Skydd: bara siffror, en bestallning per station och 30 min, hogst 30 per dygn.
     if (url.pathname === "/klimat/bestall") {
       // 30/11: flera stationer (komma) i EN beställning - SMHI-nummer eller ICAO (METAR från Iowa)
-      const lista = [...new Set((url.searchParams.get("st") || "").toUpperCase().split(",").map(x => x.trim()).filter(x => /^(\d{1,7}|[A-Z]{4})$/.test(x)))].slice(0, 4), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });
+      const lista = [...new Set((url.searchParams.get("st") || "").toUpperCase().split(",").map(x => x.trim()).filter(x => /^(\d{1,7}|[A-Z]{4})$/.test(x)))].slice(0, 8), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });
       if (!lista.length) return J({ fel: "st saknas" }, 400);
       if (!env.R2 || !env.DB || !env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
       const saknas = []; for (const x of lista) if (!(await env.R2.head("klimat/" + x + "/meta.json"))) saknas.push(x);
