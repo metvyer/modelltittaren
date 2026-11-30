@@ -774,7 +774,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <button class="sek liten" id="tafStd" title="Tillbaka till de 12 förvalda flygplatserna">Förvalda 12</button>
     <span class="grp">Ordna efter <select id="tafOrdning"></select></span>
     <button class="sek liten" id="tafNu">Uppdatera nu</button>
-    <span class="grp"><button class="sek liten" id="bildKnapp" title="Spara en bild (PNG) att ladda ner – välj karta, tabell eller båda (med rubrik, tid och gränser)">📷 Bild</button><select id="bildVal" title="Vad bilden ska innehålla"><option value="bada">Karta + tabell</option><option value="karta">Bara kartan</option><option value="tabell">Bara tabellen</option></select></span>
+    <span class="grp"><button class="sek liten" id="bildSpara" title="Spara en bild (PNG) att ladda ner – välj karta, tabell eller båda (med rubrik, tid och gränser)">📷 Bild</button><select id="bildVal" title="Vad bilden ska innehålla"><option value="bada">Karta + tabell</option><option value="karta">Bara kartan</option><option value="tabell">Bara tabellen</option></select></span>
     <span class="lagetips" id="tafStatus"></span>
   </div>
   <div class="lagetips">Klicka på en flygplats på kartan för att lägga till eller ta bort den. Håll musen över en ruta för TAF-texten. Linjalen på kartan går från 2 h bakåt till 30 h fram; svart streck = nu. Helt gröna TAF:er visas som en kort stump med giltighetstid. Under linjalen: start (fet) och tider när färgen byter; efter linjalen: sluttid (HH i dag/i morgon, annars DDHH). Prick = senaste METAR med samma gränser, svart om äldre än 40 min. × i tabellen tar bort flygplatsen.</div>
@@ -3082,7 +3082,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="taf.js?v=20261125-2220"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
-<script src="bild.js?v=20261121-1900"></script>
+<script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261130-1200"></script>
 <script src="exp.js?v=20261130-1415"></script>
 <script src="extra.js?v=20261122-2140"></script>

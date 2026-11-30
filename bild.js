@@ -68,7 +68,7 @@ function bildTabell(el) {
 
 // --- ihop till en bild och ladda ner ---
 async function bildSpara() {
-  const val = $("bildVal").value, knapp = $("bildKnapp"); knapp.disabled = true; const gammal = knapp.textContent; knapp.textContent = "📷 …";
+  const val = $("bildVal").value, knapp = $("bildSpara"); knapp.disabled = true; const gammal = knapp.textContent; knapp.textContent = "📷 …";
   try {
     const nu = new Date(), tid = nu.toISOString().slice(0, 16).replace("T", " ") + "Z", G = TAFS.gr;
     const rub = val === "bada" ? "TAF-bevakning " + tid + "   ·   gul: bas < " + G.gulBas + " ft el. sikt < " + (G.gulSikt / 1000) + " km   ·   röd: bas < " + G.rodBas + " ft el. sikt < " + (G.rodSikt / 1000) + " km" + (TAFS.vind ? "   ·   sidvind gul ≥ " + G.gulSv + " / röd ≥ " + G.rodSv + " kt" : "") : "";
@@ -96,7 +96,7 @@ async function bildSpara() {
   knapp.disabled = false; knapp.textContent = gammal;
 }
 (function bildInit() {
-  const k = $("bildKnapp"), v = $("bildVal"); if (!k || !v) return;
+  const k = $("bildSpara"), v = $("bildVal"); if (!k || !v) return;
   v.value = lasa("mt:bildVal") || "bada"; if (!v.value) v.value = "bada";
   v.addEventListener("change", () => lagra("mt:bildVal", v.value));
   k.addEventListener("click", bildSpara);
