@@ -11,7 +11,8 @@ const OBV_URL = "https://modelltittaren.metvyer.workers.dev/obs";
 const OBV_KT = 1.943844, OBV_FT = 3.28084;
 const fin = v => typeof v === "number" && isFinite(v);   // isFinite(null) ar true - darfor egen kontroll (saknade METAR-varden)
 let OBV = (() => { let o = {}; try { o = JSON.parse(lasa("mt:obv") || "{}"); } catch (e) {}
-  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, autoPa: o.autoPa !== false, wxVis: ["bada", "symbol", "text"].includes(o.wxVis) ? o.wxVis : "bada", tryck: o.tryck === true,
+  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, autoPa: o.autoPa !== false, wxVis: ["bada", "symbol", "text"].includes(o.wxVis) ? o.wxVis : "bada", tryck: o.tryck === true ? 1 : [0, 1, 2].includes(o.tryck) ? o.tryck : 0,   // 30/11: 0 av, 1 siffror, 2 siffror + isobarer
+   
     omr: o.omr || "bild", vvis: o.vvis === true, histPct: o.histPct !== false, stat: o.stat || "T", vvLista: [], vvT: 0, data: null, tid: "", lista: [], val: null, serie: null, hamtar: false }; })();
 const obvSpara = () => lagra("mt:obv", JSON.stringify({ visa: OBV.visa, smhi: OBV.smhi, metar: OBV.metar, autoPa: OBV.autoPa, wxVis: OBV.wxVis, tryck: OBV.tryck, omr: OBV.omr, vvis: OBV.vvis, stat: OBV.stat, histPct: OBV.histPct }));
 const obvStatus = t => { const e = $("obvStatus"); if (e) e.textContent = t; };
@@ -130,9 +131,54 @@ function obvWxSym(g, cx, cy, u, wx, farg) {
   if (re) P("M4.8 -4.5h1.3v9h-1.3");
   g.appendChild(G);
 }
+// ---------------- isobarer ur observationerna (30/11, Jakob: var 2:a hPa, grå och diskreta) ----------------
+// Tryck: SMHI QFF och METAR QNH utanför Sverige (QNH ≈ QFF nära havsnivån; svenska METAR har SMHI-station bredvid).
+// Bort: SMHI-stationer över 400 m (QFF-reduktionen blir osäker) och avvikare (> 2,5 hPa från medianen av grannarna inom
+// ca 150 km). Interpolation: Barnes (två pass, L ≈ 75 km) på ett rutnät med 20 km steg i kartans koordinater.
+// Linjer bara där det finns stationer: närmaste station inom ca 75 km och minst 3 stationer inom ca 150 km.
+// Beräknas en gång per datamängd (cache), ritas om vid zoom.
+let OBV_ISO = { nyckel: "", f: null, o: null, bort: [] };
+function obvIsoFalt(st) {
+  const nyckel = (OBV.data && OBV.data.t) + ":" + OBV.tid + ":" + OBV.smhi + OBV.metar + OBV.omr;
+  if (OBV_ISO.nyckel === nyckel) return OBV_ISO;
+  let pts = st.filter(s => fin(s.p) && s.p > 940 && s.p < 1070 && (s.typ === "s" ? !(s.h > 400) : !/^ES/.test(s.id)))
+    .map(s => { const f = rutaF(s.lat, s.lon); return { x: f.fx, y: f.fy, p: s.p, s }; });
+  const bort = [];
+  pts = pts.filter(a => { const g = pts.filter(b => b !== a && Math.hypot(a.x - b.x, a.y - b.y) < 60).map(b => b.p).sort((u, v) => u - v);
+    if (g.length < 3) return true; const m = g.length % 2 ? g[(g.length - 1) / 2] : (g[g.length / 2 - 1] + g[g.length / 2]) / 2;
+    if (Math.abs(a.p - m) > 2.5) { bort.push(a.s.typ === "m" ? a.s.id : a.s.n); return false; } return true; });
+  if (pts.length < 4) { OBV_ISO = { nyckel, f: null, o: null, bort }; return OBV_ISO; }
+  const S = 8, L2 = 30 * 30, x0 = Math.floor(Math.min(...pts.map(q => q.x)) / S) * S - S, y0 = Math.floor(Math.min(...pts.map(q => q.y)) / S) * S - S;
+  const nx = Math.ceil((Math.max(...pts.map(q => q.x)) - x0) / S) + 2, ny = Math.ceil((Math.max(...pts.map(q => q.y)) - y0) / S) + 2;
+  const barnes = (x, y, varden, k) => { let sw = 0, sv = 0; for (let i = 0; i < pts.length; i++) { const d2 = (pts[i].x - x) ** 2 + (pts[i].y - y) ** 2; if (d2 > 9 * k) continue; const w = Math.exp(-d2 / k); sw += w; sv += w * varden[i]; } return sw > 1e-6 ? sv / sw : NaN; };
+  const p0 = pts.map(q => q.p), f = new Float32Array(nx * ny).fill(NaN);
+  // pass 1 i stationerna -> rester -> pass 2 (gamma 0,3)
+  const vid1 = pts.map(q => barnes(q.x, q.y, p0, L2)), rest = pts.map((q, i) => q.p - vid1[i]);
+  for (let iy = 0; iy < ny; iy++) for (let ix = 0; ix < nx; ix++) {
+    const x = x0 + ix * S, y = y0 + iy * S; let nara = Infinity, inom = 0;
+    for (const q of pts) { const d = Math.hypot(q.x - x, q.y - y); if (d < nara) nara = d; if (d < 60) inom++; }
+    if (nara > 30 || inom < 3) continue;
+    f[iy * nx + ix] = barnes(x, y, p0, L2) + barnes(x, y, rest, L2 * 0.3); }
+  OBV_ISO = { nyckel, f, o: { x0, y0, s: S, nx, ny }, bort, n: pts.length };
+  return OBV_ISO;
+}
+function obvIsobarer(g, st, px) {
+  const I = obvIsoFalt(st); if (!I.f) return;
+  let lo = Infinity, hi = -Infinity; for (const v of I.f) if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const G = el("g", { "pointer-events": "none" }); const avst = vb.w / 3.2, satta = [];
+  for (let n = Math.ceil(lo / 2) * 2; n <= hi; n += 2) {
+    const d = isoSegment(I.f, I.o, n); if (!d) continue;
+    G.appendChild(el("path", { d, fill: "none", stroke: "#6b7280", "stroke-width": (n % 4 ? 0.8 : 1.2) * px, opacity: 0.75 }));
+    const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)];
+    for (let i = Math.floor(seg.length / 3); i < seg.length && satta.length < 60; i += 7) { const m = seg[i], x = (+m[1] + +m[3]) / 2, y = (+m[2] + +m[4]) / 2;
+      if (x < vb.x || x > vb.x + vb.w || y < vb.y || y > vb.y + vb.h || satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);
+      G.appendChild(el("text", { x, y, "font-size": 9.5 * px, "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central", fill: "#6b7280", stroke: "#fff", "stroke-width": 2.4 * px, "paint-order": "stroke" }, String(n))); } }
+  g.appendChild(G);
+}
 function obvRita() {
   const g = $("kObv"); if (!g) return; g.textContent = ""; if (lage !== "obsv" || !OBV.data) return;
   const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), st = obvStationer(OBV.data).filter(obvIOmr), v = OBV.visa, plot = v === "plot";
+  if (OBV.tryck === 2) obvIsobarer(g, st, px);
   const syns = st.map(s => { const f = rutaF(s.lat, s.lon); return { s, x: f.fx, y: KY - 1 - f.fy }; }).filter(o => o.x >= vb.x && o.x <= vb.x + vb.w && o.y >= vb.y && o.y <= vb.y + vb.h);
   // prioritet: METAR forst, sedan stationer med flest varden (sa att glesningen behaller de viktigaste)
   const vikt = o => (o.s.typ === "m" ? 100 : 0) + ["T", "Td", "ff", "vis", "bas", "wx", "N"].filter(k => fin(o.s[k]) || (k === "wx" && o.s.wx)).length + (OBV.val && OBV.val.id === o.s.id ? 1000 : 0);
@@ -178,6 +224,8 @@ function obvRita() {
     if (s.rr > 0) txt(x + 9 * px, y + 3.5 * px, obvTal(s.rr, 1) + "mm", "#15803d", "start");
   }
   obvForkl(); obvStatRita();
+  if (OBV.tryck === 2 && OBV_ISO.f) { const f = $("obvForkl"), sp = document.createElement("span"); sp.style.display = "block"; sp.style.color = "#6b7280";
+    sp.textContent = "Isobarer var 2:a hPa ur " + OBV_ISO.n + " stationer (SMHI QFF under 400 m, METAR QNH utanför Sverige)" + (OBV_ISO.bort.length ? "; avvikande, ej med: " + OBV_ISO.bort.join(", ") : "") + "."; f.appendChild(sp); }
 }
 function obvForkl() {
   const f = $("obvForkl"); if (!f) return; f.textContent = ""; const v = OBV.visa;
@@ -188,7 +236,7 @@ function obvForkl() {
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa). ] efter symbolen = senaste timmen (RE).");
+  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa; tredje läget ritar isobarer var 2:a hPa ur observationerna). ] efter symbolen = senaste timmen (RE).");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
@@ -403,10 +451,10 @@ function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden =
     b.addEventListener("click", () => { OBV[k] = !OBV[k]; b.setAttribute("aria-pressed", String(OBV[k])); obvSpara(); obvRita(); }); }
   // 30/11: väder som symbol/text/båda, tryck av/på, statistik (parameter, område, VViS)
   const WXV = { bada: "Väder: symbol + text", symbol: "Väder: symbol", text: "Väder: text" }, wb = $("obvWxVis"), tb = $("obvTryck");
-  const knappar = () => { wb.textContent = WXV[OBV.wxVis]; tb.setAttribute("aria-pressed", String(OBV.tryck)); $("obvVvis").setAttribute("aria-pressed", String(OBV.vvis)); $("obvPct").textContent = OBV.histPct ? "Fördelning: %" : "Fördelning: antal";
+  const knappar = () => { wb.textContent = WXV[OBV.wxVis]; tb.setAttribute("aria-pressed", String(OBV.tryck > 0)); tb.textContent = ["Tryck: av", "Tryck: siffror", "Tryck: + isobarer"][OBV.tryck]; $("obvVvis").setAttribute("aria-pressed", String(OBV.vvis)); $("obvPct").textContent = OBV.histPct ? "Fördelning: %" : "Fördelning: antal";
     for (const b of $("obvOmr").children) b.setAttribute("aria-pressed", String(b.dataset.o === OBV.omr)); };
   wb.addEventListener("click", () => { OBV.wxVis = { bada: "symbol", symbol: "text", text: "bada" }[OBV.wxVis]; obvSpara(); knappar(); obvRita(); });
-  tb.addEventListener("click", () => { OBV.tryck = !OBV.tryck; obvSpara(); knappar(); obvRita(); });
+  tb.addEventListener("click", () => { OBV.tryck = (OBV.tryck + 1) % 3; obvSpara(); knappar(); obvRita(); });
   const sp = $("obvStatPar"); for (const [k, x] of Object.entries(OBV_STAT)) sp.add(new Option(x[0], k)); sp.value = OBV.stat; if (sp.selectedIndex < 0) sp.value = OBV.stat = "T";
   sp.addEventListener("change", () => { OBV.stat = sp.value; obvSpara(); obvStatRita(); });
   for (const [k, t] of OBV_OMR) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.o = k; b.textContent = t;
