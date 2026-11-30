@@ -61,7 +61,7 @@ function obvFarg(s, v) {
   if (v === "spr") return obvSteg(s.T - s.Td, OBV_SKALA.spr);
   if (v === "ff" || v === "fx") return obvSteg(s[v], OBV_SKALA.ff);
   if (v === "vis") return obvSteg(s.vis, OBV_SKALA.vis);
-  if (v === "bas") return s.bas === Infinity ? "#e5e7eb" : obvSteg(s.bas, OBV_SKALA.bas);
+  if (v === "bas") return s.bas === Infinity ? "#e5e7eb" : typeof basFarg === "function" ? basFarg(s.bas) : obvSteg(s.bas, OBV_SKALA.bas);
   if (v === "N") return fin(s.N) ? "hsl(210,10%," + Math.round(95 - Math.min(8, s.N) * 8) + "%)" : null;
   if (v === "rr") return obvSteg(s.rr, OBV_SKALA.rr);
   if (v === "p") { if (!fin(s.p)) return null; const t = Math.max(-1, Math.min(1, (s.p - 1013) / 30)); return t < 0 ? "hsl(220,80%," + Math.round(85 + t * 40) + "%)" : "hsl(10,80%," + Math.round(85 - t * 40) + "%)"; }
@@ -78,6 +78,41 @@ function obvVarde(s, v) {
 }
 
 // ---------------- ritning ----------------
+// ---------------- vadersymboler (30/11, Jakob) ----------------
+// Forenklade synopsymboler ritade fran den METAR-lika texten (fran SMHI-koden eller METAR). Viktigaste gruppen valjs:
+// aska > underkylt > skurar/hagel > nederbord > snodrev > dimma > dis/rok. Styrka: - = 1 tecken, ingen = 2, + = 3.
+// VC = inom parentes, RE (senaste timmen) = "]" efter. Enhet: rutan ar ca 10 x 10 (u = skala), mitten i (cx, cy).
+function obvWxSym(g, cx, cy, u, wx, farg) {
+  const grp = String(wx || "").split(/\s+/).filter(Boolean); if (!grp.length) return;
+  const vikt = t => /TS/.test(t) ? 7 : /FZ(RA|DZ|UP)/.test(t) ? 6 : /GR|GS|SH|PL/.test(t) ? 5 : /RA|DZ|SN|SG|UP|IC/.test(t) ? 4 : /BL|DR/.test(t) ? 3 : /FG/.test(t) ? 2 : /BR|HZ|FU/.test(t) ? 1 : 0;
+  const t = grp.reduce((a, b) => vikt(b) > vikt(a) ? b : a); if (!vikt(t)) return;
+  const n = t[0] === "-" ? 1 : t[0] === "+" ? 3 : 2, k = t.replace(/^[-+]/, ""), re = /^RE/.test(k), vc = /^VC/.test(k), w = k.replace(/^(RE|VC)/, "");
+  const G = el("g", { transform: "translate(" + cx + " " + cy + ") scale(" + u + ")", fill: "none", stroke: farg, "stroke-width": 1, "stroke-linecap": "round", opacity: re ? 0.75 : 1 });
+  const P = d => G.appendChild(el("path", { d })), prick = (x, y) => G.appendChild(el("circle", { cx: x, cy: y, r: 1.25, fill: farg, stroke: "none" }));
+  const komma = (x, y) => { prick(x, y); P("M" + (x + 1.2) + " " + y + "q0.2 2.2 -1.8 3.2"); };
+  const stjarna = (x, y) => { P("M" + (x - 1.6) + " " + y + "h3.2M" + (x - 0.8) + " " + (y - 1.4) + "l1.6 2.8M" + (x + 0.8) + " " + (y - 1.4) + "l-1.6 2.8"); };
+  const tri = (x, y, fylld) => G.appendChild(el("path", { d: "M" + (x - 1.6) + " " + (y + 1.1) + "h3.2l-1.6 -2.8z", fill: fylld ? farg : "none" }));
+  const tecken = (typ, x, y) => typ === "DZ" ? komma(x, y) : typ === "SN" || typ === "SG" ? stjarna(x, y) : typ === "PL" || typ === "GS" ? tri(x, y, false) : typ === "GR" ? tri(x, y, true) : typ === "IC" ? P("M" + (x - 1.6) + " " + y + "h3.2") : prick(x, y);
+  const typer = (w.match(/RA|DZ|SN|SG|PL|GS|GR|IC|UP/g) || []);
+  const nbd = (y0, max) => {   // nederbordstecken: en typ = 1-3 st efter styrka, tva typer = en av varje (overst/underst)
+    if (typer.length >= 2) { tecken(typer[0], 0, y0 - 1.8); tecken(typer[1], 0, y0 + 1.8); return; }
+    const ty = typer[0] || "RA", m = Math.min(n, max);
+    if (m === 1) tecken(ty, 0, y0); else if (m === 2) { tecken(ty, -1.9, y0); tecken(ty, 1.9, y0); } else { tecken(ty, -1.9, y0 + 1.2); tecken(ty, 1.9, y0 + 1.2); tecken(ty, 0, y0 - 2); } };
+  if (/TS/.test(w)) {   // aska: ram + blixt med pilspets, ev. nederbord ovanfor
+    P("M-3.2 4.5V-3.5H2.6L-0.4 0.6H2.6L0.2 4.6"); P("M-0.9 3.6l1.1 1 0.6 -1.4");
+    if (typer.length || n === 3) { tecken(typer[0] || (/GR/.test(w) ? "GR" : "RA"), 0, -6.2); } }
+  else if (/SH/.test(w)) {   // skur: triangel nedat med nederbord ovanfor
+    P("M-2.8 0.6H2.8L0 5.2Z"); if (n === 3) G.lastChild.setAttribute("fill", farg); tecken(typer[0] || "RA", 0, -2.2); if (typer[1]) tecken(typer[1], 0, -5.2); }
+  else if (/FZ(RA|DZ|UP)/.test(w)) { nbd(-1.2, 2); P("M-4 3.6q1 -1.6 2 0t2 0t2 0t2 0"); }   // underkylt: vag under
+  else if (/BL|DR/.test(w)) { P("M-4.2 1.5H3.4M1.8 -0.1l1.6 1.6 -1.6 1.6"); stjarna(-0.6, -2.4); if (/BL/.test(w)) P("M-4.2 3.6H3.4"); }   // drev
+  else if (typer.length) nbd(0, 3);
+  else if (/FG/.test(w)) { P("M-4 -2.6H4M-4 0H4M-4 2.6H4"); if (/FZ/.test(w)) P("M-2.2 -3.8V3.8M2.2 -3.8V3.8"); if (/BC|MI/.test(w)) G.lastChild.setAttribute("stroke-dasharray", "1.6 1.2"); }
+  else if (/BR/.test(w)) P("M-4 -1.3H4M-4 1.3H4");
+  else if (/HZ|FU/.test(w)) { G.appendChild(el("circle", { cx: -1.5, cy: 0, r: 1.5 })); G.appendChild(el("circle", { cx: 1.5, cy: 0, r: 1.5 })); }
+  if (vc) P("M-5.2 -4.5q-1.6 4.5 0 9M5.2 -4.5q1.6 4.5 0 9");
+  if (re) P("M4.8 -4.5h1.3v9h-1.3");
+  g.appendChild(G);
+}
 function obvRita() {
   const g = $("kObv"); if (!g) return; g.textContent = ""; if (lage !== "obsv" || !OBV.data) return;
   const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), st = obvStationer(OBV.data), v = OBV.visa, plot = v === "plot";
@@ -88,7 +123,7 @@ function obvRita() {
   const D = (plot ? 80 : 22) * px, vald = [];
   for (const o of syns) { if (!plot && !obvFarg(o.s, v) && !obvVarde(o.s, v)) continue; if (vald.some(q => Math.abs(q.x - o.x) < D && Math.abs(q.y - o.y) < D * 0.6)) continue; vald.push(o); }
   OBV.ritade = vald;
-  const fs = 10.5 * px, txt = (x, y, t, farg, anchor, vikt_) => { if (!t) return; const e = el("text", { x, y, "font-size": fs, "text-anchor": anchor || "start", fill: farg, "font-weight": vikt_ || 600, stroke: "#fff", "stroke-width": 2.6 * px, "paint-order": "stroke" }); e.textContent = t; g.appendChild(e); };
+  const fs = 10.5 * px, txt = (x, y, t, farg, anchor, vikt_) => { if (!t) return; const e = el("text", { x, y, "font-size": fs, "text-anchor": anchor || "start", fill: farg, "font-weight": vikt_ || 600, stroke: "#fff", "stroke-width": 2.6 * px, "paint-order": "stroke" }); e.textContent = t; g.appendChild(e); return e; };
   for (const { s, x, y } of vald) {
     const valdSt = OBV.val && OBV.val.id === s.id && OBV.val.typ === s.typ;
     if (!plot) { const c = obvFarg(s, v);
@@ -109,7 +144,9 @@ function obvRita() {
     if (valdSt) g.appendChild(el("circle", { cx: x, cy: y, r: 13 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2 * px }));
     txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), "#dc2626", "end"); txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
     const visT = fin(s.vis) ? (s.vis >= 9999 ? "" : s.vis >= 5000 ? Math.round(s.vis / 1000) + "km" : String(Math.round(s.vis / 100) * 100)) : "";
-    txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", "middle");
+    const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), wxF, "middle");
+    // 30/11: vadersymbol framfor raden (sikt + vader)
+    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 7 * px, y + 18.5 * px, px * 1.05, s.wx, wxF); }
     const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
     txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
     if (fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
@@ -122,11 +159,11 @@ function obvForkl() {
   const rad = (c, t) => { const sp = document.createElement("span"), i = document.createElement("i"); i.className = "pruta"; i.style.background = c; sp.append(i, t); f.append(sp); };
   if (v === "ff" || v === "fx") ["< 5", "5–10", "10–15", "15–20", "20–25", "25–34", "≥ 34 kt"].forEach((t, i) => rad(OBV_SKALA.ff[i][1], t));
   if (v === "vis") ["< 800 m", "< 1500", "< 3000", "< 5000", "< 8000", "≥ 8 km"].forEach((t, i) => rad(OBV_SKALA.vis[i][1], t));
-  if (v === "bas") { ["< 200 ft", "< 500", "< 1000", "< 1500", "< 3000", "≥ 3000"].forEach((t, i) => rad(OBV_SKALA.bas[i][1], t)); rad("#e5e7eb", "inga moln"); }
+  if (v === "bas") { if (typeof basForklaring === "function") basForklaring(f, obvRita); else ["< 200 ft", "< 500", "< 1000", "< 1500", "< 3000", "≥ 3000"].forEach((t, i) => rad(OBV_SKALA.bas[i][1], t)); rad("#e5e7eb", "inga moln"); }
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt + väder under, tryck uppe höger.");
+  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt + vädersymbol + väder under, tryck uppe höger. ] efter symbolen = senaste timmen (RE).");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
@@ -206,7 +243,7 @@ function obvRitaSerie() {
   const rv = P.rr.map(x => x[1]).filter(isFinite), rmax = Math.max(1, Math.ceil(Math.max(...rv, 0)));
   Y = panel(417, 70, "Nederbörd per timme (mm) och väder", 0, rmax); const bw = (xR - xL) / 24 * 0.7;
   for (const [t, v] of P.rr) if (v > 0 && t >= t0) S.appendChild(el("rect", { x: X(t) - bw, y: Y(v), width: bw, height: Y(0) - Y(v), fill: "#16a34a" }));
-  let senX = -99; for (const [t, w] of P.wx) { if (!w || t < t0) continue; const x = X(t); if (x - senX < 22) continue; senX = x; S.appendChild(el("text", { x, y: 417 + 66, "font-size": 8.5, "text-anchor": "middle", fill: /FZ|TS/.test(w) ? "#dc2626" : "#1d4ed8", "font-weight": 700 }, w)); }
+  let senX = -99; for (const [t, w] of P.wx) { if (!w || t < t0) continue; const x = X(t); if (x - senX < 22) continue; senX = x; const wf = /FZ|TS/.test(w) ? "#dc2626" : "#1d4ed8"; S.appendChild(el("text", { x, y: 417 + 66, "font-size": 8.5, "text-anchor": "middle", fill: wf, "font-weight": 700 }, w)); obvWxSym(S, x, 417 + 52, 1.1, w, wf); }
   ax(Y, [0, rmax], 417, "mm");
   for (let t = Math.ceil(t0 / 3 / 3600e3) * 3 * 3600e3; t <= t1; t += 3 * 3600e3) S.appendChild(el("text", { x: X(t), y: H - 16, "font-size": 9.5, "text-anchor": "middle", fill: dim }, p2(new Date(t).getUTCHours()) + "Z"));
   $("obvSerieInfo").textContent = "Senaste dygnet" + (OBV.serie.s.typ === "m" ? " (METAR, var 30:e min)" : " (SMHI timvärden)") + ".";

@@ -110,6 +110,10 @@ const M0_S = 2;   // var 2:a ruta (5 km)
 let M0F = { v: M0P[lasa("mt:m0Param")] ? lasa("mt:m0Param") : "nb", v2: M0P[lasa("mt:m0Linje")] || lasa("mt:m0Linje") === "=" ? lasa("mt:m0Linje") : "", t: null, data: null, data2: null, o: null,
             nyckel: "", nyckel2: "", hamtar: 0, dtg: null, nt: 0, t0: null, tryck: null };
 const m0Cache = new Map();
+// 30/11: molnbas foljer den valbara skalan (basSkala i sannolikhet.js) - nedre granser stigande, inte "lagre"
+function m0BasSkala() { if (typeof basSkala !== "function") return; const sk = basSkala(), pa = M0P.bas;
+  pa.klass = [0, ...sk.gr.slice(0, -1)]; pa.pal = sk.f; pa.lagre = false; }
+m0BasSkala();
 const m0Farger = v => { const p = M0P[v].pal || PAL_SEK; return p.slice(Math.max(0, p.length - M0P[v].klass.length)); };
 
 function m0Omrade() {   // hela den forhamtade rutan (samma som Favoriter), var 5 km; annars mitten av modellomradet
@@ -293,6 +297,8 @@ function m0Rita() {
 }
 function m0Forklaring() {
   const f = $("m0Forkl"), pa = M0P[M0F.v], fa = m0Farger(M0F.v); f.textContent = "";
+  if (M0F.v === "bas" && typeof basForklaring === "function") basForklaring(f, () => { m0Rita(); m0Forklaring(); });
+  else
   pa.klass.forEach((k, i) => { const sp = document.createElement("span"), ii = document.createElement("i"); ii.style.background = fa[i];
     sp.append(ii, pa.tat && k % pa.tat ? "" : (pa.lagre ? "< " : "≥ ") + k.toLocaleString("sv-SE") + (pa.enh ? " " + pa.enh : "")); if (pa.tat) sp.className = "tat"; f.appendChild(sp); });
   if (M0F.v2) { const lv = m0Lv(), P2 = M0P[lv], sp = document.createElement("span"); sp.textContent = "Linjer: " + P2.namn.toLowerCase() + (P2.enh ? " (" + P2.enh + ")" : ""); f.appendChild(sp);

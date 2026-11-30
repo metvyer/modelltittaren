@@ -98,13 +98,36 @@ const VKLASS = {
   sno: [0.1, 0.5, 1, 2, 5, 10],
   t2: [5, 2, 0, -5, -10, -20],
 };
+// 30/11 (Jakob): valbara fargskalor for molnbas - galler Sannolikhet (vardelagen), Karta m0 och Observationer.
+// Granserna ar OVRE grans for klassen i ft; etiketterna i hft (hundratal fot) som i stationsplottarna. Valet sparas (mt:basSkala).
+const BAS_GR = [200, 400, 600, 800, 1000, 1500, 2000, 3000, 4000, 5000, 8000, 10000, 13000, 15000, 20000, 25000, 30000, 45000, 60000, Infinity];
+const BAS_UPPE = ["#fde68a", "#d9f99d", "#86efac", "#22c55e", "#2dd4bf", "#67e8f9", "#38bdf8", "#3b82f6", "#1d4ed8", "#818cf8", "#c7d2fe"];   // 40 hft och uppat
+const BAS_SKALOR = {
+  lila: { namn: "Fin, lila längst ner", f: ["#2e1065", "#581c87", "#7e22ce", "#a21caf", "#db2777", "#dc2626", "#ea580c", "#f59e0b", "#facc15", ...BAS_UPPE] },
+  brun: { namn: "Fin, brun längst ner", f: ["#3b1a08", "#5c2a0d", "#7c3a12", "#9a4a1a", "#b8652e", "#dc2626", "#ea580c", "#f59e0b", "#facc15", ...BAS_UPPE] },
+  grov: { namn: "Grov (6 steg)", gr: [200, 500, 1000, 1500, 3000, Infinity], f: ["#a21caf", "#dc2626", "#f97316", "#facc15", "#86efac", "#16a34a"] },
+};
+const basSkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:basSkala") : null; return BAS_SKALOR[k] ? k : "lila"; };
+const basSkala = () => { const s = BAS_SKALOR[basSkalaNamn()]; return { gr: s.gr || BAS_GR, f: s.f }; };
+const basKlass = ft => { if (!isFinite(ft)) return -1; const { gr } = basSkala(); for (let i = 0; i < gr.length; i++) if (ft < gr[i]) return i; return gr.length - 1; };
+const basFarg = ft => { const k = basKlass(ft); return k < 0 ? null : basSkala().f[k]; };
+const basEtiketter = () => { const { gr } = basSkala(); return gr.map((g, i) => { const a = i ? gr[i - 1] / 100 : 0; return isFinite(g) ? a + "–" + g / 100 : "> " + a; }); };
+// Forklaring (fargrutor + valbar skala) - lagger in i behallaren f; nar = vad som ska ritas om nar skalan byts
+function basForklaring(f, nar) {
+  const sk = basSkala(), et = basEtiketter(), rub = document.createElement("span"); rub.textContent = "Molnbas (hft):"; rub.style.fontWeight = "700"; f.append(rub);
+  sk.f.forEach((c, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = c; sp.append(r, et[i]); f.append(sp); });
+  const sel = document.createElement("select"); sel.title = "Välj färgskala för molnbas (gäller alla flikar)"; sel.style.marginLeft = "6px";
+  for (const [k, s] of Object.entries(BAS_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = basSkalaNamn();
+  sel.addEventListener("change", () => { lagra("mt:basSkala", sel.value); if (typeof m0BasSkala === "function") m0BasSkala(); if (nar) nar(); });
+  f.append(sel);
+}
 const VFARG_ALLA = ["#dbeafe", "#93c5fd", "#fde68a", "#fbbf24", "#f97316", "#dc2626", "#9f1239", "#581c87"];
 // 22/11: nederbord (och regn) i gront - ljust = lite, morkt = mycket, allra mest lila. Anvands aven av Karta m0.
 const PAL_NB = ["#dcfce7", "#bbf7d0", "#86efac", "#22c55e", "#15803d", "#14532d", "#a21caf"];
 // 22/11 kvall: snofall likadant men i blatt (ljust = lite, morkt = mycket, mest = lila)
 const PAL_SNO = ["#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0284c7", "#1e3a8a", "#a21caf"];
 const VPAL = { nb: PAL_NB, sno: PAL_SNO };
-const vfarg = v => { const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
+const vfarg = v => { if (v === "bas") return basSkala().f; const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
 const visaLage = () => ($("pVisa") && $("pVisa").value) || "sannolikhet";
 // NYTT 20/11 kvall: vilka medlemmar som raknas - alla 30, de 15 nya (0-14 = senaste korningen) eller de 15 gamla
 // (15-29 = korningen 3 h tidigare). Galler kartan, tipsrutan, meteogrammet och riskpanelen.
@@ -128,6 +151,7 @@ function visaVarde(agg, n, p, visa) {
 }
 // Fargindex 0-5 for ett varde, -1 = ingen farg
 function vardeKlass(v, w) {
+  if (v === "bas") return basKlass(w);   // 30/11: valbar molnbasskala
   const K = VKLASS[v], lagreVarre = PPARAM[v].villkor === "<"; let k = -1;
   if (!isFinite(w)) return -1;
   for (let i = 0; i < K.length; i++) if (lagreVarre ? w < K[i] : w >= K[i]) k = i;
@@ -1192,6 +1216,7 @@ function ritaPForklaring() {
     return;
   }
   if (visaLage() !== "sannolikhet") {
+    if ($("pParam").value === "bas") { basForklaring(f, () => probVisa()); return; }
     const v = $("pParam").value, pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<";
     const ft = w => w.toLocaleString("sv-SE");
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
