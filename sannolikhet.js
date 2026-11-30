@@ -1914,7 +1914,7 @@ function bytLage(nytt) {
   ["lat", "lon", "klistra"].forEach(id => $(id).addEventListener("input", () => { if (lage === "p") probOmradeAndrat(); }));
   $("punkt").addEventListener("change", () => { if (lage === "p") probOmradeAndrat(); });
   $("pHamta").addEventListener("click", () => (typeof komboAktiv === "function" && komboAktiv()) ? komboHamta(false) : probHamta());
-  $("visaOmr").setAttribute("aria-pressed", String(visaOmr));
+  $("visaHamtOmr").setAttribute("aria-pressed", String(visaOmr));   // 30/11: eget id (forut samma id som Omraden-menyn -> knappen gjorde inget)
   $("visaIso").setAttribute("aria-pressed", String(visaIso));
   $("visaIso").addEventListener("click", e => { visaIso = !visaIso; lagra("mt:visaIso", visaIso ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaIso)); probVisa(); });
   // NYTT 19/11 natt: snabba omraden (registret) + Hamta resten
@@ -1922,7 +1922,7 @@ function bytLage(nytt) {
   $("visaSnabb").addEventListener("click", e => { visaSnabb = !visaSnabb; lagra("mt:visaSnabb", visaSnabb ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaSnabb)); if (visaSnabb) hamtaRegister(true).then(ritaOmrade); else ritaOmrade(); });
   $("pRest").addEventListener("click", () => probHamta(false, true));
   setInterval(() => { if (lage === "p" && visaSnabb && !document.hidden) hamtaRegister().then(ritaOmrade); }, 60e3);
-  $("visaOmr").addEventListener("click", e => { visaOmr = !visaOmr; lagra("mt:visaOmr", visaOmr ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaOmr)); ritaOmrade(); });
+  $("visaHamtOmr").addEventListener("click", e => { visaOmr = !visaOmr; lagra("mt:visaOmr", visaOmr ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaOmr)); ritaOmrade(); });
   $("pStopp").addEventListener("click", () => { stoppad = true; if (avbryt) avbryt.abort(); status("Stoppar …"); });
   $("flikTH").addEventListener("click", () => bytLage("th")); $("flikP").addEventListener("click", () => bytLage("p")); $("flikF").addEventListener("click", () => bytLage("f")); $("flikTAF").addEventListener("click", () => bytLage("taf")); $("flikM0").addEventListener("click", () => bytLage("m0")); $("flikSat").addEventListener("click", () => bytLage("sat")); $("flikExp").addEventListener("click", () => bytLage("exp")); $("flikRad").addEventListener("click", () => bytLage("rad"));
   favKnappar(); $("pTrosk").addEventListener("input", favMarkera);

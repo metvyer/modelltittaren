@@ -489,7 +489,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <button class="sek liten baraP" id="m0Linje" aria-pressed="false" title="Medlem 0:s linje för tröskeln (blå) ovanpå sannolikheten – ligger den långt från de röda områdena skiljer sig medlem 0 från ensemblen. Inga extra hämtningar.">m0-linje</button>
     <button class="sek liten" id="siffror" aria-pressed="false" title="Värdena som siffror på kartan: av → på (ovanpå färgerna) → bara siffror. Inzoomat syns varje punkt, längre ut blockens högsta (lägsta för sikt/molnbas) värde.">Siffror: av</button>
     <button class="sek liten baraP" id="visaSnabb" aria-pressed="true" title="Gröna rutor = områden som redan finns i mellanserverns cache (någon har hämtat dem) – de hämtas på en sekund utan att fråga met.no">Snabba</button>
-    <button class="sek liten baraP" id="visaOmr" aria-pressed="true" title="Visa eller dölj ramarna runt områden där ensembledata redan är hämtad">Hämtade områden</button>
+    <button class="sek liten baraP" id="visaHamtOmr" aria-pressed="true" title="Visa eller dölj ramarna runt områden där ensembledata redan är hämtad">Hämtade områden</button>
     <button class="sek liten baraP" id="visaIso" aria-pressed="false" title="Isolinjer: 30 % och 70 % (sannolikhet), eller 32/45 kt och tröskeln (värdeläge)">Isolinjer</button>
     <button class="sek liten" id="kamKnapp" aria-pressed="false" title="Webbkameror (Windy.com) i kartutsnittet. Hovra = bild, klick = kamerans sida.">📷 Kameror</button>
     <button class="sek liten" id="vvisKnapp" aria-pressed="false" title="Vägväder från Trafikverkets VViS-stationer (vägtemp, luft, daggpunkt, vind, sikt, nederbördstyp, halkrisk). Observationer – gäller nu, inte kartans prognostid.">🛣 Vägväder</button><select id="vvisPar" class="liten" hidden title="Vad stationerna färgas efter. Halkrisk: röd = is/snö rapporterad eller underkylt regn, orange = vägtemp < +0,5 och vägtemp ≤ daggpunkt eller fukt/nederbörd (nu eller inom 3 h), gul = vägtemp ≤ +1 och nära daggpunkten, grön = ingen tydlig risk. VViS − modell: jämför med fältet i Karta MBR0."></select><select id="vvisH" class="liten" hidden title="Hur långt bakåt diagrammet i hovringsrutan visar (stationens mätningar). Modellens yttemp finns bara ca 1 dygn bakåt."><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select>
@@ -3076,7 +3076,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261130-1335"></script>
+<script src="sannolikhet.js?v=20261130-1435"></script>
 <script src="kombo.js?v=20261130-1020"></script>
 <script src="m0karta.js?v=20261130-1010"></script>
 <script src="taf.js?v=20261125-2220"></script>
