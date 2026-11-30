@@ -159,12 +159,17 @@ def main():
             async with async_playwright() as p:
                 b = await p.chromium.launch(); s = await b.new_page(viewport={"width": 1400, "height": 1100})
                 await s.goto("https://metvyer.github.io/modelltittaren/?taf=" + str(int(time.time()))); await s.wait_for_timeout(5000)
+                # 30/11: senaste bilden, två utsnitt (södra/mellersta och norra Sverige)
                 for lg, fil in [("rad", "radar"), ("sat", "satellit"), ("obsv", "obs")]:
                     try:
                         await s.evaluate(f"document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); bytLage('{lg}')"); await s.wait_for_timeout(10000)
-                        await s.evaluate("document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); if (typeof satVb === 'function') satVb(250, 120, 560)"); await s.wait_for_timeout(4000)
-                        await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(800)
-                        await (await s.query_selector(".kartram")).screenshot(path=f"{ut}/{fil}.png"); print("bild", fil, flush=True)
+                        if lg in ("rad", "sat"):
+                            try: await s.get_by_role("button", name="Senaste").first.click(); await s.wait_for_timeout(3000)
+                            except Exception as e: print("senaste-knapp", e)
+                        for del_, v in [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]:
+                            await s.evaluate("document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); satVb(" + v + ")"); await s.wait_for_timeout(4000)
+                            await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(800)
+                            await (await s.query_selector(".kartram")).screenshot(path=f"{ut}/{fil}_{del_}.png"); print("bild", fil, del_, flush=True)
                     except Exception as e: print("bild fel", fil, e)
                 await b.close()
         asyncio.run(bilder())
