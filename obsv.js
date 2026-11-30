@@ -65,7 +65,7 @@ function obvStationer(d) {
 // ---------------- farger ----------------
 const obvSteg = (v, S) => { if (!fin(v)) return null; for (const [g, c] of S) if (v < g) return c; return S[S.length - 1][1]; };
 const OBV_SKALA = {
-  ff: [[5, "#d1d5db"], [10, "#bbf7d0"], [15, "#4ade80"], [20, "#facc15"], [25, "#fb923c"], [34, "#ef4444"], [1e9, "#a21caf"]],
+  ff: [[5, "#d1d5db"], [10, "#bbf7d0"], [15, "#4ade80"], [20, "#fde047"], [25, "#fbbf24"], [32, "#f97316"], [1e9, "#c026d3"]],   // 30/11: tydlig gräns vid 32 kt
   vis: [[800, "#a21caf"], [1500, "#dc2626"], [3000, "#f97316"], [5000, "#facc15"], [8000, "#86efac"], [1e9, "#16a34a"]],
   bas: [[200, "#a21caf"], [500, "#dc2626"], [1000, "#f97316"], [1500, "#facc15"], [3000, "#86efac"], [1e9, "#16a34a"]],
   rr: [[0.05, null], [0.5, "#bbf7d0"], [1, "#4ade80"], [2, "#15803d"], [5, "#facc15"], [1e9, "#dc2626"]],
@@ -230,7 +230,7 @@ function obvRita() {
 function obvForkl() {
   const f = $("obvForkl"); if (!f) return; f.textContent = ""; const v = OBV.visa;
   const rad = (c, t) => { const sp = document.createElement("span"), i = document.createElement("i"); i.className = "pruta"; i.style.background = c; sp.append(i, t); f.append(sp); };
-  if (v === "ff" || v === "fx") ["< 5", "5–10", "10–15", "15–20", "20–25", "25–34", "≥ 34 kt"].forEach((t, i) => rad(OBV_SKALA.ff[i][1], t));
+  if (v === "ff" || v === "fx") ["< 5", "5–10", "10–15", "15–20", "20–25", "25–32", "≥ 32 kt"].forEach((t, i) => rad(OBV_SKALA.ff[i][1], t));
   if (v === "vis") ["< 0,8 km", "< 1,5", "< 3", "< 5", "< 8", "≥ 8 km"].forEach((t, i) => rad(OBV_SKALA.vis[i][1], t));
   if (v === "bas") { if (typeof basForklaring === "function") basForklaring(f, obvRita); else ["< 200 ft", "< 500", "< 1000", "< 1500", "< 3000", "≥ 3000"].forEach((t, i) => rad(OBV_SKALA.bas[i][1], t)); rad("#e5e7eb", "inga moln"); }
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));

@@ -92,8 +92,8 @@ async function qffRita() {
   for (const v of niv) {
     const dd = isoSegment(f, o, v); if (!dd) continue;
     const tjock = v % tS === 0;
-    g.appendChild(el("path", { d: dd, fill: "none", stroke: "#ffffff", "stroke-width": tjock ? 4.4 : 3.4, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.75 }));
-    g.appendChild(el("path", { d: dd, fill: "none", stroke: "#111827", "stroke-width": tjock ? 2.2 : 1.4, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
+    // 30/11 (Jakob): diskretare - samma gra stil som isobarerna i Observationer (ingen vit kant)
+    g.appendChild(el("path", { d: dd, fill: "none", stroke: "#64748b", "stroke-width": tjock ? 1.6 : 1.1, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
     if (tjock) qffEtiketter(g, dd, String(v));   // 23/11 kvall (Jakob): varden bara pa tjocka linjer, halften sa tatt
   }
   // 23/11 21:28 (Jakob): H/L tillbaka, tryckvardet mindre under bokstaven. Blatt = hogtryck, rott = lagtryck.
@@ -112,8 +112,8 @@ function qffEtiketter(g, d, text) {
   const vw = typeof vb !== "undefined" ? vb.w : 949, avst = vw / 1.75, fs = vw / 124, satta = [];   // 23/11 21:30: halva storleken
   for (let i = 0; i < seg.length && satta.length < 20; i += 3) { const [x, y] = seg[i];
     if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);
-    g.appendChild(el("text", { x, y, class: "qffEtikett", "font-size": fs, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central",
-      fill: "#111827", stroke: "#ffffff", "stroke-width": fs / 4, "paint-order": "stroke" }, text)); }
+    g.appendChild(el("text", { x, y, class: "qffEtikett", "font-size": fs, "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+      fill: "#64748b", stroke: "#ffffff", "stroke-width": fs / 4, "paint-order": "stroke" }, text)); }
 }
 function qffKnapp() { const b = $("qffKnapp"); if (b) b.title = (QF.pa && QF.info ? QF.info + "\n" : "") + "Isobarer (marktryck QFF, MEPS medlem 0) ovanpå kartan. H (blå) = högtryck, L (röd) = lågtryck, med tryckvärde. Värden på de tjocka linjerna (var 20:e hPa). Förhämtat för hela MEPS-området, +0 till +66 h. Visas inte när en period (flera timmar) är vald."; }
 function qffSnart() { clearTimeout(QF.tim); QF.tim = setTimeout(qffRita, 250); }
