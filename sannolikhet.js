@@ -1011,7 +1011,7 @@ function tidslinjeUpp(ev) { if (!tlDrag) return; const t = tidslinjeTimme(ev); c
 function kartTomSkylt(text) { const e = $("kartTom"); if (!e) return; e.textContent = text || ""; e.hidden = !text; }
 const tomVarde = (w, pa) => (pa.enhet === "m" || pa.enhet === "ft" ? Math.round(w) : Math.round(w * 10) / 10).toLocaleString("sv-SE") + " " + pa.enhet;
 async function probVisa() {
-  const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt("");
+  const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== $("pParam").value || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
   const rensa = () => { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; };
@@ -1034,6 +1034,14 @@ async function probVisa() {
           for (const [, arr, k] of lad) { await DB.put(k, arr); minneSatt(k, arr); lagat++; } } } catch (x) {}
       if (lagat) { status("Medlem 0 för " + pa.namn.split(",")[0].toLowerCase() + " kompletterad ur det-körningen.", ""); return probVisa(); }
       P.m0Saknas = nyck; clearTimeout(P.m0Tim); P.m0Tim = setTimeout(() => { if (lage === "p") probVisa(); }, 301e3); } }
+  // 30/11 (Jakob): saknas medlem 0:s sikt/molnbas (det-korningen inte klar) men forra korningens medlem 0 (= medlem 15)
+  // finns -> visa den i MBR0-laget och i MBR0-linjen, med rod varning om att olika korningar jamfors
+  let m0Ers = false;
+  if ((v === "sikt" || v === "bas") && vis.length) { const u = new Set(vis.flatMap(r => r.utan || [])); m0Ers = u.has(0) && !u.has(ENS_NYA); }
+  const m0Idx = m0Ers ? ENS_NYA : 0;
+  { const kb_ = $("kartBland"), vl = visaLage(), anv = vl === "m0" || (linjeAktiv() && vl === "sannolikhet");
+    if (kb_) { kb_.hidden = !(m0Ers && anv); if (m0Ers && anv) { const hh = P.dtg.slice(9, 12), ff = dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)).slice(9, 12);
+      kb_.textContent = "Olika körningar! MBR0 (" + pa.namn.split(",")[0].toLowerCase() + ") är från " + ff + "-körningen, " + ENS_LAGG_H + " h äldre – ensemblen är " + hh + ". Det-körningen " + hh + " är inte klar hos met.no än; byts automatiskt när den finns."; } } }
   // 20/11 kvall: har bara medlem 0 varden (ovriga saknas) -> visa medlem 0 i stallet for sannolikhet
   if (!probVisa.inre) P.m0Auto = false;
   if (vis.length && visaLage() === "sannolikhet") { const u = new Set(vis.flatMap(r => r.utan || [])); if (u.size >= ENS_MEDL - 1 && !u.has(0)) {
@@ -1045,7 +1053,8 @@ async function probVisa() {
   // annars blir kartan seg att zooma och dra med stora omraden.
   const rgb = PKLASS.map(([gr, c]) => [gr, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const vrgb = vfarg($("pParam").value).map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
-  const visa = visaLage(); let vext = null, ritade = 0;   // varde-lage: extremvardet i bilden (for sammanfattningen); ritade = antal fargade rutor
+  let visa = visaLage(); if (visa === "m0" && m0Ers) visa = "m" + m0Idx;   // 30/11: forra korningens medlem 0
+  let vext = null, ritade = 0;   // varde-lage: extremvardet i bilden (for sammanfattningen); ritade = antal fargade rutor
   for (const r of vis) {
     const { o, prob } = r, n = o.ny * o.nx;
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
@@ -1085,7 +1094,7 @@ async function probVisa() {
   // omradena skiljer sig medlem 0 fran ensemblen
   const lt = linjeTrosk(trosk);   // 25/11: i Favoriter egen linjetroskel (foljer annars troskeln)
   if (linjeAktiv() && visa === "sannolikhet" && isFinite(lt)) for (const r of vis) {
-    const n = r.o.ny * r.o.nx, f0 = r.agg.subarray(0, n); if (!f0.some(isFinite)) continue;
+    const n = r.o.ny * r.o.nx, f0 = r.agg.subarray(m0Idx * n, (m0Idx + 1) * n); if (!f0.some(isFinite)) continue;   // 30/11: m0Idx
     const d = isoSegment(f0, r.o, lt); if (!d) continue;
     g.appendChild(el("path", { d, fill: "none", stroke: "#ffffff", "stroke-width": 5, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.8 }));
     g.appendChild(el("path", { d, fill: "none", stroke: "#1d4ed8", "stroke-width": 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));

@@ -291,6 +291,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .m0forkl:has(span.tat) { column-gap: 0; } .m0forkl span.tat { margin-right: 0 !important; gap: 0; } .m0forkl span.tat i { width: 7px; margin-right: 0; border-left: 0; border-right: 0; }
 .karttom { position: absolute; top: 8px; right: 8px; z-index: 2; pointer-events: none; max-width: min(380px, calc(55% - 12px)); background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-left: 4px solid #d97706; border-radius: 6px; padding: 6px 10px; font-size: 13px; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
 .karttom[hidden] { display: none; }
+.kartbland { top: auto; bottom: 8px; border-left-color: #b91c1c; color: #b91c1c; font-weight: 700; }   /* 30/11: olika korningar jamfors */
 /* 22/11: matning */
 .mattips { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 3; pointer-events: none; background: #0f172a; color: #fff; border-radius: 6px; padding: 5px 10px; font-size: 12.5px; opacity: .92; white-space: nowrap; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; }
 .mattips[hidden] { display: none; }
@@ -503,6 +504,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="kartram">
   <div class="karttid baraP" id="kartTid" aria-live="polite"></div>
   <div class="karttom baraP" id="kartTom" aria-live="polite" hidden></div>
+  <div class="karttom baraP kartbland" id="kartBland" aria-live="polite" hidden></div>
   <div class="mattips" id="matTips" hidden>Mäter: klicka nästa punkt · högerklick, dubbelklick, Enter eller Esc = klar</div>
   <div class="karttid baraM0" id="kartTidM0" aria-live="polite"></div>
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
@@ -3014,7 +3016,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261130-0935"></script>
+<script src="sannolikhet.js?v=20261130-0950"></script>
 <script src="kombo.js?v=20261125-0930"></script>
 <script src="m0karta.js?v=20261126-1500"></script>
 <script src="taf.js?v=20261125-2220"></script>
