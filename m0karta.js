@@ -55,8 +55,11 @@ const M0P = {
   blixt:  { g: "Instabilitet och konvektion", namn: "Blixtindex", var: "lightning_index", enh: "", klass: [0.1, 0.5, 1, 2, 5], konv: v => v, iso: [1] },
   pw:     { g: "Nederbörd och moln", namn: "Utfällbart vatten", var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enh: "mm", klass: [5, 10, 15, 20, 25, 30, 40], konv: v => v < 1 ? v * 1000 : v, iso: [10, 20, 30] },
   // 26/11 (Jakob): FLYGISBILDNING, hogsta vardet i kolumnen - egen berakning enligt Makkonens istillvaxtmodell
-  isb:    { g: "Nederbörd och moln", namn: "Isbildning, högsta i kolumnen (BETA – testas, egen beräkning)", var: "isb", typ: "isb", enh: "cm/h", klass: [0.05, 0.6, 2.5, 7.5],
-            pal: ["#2563eb", "#22c55e", "#facc15", "#dc2626"], konv: v => v, iso: [0.6, 2.5] },
+  isb:    { g: "Nederbörd och moln", namn: "Isbildning, högsta i kolumnen (BETA – testas, egen beräkning)", var: "isb", typ: "isb", enh: "cm/h", klass: [0.15, 0.6, 2.5, 7.5],
+            pal: ["#2563eb", "#22c55e", "#facc15", "#dc2626"], konv: v => v, iso: [0.6, 2.5], hela: true },
+  // 30/11 (Jakob): nivan (FL, tryckhojd) dar den egna isbildningen ar kraftigast - visas bara dar isbildningen ar minst spar
+  isbFL:  { g: "Nederbörd och moln", namn: "Isbildning, nivå för det högsta värdet (FL, BETA)", var: "isb", typ: "isb", enh: "FL", klass: [0, 50, 100, 150, 200, 250],
+            pal: ["#a16207", "#16a34a", "#0891b2", "#2563eb", "#7c3aed", "#db2777"], konv: v => v, iso: [100], hela: true },
   // Vind
   vind:   { g: "Vind", namn: "Medelvind 10 m", var: "wind_speed", enh: "kt", klass: [10, 15, 20, 25, 30, 40], konv: v => v * KT, iso: [15, 25, 34], isoVal: [10, 15, 20, 25, 27, 30, 34, 40] },
   by:     { g: "Vind", namn: "Byvind", var: "wind_speed_of_gust", enh: "kt", klass: [20, 25, 32, 40, 50, 64], konv: v => v * KT, iso: [25, 32, 45], isoVal: [20, 25, 27, 32, 40, 45, 50, 64] },
@@ -157,8 +160,10 @@ function m0NivIndex(pa) {
   return pa.niv === undefined ? 0 : pa.niv;
 }
 // Ett falt for en timme: Float32Array i visningsenheten
+// 30/11: hela modellomradet var 5 km (for falt med hela: true, t.ex. isbildningen)
+function m0Hela() { const s = M0_S, y1 = Math.floor((KY - 1) / s) * s, x1 = Math.floor((KX - 1) / s) * s; return { y0: 0, y1, x0: 0, x1, s, ny: y1 / s + 1, nx: x1 / s + 1 }; }
 async function m0Falt(v, t) {
-  const pa = M0P[v], o = m0Omrade(), nyckel = [M0F.dtg, v, t, o.y0, o.y1, o.x0, o.x1].join(":");
+  const pa = M0P[v], o = pa.hela ? m0Hela() : m0Omrade(), nyckel = [M0F.dtg, v, t, o.y0, o.y1, o.x0, o.x1].join(":");
   if (m0Cache.has(nyckel)) return { d: m0Cache.get(nyckel), o, nyckel };
   const ni = m0NivIndex(pa); if (ni === -1) throw new Error("tryckytan finns inte");
   const rum = (ni === null ? "" : "[" + ni + "]") + "[" + o.y0 + ":" + o.s + ":" + o.y1 + "][" + o.x0 + ":" + o.s + ":" + o.x1 + "]", n = o.ny * o.nx;
@@ -170,7 +175,10 @@ async function m0Falt(v, t) {
     if (!raa || raa.length < n) throw new Error("oväntat svar"); return raa;
   };
   const d = new Float32Array(n);
-  if (pa.typ === "isb") { await m0Isbildning(o, t, d); m0Cache.set(nyckel, d); return { d, o, nyckel }; }
+  if (pa.typ === "isb") {   // ett hamtpass ger bade isbildningen och nivan - bada sparas
+    const fl = new Float32Array(n); await m0Isbildning(o, t, d, fl);
+    const nk = v2 => [M0F.dtg, v2, t, o.y0, o.y1, o.x0, o.x1].join(":"); m0Cache.set(nk("isb"), d); m0Cache.set(nk("isbFL"), fl);
+    return { d: v === "isbFL" ? fl : d, o, nyckel }; }
   if (pa.diff) {   // ackumulerat -> mangd senaste timmen
     const ta = Math.max(0, t - 1), raa = await hamtaVar(pa.var, ta, t);
     for (let i = 0; i < n; i++) { const a = raa[i], b = raa[raa.length > n ? n + i : i]; d[i] = t === 0 ? 0 : isFinite(a) && isFinite(b) ? Math.max(0, pa.konv(b - a)) : NaN; }
@@ -196,7 +204,8 @@ async function m0Falt(v, t) {
 //   a2  = 1;  a3 = ur varmebalansen vid 0 °C-yta (Makkonen 2000): fryser allt -> 1, annars andelen som hinner frysa
 //   istillvaxt (cm/h) = a1*a2*a3*w*v / (pi * rho_is)   (jamn tillvaxt runt cylindern)
 // Kartan visar hogsta vardet i kolumnen. Hamtas var 10 km (fyra 5 km-rutor far samma varde) for att halla nere mangden.
-const ISB = { v: 92, D: 0.15, rhoIs: 400, N: 100e6, ptopp: 400e2, s: 2 };
+const ISB = { v: 92, D: 0.15, rhoIs: 400, N: 100e6, ptopp: 400e2, s: 2, spar: 0.15 };   // 30/11: spar fran 0,15 cm/h (var 0,05)
+const isbFL = p => (1 - Math.pow(p / 101325, 0.190284)) * 145366.45 / 100;   // tryckhojd (standardatmosfar) -> flygniva
 function isbHastighet(T, p, q) {   // T (K), p (Pa), q molnvatten (kg/kg) -> cm/h
   if (!(q > 1e-6) || !(T < 273.15) || T < 233.15) return 0;
   const rho = p / (287.05 * T), w = q * rho, v = ISB.v, D = ISB.D;   // w kg/m3
@@ -216,7 +225,7 @@ function isbHastighet(T, p, q) {   // T (K), p (Pa), q molnvatten (kg/kg) -> cm/
   const a3 = Math.max(0, Math.min(1, (Qc + Qe + Ql + Qs - Qv) / (F * 3.337e5)));
   return a1 * a3 * w * v / (Math.PI * ISB.rhoIs) * 100 * 3600;
 }
-async function m0Isbildning(o, t, d) {
+async function m0Isbildning(o, t, d, fl) {
   const ab = await expAB(), s = o.s * ISB.s, nyC = Math.floor((o.y1 - o.y0) / s) + 1, nxC = Math.floor((o.x1 - o.x0) / s) + 1, nC = nyC * nxC;
   let kTop = 0; for (let k = 0; k < ab.ap.length; k++) if (ab.ap[k] + ab.b[k] * 101325 >= ISB.ptopp) { kTop = Math.max(0, k - 1); break; }
   const yx = "[" + o.y0 + ":" + s + ":" + (o.y0 + (nyC - 1) * s) + "][" + o.x0 + ":" + s + ":" + (o.x0 + (nxC - 1) * s) + "]";
@@ -227,12 +236,13 @@ async function m0Isbildning(o, t, d) {
     const [T, q] = await Promise.all([expVar("air_temperature_ml", rum, nn), expVar("mass_fraction_of_cloud_condensed_water_in_air_ml", rum, nn)]);
     m0Status("Isbildning: hämtar temperatur och molnvatten på modellnivåerna (" + (++klara) + "/" + bitar.length + ") …"); return { a, b, T, q }; };
   const [ps, ...B] = await Promise.all([expVar("surface_air_pressure", "[" + t + ":1:" + t + "][0]" + yx, nC), ...bitar.map(hamtaBit)]);
-  const mx = new Float32Array(nC);
+  const mx = new Float32Array(nC), mf = new Float32Array(nC).fill(NaN);
   for (const bit of B) for (let k = bit.a; k <= bit.b; k++) { const j0 = (k - bit.a) * nC;
-    for (let i = 0; i < nC; i++) { const r = isbHastighet(bit.T[j0 + i], ab.ap[k] + ab.b[k] * ps[i], bit.q[j0 + i]); if (r > mx[i]) mx[i] = r; } }
-  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const cy = Math.min(nyC - 1, Math.round(y / ISB.s)), cx = Math.min(nxC - 1, Math.round(x / ISB.s)); d[y * o.nx + x] = mx[cy * nxC + cx]; }
+    for (let i = 0; i < nC; i++) { const pk = ab.ap[k] + ab.b[k] * ps[i], r = isbHastighet(bit.T[j0 + i], pk, bit.q[j0 + i]); if (r > mx[i]) { mx[i] = r; mf[i] = isbFL(pk); } } }
+  for (let i = 0; i < nC; i++) if (!(mx[i] >= ISB.spar)) mf[i] = NaN;
+  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const cy = Math.min(nyC - 1, Math.round(y / ISB.s)), cx = Math.min(nxC - 1, Math.round(x / ISB.s)), j = cy * nxC + cx; d[y * o.nx + x] = mx[j]; if (fl) fl[y * o.nx + x] = mf[j]; }
   let hogst = 0; for (const r of mx) if (r > hogst) hogst = r;
-  m0Status("Isbildning (BETA) klar (nivå " + kTop + "–64, var 10 km): högst " + hogst.toFixed(1).replace(".", ",") + " cm/h. Egen beräkning (Makkonen) – antaget droppantal 100/cm³, kan avvika från SMHI.");
+  m0Status("Isbildning (BETA) klar (hela modellområdet, nivå " + kTop + "–64, var 10 km, spår från 0,15 cm/h): högst " + hogst.toFixed(1).replace(".", ",") + " cm/h. Egen beräkning (Makkonen) – antaget droppantal 100/cm³, kan avvika från SMHI.");
 }
 
 async function m0Uppdatera() {
@@ -336,9 +346,10 @@ function m0Tips(e) {
   const o = M0F.o, d = M0F.data; if (!o || !d) return false;
   const p = kartPunkt(e), fy = KY - 1 - p.y, y = Math.round((fy - o.y0) / o.s), x = Math.round((p.x - o.x0) / o.s);
   if (y < 0 || y >= o.ny || x < 0 || x >= o.nx) return false;
-  const fmt = (w, pa) => isFinite(w) ? (pa.enh === "ft" || pa.enh === "m" || Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(1).replace(".", ",")) + (pa.enh ? " " + pa.enh : "") : "–";
+  const fmt = (w, pa) => isFinite(w) ? (pa.enh === "ft" || pa.enh === "m" || pa.enh === "FL" || Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(1).replace(".", ",")) + (pa.enh ? " " + pa.enh : "") : "–";
   const i = y * o.nx + x, pa = M0P[M0F.v];
   let t = pa.namn + ": " + (isFinite(d[i]) ? fmt(d[i], pa) : M0F.v === "bas" ? "inga moln" : "–");
+  if (M0F.v === "isb") { const f = m0Cache.get([M0F.dtg, "isbFL", M0F.t, o.y0, o.y1, o.x0, o.x1].join(":")); if (f && isFinite(f[i])) t += " på FL" + p3(Math.round(f[i] / 5) * 5); }
   if (M0F.v2 && M0F.v2 !== "=" && M0F.data2) t += "\n" + M0P[M0F.v2].namn + ": " + fmt(M0F.data2[i], M0P[M0F.v2]);
   const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s);
   visaKTips(t + "\nMedlem 0, " + m0TidText(M0F.t) + "\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E", e.clientX + 14, e.clientY + 14);
