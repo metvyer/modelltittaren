@@ -1062,6 +1062,8 @@ async function probVisa() {
           if (!kb) continue;   // 30/11: inget kom (det-korningen inte klar) -> rakna inte som kompletterat
           for (const [, arr, k] of lad) { await DB.put(k, arr); minneSatt(k, arr); lagat++; } } } catch (x) {}
       if (lagat) { status("Medlem 0 för " + pa.namn.split(",")[0].toLowerCase() + " kompletterad ur det-körningen.", ""); return probVisa(); }
+      // 30/11 (Jakob: "fastnat"): statusraden stod kvar på "Hämtar medlem 0 ..." när det-körningen inte var klar
+      status("Medlem 0:s " + pa.namn.split(",")[0].toLowerCase() + " finns inte i det-körningen hos met.no än – försöker igen om 5 min" + (u.has(ENS_NYA) ? "." : " (visar förra körningens medlem 0 så länge)."), "");
       P.m0Saknas = nyck; clearTimeout(P.m0Tim); P.m0Tim = setTimeout(() => { if (lage === "p") probVisa(); }, 301e3); } }
   // 30/11 (Jakob): saknas medlem 0:s sikt/molnbas (det-korningen inte klar) men forra korningens medlem 0 (= medlem 15)
   // finns -> visa den i MBR0-laget och i MBR0-linjen, med rod varning om att olika korningar jamfors
