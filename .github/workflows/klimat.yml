@@ -1,0 +1,32 @@
+# Modelltittaren - KLIMATARKIV (NYTT 30/11): SMHI:s stationsobservationer, hela historiken, till Cloudflare R2.
+# Startas av mellanservern (/klimat/bestall) nar nagon pa sidan bestaller en station, for hand (Run workflow,
+# stationsnummer med komma) eller en gang i manaden (uppdaterar alla stationer i arkivet: SMHI fyller pa
+# det kontrollerade arkivet manadsvis). Se verktyg/klimat.py.
+name: Klimatarkiv
+
+on:
+  workflow_dispatch:
+    inputs:
+      stationer:
+        description: "SMHI-stationsnummer, komma emellan (t.ex. 97530). Tomt = uppdatera alla i arkivet"
+        default: "97530"
+        required: false
+  schedule:
+    - cron: "23 3 6 * *"
+
+concurrency:
+  group: klimat
+  cancel-in-progress: false
+
+jobs:
+  klimat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Hämta koden
+        uses: actions/checkout@v4
+      - name: Bygg och ladda upp
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+        run: bash verktyg/klimat_till_r2.sh "${{ inputs.stationer }}"
