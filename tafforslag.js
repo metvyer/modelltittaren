@@ -45,7 +45,15 @@ function tfRita() {
   const pp = finns.map(k => TF.data[k].utvardering && TF.data[k].utvardering.poang && TF.data[k].utvardering.poang.total_proc).filter(x => x != null);
   if (pp.length) { const s = document.createElement("p"); s.className = "karttips"; s.textContent = "Dagens snitt: " + Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + " % (" + pp.length + " flygplatser). Klicka på en flygplats för motivering och utvärdering."; box.prepend(s); }
 }
+// 30/11 (Jakob): Experiment delas i två val - TAF-förslag eller graupel. Valet sparas (mt:expVal).
+const tfExpVal = () => lasa("mt:expVal") === "graupel" ? "graupel" : "taf";
+function tfVisaVal() {
+  const v = tfExpVal(); $("expValTaf").setAttribute("aria-pressed", String(v === "taf")); $("expValGraupel").setAttribute("aria-pressed", String(v === "graupel"));
+  $("tfRuta").hidden = v !== "taf"; $("expGraupel").hidden = v !== "graupel";
+  if (typeof lage !== "undefined" && lage === "exp") { if (typeof expLage === "function") expLage("exp"); if (v === "taf" && !TF.datum.length) tfLaddaDatum(); }
+}
 (function tfInit() {
+  if ($("expValTaf")) { $("expValTaf").addEventListener("click", () => { lagra("mt:expVal", "taf"); tfVisaVal(); }); $("expValGraupel").addEventListener("click", () => { lagra("mt:expVal", "graupel"); tfVisaVal(); }); tfVisaVal(); }
   if (!$("tfDatum")) return;
   $("tfDatum").addEventListener("change", e => { TF.val = e.target.value; tfLaddaDag(); });
   $("flikExp").addEventListener("click", () => { if (!TF.datum.length) tfLaddaDatum(); });

@@ -224,8 +224,10 @@ function expKartPunkt(S, ev) {
 
 // ---------------- flik och klick ----------------
 function expLage(nytt) {
-  const pa = nytt === "exp"; $("vyExp").hidden = !pa; $("expRuta").hidden = !pa; $("flikExp").setAttribute("aria-selected", String(pa));
-  if (!pa) { const g = $("kExp"); if (g) g.textContent = ""; return; }
+  // 30/11 (Jakob): två val i Experiment - TAF-förslag eller graupel (tafforslag.js tfExpVal)
+  const taf = typeof tfExpVal === "function" && tfExpVal() === "taf";
+  const pa = nytt === "exp"; $("vyExp").hidden = !pa; $("expRuta").hidden = !pa || taf; $("flikExp").setAttribute("aria-selected", String(pa));
+  if (!pa || taf) { const g = $("kExp"); if (g) g.textContent = ""; return; }
   expUppdatera();
 }
 function expKartKlick(lat, lon) { EXP.lat = lat; EXP.lon = lon; EXP.punkt = null; $("expProfil").hidden = true; expSpara(); expUppdatera(); }

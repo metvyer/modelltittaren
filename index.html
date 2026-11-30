@@ -641,12 +641,14 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div id="brPunkt" class="brpunkt" hidden></div>
 </div>
 <div id="vyExp" hidden>
+  <div class="pkontroller" role="group" aria-label="Välj experiment"><span class="karttips">Experiment:</span><button class="sek" id="expValTaf" aria-pressed="true">TAF-förslag</button><button class="sek" id="expValGraupel" aria-pressed="false">Graupel i kolumnen</button></div>
   <div class="strram" id="tfRuta" style="margin-bottom:10px">
     <h3 class="exprub" style="margin-top:0">Automatiskt genererade TAF-förslag – inte riktiga TAF</h3>
     <p class="karttips" style="margin-top:0">Varje morgon ca 05Z görs ett förslag för 06–15Z för de 12 TAF-flygplatserna ur MEPS-ensemblen, METAR, SMHI-observationer, VViS, radar, satellit och klimatstatistik. Den riktiga TAF:en används inte. Efter 15Z utvärderas förslaget mot METAR. Experiment – inte för operativt bruk.</p>
     <div class="pkontroller"><div class="falt"><label for="tfDatum">Datum</label><select id="tfDatum"></select></div></div>
     <div id="tfInnehall"></div>
   </div>
+  <div id="expGraupel">
   <h3 class="exprub">Graupel i kolumnen – bara medlem 0 (MEPS, ingen ensemble)</h3>
   <p class="karttips" style="margin-top:0">Klicka på kartan där du vill titta. Graupel hämtas på alla 65 modellnivåer i en ruta runt punkten (2,5 km) för vald timme. Kartorna och kolumnens profil visas under kartan.</p>
   <div class="pkontroller">
@@ -659,6 +661,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
   <dl class="info"><dt>Körning</dt><dd id="expKorn">–</dd><dt>Status</dt><dd id="expStatus">–</dd></dl>
   <p class="psam" id="expSam"></p>
+  </div>
 </div>
 <!-- NYTT 30/11: Observationer (obsv.js) -->
 <div id="vyObsv" hidden>
@@ -3068,7 +3071,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261121-1900"></script>
 <script src="obs.js?v=20261130-1200"></script>
-<script src="exp.js?v=20261123-0945"></script>
+<script src="exp.js?v=20261130-1415"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>
 <script src="omr.js?v=20261123-1115"></script>
@@ -3078,7 +3081,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1410"></script><script src="tafforslag.js?v=20261130-1400"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1410"></script><script src="tafforslag.js?v=20261130-1415"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
