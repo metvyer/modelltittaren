@@ -452,7 +452,7 @@ async function klTafKoll() {
   if (!KL.meta) { klStatus(T.icao + ": stationen (" + klNamn(KL.st) + ") finns inte i arkivet än – tryck \"Hämta till arkivet\" och sedan Kolla TAF igen."); const b = $("klBestall"); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); return; }
   const man = +$("klTafManad").value, ar = new Date().getUTCFullYear(), datum = new Date(Date.UTC(ar, man, Math.min(T.dag, 28 + (man === 1 ? 0 : 2)), T.h0));
   const metar = KL.meta.kalla === "metar", takS = $("klTafMoln").value === "bas" && !metar ? "bas" : "tak";
-  const D = await klLadda(["ff", "dd", "fx", "vis", takS, "rr"]);   // (tak laddar molnlagren 28-33, 16 och 36) const m = KL.meta, mitt = klMittDag(datum), dd = +KL.dagar || 15, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
+  const D = await klLadda(["ff", "dd", "fx", "vis", takS, "rr"]); const m = KL.meta, mitt = klMittDag(datum), dd = +KL.dagar || 15, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
   const rad = []; const pr = x => klTal(x, x < 10 ? 1 : 0) + " %";
   for (const g of T.grupper) {
     const tim = new Set(); for (let k = g.fran; k < g.till; k++) tim.add((T.h0 + k) % 24); if (!tim.size) continue;
