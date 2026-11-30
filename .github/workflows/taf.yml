@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       del:
-        description: "underlag, officiell eller utfall"
+        description: "underlag, officiell, utfall eller dag"
         default: "underlag"
         required: true
 
@@ -42,18 +42,21 @@ jobs:
       - name: Officiell TAF (privat, bara artefakt)
         if: inputs.del == 'officiell'
         run: python3 verktyg/taf_utfall.py officiell
+      - name: Dagens TAF:ar och METAR för ESCM (privat, bara artefakt)
+        if: inputs.del == 'dag'
+        run: python3 verktyg/taf_utfall.py dag ESCM
       - name: Datum
         id: d
         run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-      - name: Spara artefakt (officiell)
-        if: inputs.del == 'officiell'
+      - name: Spara artefakt (officiell / dag)
+        if: inputs.del == 'officiell' || inputs.del == 'dag'
         uses: actions/upload-artifact@v4
         with:
-          name: taf-officiell-${{ steps.d.outputs.datum }}
+          name: taf-${{ inputs.del }}-${{ steps.d.outputs.datum }}
           path: ut/privat
           retention-days: 90
       - name: Till grenen taf-data
-        if: inputs.del != 'officiell'
+        if: inputs.del != 'officiell' && inputs.del != 'dag'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -15,7 +15,18 @@ if lage == "officiell":
     os.makedirs("ut/privat/" + datum, exist_ok=True)
     txt = get(AWC + "taf?ids=" + ",".join(FLYG) + "&format=raw")
     open("ut/privat/" + datum + "/officiell.txt", "w").write("# hämtad " + nu.strftime("%Y-%m-%dT%H:%MZ") + "\n" + txt)
-    print(txt)
+    print("officiella TAF:ar sparade (privat artefakt), rader:", len(txt.splitlines()))   # 30/11: skrivs INTE ut i loggen (publik)
+elif lage == "dag":   # 30/11: dagens utgivna TAF:ar + METAR för en flygplats (argument 2) -> BARA privat artefakt, inget i loggen
+    k = sys.argv[2] if len(sys.argv) > 2 else "ESCM"; os.makedirs("ut/privat/" + datum, exist_ok=True); ut = []
+    d0 = nu.strftime("%Y-%m-%d")
+    for namn, u in [("awc_aktuell", AWC + "taf?ids=" + k + "&format=raw")] + \
+                   [("awc_utgiven_" + h, AWC + "taf?ids=" + k + "&format=raw&time=issue&date=" + nu.strftime("%Y%m%d") + "_" + h + "00") for h in ["0000", "0300", "0600", "0900", "1200", "1500", "1800", "2100"]] + \
+                   [("iem_taf", "https://mesonet.agron.iastate.edu/cgi-bin/request/taf.py?station=" + k + "&sts=" + d0 + "T00:00Z&ets=" + d0 + "T23:59Z&fmt=tsv"),
+                    ("awc_metar", AWC + "metar?ids=" + k + "&format=raw&hours=24")]:
+        try: txt = get(u); st = "ok"
+        except Exception as e: txt = ""; st = "fel " + str(e)[:80]
+        ut.append("### " + namn + " (" + st + ")\n" + txt.strip() + "\n"); print(namn, st, len(txt))
+    open("ut/privat/" + datum + "/dag_" + k + ".txt", "w").write("\n".join(ut))
 else:
     os.makedirs("ut/taf/" + datum, exist_ok=True)
     timmar = max(1, nu.hour - 4)
