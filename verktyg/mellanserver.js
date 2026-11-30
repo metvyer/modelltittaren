@@ -1,4 +1,4 @@
-// Modelltittaren – mellanserver (Cloudflare Worker) till thredds.met.no och aviationweather.gov
+// Modelltittaren – mellanserver (Cloudflare Worker) till thredds.met.no och aviationweather.gov (+ SMHI öppna data för observationer, 30/11)
 // Hämtar MEPS-data och METAR åt sidan metvyer.github.io/modelltittaren när källan inte nås direkt.
 // Släpper bara igenom läsning (GET) av MEPS-filer i katalogen mepslatest och METAR, och bara från vår sida.
 // Ingen nyckel, inget lösenord. Data från MET Norway (CC BY 4.0) och NOAA aviationweather.gov.
@@ -198,6 +198,50 @@ export class Kalla extends WorkerEntrypoint {
 const SMHI_RADAR = "https://opendata-download-radar.smhi.se/api/version/latest/area/sweden/product/comp";
 const SMHI_SPARA_H = 6;          // D1 (gammalt, tas bort efterhand)
 const SMHI_R2_H = 48;            // NYTT 23/11: i R2 sparas 48 h (radar/smhi/<t>.png)
+// ---------------- OBSERVATIONER (NYTT 30/11) ----------------
+// SMHI metobs, "senaste timmen, alla stationer", en parameter per anrop. Parametrar (SMHI:s nummer):
+// 1 T, 39 Td, 3 vindriktning, 4 vind (10 min, m/s), 21 by (max, m/s), 12 sikt (m), 13 rådande väder (kod), 16 total molnmängd (%),
+// 36 lägsta molnbas (m), 37 lägsta molnbas min 15 min (m), 28/29 30/31 32/33 molnlager 1-3 bas (m) / mängd (oktas, 9 = skymd),
+// 9 tryck havsnivå (hPa), 7 nederbörd 1 h (mm), 14 nederbörd 15 min (mm, 4 värden).
+const SMHI_OBS = "https://opendata-download-metobs.smhi.se/api/version/1.0";
+const OBS_PARAM = [1, 39, 3, 4, 21, 12, 13, 16, 36, 37, 28, 29, 30, 31, 32, 33, 9, 7, 14];
+const OBS_SERIE = [1, 39, 3, 4, 21, 12, 36, 16, 7, 9, 13];
+const OBS_METAR_BBOX = "54,4,71.5,32";   // Norden + Baltikum + norra Tyskland/Polen (lat0,lon0,lat1,lon1)
+const obsNyckel = d => "obs/" + d.getUTCFullYear() + "/" + String(d.getUTCMonth() + 1).padStart(2, "0") + "/" + String(d.getUTCDate()).padStart(2, "0") + "/" + String(d.getUTCHours()).padStart(2, "0") + ".json.gz";
+// METAR (AWC json) -> kompakt: id, namn, lat, lon, tid, raw, T, Td, vind (grader, kt, by kt), sikt (m ur raw), väder, moln [[täckning, bas ft]]
+function obsMetar(m) {
+  const raw = m.rawOb || "", sm = raw.match(/\s(\d{4})(?:NDV)?\s/), cav = /\sCAVOK\b/.test(raw);
+  return { id: m.icaoId, n: m.name || "", lat: m.lat, lon: m.lon, t: (m.obsTime || 0) * 1000, raw, T: m.temp, Td: m.dewp,
+    dd: m.wdir === "VRB" ? null : m.wdir, ff: m.wspd, fx: m.wgst || null, vis: cav ? 9999 : sm ? +sm[1] : null, wx: m.wxString || "",
+    cl: cav ? [] : (m.clouds || []).map(c => [c.cover, c.base]) , vv: /\sVV(\d{3})/.test(raw) ? +raw.match(/\sVV(\d{3})/)[1] * 100 : null };
+}
+async function obsHamta() {
+  const st = {}, t0 = Date.now(); let tid = 0;
+  await Promise.all(OBS_PARAM.map(async p => {
+    try { const r = await fetch(SMHI_OBS + "/parameter/" + p + "/station-set/all/period/latest-hour/data.json", { headers: UA }); if (!r.ok) return;
+      const j = await r.json();
+      for (const s of j.station || []) { const v = (s.value || []).filter(x => x.value !== null && x.value !== ""); if (!v.length) continue;
+        const o = st[s.key] || (st[s.key] = { id: s.key, n: s.name, lat: s.latitude, lon: s.longitude, h: s.height, v: {} });
+        if (p === 14) o.v[14] = v.map(x => [x.date, +x.value]); else { const x = v[v.length - 1]; o.v[p] = +x.value; if (x.quality !== "G") (o.q || (o.q = [])).push(p); tid = Math.max(tid, x.date); } }
+    } catch (e) {}
+  }));
+  let metar = [];
+  try { const r = await fetch(AWC + "metar?bbox=" + OBS_METAR_BBOX + "&format=json&hours=2", { headers: UA }); const j = r.ok ? await r.json() : [];
+    const senast = {}; for (const m of Array.isArray(j) ? j : []) if (!senast[m.icaoId] || m.obsTime > senast[m.icaoId].obsTime) senast[m.icaoId] = m;
+    metar = Object.values(senast).map(obsMetar); } catch (e) {}
+  return { t: tid, hamtad: Date.now(), ms: Date.now() - t0, kalla: "SMHI öppna data (CC BY 4.0), METAR via aviationweather.gov", st: Object.values(st), metar };
+}
+// cron var 5:e minut: mellan :40 och :59 sparas senaste timmen till R2 (om den inte redan finns och SMHI har den) - FOR ALLTID
+async function obsSamla(env) {
+  if (!env.R2) return "ingen R2"; const nu = new Date(); if (nu.getUTCMinutes() < 40) return "vantar till :40";
+  const d = new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth(), nu.getUTCDate(), nu.getUTCHours())), nyck = obsNyckel(d);
+  if (await env.R2.head(nyck)) return "fanns " + nyck;
+  const o = await obsHamta(); if (o.t < d.getTime()) return "SMHI har inte " + d.toISOString() + " an (senast " + new Date(o.t).toISOString() + ")";
+  const gz = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  await env.R2.put(nyck, gz, { httpMetadata: { contentType: "application/json", contentEncoding: "gzip" } });
+  return "sparad " + nyck + " " + gz.byteLength + " B, " + o.st.length + " st + " + o.metar.length + " METAR";
+}
+
 async function smhiSamla(env) {
   if (!env.DB) return "ingen DB";
   const j = await (await fetch(SMHI_RADAR + ".json", { headers: UA })).json();
@@ -269,6 +313,7 @@ async function ghForhamta(env, tvinga) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(smhiSamla(env).catch(e => console.log("smhiSamla", e)));
+    ctx.waitUntil(obsSamla(env).then(x => console.log("obsSamla", x)).catch(e => console.log("obsSamla", e)));   // 30/11: observationer varje timme
     ctx.waitUntil(ghForhamta(env).catch(e => console.log("ghForhamta", e)));
   },
   async fetch(req, env, ctx) {
@@ -610,6 +655,53 @@ export default {
     // Alla stationer i ett anrop, cache 5 min -> Trafikverket far hogst ett par anrop per 5 min oavsett antal tittare.
     // GET /vvis/historik?id=<station>&h=6|24|72 -> {n, obs: [{t, ty, tl, td, r (regn mm), s (sno vatten mm), p (period min), nb}]}, cache 5 min per station.
     // ?ra=1 visar ratt svar fran Trafikverket (felsokning, utan nyckel).
+    // NYTT 30/11: OBSERVATIONER (fliken Observationer). Kallor direkt fran instituten: SMHI oppna data (CC BY 4.0) + METAR (AWC).
+    //  GET /obs                 -> senaste timmen, alla SMHI-stationer ihopslagna per station + METAR Norden (cache 10 min)
+    //  GET /obs/st?id=97510     -> SMHI-station senaste dygnet (tidsserie), cache 10 min
+    //  GET /obs/metar?id=ESCM   -> METAR senaste 24 h for en flygplats (AWC json), cache 10 min
+    //  GET /obs/arkiv?t=YYYYMMDDHH -> sparad timme ur R2 (obs/YYYY/MM/DD/HH.json.gz), sparas av cron varje timme FOR ALLTID
+    //  GET /obs/arkivlista      -> vilka timmar som finns de senaste 48 h
+    if (url.pathname === "/obs" || url.pathname.startsWith("/obs/")) {
+      const jsonSvar = (b, extra) => new Response(b, { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=300", ...(extra || {}) } });
+      try {
+        if (url.pathname === "/obs") {
+          const ck = new Request("https://obs.cache/v1/senaste"); let sv = await caches.default.match(ck);
+          if (!sv) { const d = await obsHamta(); sv = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
+          return jsonSvar(await sv.text());
+        }
+        if (url.pathname === "/obs/st") {
+          const id = (url.searchParams.get("id") || "").replace(/[^0-9]/g, "").slice(0, 8); if (!id) return jsonSvar("{}", { "Cache-Control": "no-store" });
+          const ck = new Request("https://obs.cache/v1/st/" + id); let sv = await caches.default.match(ck);
+          if (!sv) {
+            const ut = {}; await Promise.all(OBS_SERIE.map(async p => { try { const r = await fetch(SMHI_OBS + "/parameter/" + p + "/station/" + id + "/period/latest-day/data.json", { headers: UA });
+              if (r.ok) { const j = await r.json(); ut[p] = (j.value || []).map(v => [v.date, v.value === null || v.value === "" ? null : +v.value, v.quality]); } } catch (e) {} }));
+            sv = new Response(JSON.stringify({ id, serie: ut }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone()));
+          }
+          return jsonSvar(await sv.text());
+        }
+        if (url.pathname === "/obs/metar") {
+          const id = (url.searchParams.get("id") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4); if (id.length !== 4) return jsonSvar("[]", { "Cache-Control": "no-store" });
+          const ck = new Request("https://obs.cache/v1/metar/" + id); let sv = await caches.default.match(ck);
+          if (!sv) { const r = await fetch(AWC + "metar?ids=" + id + "&format=json&hours=24", { headers: UA }); const j = r.ok ? await r.json().catch(() => []) : [];
+            sv = new Response(JSON.stringify((Array.isArray(j) ? j : []).map(obsMetar)), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
+          return jsonSvar(await sv.text());
+        }
+        if (url.pathname === "/obs/arkiv") {
+          const t = (url.searchParams.get("t") || "").replace(/[^0-9]/g, ""); if (t.length !== 10 || !env.R2) return jsonSvar("{}", { "Cache-Control": "no-store" });
+          const o = await env.R2.get("obs/" + t.slice(0, 4) + "/" + t.slice(4, 6) + "/" + t.slice(6, 8) + "/" + t.slice(8, 10) + ".json.gz");
+          if (!o) return new Response("{}", { status: 404, headers: { ...cors, "Content-Type": "application/json" } });
+          const txt = await new Response(o.body.pipeThrough(new DecompressionStream("gzip"))).text();
+          return jsonSvar(txt, { "Cache-Control": "public, max-age=86400" });
+        }
+        if (url.pathname === "/obs/arkivlista") {
+          if (!env.R2) return jsonSvar("[]");
+          const ut = []; for (let h = 0; h < 48; h++) { const d = new Date(Date.now() - h * 3600e3); const nyck = obsNyckel(d); if (await env.R2.head(nyck)) ut.push(nyck.slice(4, 17).replace(/\//g, "").replace(".js", "")); }
+          return jsonSvar(JSON.stringify(ut), { "Cache-Control": "public, max-age=300" });
+        }
+      } catch (e) { return new Response(JSON.stringify({ fel: String(e) }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } }); }
+      return new Response("{}", { status: 404, headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
     if (url.pathname === "/vvis" || url.pathname === "/vvis/historik") {
       if (!env.TRV_NYCKEL) return new Response("[]", { status: 503, headers: { ...cors, "Content-Type": "application/json" } });
       const ra = url.searchParams.get("ra") === "1", hist = url.pathname === "/vvis/historik";
