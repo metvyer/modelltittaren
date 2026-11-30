@@ -337,18 +337,21 @@ function obvStatRita() {
   for (const [k, L] of grupper) { const c = new Array(nb).fill(0); for (const [x] of L) { let i = kanter.findIndex((e, j) => j < nb && x >= e && x < kanter[j + 1]); if (i < 0) i = x < kanter[0] ? 0 : nb - 1; c[i]++; } rakna[k] = c; }
   // tomma kanter i ändarna (fasta skalor) tas bort
   let i0 = 0, i1 = nb - 1; const tot = i => kalla.reduce((a, k) => a + rakna[k][i], 0); while (i0 < i1 && !tot(i0)) i0++; while (i1 > i0 && !tot(i1)) i1--;
-  const W = 360, H = 150, xL = 30, xR = W - 6, yT = 8, yB = H - 34, bw = (xR - xL) / (i1 - i0 + 1), ymax = Math.max(1, ...kalla.flatMap(k => rakna[k].slice(i0, i1 + 1)));
+  const W = 360, H = 150, xL = 30, xR = W - 6, yT = 8, yB = H - 34, bw = (xR - xL) / (i1 - i0 + 1);
+  // andel (%) av varje källas stationer - annars drunknar SMHI/METAR bland 700+ VViS
+  const antal = {}; for (const k of kalla) antal[k] = rakna[k].reduce((a, b) => a + b, 0);
+  const pr = (k, i) => 100 * rakna[k][i] / Math.max(1, antal[k]), ymax = Math.max(5, ...kalla.flatMap(k => rakna[k].slice(i0, i1 + 1).map((_, j) => pr(k, i0 + j))));
   sv.setAttribute("viewBox", "0 0 " + W + " " + H); const fg = ledFarg("--fg"), dim = ledFarg("--dim"), grid = ledFarg("--grid");
   const Y = c => yB - c / ymax * (yB - yT);
-  for (const c of [0, Math.ceil(ymax / 2), ymax]) { sv.appendChild(el("line", { x1: xL, x2: xR, y1: Y(c), y2: Y(c), stroke: grid, "stroke-width": 0.5 })); sv.appendChild(el("text", { x: xL - 4, y: Y(c) + 3, "font-size": 9, "text-anchor": "end", fill: dim }, String(c))); }
+  for (const c of [0, Math.round(ymax / 2), Math.round(ymax)]) { sv.appendChild(el("line", { x1: xL, x2: xR, y1: Y(c), y2: Y(c), stroke: grid, "stroke-width": 0.5 })); sv.appendChild(el("text", { x: xL - 4, y: Y(c) + 3, "font-size": 9, "text-anchor": "end", fill: dim }, c + " %")); }
   const fake = c => p === "spr" ? { T: c, Td: 0 } : p === "vis" ? { vis: c * 1000 } : { [p]: c };
   for (let i = i0; i <= i1; i++) {
     const a = kanter[i], b = kanter[i + 1], mitt = isFinite(b) ? (a + b) / 2 : a + 1, farg = obvFarg(fake(mitt), p) || "#cbd5e1", x0 = xL + (i - i0) * bw, sb = (bw - 2) / kalla.length;
-    kalla.forEach((k, j) => { const c = rakna[k][i]; if (!c) return; const r = el("rect", { x: x0 + 1 + j * sb, y: Y(c), width: Math.max(1, sb - 0.6), height: yB - Y(c), fill: farg, stroke: OBV_KALLA[k][1], "stroke-width": 1.2 });
-      const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = OBV_KALLA[k][0] + ": " + c + " st, " + f(a) + (isFinite(b) ? "–" + f(b) : "+") + " " + enh; r.appendChild(t); sv.appendChild(r); });
-    const steg = Math.ceil((i1 - i0 + 1) / 9); if ((i - i0) % steg === 0) sv.appendChild(el("text", { x: x0, y: yB + 11, "font-size": 9, "text-anchor": "middle", fill: dim }, p === "bas" ? String(a / 100) : f(a))); }
+    kalla.forEach((k, j) => { const c = rakna[k][i]; if (!c) return; const q = pr(k, i); const r = el("rect", { x: x0 + 1 + j * sb, y: Y(q), width: Math.max(1, sb - 0.6), height: yB - Y(q), fill: farg, stroke: OBV_KALLA[k][1], "stroke-width": 1.2 });
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = OBV_KALLA[k][0] + ": " + c + " st (" + Math.round(q) + " %), " + f(a) + (isFinite(b) ? "–" + f(b) : "+") + " " + enh; r.appendChild(t); sv.appendChild(r); });
+    const steg = Math.ceil((i1 - i0 + 1) / 9); if ((i - i0) % steg === 0) sv.appendChild(el("text", { x: x0, y: yB + 11, "font-size": 9, "text-anchor": "middle", fill: dim }, p === "bas" ? String(a / 100) : Number.isInteger(a) ? obvTal(a) : f(a))); }
   sv.appendChild(el("line", { x1: xL, x2: xR, y1: yB, y2: yB, stroke: fg, "stroke-width": 0.8 }));
-  sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, pn + " (" + (p === "bas" ? "hft" : enh) + ") · antal stationer per klass · kontur: " + kalla.map(k => OBV_KALLA[k][0]).join(", ")));
+  sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, pn + " (" + (p === "bas" ? "hft" : enh) + ") · andel av källans stationer · kontur: " + kalla.map(k => OBV_KALLA[k][0]).join(", ")));
 }
 // ---------------- flik, karta, klick ----------------
 function obvLage(nytt) {
