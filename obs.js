@@ -439,7 +439,7 @@ function kartLegend() {
 // ===================================================================
 (function obsForm() {
   const ram = document.querySelector(".kartram"); if (!ram || !window.ResizeObserver) return;
-  const FLIKAR = ["th", "p", "m0", "taf", "sat", "rad", "brand", "led"];
+  const FLIKAR = ["th", "p", "m0", "taf", "sat", "rad", "brand", "led", "obsv"];   // 30/11: + Observationer
   const flik = () => (typeof fav !== "undefined" && fav) ? "f" : lage;
   const formbar = () => FLIKAR.includes(lage) && matchMedia("(min-width: 861px)").matches;
   const nyckel = () => "mt:form:" + flik();

@@ -82,6 +82,10 @@ function obvVarde(s, v) {
 // Forenklade synopsymboler ritade fran den METAR-lika texten (fran SMHI-koden eller METAR). Viktigaste gruppen valjs:
 // aska > underkylt > skurar/hagel > nederbord > snodrev > dimma > dis/rok. Styrka: - = 1 tecken, ingen = 2, + = 3.
 // VC = inom parentes, RE (senaste timmen) = "]" efter. Enhet: rutan ar ca 10 x 10 (u = skala), mitten i (cx, cy).
+// 30/11 (Jakob): dis grå, dimma gul - båda röda under 0 °C (eller FZ). Övrigt som texten.
+function obvSymFarg(wx, T, annars) {
+  const grp = String(wx || "").split(/\s+/), bara = grp.every(q => /BR|HZ|FU|FG/.test(q));
+  if (!bara) return annars; if (/FZ/.test(wx) || T < 0) return "#dc2626"; return /FG/.test(wx) ? "#ca8a04" : "#6b7280"; }
 function obvWxSym(g, cx, cy, u, wx, farg) {
   const grp = String(wx || "").split(/\s+/).filter(Boolean); if (!grp.length) return;
   const vikt = t => /TS/.test(t) ? 7 : /FZ(RA|DZ|UP)/.test(t) ? 6 : /GR|GS|SH|PL/.test(t) ? 5 : /RA|DZ|SN|SG|UP|IC/.test(t) ? 4 : /BL|DR/.test(t) ? 3 : /FG/.test(t) ? 2 : /BR|HZ|FU/.test(t) ? 1 : 0;
@@ -142,11 +146,12 @@ function obvRita() {
       else if (n > 0) { const a = n / 8 * 2 * Math.PI; g.appendChild(el("path", { d: "M" + x + " " + y + "L" + x + " " + (y - r) + "A" + r + " " + r + " 0 " + (a > Math.PI ? 1 : 0) + " 1 " + (x + r * Math.sin(a)) + " " + (y - r * Math.cos(a)) + "Z", fill: "#111" })); } }
     else g.appendChild(el("text", { x, y: y + 3 * px, "font-size": 7 * px, "text-anchor": "middle", fill: "#555" }, "?"));
     if (valdSt) g.appendChild(el("circle", { cx: x, cy: y, r: 13 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2 * px }));
-    txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), "#dc2626", "end"); txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
+    txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), s.T < 0 ? "#2563eb" : "#dc2626", "end");   // 30/11: blå under 0 °C
+    txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
     const visT = fin(s.vis) ? (s.vis >= 9999 ? "" : s.vis >= 5000 ? Math.round(s.vis / 1000) + "km" : String(Math.round(s.vis / 100) * 100)) : "";
     const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), wxF, "middle");
     // 30/11: vadersymbol framfor raden (sikt + vader)
-    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 8 * px, y + 18.5 * px, px * 1.3, s.wx, wxF); }
+    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 8 * px, y + 18.5 * px, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, wxF)); }
     const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
     txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
     if (fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
@@ -243,7 +248,7 @@ function obvRitaSerie() {
   const rv = P.rr.map(x => x[1]).filter(isFinite), rmax = Math.max(1, Math.ceil(Math.max(...rv, 0)));
   Y = panel(417, 70, "Nederbörd per timme (mm) och väder", 0, rmax); const bw = (xR - xL) / 24 * 0.7;
   for (const [t, v] of P.rr) if (v > 0 && t >= t0) S.appendChild(el("rect", { x: X(t) - bw, y: Y(v), width: bw, height: Y(0) - Y(v), fill: "#16a34a" }));
-  let senX = -99; for (const [t, w] of P.wx) { if (!w || t < t0) continue; const x = X(t); if (x - senX < 22) continue; senX = x; const wf = /FZ|TS/.test(w) ? "#dc2626" : "#1d4ed8"; S.appendChild(el("text", { x, y: 417 + 66, "font-size": 8.5, "text-anchor": "middle", fill: wf, "font-weight": 700 }, w)); obvWxSym(S, x, 417 + 52, 1.1, w, wf); }
+  let senX = -99; for (const [t, w] of P.wx) { if (!w || t < t0) continue; const x = X(t); if (x - senX < 22) continue; senX = x; const wf = /FZ|TS/.test(w) ? "#dc2626" : "#1d4ed8", tT = (P.T.find(q => q[0] === t) || [])[1]; S.appendChild(el("text", { x, y: 417 + 66, "font-size": 8.5, "text-anchor": "middle", fill: wf, "font-weight": 700 }, w)); obvWxSym(S, x, 417 + 52, 1.1, w, obvSymFarg(w, tT, wf)); }
   ax(Y, [0, rmax], 417, "mm");
   for (let t = Math.ceil(t0 / 3 / 3600e3) * 3 * 3600e3; t <= t1; t += 3 * 3600e3) S.appendChild(el("text", { x: X(t), y: H - 16, "font-size": 9.5, "text-anchor": "middle", fill: dim }, p2(new Date(t).getUTCHours()) + "Z"));
   $("obvSerieInfo").textContent = "Senaste dygnet" + (OBV.serie.s.typ === "m" ? " (METAR, var 30:e min)" : " (SMHI timvärden)") + ".";
