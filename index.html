@@ -417,13 +417,25 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 </head>
 <body>
 <div class="testrad" role="note">TESTSIDA – under utveckling, inte för operativt bruk</div>
-<h1>Modelltittaren <small id="underrubrik">Tid-höjd · AROME 2,5 km (MEPS medlem 0)</small> <span class="rubknappar"><button class="sek liten" id="omKnapp" title="Vad finns på sidan?">ℹ Om sidan</button></span></h1>
+<h1>Modelltittaren <small id="underrubrik">Tid-höjd · AROME 2,5 km (MEPS medlem 0)</small> <span class="rubknappar"><button class="sek liten" id="omKnapp" hidden title="Vad finns på sidan?">ℹ Om sidan</button></span></h1>
 <!-- Testskylt: vid start och vid flikbyte, hogst var 30:e minut (24/11) -->
 <!-- 27/11 (Jakob): EN ruta - samma text vid start och nar den kommer igen (vid flikbyte, hogst var 30:e minut) och via "Om sidan".
      Ideladan borttagen. -->
+<!-- 30/11 (Jakob): tillbaka till standardinforutan (testvarningen) vid start och vid flikbyte, hogst var 30:e minut -->
 <div id="testskylt" class="testskylt" hidden role="dialog" aria-modal="true" aria-labelledby="testskyltRubrik">
+  <div class="testruta">
+    <h2 id="testskyltRubrik">Testsida – inte för operativt bruk</h2>
+    <p>Modelltittaren är en testsida och den är under utveckling. Data kan saknas, vara försenade eller tolkas fel, och funktioner ändras utan förvarning.</p>
+    <p><b>Använd inte sidan som underlag för operativa beslut eller prognoser.</b> Använd ordinarie verktyg och produkter.</p>
+    <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Satellit: EUMETSAT. Radar: SMHI, met.no. AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
+    <button id="testskyltOk">Jag förstår</button>
+  </div>
+</div>
+<!-- 30/11 (Jakob): valkomstrutan slackt (visas inte, ingen knapp) - ligger kvar for att kunna tandas igen -->
+<div id="valkommen" class="testskylt" hidden role="dialog" aria-modal="true" aria-labelledby="valkommenRubrik">
   <div class="testruta valkruta">
-    <h2 id="testskyltRubrik">Välkommen till Modelltittaren</h2>
+    <h2 id="valkommenRubrik">Välkommen till Modelltittaren</h2>
     <p class="valkvarn"><b>Testsida under utveckling – inte för operativt bruk.</b> Data kan saknas, vara försenade eller tolkas fel, och funktioner ändras utan förvarning. Använd ordinarie verktyg och produkter som underlag för beslut och prognoser.</p>
     <p>Här kan du titta på MEPS – både ensemblen och medlem 000 (det-körningen) – i 2,5 km, och en hel del annat.</p>
     <ul>
@@ -439,7 +451,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
     <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Satellit: EUMETSAT. Radar: SMHI, met.no. AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
     <p style="text-align:right"><i>/JIn</i></p>
-    <button id="testskyltOk">Jag förstår</button>
+    <button id="valkommenOk">Jag förstår</button>
   </div>
 </div>
 <div class="flikar" role="tablist" aria-label="Vy">
@@ -941,7 +953,9 @@ function visaTestskylt(start) { const t = $("testskylt"); if (!t) return; if (!s
   if (Date.now() - testskyltSen() < TESTSKYLT_MIN * 60e3) return;
   t.hidden = false; lagra("mt:testskylt", String(Date.now())); const b = $("testskyltOk"); if (b) setTimeout(() => b.focus(), 0); }
 document.addEventListener("DOMContentLoaded", () => { const b = $("testskyltOk"); if (b) b.addEventListener("click", () => { $("testskylt").hidden = true; });
-  $("omKnapp").addEventListener("click", () => { $("testskylt").hidden = false; lagra("mt:testskylt", String(Date.now())); });   // "Om sidan" visar samma ruta
+  // 30/11 (Jakob): "Om sidan" slackt (knappen dold). Tands den igen visar den valkomstrutan.
+  $("omKnapp").addEventListener("click", () => { $("valkommen").hidden = false; });
+  $("valkommenOk").addEventListener("click", () => { $("valkommen").hidden = true; });
   visaTestskylt(true);
 });
 let visaNiv = lasa("mt:visaNiv") === "ja";
