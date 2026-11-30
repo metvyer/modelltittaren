@@ -410,6 +410,7 @@ function klLageVal(l) {
   for (const [k, id, del] of [["fraga", "klLageFraga", "klFragaDel"], ["fragaplus", "klLagePlus", null], ["taf", "klLageTaf", "klTafDel"], ["forlopp", "klLageForlopp", "klForloppDel"]]) {
     $(id).setAttribute("aria-pressed", String(l === k)); if (del) $(del).hidden = k === "fraga" ? !(l === "fraga" || l === "fragaplus") : l !== k; }
   $("klTimRad").hidden = !(l === "fraga" || l === "fragaplus");
+  const vt = $("klVillkorText"); if (vt) vt.textContent = l === "fragaplus" ? "(alla ska gälla – var och en på sin station och sin tid: samma timme som frågan, eller så många timmar tidigare som anges)" : "(alla ska gälla samma timme)";
   klVillkorRita();   // 30/11: Fråga+ visar station och tidsförskjutning per villkor
   $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
 }
