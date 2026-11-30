@@ -162,7 +162,18 @@ function klVillkorRita() {
       const [x1, y1] = P(a1), [x2, y2] = P(a1 + sp); const t_ = document.createElementNS("http://www.w3.org/2000/svg", "title"); t_.textContent = "Vind från " + Math.round(a1) + "° till " + Math.round((a1 + sp) % 360) + "° (medurs)";
       kompass.appendChild(el("path", { d: "M0 0L" + x1 + " " + y1 + "A9 9 0 " + (sp > 180 ? 1 : 0) + " 1 " + x2 + " " + y2 + "Z", fill: "rgba(37,99,235,.45)", stroke: "#1d4ed8", "stroke-width": 0.8 })); kompass.appendChild(t_); };
     for (const x of [s, op, a, b]) x.addEventListener("input", ritaK); s.addEventListener("change", ritaK); op.addEventListener("change", ritaK); ritaK();
-    rad.append(s, op, a, och, b, kompass, bort); box.appendChild(rad); });
+    rad.append(s, op, a, och, b, kompass);
+    // 30/11 (Jakob "Kör"): Fråga+ - villkoret kan gälla en annan station och/eller timmar tidigare
+    if (KL.lage === "fragaplus") {
+      const st = document.createElement("select"); st.title = "Station för villkoret"; st.style.maxWidth = "13em";
+      st.add(new Option("på huvudstationen", ""));
+      for (const x of (KL.idx ? KL.idx.stationer : [])) if (x.id !== KL.st) st.add(new Option("på " + klNamn(x.id, x.namn) + ((x.kalla || "smhi") === "metar" ? " (METAR)" : ""), x.id));
+      st.value = v.st || ""; if (st.selectedIndex < 0) st.value = "";
+      const dt = document.createElement("input"); dt.className = "koord"; dt.inputMode = "numeric"; dt.style.width = "3em"; dt.value = v.dt || 0; dt.title = "Hur många timmar FÖRE frågans tid villkoret ska gälla (0 = samma tid)";
+      const dtT = document.createElement("span"); dtT.className = "karttips"; dtT.textContent = "h tidigare";
+      st.addEventListener("change", () => { v.st = st.value; klSpara(); }); dt.addEventListener("input", () => { v.dt = dt.value; klSpara(); });
+      rad.append(st, dt, dtT); }
+    rad.append(bort); box.appendChild(rad); });
 }
 const klNum = x => parseFloat(String(x).replace(",", ".").replace("−", "-"));
 function klUppfyller(v, x) {
@@ -266,8 +277,21 @@ async function klRakna() {
   klStatus("Läser " + beh.size + " parametrar …");
   for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
   const saknas = M.grad ? false : M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
-  for (const v of KL.villkor) if (!KL_STOR[v.s].grad && (v.s === "bas" || v.s === "tak" ? KL_STOR[v.s].p.every(p => !D[p]) : KL_STOR[v.s].p.some(p => !D[p]))) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
+  for (const v of KL.villkor) if (!(KL.lage === "fragaplus" && v.st && v.st !== KL.st) && !KL_STOR[v.s].grad && (v.s === "bas" || v.s === "tak" ? KL_STOR[v.s].p.every(p => !D[p]) : KL_STOR[v.s].p.some(p => !D[p]))) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
   const fx = (s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
+  // 30/11: Fråga+ - villkor på annan station (tidsmatchat) och/eller timmar tidigare
+  const plus = KL.lage === "fragaplus", stgM = (KL.meta.steg || 60) * 60e3, VE = [];
+  for (const v of KL.villkor) {
+    const st = plus && v.st && v.st !== KL.st ? v.st : null, dt = plus ? (+String(v.dt || 0).replace(",", ".") || 0) : 0;
+    if (!st && !dt) { VE.push(i => fx(v.s, i)); continue; }
+    if (!st) { const off = Math.round(dt * 3600e3 / stgM); VE.push(i => fx(v.s, i - off)); continue; }
+    if (KL_STOR[v.s].grad) { klStatus("Tryckgradienten räknas alltid kring huvudstationen – välj \"på huvudstationen\" för det villkoret."); return; }
+    for (const p of KL_STOR[v.s].p || []) await klSerieAv(st, p);
+    const cc = KL_ANDRA[st]; if (!cc || !cc.meta || !Object.keys(cc.serie).length) { klStatus(klNamn(st) + " saknar " + KL_STOR[v.s].n.toLowerCase() + "."); return; }
+    const stg2 = cc.meta.steg * 60e3, t02 = cc.meta.t0, Dp = {};
+    for (const p in cc.serie) Dp[p] = i => { const j = (KL.meta.t0 + i * stgM - dt * 3600e3 - t02) / stg2; return Number.isInteger(j) ? cc.serie[p](j) : NaN; };
+    VE.push(i => { try { return KL_STOR[v.s].f(Dp, i); } catch (e) { return NaN; } });
+  }
   const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dag = 86400e3;
   const mittDag = (Date.UTC(2001, dat.getUTCMonth(), dat.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag, dd = +KL.dagar || 0;
   const h0 = +KL.h0, h1 = +KL.h1, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999, troskel = klNum(KL.malV), under = KL.malOp === "<";
@@ -283,7 +307,7 @@ async function klRakna() {
       if (h0 <= h1 ? (h < h0 || h > h1) : (h < h0 && h > h1)) continue;
       const di = new Date(tt), dy = (Date.UTC(2001, di.getUTCMonth(), di.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag; let a2 = Math.abs(dy - mittDag); a2 = Math.min(a2, 365 - a2); if (a2 > dd) continue;
       const x = fx(KL.mal, i); if (!isFinite(x)) continue;
-      let ok = true; for (const v of KL.villkor) if (!klUppfyller(v, fx(v.s, i))) { ok = false; break; } if (!ok) continue;
+      let ok = true; for (let k = 0; k < VE.length; k++) if (!klUppfyller(KL.villkor[k], VE[k](i))) { ok = false; break; } if (!ok) continue;
       n++; varden.push(x); dagar.add(dk); arSet.add(di.getUTCFullYear());
       const hit = under ? x < troskel : x >= troskel; if (hit) { traff++; dagarTraff.add(dk); }
       const q = dagMin.get(dk); if (!q || (under ? x < q[0] : x > q[0])) dagMin.set(dk, [x, tt]);
@@ -295,7 +319,8 @@ async function klRakna() {
 }
 function klVisa(R) {
   const box = $("klResultat"), M = R.M, e = M.e; box.textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
-  const villT = KL.villkor.map(v => KL_STOR[v.s].n.toLowerCase() + " " + (v.op === "mellan" ? klTal(klNum(v.a)) + "–" + klTal(klNum(v.b)) : (v.op === ">=" ? "≥ " : "≤ ") + klTal(klNum(v.a))) + " " + KL_STOR[v.s].e).join(", ");
+  const villT = KL.villkor.map(v => KL_STOR[v.s].n.toLowerCase() + " " + (v.op === "mellan" ? klTal(klNum(v.a)) + "–" + klTal(klNum(v.b)) : (v.op === ">=" ? "≥ " : "≤ ") + klTal(klNum(v.a))) + " " + KL_STOR[v.s].e +
+    (KL.lage === "fragaplus" && v.st && v.st !== KL.st ? " på " + klNamn(v.st) : "") + (KL.lage === "fragaplus" && +v.dt ? " " + v.dt + " h tidigare" : "")).join(", ");
   const dat = $("klDatum").value || "i dag", h = +KL.h0 === 0 && +KL.h1 === 23 ? "alla timmar" : "kl " + p2(+KL.h0) + "–" + p2(+KL.h1) + "Z";
   const rub = document.createElement("p"); rub.style.margin = "6px 0"; rub.innerHTML = "";
   rub.append(klNamn(KL.meta.id, KL.meta.namn) + " · " + dat + " ± " + KL.dagar + " dygn · " + h + (R.ar.length ? " · " + R.ar[0] + "–" + R.ar[R.ar.length - 1] + " (" + R.ar.length + " år)" : "") + (villT ? " · när " + villT : ""));
@@ -382,9 +407,10 @@ function klimLage(nytt) {
 const KL_DAG = 86400e3;
 function klLageVal(l) {
   KL.lage = l; lagra("mt:klimLage", l);
-  for (const [k, id, del] of [["fraga", "klLageFraga", "klFragaDel"], ["taf", "klLageTaf", "klTafDel"], ["forlopp", "klLageForlopp", "klForloppDel"]]) {
-    $(id).setAttribute("aria-pressed", String(l === k)); $(del).hidden = l !== k; }
-  $("klTimRad").hidden = l !== "fraga";
+  for (const [k, id, del] of [["fraga", "klLageFraga", "klFragaDel"], ["fragaplus", "klLagePlus", null], ["taf", "klLageTaf", "klTafDel"], ["forlopp", "klLageForlopp", "klForloppDel"]]) {
+    $(id).setAttribute("aria-pressed", String(l === k)); if (del) $(del).hidden = k === "fraga" ? !(l === "fraga" || l === "fragaplus") : l !== k; }
+  $("klTimRad").hidden = !(l === "fraga" || l === "fragaplus");
+  klVillkorRita();   // 30/11: Fråga+ visar station och tidsförskjutning per villkor
   $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
 }
 // gemensam genomgång: alla index som ligger inom årstiden (mitt ± dd dygn) och åren
@@ -535,7 +561,7 @@ async function klForloppRakna() {
 }
 (function klTafInit() {
   if (!$("klLageFraga")) return;
-  $("klLageFraga").addEventListener("click", () => klLageVal("fraga")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));
+  $("klLageFraga").addEventListener("click", () => klLageVal("fraga")); $("klLagePlus").addEventListener("click", () => klLageVal("fragaplus")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));
   const mn = $("klTafManad"); ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"].forEach((x, k) => mn.add(new Option(x, k))); mn.value = new Date().getUTCMonth();
   $("klTafKolla").addEventListener("click", () => klTafKoll().catch(e => klStatus("Fel: " + e.message)));
   for (const id of ["klF1s", "klF2s"]) { const s = $(id); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad) s.add(new Option(o.n + " (" + o.e + ")", x)); }

@@ -697,7 +697,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="pkontroller"><div class="falt"><label for="klStation">Station</label><select id="klStation" style="max-width:22em"></select></div><button class="sek liten" id="klBestall" hidden title="GitHub hämtar stationens hela historik från SMHI till arkivet (1–3 min). Sparas sedan för alla.">Hämta till arkivet</button></div>
   <p class="karttips" id="klStInfo" style="margin:2px 0">–</p>
   <div id="klForlopp" hidden style="margin:4px 0"><div class="klStapel"><i></i></div><span id="klForloppText" class="karttips"></span></div>
-  <div class="pkontroller" role="group" aria-label="Läge"><span class="karttips">Läge:</span><button class="sek" id="klLageFraga" aria-pressed="true" title="Fritt: villkor och fördelning för en storhet">Fråga</button><button class="sek" id="klLageTaf" aria-pressed="false" title="Klistra in en TAF och se hur vanligt varje grupp är vid den årstiden och vinden">TAF-koll</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button></div>
+  <div class="pkontroller" role="group" aria-label="Läge"><span class="karttips">Läge:</span><button class="sek" id="klLageFraga" aria-pressed="true" title="Fritt: villkor och fördelning för en storhet">Fråga</button><button class="sek" id="klLagePlus" aria-pressed="false" title="Som Fråga, men varje villkor kan gälla en annan station och/eller timmar tidigare (t.ex. vinden på Örskär, eller dimma i Västerås 3 h innan)">Fråga+</button><button class="sek" id="klLageTaf" aria-pressed="false" title="Klistra in en TAF och se hur vanligt varje grupp är vid den årstiden och vinden">TAF-koll</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button></div>
   <div class="pkontroller">
     <div class="falt"><label for="klDatum">Datum (mitt)</label><input id="klDatum" type="date"></div>
     <div class="falt"><label for="klDagar">± dygn</label><input id="klDagar" class="koord" inputmode="numeric" style="width:4em"></div>
@@ -3094,7 +3094,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1505"></script><script src="tafforslag.js?v=20261130-1415"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1510"></script><script src="tafforslag.js?v=20261130-1415"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
