@@ -209,6 +209,6 @@ function komboVal(nyckel, A, B) {   // anvands av vinterknapparna i Favoriter oc
   komboSynka();
   s.addEventListener("change", () => { const K = komboAktiv(); lagra("mt:pKombo", s.value);
     if (K) { $("pKomboA").value = lasa("mt:pKomboA:" + s.value) || (K.A ? K.A.std : ""); $("pKomboB").value = lasa("mt:pKomboB:" + s.value) || K.B.std; }
-    komboSynka(); P.fragar = false; ritaOmrade(); probVisa().then(() => { if (komboAktiv() && !P.varden) autoHamta(); }); });
-  for (const id of ["pKomboA", "pKomboB"]) $(id).addEventListener("input", () => { lagra("mt:" + id + ":" + s.value, $(id).value); probVisa(); });
+    komboSynka(); P.fragar = false; ritaOmrade(); if (typeof ritaKartTid === "function") ritaKartTid(); probVisa().then(() => { if (komboAktiv() && !P.varden) autoHamta(); }); });
+  for (const id of ["pKomboA", "pKomboB"]) $(id).addEventListener("input", () => { lagra("mt:" + id + ":" + s.value, $(id).value); probVisa(); if (typeof ritaKartTid === "function") ritaKartTid(); });
 })();

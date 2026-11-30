@@ -971,7 +971,9 @@ function ritaKartTid() {
   const da = d(a), db = d(b), samma = da.getUTCDate() === db.getUTCDate();
   const huvud = a === b ? tidText(a) : tidText(a) + " – " + (samma ? p2(db.getUTCHours()) + "Z" : tidText(b));
   const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
-  e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vad + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
+  const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
+  const vadK = K ? K.namn + ": " + K.text(komboA(), komboB()) : vad;
+  e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
 }
 function ritaTidslinje() {
   ritaKartTid();
