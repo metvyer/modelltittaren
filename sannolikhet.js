@@ -1025,12 +1025,14 @@ async function probVisa() {
   // 25/11 kvall: medlem 0 (och 15 = forra korningens 0) saknar sikt/molnbas i redan sparade omraden -> fyll ur det-filerna
   // en gang per korning/parameter/period och rita om (galler aven det som sparades i webblasaren fore rattningen)
   if ((v === "sikt" || v === "bas") && vis.length && !P.upptagen) { const u = new Set(vis.flatMap(r => r.utan || []));
-    const nyck = P.dtg + ":" + v + ":" + lista.join(","); P.m0Lagat = P.m0Lagat || new Set();
-    if ((u.has(0) || u.has(ENS_NYA)) && !P.m0Lagat.has(nyck)) { P.m0Lagat.add(nyck); let lagat = 0;
+    // 30/11: forsok igen efter 5 min om det-korningen inte var klar (forut: ett forsok, sedan tomt for alltid)
+    const nyck = P.dtg + ":" + v + ":" + lista.join(","); P.m0Lagat = P.m0Lagat instanceof Map ? P.m0Lagat : new Map();
+    if ((u.has(0) || u.has(ENS_NYA)) && !(Date.now() - (P.m0Lagat.get(nyck) || 0) < 300e3)) { P.m0Lagat.set(nyck, Date.now()); let lagat = 0;
       try { for (const e of kand) { const lad = []; for (const t of lista) if (e.tider.includes(t)) { const k = nyckelE(e, t); let arr = minneHamta(k) || await DB.get(k); if (arr) lad.push([t, arr, k]); }
           if (!lad.length) continue; await svFyllM0(e, e, lad, SAKN[pa.bitar] !== undefined ? SAKN[pa.bitar] : 255);
           for (const [, arr, k] of lad) { await DB.put(k, arr); minneSatt(k, arr); lagat++; } } } catch (x) {}
-      if (lagat) { status("Medlem 0 för " + pa.namn.split(",")[0].toLowerCase() + " kompletterad ur det-körningen.", ""); return probVisa(); } } }
+      if (lagat) { status("Medlem 0 för " + pa.namn.split(",")[0].toLowerCase() + " kompletterad ur det-körningen.", ""); return probVisa(); }
+      P.m0Saknas = nyck; clearTimeout(P.m0Tim); P.m0Tim = setTimeout(() => { if (lage === "p") probVisa(); }, 301e3); } }
   // 20/11 kvall: har bara medlem 0 varden (ovriga saknas) -> visa medlem 0 i stallet for sannolikhet
   if (!probVisa.inre) P.m0Auto = false;
   if (vis.length && visaLage() === "sannolikhet") { const u = new Set(vis.flatMap(r => r.utan || [])); if (u.size >= ENS_MEDL - 1 && !u.has(0)) {
@@ -1074,7 +1076,9 @@ async function probVisa() {
     kartTomSkylt(visa === "sannolikhet"
       ? "Fältet är inläst – ingen ruta når " + PKLASS[0][0] + " % för " + pn + " " + pa.villkor + " " + trosk.toLocaleString("sv-SE") + " " + pa.enhet + ". Högsta sannolikhet " + Math.round(pmax * 100) + " %" +
         (ext !== null ? ", " + (lag ? "lägsta" : "högsta") + " " + pn + " i någon medlem " + tomVarde(ext, pa) : "") + ". Prova en " + (lag ? "högre" : "lägre") + " tröskel."
-      : "Fältet är inläst – inga värden i färgskalan för " + pn + "." + (vext !== null ? " " + (lag ? "Lägsta" : "Högsta") + ": " + tomVarde(vext, pa) + "." : ""));
+      : vext === null && (v === "sikt" || v === "bas") && /m0/.test(visa)
+        ? "Medlem 0 saknar " + pn + " i ensemblefilen – den hämtas ur det-körningen " + P.dtg.slice(9, 12) + ", som inte är klar hos met.no än (kommer oftast 2–3 h efter körningstiden). Sidan försöker igen var 5:e minut. Välj Sannolikhet eller förra körningen så länge."
+        : "Fältet är inläst – inga värden i färgskalan för " + pn + "." + (vext !== null ? " " + (lag ? "Lägsta" : "Högsta") + ": " + tomVarde(vext, pa) + "." : ""));
   }
   // NYTT 20/11 kvall: medlem 0:s linje for troskeln ovanpa sannolikheten (bla) - ligger den langt fran de roda
   // omradena skiljer sig medlem 0 fran ensemblen
