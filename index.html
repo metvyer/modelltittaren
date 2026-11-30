@@ -299,7 +299,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .mattext { pointer-events: none; }
 .karttid { position: absolute; top: 8px; left: 8px; z-index: 2; pointer-events: none; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 15px; font-weight: 700; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: calc(100% - 16px); }
 .karttid small { display: block; font-size: 13.5px; font-weight: 600; color: var(--fg); margin-top: 1px; }   /* 22/11: parametern storre */
-.karttid:empty { display: none; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
+.karttid:empty { display: none; } table.obvstat { border-collapse: collapse; font-size: 12px; width: 100%; margin-top: 6px; } table.obvstat caption { text-align: left; font-weight: 700; padding-bottom: 3px; } table.obvstat th, table.obvstat td { padding: 2px 5px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; } table.obvstat th { white-space: nowrap; } table.obvstat td.lank { cursor: pointer; text-decoration: underline dotted; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
 .tidsetiketter span.tim { color: color-mix(in srgb, var(--dim) 70%, transparent); font-size: 10px; }
 .tidslinje span.dygn { border-left: 2px solid var(--fg); }
 /* 21/11 natt: perioden dras i tidslinjen - handtag i periodens kanter */
@@ -658,12 +658,19 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <p class="karttips" style="margin-top:0">SMHI:s stationer (senaste timmen, öppna data) och METAR. Klicka på en station för senaste dygnet. Hovra för alla värden.</p>
   <div class="pkontroller">
     <div class="falt"><label for="obvVisa">Visa</label><select id="obvVisa"></select></div>
-    <button class="sek liten" id="obvSmhi" aria-pressed="true" title="SMHI:s stationer (runda)">SMHI</button><button class="sek liten" id="obvMetar" aria-pressed="true" title="METAR från flygplatser i Norden (fyrkanter)">METAR</button>
+    <button class="sek liten" id="obvSmhi" aria-pressed="true" title="SMHI:s stationer (runda)">SMHI</button><button class="sek liten" id="obvMetar" aria-pressed="true" title="METAR från flygplatser i Norden (fyrkanter)">METAR</button><button class="sek liten" id="obvWxVis" title="Växla hur vädret visas i stationsplottarna: symbol + text, bara symbol eller bara text">Väder: symbol + text</button><button class="sek liten" id="obvTryck" aria-pressed="false" title="Visa trycket uppe till höger i plottarna (SMHI QFF, METAR QNH; tre sista siffrorna i tiondels hPa)">Tryck</button>
   </div>
   <div class="pkontroller"><button class="sek liten" id="obvBak" title="Timmen före (ur arkivet)">◀</button><span id="obvTid" style="font-weight:700;min-width:12em;display:inline-block;text-align:center">–</span><button class="sek liten" id="obvFram" title="Timmen efter">▶</button><button class="sek liten" id="obvNu" title="Senaste timmen">Senaste</button><button class="sek liten" id="obvAuto" aria-pressed="true" title="Hämta senaste observationerna automatiskt var 10:e minut (bara när Senaste visas)">Auto: på</button></div>
   <p class="karttips" id="obvArkivInfo" style="margin:0"></p>
   <div class="ledleg" id="obvForkl"></div>
   <dl class="info"><dt>Status</dt><dd id="obvStatus">–</dd></dl>
+  <div class="strram" id="obvStat">
+    <div class="pkontroller"><div class="falt"><label for="obvStatPar">Statistik för</label><select id="obvStatPar"></select></div>
+      <button class="sek liten" id="obvVvis" aria-pressed="false" title="Ta med Trafikverkets vägväderstationer (VViS) i statistiken - lufttemp, daggpunkt, vind, by och sikt. Bara för Senaste.">VViS</button></div>
+    <div class="chips" id="obvOmr" title="Område: det som syns i kartan, eller en landsdel (ungefärliga gränser efter län). Landsdel gäller även kartan."></div>
+    <div id="obvStatTab"></div>
+    <svg id="obvHist" style="width:100%;display:block;margin-top:4px"></svg>
+  </div>
   <div id="obvStation" hidden class="strram">
     <div style="display:flex;justify-content:space-between;align-items:center"><b id="obvStNamn"></b><button class="sek liten" id="obvStang" title="Stäng">✕</button></div>
     <pre id="obvStText" style="white-space:pre-wrap;font-size:12px;margin:4px 0"></pre>
@@ -3035,7 +3042,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1025b"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1045"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>

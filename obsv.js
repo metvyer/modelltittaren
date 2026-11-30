@@ -11,8 +11,9 @@ const OBV_URL = "https://modelltittaren.metvyer.workers.dev/obs";
 const OBV_KT = 1.943844, OBV_FT = 3.28084;
 const fin = v => typeof v === "number" && isFinite(v);   // isFinite(null) ar true - darfor egen kontroll (saknade METAR-varden)
 let OBV = (() => { let o = {}; try { o = JSON.parse(lasa("mt:obv") || "{}"); } catch (e) {}
-  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, autoPa: o.autoPa !== false, data: null, tid: "", lista: [], val: null, serie: null, hamtar: false }; })();
-const obvSpara = () => lagra("mt:obv", JSON.stringify({ visa: OBV.visa, smhi: OBV.smhi, metar: OBV.metar, autoPa: OBV.autoPa }));
+  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, autoPa: o.autoPa !== false, wxVis: ["bada", "symbol", "text"].includes(o.wxVis) ? o.wxVis : "bada", tryck: o.tryck === true,
+    omr: o.omr || "bild", vvis: o.vvis === true, stat: o.stat || "T", vvLista: [], vvT: 0, data: null, tid: "", lista: [], val: null, serie: null, hamtar: false }; })();
+const obvSpara = () => lagra("mt:obv", JSON.stringify({ visa: OBV.visa, smhi: OBV.smhi, metar: OBV.metar, autoPa: OBV.autoPa, wxVis: OBV.wxVis, tryck: OBV.tryck, omr: OBV.omr, vvis: OBV.vvis, stat: OBV.stat }));
 const obvStatus = t => { const e = $("obvStatus"); if (e) e.textContent = t; };
 const OBV_VISA = [["plot", "Stationsplottar"], ["T", "Temperatur"], ["Td", "Daggpunkt"], ["spr", "T − Td (spridning)"], ["ff", "Medelvind (kt)"], ["fx", "Byvind (kt)"],
   ["vis", "Sikt"], ["bas", "Lägsta molnbas"], ["N", "Total molnmängd"], ["rr", "Nederbörd senaste timmen"], ["p", "Tryck (havsnivå)"], ["wx", "Väder"]];
@@ -34,6 +35,18 @@ const obvWx = k => !fin(k) ? "" : k >= 100 ? (OBV_WA[k - 100] || "") : (OBV_WW[k
 const OBV_OKTA = ["SKC", "FEW", "FEW", "SCT", "SCT", "BKN", "BKN", "BKN", "OVC", "VV"];
 
 // ---------------- data -> enhetliga stationer ----------------
+// 30/11: QNH ur METAR-texten (Q1013 eller A2992 i tum Hg) - visas som tryck for METAR (SMHI ger QFF)
+function obvQnh(raw) { const q = / Q(\d{4})\b/.exec(raw || ""); if (q) return +q[1]; const a = / A(\d{4})\b/.exec(raw || ""); return a ? Math.round(+a[1] * 0.338639) / 10 : NaN; }
+// 30/11: sikt i km utan enhet (synop-stil): under 5 km en decimal, annars hela km. METAR 9999 = 10.
+const obvKm = m => !fin(m) ? "" : m >= 9999 && m < 10000 ? "10" : m < 5000 ? obvTal(m / 1000, 1) : obvTal(Math.round(m / 1000));
+// 30/11: landsdelar (ungefärliga gränser efter län, i grader) och Sverige = SMHI, VViS och ES-flygplatser
+function obvLandsdel(lat, lon) {
+  const gs = lon < 12.9 ? 59.25 : lon < 16.8 ? 58.9 : 58.7, sn = lon < 14.6 ? 61.9 : lon < 15.5 ? 61.4 : lon < 16.3 ? 61.0 : 60.5;
+  return lat < gs ? "gl" : lat < sn ? "sv" : "no"; }
+function obvIOmr(s) {
+  const o = OBV.omr; if (o === "bild") return true;
+  const se = s.typ === "s" || s.typ === "v" || (s.typ === "m" && /^ES/.test(s.id)); if (!se) return false;
+  return o === "se" || obvLandsdel(s.lat, s.lon) === o; }
 function obvStationer(d) {
   const ut = [];
   if (OBV.smhi) for (const s of d.st || []) { const v = s.v, lag = [];
@@ -44,7 +57,7 @@ function obvStationer(d) {
   if (OBV.metar) for (const m of d.metar || []) { if (!fin(m.lat)) continue; const lag = (m.cl || []).filter(c => c[0] && c[0] !== "CLR" && c[0] !== "SKC" && c[0] !== "NSC" && c[0] !== "NCD" && fin(c[1]));
     const okt = { FEW: 2, SCT: 4, BKN: 6, OVC: 8 }, N = m.vv ? 9 : lag.reduce((a, c) => Math.max(a, okt[c[0]] || 0), 0);
     ut.push({ typ: "m", id: m.id, n: m.n, lat: m.lat, lon: m.lon, T: m.T, Td: m.Td, dd: m.dd, ff: m.ff, fx: m.fx || NaN, vis: m.vis, wx: m.wx, N: (m.cl || []).length || m.vv ? N : NaN,
-      bas: m.vv ? m.vv : lag.length ? Math.min(...lag.map(c => c[1])) : (m.cl || []).length ? Infinity : NaN, lag: lag.map(c => [c[0], c[1]]), vv: m.vv, p: NaN, rr: NaN, raw: m.raw, t: m.t }); }
+      bas: m.vv ? m.vv : lag.length ? Math.min(...lag.map(c => c[1])) : (m.cl || []).length ? Infinity : NaN, lag: lag.map(c => [c[0], c[1]]), vv: m.vv, p: obvQnh(m.raw), rr: NaN, raw: m.raw, t: m.t }); }
   return ut;
 }
 
@@ -71,7 +84,7 @@ function obvFarg(s, v) {
 const obvTal = (x, d) => fin(x) ? x.toFixed(d || 0).replace(".", ",").replace("-", "−") : "";
 function obvVarde(s, v) {
   if (v === "T" || v === "Td") return obvTal(s[v], 1); if (v === "spr") return obvTal(s.T - s.Td, 1); if (v === "ff" || v === "fx") return obvTal(s[v]);
-  if (v === "vis") return fin(s.vis) ? (s.vis >= 9999 ? "10+" : s.vis >= 5000 ? obvTal(s.vis / 1000) : obvTal(s.vis)) : "";
+  if (v === "vis") return obvKm(s.vis);
   if (v === "bas") return s.bas === Infinity ? "–" : fin(s.bas) ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
   if (v === "N") return fin(s.N) ? (s.N > 8 ? "/" : String(s.N)) : ""; if (v === "rr") return s.rr > 0 ? obvTal(s.rr, 1) : ""; if (v === "p") return obvTal(s.p, 1); if (v === "wx") return s.wx;
   return "";
@@ -119,7 +132,7 @@ function obvWxSym(g, cx, cy, u, wx, farg) {
 }
 function obvRita() {
   const g = $("kObv"); if (!g) return; g.textContent = ""; if (lage !== "obsv" || !OBV.data) return;
-  const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), st = obvStationer(OBV.data), v = OBV.visa, plot = v === "plot";
+  const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), st = obvStationer(OBV.data).filter(obvIOmr), v = OBV.visa, plot = v === "plot";
   const syns = st.map(s => { const f = rutaF(s.lat, s.lon); return { s, x: f.fx, y: KY - 1 - f.fy }; }).filter(o => o.x >= vb.x && o.x <= vb.x + vb.w && o.y >= vb.y && o.y <= vb.y + vb.h);
   // prioritet: METAR forst, sedan stationer med flest varden (sa att glesningen behaller de viktigaste)
   const vikt = o => (o.s.typ === "m" ? 100 : 0) + ["T", "Td", "ff", "vis", "bas", "wx", "N"].filter(k => fin(o.s[k]) || (k === "wx" && o.s.wx)).length + (OBV.val && OBV.val.id === o.s.id ? 1000 : 0);
@@ -148,27 +161,27 @@ function obvRita() {
     if (valdSt) g.appendChild(el("circle", { cx: x, cy: y, r: 13 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2 * px }));
     txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), s.T < 0 ? "#2563eb" : "#dc2626", "end");   // 30/11: blå under 0 °C
     txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
-    const visT = fin(s.vis) ? (s.vis >= 9999 ? "" : s.vis >= 5000 ? Math.round(s.vis / 1000) + "km" : String(Math.round(s.vis / 100) * 100)) : "";
-    const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), wxF, "middle");
+    const visT = obvKm(s.vis), wxT = OBV.wxVis === "symbol" ? "" : s.wx;   // 30/11: sikt i km utan enhet; väder som text/symbol/båda
+    const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, wxT].filter(Boolean).join(" "), wxF, "middle");
     // 30/11: vadersymbol framfor raden (sikt + vader)
-    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 8 * px, y + 18.5 * px, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, wxF)); }
+    if (s.wx && OBV.wxVis !== "text") { let b = 0; try { if (radT) b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - (radT ? 8 : 0) * px, y + 18.5 * px, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, wxF)); }
     const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
     txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
-    if (fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
+    if (OBV.tryck && fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
     if (s.rr > 0) txt(x + 9 * px, y + 3.5 * px, obvTal(s.rr, 1) + "mm", "#15803d", "start");
   }
-  obvForkl();
+  obvForkl(); obvStatRita();
 }
 function obvForkl() {
   const f = $("obvForkl"); if (!f) return; f.textContent = ""; const v = OBV.visa;
   const rad = (c, t) => { const sp = document.createElement("span"), i = document.createElement("i"); i.className = "pruta"; i.style.background = c; sp.append(i, t); f.append(sp); };
   if (v === "ff" || v === "fx") ["< 5", "5–10", "10–15", "15–20", "20–25", "25–34", "≥ 34 kt"].forEach((t, i) => rad(OBV_SKALA.ff[i][1], t));
-  if (v === "vis") ["< 800 m", "< 1500", "< 3000", "< 5000", "< 8000", "≥ 8 km"].forEach((t, i) => rad(OBV_SKALA.vis[i][1], t));
+  if (v === "vis") ["< 0,8 km", "< 1,5", "< 3", "< 5", "< 8", "≥ 8 km"].forEach((t, i) => rad(OBV_SKALA.vis[i][1], t));
   if (v === "bas") { if (typeof basForklaring === "function") basForklaring(f, obvRita); else ["< 200 ft", "< 500", "< 1000", "< 1500", "< 3000", "≥ 3000"].forEach((t, i) => rad(OBV_SKALA.bas[i][1], t)); rad("#e5e7eb", "inga moln"); }
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt + vädersymbol + väder under, tryck uppe höger. ] efter symbolen = senaste timmen (RE).");
+  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa). ] efter symbolen = senaste timmen (RE).");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
@@ -180,7 +193,7 @@ async function obvHamta(tid) {
     const t = new Date(d.t);
     $("obvTid").textContent = (tid ? "Arkiv " : "Senaste ") + VECKODAG[t.getUTCDay()] + " " + t.getUTCDate() + "/" + (t.getUTCMonth() + 1) + " " + p2(t.getUTCHours()) + ":" + p2(t.getUTCMinutes()) + "Z";
     obvStatus(d.st.length + " SMHI-stationer, " + (d.metar || []).length + " METAR" + (tid ? "" : " · hämtat " + new Date(d.hamtad).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })) + ". SMHI:s timvärden kommer ca 40 min efter hel timme.");
-    obvKartTid(); obvRita(); if (OBV.val) obvVisaStation(OBV.val, true);
+    obvKartTid(); obvRita(); if (OBV.val) obvVisaStation(OBV.val, true); obvVvisHamta();
   } catch (e) { obvStatus("Kunde inte hämta observationer (" + e.message + ")."); }
   finally { OBV.hamtar = false; }
 }
@@ -203,7 +216,7 @@ function obvText(s) {
     r.push("T " + obvTal(s.T, 1) + " / Td " + obvTal(s.Td, 1) + " °C · vind " + (fin(s.dd) ? Math.round(s.dd) + "°/" : "") + obvTal(s.ff) + (fin(s.fx) ? " by " + obvTal(s.fx) : "") + " kt");
     r.push("Sikt " + (fin(s.vis) ? Math.round(s.vis) + " m" : "–") + (s.wx ? " · " + s.wx + " (kod " + s.wxk + ")" : "") + " · moln " + (fin(s.N) ? s.N + "/8" : "–") + (lagT ? " " + lagT : "") +
       (fin(s.bas) ? " · lägsta bas " + Math.round(s.bas) + " ft" : "") + (fin(s.bas15) ? " (min 15 min " + Math.round(s.bas15) + ")" : ""));
-    r.push((fin(s.p) ? "QFF " + obvTal(s.p, 1) + " hPa · " : "") + "nederbörd 1 h " + (fin(s.rr) ? obvTal(s.rr, 1) + " mm" : "–") + (s.rr15 && s.rr15.length ? " (kvart: " + s.rr15.map(x => obvTal(x[1], 1)).join(" / ") + ")" : "") + (s.q && s.q.length ? " · okontrollerat: " + s.q.length + " värden" : "")); }
+    r.push((fin(s.p) ? (s.typ === "m" ? "QNH " : "QFF ") + obvTal(s.p, 1) + " hPa · " : "") + "nederbörd 1 h " + (fin(s.rr) ? obvTal(s.rr, 1) + " mm" : "–") + (s.rr15 && s.rr15.length ? " (kvart: " + s.rr15.map(x => obvTal(x[1], 1)).join(" / ") + ")" : "") + (s.q && s.q.length ? " · okontrollerat: " + s.q.length + " värden" : "")); }
   return r.join("\n");
 }
 async function obvVisaStation(s, tyst) {
@@ -265,6 +278,78 @@ function obvKartTid() {
 }
 function obvAutoStart() { clearInterval(OBV.auto); OBV.auto = 0;
   if (OBV.autoPa && lage === "obsv") OBV.auto = setInterval(() => { if (lage === "obsv" && !OBV.tid && OBV.autoPa) obvHamta(""); }, 600e3); }
+// ---------------- statistik i panelen (30/11, Jakob "Kör") ----------------
+// Lägsta/högsta/medel/median per källa (SMHI, METAR, VViS) för en parameter, för det som syns i bilden eller en landsdel,
+// plus fördelning som staplar (stapelns färg = kartans skala, kontur = källa). VViS hämtas från mellanservern (/vvis,
+// senaste mätningen, äldre än 90 min tas inte med) och finns bara för "Senaste" - inte för arkivtimmar.
+const OBV_STAT = { T: ["Temperatur", "°C", 1], Td: ["Daggpunkt", "°C", 1], spr: ["T − Td", "°C", 1], ff: ["Medelvind", "kt", 0], fx: ["Byvind", "kt", 0],
+  vis: ["Sikt", "km", 1], bas: ["Lägsta molnbas", "ft", 0], p: ["Tryck (QFF/QNH)", "hPa", 1], rr: ["Nederbörd 1 h", "mm", 1], N: ["Molnmängd", "/8", 0] };
+const OBV_OMR = [["bild", "Bilden"], ["se", "Sverige"], ["gl", "Götaland"], ["sv", "Svealand"], ["no", "Norrland"]];
+const OBV_KALLA = { s: ["SMHI", "#111827"], m: ["METAR", "#7c3aed"], v: ["VViS", "#ea580c"] };
+function obvVal(s, p) {
+  if (p === "spr") return fin(s.T) && fin(s.Td) ? s.T - s.Td : NaN;
+  if (p === "vis") return fin(s.vis) ? s.vis / 1000 : NaN;
+  if (p === "bas") return fin(s.bas) ? s.bas : NaN;   // Infinity (inga moln) räknas inte
+  if (p === "rr") return fin(s.rr) ? s.rr : NaN;
+  return fin(s[p]) ? s[p] : NaN; }
+async function obvVvisHamta() {
+  if (!OBV.vvis || Date.now() - OBV.vvT < 5 * 60e3) return;
+  OBV.vvT = Date.now();
+  try { const r = await fetch(typeof VVIS_URL !== "undefined" ? VVIS_URL : "https://modelltittaren.metvyer.workers.dev/vvis"); const js = r.ok ? await r.json() : null;
+    if (Array.isArray(js)) OBV.vvLista = js; } catch (e) {}
+  obvStatRita();
+}
+function obvVvisStationer() {
+  if (!OBV.vvis || OBV.tid) return [];
+  return OBV.vvLista.filter(v => fin(v.lat) && fin(v.lon) && (!v.t || Date.now() - new Date(v.t) < 90 * 60e3)).map(v => ({ typ: "v", id: "vv" + v.id, n: v.n || "", lat: v.lat, lon: v.lon,
+    T: fin(v.tl) ? v.tl : NaN, Td: fin(v.td) ? v.td : NaN, ff: fin(v.v) ? v.v * OBV_KT : NaN, fx: fin(v.vb) ? v.vb * OBV_KT : NaN, vis: fin(v.s) ? v.s : NaN, bas: NaN, p: NaN, rr: NaN, N: NaN }));
+}
+const obvIBild = s => { const f = rutaF(s.lat, s.lon), x = f.fx, y = KY - 1 - f.fy; return x >= vb.x && x <= vb.x + vb.w && y >= vb.y && y <= vb.y + vb.h; };
+function obvStatRita() {
+  const box = $("obvStatTab"), sv = $("obvHist"); if (!box || !sv || lage !== "obsv") return;
+  box.textContent = ""; sv.textContent = ""; const p = OBV.stat, [pn, enh, dec] = OBV_STAT[p] || OBV_STAT.T;
+  if (!OBV.data) return;
+  const alla = obvStationer(OBV.data).concat(obvVvisStationer()).filter(s => obvIOmr(s) && (OBV.omr !== "bild" || obvIBild(s)));
+  const grupper = ["s", "m", "v"].map(k => [k, alla.filter(s => s.typ === k).map(s => [obvVal(s, p), s]).filter(x => fin(x[0])).sort((a, b) => a[0] - b[0])]).filter(g => g[1].length);
+  const f = x => obvTal(x, dec), omrT = (OBV_OMR.find(o => o[0] === OBV.omr) || [0, ""])[1];
+  if (!grupper.length) { box.textContent = "Inga värden för " + pn.toLowerCase() + " i " + omrT.toLowerCase() + "." + (OBV.vvis && OBV.tid ? " (VViS finns bara för Senaste.)" : ""); return; }
+  const tab = document.createElement("table"); tab.className = "obvstat";
+  tab.innerHTML = "<tr><th></th><th>antal</th><th>lägsta</th><th>median</th><th>medel</th><th>högsta</th></tr>";
+  for (const [k, L] of grupper) {
+    const v = L.map(x => x[0]), n = v.length, med = n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2, mdl = v.reduce((a, b) => a + b, 0) / n;
+    const tr = document.createElement("tr"), td = (t, ti) => { const c = document.createElement("td"); c.textContent = t; if (ti) c.title = ti; tr.appendChild(c); return c; };
+    const th = document.createElement("th"); th.textContent = OBV_KALLA[k][0]; th.style.color = OBV_KALLA[k][1]; tr.appendChild(th);
+    td(String(n)); const lo = L[0][1], hi = L[n - 1][1];
+    const namn = s => (s.typ === "m" ? s.id : s.n) || "";
+    const cMin = td(f(v[0]) + " " + namn(lo)), cMed = td(f(med)), cMdl = td(f(mdl)), cMax = td(f(v[n - 1]) + " " + namn(hi));
+    for (const [c, st] of [[cMin, lo], [cMax, hi]]) if (st.typ !== "v") { c.className = "lank"; c.title = "Visa stationen"; c.addEventListener("click", () => obvVisaStation(st)); }
+    tab.appendChild(tr); }
+  const cap = document.createElement("caption"); cap.textContent = pn + " (" + enh + ") · " + omrT + (OBV.omr === "bild" ? " (det som syns i kartan)" : " (ungefärliga gränser)"); tab.prepend(cap);
+  box.appendChild(tab);
+  // --- fördelning ---
+  const v = grupper.flatMap(g => g[1].map(x => x[0])), lo = v[0] !== undefined ? Math.min(...v) : 0, hi = Math.max(...v);
+  let kanter;
+  if (p === "vis") kanter = [0, 0.8, 1.5, 3, 5, 8, 10, Infinity];
+  else if (p === "bas" && typeof basSkala === "function") kanter = [0, ...basSkala().gr];
+  else { const span = Math.max(hi - lo, 1e-6); let st = [0.5, 1, 2, 5, 10, 20, 50].find(q => span / q <= 14) || 100; if (p === "N") st = 1;
+    const a = Math.floor(lo / st) * st; kanter = []; for (let x = a; x <= hi + st * 0.001; x += st) kanter.push(+x.toFixed(6)); kanter.push(kanter[kanter.length - 1] + st); }
+  const nb = kanter.length - 1, kalla = grupper.map(g => g[0]), rakna = {};
+  for (const [k, L] of grupper) { const c = new Array(nb).fill(0); for (const [x] of L) { let i = kanter.findIndex((e, j) => j < nb && x >= e && x < kanter[j + 1]); if (i < 0) i = x < kanter[0] ? 0 : nb - 1; c[i]++; } rakna[k] = c; }
+  // tomma kanter i ändarna (fasta skalor) tas bort
+  let i0 = 0, i1 = nb - 1; const tot = i => kalla.reduce((a, k) => a + rakna[k][i], 0); while (i0 < i1 && !tot(i0)) i0++; while (i1 > i0 && !tot(i1)) i1--;
+  const W = 360, H = 150, xL = 30, xR = W - 6, yT = 8, yB = H - 34, bw = (xR - xL) / (i1 - i0 + 1), ymax = Math.max(1, ...kalla.flatMap(k => rakna[k].slice(i0, i1 + 1)));
+  sv.setAttribute("viewBox", "0 0 " + W + " " + H); const fg = ledFarg("--fg"), dim = ledFarg("--dim"), grid = ledFarg("--grid");
+  const Y = c => yB - c / ymax * (yB - yT);
+  for (const c of [0, Math.ceil(ymax / 2), ymax]) { sv.appendChild(el("line", { x1: xL, x2: xR, y1: Y(c), y2: Y(c), stroke: grid, "stroke-width": 0.5 })); sv.appendChild(el("text", { x: xL - 4, y: Y(c) + 3, "font-size": 9, "text-anchor": "end", fill: dim }, String(c))); }
+  const fake = c => p === "spr" ? { T: c, Td: 0 } : p === "vis" ? { vis: c * 1000 } : { [p]: c };
+  for (let i = i0; i <= i1; i++) {
+    const a = kanter[i], b = kanter[i + 1], mitt = isFinite(b) ? (a + b) / 2 : a + 1, farg = obvFarg(fake(mitt), p) || "#cbd5e1", x0 = xL + (i - i0) * bw, sb = (bw - 2) / kalla.length;
+    kalla.forEach((k, j) => { const c = rakna[k][i]; if (!c) return; const r = el("rect", { x: x0 + 1 + j * sb, y: Y(c), width: Math.max(1, sb - 0.6), height: yB - Y(c), fill: farg, stroke: OBV_KALLA[k][1], "stroke-width": 1.2 });
+      const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = OBV_KALLA[k][0] + ": " + c + " st, " + f(a) + (isFinite(b) ? "–" + f(b) : "+") + " " + enh; r.appendChild(t); sv.appendChild(r); });
+    const steg = Math.ceil((i1 - i0 + 1) / 9); if ((i - i0) % steg === 0) sv.appendChild(el("text", { x: x0, y: yB + 11, "font-size": 9, "text-anchor": "middle", fill: dim }, p === "bas" ? String(a / 100) : f(a))); }
+  sv.appendChild(el("line", { x1: xL, x2: xR, y1: yB, y2: yB, stroke: fg, "stroke-width": 0.8 }));
+  sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, pn + " (" + (p === "bas" ? "hft" : enh) + ") · antal stationer per klass · kontur: " + kalla.map(k => OBV_KALLA[k][0]).join(", ")));
+}
 // ---------------- flik, karta, klick ----------------
 function obvLage(nytt) {
   const pa = nytt === "obsv"; $("vyObsv").hidden = !pa; $("flikObsv").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("obsv", pa);
@@ -282,6 +367,18 @@ function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden =
   vs.addEventListener("change", () => { OBV.visa = vs.value; obvSpara(); obvRita(); });
   for (const [id, k] of [["obvSmhi", "smhi"], ["obvMetar", "metar"]]) { const b = $(id); b.setAttribute("aria-pressed", String(OBV[k]));
     b.addEventListener("click", () => { OBV[k] = !OBV[k]; b.setAttribute("aria-pressed", String(OBV[k])); obvSpara(); obvRita(); }); }
+  // 30/11: väder som symbol/text/båda, tryck av/på, statistik (parameter, område, VViS)
+  const WXV = { bada: "Väder: symbol + text", symbol: "Väder: symbol", text: "Väder: text" }, wb = $("obvWxVis"), tb = $("obvTryck");
+  const knappar = () => { wb.textContent = WXV[OBV.wxVis]; tb.setAttribute("aria-pressed", String(OBV.tryck)); $("obvVvis").setAttribute("aria-pressed", String(OBV.vvis));
+    for (const b of $("obvOmr").children) b.setAttribute("aria-pressed", String(b.dataset.o === OBV.omr)); };
+  wb.addEventListener("click", () => { OBV.wxVis = { bada: "symbol", symbol: "text", text: "bada" }[OBV.wxVis]; obvSpara(); knappar(); obvRita(); });
+  tb.addEventListener("click", () => { OBV.tryck = !OBV.tryck; obvSpara(); knappar(); obvRita(); });
+  const sp = $("obvStatPar"); for (const [k, x] of Object.entries(OBV_STAT)) sp.add(new Option(x[0], k)); sp.value = OBV.stat; if (sp.selectedIndex < 0) sp.value = OBV.stat = "T";
+  sp.addEventListener("change", () => { OBV.stat = sp.value; obvSpara(); obvStatRita(); });
+  for (const [k, t] of OBV_OMR) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.o = k; b.textContent = t;
+    b.addEventListener("click", () => { OBV.omr = k; obvSpara(); knappar(); obvRita(); }); $("obvOmr").appendChild(b); }
+  $("obvVvis").addEventListener("click", () => { OBV.vvis = !OBV.vvis; obvSpara(); knappar(); OBV.vvT = 0; obvVvisHamta(); obvStatRita(); });
+  knappar();
   $("obvAuto").addEventListener("click", () => { OBV.autoPa = !OBV.autoPa; obvSpara(); obvAutoStart(); obvKartTid();
     if (OBV.autoPa && !OBV.tid && OBV.data && Date.now() - (OBV.data.hamtad || 0) > 600e3) obvHamta(""); });
   $("obvBak").addEventListener("click", () => obvTidSteg(-1)); $("obvFram").addEventListener("click", () => obvTidSteg(1)); $("obvNu").addEventListener("click", () => obvHamta(""));
