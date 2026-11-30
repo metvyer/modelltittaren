@@ -702,8 +702,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
   <div style="margin-top:6px"><b>Villkor</b> (alla ska gälla samma timme)</div>
   <div id="klVillkor"></div>
-  <div class="pkontroller" style="margin-top:4px"><span><b>Tryckstationer</b> (geostrofisk vind, gradient):</span><span id="klGradNamn" class="karttips"></span>
-    <button class="sek liten" id="klGradAuto" title="Tre aktiva SMHI-tryckstationer 60–350 km bort som bildar en triangel runt stationen">Välj automatiskt</button><button class="sek liten" id="klGradValj" aria-pressed="false" title="Klicka på tre tryckstationer på kartan">Välj på kartan</button><button class="sek liten" id="klGradHamta" hidden>Hämta tryckstationerna</button></div>
+  <div class="pkontroller" style="margin-top:4px"><span><b>Tryckstationer</b> (3–8 runt stationen, för geostrofisk vind/gradient):</span><span id="klGradNamn" class="karttips"></span>
+    <button class="sek liten" id="klGradAuto" title="En aktiv SMHI-tryckstation per 60°-sektor runt stationen (högst 6), 40–250 km bort, helst med lång serie">Välj automatiskt</button><button class="sek liten" id="klGradValj" aria-pressed="false" title="Klicka på 3–8 tryckstationer på kartan (klick igen = ta bort)">Välj på kartan</button><button class="sek liten" id="klGradHamta" hidden>Hämta tryckstationerna</button></div>
   <div class="pkontroller"><button class="sek liten" id="klLagg">+ villkor</button><button class="sek liten" id="klNu" title="Sätt vind (± 4 kt), riktning (± 30°), T − Td (± 1 °C), dagens datum och timmar runt nu från stationens senaste observation">Fyll från senaste observationen</button></div>
   <div class="pkontroller" style="margin-top:6px"><div class="falt"><label for="klMal">Titta på</label><select id="klMal"></select></div>
     <div class="falt"><label>Tröskel</label><div class="rad"><select id="klMalOp"><option value="<">under</option><option value=">=">minst</option></select><input id="klMalV" class="koord" inputmode="decimal" style="width:5em"><span id="klMalEnh" class="enhet"></span></div></div>
@@ -3078,7 +3078,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1340"></script><script src="tafforslag.js?v=20261130-1400"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1410"></script><script src="tafforslag.js?v=20261130-1400"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
