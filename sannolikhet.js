@@ -1118,7 +1118,9 @@ async function probVisa() {
   if (P.m0Auto) setTimeout(() => { const e = $("pStatus"); if (e && !/bara medlem 0/.test(e.textContent)) e.textContent += " Parametern har bara värden för medlem 0 – visar medlem 0."; }, 0);
   const utanText = utan.length ? " " + (utan.length === 1 ? "Medlem " + utan[0] + " saknar" : "Medlemmarna " + utan.join(", ") + " saknar") + " " + pa.namn.split(",")[0].toLowerCase() + " i datat och räknas inte (" + (ENS_MEDL - utan.length) + " medlemmar)." : "";
   if (/^m\d+$/.test(visa) && utan.includes(+visa.slice(1))) {
-    $("pSam").textContent = "Medlem " + visa.slice(1) + " saknar " + pa.namn.split(",")[0].toLowerCase() + " i datat för den här körningen – kartan blir tom. (met.no levererar sikt och molnbas för den nyaste medlemmen 0 först i nästa körning, där den heter medlem 15.)";
+    // 30/11: texten stammer med att medlem 0 fylls ur det-korningen (sedan 25/11)
+    const vantar = (+visa.slice(1) === 0 || +visa.slice(1) === ENS_NYA) && (pa === PPARAM.bas || pa === PPARAM.sikt);
+    $("pSam").textContent = "Medlem " + visa.slice(1) + " saknar " + pa.namn.split(",")[0].toLowerCase() + " i ensemblefilen" + (vantar ? " – den fylls i från det-körningen " + P.dtg.slice(9, 12) + " när den är klar hos met.no (oftast 2–3 h efter körningstiden). Sidan försöker igen var 5:e minut." : " för den här körningen – kartan blir tom.");
     return;
   }
   if (visa === "m0rang") {
