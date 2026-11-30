@@ -165,14 +165,12 @@ function obvIsoFalt(st) {
 function obvIsobarer(g, st, px) {
   const I = obvIsoFalt(st); if (!I.f) return;
   let lo = Infinity, hi = -Infinity; for (const v of I.f) if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  const G = el("g", { "pointer-events": "none" }); const avst = vb.w / 3.2, satta = [];
+  const G = el("g", { "pointer-events": "none" }), et = [];
   for (let n = Math.ceil(lo / 2) * 2; n <= hi; n += 2) {
     const d = isoSegment(I.f, I.o, n); if (!d) continue;
     G.appendChild(el("path", { d, fill: "none", stroke: "#64748b", "stroke-width": (n % 4 ? 1.1 : 1.6) * px, opacity: 0.85, "stroke-linecap": "round" }));
-    const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)];
-    for (let i = Math.floor(seg.length / 3); i < seg.length && satta.length < 60; i += 7) { const m = seg[i], x = (+m[1] + +m[3]) / 2, y = (+m[2] + +m[4]) / 2;
-      if (x < vb.x || x > vb.x + vb.w || y < vb.y || y > vb.y + vb.h || satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);
-      G.appendChild(el("text", { x, y, "font-size": 9.5 * px, "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central", fill: "#6b7280", stroke: "#fff", "stroke-width": 2.4 * px, "paint-order": "stroke" }, String(n))); } }
+    et.push({ d, text: String(n) }); }
+  if (typeof isoKantEtiketter === "function") isoKantEtiketter(G, et, "#64748b", "obvIsoEt");   // 30/11: värdena vid kartans kant (qff.js)
   g.appendChild(G);
 }
 function obvRita() {

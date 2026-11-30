@@ -87,6 +87,7 @@ async function qffRita() {
   if (!d.j) { d.j = qffJamna(d.f, d.o); d.c = qffCentra(d.j, d.o); }
   const f = d.j, o = d.o;
   let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
+  QF.et = [];
   const niv = []; for (let v = Math.ceil(mn / QF.steg) * QF.steg; v <= mx; v += QF.steg) niv.push(v);
   const tS = niv.some(v => v % 20 === 0) ? 20 : 10;   // tjock var 20:e hPa (1000, 1020 ...), var 10:e om ingen sadan finns i faltet
   for (const v of niv) {
@@ -94,8 +95,9 @@ async function qffRita() {
     const tjock = v % tS === 0;
     // 30/11 (Jakob): diskretare - samma gra stil som isobarerna i Observationer (ingen vit kant)
     g.appendChild(el("path", { d: dd, fill: "none", stroke: "#64748b", "stroke-width": tjock ? 1.6 : 1.1, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
-    if (tjock) qffEtiketter(g, dd, String(v));   // 23/11 kvall (Jakob): varden bara pa tjocka linjer, halften sa tatt
+    if (tjock) QF.et.push({ d: dd, text: String(v) });   // 23/11 kvall (Jakob): varden bara pa tjocka linjer
   }
+  qffEtikettRita();
   // 23/11 21:28 (Jakob): H/L tillbaka, tryckvardet mindre under bokstaven. Blatt = hogtryck, rott = lagtryck.
   const fs = (typeof vb !== "undefined" ? vb.w : 949) / 30;
   for (const c of d.c) { const X = o.x0 + c.x * o.s, Y = KY - 1 - (o.y0 + c.y * o.s), fa = c.typ === "H" ? "#1d4ed8" : "#b91c1c";
@@ -106,7 +108,26 @@ async function qffRita() {
     (lage === "m0" ? "" : lage === "p" ? " Vald timme." : lage === "sat" || lage === "rad" ? " Närmaste hela timme till bilden." : " Närmaste hela timme nu.");
   qffKnapp();
 }
-// varden pa linjen: som isoEtiketter i sannolikhet.js men dubbelt sa glest
+// 30/11 (Jakob): vardet star vid kartans YTTERKANT dar linjen gar ut ur bilden (en etikett per linjeande), grått,
+// ca 11 px pa skarmen oavsett zoom (dubbelt mot forut). Linje som inte nar kanten (sluten) far en etikett mitt pa.
+// Ritas om nar man zoomar/flyttar. Anvands av MEPS-isobarerna (kQff) och observationernas isobarer (obsv.js).
+function isoKantEtiketter(g, lista, farg, klass) {
+  const px = vb.w / Math.max(1, ($("karta") || {}).clientWidth || 800), fs = 11 * px, m = fs * 1.4;
+  const x0 = vb.x + m, x1 = vb.x + vb.w - m, y0 = vb.y + fs, y1 = vb.y + vb.h - fs, band = fs * 3, satta = [];
+  const lagg = (x, y, text) => { satta.push([x, y]); g.appendChild(el("text", { x, y, class: klass, "font-size": fs, "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
+    fill: farg, stroke: "#ffffff", "stroke-width": fs / 4, "paint-order": "stroke" }, text)); };
+  for (const { d, text } of lista) {
+    const mitt = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(q => [(+q[1] + +q[3]) / 2, (+q[2] + +q[4]) / 2]).filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    if (!mitt.length) continue;
+    const kand = mitt.map(([x, y]) => [x, y, Math.min(x - x0, x1 - x, y - y0, y1 - y)]).filter(c => c[2] < band).sort((a, b) => a[2] - b[2]);
+    let n = 0;
+    for (const [x, y] of kand) { if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < fs * 2.6)) continue; lagg(x, y, text); if (++n >= 4) break; }
+    if (!n) { const [x, y] = mitt[Math.floor(mitt.length / 2)]; if (!satta.some(([a, b]) => Math.hypot(a - x, b - y) < fs * 2.6)) lagg(x, y, text); } }
+}
+function qffEtikettRita() {
+  const g = $("kQff"); if (!g || !QF.et) return; g.querySelectorAll(".qffEtikett").forEach(t => t.remove());
+  isoKantEtiketter(g, QF.et, "#64748b", "qffEtikett"); }
+// (gammal) varden pa linjen: som isoEtiketter i sannolikhet.js men dubbelt sa glest
 function qffEtiketter(g, d, text) {
   const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(m => [(+m[1] + +m[3]) / 2, (+m[2] + +m[4]) / 2]);
   const vw = typeof vb !== "undefined" ? vb.w : 949, avst = vw / 1.75, fs = vw / 124, satta = [];   // 23/11 21:30: halva storleken
@@ -129,7 +150,7 @@ function qffSnart() { clearTimeout(QF.tim); QF.tim = setTimeout(qffRita, 250); }
   mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!QF.pa) return; const fs = vb.w / 30;
     document.querySelectorAll(".qffHL").forEach(t => { t.setAttribute("font-size", fs); t.setAttribute("stroke-width", fs / 7); });
-    document.querySelectorAll(".qffEtikett").forEach(t => { t.setAttribute("font-size", vb.w / 124); t.setAttribute("stroke-width", vb.w / 496); });
+    clearTimeout(QF.etTimer); QF.etTimer = setTimeout(qffEtikettRita, 80);   // 30/11: etiketterna flyttas till nya kanten
     document.querySelectorAll(".qffHLv").forEach(t => { const h = t.previousSibling; if (h) t.setAttribute("y", +h.getAttribute("y") + fs * 0.78); t.setAttribute("font-size", fs * 0.4); t.setAttribute("stroke-width", fs / 14); }); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
   setInterval(() => { if (QF.pa && !document.hidden && lage !== "m0" && lage !== "p") qffRita(); }, 10 * 60e3);   // "nu"-flikarna: ny timme
   if (QF.pa) setTimeout(qffRita, 1500);
