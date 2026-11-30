@@ -1,0 +1,71 @@
+# Modelltittaren - TAF-FÖRSLAG (NYTT 30/11). Startas av mellanservern (cron var 5:e min) eller för hand.
+#   del=underlag  (ca 03:55Z): MEPS-ensemble, METAR, SMHI, VViS, skärmbilder -> grenen taf-data, mappen <datum>/
+#   del=officiell (ca 05:50Z): gällande officiella TAF:ar -> BARA artefakt "taf-officiell-<datum>" (aldrig i repot/på sidan)
+#   del=utfall    (ca 15:05Z): METAR-utfallet -> grenen taf-data, <datum>/utfall.json
+# Förslagen och utvärderingen skrivs av schemalagda uppdrag (Claude) som läser grenen taf-data och lägger
+# förslagen i main: taf/forslag/<datum>/<ICAO>.json (visas i fliken Experiment).
+name: TAF-förslag
+
+on:
+  workflow_dispatch:
+    inputs:
+      del:
+        description: "underlag, officiell eller utfall"
+        default: "underlag"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taf-${{ inputs.del }}
+  cancel-in-progress: false
+
+jobs:
+  taf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Hämta koden
+        uses: actions/checkout@v4
+      - name: Playwright (för skärmbilderna)
+        if: inputs.del == 'underlag'
+        run: |
+          python3 -m pip install -q numpy playwright || python3 -m pip install -q --break-system-packages numpy playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Underlag
+        if: inputs.del == 'underlag'
+        run: python3 verktyg/taf_underlag.py
+      - name: Utfall
+        if: inputs.del == 'utfall'
+        run: python3 verktyg/taf_utfall.py utfall
+      - name: Officiell TAF (privat, bara artefakt)
+        if: inputs.del == 'officiell'
+        run: python3 verktyg/taf_utfall.py officiell
+      - name: Datum
+        id: d
+        run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Spara artefakt (officiell)
+        if: inputs.del == 'officiell'
+        uses: actions/upload-artifact@v4
+        with:
+          name: taf-officiell-${{ steps.d.outputs.datum }}
+          path: ut/privat
+          retention-days: 90
+      - name: Till grenen taf-data
+        if: inputs.del != 'officiell'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/td
+          if git ls-remote --exit-code origin taf-data >/dev/null 2>&1; then
+            git fetch --depth 1 origin taf-data
+            git worktree add /tmp/td/w origin/taf-data
+            cd /tmp/td/w && git checkout -B taf-data
+          else
+            git worktree add --detach /tmp/td/w && cd /tmp/td/w && git checkout --orphan taf-data && git rm -rq . || true
+          fi
+          cp -r "$GITHUB_WORKSPACE/ut/taf/." /tmp/td/w/
+          # behåll 45 dagar
+          for d in $(ls -d 20??-??-?? 2>/dev/null | sort | head -n -45); do git rm -rq "$d"; done
+          git add -A && git commit -qm "TAF ${{ inputs.del }} $(date -u +%Y-%m-%dT%H:%MZ)" && git push -q origin taf-data || echo "inget nytt"

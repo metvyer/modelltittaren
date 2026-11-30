@@ -1,0 +1,118 @@
+# taf_poang.py - NYTT 30/11: enkel utvärdering av en TAF mot METAR-utfallet (för TAF-förslagen i Experiment).
+# Användning: python3 verktyg/taf_poang.py "<TAF-text>" metar.txt   -> JSON på stdout
+#   eller som modul: poang(taf_text, metar_lista) -> dict
+# För varje METAR inom giltighetstiden byggs mängden TILLÅTNA lägen ur TAF:en: grundläget (med BECMG/FM inräknade -
+# under BECMG-perioden gäller både gammalt och nytt) plus TEMPO/PROB-grupper som gäller just då. METAR räknas som träff
+# per element om någon tillåten grupp har samma klass:
+#   sikt:   < 800, 800-1499, 1500-2999, 3000-4999, >= 5000 m
+#   tak:    (lägsta BKN/OVC/VV) < 200, 200-499, 500-999, 1000-1499, >= 1500 ft / inget tak
+#   vind:   riktning inom 60° (om båda >= 10 kt) och styrka inom 10 kt; by räknas som miss om METAR har by >= 25 kt
+#           och ingen tillåten grupp har by inom 10 kt
+#   väder:  nederbörd ja/nej och dimma/dis (FG/BR) ja/nej
+# Dessutom: "för optimistisk" (METAR sämre än alla tillåtna) och "för pessimistisk" (bättre än alla) för sikt och tak.
+import re, sys, json
+
+SIKT_K = [800, 1500, 3000, 5000]; TAK_K = [200, 500, 1000, 1500]
+klass = lambda v, g: sum(1 for x in g if v >= x)   # 0 = sämst
+NB = re.compile(r"(RA|SN|DZ|SG|PL|GR|GS|UP|SH)")
+
+def las_grupp(tok):
+    """Väderelement ur en lista token -> dict (bara de som finns)."""
+    o = {}
+    for t in tok:
+        m = re.fullmatch(r"(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT", t)
+        if m: o["dd"] = None if m.group(1) == "VRB" else int(m.group(1)); o["ff"] = int(m.group(2)); o["fx"] = int(m.group(3)) if m.group(3) else None; continue
+        if t == "CAVOK": o["sikt"] = 9999; o["tak"] = 99999; o["wx"] = []; continue
+        if re.fullmatch(r"\d{4}", t): o["sikt"] = int(t); continue
+        m = re.fullmatch(r"(FEW|SCT|BKN|OVC|VV)(\d{3})(?:CB|TCU|///)?", t)
+        if m:
+            if m.group(1) in ("BKN", "OVC", "VV"): o["tak"] = min(o.get("tak", 99999), int(m.group(2)) * 100)
+            else: o.setdefault("tak", 99999)
+            continue
+        if t in ("NSC", "SKC", "NCD", "CLR"): o["tak"] = 99999; continue
+        if t == "NSW": o["wx"] = []; continue
+        if re.fullmatch(r"[+-]?(VC)?(MI|BC|PR|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|PL|GR|GS|UP|BR|FG|FU|HZ|SQ|FC|DS|SS)+", t): o.setdefault("wx", []).append(t)
+    return o
+
+def tid(dag_tim, ref):   # "3006" -> minuter från månadens början (dag*1440 + tim*60)
+    d, h = int(dag_tim[:2]), int(dag_tim[2:4]); return d * 1440 + h * 60
+
+def las_taf(txt):
+    t = txt.replace("=", " ").split()
+    i = next(k for k, x in enumerate(t) if re.fullmatch(r"\d{4}/\d{4}", x)); g0, g1 = t[i].split("/")
+    start, slut = tid(g0, 0), tid(g1, 0); kropp = t[i + 1:]
+    grupper = []; akt = {"typ": "BAS", "fran": start, "till": slut, "tok": []}
+    k = 0
+    while k < len(kropp):
+        x = kropp[k]
+        if x in ("BECMG", "TEMPO") or x.startswith("PROB") or re.fullmatch(r"FM\d{6}", x):
+            grupper.append(akt); typ = x
+            if x.startswith("PROB"):
+                if k + 1 < len(kropp) and kropp[k + 1] == "TEMPO": typ = x + " TEMPO"; k += 1
+            if x.startswith("FM"): akt = {"typ": "FM", "fran": int(x[2:4]) * 1440 + int(x[4:6]) * 60 + int(x[6:8]), "till": slut, "tok": []}; k += 1; continue
+            per = kropp[k + 1] if k + 1 < len(kropp) else ""; m = re.fullmatch(r"(\d{4})/(\d{4})", per)
+            akt = {"typ": typ, "fran": tid(m.group(1), 0) if m else start, "till": tid(m.group(2), 0) if m else slut, "tok": []}; k += 2 if m else 1; continue
+        akt["tok"].append(x); k += 1
+    grupper.append(akt)
+    for g in grupper: g["el"] = las_grupp(g["tok"])
+    return start, slut, grupper
+
+def tillatna(gr, t):
+    """Tillåtna lägen vid minut t."""
+    bas = dict(gr[0]["el"]); gamla = []
+    for g in gr[1:]:
+        if g["typ"] == "FM" and t >= g["fran"]: bas = dict(g["el"]); gamla = []
+        if g["typ"] == "BECMG":
+            if t >= g["till"]: bas = {**bas, **g["el"]}
+            elif t >= g["fran"]: gamla.append(dict(bas)); bas = {**bas, **g["el"]}
+    lagen = [bas] + gamla
+    for g in gr[1:]:
+        if (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")) and g["fran"] <= t < g["till"]: lagen.append({**bas, **g["el"]})
+    return lagen
+
+def las_metar(r):
+    t = r.replace("=", " ").split(); m = next((re.fullmatch(r"(\d{2})(\d{2})(\d{2})Z", x) for x in t if re.fullmatch(r"\d{6}Z", x)), None)
+    if not m: return None
+    i = next(k for k, x in enumerate(t) if re.fullmatch(r"\d{6}Z", x)); kropp = []
+    for x in t[i + 1:]:
+        if x in ("TEMPO", "BECMG", "NOSIG", "RMK") or re.fullmatch(r"M?\d{2}/M?\d{2}", x): break
+        kropp.append(x)
+    o = las_grupp(kropp); o.setdefault("wx", []); o.setdefault("tak", 99999)
+    o["t"] = int(m.group(1)) * 1440 + int(m.group(2)) * 60 + int(m.group(3)); o["raa"] = r.strip(); return o
+
+def poang(taf_txt, metar_rader):
+    start, slut, gr = las_taf(taf_txt)
+    met = [m for m in (las_metar(r) for r in metar_rader) if m and start <= m["t"] < slut]
+    met.sort(key=lambda m: m["t"])
+    res = {"antal": len(met), "sikt": 0, "tak": 0, "vind": 0, "vader": 0, "sikt_optimistisk": 0, "sikt_pessimistisk": 0, "tak_optimistisk": 0, "tak_pessimistisk": 0, "missar": []}
+    for m in met:
+        L = tillatna(gr, m["t"]); miss = []
+        if "sikt" in m:
+            mk = klass(m["sikt"], SIKT_K); fk = [klass(l.get("sikt", 9999), SIKT_K) for l in L]
+            if mk in fk: res["sikt"] += 1
+            else: miss.append("sikt"); res["sikt_optimistisk" if mk < min(fk) else "sikt_pessimistisk"] += 1
+        else: res["sikt"] += 1
+        mk = klass(m["tak"], TAK_K); fk = [klass(l.get("tak", 99999), TAK_K) for l in L]
+        if mk in fk: res["tak"] += 1
+        else: miss.append("tak"); res["tak_optimistisk" if mk < min(fk) else "tak_pessimistisk"] += 1
+        ok = False
+        for l in L:
+            if "ff" not in m or "ff" not in l: ok = True; break
+            dok = m.get("dd") is None or l.get("dd") is None or m["ff"] < 10 or l["ff"] < 10 or min(abs(m["dd"] - l["dd"]), 360 - abs(m["dd"] - l["dd"])) <= 60
+            sok = abs(m["ff"] - l["ff"]) <= 10
+            gok = not (m.get("fx") and m["fx"] >= 25) or (l.get("fx") and abs(m["fx"] - l["fx"]) <= 10)
+            if dok and sok and gok: ok = True; break
+        if ok: res["vind"] += 1
+        else: miss.append("vind")
+        nb = lambda w: any(NB.search(x) and not x.startswith("VC") for x in w); dim = lambda w: any(re.search(r"(FG|BR)", x) and not x.startswith("VC") for x in w)
+        if any(nb(m["wx"]) == nb(l.get("wx", [])) and dim(m["wx"]) == dim(l.get("wx", [])) for l in L): res["vader"] += 1
+        else: miss.append("väder")
+        if miss: res["missar"].append({"metar": m["raa"], "miss": miss})
+    n = max(1, len(met))
+    for e in ("sikt", "tak", "vind", "vader"): res[e + "_proc"] = round(100 * res[e] / n)
+    res["total_proc"] = round((res["sikt_proc"] + res["tak_proc"] + res["vind_proc"] + res["vader_proc"]) / 4)
+    return res
+
+if __name__ == "__main__":
+    taf = sys.argv[1]; rader = [r for r in open(sys.argv[2]).read().splitlines() if r.strip()]
+    print(json.dumps(poang(taf, rader), ensure_ascii=False, indent=1))

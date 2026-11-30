@@ -300,7 +300,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .mattext { pointer-events: none; }
 .karttid { position: absolute; top: 8px; left: 8px; z-index: 2; pointer-events: none; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 15px; font-weight: 700; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: calc(100% - 16px); }
 .karttid small { display: block; font-size: 13.5px; font-weight: 600; color: var(--fg); margin-top: 1px; }   /* 22/11: parametern storre */
-.karttid:empty { display: none; } .klStapel { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; position: relative; } .klStapel i { position: absolute; top: 0; bottom: 0; width: 30%; background: var(--acc, #1f6feb); border-radius: 3px; animation: klGlid 1.2s ease-in-out infinite; } @keyframes klGlid { from { left: -30%; } to { left: 100%; } } .klPuls { animation: klPuls 0.5s ease-in-out 3; } @keyframes klPuls { 50% { box-shadow: 0 0 0 4px rgba(220,38,38,.55); } } table.obvstat { border-collapse: collapse; font-size: 12px; width: 100%; margin-top: 6px; } table.obvstat caption { text-align: left; font-weight: 700; padding-bottom: 3px; } table.obvstat th, table.obvstat td { padding: 2px 5px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; } table.obvstat th { white-space: nowrap; } table.obvstat td.lank { cursor: pointer; text-decoration: underline dotted; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
+.karttid:empty { display: none; } .tfKort { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; padding: 4px 8px; } .tfHuvud { display: flex; gap: 6px; align-items: baseline; cursor: pointer; } .tfPoang { margin-left: auto; color: #fff; font-weight: 700; border-radius: 4px; padding: 0 6px; font-size: 12px; } .tfTaf { white-space: pre-wrap; font-size: 12.5px; margin: 3px 0; } .tfRub { font-weight: 700; margin-top: 6px; font-size: 12.5px; } .tfText { font-size: 12.5px; line-height: 1.4; } .klStapel { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; position: relative; } .klStapel i { position: absolute; top: 0; bottom: 0; width: 30%; background: var(--acc, #1f6feb); border-radius: 3px; animation: klGlid 1.2s ease-in-out infinite; } @keyframes klGlid { from { left: -30%; } to { left: 100%; } } .klPuls { animation: klPuls 0.5s ease-in-out 3; } @keyframes klPuls { 50% { box-shadow: 0 0 0 4px rgba(220,38,38,.55); } } table.obvstat { border-collapse: collapse; font-size: 12px; width: 100%; margin-top: 6px; } table.obvstat caption { text-align: left; font-weight: 700; padding-bottom: 3px; } table.obvstat th, table.obvstat td { padding: 2px 5px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; } table.obvstat th { white-space: nowrap; } table.obvstat td.lank { cursor: pointer; text-decoration: underline dotted; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
 .tidsetiketter span.tim { color: color-mix(in srgb, var(--dim) 70%, transparent); font-size: 10px; }
 .tidslinje span.dygn { border-left: 2px solid var(--fg); }
 /* 21/11 natt: perioden dras i tidslinjen - handtag i periodens kanter */
@@ -641,6 +641,12 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div id="brPunkt" class="brpunkt" hidden></div>
 </div>
 <div id="vyExp" hidden>
+  <div class="strram" id="tfRuta" style="margin-bottom:10px">
+    <h3 class="exprub" style="margin-top:0">Automatiskt genererade TAF-förslag – inte riktiga TAF</h3>
+    <p class="karttips" style="margin-top:0">Varje morgon ca 05Z görs ett förslag för 06–15Z för de 12 TAF-flygplatserna ur MEPS-ensemblen, METAR, SMHI-observationer, VViS, radar, satellit och klimatstatistik. Den riktiga TAF:en används inte. Efter 15Z utvärderas förslaget mot METAR. Experiment – inte för operativt bruk.</p>
+    <div class="pkontroller"><div class="falt"><label for="tfDatum">Datum</label><select id="tfDatum"></select></div></div>
+    <div id="tfInnehall"></div>
+  </div>
   <h3 class="exprub">Graupel i kolumnen – bara medlem 0 (MEPS, ingen ensemble)</h3>
   <p class="karttips" style="margin-top:0">Klicka på kartan där du vill titta. Graupel hämtas på alla 65 modellnivåer i en ruta runt punkten (2,5 km) för vald timme. Kartorna och kolumnens profil visas under kartan.</p>
   <div class="pkontroller">
@@ -3072,7 +3078,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1340"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1340"></script><script src="tafforslag.js?v=20261130-1400"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>

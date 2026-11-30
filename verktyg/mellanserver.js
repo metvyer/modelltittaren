@@ -310,11 +310,32 @@ async function ghForhamta(env, tvinga) {
   return (r.status === 204 ? "startade " : "FEL " + r.status + " ") + (nya.join(", ") || "manuellt") + (svar ? " " + svar : "");
 }
 
+// NYTT 30/11: TAF-FÖRSLAG - startar GitHub-flödet taf.yml en gång per dag och del (cron var 5:e min, mer pålitligt än
+// GitHubs egen schemaläggning): underlag från 03:55Z, officiell TAF (privat artefakt) från 05:50Z, utfall från 15:05Z.
+const TAF_DELAR = [["underlag", 3 * 60 + 55, 5 * 60], ["officiell", 5 * 60 + 50, 7 * 60], ["utfall", 15 * 60 + 5, 17 * 60]];
+async function tafStart(env) {
+  if (!env.GH_NYCKEL || !env.DB) return "";
+  const nu = new Date(), min = nu.getUTCHours() * 60 + nu.getUTCMinutes(), datum = nu.toISOString().slice(0, 10), ut = [];
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS taf_start (nyckel TEXT PRIMARY KEY, tid TEXT, status INTEGER)").run();
+  for (const [del, fran, till] of TAF_DELAR) {
+    if (min < fran || min > till) continue;
+    const nyckel = datum + ":" + del;
+    if (await env.DB.prepare("SELECT 1 FROM taf_start WHERE nyckel = ? AND status = 204").bind(nyckel).first()) continue;
+    const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/taf.yml/dispatches", { method: "POST",
+      headers: { "Authorization": "Bearer " + env.GH_NYCKEL, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...UA },
+      body: JSON.stringify({ ref: "main", inputs: { del } }) });
+    await env.DB.prepare("INSERT OR REPLACE INTO taf_start (nyckel, tid, status) VALUES (?, ?, ?)").bind(nyckel, nu.toISOString(), r.status).run();
+    ut.push(del + " " + r.status);
+  }
+  return ut.join(", ");
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(smhiSamla(env).catch(e => console.log("smhiSamla", e)));
     ctx.waitUntil(obsSamla(env).then(x => console.log("obsSamla", x)).catch(e => console.log("obsSamla", e)));   // 30/11: observationer varje timme
     ctx.waitUntil(ghForhamta(env).catch(e => console.log("ghForhamta", e)));
+    ctx.waitUntil(tafStart(env).then(x => x && console.log("tafStart", x)).catch(e => console.log("tafStart", e)));   // 30/11: TAF-förslag
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);

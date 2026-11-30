@@ -1,0 +1,53 @@
+// ===================================================================
+//  TAF-FÖRSLAG (NYTT 30/11, Jakob "Kör TAF-förslag") - visas överst i fliken Experiment
+// ===================================================================
+// Automatiskt genererade TAF-förslag 06-15Z för de 12 TAF-flygplatserna, gjorda varje morgon ca 04:30-05:15Z av schemalagda
+// uppdrag ur underlaget i grenen taf-data (MEPS-ensemble, METAR, SMHI, VViS, radar/satellit, klimat). Utvärderas mot
+// METAR efter 15Z (verktyg/taf_poang.py). Filer: taf/forslag/datum.json (lista med datum) och taf/forslag/<datum>/<ICAO>.json.
+// Inte riktiga TAF - märks tydligt. Den officiella TAF:ens utvärdering är PRIVAT och finns inte här.
+const TF = { datum: [], val: "", data: {}, oppen: "" };
+const TF_FLYG = ["ESIB", "ESIA", "ESCF", "ESCM", "ESDF", "ESMV", "ESSA", "ESGG", "ESMS", "ESSV", "ESPA", "ESPE"];
+const tfEsc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+async function tfLaddaDatum() {
+  try { const r = await fetch("taf/forslag/datum.json?t=" + Date.now()); TF.datum = r.ok ? (await r.json()).datum || [] : []; } catch (e) { TF.datum = []; }
+  TF.datum.sort().reverse(); const s = $("tfDatum"); s.textContent = "";
+  if (!TF.datum.length) { s.add(new Option("Inga förslag än", "")); $("tfInnehall").textContent = "Första förslaget kommer nästa morgon ca 05Z."; return; }
+  for (const d of TF.datum) s.add(new Option(d, d)); TF.val = TF.datum[0]; s.value = TF.val; tfLaddaDag();
+}
+async function tfLaddaDag() {
+  const d = TF.val, box = $("tfInnehall"); box.textContent = "Läser …"; TF.data = {};
+  await Promise.all(TF_FLYG.map(async k => { try { const r = await fetch("taf/forslag/" + d + "/" + k + ".json?t=" + Date.now()); if (r.ok) TF.data[k] = await r.json(); } catch (e) {} }));
+  tfRita();
+}
+function tfFarg(p) { return p == null ? "#94a3b8" : p >= 85 ? "#16a34a" : p >= 70 ? "#ca8a04" : "#dc2626"; }
+function tfRita() {
+  const box = $("tfInnehall"); box.textContent = ""; const finns = TF_FLYG.filter(k => TF.data[k]);
+  if (!finns.length) { box.textContent = "Inga förslag för " + TF.val + "."; return; }
+  for (const k of finns) {
+    const f = TF.data[k], u = f.utvardering, d = document.createElement("div"); d.className = "tfKort";
+    const p = u && u.poang ? u.poang.total_proc : null;
+    d.innerHTML = '<div class="tfHuvud"><b>' + tfEsc(k) + '</b> <span class="karttips">' + tfEsc(f.namn || "") + (f.korning ? " · MEPS " + tfEsc(f.korning) : "") + '</span>' +
+      (p != null ? '<span class="tfPoang" style="background:' + tfFarg(p) + '">' + p + ' %</span>' : '<span class="karttips" style="margin-left:auto">ej utvärderad än</span>') + '</div>' +
+      '<pre class="tfTaf">' + tfEsc(f.taf) + '</pre>';
+    const mer = document.createElement("div"); mer.hidden = TF.oppen !== k; mer.className = "tfMer";
+    let h = '<div class="tfRub">Motivering</div><div class="tfText">' + tfEsc(f.motivering || "").replace(/\n/g, "<br>") + '</div>';
+    if (u) { const q = u.poang || {};
+      h += '<div class="tfRub">Utvärdering mot METAR (' + (q.antal || 0) + ' observationer)</div><div class="tfText">Sikt ' + q.sikt_proc + ' % · molntak ' + q.tak_proc + ' % · vind ' + q.vind_proc + ' % · väder ' + q.vader_proc + ' %' +
+        (q.tak_optimistisk || q.sikt_optimistisk ? ' · för optimistisk: tak ' + (q.tak_optimistisk || 0) + ', sikt ' + (q.sikt_optimistisk || 0) : '') +
+        (q.tak_pessimistisk || q.sikt_pessimistisk ? ' · för pessimistisk: tak ' + (q.tak_pessimistisk || 0) + ', sikt ' + (q.sikt_pessimistisk || 0) : '') + '</div>' +
+        (u.kommentar ? '<div class="tfText">' + tfEsc(u.kommentar).replace(/\n/g, "<br>") + '</div>' : '') +
+        ((q.missar || []).length ? '<details><summary class="karttips">Missar (' + q.missar.length + ')</summary><pre class="tfTaf" style="font-size:11px">' + q.missar.map(x => tfEsc(x.metar) + "  ← " + x.miss.join(", ")).join("\n") + '</pre></details>' : ''); }
+    mer.innerHTML = h; d.appendChild(mer);
+    d.querySelector(".tfHuvud").addEventListener("click", () => { TF.oppen = TF.oppen === k ? "" : k; tfRita(); });
+    box.appendChild(d);
+  }
+  // sammanfattning för dagen
+  const pp = finns.map(k => TF.data[k].utvardering && TF.data[k].utvardering.poang && TF.data[k].utvardering.poang.total_proc).filter(x => x != null);
+  if (pp.length) { const s = document.createElement("p"); s.className = "karttips"; s.textContent = "Dagens snitt: " + Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + " % (" + pp.length + " flygplatser). Klicka på en flygplats för motivering och utvärdering."; box.prepend(s); }
+}
+(function tfInit() {
+  if (!$("tfDatum")) return;
+  $("tfDatum").addEventListener("change", e => { TF.val = e.target.value; tfLaddaDag(); });
+  $("flikExp").addEventListener("click", () => { if (!TF.datum.length) tfLaddaDatum(); });
+  if (typeof lage !== "undefined" && lage === "exp") tfLaddaDatum();
+})();
