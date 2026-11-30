@@ -683,6 +683,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 <!-- NYTT 30/11: Klimat (klimat.js) -->
 <div id="vyKlim" hidden>
   <p class="karttips" style="margin-top:0">Statistik ur SMHI:s stationsobservationer, hela historiken. Välj station i listan eller klicka på kartan (grön = finns i arkivet, grå = kan hämtas). Ställ in årstid och villkor och tryck Räkna.</p>
+  <div class="pkontroller"><span class="karttips">Källa:</span><button class="sek liten" id="klKallaSmhi" aria-pressed="true" title="SMHI:s stationsobservationer (synop/automat) – hela historiken, oftast från 1940–60-talet">SMHI-station</button><button class="sek liten" id="klKallaMetar" aria-pressed="false" title="METAR från flygplatsen – historik från Iowa Environmental Mesonet (Iowa State University), oftast från 1970-talet. Molntak BKN/OVC/VV och QNH som i METAR.">METAR (Iowa)</button>
+    <span id="klIcaoRad" hidden><input id="klIcao" class="koord" placeholder="ICAO" maxlength="4" style="width:4.5em;text-transform:uppercase"><button class="sek liten" id="klIcaoOk">Välj</button></span></div>
   <div class="pkontroller"><div class="falt"><label for="klStation">Station</label><select id="klStation" style="max-width:22em"></select></div><button class="sek liten" id="klBestall" hidden title="GitHub hämtar stationens hela historik från SMHI till arkivet (1–3 min). Sparas sedan för alla.">Hämta till arkivet</button></div>
   <p class="karttips" id="klStInfo" style="margin:2px 0">–</p>
   <div id="klForlopp" hidden style="margin:4px 0"><div class="klStapel"><i></i></div><span id="klForloppText" class="karttips"></span></div>
@@ -694,6 +696,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
   <div style="margin-top:6px"><b>Villkor</b> (alla ska gälla samma timme)</div>
   <div id="klVillkor"></div>
+  <div class="pkontroller" style="margin-top:4px"><span><b>Tryckstationer</b> (geostrofisk vind, gradient):</span><span id="klGradNamn" class="karttips"></span>
+    <button class="sek liten" id="klGradAuto" title="Tre aktiva SMHI-tryckstationer 60–350 km bort som bildar en triangel runt stationen">Välj automatiskt</button><button class="sek liten" id="klGradValj" aria-pressed="false" title="Klicka på tre tryckstationer på kartan">Välj på kartan</button><button class="sek liten" id="klGradHamta" hidden>Hämta tryckstationerna</button></div>
   <div class="pkontroller"><button class="sek liten" id="klLagg">+ villkor</button><button class="sek liten" id="klNu" title="Sätt vind (± 4 kt), riktning (± 30°), T − Td (± 1 °C), dagens datum och timmar runt nu från stationens senaste observation">Fyll från senaste observationen</button></div>
   <div class="pkontroller" style="margin-top:6px"><div class="falt"><label for="klMal">Titta på</label><select id="klMal"></select></div>
     <div class="falt"><label>Tröskel</label><div class="rad"><select id="klMalOp"><option value="<">under</option><option value=">=">minst</option></select><input id="klMalV" class="koord" inputmode="decimal" style="width:5em"><span id="klMalEnh" class="enhet"></span></div></div>
@@ -701,7 +705,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div id="klResultat"></div>
   <svg id="klHist" style="width:100%;display:block;margin-top:4px"></svg>
   <div id="klLista" style="margin-top:4px"></div>
-  <p class="karttips">Källa: SMHI öppna data, meteorologiska observationer (CC BY 4.0) – kontrollerat arkiv + senaste månaderna. Arkivet här är en kopia som uppdateras en gång i månaden.</p>
+  <p class="karttips">Källor: SMHI öppna data, meteorologiska observationer (CC BY 4.0) – kontrollerat arkiv + senaste månaderna; METAR från Iowa Environmental Mesonet, Iowa State University (public domain). Arkivet här är en kopia som uppdateras en gång i månaden.</p>
 </div>
 <div id="vyLed" hidden>
   <p class="karttips" style="margin-top:0">Klicka på kartan där du vill titta (lila kors). Temperatur och fukt på modellnivåerna upp till ca 5 km hämtas för alla timmar i senaste körningen (MEPS medlem 0, 2,5 km). Diagrammen visas under kartan.</p>
@@ -3068,7 +3072,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1305"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1340"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>

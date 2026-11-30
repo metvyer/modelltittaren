@@ -21,11 +21,17 @@ const KL_STOR = {
   N: { n: "Total molnmängd", e: "/8", p: [16], f: (D, i) => D[16](i) / 12.5 },
   p: { n: "Tryck (havsnivå)", e: "hPa", p: [9], f: (D, i) => D[9](i) },
   rr: { n: "Nederbörd 1 h", e: "mm", p: [7], f: (D, i) => D[7](i) },
+  tak: { n: "Molntak BKN/OVC/VV (METAR)", e: "ft", p: [900], f: (D, i) => { const x = D[900](i); return x >= 9998 ? 99999 : x * KL_FT; } },
+  // 30/11: tryckgradient ur tre SMHI-stationer (plan genom de tre trycken) -> geostrofisk vind
+  gv: { n: "Geostrofisk vind", e: "kt", grad: true, f: (D, i) => D.G(i).v },
+  gd: { n: "Geostrofisk riktning", e: "°", grad: true, f: (D, i) => D.G(i).d },
+  gg: { n: "Tryckgradient", e: "hPa/100 km", grad: true, f: (D, i) => D.G(i).g },
 };
 let KL = (() => { let o = {}; try { o = JSON.parse(lasa("mt:klim") || "{}"); } catch (e) {}
   return { st: o.st || "97530", dagar: o.dagar ?? 15, h0: o.h0 ?? 0, h1: o.h1 ?? 23, ar0: o.ar0 || "", ar1: o.ar1 || "", mal: o.mal || "bas", malOp: o.malOp || "<", malV: o.malV ?? 500,
-    villkor: Array.isArray(o.villkor) ? o.villkor : [{ s: "ff", op: "mellan", a: 15, b: 25 }], datum: "", idx: null, smhi: [], meta: null, serie: {}, laddar: false, bestallTimer: 0 }; })();
-const klSpara = () => lagra("mt:klim", JSON.stringify({ st: KL.st, dagar: KL.dagar, h0: KL.h0, h1: KL.h1, ar0: KL.ar0, ar1: KL.ar1, mal: KL.mal, malOp: KL.malOp, malV: KL.malV, villkor: KL.villkor }));
+    villkor: Array.isArray(o.villkor) ? o.villkor : [{ s: "ff", op: "mellan", a: 15, b: 25 }], kalla: o.kalla === "metar" ? "metar" : "smhi",
+    grad: Array.isArray(o.grad) ? o.grad.slice(0, 3) : [], tryckSt: [], valjGrad: false, datum: "", idx: null, smhi: [], meta: null, serie: {}, laddar: false, bestallTimer: 0 }; })();
+const klSpara = () => lagra("mt:klim", JSON.stringify({ st: KL.st, dagar: KL.dagar, h0: KL.h0, h1: KL.h1, ar0: KL.ar0, ar1: KL.ar1, mal: KL.mal, malOp: KL.malOp, malV: KL.malV, villkor: KL.villkor, kalla: KL.kalla, grad: KL.grad }));
 const klTal = (x, d) => isFinite(x) ? x.toFixed(d || 0).replace(".", ",").replace("-", "−") : "–";
 const klStatus = t => { const e = $("klStInfo"); if (e) e.textContent = t; };
 const klDatumText = t => { const d = new Date(t); return d.getUTCFullYear() + "-" + p2(d.getUTCMonth() + 1) + "-" + p2(d.getUTCDate()) + " " + p2(d.getUTCHours()) + "Z"; };
@@ -38,12 +44,14 @@ async function klIndex() {
   klStationLista(); klRitaKarta();
 }
 // SMHI:s titel ser ut som "Lufttemperatur - Uppsala Flygplats: Välj tidsutsnitt" - plocka ut stationsnamnet
-const klNamn = (id, n) => { const s = KL.smhi.find(x => x.id === String(id)); if (s) return s.namn; return String(n || id).replace(/^.*? - /, "").replace(/:.*$/, ""); };
+const klNamn = (id, n) => { if (/^[A-Z]{4}$/.test(String(id))) return String(id); const s = KL.smhi.find(x => x.id === String(id)) || KL.tryckSt.find(x => x.id === String(id)); if (s) return s.namn; return String(n || id).replace(/^.*? - /, "").replace(/:.*$/, ""); };
+const klArkiv = k => (KL.idx ? KL.idx.stationer : []).filter(s => (s.kalla || "smhi") === k);
 const klIArkiv = id => KL.idx && KL.idx.stationer.find(s => s.id === id);
 function klStationLista() {
   const sel = $("klStation"); if (!sel) return; sel.textContent = "";
-  const g1 = document.createElement("optgroup"); g1.label = "I arkivet";
-  for (const s of (KL.idx ? KL.idx.stationer : [])) g1.appendChild(new Option(klNamn(s.id, s.namn) + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
+  const g1 = document.createElement("optgroup"); g1.label = KL.kalla === "metar" ? "METAR i arkivet" : "I arkivet";
+  if (KL.kalla === "metar") { for (const s of klArkiv("metar")) g1.appendChild(new Option(s.id + " (METAR från " + new Date(s.fran).getUTCFullYear() + ")", s.id)); sel.append(g1); sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option(KL.st + " (inte hämtad)", KL.st)); sel.value = KL.st; } return; }
+  for (const s of klArkiv("smhi")) g1.appendChild(new Option(klNamn(s.id, s.namn) + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
   const g2 = document.createElement("optgroup"); g2.label = "Övriga aktiva SMHI-stationer (hämtas vid val)";
   for (const s of KL.smhi.filter(s => s.aktiv && !klIArkiv(s.id)).sort((a, b) => a.namn.localeCompare(b.namn, "sv"))) g2.appendChild(new Option(s.namn + " (" + s.id + ")", s.id));
   sel.append(g1, g2); sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; }
@@ -51,18 +59,27 @@ function klStationLista() {
 function klRitaKarta() {
   const g = $("kKlim"); if (!g) return; g.textContent = ""; if (lage !== "klim") return;
   const px = vb.w / Math.max(1, $("karta").clientWidth);
+  // tryckstationerna for gradienten: blå trianglar + linjer
+  const gs = KL.grad.map(id => KL.tryckSt.find(s => s.id === id) || KL.smhi.find(s => s.id === id)).filter(Boolean);
+  if (gs.length === 3) g.appendChild(el("path", { d: gs.map((s, k) => (k ? "L" : "M") + tillKarta(s.lat, s.lon).x + " " + tillKarta(s.lat, s.lon).y).join("") + "Z", fill: "rgba(37,99,235,.08)", stroke: "#2563eb", "stroke-width": 1.5 * px, "stroke-dasharray": (4 * px) + " " + (3 * px) }));
+  for (const s of gs) { const p = tillKarta(s.lat, s.lon), r = 6 * px; g.appendChild(el("path", { d: "M" + p.x + " " + (p.y - r) + "L" + (p.x + r) + " " + (p.y + r * 0.8) + "L" + (p.x - r) + " " + (p.y + r * 0.8) + "Z", fill: "#2563eb", stroke: "#fff", "stroke-width": 1 * px })); }
+  if (KL.valjGrad) for (const s of KL.tryckSt) { if (!s.aktiv) continue; const p = tillKarta(s.lat, s.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 3 * px, fill: "#93c5fd", stroke: "#1d4ed8", "stroke-width": 0.6 * px })); }
+  if (KL.kalla === "metar") { for (const s of klArkiv("metar")) { if (!isFinite(s.lat)) continue; const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
+      g.appendChild(el("rect", { x: p.x - 5 * px, y: p.y - 5 * px, width: 10 * px, height: 10 * px, fill: "#16a34a", stroke: v ? "#7c3aed" : "#14532d", "stroke-width": (v ? 2.5 : 1) * px })); } return; }
   for (const s of KL.smhi) { if (!s.aktiv || klIArkiv(s.id)) continue; const p = tillKarta(s.lat, s.lon);
     g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 2.4 * px, fill: "#94a3b8", stroke: "#475569", "stroke-width": 0.5 * px })); }
-  for (const s of (KL.idx ? KL.idx.stationer : [])) { const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
+  for (const s of klArkiv("smhi")) { const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
     g.appendChild(el("circle", { cx: p.x, cy: p.y, r: (v ? 7 : 5) * px, fill: "#16a34a", stroke: v ? "#7c3aed" : "#14532d", "stroke-width": (v ? 2.5 : 1) * px })); }
   const v = KL.smhi.find(s => s.id === KL.st); if (v && !klIArkiv(v.id)) { const p = tillKarta(v.lat, v.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 7 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2.5 * px })); }
 }
 function klNarmast(e, maxPx) {
   const p = kartPunkt(e), px = vb.w / Math.max(1, $("karta").clientWidth); let b = null, bd = (maxPx || 14) * px;
-  const alla = (KL.idx ? KL.idx.stationer : []).concat(KL.smhi.filter(s => s.aktiv));
+  const alla = KL.valjGrad ? KL.tryckSt.filter(s => s.aktiv) : KL.kalla === "metar" ? klArkiv("metar").filter(s => isFinite(s.lat)) : klArkiv("smhi").concat(KL.smhi.filter(s => s.aktiv));
   for (const s of alla) { const q = tillKarta(s.lat, s.lon), d = Math.hypot(q.x - p.x, q.y - p.y) - (klIArkiv(s.id) ? 4 * px : 0); if (d < bd) { bd = d; b = s; } } return b;
 }
-function klKartKlick(e) { const s = klNarmast(e, 18); if (s) { KL.st = s.id; klSpara(); $("klStation").value = s.id; klValjStation(); } }
+function klKartKlick(e) { const s = klNarmast(e, 18); if (!s) return;
+  if (KL.valjGrad) { KL.grad = KL.grad.filter(x => x !== s.id).concat(s.id).slice(-3); klSpara(); klGradRita(); klRitaKarta(); return; }
+  KL.st = s.id; klSpara(); klStationLista(); klValjStation(); }
 function klTips(e) { const s = klNarmast(e, 12); if (!s) { $("kTips").hidden = true; return true; } const a = klIArkiv(s.id);
   visaKTips(klNamn(s.id, s.namn) + " (" + s.id + ")\n" + (a ? "I arkivet: " + new Date(a.fran).getUTCFullYear() + "–" + new Date(a.till).getUTCFullYear() + ", " + a.par.length + " parametrar" : "Inte i arkivet än – klicka för att hämta"), e.clientX + 14, e.clientY + 14); return true; }
 
@@ -70,12 +87,21 @@ function klTips(e) { const s = klNarmast(e, 12); if (!s) { $("kTips").hidden = t
 async function klValjStation() {
   KL.meta = null; KL.serie = {}; $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = ""; klRitaKarta();
   const a = klIArkiv(KL.st); $("klBestall").hidden = !!a;
-  if (!a) { const s = KL.smhi.find(x => x.id === KL.st); klStatus((s ? s.namn : "Stationen") + " finns inte i arkivet än. Tryck \"Hämta till arkivet\" – GitHub hämtar hela historiken från SMHI (1–3 min), sedan sparas den för alla."); return; }
+  if (!a) { const s = KL.smhi.find(x => x.id === KL.st); klStatus((KL.kalla === "metar" ? KL.st + " (METAR)" : s ? s.namn : "Stationen") + " finns inte i arkivet än. Tryck \"Hämta till arkivet\" – GitHub hämtar hela historiken från " + (KL.kalla === "metar" ? "Iowa Environmental Mesonet (kan ta 3–5 min)" : "SMHI (1–3 min)") + ", sedan sparas den för alla."); return; }
   try { const r = await fetch(KL_URL + "/r2/klimat/" + KL.st + "/meta.json"); KL.meta = await r.json(); } catch (e) { klStatus("Kunde inte läsa arkivet (" + e.message + ")."); return; }
-  const m = KL.meta, ar0 = new Date(m.t0).getUTCFullYear(), ar1 = new Date(m.t0 + (m.n - 1) * 3600e3).getUTCFullYear();
-  const pn = { 1: "T", 39: "Td", 3: "vindriktning", 4: "vind", 21: "by", 12: "sikt", 13: "väder", 16: "molnmängd", 36: "molnbas", 28: "molnlager", 9: "tryck", 7: "nederbörd" };
+  const m = KL.meta; m.steg = m.steg || 60; const ar0 = new Date(m.t0).getUTCFullYear(), ar1 = new Date(m.t0 + (m.n - 1) * m.steg * 60e3).getUTCFullYear();
+  const pn = { 1: "T", 39: "Td", 3: "vindriktning", 4: "vind", 21: "by", 12: "sikt", 13: "väder", 16: "molnmängd", 36: "molnbas", 28: "molnlager", 9: m.kalla === "metar" ? "QNH" : "tryck", 7: "nederbörd", 900: "molntak" };
   klStatus(klNamn(m.id, m.namn) + " · " + ar0 + "–" + ar1 + " · " + Object.entries(m.par).filter(([k]) => pn[k]).map(([k, x]) => pn[k] + " från " + new Date(x.fran).getUTCFullYear()).join(", ") + " · byggd " + (m.byggd || "").slice(0, 10));
   if (!$("klAr0").value) $("klAr0").placeholder = ar0; if (!$("klAr1").value) $("klAr1").placeholder = ar1;
+}
+const KL_ANDRA = {};   // andra stationers meta + serier (tryckgradienten)
+async function klSerieAv(st, p) {
+  const c = KL_ANDRA[st] || (KL_ANDRA[st] = { meta: null, serie: {} });
+  if (!c.meta) { const r = await fetch(KL_URL + "/r2/klimat/" + st + "/meta.json"); if (!r.ok) return null; c.meta = await r.json(); c.meta.steg = c.meta.steg || 60; }
+  if (c.serie[p]) return c; const info = c.meta.par[String(p)]; if (!info) return null;
+  const r = await fetch(KL_URL + "/r2/klimat/" + st + "/p" + p + ".bin.gz"); if (!r.ok) return null;
+  const a = new Int16Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()), sk = info.skala, fs = info.forskj;
+  c.serie[p] = i => { const x = a[i]; return x === -32768 || x === undefined ? NaN : x * sk + fs; }; return c;
 }
 async function klSerie(p) {
   if (KL.serie[p]) return KL.serie[p]; const info = KL.meta && KL.meta.par[String(p)]; if (!info) return null;
@@ -88,11 +114,11 @@ async function klSerie(p) {
 // 30/11 (Jakob): synligt att något händer medan GitHub hämtar - rörlig stapel + sekunder
 function klForlopp(pa, t0) {
   const f = $("klForlopp"); if (!f) return; clearInterval(KL.forloppTimer); f.hidden = !pa; if (!pa) return;
-  const txt = $("klForloppText"), upd = () => { const s_ = Math.round((Date.now() - t0) / 1000); txt.textContent = "Hämtar från SMHI via GitHub … " + Math.floor(s_ / 60) + ":" + p2(s_ % 60) + " (brukar ta 1–2 min)"; };
+  const txt = $("klForloppText"), upd = () => { const s_ = Math.round((Date.now() - t0) / 1000); txt.textContent = "Hämtar " + (KL.kalla === "metar" ? "från Iowa" : "från SMHI") + " via GitHub … " + Math.floor(s_ / 60) + ":" + p2(s_ % 60) + (KL.kalla === "metar" ? " (brukar ta 3–5 min)" : " (brukar ta 1–2 min)"); };
   upd(); KL.forloppTimer = setInterval(upd, 1000); }
 async function klBestall() {
   const b = $("klBestall"); b.disabled = true;
-  try { const r = await fetch(KL_URL + "/klimat/bestall?st=" + KL.st); const j = await r.json();
+  try { const r = await fetch(KL_URL + "/klimat/bestall?st=" + encodeURIComponent(KL.st)); const j = await r.json();
     if (j.fel) { klStatus("Beställningen gick inte: " + j.fel); b.disabled = false; return; }
     if (j.status === "finns") { await klIndex(); klValjStation(); b.disabled = false; return; }
     klStatus("Beställd " + (j.tid || "").slice(11, 16) + "Z – GitHub hämtar hela historiken från SMHI (brukar ta 1–2 min) …");
@@ -116,7 +142,17 @@ function klVillkorRita() {
     const upd = () => { v.s = s.value; v.op = op.value; v.a = a.value; v.b = b.value; b.hidden = och.hidden = v.op !== "mellan"; klSpara(); };
     s.addEventListener("change", upd); op.addEventListener("change", upd); a.addEventListener("input", upd); b.addEventListener("input", upd);
     bort.addEventListener("click", () => { KL.villkor.splice(k, 1); klSpara(); klVillkorRita(); });
-    rad.append(s, op, a, och, b, bort); box.appendChild(rad); });
+    // 30/11 (Jakob): liten kompass som visar vald sektor (varifrån vinden kommer) för riktningsvillkor
+    const kompass = document.createElementNS("http://www.w3.org/2000/svg", "svg"); kompass.setAttribute("viewBox", "-12 -12 24 24"); kompass.setAttribute("width", "30"); kompass.setAttribute("height", "30");
+    kompass.style.verticalAlign = "middle"; kompass.style.flex = "none";
+    const ritaK = () => { kompass.textContent = ""; const riktn = v.s === "dd" || v.s === "gd"; kompass.style.display = riktn ? "" : "none"; if (!riktn) return;
+      kompass.appendChild(el("circle", { r: 10, fill: "none", stroke: "#94a3b8", "stroke-width": 1 })); kompass.appendChild(el("text", { y: -6.2, "font-size": 5.5, "text-anchor": "middle", fill: "#64748b", "font-weight": 700 }, "N"));
+      let a1 = klNum(v.a), a2 = klNum(v.b); if (v.op === ">=") a2 = 360; if (v.op === "<=") { a2 = a1; a1 = 0; } if (!isFinite(a1) || !isFinite(a2)) return;
+      let sp = ((a2 - a1) % 360 + 360) % 360; if (sp === 0 && a2 !== a1) sp = 360; const P = g => [9 * Math.sin(g * Math.PI / 180), -9 * Math.cos(g * Math.PI / 180)];
+      const [x1, y1] = P(a1), [x2, y2] = P(a1 + sp); const t_ = document.createElementNS("http://www.w3.org/2000/svg", "title"); t_.textContent = "Vind från " + Math.round(a1) + "° till " + Math.round((a1 + sp) % 360) + "° (medurs)";
+      kompass.appendChild(el("path", { d: "M0 0L" + x1 + " " + y1 + "A9 9 0 " + (sp > 180 ? 1 : 0) + " 1 " + x2 + " " + y2 + "Z", fill: "rgba(37,99,235,.45)", stroke: "#1d4ed8", "stroke-width": 0.8 })); kompass.appendChild(t_); };
+    for (const x of [s, op, a, b]) x.addEventListener("input", ritaK); s.addEventListener("change", ritaK); op.addEventListener("change", ritaK); ritaK();
+    rad.append(s, op, a, och, b, kompass, bort); box.appendChild(rad); });
 }
 const klNum = x => parseFloat(String(x).replace(",", ".").replace("−", "-"));
 function klUppfyller(v, x) {
@@ -129,8 +165,9 @@ function klUppfyller(v, x) {
 async function klFranNu() {
   let d = typeof OBV !== "undefined" && OBV.data ? OBV.data : null;
   if (!d) try { d = await (await fetch(KL_URL + "/obs")).json(); } catch (e) {}
-  const s = d && (d.st || []).find(x => String(x.id) === KL.st);
-  if (!s) { klStatus("Ingen aktuell observation från stationen (den finns inte bland SMHI:s timvärden just nu)."); return; }
+  let s = d && (d.st || []).find(x => String(x.id) === KL.st);
+  if (!s && d) { const m_ = (d.metar || []).find(x => x.id === KL.st); if (m_) s = { n: m_.id, v: { 4: m_.ff / KL_KT, 3: m_.dd, 1: m_.T, 39: m_.Td } }; }
+  if (!s) { klStatus("Ingen aktuell observation från stationen just nu."); return; }
   const v = s.v, ff = v[4] * KL_KT, nu = new Date(), V = [];
   if (isFinite(ff)) V.push({ s: "ff", op: "mellan", a: Math.max(0, Math.round(ff - 4)), b: Math.round(ff + 4) });
   if (isFinite(v[3]) && ff >= 3) V.push({ s: "dd", op: "mellan", a: Math.round((v[3] + 330) % 360), b: Math.round((v[3] + 30) % 360) });
@@ -140,28 +177,93 @@ async function klFranNu() {
   klStatus("Villkoren satta från " + s.n + " " + new Date(d.t).toISOString().slice(11, 16) + "Z: vind " + klTal(ff) + " kt" + (isFinite(v[3]) ? " från " + Math.round(v[3]) + "°" : "") + ", T − Td " + klTal(v[1] - v[39], 1) + " °C. Ändra gärna och tryck Räkna.");
 }
 
+// ---------------- tryckgradient (30/11) ----------------
+// Plan p = a + b*x + c*y genom tre stationers tryck (x, y i km kring triangelns mitt). Geostrofisk vind:
+// V = |grad p| / (rho f), rho = 1,25 kg/m3, f = 2 Omega sin(lat). Riktning: lågtrycket till vänster (norra halvklotet).
+function klGradFunk(c3, t0, stegMs) {
+  const la0 = c3.reduce((a, c) => a + c.meta.lat, 0) / 3, lo0 = c3.reduce((a, c) => a + c.meta.lon, 0) / 3, kx = 111.32 * Math.cos(la0 * Math.PI / 180);
+  const X = c3.map(c => (c.meta.lon - lo0) * kx), Y = c3.map(c => (c.meta.lat - la0) * 110.57);
+  const det = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]);
+  // b = dp/dx, c = dp/dy som linjärkombination av p0, p1, p2
+  const Bx = [(Y[1] - Y[2]) / det, (Y[2] - Y[0]) / det, (Y[0] - Y[1]) / det], By = [(X[2] - X[1]) / det, (X[0] - X[2]) / det, (X[1] - X[0]) / det];
+  const f = 2 * 7.2921e-5 * Math.sin(la0 * Math.PI / 180), rf = 1.25 * f, Q = c3.map(c => ({ f: c.serie[9], t0: c.meta.t0, st: c.meta.steg * 60e3 }));
+  let senI = -1, sen = null; const ingen = { v: NaN, d: NaN, g: NaN };
+  return i => { if (i === senI) return sen; senI = i; const t = t0 + i * stegMs, p = [];
+    for (const q of Q) { const j = (t - q.t0) / q.st; if (!Number.isInteger(j)) return (sen = ingen); const x = q.f(j); if (!isFinite(x)) return (sen = ingen); p.push(x); }
+    const bx = Bx[0] * p[0] + Bx[1] * p[1] + Bx[2] * p[2], by = By[0] * p[0] + By[1] * p[1] + By[2] * p[2];   // hPa/km
+    const u = -(by * 0.1) / rf, v = (bx * 0.1) / rf;   // m/s (hPa/km * 0.1 = Pa/m)
+    return (sen = { v: Math.hypot(u, v) * KL_KT, d: (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360, g: Math.hypot(bx, by) * 100 }); };
+}
+async function klTryckLista() {
+  if (KL.tryckSt.length) return; try { const j = await (await fetch(KL_SMHI + "/parameter/9.json")).json();
+    KL.tryckSt = (j.station || []).filter(s => isFinite(s.latitude)).map(s => ({ id: String(s.key), namn: s.name, lat: s.latitude, lon: s.longitude, aktiv: !!s.active, fran: s.from, till: s.to })); } catch (e) {}
+}
+// Automatiskt: tre aktiva tryckstationer 60-350 km bort som bildar en triangel runt stationen (minsta vinkel så stor som
+// möjligt, helst lång serie). Stationen själv räknas inte.
+async function klGradAuto() {
+  await klTryckLista(); const mal = KL.meta || klArkiv(KL.kalla).find(s => s.id === KL.st) || KL.smhi.find(s => s.id === KL.st); if (!mal || !isFinite(mal.lat)) return;
+  const la0 = mal.lat, lo0 = mal.lon, kx = 111.32 * Math.cos(la0 * Math.PI / 180), xy = s => [(s.lon - lo0) * kx, (s.lat - la0) * 110.57];
+  const kand = KL.tryckSt.filter(s => s.aktiv && s.id !== KL.st).map(s => { const [x, y] = xy(s); return { s, x, y, r: Math.hypot(x, y) }; }).filter(k => k.r > 60 && k.r < 350)
+    .sort((a, b) => (a.s.fran > Date.UTC(1990, 0, 1)) - (b.s.fran > Date.UTC(1990, 0, 1)) || a.r - b.r).slice(0, 30);
+  const vink = (a, b, c) => { const v1 = [b.x - a.x, b.y - a.y], v2 = [c.x - a.x, c.y - a.y]; return Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(...v1) * Math.hypot(...v2))))) * 180 / Math.PI; };
+  const inuti = (a, b, c) => { const d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y); const l1 = ((b.y - c.y) * (0 - c.x) + (c.x - b.x) * (0 - c.y)) / d, l2 = ((c.y - a.y) * (0 - c.x) + (a.x - c.x) * (0 - c.y)) / d; return l1 > 0.05 && l2 > 0.05 && 1 - l1 - l2 > 0.05; };
+  let bast = null, bp = -1e9;
+  for (let i = 0; i < kand.length; i++) for (let j = i + 1; j < kand.length; j++) for (let k = j + 1; k < kand.length; k++) {
+    const a = kand[i], b = kand[j], c = kand[k]; if (!inuti(a, b, c)) continue;
+    const mv = Math.min(vink(a, b, c), vink(b, a, c), vink(c, a, b)), sid = [Math.hypot(a.x - b.x, a.y - b.y), Math.hypot(b.x - c.x, b.y - c.y), Math.hypot(a.x - c.x, a.y - c.y)];
+    if (Math.min(...sid) < 80) continue; const lang = [a, b, c].filter(q => q.s.fran < Date.UTC(1970, 0, 1)).length;
+    const p = mv + lang * 6 - Math.max(...sid) / 40; if (p > bp) { bp = p; bast = [a, b, c]; } }
+  if (bast) { KL.grad = bast.map(q => q.s.id); klSpara(); } klGradRita(); klRitaKarta();
+}
+function klGradRita() {
+  const n = $("klGradNamn"); if (!n) return;
+  n.textContent = KL.grad.length ? KL.grad.map(id => { const s = KL.tryckSt.find(x => x.id === id); return (s ? s.namn : klNamn(id)) + (klIArkiv(id) ? "" : " (ej hämtad)"); }).join(" · ") : "inga valda";
+  $("klGradHamta").hidden = !(KL.grad.length === 3 && KL.grad.some(id => !klIArkiv(id)));
+  $("klGradValj").setAttribute("aria-pressed", String(KL.valjGrad));
+}
+async function klGradHamta() {
+  const sakn = KL.grad.filter(id => !klIArkiv(id)); if (!sakn.length) return; const b = $("klGradHamta"); b.disabled = true;
+  try { const j = await (await fetch(KL_URL + "/klimat/bestall?st=" + sakn.join(","))).json();
+    if (j.fel) { klStatus("Beställningen gick inte: " + j.fel); b.disabled = false; return; }
+    const t0 = Date.now(); klForlopp(true, t0); klStatus("Tryckstationerna hämtas från SMHI …");
+    const tim = setInterval(async () => { let klara = 0; for (const id of sakn) { try { const r = await fetch(KL_URL + "/r2/klimat/" + id + "/meta.json", { cache: "no-store" }); if (r.ok) klara++; } catch (e) {} }
+      if (klara === sakn.length || Date.now() - t0 > 15 * 60e3) { clearInterval(tim); klForlopp(false); b.disabled = false; await klIndex(); klGradRita(); klStatus(klara === sakn.length ? "Tryckstationerna är klara – tryck Räkna." : "Det tog för lång tid – försök igen."); } }, 10e3);
+  } catch (e) { klStatus("Beställningen gick inte (" + e.message + ")."); b.disabled = false; }
+}
+
 // ---------------- rakna ----------------
 async function klRakna() {
   if (!KL.meta) { const b = $("klBestall");
     if (b && !b.hidden) { klStatus("Stationen finns inte i arkivet än – tryck \"Hämta till arkivet\" först (tar ca 1–2 min), sedan Räkna."); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); }
     else klStatus("Välj en station som finns i arkivet först."); return; }
-  const M = KL_STOR[KL.mal], beh = new Set(M.p); for (const v of KL.villkor) for (const p of KL_STOR[v.s].p) beh.add(p);
+  const M = KL_STOR[KL.mal], beh = new Set(M.p || []); for (const v of KL.villkor) for (const p of KL_STOR[v.s].p || []) beh.add(p);
+  const D = {};
+  // 30/11: tryckgradient - tre stationers tryck (SMHI) -> D.G(i)
+  if (M.grad || KL.villkor.some(v => KL_STOR[v.s].grad)) {
+    if (KL.grad.length < 3) await klGradAuto();
+    if (KL.grad.length < 3) { klStatus("Välj tre tryckstationer (automatiskt eller på kartan) för den geostrofiska vinden."); return; }
+    const saknar = KL.grad.filter(id => !klIArkiv(id)); if (saknar.length) { klStatus("Tryckstationerna " + saknar.map(id => klNamn(id)).join(", ") + " finns inte i arkivet – tryck \"Hämta tryckstationerna\" först."); klGradRita(); const b = $("klGradHamta"); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); return; }
+    klStatus("Läser trycket för tre stationer …");
+    const c3 = []; for (const id of KL.grad) { const c = await klSerieAv(id, 9); if (!c || !c.serie[9]) { klStatus(klNamn(id) + " saknar tryck."); return; } c3.push(c); }
+    D.G = klGradFunk(c3, KL.meta.t0, (KL.meta.steg || 60) * 60e3);
+  }
   klStatus("Läser " + beh.size + " parametrar …");
-  const D = {}; for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
-  const saknas = M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
-  for (const v of KL.villkor) if (KL_STOR[v.s].p.some(p => !D[p]) && !(v.s === "bas")) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
+  for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
+  const saknas = M.grad ? false : M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
+  for (const v of KL.villkor) if (!KL_STOR[v.s].grad && KL_STOR[v.s].p.some(p => !D[p]) && !(v.s === "bas")) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
   const fx = (s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
   const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dag = 86400e3;
   const mittDag = (Date.UTC(2001, dat.getUTCMonth(), dat.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag, dd = +KL.dagar || 0;
   const h0 = +KL.h0, h1 = +KL.h1, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999, troskel = klNum(KL.malV), under = KL.malOp === "<";
   const varden = [], dagMin = new Map(); let n = 0, traff = 0; const dagar = new Set(), dagarTraff = new Set(), arSet = new Set();
   const t00 = performance.now();
-  for (let i0 = 0; i0 < m.n; i0 += 24) {
-    const t = m.t0 + i0 * 3600e3, d = new Date(t), ar = d.getUTCFullYear(); if (ar < ar0 || ar > ar1) continue;
+  const stg = (m.steg || 60) * 60e3, perDag = Math.round(dag / stg);   // 30/11: METAR = halvtimmar
+  for (let i0 = 0; i0 < m.n; i0 += perDag) {
+    const t = m.t0 + i0 * stg, d = new Date(t), ar = d.getUTCFullYear(); if (ar < ar0 || ar > ar1) continue;
     const doy = (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag; let avst = Math.abs(doy - mittDag); avst = Math.min(avst, 365 - avst);
     if (avst > dd + 1) continue;
-    for (let i = i0; i < Math.min(m.n, i0 + 24); i++) {
-      const tt = m.t0 + i * 3600e3, h = Math.floor(tt / 3600e3) % 24, dk = Math.floor(tt / dag);
+    for (let i = i0; i < Math.min(m.n, i0 + perDag); i++) {
+      const tt = m.t0 + i * stg, h = Math.floor(tt / 3600e3) % 24, dk = Math.floor(tt / dag);
       if (h0 <= h1 ? (h < h0 || h > h1) : (h < h0 && h > h1)) continue;
       const di = new Date(tt), dy = (Date.UTC(2001, di.getUTCMonth(), di.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag; let a2 = Math.abs(dy - mittDag); a2 = Math.min(a2, 365 - a2); if (a2 > dd) continue;
       const x = fx(KL.mal, i); if (!isFinite(x)) continue;
@@ -183,12 +285,13 @@ function klVisa(R) {
   box.appendChild(rub);
   if (!R.n) { box.append("Inga timmar uppfyller villkoren (och har " + M.n.toLowerCase() + "). Vidga villkoren eller årstiden."); return; }
   const v = R.varden.sort((a, b) => a - b), pc = q => v[Math.min(v.length - 1, Math.floor(q * (v.length - 1)))], d = M.e === "ft" || M.e === "m" ? 0 : 1;
+  const fv = x => KL.mal === "tak" && x >= 99999 ? "inget tak" : klTal(x, d), enh = (KL.meta.steg || 60) === 30 ? "halvtimmar" : "timmar";   // 30/11: METAR = halvtimmar
   const tab = document.createElement("table"); tab.className = "obvstat";
   const rad = (a, b) => { const tr = document.createElement("tr"), t1 = document.createElement("th"), t2 = document.createElement("td"); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); tab.appendChild(tr); };
-  rad("Underlag", R.n + " timmar på " + R.dagar + " dygn" + (R.n < 200 ? " – LITET UNDERLAG" : ""));
-  rad((R.under ? "Under " : "Minst ") + klTal(R.troskel) + " " + e, klTal(100 * R.traff / R.n, 1) + " % av timmarna (" + R.traff + ") · " + klTal(100 * R.dagarTraff / R.dagar, 1) + " % av dygnen (" + R.dagarTraff + ")");
-  rad("Lägsta / högsta", klTal(v[0], d) + " / " + klTal(v[v.length - 1], d) + " " + e);
-  rad("Percentiler", "1 %: " + klTal(pc(0.01), d) + " · 5 %: " + klTal(pc(0.05), d) + " · 10 %: " + klTal(pc(0.1), d) + " · median: " + klTal(pc(0.5), d) + " · 90 %: " + klTal(pc(0.9), d) + " " + e);
+  rad("Underlag", R.n + " " + enh + " på " + R.dagar + " dygn" + (R.n < 200 ? " – LITET UNDERLAG" : ""));
+  rad((R.under ? "Under " : "Minst ") + klTal(R.troskel) + " " + e, klTal(100 * R.traff / R.n, 1) + " % av " + enh + "na (" + R.traff + ") · " + klTal(100 * R.dagarTraff / R.dagar, 1) + " % av dygnen (" + R.dagarTraff + ")");
+  rad("Lägsta / högsta", fv(v[0]) + " / " + fv(v[v.length - 1]) + " " + e);
+  rad("Percentiler", "1 %: " + fv(pc(0.01)) + " · 5 %: " + fv(pc(0.05)) + " · 10 %: " + fv(pc(0.1)) + " · median: " + fv(pc(0.5)) + " · 90 %: " + fv(pc(0.9)) + " " + e);
   box.appendChild(tab);
   if (R.traff === 0) { const p = document.createElement("p"); p.style.margin = "4px 0"; p.style.fontWeight = "700";
     p.textContent = "Har aldrig hänt i underlaget (" + R.n + " timmar). " + (R.n >= 500 ? "Går det dit är det ovanligt för läget." : "Underlaget är dock litet."); box.appendChild(p); }
@@ -209,7 +312,7 @@ function klVisa(R) {
   // lagsta (eller hogsta) fallen, ett per dygn
   const L = [...R.dagMin.values()].sort((a, b) => R.under ? a[0] - b[0] : b[0] - a[0]).slice(0, 12), ut = $("klLista");
   const h4 = document.createElement("b"); h4.textContent = (R.under ? "Lägsta" : "Högsta") + " fallen (ett per dygn):"; ut.appendChild(h4);
-  const ul = document.createElement("div"); ul.style.fontSize = "12px"; ul.style.columns = "2"; for (const [x, t] of L) { const r = document.createElement("div"); r.textContent = klDatumText(t) + "  " + klTal(x, d) + " " + e; ul.appendChild(r); } ut.appendChild(ul);
+  const ul = document.createElement("div"); ul.style.fontSize = "12px"; ul.style.columns = "2"; for (const [x, t] of L) { const r = document.createElement("div"); r.textContent = klDatumText(t).replace(/(\d\d)Z$/, (q, h) => h + ":" + p2(new Date(t).getUTCMinutes()) + "Z") + "  " + fv(x) + " " + e; ul.appendChild(r); } ut.appendChild(ul);
   const not = document.createElement("p"); not.className = "karttips"; not.style.margin = "4px 0";
   not.textContent = "Räknat på " + R.ms + " ms. Timmar inom samma väderläge hänger ihop - räkna hellre i dygn än i timmar. Mätsätten har bytts (manuellt → automat/ceilometer) - välj gärna bara senare år. Väljer man \"bara 2000 och senare\" blir jämförelsen rättvisare för molnbas och sikt.";
   ut.appendChild(not); klStatus("Klart.");
@@ -226,7 +329,7 @@ function klimLage(nytt) {
   if (!$("flikKlim")) return;
   const fyll = (id, k) => { const e = $(id); e.value = KL[k]; e.addEventListener("input", () => { KL[k] = e.value; klSpara(); }); };
   fyll("klDagar", "dagar"); fyll("klH0", "h0"); fyll("klH1", "h1"); fyll("klAr0", "ar0"); fyll("klAr1", "ar1"); fyll("klMalV", "malV");
-  const ms = $("klMal"); for (const [x, o] of Object.entries(KL_STOR)) if (x !== "dd") ms.add(new Option(o.n, x)); ms.value = KL.mal;
+  const ms = $("klMal"); for (const [x, o] of Object.entries(KL_STOR)) if (x !== "dd" && x !== "gd") ms.add(new Option(o.n, x)); ms.value = KL.mal;
   const enh = () => { $("klMalEnh").textContent = KL_STOR[KL.mal].e; }; enh();
   ms.addEventListener("change", () => { KL.mal = ms.value; const std = { bas: 500, vis: 1500, ff: 25, fx: 35, T: 0, Td: 0, spr: 1, N: 7, p: 1000, rr: 1 }; KL.malV = std[KL.mal] ?? 0; $("klMalV").value = KL.malV; KL.malOp = ["bas", "vis", "T", "spr", "p"].includes(KL.mal) ? "<" : ">="; $("klMalOp").value = KL.malOp; enh(); klSpara(); });
   $("klMalOp").value = KL.malOp; $("klMalOp").addEventListener("change", e => { KL.malOp = e.target.value; klSpara(); });
@@ -236,6 +339,15 @@ function klimLage(nytt) {
   $("klLagg").addEventListener("click", () => { KL.villkor.push({ s: "ff", op: ">=", a: 20, b: "" }); klSpara(); klVillkorRita(); });
   $("klNu").addEventListener("click", klFranNu);
   klVillkorRita();
+  // 30/11: källa SMHI-station / METAR (Iowa)
+  const kal = () => { $("klKallaSmhi").setAttribute("aria-pressed", String(KL.kalla === "smhi")); $("klKallaMetar").setAttribute("aria-pressed", String(KL.kalla === "metar")); $("klIcaoRad").hidden = KL.kalla !== "metar"; };
+  const bytKalla = k => { if (KL.kalla === k) return; KL.kalla = k; const a = klArkiv(k); KL.st = k === "metar" ? (a[0] ? a[0].id : "ESCM") : (klArkiv("smhi")[0] || { id: "97530" }).id; klSpara(); kal(); klStationLista(); klValjStation(); };
+  $("klKallaSmhi").addEventListener("click", () => bytKalla("smhi")); $("klKallaMetar").addEventListener("click", () => bytKalla("metar")); kal();
+  $("klIcaoOk").addEventListener("click", () => { const v = $("klIcao").value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) { klStatus("Skriv en ICAO-kod med fyra bokstäver, t.ex. ESCM."); return; } KL.st = v; klSpara(); klStationLista(); klValjStation(); });
+  $("klGradAuto").addEventListener("click", () => klGradAuto());
+  $("klGradValj").addEventListener("click", async () => { KL.valjGrad = !KL.valjGrad; if (KL.valjGrad) { await klTryckLista(); klStatus("Klicka på tre tryckstationer (blå prickar) på kartan. Den äldsta byts ut när du väljer en fjärde."); } klGradRita(); klRitaKarta(); });
+  $("klGradHamta").addEventListener("click", klGradHamta);
+  klTryckLista().then(klGradRita);
   $("flikKlim").addEventListener("click", () => bytLage("klim"));
   new MutationObserver(() => { if (lage === "klim") klRitaKarta(); }).observe($("karta"), { attributes: true, attributeFilter: ["viewBox"] });
   if (typeof lage !== "undefined" && lage === "klim") klimLage("klim");

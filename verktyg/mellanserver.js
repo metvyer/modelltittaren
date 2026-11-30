@@ -664,10 +664,13 @@ export default {
     // NYTT 30/11: KLIMATARKIV - /klimat/bestall?st=<SMHI-station> startar GitHub-flodet klimat.yml som hamtar stationens
     // hela historik till R2 (klimat/<st>/). Skydd: bara siffror, en bestallning per station och 30 min, hogst 30 per dygn.
     if (url.pathname === "/klimat/bestall") {
-      const st = (url.searchParams.get("st") || "").replace(/\D/g, "").slice(0, 7), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });
-      if (!st) return J({ fel: "st saknas" }, 400);
+      // 30/11: flera stationer (komma) i EN beställning - SMHI-nummer eller ICAO (METAR från Iowa)
+      const lista = [...new Set((url.searchParams.get("st") || "").toUpperCase().split(",").map(x => x.trim()).filter(x => /^(\d{1,7}|[A-Z]{4})$/.test(x)))].slice(0, 4), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });
+      if (!lista.length) return J({ fel: "st saknas" }, 400);
       if (!env.R2 || !env.DB || !env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
-      if (await env.R2.head("klimat/" + st + "/meta.json")) return J({ status: "finns" });
+      const saknas = []; for (const x of lista) if (!(await env.R2.head("klimat/" + x + "/meta.json"))) saknas.push(x);
+      if (!saknas.length) return J({ status: "finns" });
+      const st = saknas.join(",");
       await env.DB.prepare("CREATE TABLE IF NOT EXISTS klimat_bestall (st TEXT, tid TEXT, status INTEGER)").run();
       const nu = Date.now(), nyss = await env.DB.prepare("SELECT tid FROM klimat_bestall WHERE st = ? AND tid > ? AND status = 204").bind(st, new Date(nu - 30 * 60e3).toISOString()).first();
       if (nyss) return J({ status: "bestalld", tid: nyss.tid });
@@ -795,7 +798,7 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|klimat\/(?:index\.json|\d{1,7}\/(?:meta\.json|p\d{1,2}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
