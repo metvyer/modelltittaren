@@ -36,7 +36,7 @@ def andel(a, f):
 def main():
     nu = datetime.now(timezone.utc)
     dag = nu.replace(hour=0, minute=0, second=0, microsecond=0)
-    if nu.hour >= 16: dag += timedelta(days=1)   # körs sent -> morgondagen
+    if nu.hour >= 6: dag += timedelta(days=1)   # körs efter 06Z (prov för hand) -> morgondagen
     datum = dag.strftime("%Y-%m-%d"); ut = "ut/taf/" + datum; os.makedirs(ut, exist_ok=True)
     GILT = [dag + timedelta(hours=h) for h in range(6, 16)]
     U = {"datum": datum, "skapad": nu.strftime("%Y-%m-%dT%H:%MZ"), "giltig": "06-15Z", "flygplatser": {}}
@@ -113,7 +113,7 @@ def main():
     # ---------- METAR senaste 12 h ----------
     ids = ",".join(FLYG) + "," + GRANNAR
     try:
-        txt = get(AWC + "metar?ids=" + ids + "&format=raw&hours=12"); rader = [r.strip() for r in txt.splitlines() if r.strip()]
+        txt = get(AWC + "metar?bbox=54.5,9,70,26&format=raw&hours=12"); rader = [r.strip() for r in txt.splitlines() if r.strip()]   # Sverige + grannar
         for k in FLYG: U["flygplatser"][k]["metar"] = [r for r in rader if r.startswith(("METAR " + k, "SPECI " + k, k + " "))][:30]
         U["metar_grannar"] = [r for r in rader if not any(r.startswith(x) or (" " + x + " ") in r[:12] for x in FLYG)][:400]
         print("METAR", len(rader), flush=True)

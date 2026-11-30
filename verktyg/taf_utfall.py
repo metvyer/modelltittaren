@@ -19,7 +19,7 @@ if lage == "officiell":
 else:
     os.makedirs("ut/taf/" + datum, exist_ok=True)
     timmar = max(1, nu.hour - 4)
-    txt = get(AWC + "metar?ids=" + ",".join(FLYG) + "&format=raw&hours=" + str(timmar))
+    txt = get(AWC + "metar?bbox=54.5,9,70,26&format=raw&hours=" + str(timmar))
     rader = [r.strip() for r in txt.splitlines() if r.strip()]
     U = {"datum": datum, "hamtad": nu.strftime("%Y-%m-%dT%H:%MZ"), "metar": {k: sorted([r for r in rader if (" " + k + " ") in (" " + r + " ")[:14]], key=lambda r: r.split()[2] if len(r.split()) > 2 else "") for k in FLYG}}
     json.dump(U, open("ut/taf/" + datum + "/utfall.json", "w"), ensure_ascii=False, indent=1)

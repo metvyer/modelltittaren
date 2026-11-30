@@ -63,7 +63,7 @@ jobs:
             git worktree add /tmp/td/w origin/taf-data
             cd /tmp/td/w && git checkout -B taf-data
           else
-            git worktree add --detach /tmp/td/w && cd /tmp/td/w && git checkout --orphan taf-data && git rm -rq . || true
+            git worktree add --orphan -b taf-data /tmp/td/w && cd /tmp/td/w
           fi
           cp -r "$GITHUB_WORKSPACE/ut/taf/." /tmp/td/w/
           # behåll 45 dagar
