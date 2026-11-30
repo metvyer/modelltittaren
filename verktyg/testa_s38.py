@@ -148,6 +148,8 @@ async def bilder():
         for lg in ["rad", "sat"]:
             await s.evaluate(f"$('testskylt').hidden = true; bytLage('{lg}')"); await s.wait_for_timeout(9000)
             await s.evaluate("$('testskylt').hidden = true")
+            try: await s.get_by_role("button", name="Senaste").first.click(); await s.wait_for_timeout(1500)
+            except Exception as e: print("senaste-knapp", e)
             await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(500)
             await s.screenshot(path=f"matprov/s38_{lg}.png")
             print(lg, await s.evaluate("(document.querySelector('#obsInfo,#satInfo,#radInfo,.obsinfo') || {}).textContent || $('underrubrik').textContent"))
