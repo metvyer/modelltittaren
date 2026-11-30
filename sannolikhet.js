@@ -105,6 +105,9 @@ const BAS_UPPE = ["#fde68a", "#d9f99d", "#86efac", "#22c55e", "#2dd4bf", "#67e8f
 const BAS_SKALOR = {
   lila: { namn: "Fin, lila längst ner", f: ["#2e1065", "#581c87", "#7e22ce", "#a21caf", "#db2777", "#dc2626", "#ea580c", "#f59e0b", "#facc15", ...BAS_UPPE] },
   brun: { namn: "Fin, brun längst ner", f: ["#3b1a08", "#5c2a0d", "#7c3a12", "#9a4a1a", "#b8652e", "#dc2626", "#ea580c", "#f59e0b", "#facc15", ...BAS_UPPE] },
+  // 30/11 (Jakob): brunt under 400 ft, röda 400-1000 ft, tydligt färgbyte (gult) när 1000 ft passeras
+  flyg: { namn: "Flyg: brun < 400, röd < 1000 ft", gr: [200, 400, 500, 700, 1000, 1500, 2000, 3000, 5000, 10000, Infinity],
+    f: ["#3b1a08", "#8b4513", "#7f1d1d", "#dc2626", "#f87171", "#facc15", "#d9f99d", "#86efac", "#22c55e", "#38bdf8", "#c7d2fe"] },
   grov: { namn: "Grov (6 steg)", gr: [200, 500, 1000, 1500, 3000, Infinity], f: ["#a21caf", "#dc2626", "#f97316", "#facc15", "#86efac", "#16a34a"] },
 };
 const basSkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:basSkala") : null; return BAS_SKALOR[k] ? k : "lila"; };
