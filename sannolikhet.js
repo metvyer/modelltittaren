@@ -328,18 +328,9 @@ function ritaOmrade() {
   const o = berakna(); if (!o) return;
   const r = (e, stil) => g.appendChild(el("rect", { x: e.x0 - e.s / 2, y: KY - 1 - e.y1 - e.s / 2, width: e.x1 - e.x0 + e.s, height: e.y1 - e.y0 + e.s,
     fill: "none", "vector-effect": "non-scaling-stroke", style: stil }));
-  // NYTT 19/11 natt: snabba omraden (i mellanserverns cache) - gronstreckade
-  if (visaSnabb && P.dtg) { const sett = new Set();
-    for (const rr of regOmr(P.dtg, o.v, o.s)) { const k = [rr.y0, rr.y1, rr.x0, rr.x1].join(":"); if (sett.has(k)) continue; sett.add(k);
-      const t = el("rect", { x: rr.x0 - rr.s / 2, y: KY - 1 - rr.y1 - rr.s / 2, width: rr.x1 - rr.x0 + rr.s, height: rr.y1 - rr.y0 + rr.s, fill: "var(--mkhamt)", "fill-opacity": 0.13, stroke: "var(--mkhamt)", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" });
-      const tt = el("title"); tt.textContent = "Snabbhämtat: finns i mellanserverns cache (" + PPARAM[o.v].namn.split(",")[0].toLowerCase() + ", " + (o.s * 2.5).toLocaleString("sv-SE") + " km)"; t.appendChild(tt); g.appendChild(t); } }
-  // NYTT 20/11: Sverigeoversikten pa GitHub = alltid snabbt (gront) for byvind/sikt/molnbas, 5/10/20 km, +0..+36
-  if (visaSnabb && P.dtg && SVIDX && SVIDX.dtg === P.dtg && SVIDX.v.includes(o.v) && o.s % svS(SVIDX, o.v) === 0) {
-    const t = el("rect", { x: SVIDX.x0 - SVIDX.s / 2, y: KY - 1 - SVIDX.y1 - SVIDX.s / 2, width: SVIDX.x1 - SVIDX.x0 + SVIDX.s, height: SVIDX.y1 - SVIDX.y0 + SVIDX.s,
-      fill: "var(--mkhamt)", "fill-opacity": 0.07, stroke: "var(--mkhamt)", "stroke-width": 1.5, "stroke-dasharray": "8 4", "vector-effect": "non-scaling-stroke" });
-    const tt = el("title"); tt.textContent = "Förhämtat (GitHub): " + PPARAM[o.v].namn.split(",")[0].toLowerCase() + ", +0 till +" + Math.max(...SVIDX.tider) + " h, 5/10/20 km – laddas direkt utan met.no"; t.appendChild(tt); g.appendChild(t); }
+  // 30/11 (Jakob "Kör"): inga gröna ytor längre - det som finns i cachen/översikten laddas automatiskt (svAuto)
   // sparade omraden for samma parameter och korning (tunt, prickat)
-  if (visaOmr) for (const e of P.index) if (P.dtg && e.dtg === P.dtg && e.v === o.v) r(e, "stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3");
+  for (const e of P.index) if (P.dtg && e.dtg === P.dtg && e.v === o.v) r(e, "stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3");
   r(o, "stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4");
   $("pOmrade").textContent = Math.round((o.y1 - o.y0) * 2.5 + o.s * 2.5) + " × " + Math.round((o.x1 - o.x0) * 2.5 + o.s * 2.5) + " km, " + o.ny * o.nx + " punkter (var " + (o.s * 2.5).toLocaleString("sv-SE") + " km), mitt " + o.lat.toFixed(2) + "N " + o.lon.toFixed(2) + "E";
 }
@@ -469,7 +460,7 @@ function periodTimmar() {
 //     hela ditt omrade fran thredds i ett anrop.
 //  Medlem 15-29 kan ocksa komma ur forra korningens cachade medlem 0-14 (3 h forskjutet).
 // ===================================================================
-let REG = { t: 0, nyckel: "", rader: [] }, visaSnabb = lasa("mt:visaSnabb") !== "nej", visaRest = false;
+let REG = { t: 0, nyckel: "", rader: [] }, visaSnabb = true, visaRest = false;   // 30/11: alltid (knappen Snabba borttagen)
 async function hamtaRegister(tvinga) {
   if (!P.dtg) return [];
   const dtgF = dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)), nyckel = P.dtg + "," + dtgF;
@@ -695,17 +686,30 @@ async function svAuto() {
   if (lage !== "p" || P.upptagen || svAutoPagar) return;
   svAutoPagar = true;
   try {
-    const idx = await svIndex(); if (!idx || !idx.v.includes($("pParam").value)) return;
     // nytt fonster/inkognito: ingen korning kand an -> leta senaste (ett litet anrop), sa Sverigeoversikten kan visas direkt
     if (!P.dtg && $("pKorningVal").value === "senaste") { try { await aktivKorning(); } catch (e) { return; } }
-    if (!P.dtg || idx.dtg !== P.dtg) return;
+    if (!P.dtg) return;
     const o0 = berakna(); if (!o0) return;
     const o = { ...o0, dtg: P.dtg }, { lista } = periodTimmar(), nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1, lista.join(",")].join(":");
     if (nyckel === svAutoSenast) return; svAutoSenast = nyckel;
-    const sakn = saknadeTimmar(o, lista); if (!sakn.length) return;
-    const r = await svFas(o, sakn);
-    if (r.antal) { await probVisa(); ritaOmrade(); status("Hämtat från den förhämtade översikten (GitHub) – " + r.antal + " timmar, " + Math.round(r.kb || 0) + " kB, inget från met.no." +
-      (r.delvis ? " Den täcker " + Math.round(r.tackt * 100) + " % av ditt område – tryck Hämta fält för resten från met.no." : ""), ""); }
+    let sakn = saknadeTimmar(o, lista); if (!sakn.length) return;
+    let ut = "";
+    // 1) Sverigeoversikten (GitHub)
+    const idx = await svIndex();
+    if (idx && idx.v.includes(o.v) && idx.dtg === P.dtg) { const r = await svFas(o, sakn);
+      if (r.antal) { ut = "Hämtat från den förhämtade översikten (GitHub) – " + r.antal + " timmar, " + Math.round(r.kb || 0) + " kB"; sakn = saknadeTimmar(o, lista); } }
+    // 2) 30/11 (Jakob "Kör"): omraden som andra redan hamtat (mellanserverns cache) - samma parameter, korning och
+    //    upplosning, overlappar ditt omrade, under storleksgransen (snabbFas) - utan att fraga, inget fran met.no
+    if (sakn.length && VAG === "mellan") {
+      const snapp = (a, b, max) => { const g = ENS_SNAPP * o.s, maxA = Math.floor(max / o.s) * o.s; let lo = Math.floor(a / g) * g, hi = Math.ceil((b + o.s) / g) * g - o.s; if (hi > maxA) hi = maxA; return [lo, hi]; };
+      const [hy0, hy1] = snapp(o.y0, o.y1, LCC.ny - 1), [hx0, hx1] = snapp(o.x0, o.x1, LCC.nx - 1);
+      const oH = { ...o, y0: hy0, y1: hy1, x0: hx0, x1: hx1, ny: (hy1 - hy0) / o.s + 1, nx: (hx1 - hx0) / o.s + 1 };
+      const st0 = $("pStatus").textContent, kl0 = $("pStatus").className;
+      const sf = await snabbFas(o, oH, sakn, PPARAM[o.v]);
+      if (!sf.antal) { $("pStatus").textContent = st0; $("pStatus").className = kl0; }   // inget i cachen -> lämna statusraden som den var
+      if (sf.antal) { ut += (ut ? " + " : "Hämtat ") + "ur mellanserverns cache (andra har redan hämtat det) – " + sf.antal + " områden, " + (sf.kb / 1024).toFixed(1) + " MB"; sakn = saknadeTimmar(o, lista); }
+    }
+    if (ut) { await probVisa(); ritaOmrade(); status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
   } catch (e) {} finally { svAutoPagar = false; }
 }
 // ===================================================================
@@ -768,7 +772,7 @@ async function probHamta(auto, utanSnabb) {
       // 20/11 kvall: delvis utanfor rutan -> visa det som finns och fraga (som snabbfasen). Galler aven om
       // rutan redan var laddad (autoladdningen) - forsta trycket fragar, Hamta resten gar till met.no.
       if (sv.delvis && !utanSnabb && !P.vOverride && SVIDX && sakn.every(t => SVIDX.tider.includes(t))) {   // 22/11: inte under kombinationshamtning visaRest = true; $("pRest").hidden = false;
-        status("Visar den förhämtade översikten (GitHub) – den täcker " + Math.round(sv.tackt * 100) + " % av ditt område. Flytta eller krympa ramen in i den gröna rutan, eller tryck Hämta resten för hela ditt område från met.no.", "");
+        status("Visar den förhämtade översikten (GitHub) – den täcker " + Math.round(sv.tackt * 100) + " % av ditt område. Flytta eller krympa ramen inom det som visas, eller tryck Hämta resten för hela ditt område från met.no.", "");
         P.fragar = true; return; }
     }
     // snabbfasen: cachade omraden fran mellanservern (registret)
@@ -780,7 +784,7 @@ async function probHamta(auto, utanSnabb) {
         sakn = saknadeTimmar(o, lista); visaRest = sakn.length > 0; $("pRest").hidden = !visaRest;
         kb += sf.kb; await probVisa(); ritaOmrade();
         if (!sakn.length) { status("Klart: allt fanns i mellanserverns cache (" + sf.antal + " områden, " + (sf.kb / 1024).toFixed(1) + " MB, " + ((performance.now() - t0) / 1000).toFixed(0) + " s) – ingen hämtning från met.no."); return; }
-        status("Visar snabbhämtade områden ur mellanserverns cache (" + sf.antal + " st) – de täcker " + Math.round(sf.tackt * 100) + " % av ditt område. Flytta eller krympa ramen in i det gröna, eller tryck Hämta resten för hela ditt område från met.no.", "");
+        status("Visar snabbhämtade områden ur mellanserverns cache (" + sf.antal + " st) – de täcker " + Math.round(sf.tackt * 100) + " % av ditt område. Flytta eller krympa ramen inom det som visas, eller tryck Hämta resten för hela ditt område från met.no.", "");
         P.fragar = true; return;
       }
     }
@@ -1914,15 +1918,10 @@ function bytLage(nytt) {
   ["lat", "lon", "klistra"].forEach(id => $(id).addEventListener("input", () => { if (lage === "p") probOmradeAndrat(); }));
   $("punkt").addEventListener("change", () => { if (lage === "p") probOmradeAndrat(); });
   $("pHamta").addEventListener("click", () => (typeof komboAktiv === "function" && komboAktiv()) ? komboHamta(false) : probHamta());
-  $("visaHamtOmr").setAttribute("aria-pressed", String(visaOmr));   // 30/11: eget id (forut samma id som Omraden-menyn -> knappen gjorde inget)
   $("visaIso").setAttribute("aria-pressed", String(visaIso));
   $("visaIso").addEventListener("click", e => { visaIso = !visaIso; lagra("mt:visaIso", visaIso ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaIso)); probVisa(); });
   // NYTT 19/11 natt: snabba omraden (registret) + Hamta resten
-  $("visaSnabb").setAttribute("aria-pressed", String(visaSnabb));
-  $("visaSnabb").addEventListener("click", e => { visaSnabb = !visaSnabb; lagra("mt:visaSnabb", visaSnabb ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaSnabb)); if (visaSnabb) hamtaRegister(true).then(ritaOmrade); else ritaOmrade(); });
   $("pRest").addEventListener("click", () => probHamta(false, true));
-  setInterval(() => { if (lage === "p" && visaSnabb && !document.hidden) hamtaRegister().then(ritaOmrade); }, 60e3);
-  $("visaHamtOmr").addEventListener("click", e => { visaOmr = !visaOmr; lagra("mt:visaOmr", visaOmr ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaOmr)); ritaOmrade(); });
   $("pStopp").addEventListener("click", () => { stoppad = true; if (avbryt) avbryt.abort(); status("Stoppar …"); });
   $("flikTH").addEventListener("click", () => bytLage("th")); $("flikP").addEventListener("click", () => bytLage("p")); $("flikF").addEventListener("click", () => bytLage("f")); $("flikTAF").addEventListener("click", () => bytLage("taf")); $("flikM0").addEventListener("click", () => bytLage("m0")); $("flikSat").addEventListener("click", () => bytLage("sat")); $("flikExp").addEventListener("click", () => bytLage("exp")); $("flikRad").addEventListener("click", () => bytLage("rad"));
   favKnappar(); $("pTrosk").addEventListener("input", favMarkera);
