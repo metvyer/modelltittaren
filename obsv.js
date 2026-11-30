@@ -146,7 +146,7 @@ function obvRita() {
     const visT = fin(s.vis) ? (s.vis >= 9999 ? "" : s.vis >= 5000 ? Math.round(s.vis / 1000) + "km" : String(Math.round(s.vis / 100) * 100)) : "";
     const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, s.wx].filter(Boolean).join(" "), wxF, "middle");
     // 30/11: vadersymbol framfor raden (sikt + vader)
-    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 7 * px, y + 18.5 * px, px * 1.05, s.wx, wxF); }
+    if (s.wx && radT) { let b = 0; try { b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - 8 * px, y + 18.5 * px, px * 1.3, s.wx, wxF); }
     const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
     txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
     if (fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
