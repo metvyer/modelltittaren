@@ -106,14 +106,19 @@ def main():
                     "nb_mm": [pct(pr, 50), pct(pr, 90)], "P_nb": andel(pr, lambda x: x >= 0.1), "P_nb_1mm": andel(pr, lambda x: x >= 1),
                     "sno_mm": [pct(sn, 50), pct(sn, 90)], "P_sno": andel(sn, lambda x: x >= 0.1), "P_dimma50": andel(fog, lambda x: (x * 100 if x <= 1.5 else x) >= 50),
                     "laga_moln_okta": [pct([x * 8 if x <= 1.5 else x / 12.5 for x in lag], 50)], "totalt_okta": [pct([x * 8 if x <= 1.5 else x / 12.5 for x in tot], 50)],
-                    "msl_hPa": pct(msl, 50), "medlem0": {"bas_ft": round(bas[0]) if bas and bas[0] == bas[0] and bas[0] < 1e29 else None, "sikt_m": round(sikt[0]) if sikt and sikt[0] == sikt[0] else None,
-                        "vind": f"{round(dd[0]) if dd else '-'}/{round(ff[0]) if ff else '-'}", "T2": round(t2[0], 1) if t2 else None}})
+                    "msl_hPa": pct(msl, 50), "medlem0": {"bas_ft": round(bas[0]) if bas and bas[0] == bas[0] and bas[0] < 1e29 else None, "sikt_m": round(sikt[0]) if sikt and sikt[0] == sikt[0] and sikt[0] < 1e29 else None,
+                        "vind": f"{round(dd[0]) if dd else '-'}/{round(ff[0]) if ff else '-'}", "T2": round(t2[0], 1) if t2 and abs(t2[0]) < 200 else None}})
             U["flygplatser"][k]["ensemble"] = tim
 
     # ---------- METAR senaste 12 h ----------
     ids = ",".join(FLYG) + "," + GRANNAR
     try:
-        txt = get(AWC + "metar?bbox=54.5,9,70,26&format=raw&hours=12"); rader = [r.strip() for r in txt.splitlines() if r.strip()]   # Sverige + grannar
+        # 30/11: ids i omgångar om 8 (en lång lista gav 400, bbox kapas vid ca 350 rader)
+        lista = (",".join(FLYG) + "," + GRANNAR).split(","); rader = []
+        for i in range(0, len(lista), 8):
+            try: rader += [r.strip() for r in get(AWC + "metar?ids=" + ",".join(lista[i:i + 8]) + "&format=raw&hours=12").splitlines() if r.strip()]
+            except Exception as e: print("METAR-omgång fel", lista[i:i + 8], e)
+            time.sleep(1)
         for k in FLYG: U["flygplatser"][k]["metar"] = [r for r in rader if r.startswith(("METAR " + k, "SPECI " + k, k + " "))][:30]
         U["metar_grannar"] = [r for r in rader if not any(r.startswith(x) or (" " + x + " ") in r[:12] for x in FLYG)][:400]
         print("METAR", len(rader), flush=True)
