@@ -85,17 +85,21 @@ async function klSerie(p) {
   KL.serie[p] = i => { const x = a[i]; return x === -32768 || x === undefined ? NaN : x * sk + fs; };
   return KL.serie[p];
 }
+// 30/11 (Jakob): synligt att något händer medan GitHub hämtar - rörlig stapel + sekunder
+function klForlopp(pa, t0) {
+  const f = $("klForlopp"); if (!f) return; clearInterval(KL.forloppTimer); f.hidden = !pa; if (!pa) return;
+  const txt = $("klForloppText"), upd = () => { const s_ = Math.round((Date.now() - t0) / 1000); txt.textContent = "Hämtar från SMHI via GitHub … " + Math.floor(s_ / 60) + ":" + p2(s_ % 60) + " (brukar ta 1–2 min)"; };
+  upd(); KL.forloppTimer = setInterval(upd, 1000); }
 async function klBestall() {
   const b = $("klBestall"); b.disabled = true;
   try { const r = await fetch(KL_URL + "/klimat/bestall?st=" + KL.st); const j = await r.json();
     if (j.fel) { klStatus("Beställningen gick inte: " + j.fel); b.disabled = false; return; }
     if (j.status === "finns") { await klIndex(); klValjStation(); b.disabled = false; return; }
-    klStatus("Beställd " + (j.tid || "").slice(11, 16) + "Z – GitHub hämtar hela historiken från SMHI. Sidan kollar var 20:e sekund …");
-    const t0 = Date.now(), st = KL.st; clearInterval(KL.bestallTimer);
+    klStatus("Beställd " + (j.tid || "").slice(11, 16) + "Z – GitHub hämtar hela historiken från SMHI (brukar ta 1–2 min) …");
+    const t0 = Date.now(), st = KL.st; clearInterval(KL.bestallTimer); klForlopp(true, t0);
     KL.bestallTimer = setInterval(async () => {
-      if (KL.st !== st || Date.now() - t0 > 15 * 60e3) { clearInterval(KL.bestallTimer); b.disabled = false; if (KL.st === st) klStatus("Det tog för lång tid – försök igen om en stund."); return; }
-      try { const r2 = await fetch(KL_URL + "/r2/klimat/" + st + "/meta.json", { cache: "no-store" }); if (r2.ok) { clearInterval(KL.bestallTimer); b.disabled = false; await klIndex(); klValjStation(); }
-        else klStatus("Hämtar historiken … (" + Math.round((Date.now() - t0) / 1000) + " s)"); } catch (e) {} }, 20e3);
+      if (KL.st !== st || Date.now() - t0 > 15 * 60e3) { clearInterval(KL.bestallTimer); klForlopp(false); b.disabled = false; if (KL.st === st) klStatus("Det tog för lång tid – försök igen om en stund."); return; }
+      try { const r2 = await fetch(KL_URL + "/r2/klimat/" + st + "/meta.json", { cache: "no-store" }); if (r2.ok) { clearInterval(KL.bestallTimer); klForlopp(false); b.disabled = false; await klIndex(); await klValjStation(); klStatus($("klStInfo").textContent + " · Klar – tryck Räkna."); } } catch (e) {} }, 10e3);
   } catch (e) { klStatus("Beställningen gick inte (" + e.message + ")."); b.disabled = false; }
 }
 
@@ -138,7 +142,9 @@ async function klFranNu() {
 
 // ---------------- rakna ----------------
 async function klRakna() {
-  if (!KL.meta) { klStatus("Välj en station som finns i arkivet först."); return; }
+  if (!KL.meta) { const b = $("klBestall");
+    if (b && !b.hidden) { klStatus("Stationen finns inte i arkivet än – tryck \"Hämta till arkivet\" först (tar ca 1–2 min), sedan Räkna."); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); }
+    else klStatus("Välj en station som finns i arkivet först."); return; }
   const M = KL_STOR[KL.mal], beh = new Set(M.p); for (const v of KL.villkor) for (const p of KL_STOR[v.s].p) beh.add(p);
   klStatus("Läser " + beh.size + " parametrar …");
   const D = {}; for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
