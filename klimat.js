@@ -49,7 +49,7 @@ async function klIndex() {
   try { const r = await fetch(KL_URL + "/r2/klimat/index.json", { cache: "no-store" }); KL.idx = r.ok ? await r.json() : { stationer: [] }; } catch (e) { KL.idx = { stationer: [] }; }
   if (!KL.smhi.length) try { const r = await fetch(KL_SMHI + "/parameter/1.json"); const j = await r.json();
     KL.smhi = (j.station || []).filter(s => isFinite(s.latitude)).map(s => ({ id: String(s.key), namn: s.name, lat: s.latitude, lon: s.longitude, aktiv: !!s.active, fran: s.from, till: s.to })); } catch (e) {}
-  klStationLista(); klRitaKarta();
+  klStationLista(); klRitaKarta(); if (KL.lage === "fragaplus") klVillkorRita();
 }
 // SMHI:s titel ser ut som "Lufttemperatur - Uppsala Flygplats: Välj tidsutsnitt" - plocka ut stationsnamnet
 const klNamn = (id, n) => { if (/^[A-Z]{4}$/.test(String(id))) return String(id); const s = KL.smhi.find(x => x.id === String(id)) || KL.tryckSt.find(x => x.id === String(id)); if (s) return s.namn; return String(n || id).replace(/^.*? - /, "").replace(/:.*$/, ""); };
