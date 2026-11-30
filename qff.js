@@ -120,8 +120,10 @@ function isoKantEtiketter(g, lista, farg, klass) {
     const mitt = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(q => [(+q[1] + +q[3]) / 2, (+q[2] + +q[4]) / 2]).filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
     if (!mitt.length) continue;
     const kand = mitt.map(([x, y]) => [x, y, Math.min(x - x0, x1 - x, y - y0, y1 - y)]).filter(c => c[2] < band).sort((a, b) => a[2] - b[2]);
-    let n = 0;
-    for (const [x, y] of kand) { if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < fs * 2.6)) continue; lagg(x, y, text); if (++n >= 4) break; }
+    // 30/11 (Jakob: "tre 1000 på rad"): samma linje får en ny etikett först en bra bit bort (andra änden), inte längs kanten
+    let n = 0; const egna = [], glapp = Math.min(vb.w, vb.h) * 0.4;
+    for (const [x, y] of kand) { if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < fs * 2.6) || egna.some(([a, b]) => Math.hypot(a - x, b - y) < glapp)) continue;
+      lagg(x, y, text); egna.push([x, y]); if (++n >= 2) break; }
     if (!n) { const [x, y] = mitt[Math.floor(mitt.length / 2)]; if (!satta.some(([a, b]) => Math.hypot(a - x, b - y) < fs * 2.6)) lagg(x, y, text); } }
 }
 function qffEtikettRita() {
