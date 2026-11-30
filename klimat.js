@@ -21,7 +21,15 @@ const KL_STOR = {
   N: { n: "Total molnmängd", e: "/8", p: [16], f: (D, i) => D[16](i) / 12.5 },
   p: { n: "Tryck (havsnivå)", e: "hPa", p: [9], f: (D, i) => D[9](i) },
   rr: { n: "Nederbörd 1 h", e: "mm", p: [7], f: (D, i) => D[7](i) },
-  tak: { n: "Molntak BKN/OVC/VV (METAR)", e: "ft", p: [900], f: (D, i) => { const x = D[900](i); return x >= 9998 ? 99999 : x * KL_FT; } },
+  // 30/11 (Jakob): molntak BKN/OVC/VV även för SMHI-stationer: lägsta molnlager med mängd >= 5/8 (eller 9 = skymd)
+  // ur molnlagren 1-3; saknas lagren den timmen: total molnmängd >= 5/8 -> lägsta molnbas (uppskattning), annars inget tak
+  tak: { n: "Molntak BKN/OVC/VV", e: "ft", p: [900, 28, 29, 30, 31, 32, 33, 16, 36], f: (D, i) => {
+    if (D[900]) { const x = D[900](i); return isFinite(x) ? (x >= 9998 ? 99999 : x * KL_FT) : NaN; }
+    let lager = false, tak = Infinity;
+    for (const [b, m] of [[28, 29], [30, 31], [32, 33]]) { if (!D[b] || !D[m]) continue; const h = D[b](i), n = D[m](i); if (!isFinite(n)) continue; lager = true; if (n >= 5 && isFinite(h)) tak = Math.min(tak, h); }
+    if (lager) return isFinite(tak) ? tak * KL_FT : 99999;
+    const N = D[16] ? D[16](i) : NaN, h = D[36] ? D[36](i) : NaN; if (!isFinite(N)) return NaN;
+    return N < 62.5 ? 99999 : isFinite(h) ? h * KL_FT : NaN; } },
   // 30/11: tryckgradient ur tre SMHI-stationer (plan genom de tre trycken) -> geostrofisk vind
   gv: { n: "Geostrofisk vind", e: "kt", grad: true, f: (D, i) => D.G(i).v },
   gd: { n: "Geostrofisk riktning", e: "°", grad: true, f: (D, i) => D.G(i).d },
@@ -258,7 +266,7 @@ async function klRakna() {
   klStatus("Läser " + beh.size + " parametrar …");
   for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
   const saknas = M.grad ? false : M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
-  for (const v of KL.villkor) if (!KL_STOR[v.s].grad && KL_STOR[v.s].p.some(p => !D[p]) && !(v.s === "bas")) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
+  for (const v of KL.villkor) if (!KL_STOR[v.s].grad && (v.s === "bas" || v.s === "tak" ? KL_STOR[v.s].p.every(p => !D[p]) : KL_STOR[v.s].p.some(p => !D[p]))) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
   const fx = (s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
   const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dag = 86400e3;
   const mittDag = (Date.UTC(2001, dat.getUTCMonth(), dat.getUTCDate()) - Date.UTC(2001, 0, 1)) / dag, dd = +KL.dagar || 0;
@@ -443,8 +451,8 @@ async function klTafKoll() {
     if (KL.st !== s.id) { KL.st = s.id; klSpara(); klStationLista(); await klValjStation(); } }
   if (!KL.meta) { klStatus(T.icao + ": stationen (" + klNamn(KL.st) + ") finns inte i arkivet än – tryck \"Hämta till arkivet\" och sedan Kolla TAF igen."); const b = $("klBestall"); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); return; }
   const man = +$("klTafManad").value, ar = new Date().getUTCFullYear(), datum = new Date(Date.UTC(ar, man, Math.min(T.dag, 28 + (man === 1 ? 0 : 2)), T.h0));
-  const metar = KL.meta.kalla === "metar", takS = metar ? "tak" : "bas";
-  const D = await klLadda(["ff", "dd", "fx", "vis", takS, "rr"]); const m = KL.meta, mitt = klMittDag(datum), dd = +KL.dagar || 15, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
+  const metar = KL.meta.kalla === "metar", takS = $("klTafMoln").value === "bas" && !metar ? "bas" : "tak";
+  const D = await klLadda(["ff", "dd", "fx", "vis", takS, "rr"]);   // (tak laddar molnlagren 28-33, 16 och 36) const m = KL.meta, mitt = klMittDag(datum), dd = +KL.dagar || 15, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
   const rad = []; const pr = x => klTal(x, x < 10 ? 1 : 0) + " %";
   for (const g of T.grupper) {
     const tim = new Set(); for (let k = g.fran; k < g.till; k++) tim.add((T.h0 + k) % 24); if (!tim.size) continue;
@@ -454,8 +462,8 @@ async function klTafKoll() {
     // påståenden att kolla i gruppen
     const pst = [];
     const takV = g.typ === "Grundläge" || g.el.tak !== undefined ? e.tak : undefined;
-    if (takV !== undefined) pst.push(takV < 5000 ? { n: (metar ? "molntak" : "lägsta molnbas") + " ≤ " + takV + " ft", f: i => { const x = klV(D, takS, i); return isFinite(x) ? x <= takV + 50 : null; } }
-                                                : { n: (metar ? "inget molntak under 1500 ft" : "molnbas ≥ 1500 ft"), f: i => { const x = klV(D, takS, i); return isFinite(x) ? x >= 1500 : null; } });
+    if (takV !== undefined) pst.push(takV < 5000 ? { n: (takS === "tak" ? "molntak" : "lägsta molnbas") + " ≤ " + takV + " ft", f: i => { const x = klV(D, takS, i); return isFinite(x) ? x <= takV + 50 : null; } }
+                                                : { n: (takS === "tak" ? "inget molntak under 1500 ft" : "lägsta molnbas ≥ 1500 ft"), f: i => { const x = klV(D, takS, i); return isFinite(x) ? x >= 1500 : null; } });
     const siktV = g.typ === "Grundläge" || g.el.sikt !== undefined ? e.sikt : undefined;
     if (siktV !== undefined && D[12]) pst.push(siktV < 5000 ? { n: "sikt ≤ " + siktV + " m", f: i => { const x = klV(D, "vis", i); return isFinite(x) ? x <= siktV * 1.05 : null; } }
                                                     : { n: "sikt ≥ 5 km", f: i => { const x = klV(D, "vis", i); return isFinite(x) ? x >= 5000 : null; } });
@@ -471,7 +479,7 @@ async function klTafKoll() {
   // visning
   const p0 = document.createElement("p"); p0.style.margin = "6px 0";
   p0.textContent = T.icao + " → " + klNamn(KL.st, KL.meta.namn) + (metar ? " (METAR)" : " (SMHI-station)") + " · " + datum.toISOString().slice(0, 10) + " ± " + dd + " dygn" +
-    " · vind ± 30° och ± 5 kt · " + (metar ? "molntak = lägsta BKN/OVC/VV" : "OBS: SMHI:s lägsta molnbas räknar alla molnmängder, inte bara BKN/OVC – strängare än molntak");
+    " · vind ± 30° och ± 5 kt · " + (takS === "tak" ? "molntak = lägsta BKN/OVC/VV" + (metar ? "" : " (SMHI: ur molnlagren; saknas lagren används lägsta molnbas när totala molnmängden är minst 5/8 – en uppskattning)") : "lägsta molnbas = alla molnmängder (även FEW/SCT) – strängare än molntak");
   ut.appendChild(p0);
   const tab = document.createElement("table"); tab.className = "obvstat"; tab.innerHTML = "<tr><th>Grupp</th><th>Vind</th><th>Vindläget</th><th>Påstående (när vinden var liknande)</th></tr>";
   const bed = (x, n) => n < 30 ? "för litet underlag" : x < 2 ? "mycket ovanligt" : x < 10 ? "ovanligt" : x < 30 ? "förekommer" : "vanligt";

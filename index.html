@@ -706,7 +706,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
   <div id="klTafDel" hidden>
     <div class="falt"><label for="klTafText">TAF</label><textarea id="klTafText" rows="4" style="width:100%;font-family:monospace;font-size:12.5px" placeholder="TAF ESCF 120500Z 1206/1215 18020KT 9999 BKN004 TEMPO 1206/1209 2000 -SN BKN002 ..."></textarea></div>
-    <div class="pkontroller"><div class="falt"><label for="klTafManad">Månad (TAF:en har bara dag)</label><select id="klTafManad"></select></div><button id="klTafKolla">Kolla TAF</button></div>
+    <div class="pkontroller"><div class="falt"><label for="klTafManad">Månad (TAF:en har bara dag)</label><select id="klTafManad"></select></div><div class="falt"><label for="klTafMoln">Molnbas mot</label><select id="klTafMoln"><option value="tak">Molntak (BKN/OVC/VV)</option><option value="bas">Lägsta molnbas (alla mängder)</option></select></div><button id="klTafKolla">Kolla TAF</button></div>
     <p class="karttips" style="margin:2px 0">Flygplatsen kopplas till närmaste SMHI-station (med Källa = METAR används flygplatsens METAR-arkiv). Årstiden = TAF:ens datum ± dygn ovan. Varje grupp kollas för sina timmar och sin vind (± 30°, ± 5 kt).</p>
   </div>
   <div id="klForloppDel" hidden>
@@ -3094,7 +3094,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1450"></script><script src="tafforslag.js?v=20261130-1415"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1440"></script><script src="tafforslag.js?v=20261130-1415"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
