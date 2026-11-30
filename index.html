@@ -299,7 +299,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .mattext { pointer-events: none; }
 .karttid { position: absolute; top: 8px; left: 8px; z-index: 2; pointer-events: none; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 15px; font-weight: 700; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: calc(100% - 16px); }
 .karttid small { display: block; font-size: 13.5px; font-weight: 600; color: var(--fg); margin-top: 1px; }   /* 22/11: parametern storre */
-.karttid:empty { display: none; } body:not(.m0) .baraM0 { display: none !important; }
+.karttid:empty { display: none; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
 .tidsetiketter span.tim { color: color-mix(in srgb, var(--dim) 70%, transparent); font-size: 10px; }
 .tidslinje span.dygn { border-left: 2px solid var(--fg); }
 /* 21/11 natt: perioden dras i tidslinjen - handtag i periodens kanter */
@@ -507,6 +507,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="karttom baraP kartbland" id="kartBland" aria-live="polite" hidden></div>
   <div class="mattips" id="matTips" hidden>Mäter: klicka nästa punkt · högerklick, dubbelklick, Enter eller Esc = klar</div>
   <div class="karttid baraM0" id="kartTidM0" aria-live="polite"></div>
+  <div class="karttid baraObv" id="kartTidObv" aria-live="polite"></div>
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
@@ -659,7 +660,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="falt"><label for="obvVisa">Visa</label><select id="obvVisa"></select></div>
     <button class="sek liten" id="obvSmhi" aria-pressed="true" title="SMHI:s stationer (runda)">SMHI</button><button class="sek liten" id="obvMetar" aria-pressed="true" title="METAR från flygplatser i Norden (fyrkanter)">METAR</button>
   </div>
-  <div class="pkontroller"><button class="sek liten" id="obvBak" title="Timmen före (ur arkivet)">◀</button><span id="obvTid" style="font-weight:700;min-width:12em;display:inline-block;text-align:center">–</span><button class="sek liten" id="obvFram" title="Timmen efter">▶</button><button class="sek liten" id="obvNu" title="Senaste timmen">Senaste</button></div>
+  <div class="pkontroller"><button class="sek liten" id="obvBak" title="Timmen före (ur arkivet)">◀</button><span id="obvTid" style="font-weight:700;min-width:12em;display:inline-block;text-align:center">–</span><button class="sek liten" id="obvFram" title="Timmen efter">▶</button><button class="sek liten" id="obvNu" title="Senaste timmen">Senaste</button><button class="sek liten" id="obvAuto" aria-pressed="true" title="Hämta senaste observationerna automatiskt var 10:e minut (bara när Senaste visas)">Auto: på</button></div>
   <p class="karttips" id="obvArkivInfo" style="margin:0"></p>
   <div class="ledleg" id="obvForkl"></div>
   <dl class="info"><dt>Status</dt><dd id="obvStatus">–</dd></dl>
@@ -3034,7 +3035,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1020b"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1025b"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>

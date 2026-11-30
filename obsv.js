@@ -11,8 +11,8 @@ const OBV_URL = "https://modelltittaren.metvyer.workers.dev/obs";
 const OBV_KT = 1.943844, OBV_FT = 3.28084;
 const fin = v => typeof v === "number" && isFinite(v);   // isFinite(null) ar true - darfor egen kontroll (saknade METAR-varden)
 let OBV = (() => { let o = {}; try { o = JSON.parse(lasa("mt:obv") || "{}"); } catch (e) {}
-  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, data: null, tid: "", lista: [], val: null, serie: null, hamtar: false }; })();
-const obvSpara = () => lagra("mt:obv", JSON.stringify({ visa: OBV.visa, smhi: OBV.smhi, metar: OBV.metar }));
+  return { visa: o.visa || "plot", smhi: o.smhi !== false, metar: o.metar !== false, autoPa: o.autoPa !== false, data: null, tid: "", lista: [], val: null, serie: null, hamtar: false }; })();
+const obvSpara = () => lagra("mt:obv", JSON.stringify({ visa: OBV.visa, smhi: OBV.smhi, metar: OBV.metar, autoPa: OBV.autoPa }));
 const obvStatus = t => { const e = $("obvStatus"); if (e) e.textContent = t; };
 const OBV_VISA = [["plot", "Stationsplottar"], ["T", "Temperatur"], ["Td", "Daggpunkt"], ["spr", "T − Td (spridning)"], ["ff", "Medelvind (kt)"], ["fx", "Byvind (kt)"],
   ["vis", "Sikt"], ["bas", "Lägsta molnbas"], ["N", "Total molnmängd"], ["rr", "Nederbörd senaste timmen"], ["p", "Tryck (havsnivå)"], ["wx", "Väder"]];
@@ -180,7 +180,7 @@ async function obvHamta(tid) {
     const t = new Date(d.t);
     $("obvTid").textContent = (tid ? "Arkiv " : "Senaste ") + VECKODAG[t.getUTCDay()] + " " + t.getUTCDate() + "/" + (t.getUTCMonth() + 1) + " " + p2(t.getUTCHours()) + ":" + p2(t.getUTCMinutes()) + "Z";
     obvStatus(d.st.length + " SMHI-stationer, " + (d.metar || []).length + " METAR" + (tid ? "" : " · hämtat " + new Date(d.hamtad).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })) + ". SMHI:s timvärden kommer ca 40 min efter hel timme.");
-    obvRita(); if (OBV.val) obvVisaStation(OBV.val, true);
+    obvKartTid(); obvRita(); if (OBV.val) obvVisaStation(OBV.val, true);
   } catch (e) { obvStatus("Kunde inte hämta observationer (" + e.message + ")."); }
   finally { OBV.hamtar = false; }
 }
@@ -254,6 +254,17 @@ function obvRitaSerie() {
   $("obvSerieInfo").textContent = "Senaste dygnet" + (OBV.serie.s.typ === "m" ? " (METAR, var 30:e min)" : " (SMHI timvärden)") + ".";
 }
 
+// 30/11 (Jakob): tiden i kartan + om automatisk uppdatering ar pa. Auto galler bara "Senaste" (inte arkivtimmar).
+function obvKartTid() {
+  const e = $("kartTidObv"), b = $("obvAuto"); if (b) { b.setAttribute("aria-pressed", String(OBV.autoPa)); b.textContent = "Auto: " + (OBV.autoPa ? "på" : "av"); }
+  if (!e) return; e.textContent = ""; if (!OBV.data) return;
+  const t = new Date(OBV.data.t); e.append("Obs " + VECKODAG[t.getUTCDay()] + " " + t.getUTCDate() + "/" + (t.getUTCMonth() + 1) + " " + p2(t.getUTCHours()) + ":" + p2(t.getUTCMinutes()) + "Z");
+  const sm = document.createElement("small");
+  sm.textContent = (OBV.tid ? "Arkiv · auto av (gäller bara Senaste)" : "Senaste · auto " + (OBV.autoPa ? "PÅ (var 10:e min)" : "AV")) + " · METAR = senaste per flygplats";
+  sm.style.color = OBV.tid || !OBV.autoPa ? "#b45309" : "#15803d"; e.appendChild(sm);
+}
+function obvAutoStart() { clearInterval(OBV.auto); OBV.auto = 0;
+  if (OBV.autoPa && lage === "obsv") OBV.auto = setInterval(() => { if (lage === "obsv" && !OBV.tid && OBV.autoPa) obvHamta(""); }, 600e3); }
 // ---------------- flik, karta, klick ----------------
 function obvLage(nytt) {
   const pa = nytt === "obsv"; $("vyObsv").hidden = !pa; $("flikObsv").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("obsv", pa);
@@ -261,7 +272,7 @@ function obvLage(nytt) {
   $("underrubrik").textContent = "Observationer · SMHI (timvärden) och METAR";
   if (!OBV.data || (!OBV.tid && Date.now() - (OBV.data.hamtad || 0) > 600e3)) obvHamta(""); else obvRita();
   obvArkiv();
-  if (!OBV.auto) OBV.auto = setInterval(() => { if (lage === "obsv" && !OBV.tid) obvHamta(""); }, 600e3);
+  obvAutoStart(); obvKartTid();
 }
 function obvKartKlick(e) { const s = obvNarmast(e, 18); if (s) obvVisaStation(s); return !!s; }
 function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden = true; return true; } visaKTips(obvText(s) + "\nKlicka = senaste dygnet", e.clientX + 14, e.clientY + 14); return true; }
@@ -271,6 +282,8 @@ function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden =
   vs.addEventListener("change", () => { OBV.visa = vs.value; obvSpara(); obvRita(); });
   for (const [id, k] of [["obvSmhi", "smhi"], ["obvMetar", "metar"]]) { const b = $(id); b.setAttribute("aria-pressed", String(OBV[k]));
     b.addEventListener("click", () => { OBV[k] = !OBV[k]; b.setAttribute("aria-pressed", String(OBV[k])); obvSpara(); obvRita(); }); }
+  $("obvAuto").addEventListener("click", () => { OBV.autoPa = !OBV.autoPa; obvSpara(); obvAutoStart(); obvKartTid();
+    if (OBV.autoPa && !OBV.tid && OBV.data && Date.now() - (OBV.data.hamtad || 0) > 600e3) obvHamta(""); });
   $("obvBak").addEventListener("click", () => obvTidSteg(-1)); $("obvFram").addEventListener("click", () => obvTidSteg(1)); $("obvNu").addEventListener("click", () => obvHamta(""));
   $("obvStang").addEventListener("click", () => { OBV.val = null; $("obvStation").hidden = true; obvRita(); });
   $("flikObsv").addEventListener("click", () => bytLage("obsv"));
