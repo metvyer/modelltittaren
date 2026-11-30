@@ -513,7 +513,7 @@ async function klForloppRakna() {
   const r = (a, b) => { const tr = document.createElement("tr"), t1 = document.createElement("th"), t2 = document.createElement("td"); t1.textContent = a; t2.textContent = b; tr.append(t1, t2); tab.appendChild(tr); };
   r("Underlag", med.length + " dygn" + (med.length < 30 ? " – LITET UNDERLAG" : "") + " (av " + dagar.size + " dygn med data kl " + p2(T1) + "Z)");
   r(fn(v2.s) + " " + opT(v2) + " " + v2.a + " " + KL_STOR[v2.s].e + " senast " + p2(T2) + "Z", klTal(100 * ja.length / med.length, 0) + " % (" + ja.length + " dygn)");
-  if (ja.length) { const t = ja.map(q => q.forst).sort((a, b) => a - b), md = t[Math.floor(t.length / 2)]; r("Median för när det inträffade", p2(Math.floor(md)) + ":" + p2(Math.round((md % 1) * 60)) + "Z"); }
+  if (ja.length) { const t = ja.map(q => q.forst).sort((a, b) => a - b), md = t[Math.floor(t.length / 2)]; r("Median: första observation med utfallet", p2(Math.floor(md)) + ":" + p2(Math.round((md % 1) * 60)) + "Z"); }
   ut.appendChild(tab);
   // fördelning per timme
   const sv = $("klHist"), n = T2 - T1, c = new Array(n + 1).fill(0); for (const q of med) c[q.forst === null ? n : Math.max(0, Math.min(n - 1, Math.ceil(q.forst) - T1 - 1))]++;   // obs kl 07 = hände 06-07
