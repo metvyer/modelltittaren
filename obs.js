@@ -281,7 +281,15 @@ function obsTidTexter(r) {
 }
 setInterval(() => { if (!document.hidden && OBS.lage) obsTidTexter(); }, 30e3);
 const obsSen = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 0 ? "om " + -m + " min" : m < 90 ? m + " min sedan" : Math.round(m / 6) / 10 + " h sedan"; };
-function obsStatus(txt) { const s = $("obsStatus"); if (s) s.textContent = txt; }
+// 1/12 kväll (Jakob): stapel som fylls på ca 10 s medan listan/bilderna hämtas, så man ser att man ska vänta
+function obsStatus(txt) {
+  const s = $("obsStatus"); if (!s) return;
+  const pagar = /^(Hämtar|Bilder )/.test(txt); let t = s.querySelector(".obsStText"), b = s.querySelector(".obsStapel");
+  if (!t) { s.textContent = ""; t = document.createElement("span"); t.className = "obsStText"; b = document.createElement("span"); b.className = "obsStapel"; b.innerHTML = "<i></i>"; b.title = "Första bilderna kan ta upp till ca 10 s"; s.append(t, b); }
+  t.textContent = txt;
+  if (pagar && b.hidden !== false) { b.hidden = false; const i = b.firstChild; i.style.animation = "none"; void i.offsetWidth; i.style.animation = ""; }
+  else if (!pagar) b.hidden = true;
+}
 
 // ---------------- laddning av loopen ----------------
 async function obsLadda(nyLista) {
