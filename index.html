@@ -428,6 +428,12 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   .obsStapel[hidden] { display: none; }
   .obsStapel i { display: block; height: 100%; width: 100%; background: #3b82f6; transform-origin: left; animation: obsFyll 10s linear forwards; }
   @keyframes obsFyll { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  /* 1/12 kväll: Bris i Sannolikhet - MEPS-delarna döljs */
+  body.bris #vyP > .pkontroller > .falt:not(#pModellFalt), body.bris #vyP > .pkontroller > button, body.bris #vyP > .pkontroller > select,
+  body.bris #vyP > dl.info, body.bris #pForlopp, body.bris #pSam, body.bris #pForkl, body.bris #vyP > .meteo { display: none !important; }
+  body.bris #kartTid, body.bris #kartBland, body.bris #kartLegend, body.bris #kProb, body.bris #kM0, body.bris #kQff, body.bris #kSiff, body.bris #kOmr { display: none; }
+  .brispanel { margin-bottom: 8px; }
+  .brisskala span { display: inline-block; padding: 0 5px; margin-right: 2px; border-radius: 3px; font-size: 12px; color: #111; }
 </style>
 </head>
 <body>
@@ -519,6 +525,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="delarad bsrad" id="bildRad" hidden></div>
   <div class="kartram">
   <div class="karttid baraP" id="kartTid" aria-live="polite"></div>
+  <div class="karttid" id="kartTidBris" hidden></div>
   <div class="karttom baraP" id="kartTom" aria-live="polite" hidden></div>
   <div class="karttom baraP kartbland" id="kartBland" aria-live="polite" hidden></div>
   <div class="mattips" id="matTips" hidden>Mäter: klicka nästa punkt · högerklick, dubbelklick, Enter eller Esc = klar</div>
@@ -527,7 +534,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -550,6 +557,18 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 
 <section class="hoger">
 <div id="vyP" hidden>
+  <!-- 1/12 kväll: Bris (MET Norways AI-ensemble) - marktryck medel + spridning, bris.js -->
+  <div class="brispanel" id="brisPanel" hidden>
+    <div class="pkontroller">
+      <div class="falt"><label for="brisTid">Tid</label><div class="rad"><button class="sek liten" id="brisBak" title="6 h bakåt">◀</button><select id="brisTid"></select><button class="sek liten" id="brisFram" title="6 h framåt">▶</button></div></div>
+      <div class="falt"><label>Visa</label><div class="rad"><button class="sek liten" id="brisMedel" aria-pressed="true" title="Medelvärdet av de 50 medlemmarnas marktryck som isobarer, med H och L">Medel (isobarer)</button><button class="sek liten" id="brisSprid" aria-pressed="true" title="Spridningen (standardavvikelse mellan medlemmarna) som färg – ju mer färg, desto osäkrare">Spridning (färg)</button></div></div>
+      <div class="falt"><label for="brisSteg">Isobarer var</label><select id="brisSteg"><option value="2">2 hPa</option><option value="4">4 hPa</option><option value="5">5 hPa</option></select></div>
+    </div>
+    <dl class="info"><dt>Bris</dt><dd id="brisInfo">–</dd><dt>Status</dt><dd id="brisStatus">–</dd></dl>
+    <div class="forklaring">Spridning (standardavvikelse mellan de 50 medlemmarna): <span class="brisskala" id="brisSkala"></span>. Under 1 hPa ofärgat.
+      Isobarerna är <b>medlemmarnas medelvärde</b> – det jämnar ut djupa lågtryck när medlemmarna är oense om läget, så titta på spridningen samtidigt.
+      Bris är MET Norways AI-modell (märkt "staging" hos met.no) och har inte byvind, sikt eller molnbas. Data: MET Norway, CC BY 4.0.</div>
+  </div>
   <div class="favpanel" id="favPanel">
     <div class="favskylt" id="favSkylt">Förhämtat …</div>
     <div class="favrad"><b>Byvind ≥</b><span id="favBy"></span></div>
@@ -564,7 +583,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
   <div class="pkontroller">
-    <div class="falt ejFav"><label for="pKorningVal">Körning</label><select id="pKorningVal"></select></div>
+    <div class="falt ejFav" id="pModellFalt"><label for="pModell">Modell</label><select id="pModell" title="MEPS: sannolikheter för byvind, sikt, molnbas m.m. (2,5 km, 30 medlemmar, +0–61 h). Bris: MET Norways AI-ensemble – marktryck, 50 medlemmar, var 6:e timme i 10 dygn."><option value="meps">MEPS</option><option value="bris">Bris – marktryck 10 dygn</option></select></div>
+    <div class="falt ejFav ejBris"><label for="pKorningVal">Körning</label><select id="pKorningVal"></select></div>
     <div class="falt ejFav"><label for="pParam">Parameter</label><select id="pParam"></select></div>
     <div class="falt ejFav"><label for="pKombo">Kombinera</label><select id="pKombo" title="Kombinerad sannolikhet: villkoren räknas per medlem och timme – en medlem räknas om allt är uppfyllt samtidigt någon gång i perioden"></select></div>
     <div class="falt" id="pKomboAFalt" hidden><label for="pKomboA" id="pKomboAEt">A</label><input id="pKomboA" class="koord" inputmode="decimal"></div>
@@ -2991,6 +3011,7 @@ function kartTips(e) {
   if (!mk && lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;   /* 28/11: ledskiktskartan (led.js) */
+  if (!mk && lage === "p" && e.pointerType !== "touch" && typeof brisPa === "function" && brisPa() && brisTips(e)) return;   /* 1/12 kväll: Bris */
   if (!mk && lage === "p" && e.pointerType !== "touch") { probTips(e); return; }
   if (!mk && lage === "m0" && e.pointerType !== "touch" && !friPunkt && m0Tips(e)) return;
   if (!mk || friPunkt || e.shiftKey || e.pointerType === "touch") { $("kTips").hidden = true; return; }
@@ -3143,6 +3164,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
+<script src="bris.js?v=20261201-2000"></script>
 <script src="exp.js?v=20261130-1415"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>

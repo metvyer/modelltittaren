@@ -22,7 +22,7 @@ jobs:
       - name: Hämta och räkna
         id: h
         env: { TVINGA: "${{ inputs.tvinga }}" }
-        run: python3 verktyg/bris.py
+        run: pip install -q numpy && python3 verktyg/bris.py
       - name: Ladda upp till R2
         if: steps.h.outputs.ny == 'ja'
         env:
