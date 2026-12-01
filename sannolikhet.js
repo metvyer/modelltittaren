@@ -229,14 +229,19 @@ const ISO_VARDE = { by: [{ v: 32, streck: "6 3", bredd: 1.9 }, { v: 45, streck: 
   sikt: [{ v: 3000, streck: "6 3", bredd: 1.5 }, { v: 2000, streck: "3 2", bredd: 2 }, { v: 1000, streck: "", bredd: 2.6 }],
   bas: [{ v: 1200, streck: "6 3", bredd: 1.9 }, { v: 400, streck: "", bredd: 2.6 }] };
 const ISO_SAKNAS = { bas: 1e6 };   // 1/12: tom molnbas = inga moln -> raknas som mycket hog bas i linjerna
+const isoFinare = (vis, r, ok) => vis.filter(q => q !== r && q.o.s < r.o.s && (!ok || ok(q))).map(q => q.o);   // 1/12
 const ISO_FARG = "#111827", ISO_TROSK = { streck: "1.5 3", bredd: 2.2 };
 // Marching squares: linjesegment dar falt (ny x nx, rad 0 = sodra) passerar niva. Kartkoordinater via o.
 // 1/12: saknas = varde for tomma rutor (molnbas: ingen bas = molnfritt = hogt), annars hoppas de over och linjen klipps
-function isoSegment(f, o, niva, saknas) {
+// 1/12: utom = finare omraden (o) som ritar egna linjer - rutor helt inne i dem hoppas over (annars dubbla linjer)
+function isoSegment(f, o, niva, saknas, utom) {
   let d = "";
+  const inne = (ix, iy) => { if (!utom || !utom.length) return false; const x1 = o.x0 + ix * o.s, x2 = x1 + o.s, y1 = o.y0 + iy * o.s, y2 = y1 + o.s;
+    return utom.some(q => x1 >= q.x0 && x2 <= q.x0 + (q.nx - 1) * q.s && y1 >= q.y0 && y2 <= q.y0 + (q.ny - 1) * q.s); };
   const X = ix => o.x0 + ix * o.s, Y = iy => KY - 1 - (o.y0 + iy * o.s);
   const ip = (a, b) => (niva - a) / (b - a);
   for (let y = 0; y < o.ny - 1; y++) for (let x = 0; x < o.nx - 1; x++) {
+    if (inne(x, y)) continue;
     let a = f[y * o.nx + x], b = f[y * o.nx + x + 1], c = f[(y + 1) * o.nx + x + 1], e = f[(y + 1) * o.nx + x];
     if (saknas !== undefined) { if (!isFinite(a)) a = saknas; if (!isFinite(b)) b = saknas; if (!isFinite(c)) c = saknas; if (!isFinite(e)) e = saknas; }
     if (!isFinite(a) || !isFinite(b) || !isFinite(c) || !isFinite(e)) continue;
@@ -1148,7 +1153,7 @@ async function probVisa() {
   const lt = linjeTrosk(trosk);   // 25/11: i Favoriter egen linjetroskel (foljer annars troskeln)
   if (linjeAktiv() && visa === "sannolikhet" && isFinite(lt)) for (const r of vis) {
     const n = r.o.ny * r.o.nx, f0 = r.agg.subarray(m0Idx * n, (m0Idx + 1) * n); if (!f0.some(isFinite)) continue;   // 30/11: m0Idx
-    const d = isoSegment(f0, r.o, lt, ISO_SAKNAS[v]); if (!d) continue;
+    const d = isoSegment(f0, r.o, lt, ISO_SAKNAS[v], isoFinare(vis, r, q => { const nq = q.o.ny * q.o.nx; return q.agg.subarray(m0Idx * nq, (m0Idx + 1) * nq).some(isFinite); })); if (!d) continue;
     g.appendChild(el("path", { d, fill: "none", stroke: "#ffffff", "stroke-width": 5, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.8 }));
     g.appendChild(el("path", { d, fill: "none", stroke: "#1d4ed8", "stroke-width": 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
     isoEtiketter(g, d, "m0");
@@ -1162,7 +1167,7 @@ async function probVisa() {
       : [...isoNivaerVarde(v).map(n => ({ ...n, f: r.val })), ...(isFinite(trosk) && !isoValen(v).includes(trosk) ? [{ v: trosk, ...ISO_TROSK, f: r.val }] : [])];
     for (const n of nivaer) {
       // sikt/bas: lagre ar varre -> linjen ar densamma, nivan ar bara ett varde
-      const d = isoSegment(n.f, r.o, n.v, n.f === r.prob ? undefined : ISO_SAKNAS[v]); if (!d) continue;
+      const d = isoSegment(n.f, r.o, n.v, n.f === r.prob ? undefined : ISO_SAKNAS[v], isoFinare(vis, r, q => n.f === r.prob ? !!q.prob : !!q.val)); if (!d) continue;
       // NYTT 20/11: tydligare - ljus kant under linjen, sedan linjen, sedan vardet utskrivet pa linjen
       g.appendChild(el("path", { d, fill: "none", stroke: c_isoKant(), "stroke-width": n.bredd + 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
       g.appendChild(el("path", { d, fill: "none", stroke: c_iso(), "stroke-width": n.bredd + 0.4, "stroke-dasharray": n.streck, "vector-effect": "non-scaling-stroke", "stroke-linecap": n.streck ? "butt" : "round" }));
