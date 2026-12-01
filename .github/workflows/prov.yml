@@ -9,7 +9,7 @@ name: Prov
 on:
   push:
     branches: [main]
-    paths: ["*.js", "index.html", "verktyg/prov_*", "verktyg/taf_poang.py", "verktyg/taf_kontroll.py", "terrang/**", ".github/workflows/prov.yml"]
+    paths: ["*.js", "index.html", "verktyg/prov_*", "verktyg/taf_poang.py", "verktyg/taf_kontroll.py", "terrang/**", "geo/**", ".github/workflows/prov.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,9 @@ jobs:
       - name: Terräng (filerna i terrang/)
         if: always()
         run: pip install --quiet numpy && python3 verktyg/prov_terrang.py
+      - name: Geodata (filerna i geo/)
+        if: always()
+        run: python3 verktyg/prov_geo.py
       - name: TAF (formkontroll och poängskriptets tolkning)
         if: always()
         run: python3 verktyg/prov_taf.py

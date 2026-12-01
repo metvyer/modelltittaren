@@ -13,7 +13,8 @@
    "h": 1094
   },
   "kalla": "GeoNames (geonames.org), CC BY 4.0",
-  "falt": "namn|fx|fy|kod|invånare|lat|lon|land"
+  "falt": "namn|fx|fy|kod|invånare|land",
+  "karta": "orter.txt.gz"
  },
  "linjer": {
   "fil": "linjer.json.gz",

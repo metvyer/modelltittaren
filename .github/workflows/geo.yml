@@ -20,5 +20,5 @@ jobs:
         run: |
           git config user.name "metvyer-bot"; git config user.email "metvyer-bot@users.noreply.github.com"
           git add geo
-          git commit -m "Geodata: modellhöjd och land/hav ur MEPS (en gång)" || exit 0
+          git commit -m "Geodata: GeoNames + Natural Earth (en gång)" || exit 0
           for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1

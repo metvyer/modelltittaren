@@ -61,11 +61,14 @@ for land in LAND:
             if not inne(fx, fy): continue
             namn = r[1].replace("|", "/").strip()
             if not namn: continue
-            rader.append(f"{namn}|{fx:.1f}|{fy:.1f}|{k}|{pop}|{lat:.4f}|{lon:.4f}|{land}")
+            rader.append(f"{namn}|{fx:.1f}|{fy:.1f}|{k}|{pop}|{land}")
             antal[k] = antal.get(k, 0) + 1
     print(land, "klart", len(rader), flush=True)
 os.makedirs(UT, exist_ok=True)
 with gzip.open(os.path.join(UT, "namn.txt.gz"), "wt", encoding="utf-8", compresslevel=9) as f: f.write("\n".join(rader))
+# 1/12: kartans namn (litet): städer, flygplatser, orter med invånare, berg i SE/NO - resten bara i sök
+karta = [r for r in rader if (lambda p: p[3] in ("h", "a") or (p[3] == "o" and int(p[4]) > 0) or (p[3] == "b" and p[5] in ("SE", "NO")))(r.split("|"))]
+with gzip.open(os.path.join(UT, "orter.txt.gz"), "wt", encoding="utf-8", compresslevel=9) as f: f.write("\n".join(karta))
 print("namn:", len(rader), antal)
 
 # ---------- Natural Earth ----------
@@ -105,7 +108,7 @@ linjer = {
     "sjoar": lager(["physical/ne_10m_lakes.zip", "physical/ne_10m_lakes_europe.zip"], ["name", "name_en"], stang=True),
 }
 with gzip.open(os.path.join(UT, "linjer.json.gz"), "wt", encoding="utf-8", compresslevel=9) as f: json.dump(linjer, f, ensure_ascii=False, separators=(",", ":"))
-json.dump({"namn": {"fil": "namn.txt.gz", "rader": len(rader), "antal": antal, "kalla": "GeoNames (geonames.org), CC BY 4.0", "falt": "namn|fx|fy|kod|invånare|lat|lon|land"},
+json.dump({"namn": {"fil": "namn.txt.gz", "rader": len(rader), "antal": antal, "kalla": "GeoNames (geonames.org), CC BY 4.0", "falt": "namn|fx|fy|kod|invånare|land", "karta": "orter.txt.gz"},
            "linjer": {"fil": "linjer.json.gz", "antal": {k: len(v) for k, v in linjer.items()}, "kalla": "Natural Earth 10m (naturalearthdata.com), public domain"},
            "koder": {"h": "stad/huvudort", "o": "ort", "s": "sjö", "v": "vattendrag", "f": "fjord/vik/sund", "b": "berg", "i": "ö", "a": "flygplats"},
            "rutnat": "MEPS 949 x 1069, x = fx, y = 1068 - fy"}, open(os.path.join(UT, "meta.json"), "w"), ensure_ascii=False, indent=1)
