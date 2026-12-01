@@ -34,9 +34,22 @@ x = get(TOP + "catalog/metno.xml"); print("--- metno.xml (början) ---"); print(
 for u in ["catalog/bris/catalog.xml", "catalog/aibris/catalog.xml", "catalog/brislatest/catalog.xml", "catalog/metpplatest/catalog.xml", "catalog/meps25epsarchive/catalog.xml"]:
     y = get(TOP + u, 30); print("---", u, "->", y[:300].replace("\n", " "))
 for t in traff[:80]: print("TRÄFF", *t)
-ds = [t for t in traff if t[0] == "dataset"][:4]
-for _, namn, path in ds:
+ds = [t for t in traff if t[0] == "dataset"]
+val = []
+for pref in ["bris_ens_2_5km_6h_nordic_", "bris_ens_2_5km_nordic_"]:
+    f = sorted([t for t in ds if t[1].startswith(pref)], key=lambda t: t[1])
+    if f: val.append(f[-1])
+print("antal filer:", {p_: len([t for t in ds if t[1].startswith(p_)]) for p_ in ["bris_ens_2_5km_6h_nordic_", "bris_ens_2_5km_nordic_"]})
+for _, namn, path in val:
     dds = get(TOP + "dodsC/" + path + ".dds", 60)
-    print("\n== DDS", path, "\n", dds[:3000])
-    tid = get(TOP + "dodsC/" + path + ".ascii?time", 60); print("-- time:", tid[-400:])
-if not traff: print("Inga träffar på bris/ai/aifs/anemoi i katalogerna.")
+    print("\n== FIL", path)
+    for m in re.finditer(r"(Float32|Float64|Int32|Int16|Byte) (\w+)(\[[^;]*\]);", dds):
+        if m.group(2) in ("time", "x", "y", "ensemble_member") or "[time" in m.group(3): print("  ", m.group(1), m.group(2), m.group(3))
+    t = get(TOP + "dodsC/" + path + ".ascii?time", 60).split("time[")[-1]
+    tal = [float(x) for x in re.findall(r"[0-9.]+E[0-9]+|[0-9]{9,}\.?[0-9]*", t)]
+    if tal: print("   tider:", len(tal), "steg h:", sorted(set(round((b - a) / 3600) for a, b in zip(tal, tal[1:]))), "längd h:", round((tal[-1] - tal[0]) / 3600))
+    das = get(TOP + "dodsC/" + path + ".das", 60)
+    for k in ["title", "summary", "institution", "comment", "history", "source"]:
+        m = re.search(k + r' "([^"]{0,300})', das)
+        if m: print("  ", k, ":", m.group(1))
+    m = re.search(r"projection \{([^}]*)\}", das); print("   projektion:", (m.group(1) if m else "")[:600].replace("\n", " "))
