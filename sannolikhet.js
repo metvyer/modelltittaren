@@ -130,6 +130,21 @@ const PAL_NB = ["#dcfce7", "#bbf7d0", "#86efac", "#22c55e", "#15803d", "#14532d"
 // 22/11 kvall: snofall likadant men i blatt (ljust = lite, morkt = mycket, mest = lila)
 const PAL_SNO = ["#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0284c7", "#1e3a8a", "#a21caf"];
 const VPAL = { nb: PAL_NB, sno: PAL_SNO };
+// 1/12 (Jakob): valbar byvindsskala. "Flyg" = ofargat under 25 kt, tydliga granser vid 32 kt (orange -> magenta)
+// och 40 kt (magenta -> morkt violett). Valet sparas (mt:bySkala) och galler vardelagen i Sannolikhet och Favoriter.
+const BY_SKALOR = {
+  flyg: { namn: "Flyg: från 25 kt, gräns 32 och 40", gr: [25, 28, 32, 36, 40, 45, 50], f: ["#fde68a", "#f59e0b", "#f0abfc", "#c026d3", "#3730a3", "#1e1b4b", "#000000"] },
+  fin:  { namn: "Fin, från 10 kt", gr: [10, 15, 20, 25, 32, 35, 45, 50], f: VFARG_ALLA },
+};
+const bySkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:bySkala") : null; return BY_SKALOR[k] ? k : "flyg"; };
+function bySkalaSatt() { const s = BY_SKALOR[bySkalaNamn()]; VKLASS.by = s.gr; VPAL.by = s.f; }
+bySkalaSatt();
+function byForklaringVal(f, nar) {
+  const sel = document.createElement("select"); sel.title = "Välj färgskala för byvind (gäller Sannolikhet och Favoriter)"; sel.style.marginLeft = "6px";
+  for (const [k, s] of Object.entries(BY_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = bySkalaNamn();
+  sel.addEventListener("change", () => { lagra("mt:bySkala", sel.value); bySkalaSatt(); if (nar) nar(); });
+  f.append(sel);
+}
 const vfarg = v => { if (v === "bas") return basSkala().f; const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
 const visaLage = () => ($("pVisa") && $("pVisa").value) || "sannolikhet";
 // NYTT 20/11 kvall: vilka medlemmar som raknas - alla 30, de 15 nya (0-14 = senaste korningen) eller de 15 gamla
@@ -1233,6 +1248,7 @@ function ritaPForklaring() {
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
       r.className = "pruta"; r.style.background = vfarg(v)[i];
       sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + pa.enhet : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + pa.enhet); f.append(sp); });
+    if (v === "by") byForklaringVal(f, () => probVisa());
     return;
   }
   PKLASS.forEach(([g, c], i) => { const n = PKLASS[i + 1], sp = document.createElement("span"), r = document.createElement("i");
