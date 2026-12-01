@@ -28,6 +28,8 @@ const THREDDS = "https://thredds.met.no/thredds/dodsC/mepslatest/";
 const TILLATEN_FIL = /^\/mepslatest\/(meps_[A-Za-z0-9_]+\.(?:ncml|nc)\.(?:ascii|dods))$/;
 // METAR: /metar?ids=ESSA,ESGG&hours=6 -> aviationweather.gov, bara 1-20 ICAO-koder och 1-24 timmar
 const AWC = "https://aviationweather.gov/api/data/";
+// NYTT 1/12: polara vadersatelliter (NORAD-nummer, namn) - banelement fran CelesTrak via /tle
+const TLE_SAT = [[43013, "NOAA-20"], [54234, "NOAA-21"], [37849, "Suomi NPP"], [27424, "Aqua"]];
 // NYTT 21/11: polska TAF/METAR fran IMGW:s flyg-API (/imgw?params=taf|metar|gamet|new_sigmet), cache 4 min
 const IMGW = "https://aviation-api.imgw.pl/data/last?format=json&count=1&params=", CACHE_IMGW = 240;   // + metar / taf
 // NYTT 22/11: SMHI:s vadervarningar (konsekvensbaserade, IBW) - /varningar (test: /varningar?test=1..5), cache 5 min
@@ -75,6 +77,7 @@ const SPARA_SENASTE = 2000;   // så många detaljrader behålls (äldre raderas
 function typAv(url) {
   if (url.pathname === "/metar") return "metar";
   if (url.pathname === "/taf") return "taf";
+  if (url.pathname === "/tle") return "tle";
   if (url.pathname === "/imgw") return "imgw";
   if (url.pathname === "/varningar") return "varningar";
   if (url.pathname === "/omraden") return "omraden";
@@ -142,6 +145,19 @@ export class Kalla extends WorkerEntrypoint {
     // NYTT 21/11 kvall: "osynligt" val i sidan - hamtningen bokfors inte i cachereg och syns inte i statistiken
     const dold = req.headers.get("X-Mt-Dold") === "1";
     let kalla, tid;
+    // NYTT 1/12: banelement (TLE) for de polara vadersatelliterna fran CelesTrak (ingen CORS dar) - sidan raknar
+    // passagerna sjalv (satellite.js). Cache 6 h (CelesTrak vill inte ha tatare hamtningar). Bara dessa fyra.
+    if (url.pathname === "/tle") {
+      const ut = [];
+      for (const [nr, namn] of TLE_SAT) {
+        try { const r = await fetch("https://celestrak.org/NORAD/elements/gp.php?CATNR=" + nr + "&FORMAT=TLE", { headers: UA });
+          const rad = (await r.text()).replace(/\r/g, "").split("\n").map(x => x.trim()).filter(Boolean);
+          if (r.ok && rad.length >= 3 && rad[1].startsWith("1 ") && rad[2].startsWith("2 ")) ut.push({ nr, namn, l1: rad[1], l2: rad[2] }); } catch (e) {}
+      }
+      const st = ut.length ? 200 : 502;
+      this.ctx.waitUntil(loggaHamtning(this.env.DB, "tle", "celestrak " + ut.length + " st", st, 0, Date.now() - start));
+      return new Response(JSON.stringify({ t: Date.now(), sat: ut }), { status: st, headers: { "Content-Type": "application/json", "Cache-Control": st === 200 ? "public, max-age=21600" : "no-store" } });
+    }
     if (url.pathname === "/metar" || url.pathname === "/taf") {
       kalla = AWC + url.pathname.slice(1) + url.search; tid = url.pathname === "/taf" ? CACHE_TAF : CACHE_METAR;
     } else if (url.pathname === "/imgw") {
@@ -873,6 +889,9 @@ export default {
       if (t && !/^[1-5]$/.test(t)) return new Response("Fel test", { status: 400, headers: cors });
       if (!ok) return new Response("Bara från metvyer.github.io", { status: 403, headers: cors });
       vidare = url.origin + "/varningar" + (t ? "?test=" + t : "");
+    } else if (url.pathname === "/tle") {   // 1/12: banelement for de polara satelliterna (se Kalla)
+      if (!ok) return new Response("Bara från metvyer.github.io", { status: 403, headers: cors });
+      vidare = url.origin + "/tle";
     } else if (url.pathname === "/imgw") {
       const pr = url.searchParams.get("params") || "";
       if (!/^(taf|metar|gamet|new_sigmet)$/.test(pr)) return new Response("Fel params", { status: 400, headers: cors });

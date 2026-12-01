@@ -25,8 +25,23 @@ const OBS_SAT = {
   snow:        { namn: "Snö RGB (snö vs moln, dag)", lager: "mtg_fd:rgb_snow", fmt: "image/jpeg" },
   dust:        { namn: "Dust RGB (även molnfysik)", lager: "mtg_fd:rgb_dust", fmt: "image/jpeg" },
   h40b:        { namn: "Nederbörd (satellit + mikrovåg)", lager: "mtg_fd:h40b", fmt: "image/png", genom: true },
-  li:          { namn: "Blixtar (LI, 5 min)", lager: "mtg_fd:li_afa", fmt: "image/png", genom: true, steg: 5 }
+  li:          { namn: "Blixtar (LI, 5 min)", lager: "mtg_fd:li_afa", fmt: "image/png", genom: true, steg: 5 },
+  // NYTT 1/12 (Jakob "Kör"): POLARA satelliter via NASA GIBS (fritt, CORS *). Passager = 6-minuters granuler från
+  // NOAA-20 vid de passager som polar.js räknar fram (banelement via mellanservern /tle). Dygn = dygnsmosaik.
+  // Bilderna kommer normalt ca 3 h efter passagen. Suomi NPP saknar nya bilder sedan okt/nov 2026 (prov S50).
+  pol_tc:  { namn: "Polär: NOAA-20 VIIRS sant färg – passager", gibs: "VIIRS_NOAA20_CorrectedReflectance_TrueColor_Granule", pass: "NOAA-20", fmt: "image/jpeg" },
+  pol_fc:  { namn: "Polär: NOAA-20 VIIRS falsk färg (snö/is cyan) – passager", gibs: "VIIRS_NOAA20_CorrectedReflectance_BandsM11-I2-I1_Granule", pass: "NOAA-20", fmt: "image/jpeg" },
+  pol_d20: { namn: "Polär: NOAA-20 VIIRS sant färg – dygnsmosaik", gibs: "VIIRS_NOAA20_CorrectedReflectance_TrueColor", dygn: true, fmt: "image/jpeg" },
+  pol_d21: { namn: "Polär: NOAA-21 VIIRS sant färg – dygnsmosaik", gibs: "VIIRS_NOAA21_CorrectedReflectance_TrueColor", dygn: true, fmt: "image/jpeg" },
+  pol_ir:  { namn: "Polär: NOAA-20 VIIRS IR natt (I5) – dygnsmosaik", gibs: "VIIRS_NOAA20_Brightness_Temp_BandI5_Night", dygn: true, fmt: "image/jpeg" },
+  pol_aq:  { namn: "Polär: Aqua MODIS sant färg – dygnsmosaik (Aqua stängs 2026/27)", gibs: "MODIS_Aqua_CorrectedReflectance_TrueColor", dygn: true, fmt: "image/jpeg" },
 };
+const OBS_GIBS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
+// GIBS-adress (WMS 1.3.0, EPSG:4326) - tid = dag (YYYY-MM-DD) eller granulens start (ISO)
+function obsGibs(lager, tid, vy) {
+  const w = obsWms(OBS_GIBS, lager, "image/png", 0, vy);   // png + transparent: utanför svepet syns kartan
+  return { url: w.url.replace(/&time=[^&]*/, "") + "&TIME=" + encodeURIComponent(tid), proj: w.proj };
+}
 const OBS_RAD = { smhi: { namn: "SMHI – Sverige" }, metno: { namn: "met.no – Norden 1 km (+ prognos)" } };
 const OBS_LANGD = [[1, "Senaste"], [6, "1 h"], [12, "2 h"], [18, "3 h"], [36, "6 h"]];
 // SMHI:s kompositbild: polarstereografisk (Bessel), horn och rutstorlek ur h5-filen (prov K 21/11)
@@ -87,6 +102,7 @@ async function obsSmhiListaSjalv(n) {
 // en ram = { t, prognos, nyckel, url(vy) -> {url, proj} }
 async function obsRamar() {
   const n = OBS.langd;
+  if (OBS.lage === "sat" && OBS_SAT[OBS.sat] && OBS_SAT[OBS.sat].gibs) return polRamar(OBS_SAT[OBS.sat], n);   // 1/12: polära (polar.js)
   if (OBS.lage === "sat") {
     const L = OBS_SAT[OBS.sat], steg = (L.steg || 10) * 60e3, slut = await obsSatSlut(L);
     const ramar = []; for (let k = n - 1; k >= 0; k--) { const t = slut - k * steg; ramar.push({ t, nyckel: L.lager + "|" + t, url: vy => obsWms(OBS_EUM + "wms", L.lager, L.fmt, t, vy) }); }
@@ -190,8 +206,12 @@ function obsLaddaBild(url) {
 async function obsHamtaRam(r, vy) {
   const nyck = r.nyckel + "|" + vy.nyckel; if (OBS.cache.has(nyck)) return OBS.cache.get(nyck);
   const p = (async () => {
-    const { url, proj } = r.url(vy), im = await obsLaddaBild(url);
-    const c = obsVrid(im, proj, vy); if (!c) throw new Error("tom bild");
+    let c;
+    if (r.urls) {   // 1/12: flera delbilder (polära granuler) i samma ram - läggs på varandra
+      const delar = r.urls(vy); c = null;
+      for (const d of delar) { try { const im = await obsLaddaBild(d.url), ci = obsVrid(im, d.proj, vy); if (!ci) continue; if (!c) c = ci; else c.getContext("2d").drawImage(ci, 0, 0); } catch (e) {} }
+      if (!c) throw new Error("tom bild");
+    } else { const { url, proj } = r.url(vy), im = await obsLaddaBild(url); c = obsVrid(im, proj, vy); if (!c) throw new Error("tom bild"); }
     const blob = await new Promise(ok => c.toBlob(ok, "image/png")); OBS.bytes += blob.size;
     return { href: URL.createObjectURL(blob), vy, tom: obsInnehall(c) < 0.002 };
   })();
@@ -224,7 +244,7 @@ function obsPrognosSkylt(r) {
   const p = !!(r && r.prognos && OBS.lage === "rad"); document.querySelector(".kartram").classList.toggle("prognosram", p);
   if (!r || !OBS.lage) { sk.hidden = true; return; }
   sk.hidden = false; sk.classList.toggle("obs", !p);
-  sk.textContent = (p ? "PROGNOS " : "") + obsAlder(r.t) + (obsArSenaste(r) ? " (senaste)" : "") + " · " + obsTidTxt(r.t);
+  sk.textContent = r.etikett ? r.etikett : (p ? "PROGNOS " : "") + obsAlder(r.t) + (obsArSenaste(r) ? " (senaste)" : "") + " · " + obsTidTxt(r.t);
 }
 const obsKallaNamn = () => OBS.lage + ":" + (OBS.lage === "sat" ? OBS.sat : OBS.rad);
 let obsNyTimer = 0;
@@ -241,7 +261,7 @@ function obsAlder(t) { const m = Math.round((Date.now() - t) / 60e3), a = Math.a
 const obsArSenaste = r => !r.prognos && r === OBS.ramar.filter(x => !x.prognos).pop();
 function obsTidTexter(r) {
   r = r || OBS.ramar[OBS.i]; if (!r || !OBS.lage) return;
-  $("obsTid").textContent = obsTidTxt(r.t) + "  " + (r.prognos ? "PROGNOS " : "") + obsAlder(r.t) + (obsArSenaste(r) ? "  (senaste)" : "");
+  $("obsTid").textContent = r.etikett ? r.etikett : obsTidTxt(r.t) + "  " + (r.prognos ? "PROGNOS " : "") + obsAlder(r.t) + (obsArSenaste(r) ? "  (senaste)" : "");   // 1/12: polära har egen text
   $("obsTid").title = r.prognos ? "Prognosbild: så här långt fram från nu (datorns klocka)" : "Bildens ålder räknat mot datorns klocka";
   $("obsTid").classList.toggle("prognos", !!r.prognos);
   obsPrognosSkylt(r);
@@ -341,6 +361,7 @@ function obsTillampa(o) {
 // ---------------- flikbyte ----------------
 function obsLage(nytt) {
   const var_ = OBS.lage; OBS.lage = nytt === "sat" || nytt === "rad" ? nytt : null;
+  if (typeof polPanelRita === "function") setTimeout(polPanelRita, 0);   // 1/12: polära passager (polar.js)
   if (!OBS.lage) { obsSpela(false); clearInterval(obsAutoTimer); $("kObs").textContent = ""; OBS.gen++; obsPrognosSkylt(null); return; }
   if (typeof tafLaddaEuropa === "function") Promise.all([tafLaddaEuropa(), OBS.lage === "sat" && typeof laddaAfrika === "function" ? laddaAfrika() : null]).then(() => satVb(vb.x, vb.y, vb.w));   // 25/11 kvall: satellit aven Afrika
   obsFyllVal();
@@ -351,7 +372,7 @@ function obsFyllVal() {
   const sel = $("obsKalla"), lista = OBS.lage === "sat" ? OBS_SAT : OBS_RAD; sel.textContent = "";
   for (const k in lista) sel.add(new Option(lista[k].namn, k));
   sel.value = OBS.lage === "sat" ? OBS.sat : OBS.rad;
-  $("obsKallaEtikett").textContent = OBS.lage === "sat" ? "Bild (MTG, EUMETSAT)" : "Radar";
+  $("obsKallaEtikett").textContent = OBS.lage === "sat" ? "Bild (MTG/EUMETSAT, polära/NASA)" : "Radar";
   $("obsPrognosRad").hidden = !(OBS.lage === "rad" && OBS.rad === "metno");
   $("obsUnderRad").hidden = OBS.lage !== "rad"; $("obsUnder").value = OBS.under;
   obsFyllForkl();
@@ -360,6 +381,7 @@ function obsFyllForkl() {
   $("obsForkl").innerHTML = OBS.lage === "rad" ? (OBS.rad === "metno"
     ? "Nederbördsintensitet mm/h (met.no, logaritmisk skala 0,1–50). " + (obsMetCat.filer.length ? "<img alt='' src='https://thredds.met.no/thredds/wms/" + obsMetCat.filer.slice(-1)[0] + "?request=GetLegendGraphic&layer=lwe_precipitation_rate&colorbaronly=true&vertical=false&width=200&height=12&palette=metnoprecipitation&colorscalerange=0.1,50&logscale=true&numcolorbands=250' style='height:12px;vertical-align:middle' onerror='this.remove()'> 0,1 – 50 mm/h" : "")
     : "Radarreflektivitet med SMHI:s färgskala. Mellanservern sparar SMHI:s bilder var 5:e minut (senaste 6 h).")
+    : OBS_SAT[OBS.sat].gibs ? "Polär satellit (NASA GIBS). " + (OBS_SAT[OBS.sat].pass ? "Varje bild = en passage (6-minuters delar). " : "Dygnsmosaik = dagens passager sammansatta. ") + "Bilderna kommer ca 3 h efter passagen. Sant färg kräver dagsljus. Källa: NASA GIBS (ESDIS)."
     : OBS_SAT[OBS.sat].genom ? "Genomskinligt lager – kartan syns under." : "";
 }
 (function obsInit() {
