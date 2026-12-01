@@ -1,0 +1,38 @@
+{
+ "namn": {
+  "fil": "namn.txt.gz",
+  "rader": 415324,
+  "antal": {
+   "i": 61327,
+   "f": 66683,
+   "o": 113247,
+   "b": 29140,
+   "v": 73154,
+   "s": 70138,
+   "a": 541,
+   "h": 1094
+  },
+  "kalla": "GeoNames (geonames.org), CC BY 4.0",
+  "falt": "namn|fx|fy|kod|invånare|lat|lon|land"
+ },
+ "linjer": {
+  "fil": "linjer.json.gz",
+  "antal": {
+   "vagar": 5541,
+   "alvar": 769,
+   "sjoar": 698
+  },
+  "kalla": "Natural Earth 10m (naturalearthdata.com), public domain"
+ },
+ "koder": {
+  "h": "stad/huvudort",
+  "o": "ort",
+  "s": "sjö",
+  "v": "vattendrag",
+  "f": "fjord/vik/sund",
+  "b": "berg",
+  "i": "ö",
+  "a": "flygplats"
+ },
+ "rutnat": "MEPS 949 x 1069, x = fx, y = 1068 - fy"
+}
