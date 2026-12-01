@@ -379,8 +379,10 @@ async function favDetaljPeriod() {
     await medOversikt(() => komboHamta(false));
     if (!P.fragar) await komboHamta(false);
   } else {
+    svAutoSenast = ""; await svAuto();   // oversikten (forhamtad) for de nya timmarna
     const o0 = berakna(); if (!o0 || !P.dtg) return;
     if (saknadeTimmar({ ...o0, dtg: P.dtg }, periodTimmar().lista).length) await favDetaljHamta();
+    else await probVisa();
   }
 }
 function ritaOmrade() {
@@ -1236,7 +1238,7 @@ async function probVisa() {
   const o0 = berakna(), aktuell = o0 && vis.some(r => innehaller(r.o, { ...o0, dtg: P.dtg }));
   // 25/11 kvall (Jakob: "MBR0 byvind tom fore 03Z"): fanns bara en mindre ruta (Detalj har) for timmen laddades inte
   // oversikten - kartan visade bara detaljrutan. Nu laddas den forhamtade oversikten aven da (svAuto gor inget om den saknas).
-  if (vis.length && !aktuell) svAuto();
+  if ((vis.length && !aktuell) || (fav && P.detalj && vis.length && !vis.some(r => r.o.s >= 2))) svAuto();   // 1/12: + oversikten saknas i detaljlaget
   if (!vis.length) { svAuto();
     if (fav) { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; status(b > mx ? "Förhämtat finns till +" + mx + " h – välj en tidigare period (eller använd fliken Sannolikhet)." : "Laddar från den förhämtade översikten …", ""); return; }
     if (!P.upptagen && !P.fragar) status(kand.length ? "Perioden är inte hämtad – tryck Hämta fält." : "Inget hämtat för " + pa.namn.split(",")[0].toLowerCase() + " i den här körningen – tryck Hämta fält.", ""); return; }
@@ -1979,8 +1981,9 @@ function bytLage(nytt) {
       status("Tröskeln blev " + e.toLocaleString("sv-SE") + " " + pa.enhet + " – värdena sparas i steg om " + stegText(pa, e) + ", så " + t.toLocaleString("sv-SE") + " ger samma resultat som " + e.toLocaleString("sv-SE") + ".", ""); }
   });
   // Fran efter Till -> Till flyttas till samma timme. Till fore Fran -> Fran flyttas till samma timme.
-  $("pFran").addEventListener("change", () => { if (+$("pFran").value > +$("pTill").value) $("pTill").value = $("pFran").value; probVisa(); });
-  $("pTill").addEventListener("change", () => { if (+$("pTill").value < +$("pFran").value) $("pFran").value = $("pTill").value; probVisa(); });
+  // 1/12: i Favoriter med Detalj hamtas aven de nya timmarna (oversikt + detaljruta), se favDetaljPeriod
+  $("pFran").addEventListener("change", () => { if (+$("pFran").value > +$("pTill").value) $("pTill").value = $("pFran").value; probVisa(); if (fav && P.detalj) autoHamta(); });
+  $("pTill").addEventListener("change", () => { if (+$("pTill").value < +$("pFran").value) $("pFran").value = $("pTill").value; probVisa(); if (fav && P.detalj) autoHamta(); });
   $("pEnTimme").addEventListener("click", () => { $("pTill").value = $("pFran").value; probVisa(); autoHamta(); });   // en enda timme
   // 19/11 em (Jakob): standard 1 h per steg - da hamtas bara den nya timmen. Ny nyckel sa att gamla "per" inte ligger kvar.
   $("pSteg").value = lasa("mt:pSteg2") || "1"; $("pDt").value = lasa("mt:pDt") || "1";
