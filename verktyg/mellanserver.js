@@ -153,8 +153,8 @@ export class Kalla extends WorkerEntrypoint {
       const k = url.searchParams.get("k");
       kalla = k === "SMHI" ? SMHI_VARN + "api/version/1/metadata/area.json" : LFV_WFS + k; tid = CACHE_OMR;
     } else {
-      const fil = url.pathname.replace(/^\/mepslatest\//, "");
-      kalla = THREDDS + fil + url.search; tid = cachetid(fil, url.search);
+      const fil = url.pathname.replace(/^\/mepslatest\//, ""), sok = url.search.replace(/[?&]mtfornya=\d{1,13}$/, "");   // 1/12
+      kalla = THREDDS + fil + sok; tid = cachetid(fil, sok);
     }
     let svar = await fetch(kalla, { headers: UA });
     // NYTT 19/11: vid fel sparas borjan av felsvaret + vem som svarade (Server/Via) i statistiken,
@@ -182,7 +182,7 @@ export class Kalla extends WorkerEntrypoint {
     });
     this.ctx.waitUntil(fardig.then(async () => {
       await loggaHamtning(this.env.DB, typAv(url), dold ? "(osynlig hämtning)" + feltext : vadAv(url) + feltext, svar.status, byte, Date.now() - start);
-      if (!dold && svar.status === 200 && url.pathname.startsWith("/mepslatest/") && url.search !== "?time") await bokfor(this.env.DB, url.pathname.replace(/^\/mepslatest\//, ""), url.search, byte, tid);
+      if (!dold && svar.status === 200 && url.pathname.startsWith("/mepslatest/") && url.search !== "?time") await bokfor(this.env.DB, url.pathname.replace(/^\/mepslatest\//, ""), url.search.replace(/[?&]mtfornya=\d{1,13}$/, ""), byte, tid);
     }));
     if (!svar.body) klar();
     return new Response(svar.body ? svar.body.pipeThrough(raknare) : null, { status: svar.status, headers: h });
@@ -903,6 +903,9 @@ export default {
     // 21/11 kvall: sidans "osynliga" lage skickar mtdold=1 sist i adressen - tas bort innan cachen (samma cachenyckel)
     let dold = false;
     if (/[?&]mtdold=1$/.test(vidare)) { dold = true; vidare = vidare.replace(/[?&]mtdold=1$/, ""); }
+    // 1/12: sidan skickar mtfornya=<n> sist (fore mtdold) nar ett cachat svar var avklippt (for fa varden) -
+    // ny cachenyckel, sa Kalla hamtar pa nytt fran thredds. Parametern tas bort i Kalla innan fragan gar till thredds.
+    if (/[?&]mtfornya=\d{1,13}$/.test(vidare) && !/^\/mepslatest\//.test(new URL(vidare).pathname)) vidare = vidare.replace(/[?&]mtfornya=\d{1,13}$/, "");
 
     // Räkna anropet (oavsett om cachen eller källan svarar)
     ctx.waitUntil(raknaAnrop(env.DB, typAv(new URL(vidare))));

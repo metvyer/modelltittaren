@@ -850,16 +850,22 @@ async function probHamta(auto, utanSnabb) {
         const fraga = enc(pa.var + "[" + g0 + ":" + st + ":" + g1 + "][0][" + ma + ":" + mb_ + "][" + (oH.y0 + r0 * o.s) + ":" + o.s + ":" + (oH.y0 + r1 * o.s) + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
         const behov = nt * nm * nb * oH.nx, t1 = performance.now();
         let v = null; anrop++;
+        // 1/12: ett avklippt svar kan ha fastnat i mellanserverns cache (sag 1/12: 164 kB i st f 50 MB, HIT) -
+        // da fragas EN gang till forbi cachen (mtfornya, bara via mellanservern) innan formatet byts eller felet visas
+        const fornya = () => VAG === "mellan" ? "&mtfornya=" + Date.now() : "";
         if (ensFormat === "bin") {
-          const res = await hamta(BAS + ENS_FIL(o.dtg) + ".dods?" + fraga, false, true);
-          if (res.st === 200 && res.buf) { v = lasDods(res.buf, behov); kb += res.buf.byteLength / 1024; if (res.cache === "HIT") cacheTraff++; }
-          if (!v) { ensFormat = "txt"; status("Binärt format fungerade inte (svar " + res.st + ") – hämtar som text i stället …"); }
+          for (let f = 0; f < 2 && !v; f++) {
+            const res = await hamta(BAS + ENS_FIL(o.dtg) + ".dods?" + fraga + (f ? fornya() : ""), false, true);
+            if (res.st === 200 && res.buf) { v = lasDods(res.buf, behov); kb += res.buf.byteLength / 1024; if (res.cache === "HIT") cacheTraff++; }
+            if (!v && f === 0 && res.st === 200) status("Svaret var ofullständigt – hämtar på nytt förbi cachen …"); else if (!v) break;
+          }
+          if (!v) { ensFormat = "txt"; status("Binärt format fungerade inte – hämtar som text i stället …"); }
         }
-        if (!v) {
-          const res = await hamta(BAS + ENS_FIL(o.dtg) + ".ascii?" + fraga);
+        for (let f = 0; f < 2 && !v; f++) {
+          const res = await hamta(BAS + ENS_FIL(o.dtg) + ".ascii?" + fraga + (f ? fornya() : ""));
           if (res.st !== 200) throw new Error("Hämtningen av +" + g0 + " till +" + g1 + " h misslyckades (svar " + res.st + "). Tryck Hämta fält igen för att fortsätta.");
           kb += res.txt.length / 1024; v = tolka(res.txt)[pa.var];
-          if (!v || v.length < behov) throw new Error("Oväntat svar från servern (för få värden).");
+          if (!v || v.length < behov) { v = null; if (f === 0) status("Svaret var ofullständigt – hämtar på nytt förbi cachen …"); else throw new Error("Oväntat svar från servern (för få värden)."); }
         }
         tider.push(((performance.now() - t1) / 1000).toFixed(0));
         for (let k = 0; k < nt; k++) for (let m = 0; m < nm; m++) for (let y = 0; y < nb; y++) {
