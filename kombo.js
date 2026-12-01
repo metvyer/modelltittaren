@@ -135,8 +135,10 @@ async function komboVisa(g, rensa) {
     const { o, prob } = r;
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
     const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
+    const fin = isoFinare(vis, r);   // 1/12: grova rutor ritas inte under ett finare omrade (Detalj)
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
-      const p = prob[y * o.nx + x]; if (p > pmax) pmax = p; const pr = p * 100; if (pr < rgb[0][0]) continue; komboRitade++;
+      const p = prob[y * o.nx + x]; if (p > pmax) pmax = p; if (fin.length && tacktAvFinare(o, x, y, fin)) continue;
+      const pr = p * 100; if (pr < rgb[0][0]) continue; komboRitade++;
       let f = rgb[0]; for (const k of rgb) if (pr >= k[0]) f = k;
       const i = ((o.ny - 1 - y) * o.nx + x) * 4; px[i] = f[1]; px[i + 1] = f[2]; px[i + 2] = f[3]; px[i + 3] = 255;
     }
@@ -144,10 +146,10 @@ async function komboVisa(g, rensa) {
     g.appendChild(el("image", { href: typeof skarpaRutor === "function" ? skarpaRutor(cv) : cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
       preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
   }
-  P.siffKalla = vis.map(r => ({ o: r.o, d: r.prob, proc: true, lagre: false, enh: "%" }));
+  P.siffKalla = vis.map(r => ({ o: r.o, fin: isoFinare(vis, r), d: r.prob, proc: true, lagre: false, enh: "%" }));
   setTimeout(ritaSiffror, 0);
   if (visaIso) for (const r of vis) for (const nv of isoProbNivaer()) {
-    const d = isoSegment(r.prob, r.o, nv.v); if (!d) continue;
+    const d = isoSegment(r.prob, r.o, nv.v, undefined, isoFinare(vis, r)); if (!d) continue;
     g.appendChild(el("path", { d, fill: "none", stroke: c_isoKant(), "stroke-width": nv.bredd + 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
     g.appendChild(el("path", { d, fill: "none", stroke: c_iso(), "stroke-width": nv.bredd + 0.4, "stroke-dasharray": nv.streck, "vector-effect": "non-scaling-stroke", "stroke-linecap": nv.streck ? "butt" : "round" }));
     isoEtiketter(g, d, nv.namn ? nv.namn.replace(" %", "") : String(nv.v));

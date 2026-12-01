@@ -229,6 +229,11 @@ const ISO_VARDE = { by: [{ v: 32, streck: "6 3", bredd: 1.9 }, { v: 45, streck: 
   sikt: [{ v: 3000, streck: "6 3", bredd: 1.5 }, { v: 2000, streck: "3 2", bredd: 2 }, { v: 1000, streck: "", bredd: 2.6 }],
   bas: [{ v: 1200, streck: "6 3", bredd: 1.9 }, { v: 400, streck: "", bredd: 2.6 }] };
 const ISO_SAKNAS = { bas: 1e6 };   // 1/12: tom molnbas = inga moln -> raknas som mycket hog bas i linjerna
+// 1/12 (Jakob): dar ett finare omrade (t.ex. Detalj 2,5 km) finns ritas det grovare INTE alls - annars syns grova
+// rutor genom de finare rutor som ar ofargade (under 5 %) och storlekarna blandas. Ruta (x, y) i o ar tackt om
+// dess mittpunkt ligger inom nagot av omradena i fin (lista av o).
+const tacktAvFinare = (o, x, y, fin) => { if (!fin || !fin.length) return false; const X = o.x0 + x * o.s, Y = o.y0 + y * o.s;
+  return fin.some(q => X >= q.x0 - q.s / 2 && X <= q.x0 + (q.nx - 1) * q.s + q.s / 2 && Y >= q.y0 - q.s / 2 && Y <= q.y0 + (q.ny - 1) * q.s + q.s / 2); };
 const isoFinare = (vis, r, ok) => vis.filter(q => q !== r && q.o.s < r.o.s && (!ok || ok(q))).map(q => q.o);   // 1/12
 const ISO_FARG = "#111827", ISO_TROSK = { streck: "1.5 3", bredd: 2.2 };
 // Marching squares: linjesegment dar falt (ny x nx, rad 0 = sodra) passerar niva. Kartkoordinater via o.
@@ -765,6 +770,7 @@ function ritaSiffror() {
       let bi = -1, bv = NaN;
       for (let y = by; y < Math.min(o.ny, by + steg); y++) for (let x = bx; x < Math.min(o.nx, bx + steg); x++) {
         const v = d[y * o.nx + x]; if (!isFinite(v)) continue;
+        if (k.fin && k.fin.length && tacktAvFinare(o, x, y, k.fin)) continue;   // 1/12
         if (bi < 0 || (k.lagre ? v < bv : v > bv)) { bi = y * o.nx + x; bv = v; } }
       if (bi < 0 || (k.proc && bv < 0.05)) continue;
       const y = Math.floor(bi / o.nx), x = bi % o.nx;
@@ -1127,8 +1133,10 @@ async function probVisa() {
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
     const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
     if (visa !== "sannolikhet") r.val = new Float32Array(n);
+    const fin = isoFinare(vis, r);   // 1/12
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
       const p = prob[y * o.nx + x]; if (p > pmax) pmax = p;
+      if (fin.length && tacktAvFinare(o, x, y, fin)) { if (visa !== "sannolikhet") r.val[y * o.nx + x] = visaVarde(r.agg, n, y * o.nx + x, visa); continue; }
       let f;
       if (visa === "sannolikhet") { const pr = p * 100; if (pr < rgb[0][0]) continue; f = rgb[0]; for (const k of rgb) if (pr >= k[0]) f = k; }
       else {
@@ -1168,7 +1176,7 @@ async function probVisa() {
     isoEtiketter(g, d, "m0");
   }
   // NYTT 20/11 kvall: kalla for siffrorna pa kartan (sannolikhet i %, annars vardet)
-  P.siffKalla = vis.map(r => ({ o: r.o, d: visa === "sannolikhet" ? r.prob : r.val, proc: visa === "sannolikhet", lagre: visa !== "sannolikhet" && visa !== "m0rang" && pa.villkor === "<", enh: visa === "sannolikhet" || visa === "m0rang" ? "%" : pa.enhet }));
+  P.siffKalla = vis.map(r => ({ o: r.o, fin: isoFinare(vis, r), d: visa === "sannolikhet" ? r.prob : r.val, proc: visa === "sannolikhet", lagre: visa !== "sannolikhet" && visa !== "m0rang" && pa.villkor === "<", enh: visa === "sannolikhet" || visa === "m0rang" ? "%" : pa.enhet }));
   setTimeout(ritaSiffror, 0);
   // isolinjer ovanpa fargerna
   if (visaIso) for (const r of vis) {
