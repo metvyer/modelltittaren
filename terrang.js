@@ -7,7 +7,7 @@
 //  6) molnbas över havet (MSL) som val i värdelägena (Sannolikhet/Favoriter) och Karta MBR0
 // ===================================================================
 const TERR = { h: null, l: null, nx: 949, ny: 1069, lofte: null, relief: null, farg: null, kurvor: null };
-const TERR_LAGEN = [["av", "⛰ Terräng: av"], ["relief", "⛰ Relief"], ["kurvor", "⛰ Höjdkurvor"], ["relkur", "⛰ Relief + kurvor"], ["farg", "⛰ Höjd i färg"]];
+const TERR_LAGEN = [["av", "⛰ Modellterräng: av"], ["relief", "⛰ Modellterräng: relief"], ["kurvor", "⛰ Modellterräng: höjdkurvor"], ["relkur", "⛰ Modellterräng: relief + kurvor"], ["farg", "⛰ Modellterräng: höjd i färg"]];
 const TERR_KURVOR = [100, 200, 300, 500, 750, 1000, 1500, 2000];   // m - tunnare under 500 m
 // höjdfärger (övre gräns i m) - hav/sjöar ofärgade
 const TERR_FARG = [[50, "#cfe8c4"], [100, "#b5dca3"], [200, "#9fcf88"], [300, "#c9d98a"], [500, "#e5d58c"], [750, "#dcb878"], [1000, "#c99a64"], [1500, "#ad7f55"], [2000, "#96755f"], [1e9, "#e8e2dc"]];
@@ -56,7 +56,7 @@ function terrBild(typ) {
     if (d < 0) { px[i + 3] = Math.min(150, Math.round(-d * 420)); }
     else { px[i] = px[i + 1] = px[i + 2] = 255; px[i + 3] = Math.min(90, Math.round(d * 260)); }
   }
-  cx.putImageData(img, 0, 0); return cv.toDataURL();
+  cx.putImageData(img, 0, 0); return typeof skarpaRutor === "function" ? skarpaRutor(cv) : cv.toDataURL();   // 1/12: skarpa 2,5 km-rutor vid zoom
 }
 function terrKurvor() {   // 2) höjdkurvor på var annan ruta (5 km) - räcker för översikt, snabbt
   const s = 2, o = { x0: 0, y0: 0, s, nx: Math.floor((TERR.nx - 1) / s) + 1, ny: Math.floor((TERR.ny - 1) / s) + 1 }, f = new Float32Array(o.nx * o.ny);
@@ -68,7 +68,9 @@ async function terrRita() {
   gU.textContent = ""; gO.textContent = "";
   if (terrLage === "av") return;
   if (!(await terrLadda())) { $("kartPos").textContent = "Terrängen kunde inte laddas."; return; }
-  const bild = (g, href, op) => g.appendChild(el("image", { href, x: -0.5, y: -0.5, width: TERR.nx, height: TERR.ny, preserveAspectRatio: "none", opacity: op }));
+  // 1/12 (Jakob): modellens rutor ska synas som 2,5 km-fyrkanter när man zoomar - inte utsmetat
+  const bild = (g, href, op) => g.appendChild(el("image", { href, x: -0.5, y: -0.5, width: TERR.nx, height: TERR.ny, preserveAspectRatio: "none", opacity: op,
+    style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
   if (terrLage === "farg") { if (!TERR.farg) TERR.farg = terrBild("farg"); bild(gU, TERR.farg, 1); }
   if (terrLage === "relief" || terrLage === "relkur") { if (!TERR.relief) TERR.relief = terrBild("relief"); bild(gO, TERR.relief, 1); }
   if (terrLage === "kurvor" || terrLage === "relkur") {
