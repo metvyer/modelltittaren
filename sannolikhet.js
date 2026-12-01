@@ -1705,6 +1705,7 @@ function isoNivaerVarde(v) {
   return val.map((x, i) => ({ v: x, ...ISO_STIL[isoStilIndex(i, val.length)] }));
 }
 function sattParam(behallTrosk) {
+  if ($("pIsoProbFalt")) $("pIsoProbFalt").hidden = visaLage() !== "sannolikhet";   // 1/12 kväll: Favoriter byter pVisa utan change-händelse - knapparna kom inte tillbaka
   const v = $("pParam").value, pa = PPARAM[v], vardelage = visaLage() !== "sannolikhet";
   $("pEnhet").textContent = pa.enhet; $("pTroskEtikett").textContent = vardelage ? "Egen linje (" + pa.villkor + ")" : "Tröskel (" + pa.villkor + ")";
   if (!behallTrosk) $("pTrosk").value = pa.std;
