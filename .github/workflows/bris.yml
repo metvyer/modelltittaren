@@ -1,0 +1,39 @@
+# Modelltittaren - Bris (MET Norways AI-ensemble, 50 medlemmar, 6 h) marktryck medel + spridning -> R2 bris/ (1/12).
+# Var 2:a timme; gör inget om R2 redan har senaste körningen. De två senaste körningarna sparas.
+name: Bris marktryck
+
+on:
+  schedule:
+    - cron: "47 */2 * * *"
+  workflow_dispatch:
+    inputs:
+      tvinga: { description: "Hämta även om R2 redan har körningen (ja/tomt)", required: false, default: "" }
+
+concurrency:
+  group: bris
+  cancel-in-progress: false
+
+jobs:
+  bris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta och räkna
+        id: h
+        env: { TVINGA: "${{ inputs.tvinga }}" }
+        run: python3 verktyg/bris.py
+      - name: Ladda upp till R2
+        if: steps.h.outputs.ny == 'ja'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          E=https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com; B=s3://modelltittaren-data; M="${{ steps.h.outputs.dtg }}"
+          aws s3 cp --recursive "ut/bris/$M" "$B/bris/$M" --endpoint-url $E --content-type application/octet-stream --only-show-errors
+          aws s3 cp ut/bris/index.json "$B/bris/index.json" --endpoint-url $E --content-type application/json --only-show-errors
+          for k in $(aws s3 ls "$B/bris/" --endpoint-url $E | awk '/PRE/{print $2}' | tr -d / | sort | head -n -2); do aws s3 rm --recursive "$B/bris/$k" --endpoint-url $E --only-show-errors; done
+          echo "R2: bris/$M uppladdad"
