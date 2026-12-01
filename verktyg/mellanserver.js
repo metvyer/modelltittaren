@@ -707,6 +707,38 @@ export default {
     //  GET /obs/arkivlista      -> vilka timmar som finns de senaste 48 h
     // NYTT 30/11: KLIMATARKIV - /klimat/bestall?st=<SMHI-station> startar GitHub-flodet klimat.yml som hamtar stationens
     // hela historik till R2 (klimat/<st>/). Skydd: bara siffror, en bestallning per station och 30 min, hogst 30 per dygn.
+    // NYTT 1/12 kväll: BRIS PÅ BESTÄLLNING (Jakob). /bris/status -> senaste Bris 6h-körningen hos met.no + beställningar
+    // senaste dygnet. /bris/bestall?vad=p|nb|bada[&dtg=YYYYMMDDTHHZ] startar GitHub-flödet bris.yml (tryck först, sedan
+    // nederbörd) som lägger varje tid i R2 bris/ så fort den är klar. Skydd: samma körning+vad högst en gång per 45 min,
+    // högst 12 beställningar per dygn. Inget hämtas utan beställning.
+    if (url.pathname === "/bris/status" || url.pathname === "/bris/bestall") {
+      const J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      const ck = new Request("https://bris.cache/v1/senaste"); let senaste = null; const c = await caches.default.match(ck);
+      if (c) senaste = (await c.json()).dtg;
+      else { const r = await fetch("https://thredds.met.no/thredds/catalog/brisnordiclatest/catalog.xml", { headers: UA, signal: AbortSignal.timeout(20000) }).catch(() => null);
+        if (r && r.ok) { const l = [...(await r.text()).matchAll(/bris_ens_2_5km_6h_nordic_(\d{8}T\d{2}Z)\.nc/g)].map(m => m[1]).sort(); senaste = l.length ? l[l.length - 1] : null;
+          ctx.waitUntil(caches.default.put(ck, new Response(JSON.stringify({ dtg: senaste }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }))); } }
+      if (!env.DB) return J({ senaste, bestallningar: [] });
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS bris_bestall (dtg TEXT, vad TEXT, tid TEXT, status INTEGER)").run();
+      const nu = Date.now(), dygn = new Date(nu - 86400e3).toISOString();
+      const lista = (await env.DB.prepare("SELECT dtg, vad, tid, status FROM bris_bestall WHERE tid > ? ORDER BY tid DESC LIMIT 20").bind(dygn).all()).results;
+      if (url.pathname === "/bris/status") return J({ senaste, bestallningar: lista });
+      const vad = ["p", "nb", "bada"].includes(url.searchParams.get("vad")) ? url.searchParams.get("vad") : null;
+      const dtg = /^\d{8}T\d{2}Z$/.test(url.searchParams.get("dtg") || "") ? url.searchParams.get("dtg") : senaste;
+      if (!vad || !dtg) return J({ fel: vad ? "ingen Bris-körning hos met.no just nu" : "vad saknas" }, 400);
+      if (!env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
+      const nyss = lista.find(x => x.dtg === dtg && (x.vad === vad || x.vad === "bada") && x.status === 204 && nu - Date.parse(x.tid) < 45 * 60e3);
+      if (nyss) return J({ status: "pagar", tid: nyss.tid, dtg });
+      if (lista.filter(x => x.status === 204).length >= 12) return J({ fel: "max 12 beställningar per dygn - försök senare" }, 429);
+      const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/bris.yml/dispatches", { method: "POST",
+        headers: { "Authorization": "Bearer " + env.GH_NYCKEL, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...UA },
+        body: JSON.stringify({ ref: "main", inputs: { vad, dtg } }) });
+      const tid = new Date().toISOString(), svar = r.status === 204 ? "" : (await r.text()).slice(0, 200);
+      await env.DB.prepare("INSERT INTO bris_bestall (dtg, vad, tid, status) VALUES (?, ?, ?, ?)").bind(dtg, vad, tid, r.status).run();
+      await env.DB.prepare("DELETE FROM bris_bestall WHERE tid < ?").bind(new Date(nu - 7 * 86400e3).toISOString()).run();
+      await loggaHamtning(env.DB, "github", "Bris " + vad + " " + dtg + (svar ? " || " + svar : ""), r.status, 0, Date.now() - nu);
+      return r.status === 204 ? J({ status: "bestalld", tid, dtg }) : J({ fel: "GitHub svarade " + r.status, svar }, 502);
+    }
     if (url.pathname === "/klimat/bestall") {
       // 30/11: flera stationer (komma) i EN beställning - SMHI-nummer eller ICAO (METAR från Iowa)
       const lista = [...new Set((url.searchParams.get("st") || "").toUpperCase().split(",").map(x => x.trim()).filter(x => /^(\d{1,7}|[A-Z]{4})$/.test(x)))].slice(0, 8), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });

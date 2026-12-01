@@ -1,133 +1,204 @@
-// bris.js - NYTT 1/12 kvall: BRIS (MET Norways AI-ensemble) i fliken Sannolikhet, valet "Modell".
-// Marktryck ur 50 medlemmar, 6 h-steg till ca +258 h (10 dygn). Medel som isobarer, spridning (standardavvikelse
-// mellan medlemmarna, hPa) som färg. Förhämtat i GitHub Actions (verktyg/bris.py) till R2 bris/, 10 km.
-// Bris saknar byvind, sikt och molnbas - därför bara marktryck (nederbörd kan läggas till senare).
+// bris.js - 1/12 kvall: BRIS (MET Norways AI-ensemble) i fliken Sannolikhet, valet "Modell". Global BRI (BR = Brandrisk).
+// 50 medlemmar, 6 h-steg till ca +258 h. Marktryck: medel som isobarer, spridning (std mellan medlemmarna) som färg.
+// Nederbörd 6 h: sannolikhet över en gräns eller medel, som färg.
+// PÅ BESTÄLLNING (Jakob 1/12 21:19): inget hämtas förrän någon trycker Hämta tryck / nederbörd / båda. Mellanservern
+// (/bris/bestall) startar GitHub (bris.yml, verktyg/bris.py), som lägger varje tid i R2 bris/ så fort den är klar.
+// Sidan frågar efter index var 20:e s medan det pågår och visar det som hunnit komma. Sparade körningar (högst 4) kan väljas.
 // Data: MET Norway, CC BY 4.0. Bris är märkt "staging" hos met.no - namn och fält kan ändras utan förvarning.
-const BRIS_R2 = "https://modelltittaren.metvyer.workers.dev/r2/bris/";
-// spridning hPa: [från, färg] - under 1 hPa ofärgat
-const BRIS_SPRID = [[1, "#fef9c3"], [2, "#fde68a"], [3, "#fbbf24"], [4, "#f97316"], [6, "#dc2626"], [8, "#9d174d"], [12, "#581c87"]];
-let BRI = { modell: lasa("mt:pModell") === "bris" ? "bris" : "meps", idx: null, idxT: 0, i: null, falt: new Map(),
-  medel: lasa("mt:brisMedel") !== "nej", sprid: lasa("mt:brisSprid") !== "nej", steg: [2, 4, 5].includes(+lasa("mt:brisSteg")) ? +lasa("mt:brisSteg") : 4, et: [], nyckel: "" };
+const BRIS_MS = "https://modelltittaren.metvyer.workers.dev/", BRIS_R2 = BRIS_MS + "r2/bris/";
+const BRIS_SPRID = [[1, "#fef9c3"], [2, "#fde68a"], [3, "#fbbf24"], [4, "#f97316"], [6, "#dc2626"], [8, "#9d174d"], [12, "#581c87"]];   // hPa
+const BRIS_NBP = [[5, "#dbeafe"], [10, "#bfdbfe"], [20, "#93c5fd"], [30, "#60a5fa"], [50, "#2563eb"], [70, "#1d4ed8"], [90, "#312e81"]];   // %
+const BRIS_NBM = [[0.2, "#ecfccb"], [0.5, "#bef264"], [1, "#4ade80"], [2, "#16a34a"], [5, "#0ea5e9"], [10, "#2563eb"], [20, "#7c3aed"]];   // mm/6 h
+const BRIS_FARG = { sprid: "Spridning tryck", nbp: "Nederbörd – sannolikhet", nbm: "Nederbörd – medel", av: "Ingen färg" };
+let BRI = { modell: lasa("mt:pModell") === "bris" ? "bris" : "meps", idx: null, dtg: null, i: null, falt: new Map(), status: null,
+  medel: lasa("mt:brisMedel") !== "nej", farg: BRIS_FARG[lasa("mt:brisFarg")] ? lasa("mt:brisFarg") : "sprid", gr: +(lasa("mt:brisGr") || 1) || 1,
+  steg: [2, 4, 5].includes(+lasa("mt:brisSteg")) ? +lasa("mt:brisSteg") : 4, et: [], nyckel: "", poll: null };
 const brisPa = () => typeof lage !== "undefined" && lage === "p" && !(typeof fav !== "undefined" && fav) && BRI.modell === "bris";
+const brisK = () => BRI.idx && BRI.dtg ? BRI.idx.korningar[BRI.dtg] : null;
+const brisDtgTxt = d => (+d.slice(6, 8)) + "/" + (+d.slice(4, 6)) + " " + d.slice(9, 11) + "Z";
 
-async function brisIndex() {
-  if (BRI.idx && Date.now() - BRI.idxT < 5 * 60e3) return BRI.idx;
-  try { const r = await fetch(BRIS_R2 + "index.json", { cache: "no-store", signal: AbortSignal.timeout(20000) }); if (r.ok) { BRI.idx = await r.json(); BRI.idxT = Date.now(); } } catch (e) {}
-  return BRI.idx;
+async function brisLasIndex() {
+  try { const r = await fetch(BRIS_R2 + "index.json?t=" + Math.floor(Date.now() / 15e3), { cache: "no-store", signal: AbortSignal.timeout(20000) });
+    if (r.ok) { const g = await r.json(); BRI.idx = g.korningar ? g : { korningar: {} }; } else if (r.status === 404) BRI.idx = { korningar: {} }; } catch (e) {}
+  if (!BRI.idx) BRI.idx = { korningar: {} };
+  try { const r = await fetch(BRIS_MS + "bris/status", { cache: "no-store", signal: AbortSignal.timeout(25000) }); if (r.ok) BRI.status = await r.json(); } catch (e) {}
 }
-async function brisFalt(idx, i) {
-  const k = idx.dtg + ":" + i; if (BRI.falt.has(k)) return BRI.falt.get(k);
-  const r = await fetch(BRIS_R2 + idx.dtg + "/p_" + i + ".bin.gz", { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("fil saknas (" + r.status + ")");
+async function brisFil(K, dtg, typ, i) {
+  const k = dtg + ":" + typ + ":" + i; if (BRI.falt.has(k)) return BRI.falt.get(k);
+  const r = await fetch(BRIS_R2 + dtg + "/" + typ + "_" + i + ".bin.gz", { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error(typ + "-fil saknas (" + r.status + ")");
   let buf = await r.arrayBuffer();
-  if (new Uint8Array(buf, 0, 2)[0] === 0x1f && typeof DecompressionStream !== "undefined") buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
-  const n = idx.ny * idx.nx, u = new Uint16Array(buf), m = new Float32Array(n), s = new Float32Array(n);
-  if (u.length < 2 * n) throw new Error("för kort fil");
-  for (let j = 0; j < n; j++) { m[j] = u[j] === 65535 ? NaN : u[j] * idx.medelSteg; s[j] = u[n + j] === 65535 ? NaN : u[n + j] * idx.spridSteg; }
-  const ut = { m, s }; BRI.falt.set(k, ut); if (BRI.falt.size > 30) BRI.falt.delete(BRI.falt.keys().next().value); return ut;
+  if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const n = K.ny * K.nx; let ut;
+  if (typ === "p") { const u = new Uint16Array(buf, 0, 2 * n), m = new Float32Array(n), s = new Float32Array(n);
+    for (let j = 0; j < n; j++) { m[j] = u[j] === 65535 ? NaN : u[j] * K.medelSteg; s[j] = u[n + j] === 65535 ? NaN : u[n + j] * K.spridSteg; } ut = { m, s }; }
+  else { const u = new Uint16Array(buf, 0, n), m = new Float32Array(n); for (let j = 0; j < n; j++) m[j] = u[j] === 65535 ? NaN : u[j] * (K.nbSteg || 0.01);
+    ut = { m, antal: K.nbGr.map((g, q) => new Uint8Array(buf, 2 * n + q * n, n)) }; }
+  BRI.falt.set(k, ut); if (BRI.falt.size > 40) BRI.falt.delete(BRI.falt.keys().next().value); return ut;
 }
-const brisO = idx => ({ x0: idx.x0, y0: idx.y0, s: idx.s, nx: idx.nx, ny: idx.ny, y1: idx.y0 + (idx.ny - 1) * idx.s });
-function brisTidTxt(idx, t) {
-  const d = new Date(t), h = Math.round((t - idx.ref) / 3600e3);
+const brisO = K => ({ x0: K.x0, y0: K.y0, s: K.s, nx: K.nx, ny: K.ny, y1: K.y0 + (K.ny - 1) * K.s });
+function brisTidTxt(K, t) {
+  const d = new Date(t), h = Math.round((t - K.ref) / 3600e3);
   return ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + "Z (+" + h + " h)";
+}
+const brisHar = (K, typ, i) => !!(K && K[typ] && K[typ].klara && K[typ].klara.includes(i));
+// pågående beställning för vald körning (senaste 45 min) som inte är klar
+function brisPagar() {
+  const K = brisK(), b = BRI.status && BRI.status.bestallningar || [], nu = Date.now();
+  return b.filter(x => x.status === 204 && x.dtg === BRI.dtg && nu - Date.parse(x.tid) < 45 * 60e3).some(x => {
+    const nt = K ? K.tider.length : 44, pK = K ? (K.p.klara || []).length : 0, nK = K ? (K.nb.klara || []).length : 0;
+    return (x.vad !== "nb" && pK < nt) || (x.vad !== "p" && nK < nt - 1); });
 }
 
 // ---------- panelen ----------
 function brisLage() {
   const pa = brisPa(); document.body.classList.toggle("bris", pa);
   const bp = $("brisPanel"); if (bp) bp.hidden = !pa; const kt = $("kartTidBris"); if (kt) kt.hidden = !pa;
-  if (!pa) { const g = $("kBris"); if (g) g.textContent = ""; BRI.nyckel = ""; return; }
-  brisFyll();
+  if (!pa) { const g = $("kBris"); if (g) g.textContent = ""; BRI.nyckel = ""; clearTimeout(BRI.poll); BRI.poll = null; return; }
+  brisUppdatera(true);
 }
-async function brisFyll() {
-  const info = $("brisInfo"); info.textContent = "Hämtar index …";
-  const idx = await brisIndex();
-  if (!brisPa()) return;
-  if (!idx || !idx.tider || !idx.tider.length) { info.textContent = "Bris finns inte förhämtat just nu (R2 bris/index.json)."; return; }
-  const sel = $("brisTid"), nu = Date.now();
-  if (sel.dataset.dtg !== idx.dtg) {
-    sel.textContent = ""; for (const [i, t] of idx.tider.entries()) sel.add(new Option(brisTidTxt(idx, t), String(i)));
-    sel.dataset.dtg = idx.dtg;
-    let i = idx.tider.findIndex(t => t >= nu - 3 * 3600e3); if (i < 0) i = idx.tider.length - 1;
-    if (BRI.i === null || BRI.i >= idx.tider.length) BRI.i = i;
-  }
-  sel.value = String(BRI.i);
-  const r = idx.dtg; info.innerHTML = "Körning " + r.slice(6, 8) + "/" + (+r.slice(4, 6)) + " " + r.slice(9, 11) + "Z · " + idx.medl + " medlemmar · 10 km · " + idx.tider.length + " tider (6 h) · förhämtad " + (idx.skapad || "").slice(11, 16) + "Z" +
-    (idx.klar ? "" : ' · <b>ofullständig</b>');
-  brisRita();
+async function brisUppdatera(forsta) {
+  if (forsta) $("brisHamtInfo").textContent = "Läser vad som finns sparat …";
+  await brisLasIndex(); if (!brisPa()) return;
+  const kor = Object.keys(BRI.idx.korningar).sort().reverse(), sen = BRI.status && BRI.status.senaste;
+  const val = [...kor]; if (sen && !val.includes(sen)) val.unshift(sen);
+  if (!BRI.dtg || !val.includes(BRI.dtg)) BRI.dtg = kor[0] || sen || null;
+  const sk = $("brisKor"); sk.textContent = "";
+  for (const d of val) { const K = BRI.idx.korningar[d], nt = K ? K.tider.length : 44, pk = K ? K.p.klara.length : 0, nk = K ? K.nb.klara.length : 0;
+    const txt = brisDtgTxt(d) + (d === sen ? " (senaste)" : "") + " – " + (!K || (!pk && !nk) ? "inget hämtat" : "tryck " + (pk >= nt ? "✓" : pk + "/" + nt) + ", nederbörd " + (nk >= nt - 1 ? "✓" : nk + "/" + (nt - 1)));
+    sk.add(new Option(txt, d)); }
+  if (!val.length) sk.add(new Option("ingen körning (met.no svarar inte?)", ""));
+  sk.value = BRI.dtg || "";
+  brisFyllTider(); brisHamtRad(); brisRita();
+  clearTimeout(BRI.poll); BRI.poll = brisPagar() ? setTimeout(() => { if (brisPa()) brisUppdatera(false); }, 20000) : null;
+}
+function brisFyllTider() {
+  const K = brisK(), sel = $("brisTid"); sel.textContent = "";
+  if (!K) { sel.add(new Option("– inget hämtat –", "")); BRI.i = null; return; }
+  const nu = Date.now(), finns = i => brisHar(K, "p", i) || brisHar(K, "nb", i);
+  for (const [i, t] of K.tider.entries()) { const o = new Option(brisTidTxt(K, t) + (finns(i) ? "" : " – ej hämtad"), String(i)); o.disabled = !finns(i); sel.add(o); }
+  if (BRI.i === null || BRI.i >= K.tider.length || !finns(BRI.i)) { let i = K.tider.findIndex((t, j) => t >= nu - 3 * 3600e3 && finns(j)); if (i < 0) i = K.tider.findIndex((t, j) => finns(j)); BRI.i = i < 0 ? null : i; }
+  sel.value = BRI.i === null ? "" : String(BRI.i);
+}
+function brisHamtRad() {
+  const K = brisK(), info = $("brisHamtInfo"), sen = BRI.status && BRI.status.senaste;
+  const nt = K ? K.tider.length : 44, pk = K ? K.p.klara.length : 0, nk = K ? K.nb.klara.length : 0;
+  $("brisHamtP").disabled = !BRI.dtg || pk >= nt; $("brisHamtNb").disabled = !BRI.dtg || nk >= nt - 1; $("brisHamtB").disabled = !BRI.dtg || (pk >= nt && nk >= nt - 1);
+  let t = "";
+  if (!BRI.dtg) t = "Ingen Bris-körning hittades.";
+  else if (brisPagar()) t = "⏳ Hämtar Bris " + brisDtgTxt(BRI.dtg) + " – det tar en stund (ca 15 min för trycket, lika länge för nederbörden). Klart hittills: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + ". Du kan titta på de tider som är klara.";
+  else if (!pk && !nk) t = "Inget hämtat för den här körningen. Tryck Hämta tryck, Hämta nederbörd eller Hämta båda (tryck först).";
+  else t = "Sparat: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + "." + (sen && sen !== BRI.dtg ? " Nyare körning finns hos met.no: " + brisDtgTxt(sen) + " (välj den i Körning)." : "");
+  info.textContent = t; info.classList.toggle("pagar", brisPagar());
+  $("brisInfo").textContent = K ? "Körning " + brisDtgTxt(BRI.dtg) + " · " + K.medl + " medlemmar · 10 km · " + K.tider.length + " tider (6 h)" + (BRI.idx.skapad ? " · senast uppdaterad " + BRI.idx.skapad.slice(11, 16) + "Z" : "") : (BRI.dtg ? "Körning " + brisDtgTxt(BRI.dtg) + " · inget hämtat" : "–");
+}
+async function brisBestall(vad) {
+  if (!BRI.dtg) return; const info = $("brisHamtInfo");
+  info.textContent = "Beställer …";
+  try { const r = await fetch(BRIS_MS + "bris/bestall?vad=" + vad + "&dtg=" + BRI.dtg, { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
+    if (j.fel) { info.textContent = "Kunde inte beställa: " + j.fel; return; }
+    info.textContent = j.status === "pagar" ? "Hämtningen pågår redan – " + brisDtgTxt(j.dtg) + "." : "Beställt – GitHub startar om 1–2 minuter. Tiderna dyker upp här efter hand.";
+  } catch (e) { info.textContent = "Kunde inte beställa: " + e.message; return; }
+  setTimeout(() => brisUppdatera(false), 4000);
 }
 async function brisRita() {
   const g = $("kBris"); if (!g || !brisPa()) return;
-  const idx = BRI.idx; if (!idx) return;
-  const i = BRI.i, nyck = idx.dtg + ":" + i + ":" + BRI.medel + BRI.sprid + BRI.steg;
+  const K = brisK(), dtg = BRI.dtg, i = BRI.i;
+  brisSkala();
+  if (!K || i === null) { g.textContent = ""; BRI.nyckel = ""; $("kartTidBris").textContent = "Bris – inget hämtat"; $("brisStatus").textContent = "–"; return; }
+  const vilP = BRI.medel || BRI.farg === "sprid", vilN = BRI.farg === "nbp" || BRI.farg === "nbm";
+  const harP = brisHar(K, "p", i), harN = brisHar(K, "nb", i);
+  const nyck = dtg + ":" + i + ":" + BRI.medel + BRI.farg + BRI.gr + BRI.steg + ":" + harP + harN;
   if (BRI.nyckel === nyck && g.childNodes.length) return;
-  $("brisStatus").textContent = "Hämtar " + brisTidTxt(idx, idx.tider[i]) + " …";
-  let d; try { d = await brisFalt(idx, i); } catch (e) { $("brisStatus").textContent = "Kunde inte hämta: " + e.message; return; }
-  if (!brisPa() || BRI.i !== i) return;
+  $("brisStatus").textContent = "Hämtar " + brisTidTxt(K, K.tider[i]) + " …";
+  let dp = null, dn = null;
+  try { [dp, dn] = await Promise.all([vilP && harP ? brisFil(K, dtg, "p", i) : null, vilN && harN ? brisFil(K, dtg, "n", i) : null]); }
+  catch (e) { $("brisStatus").textContent = "Kunde inte hämta: " + e.message; return; }
+  if (!brisPa() || BRI.i !== i || BRI.dtg !== dtg) return;
   BRI.nyckel = nyck; g.textContent = ""; BRI.et = [];
-  const o = brisO(idx);
-  if (BRI.sprid) {
+  const o = brisO(K), saknas = [];
+  let lista = null, varde = null;
+  if (BRI.farg === "sprid") { if (dp) { lista = BRIS_SPRID; varde = j => dp.s[j]; } else saknas.push("tryck"); }
+  else if (BRI.farg === "nbp") { if (dn) { const q = Math.max(0, K.nbGr.indexOf(BRI.gr)), a = dn.antal[q]; lista = BRIS_NBP; varde = j => a[j] === 255 ? NaN : a[j] / K.medl * 100; } else saknas.push(i === 0 ? "nederbörd (finns från +6 h)" : "nederbörd"); }
+  else if (BRI.farg === "nbm") { if (dn) { lista = BRIS_NBM; varde = j => dn.m[j]; } else saknas.push(i === 0 ? "nederbörd (finns från +6 h)" : "nederbörd"); }
+  if (lista) {
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
-    const rgb = BRIS_SPRID.map(([v, c]) => [v, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+    const rgb = lista.map(([v, c]) => [v, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
-      const w = d.s[y * o.nx + x]; if (!(w >= rgb[0][0])) continue; let f = rgb[0]; for (const k of rgb) if (w >= k[0]) f = k;
-      const q = ((o.ny - 1 - y) * o.nx + x) * 4; px[q] = f[1]; px[q + 1] = f[2]; px[q + 2] = f[3]; px[q + 3] = 150;
+      const w = varde(y * o.nx + x); if (!(w >= rgb[0][0])) continue; let f = rgb[0]; for (const k of rgb) if (w >= k[0]) f = k;
+      const q = ((o.ny - 1 - y) * o.nx + x) * 4; px[q] = f[1]; px[q + 1] = f[2]; px[q + 2] = f[3]; px[q + 3] = 160;
     }
     cx.putImageData(img, 0, 0);
     g.appendChild(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none" }));
   }
-  if (BRI.medel) {
-    if (!d.j && typeof qffJamna === "function") { d.j = qffJamna(d.m, o); d.c = typeof qffCentra === "function" ? qffCentra(d.j, o) : []; }
-    const f = d.j || d.m; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
-    const tS = 20;
+  if (BRI.medel && dp) {
+    if (!dp.j && typeof qffJamna === "function") { dp.j = qffJamna(dp.m, o); dp.c = typeof qffCentra === "function" ? qffCentra(dp.j, o) : []; }
+    const f = dp.j || dp.m; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
     for (let v = Math.ceil(mn / BRI.steg) * BRI.steg; v <= mx; v += BRI.steg) {
-      const dd = isoSegment(f, o, v); if (!dd) continue; const tjock = v % tS === 0;
+      const dd = isoSegment(f, o, v); if (!dd) continue; const tjock = v % 20 === 0;
       g.appendChild(el("path", { d: dd, fill: "none", stroke: "#1e293b", "stroke-width": tjock ? 1.8 : 1.1, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.9 }));
       if (tjock || BRI.steg >= 4) BRI.et.push({ d: dd, text: String(v) });
     }
     brisEtiketter();
     const fs = vb.w / 30;
-    for (const c of d.c || []) { const X = o.x0 + c.x * o.s, Y = KY - 1 - (o.y0 + c.y * o.s), fa = c.typ === "H" ? "#1d4ed8" : "#b91c1c";
+    for (const c of dp.c || []) { const X = o.x0 + c.x * o.s, Y = KY - 1 - (o.y0 + c.y * o.s), fa = c.typ === "H" ? "#1d4ed8" : "#b91c1c";
       g.appendChild(el("text", { x: X, y: Y, class: "brisHL", "font-size": fs, "font-weight": 800, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 7, "paint-order": "stroke" }, c.typ));
       g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(c.v)))); }
-  }
-  let smx = 0; for (const w of d.s) if (w > smx) smx = w;
-  $("kartTidBris").textContent = "Bris marktryck " + brisTidTxt(idx, idx.tider[i]);
-  $("brisStatus").textContent = brisTidTxt(idx, idx.tider[i]) + " · största spridning " + smx.toFixed(1).replace(".", ",") + " hPa";
+  } else if (BRI.medel && !dp) saknas.push("tryck");
+  const vad = [BRI.medel && dp ? "isobarer" : "", lista ? BRIS_FARG[BRI.farg].toLowerCase() + (BRI.farg === "nbp" ? " ≥ " + String(BRI.gr).replace(".", ",") + " mm/6 h" : "") : ""].filter(Boolean).join(" + ");
+  $("kartTidBris").textContent = "Bris " + brisTidTxt(K, K.tider[i]) + (vad ? " · " + vad : "");
+  let x = ""; if (dp) { let smx = 0; for (const w of dp.s) if (w > smx) smx = w; x = " · största spridning " + smx.toFixed(1).replace(".", ",") + " hPa"; }
+  $("brisStatus").textContent = brisTidTxt(K, K.tider[i]) + x + (saknas.length ? " · ej hämtat för den här tiden: " + [...new Set(saknas)].join(", ") : "");
+}
+function brisSkala() {
+  const f = BRI.farg, l = f === "sprid" ? BRIS_SPRID : f === "nbp" ? BRIS_NBP : f === "nbm" ? BRIS_NBM : null, e = f === "sprid" ? "hPa" : f === "nbp" ? "%" : "mm/6 h";
+  $("brisGrFalt").hidden = f !== "nbp";
+  $("brisSkala").innerHTML = l ? l.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + String(v).replace(".", ",") + (k === l.length - 1 ? "+" : "–" + String(l[k + 1][0]).replace(".", ",")) + "</span>").join("") + " " + e +
+    (f === "sprid" ? " – spridning (standardavvikelse mellan medlemmarna), under 1 hPa ofärgat" : f === "nbp" ? " av de 50 medlemmarna har minst " + String(BRI.gr).replace(".", ",") + " mm på 6 h" : " – medlemmarnas medel, 6 h fram till tiden") : "";
 }
 function brisEtiketter() {
   const g = $("kBris"); if (!g || !BRI.et.length || typeof isoKantEtiketter !== "function") return;
   g.querySelectorAll(".brisEt").forEach(t => t.remove()); isoKantEtiketter(g, BRI.et, "#1e293b", "brisEt");
 }
-// muspekaren: medel och spridning i punkten
 function brisTips(e) {
-  const idx = BRI.idx; if (!idx || BRI.i === null) return false;
-  const d = BRI.falt.get(idx.dtg + ":" + BRI.i); if (!d) return false;
-  const p = kartPunkt(e), fy = KY - 1 - p.y, x = Math.round((p.x - idx.x0) / idx.s), y = Math.round((fy - idx.y0) / idx.s);
-  if (x < 0 || y < 0 || x >= idx.nx || y >= idx.ny) { $("kTips").hidden = true; return true; }
-  const m = d.m[y * idx.nx + x], s = d.s[y * idx.nx + x];
-  if (!isFinite(m)) { $("kTips").hidden = true; return true; }
-  visaKTips("<b>Bris</b> " + brisTidTxt(idx, idx.tider[BRI.i]) + "<br>Marktryck medel " + m.toFixed(1).replace(".", ",") + " hPa<br>Spridning ±" + s.toFixed(1).replace(".", ",") + " hPa (50 medlemmar)", e.clientX + 14, e.clientY + 14, true);
+  const K = brisK(), i = BRI.i; if (!K || i === null) return false;
+  const p = kartPunkt(e), fy = KY - 1 - p.y, x = Math.round((p.x - K.x0) / K.s), y = Math.round((fy - K.y0) / K.s);
+  if (x < 0 || y < 0 || x >= K.nx || y >= K.ny) { $("kTips").hidden = true; return true; }
+  const j = y * K.nx + x, dp = BRI.falt.get(BRI.dtg + ":p:" + i), dn = BRI.falt.get(BRI.dtg + ":n:" + i), r = [];
+  const t = v => v.toFixed(1).replace(".", ",");
+  if (dp && isFinite(dp.m[j])) r.push("Marktryck medel " + t(dp.m[j]) + " hPa, spridning ±" + t(dp.s[j]) + " hPa");
+  if (dn && isFinite(dn.m[j])) r.push("Nederbörd 6 h: medel " + t(dn.m[j]) + " mm · " + K.nbGr.map((g, q) => "≥" + String(g).replace(".", ",") + ": " + Math.round(dn.antal[q][j] / K.medl * 100) + " %").join(", "));
+  if (!r.length) { $("kTips").hidden = true; return true; }
+  visaKTips("<b>Bris</b> " + brisTidTxt(K, K.tider[i]) + "<br>" + r.join("<br>"), e.clientX + 14, e.clientY + 14, true);
   return true;
 }
-function brisStega(d) { if (!BRI.idx) return; BRI.i = Math.max(0, Math.min(BRI.idx.tider.length - 1, BRI.i + d)); $("brisTid").value = String(BRI.i); brisRita(); }
+function brisStega(d) {
+  const K = brisK(); if (!K || BRI.i === null) return;
+  let i = BRI.i; do { i += d; } while (i >= 0 && i < K.tider.length && !(brisHar(K, "p", i) || brisHar(K, "nb", i)));
+  if (i < 0 || i >= K.tider.length) return; BRI.i = i; $("brisTid").value = String(i); brisRita();
+}
 
 (function brisStart() {
   const m = $("pModell"); if (!m) return;
   m.value = BRI.modell;
   m.addEventListener("change", () => { BRI.modell = m.value; lagra("mt:pModell", BRI.modell); brisLage(); if (!brisPa() && typeof probVisa === "function") probVisa(); });
-  $("brisTid").addEventListener("change", () => { BRI.i = +$("brisTid").value; brisRita(); });
+  $("brisKor").addEventListener("change", () => { BRI.dtg = $("brisKor").value || null; BRI.i = null; BRI.nyckel = ""; brisFyllTider(); brisHamtRad(); brisRita();
+    clearTimeout(BRI.poll); BRI.poll = brisPagar() ? setTimeout(() => brisUppdatera(false), 20000) : null; });
+  $("brisTid").addEventListener("change", () => { BRI.i = $("brisTid").value === "" ? null : +$("brisTid").value; brisRita(); });
   $("brisBak").addEventListener("click", () => brisStega(-1));
   $("brisFram").addEventListener("click", () => brisStega(1));
-  const kn = (id, nyckel, falt) => { const b = $(id); b.setAttribute("aria-pressed", String(BRI[falt]));
-    b.addEventListener("click", () => { BRI[falt] = !BRI[falt]; lagra(nyckel, BRI[falt] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(BRI[falt])); BRI.nyckel = ""; brisRita(); }); };
-  kn("brisMedel", "mt:brisMedel", "medel"); kn("brisSprid", "mt:brisSprid", "sprid");
-  const st = $("brisSteg"); st.value = String(BRI.steg); st.addEventListener("change", () => { BRI.steg = +st.value; lagra("mt:brisSteg", String(BRI.steg)); BRI.nyckel = ""; brisRita(); });
-  $("brisSkala").innerHTML = BRIS_SPRID.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + v + (k === BRIS_SPRID.length - 1 ? "+" : "–" + BRIS_SPRID[k + 1][0]) + "</span>").join("") + " hPa";
-  // flikbyte (body-klassen p/fav) -> visa/dölj; zoom -> etiketterna till nya kanten
+  $("brisHamtP").addEventListener("click", () => brisBestall("p"));
+  $("brisHamtNb").addEventListener("click", () => brisBestall("nb"));
+  $("brisHamtB").addEventListener("click", () => brisBestall("bada"));
+  const b = $("brisMedel"); b.setAttribute("aria-pressed", String(BRI.medel));
+  b.addEventListener("click", () => { BRI.medel = !BRI.medel; lagra("mt:brisMedel", BRI.medel ? "ja" : "nej"); b.setAttribute("aria-pressed", String(BRI.medel)); brisRita(); });
+  const fa = $("brisFarg"); for (const k in BRIS_FARG) fa.add(new Option(BRIS_FARG[k], k)); fa.value = BRI.farg;
+  fa.addEventListener("change", () => { BRI.farg = fa.value; lagra("mt:brisFarg", BRI.farg); brisRita(); });
+  const gr = $("brisGr"); for (const v of [0.5, 1, 2, 5, 10, 20]) gr.add(new Option("≥ " + String(v).replace(".", ",") + " mm/6 h", String(v))); gr.value = String(BRI.gr); if (!gr.value) { gr.value = "1"; BRI.gr = 1; }
+  gr.addEventListener("change", () => { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); brisRita(); });
+  const st = $("brisSteg"); st.value = String(BRI.steg); st.addEventListener("change", () => { BRI.steg = +st.value; lagra("mt:brisSteg", String(BRI.steg)); brisRita(); });
   let senast = ""; new MutationObserver(() => { const k = String(brisPa()); if (k !== senast) { senast = k; brisLage(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!brisPa()) return; clearTimeout(BRI.etT); BRI.etT = setTimeout(() => {
     brisEtiketter(); const fs = vb.w / 30; document.querySelectorAll(".brisHL").forEach(t => { t.setAttribute("font-size", fs); t.setAttribute("stroke-width", fs / 7); });
     document.querySelectorAll(".brisHLv").forEach(t => { const h = t.previousSibling; if (h) t.setAttribute("y", +h.getAttribute("y") + fs * 0.78); t.setAttribute("font-size", fs * 0.4); t.setAttribute("stroke-width", fs / 14); }); }, 80); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
-  setInterval(() => { if (brisPa() && !document.hidden) { BRI.idxT = 0; brisFyll(); } }, 30 * 60e3);
   setTimeout(brisLage, 0);
 })();
