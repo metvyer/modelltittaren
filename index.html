@@ -1139,6 +1139,28 @@ function valjVag() {
 // binar = true: svaret lases som byte (ArrayBuffer) i .buf i stallet for text.
 // 20/11 kvall: maxS = kort tidsgrans (sekunder) for snabba kontroller ("finns korningen?"). Svarar servern inte
 // inom maxS returneras st 0 direkt - utan omforsok och utan att byta vag till thredds.
+// 1/12: skydd mot avklippta svar i mellanserverns cache (sag 1/12: 164 kB i stallet for 50 MB, cachetraff, status 200).
+// Forvantat antal varden raknas ur fragan (var[a:s:b][i]...). Bara fragor med index kontrolleras. Ascii: varje
+// variabel maste ha minst sa manga varden. Dods: minst 8 + 4 byte per varde och variabel efter "Data:".
+function dapForvantat(url) {
+  const q = decodeURIComponent((url.split("?")[1] || "").replace(/[?&]mt(dold|fornya)=\d+$/, "")), ut = {};
+  for (const del of q.split(/,(?![^\[]*\])/)) {
+    const m = del.match(/^([A-Za-z0-9_.]+)((?:\[[^\]]*\])+)$/); if (!m) continue;
+    let n = 1; for (const [, ix] of m[2].matchAll(/\[([^\]]*)\]/g)) { const t = ix.split(":").map(Number);
+      n *= t.length === 3 ? Math.floor((t[2] - t[0]) / t[1]) + 1 : t.length === 2 ? t[1] - t[0] + 1 : 1; }
+    ut[m[1]] = n;
+  }
+  return ut;
+}
+function dapHel(url, txt, buf) {
+  const fv = dapForvantat(url), namn = Object.keys(fv); if (!namn.length) return true;
+  if (buf) { const b = new Uint8Array(buf), mark = [10, 68, 97, 116, 97, 58, 10]; let p = -1;
+    for (let i = 0; i + 7 <= Math.min(b.length, 200000); i++) { let ok = true; for (let k = 0; k < 7; k++) if (b[i + k] !== mark[k]) { ok = false; break; } if (ok) { p = i + 7; break; } }
+    if (p < 0) return false;
+    return b.length - p >= namn.reduce((s_, k) => s_ + 8 + 4 * fv[k], 0); }
+  const d = tolka(txt || "");
+  return namn.every(k => d[k] && d[k].length >= fv[k]);
+}
 async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) {   // 24/11: sig = egen AbortSignal (avbryt just denna hamtning)
   const orig = url;
   if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length); if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
@@ -1177,6 +1199,11 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
         const e = $("vagInfo"); if (e) e.textContent = " Mellanservern gav fel (" + st + ") – hämtar direkt från thredds.met.no resten av besöket.";
         f--; continue;
       }
+    }
+    // 1/12: cachetraff via mellanservern som ar ofullstandig -> en gang till forbi cachen (mtfornya, tas bort i mellanservern)
+    if (st === 200 && url !== orig && cache === "HIT" && !/[?&]mtfornya=/.test(url) && /\.(ascii|dods)\?/.test(url) && !dapHel(url, txt, buf)) {
+      const fy = "mtfornya=" + Date.now(); url = /[?&]mtdold=1$/.test(url) ? url.replace(/([?&])mtdold=1$/, "$1" + fy + "&mtdold=1") : url + (url.includes("?") ? "&" : "?") + fy;
+      status("Svaret ur mellanserverns cache var ofullständigt – hämtar på nytt …"); f--; continue;
     }
     if (st === 200) return { st, txt, buf, cache };
     if (st === 404 && typeof korningBorta === "function") korningBorta(orig);   // 27/11: tid-hojdens korning kan ha tagits bort hos met.no
