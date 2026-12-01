@@ -76,6 +76,7 @@ function tafTolka(raw) {
   if (m) { const n = new Date(); ref = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - (+m[1] > n.getUTCDate() + 15 ? 1 : 0), +m[1], +m[2], +m[3]); ut.utg = ref; i++; }
   m = (tok[i] || "").match(/^(\d{2})(\d{2})\/(\d{2})(\d{2})$/);
   if (!m) return null;
+  if (tok.includes("CNL") || tok.includes("NIL")) return null;   // 1/12: inställd (AMD ... CNL) eller NIL = ingen TAF (förut helt grön)
   ut.fran = tafTid(m[1], m[2], 0, ref); ut.till = tafTid(m[3], m[4], 0, ref); i++;
   // dela i grupper
   let akt = { typ: "BAS", fran: ut.fran, till: ut.till, tok: [] }; const g = [akt];
@@ -200,7 +201,7 @@ async function tafUppdatera(tyst) {
         // da visas bara METAR, ingen linjal
         const T = t ? tafTolka(t.rawTAF) : null;
         if (T && T.till + TAF_UTE_MIN * 60e3 > Date.now()) { T.timmar = tafTimmar(T); TAFS.data[icao] = T; }
-        else if (tafs) { TAFS.data[icao] = null; TAFS.gammal = TAFS.gammal || {}; TAFS.gammal[icao] = T ? T.raw : ""; }
+        else if (tafs) { TAFS.data[icao] = null; TAFS.gammal = TAFS.gammal || {}; TAFS.gammal[icao] = T ? T.raw : (t && /\b(CNL|NIL)\b/.test(t.rawTAF) ? t.rawTAF : ""); }   // 1/12: inställd TAF visas som text
         let m = (mets || []).filter(d => d.icaoId === icao && d.rawOb).sort((a, b) => (b.obsTime || 0) - (a.obsTime || 0))[0];
         const im = IMGW.metar && IMGW.metar[icao];
         if (im && (!m || im.t >= m.obsTime * 1000)) m = { rawOb: im.raw, obsTime: Math.round(im.t / 1000) };
@@ -239,7 +240,7 @@ function tafHovring(icao) {
   const [namn] = tafPlats(icao), T0 = tafNu(icao), T = T0 && !T0.ute ? T0 : null, Mo = TAFS.metar[icao], f = TAFS.forra[icao];
   let h = '<div style="min-width:320px;max-width:520px"><b>' + tafEsc(icao) + "</b> " + tafEsc(namn || "") + "\n";
   if (T) h += '<span style="font-family:monospace;font-size:12px">' + tafFarga(tafRader(T.raw)) + "</span>";
-  else h += "ingen giltig TAF just nu" + (TAFS.gammal && TAFS.gammal[icao] ? " (senaste har gått ut:\n" + '<span style="font-family:monospace;font-size:12px">' + tafFarga(tafRader(TAFS.gammal[icao])) + "</span>)" : "");
+  else h += "ingen giltig TAF just nu" + (TAFS.gammal && TAFS.gammal[icao] ? (/\bCNL\b/.test(TAFS.gammal && TAFS.gammal[icao] || "") ? " (TAF:en är inställd, CNL:\n" : " (senaste har gått ut:\n") + '<span style="font-family:monospace;font-size:12px">' + tafFarga(tafRader(TAFS.gammal[icao])) + "</span>)" : "");
   if (T && T.amd && f && f.utg === T.utg) {
     h += '\n\n<span style="color:#6b7280"><b>Äldre TAF – ersatt av AMD ' + p2(new Date(T.utg).getUTCHours()) + p2(new Date(T.utg).getUTCMinutes()) + "Z, gäller inte längre:</b>\n";
     h += f.raw === null ? "hämtar …" : f.raw ? '<span style="font-family:monospace;font-size:12px;text-decoration:line-through;text-decoration-color:#9ca3af">' + tafFarga(tafRader(f.raw)) + "</span>" : "hittades inte";
@@ -376,7 +377,7 @@ function tafRitaTabell() {
       if (rad === "sv" && !T) c1.insertAdjacentHTML("beforeend", T0 && T0.ute ? ' <span class="ute">TAF gick ut ' + p2(new Date(T0.till).getUTCHours()) + p2(new Date(T0.till).getUTCMinutes()) + "Z</span>" : ' <span class="dim">– ingen giltig TAF</span>');
       tr.appendChild(c1);
       const c2 = document.createElement("td"); c2.className = "met";
-      if (rad === "sv") { const k = metarKat(Mo); c2.innerHTML = Mo ? '<span class="prick" style="background:' + [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][k] + '"></span>' + p2(new Date(Mo.t).getUTCHours()) + p2(new Date(Mo.t).getUTCMinutes()) + "Z" : '<span class="dim">–</span>';
+      if (rad === "sv") { const k = metarKat(Mo); c2.innerHTML = Mo ? '<span class="prick" style="background:' + [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][k] + '"></span>' + p2(new Date(Mo.t).getUTCHours()) + p2(new Date(Mo.t).getUTCMinutes()) + "Z" + (Mo.okand ? '<span title="Sikt eller molnbas inte mätt (////) - färgen bygger bara på det som mättes"> ?</span>' : "") : '<span class="dim">–</span>';
         if (Mo) c2.title = Mo.raw + (k === 3 ? "\n(äldre än " + TAF_METAR_GAMMAL_MIN + " min – svart)" : "\nFärg efter samma gränser som TAF:en"); }
       tr.appendChild(c2);
       for (let h = 0; h < A.n; h++) {
@@ -393,7 +394,7 @@ function tafRitaTabell() {
         if (new Date(t).getUTCHours() === 0) td.classList.add("dygn");
         tr.appendChild(td);
       }
-      if (rad === "sv" && !T) { tr.title = icao + ": ingen giltig TAF just nu" + (TAFS.gammal && TAFS.gammal[icao] ? " – senaste har gått ut:\n" + tafRader(TAFS.gammal[icao]) : ""); tr.classList.add("ingentaf"); }
+      if (rad === "sv" && !T) { tr.title = icao + ": ingen giltig TAF just nu" + (TAFS.gammal && TAFS.gammal[icao] ? (/\bCNL\b/.test(TAFS.gammal[icao]) ? " – TAF:en är inställd (CNL):\n" : " – senaste har gått ut:\n") + tafRader(TAFS.gammal[icao]) : ""); tr.classList.add("ingentaf"); }
       tb.appendChild(tr);
     }
   }
@@ -455,7 +456,7 @@ function tafRitaKarta() {
     tafHovringPa(gp, icao);
     // METAR-prick pa flygplatsen: samma granser som TAF:en, svart om aldre an 40 min, vit om ingen METAR
     const km = metarKat(Mo);   // pricken ligger i en egen grupp overst (flyttas aldrig)
-    const prick = el("circle", { cx: k.x, cy: k.y, r: px(5.5), fill: km < 0 ? "#fff" : [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][km], stroke: "#111", "stroke-width": px(1.2) });
+    const prick = el("circle", { cx: k.x, cy: k.y, r: px(5.5), fill: km < 0 ? "#fff" : [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][km], stroke: "#111", "stroke-width": px(1.2), ...(Mo && Mo.okand ? { "stroke-dasharray": px(2) + " " + px(1.5) } : {}) });   // 1/12: streckad = något ej mätt
     tafHovringPa(prick, icao); gd.appendChild(prick);
     // 21/11: AMD i rott, COR i gult/brunt pa kartan
     const lab = el("text", { x: x0, y: y0 - px(3), "font-size": px(10), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2.5), "paint-order": "stroke" }, icao);

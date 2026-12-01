@@ -1653,14 +1653,16 @@ function narmasteICAO(lat, lon) {
 function tolkaMetar(raw) {
   const lager = []; let vv = null, cavok = /\bCAVOK\b/.test(raw), nsc = /\b(NSC|NCD|SKC|CLR)\b/.test(raw);
   for (const m of raw.matchAll(/\b(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?\b/g)) lager.push({ kat: ["", "FEW", "SCT", "BKN", "OVC"].indexOf(m[1]), ft: +m[2] * 100, typ: m[3] || "" });
-  const v = raw.match(/\bVV(\d{3})\b/); if (v) vv = +v[1] * 100;
+  const v = raw.match(/\bVV(\d{3}|\/\/\/)(?=\s|$)/); if (v) vv = v[1] === "///" ? 0 : +v[1] * 100;   // 1/12: VV/// = skymd, höjd okänd -> tak 0
   // sikt: forsta fyrsiffriga gruppen efter vinden (9999 = 10 km eller mer); CAVOK = 9999
-  let sikt = cavok ? 9999 : NaN; const s = raw.match(/\b(?:\d{5}|VRB\d{2})(?:G\d{2,3})?KT(?:\s+\d{3}V\d{3})?\s+(\d{4})(?:NDV)?\b/); if (s) sikt = +s[1];
+  let sikt = cavok ? 9999 : NaN; const s = raw.match(/\b(?:\d{5}|VRB\d{2})(?:G\d{2,3})?(?:KT|MPS)(?:\s+\d{3}V\d{3})?\s+(\d{4})(?:NDV)?\b/); if (s) sikt = +s[1];   // 1/12: även MPS
   // temperatur: TT/TdTd (M = minus)
   const tt = raw.match(/\s(M?\d{2})\/(M?\d{2})?(?=\s)/), tc = tt ? parseInt(tt[1].replace("M", "-"), 10) : NaN, tcMinus = !!(tt && tt[1][0] === "M");
   // 20/11 kvall: vind dddffGggKT (kt) for meteogrammet
-  const vd = raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/), ff = vd ? +vd[2] : NaN, gg = vd && vd[3] ? +vd[3] : NaN, dd = vd && vd[1] !== "VRB" && +vd[2] > 0 ? +vd[1] : NaN;
-  return { lager, vv, inga: cavok || nsc, sikt, tc, tcMinus, ff, gg, dd };
+  const vd = raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)\b/), kf = vd && vd[4] === "MPS" ? 1.943844 : 1, ff = vd ? Math.round(+vd[2] * kf) : NaN, gg = vd && vd[3] ? Math.round(+vd[3] * kf) : NaN, dd = vd && vd[1] !== "VRB" && +vd[2] > 0 ? +vd[1] : NaN;   // 1/12: MPS -> kt
+  // 1/12: okänt = sikt saknas (////, utan CAVOK) eller BKN///, OVC///, VV/// - färgen bygger då bara på det som mättes
+  const okand = (!cavok && !isFinite(sikt)) || /\b(BKN|OVC)\/\/\/(?!\d)/.test(raw) || (v && v[1] === "///");
+  return { lager, vv, inga: cavok || nsc, sikt, tc, tcMinus, ff, gg, dd, okand };
 }
 const FLYG_HOJD = {};
 async function hamtaMetar(icao, timmar) {
@@ -3131,7 +3133,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="sannolikhet.js?v=20261201-1315"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261201-1230"></script>
-<script src="taf.js?v=20261201-1430"></script>
+<script src="taf.js?v=20261201-1545"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
