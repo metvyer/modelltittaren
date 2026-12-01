@@ -109,7 +109,9 @@ function tafTimmar(T) {
   const grundVid = t => { let v = {}; for (const s of steg) { if (s.fran > t) break; v = s.ny ? { ...s.v } : { ...v, ...s.v }; } return v; };
   for (let h = 0; h < n; h++) {
     const t0 = T.fran + h * 3600e3, t1 = t0 + 3600e3, kand = [grundVid(t0), grundVid(t1 - 1)];
-    for (const b of becmg) if (b.fran < t1 && b.till > t0) { kand.push({ ...grundVid(b.fran - 1), ...b.v }); kand.push(grundVid(b.fran - 1)); kand.push({ ...kand[0], ...b.v, svang: true }); }
+    // 1/12: läget FÖRE en BECMG = vid periodens start (grundVid(b.fran)), så att en tidigare BECMG som slutar just då är
+    // med (förut b.fran - 1 ms -> ESDF BECMG 0112/0113 + BECMG 0113/0115 gav grundlägets 0500 FG kvar till 15Z)
+    for (const b of becmg) if (b.fran < t1 && b.till > t0) { kand.push({ ...grundVid(b.fran), ...b.v }); kand.push(grundVid(b.fran)); kand.push({ ...kand[0], ...b.v, svang: true }); }
     for (const g of T.grupper) if ((g.typ === "TEMPO" || g.typ === "PROB") && g.fran < t1 && g.till > t0) kand.push({ ...grundVid(t0), ...g.v });
     let sikt = Infinity, bas = Infinity; const vind = [];
     for (const k of kand) { if (isFinite(k.sikt)) sikt = Math.min(sikt, k.sikt); if (k.bas !== undefined) bas = Math.min(bas, k.bas); if (k.vind) vind.push({ ...k.vind, svang: !!k.svang }); }

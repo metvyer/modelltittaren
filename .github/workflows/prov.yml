@@ -35,6 +35,9 @@ jobs:
       - name: Geodata (filerna i geo/)
         if: always()
         run: python3 verktyg/prov_geo.py
+      - name: TAF-flikens tidslinje (grön/gul/röd)
+        if: always()
+        run: node verktyg/prov_tafsida.mjs
       - name: TAF (formkontroll och poängskriptets tolkning)
         if: always()
         run: python3 verktyg/prov_taf.py
