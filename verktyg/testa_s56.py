@@ -27,6 +27,7 @@ async def main():
         print("hovring:", await pg.evaluate("$('kTips').hidden ? '(dold)' : $('kTips').innerText"))
         await pg.evaluate("const m = document.getElementById('pModell'); m.value = 'meps'; m.dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(3000); await info("tillbaka_meps")
         await pg.evaluate("bytLage('f')"); await pg.wait_for_timeout(3000); await info("favoriter")
+        await pg.evaluate("bytLage('brand')"); await pg.wait_for_timeout(4000); print("brand ok:", await pg.evaluate("typeof BR !== 'undefined' && !!BR.falt"))
         print("--- fel ---"); [print(f) for f in fel[:40]]
         await b.close()
 asyncio.run(main())
