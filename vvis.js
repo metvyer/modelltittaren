@@ -161,7 +161,7 @@ async function vvModell(s) {   // MEPS yttemp (medlem 0) i stationens ruta: sena
   const d = { ny, aldst }; VV.mod.set(k, { t: Date.now(), d }); return d;
 }
 function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara null)
-  const W = 1000, H = 360, vL = 44, hR = 8, top = 8, nbH = 36, botT = H - 18, tempB = botT - nbH - 6;
+  const W = 1000, H = 360, vL = 50, hR = 8, top = 8, nbH = 72, botT = H - 20, tempB = botT - nbH - 6;
   const nu = Date.now(), fram = VV.h === 6 ? 3 : VV.h === 24 ? 12 : 24, x0 = nu - VV.h * 3600e3, x1 = nu + fram * 3600e3;
   const X = t => vL + (t - x0) / (x1 - x0) * (W - vL - hR);
   const obs = h.obs.map(o => ({ ...o, ms: new Date(o.t).getTime() })).filter(o => o.ms >= x0);
@@ -171,15 +171,15 @@ function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara n
   const Y = v => top + (hi - v) / (hi - lo) * (tempB - top);
   const linje = (pts, attr) => { let d = "", ny = true; for (const [t, v] of pts) { if (v == null) { ny = true; continue; } d += (ny ? "M" : "L") + X(t).toFixed(1) + " " + Y(v).toFixed(1); ny = false; }
     return d ? '<path d="' + d + '" fill="none" ' + attr + '/>' : ""; };
-  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block;max-width:100%;height:auto;margin-top:6px;background:#fff;border:1px solid #e5e7eb;border-radius:4px;font:10px system-ui,sans-serif">';
+  let s = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="display:block;max-width:100%;height:auto;margin-top:6px;background:#fff;border:1px solid #e5e7eb;border-radius:4px;font:12px system-ui,sans-serif">';
   // y-axel: hela grader, max ca 6 etiketter, 0 blå
   const steg = Math.max(1, Math.ceil((hi - lo) / 6));
-  for (let v = Math.ceil(lo / steg) * steg; v <= hi; v += steg) s += '<line x1="' + vL + '" x2="' + (W - hR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v === 0 ? "#2563eb" : "#eef0f3") + '" stroke-width="' + (v === 0 ? 1.2 : 1) + '"/><text x="' + (vL - 3) + '" y="' + (Y(v) + 3) + '" text-anchor="end" fill="' + (v < 0 ? "#2563eb" : v > 0 ? "#dc2626" : "#111") + '">' + v + '°</text>';
+  for (let v = Math.ceil(lo / steg) * steg; v <= hi; v += steg) s += '<line x1="' + vL + '" x2="' + (W - hR) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + (v === 0 ? "#2563eb" : "#eef0f3") + '" stroke-width="' + (v === 0 ? 1.2 : 1) + '"/><text x="' + (vL - 3) + '" y="' + (Y(v) + 4) + '" text-anchor="end" fill="' + (v < 0 ? "#2563eb" : v > 0 ? "#dc2626" : "#111") + '">' + v + '°</text>';
   // tidsaxel (UTC) + nu-linje
   const ts = VV.h === 6 ? 1 : VV.h === 24 ? 3 : 12, start = Math.ceil(x0 / (ts * 3600e3)) * ts * 3600e3;
   for (let t = start; t <= x1; t += ts * 3600e3) { const d = new Date(t), x = X(t);
     s += '<line x1="' + x + '" x2="' + x + '" y1="' + top + '" y2="' + botT + '" stroke="#f3f4f6"/><text x="' + x + '" y="' + (H - 5) + '" text-anchor="middle" fill="#6b7280">' + (d.getUTCHours() === 0 && VV.h > 6 ? d.getUTCDate() + "/" + (d.getUTCMonth() + 1) : p2(d.getUTCHours()) + "Z") + '</text>'; }
-  s += '<line x1="' + X(nu) + '" x2="' + X(nu) + '" y1="' + top + '" y2="' + botT + '" stroke="#111" stroke-width="1" stroke-dasharray="2 2"/><text x="' + (X(nu) + 2) + '" y="' + (top + 8) + '" fill="#111">nu</text>';
+  s += '<line x1="' + X(nu) + '" x2="' + X(nu) + '" y1="' + top + '" y2="' + botT + '" stroke="#111" stroke-width="1" stroke-dasharray="2 2"/><text x="' + (X(nu) + 2) + '" y="' + (top + 10) + '" fill="#111">nu</text>';
   // nederbord: staplar (regn gront, sno blatt ovanpa), underkylt = rod markering ovanfor. Skala: hogsta stapeln, minst 0,3 mm
   const per = obs.length && obs[0].p || 5, nbTop = tempB + 6, nbMax = Math.max(0.3, ...obs.map(o => (o.r || 0) + (o.s || 0)));
   const bw = Math.max(1, X(x0 + per * 60e3) - X(x0) - 0.3);
@@ -190,14 +190,14 @@ function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara n
     '<line x1="' + (vL - 2) + '" x2="' + (vL - 2) + '" y1="' + (botT - nbH) + '" y2="' + botT + '" stroke="#9ca3af"/>' +
     '<text x="' + (vL - 4) + '" y="' + (botT - nbH + 4) + '" text-anchor="end" fill="#6b7280">' + nbEtik(nbMax) + '</text>' +
     '<text x="' + (vL - 4) + '" y="' + (botT - 1) + '" text-anchor="end" fill="#6b7280">0</text>' +
-    '<text x="2" y="' + (botT - nbH / 2 + 3) + '" fill="#6b7280" font-size="9">mm/' + per + '</text>';
+    '<text x="2" y="' + (botT - nbH / 2 + 4) + '" fill="#6b7280" font-size="11">mm/' + per + '</text>';
   for (const o of obs) { const x = X(o.ms) - bw, hr = (o.r || 0) / nbMax * nbH, hs = (o.s || 0) / nbMax * nbH;
     if (hr > 0) s += '<rect x="' + x.toFixed(1) + '" y="' + (botT - hr).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hr.toFixed(1) + '" fill="#16a34a"/>';
     if (hs > 0) s += '<rect x="' + x.toFixed(1) + '" y="' + (botT - hr - hs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hs.toFixed(1) + '" fill="#3b82f6"/>';
     if (o.nb === "freezing_rain") s += '<rect x="' + x.toFixed(1) + '" y="' + (nbTop - 4) + '" width="' + Math.max(2, bw).toFixed(1) + '" height="3" fill="#dc2626"/>';
     else if (o.nb && o.nb !== "no" && !hr && !hs) s += '<rect x="' + x.toFixed(1) + '" y="' + (botT - 1.5) + '" width="' + bw.toFixed(1) + '" height="1.5" fill="#9ca3af"/>'; }
   const sumR = obs.reduce((a, o) => a + (o.r || 0), 0), sumS = obs.reduce((a, o) => a + (o.s || 0), 0);
-  s += '<text x="' + (W - hR) + '" y="' + (nbTop + 8) + '" text-anchor="end" fill="#374151">summa ' + VV.h + ' h: ' + (sumR + sumS).toFixed(1).replace(".", ",") + ' mm' +
+  s += '<text x="' + (W - hR) + '" y="' + (nbTop + 10) + '" text-anchor="end" fill="#374151">summa ' + VV.h + ' h: ' + (sumR + sumS).toFixed(1).replace(".", ",") + ' mm' +
     (sumS > 0.05 && sumR > 0.05 ? ' (regn ' + sumR.toFixed(1).replace(".", ",") + ', snö ' + sumS.toFixed(1).replace(".", ",") + ')' : sumS > 0.05 ? ' (snö)' : sumR > 0.05 ? ' (regn)' : '') + '</text>';
   // modell: aldsta korningen svag, senaste tydlig (streckad)
   s += linje(mser[0], 'stroke="#f97316" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="1 2"');
@@ -208,7 +208,7 @@ function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara n
   s += linje(obs.map(o => [o.ms, o.ty]), 'stroke="#111827" stroke-width="2"');
   const kt = r => r.dtg.slice(6, 8) + "/" + r.dtg.slice(9, 11) + "Z";
   return s + '</svg>' +
-    '<div style="font-size:11px;color:#374151;margin-top:3px;line-height:1.35"><b style="color:#111827">━</b> vägtemp · <span style="color:#15803d">╌</span> daggpunkt · <span style="color:#9ca3af">━</span> lufttemp · ' +
+    '<div style="font-size:13px;color:#374151;margin-top:3px;line-height:1.35"><b style="color:#111827">━</b> vägtemp · <span style="color:#15803d">╌</span> daggpunkt · <span style="color:#9ca3af">━</span> lufttemp · ' +
     '<span style="color:#16a34a">■</span> regn <span style="color:#3b82f6">■</span> snö <span style="color:#dc2626">▬</span> underkylt (staplar = mm per ' + per + ' min, skalan till vänster, vatteninnehåll)' +
     (m && (m.ny || m.aldst) ? '<br><span style="color:#ea580c">╌</span> MEPS yttemp, körning ' + (m.ny ? kt(m.ny) : "–") +
       (m.aldst ? ' · <span style="color:#f97316;opacity:.6">┄</span> äldre körning ' + kt(m.aldst) + ' (vad modellen trodde för ~1 dygn sedan)' : "") : '<br>(modellens yttemp kunde inte hämtas)') +
