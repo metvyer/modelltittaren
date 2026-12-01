@@ -1,0 +1,29 @@
+# Modelltittaren - banelement för polära vädersatelliter (1/12) -> Cloudflare R2 pol/tle.json, var 6:e timme.
+name: Banelement (polära satelliter)
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: tle
+  cancel-in-progress: false
+
+jobs:
+  tle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta och ladda upp
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          python3 verktyg/tle.py
+          aws s3 cp ut/tle.json s3://modelltittaren-data/pol/tle.json --endpoint-url https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com --content-type application/json --only-show-errors
+          echo "R2: pol/tle.json uppladdad"

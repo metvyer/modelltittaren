@@ -1,7 +1,7 @@
 // ===================================================================
 //  POLÄRA SATELLITER (1/12, Jakob "Kör"): passager över vald punkt och bilder från NASA GIBS.
-//  Banelement (TLE) för NOAA-20, NOAA-21, Suomi NPP och Aqua hämtas via mellanservern (/tle, CelesTrak, cache
-//  6 h). Banorna räknas i webbläsaren med satellite.js (SGP4, lib/satellite.min.js, MIT). Ingen nyckel.
+//  Banelement (TLE) för NOAA-20, NOAA-21, Suomi NPP och Aqua: GitHub (tle.yml) hämtar från CelesTrak var 6:e h
+//  till R2 pol/tle.json, sidan läser via mellanservern /r2/pol/tle.json. Banorna räknas i webbläsaren med satellite.js (SGP4, lib/satellite.min.js, MIT). Ingen nyckel.
 //  En passage "täcker" punkten när punkten ligger inom bildsvepet: VIIRS ±1500 km, MODIS ±1165 km från banan.
 //  Bilderna i GIBS kommer normalt ca 3 h efter passagen (NRT). Suomi NPP saknar nya bilder sedan okt/nov 2026.
 // ===================================================================
@@ -29,7 +29,7 @@ async function polLadda() {
   if (POL.sat.length && Date.now() - POL.tle < 6 * 3600e3) return true;
   if (!POL.lofte) POL.lofte = (async () => {
     if (typeof satellite === "undefined") throw new Error("satellite.js saknas");
-    const bas = MELLAN.replace(/mepslatest\/$/, ""), r = await fetch(bas + "tle"); if (!r.ok) throw new Error("banelement " + r.status);
+    const bas = MELLAN.replace(/mepslatest\/$/, ""), r = await fetch(bas + "r2/pol/tle.json", { cache: "no-store" }); if (!r.ok) throw new Error("banelement " + r.status);
     const j = await r.json(); POL.sat = j.sat.map(s => ({ ...s, rec: satellite.twoline2satrec(s.l1, s.l2) })); POL.tle = j.t; return true;
   })().catch(e => { console.log("polLadda", e); return false; }).finally(() => { POL.lofte = null; });
   return POL.lofte;
@@ -64,7 +64,7 @@ async function polRamar(L, n) {
         url: vy => obsGibs(L.gibs, dag, vy) }); }
     return ramar;
   }
-  if (!(await polLadda())) { obsStatus("Kunde inte hämta banelementen (mellanservern /tle) – välj en dygnsmosaik så länge."); return []; }
+  if (!(await polLadda())) { obsStatus("Kunde inte hämta banelementen (R2 pol/tle.json) – välj en dygnsmosaik så länge."); return []; }
   const s = POL.sat.find(x => x.namn === L.pass); if (!s) return [];
   const nu = Date.now(), ramar = [], box = p => p[0] > 52 && p[0] < 74 && p[1] > -2 && p[1] < 38;
   let pass = null;
@@ -89,7 +89,7 @@ function polPanelRita() {
   $("polVar").textContent = ($("punkt").selectedOptions[0] && $("punkt").value !== "egen" ? $("punkt").selectedOptions[0].textContent : lat.toFixed(2) + "N " + lon.toFixed(2) + "E");
   lista.textContent = "Räknar …";
   polLadda().then(ok => {
-    if (!ok) { lista.textContent = "Kunde inte hämta banelementen (mellanservern /tle)."; return; }
+    if (!ok) { lista.textContent = "Kunde inte hämta banelementen (R2 pol/tle.json)."; return; }
     const nu = Date.now(); POL.lista = polPassager(lat, lon, nu - 12 * 3600e3, nu + 36 * 3600e3);
     lista.textContent = "";
     if (!POL.lista.length) { lista.textContent = "Inga passager."; return; }
