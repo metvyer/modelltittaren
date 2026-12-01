@@ -6,17 +6,18 @@ UA = {"User-Agent": "Modelltittaren (metvyer.github.io/modelltittaren)"}
 TOP = "https://thredds.met.no/thredds/"
 ORD = re.compile(r"bris|(^|[_/\-])ai([_/\-]|$)|aifs|anemoi|mlens|ml_ens|neural|graph", re.I)
 open("sida.md", "w").write("S48 Bris på thredds\n")
+SLUT = {}
 def get(u, t=40):
     try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r: return r.read().decode("utf-8", "replace")
+        with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r: SLUT[u] = r.geturl(); return r.read().decode("utf-8", "replace")
     except Exception as e: return "FEL " + str(e)
-sedda, ko, traff, n = set(), [(TOP + "catalog.xml", 0)], [], 0
+sedda, ko, traff, n = set(), [(TOP + "catalog/catalog.xml", 0)], [], 0
 while ko and n < 600:
     u, d = ko.pop(0)
     if u in sedda: continue
     sedda.add(u); n += 1; x = get(u)
     if x.startswith("FEL"): continue
-    bas = u.rsplit("/", 1)[0] + "/"
+    bas = SLUT.get(u, u).rsplit("/", 1)[0] + "/"
     for tag in re.findall(r"<catalogRef\b[^>]*>", x):
         hm, tm = re.search(r'xlink:href="([^"]+)"', tag), re.search(r'(?:xlink:title|name)="([^"]+)"', tag)
         if not hm: continue
