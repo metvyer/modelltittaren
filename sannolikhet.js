@@ -1213,13 +1213,31 @@ const c_isoKant = () => (matchMedia("(prefers-color-scheme: dark)").matches ? "#
 // NYTT 20/11: vardet skrivet pa isolinjen, glest (minst en sjattedels kartbredd mellan etiketterna).
 // Textstorleken foljer kartans zoom (skalaIsoEtiketter anropas fran satVb i index.html).
 const isoFs = () => (typeof vb !== "undefined" ? vb.w : 949) / 62;   // 22/11: mindre (var /45)
+// 1/12 (Jakob): farre etiketter. Segmenten kedjas ihop till sammanhangande linjer; korta linjer (sma omraden)
+// far ingen etikett, ovriga en i mitten och fler forst om linjen ar mycket lang (en per ISO_ETI_STEG vyvidder).
+const ISO_ETI_MIN = 0.35, ISO_ETI_STEG = 0.8;   // andel av kartvyns bredd
+function isoKedjor(d) {
+  const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(m => [m[1] + " " + m[2], m[3] + " " + m[4]]);
+  const vid = new Map(); seg.forEach(([a, b], i) => { for (const k of [a, b]) { if (!vid.has(k)) vid.set(k, []); vid.get(k).push(i); } });
+  const anv = new Uint8Array(seg.length), pt = k => k.split(" ").map(Number), kedjor = [];
+  for (let i = 0; i < seg.length; i++) { if (anv[i]) continue; anv[i] = 1;
+    const ut = [seg[i][1]], in_ = [seg[i][0]];
+    for (const lista of [ut, in_]) for (;;) { const k = lista[lista.length - 1], n = (vid.get(k) || []).find(j => !anv[j]); if (n === undefined) break;
+      anv[n] = 1; lista.push(seg[n][0] === k ? seg[n][1] : seg[n][0]); }
+    kedjor.push([...in_.reverse(), ...ut].map(pt)); }
+  return kedjor;
+}
 function isoEtiketter(g, d, text) {
-  const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(m => [(+m[1] + +m[3]) / 2, (+m[2] + +m[4]) / 2]);
-  const avst = (typeof vb !== "undefined" ? vb.w : 949) / 3.5, satta = [];   // 22/11: glesare (var /6)
-  for (let i = 0; i < seg.length && satta.length < 40; i += 3) { const [x, y] = seg[i];
-    if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);
-    g.appendChild(el("text", { x, y, class: "isoEtikett", "font-size": isoFs(), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central",
-      fill: c_iso(), stroke: c_isoKant(), "stroke-width": isoFs() / 4, "paint-order": "stroke" }, text)); }
+  const W = typeof vb !== "undefined" ? vb.w : 949, avst = W / 3.5, satta = [];
+  for (const k of isoKedjor(d)) {
+    let L = 0; const cum = [0]; for (let i = 1; i < k.length; i++) { L += Math.hypot(k[i][0] - k[i - 1][0], k[i][1] - k[i - 1][1]); cum.push(L); }
+    if (L < W * ISO_ETI_MIN) continue;
+    const n = Math.max(1, Math.floor(L / (W * ISO_ETI_STEG)));
+    for (let e = 0; e < n && satta.length < 12; e++) { const mal = L * (e + 0.5) / n; let i = cum.findIndex(c => c >= mal); if (i < 0) i = k.length - 1;
+      const [x, y] = k[i]; if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);
+      g.appendChild(el("text", { x, y, class: "isoEtikett", "font-size": isoFs(), "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central",
+        fill: c_iso(), stroke: c_isoKant(), "stroke-width": isoFs() / 4, "paint-order": "stroke" }, text)); }
+  }
 }
 function skalaIsoEtiketter() { const fs = isoFs(); document.querySelectorAll(".isoEtikett").forEach(t => { t.setAttribute("font-size", fs); t.setAttribute("stroke-width", fs / 4); }); }
 // liten linjebild for forklaringen
