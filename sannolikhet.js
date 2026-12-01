@@ -1664,7 +1664,7 @@ function probOmradeAndrat() { P.fragar = false; ritaOmrade(); probVisa().then(()
 // NYTT 20/11 kvall: FAVORITER. Samma karta och data som sannolikhetsvyn (lage "p"), men last till den forhamtade
 // Sverigerutan (5 km, GitHub-korningen) med fardiga knappar. Inget hamtas fran met.no i den har fliken.
 // Sannolikhetsvyns egna val sparas nar man gar in och aterstalls nar man gar ut.
-const FAV_KNAPPAR = { by: [27, 32, 45], sikt: [5000, 3000, 2000, 1000], bas: [1200, 500, 400, 300, 200], nb: [0.5, 1, 2, 5] };   // 25/11: nederbord (summa i perioden)
+const FAV_KNAPPAR = { by: [27, 32, 40, 45], sikt: [5000, 3000, 2000, 1000], bas: [1200, 1000, 500, 400, 300, 200, 100], nb: [0.5, 1, 2, 5] };   // 1/12: +40 kt, +1000/100 ft   // 25/11: nederbord (summa i perioden)
 let fav = false, favSpar = null;
 const FAV_FALT = ["pKorningVal", "pParam", "pVisa", "pTrosk", "pStorlek", "pUppl", "pDt", "pFran", "pTill", "pSteg", "pKombo", "pKomboA", "pKomboB"];
 // 21/11: vintergruppen - kombinerad sannolikhet, hamtas fran met.no nar man trycker (inte forhamtat)
@@ -1705,12 +1705,22 @@ function favKnappar() {
     m.addEventListener("click", () => favM0(v)); box.appendChild(m);
     for (const g of FAV_KNAPPAR[v]) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.v = v; b.dataset.g = g;
       b.textContent = g.toLocaleString("sv-SE") + " " + PPARAM[v].enhet; b.addEventListener("click", () => favVal(v, g)); box.appendChild(b); }
+    // 1/12 (Jakob): egen troskel direkt i raden (ersatter Troskel-rutan under kartan i Favoriter) - Enter eller lamna rutan
+    const eg = document.createElement("input"); eg.className = "koord favEgen"; eg.dataset.egen = v; eg.inputMode = "decimal"; eg.placeholder = "egen";
+    eg.style.width = "4.5em"; eg.style.marginLeft = "4px"; eg.title = "Egen tröskel för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " (" + PPARAM[v].enhet + ") – skriv ett värde och tryck Enter";
+    const gor = () => { const g = parseFloat(eg.value.replace(",", ".")); if (isFinite(g) && !(PPARAM[v].villkor === "<" && g <= 0)) favVal(v, g); };
+    eg.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gor(); eg.blur(); } });
+    eg.addEventListener("change", gor);
+    const en = document.createElement("span"); en.className = "enhet"; en.textContent = PPARAM[v].enhet; box.append(eg, en);
   }
 }
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const kb = $("pKombo") ? $("pKombo").value : "";
   const sann = $("pVisa").value === "sannolikhet";
   document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === $("pParam").value && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
+  { const tr = parseFloat($("pTrosk").value.replace(",", "."));   // 1/12: egen-rutan visar troskeln nar den inte ar en forvald knapp
+    document.querySelectorAll("#favPanel input[data-egen]").forEach(i => { const v = i.dataset.egen, egen = !kb && sann && v === $("pParam").value && isFinite(tr) && !FAV_KNAPPAR[v].includes(tr);
+      if (document.activeElement !== i) i.value = egen ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", egen); }); }
   document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && b.dataset.m0 === $("pParam").value)));
   favLinjeRad();
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));

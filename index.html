@@ -130,6 +130,8 @@ body.m0 #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; 
 .favpanel { display: none; }
 body.fav .favpanel { display: block; border: 1px solid var(--mkhamt); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
 body.fav .ejFav { display: none !important; }
+/* 1/12: egen troskel i Favoriter-raden - markerad (bla kant) nar den ar vald */
+#favPanel input.favEgenVald { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
 .favpanel .favskylt { font-size: 13px; margin-bottom: 6px; }
 .favpanel .favrad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
 .favpanel .favrad b { min-width: 5.5em; font-size: 13px; }
@@ -554,7 +556,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="falt" id="pKomboBFalt" hidden><label for="pKomboB" id="pKomboBEt">B</label><input id="pKomboB" class="koord" inputmode="decimal"></div>
     <div class="falt"><label for="pMedl">Medlemmar</label><select id="pMedl" title="Vilka ensemblemedlemmar som räknas. 0–14 är den senaste körningen, 15–29 är samma medlemmar ur körningen 3 h tidigare. Skiljer sig nya och gamla mycket har modellen hoppat mellan körningarna. Med 15 medlemmar går sannolikheten i steg om ca 7 %."><option value="alla">Alla 30</option><option value="nya">15 nya (0–14)</option><option value="gamla">15 gamla (15–29, förra körningen)</option></select></div>
     <div class="falt"><label for="pVisa">Visa</label><select id="pVisa" title="Sannolikhet över tröskeln, eller värdet självt: medel/högsta/lägsta av medlemmarna eller en enskild medlem"></select></div>
-    <div class="falt ejKombo"><label for="pTrosk" id="pTroskEtikett">Tröskel</label><div class="rad"><input id="pTrosk" class="koord" inputmode="decimal"><span id="pEnhet" class="enhet"></span></div></div>
+    <div class="falt ejKombo ejFav"><label for="pTrosk" id="pTroskEtikett">Tröskel</label><div class="rad"><input id="pTrosk" class="koord" inputmode="decimal"><span id="pEnhet" class="enhet"></span></div></div>
     <div class="falt ejFav ejKombo"><label>Snabbval</label><div class="chips" id="pChips"></div></div>
     <div class="falt" id="pIsoProbFalt"><label>Isolinjer %</label><div class="chips" id="pIsoProb" title="Tänd eller släck sannolikhetens isolinjer (alla, ingen, en eller några). Tunn streckad = lägst, tjock hel = högst."></div></div>
   </div>
@@ -3074,7 +3076,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261201-1000"></script>
+<script src="sannolikhet.js?v=20261201-1045"></script>
 <script src="kombo.js?v=20261130-1020"></script>
 <script src="m0karta.js?v=20261201-0935"></script>
 <script src="taf.js?v=20261125-2220"></script>
