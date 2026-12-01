@@ -14,11 +14,12 @@ async def main():
         async def info(namn):
             r = await pg.evaluate("""() => ({ klass: document.body.className, vy: !$('vyLjus').hidden, status: $('ljStatus').textContent, kartTid: $('kartTidLjus').textContent,
               bild: $('kLjus').querySelectorAll('image').length, linjer: $('kLjus').querySelectorAll('path').length, et: $('kLjus').querySelectorAll('.ljEt').length,
-              tabell: $('ljTabell').innerText.slice(0, 900), kurva: $('ljKurva').querySelectorAll('polyline').length })""")
+              tabell: $('ljTabell').innerText.slice(0, 1400), horisont: $('ljHorisont').querySelectorAll('polygon').length, kurva: $('ljKurva').querySelectorAll('polyline').length })""")
             print(namn, json.dumps(r, ensure_ascii=False)); await pg.screenshot(path=f"matprov/s57_{namn}.png", full_page=True)
         await pg.evaluate("ljSattTid(Date.parse('2026-12-01T16:00:00Z'))"); await pg.wait_for_timeout(2500); await info("skymning")
         await pg.evaluate("ljSattTid(Date.parse('2026-12-01T23:00:00Z'))"); await pg.wait_for_timeout(2500); await info("natt")
         await pg.evaluate("$('ljMoln').click()"); await pg.wait_for_timeout(15000); await info("natt_moln")
+        await pg.evaluate("LJ.punkt = {lat: 68.36, lon: 18.78}; ljSattTid(Date.parse('2026-12-01T10:30:00Z'))"); await pg.wait_for_timeout(8000); await info("abisko_dag")
         await pg.evaluate("LJ.punkt = {lat: 67.85, lon: 20.2}; ljPunkt()"); await pg.wait_for_timeout(8000); await info("kiruna")
         await pg.evaluate("$('ljHojd').value = '500'; $('ljHojd').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(3000); await info("kiruna_500m")
         await pg.evaluate("$('ljBM').click()"); await pg.wait_for_timeout(12000)
