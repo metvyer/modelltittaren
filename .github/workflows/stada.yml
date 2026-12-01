@@ -1,0 +1,38 @@
+# Modelltittaren - STÄDA GIT-HISTORIKEN (1/12, Jakob "Kör"): grenarna taf-data (TAF-underlag, skärmbilder) och
+# matprov-sida (provens skärmbilder) skrivs om till EN commit med nuvarande innehåll. Gamla versioner av bilderna
+# försvinner ur historiken (repot hölls annars på att växa ~20 MB/dygn). Det som finns i grenen nu ligger kvar
+# (taf-data rensar själv till 45 dagar). Sidan (main) påverkas inte. Söndagar 02:17 UTC - inget annat skriver då.
+name: Städa historik
+
+on:
+  schedule:
+    - cron: "17 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stada
+  cancel-in-progress: false
+
+jobs:
+  stada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Skriv om grenarna utan historik
+        run: |
+          git config user.name "metvyer-bot"; git config user.email "metvyer-bot@users.noreply.github.com"
+          for gren in taf-data matprov-sida; do
+            if ! git ls-remote --exit-code --heads origin "$gren" >/dev/null; then echo "$gren finns inte"; continue; fi
+            git fetch -q --depth 1 origin "$gren"
+            git checkout -q --orphan "ny-$gren" "origin/$gren"
+            git commit -q -m "$gren: historiken städad $(date -u +%Y-%m-%d) (bara nuvarande innehåll)"
+            git push -f origin "ny-$gren:$gren"
+            echo "$gren: $(git ls-files | wc -l) filer kvar"
+            git checkout -q main
+          done
