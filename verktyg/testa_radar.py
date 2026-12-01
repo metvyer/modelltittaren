@@ -3,7 +3,7 @@
 # 2) met.no radarnowcasting (thredds): senaste fil, WMS-lager, stilar, tider, testbild i EPSG:4326
 # 3) EUMETSAT: GetMap med TIME, transparent, JPEG-storlek
 # Skriver radar.md + Summary. Andrar inget, publicerar inget.
-import io, json, os, re, subprocess, sys, urllib.request
+import time, io, json, os, re, subprocess, sys, urllib.request
 from datetime import datetime, timezone
 
 UT = []
@@ -99,6 +99,14 @@ if filer:
     # ncWMS metadata (fargskala, min/max)
     if lag:
         st, d, hd = h(W + f"?request=GetMetadata&item=layerDetails&layerName={lag[0]}"); skriv(f"  layerDetails {st}: {d.decode('utf-8','replace')[:900]}")
+        # 1/12: sidans egen begäran (stil metnoprecipitation) + alla paletter
+        try:
+            import json as _j; pal = _j.loads(d.decode("utf-8", "replace")).get("palettes", []); skriv("  paletter med precip/metno: " + str([x for x in pal if "precip" in x or "metno" in x]) + f" (av {len(pal)})")
+        except Exception as e: skriv(f"  paletter: kunde inte läsas ({e})")
+        tt = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(int(re.search(r"(\d{8})T(\d{6})Z", f) and time.mktime(time.strptime(re.search(r"(\d{8}T\d{6})Z", f)[1], "%Y%m%dT%H%M%S")) - time.timezone)))
+        for stil in ["default-scalar/metnoprecipitation", "default-scalar/default", "raster/default"]:
+            u = W + f"?service=WMS&version=1.3.0&request=GetMap&crs=EPSG:4326&layers=lwe_precipitation_rate&bbox=54,4,72,32&width=700&height=600&format=image%2Fpng&time={tt}&transparent=true&styles={stil}&colorscalerange=0.1,50&logscale=true&numcolorbands=250&belowmincolor=transparent&abovemaxcolor=extend"
+            st, d2, hd = h(u); skriv(f"  SIDANS GetMap stil {stil} time {tt}: {st}, {len(d2)//1024} kB, {hd.get('Content-Type')} {d2[:300] if st != 200 else ''}")
 
 # ---------- 3 EUMETSAT ----------
 skriv("### EUMETSAT GetMap-varianter")
