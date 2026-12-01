@@ -963,7 +963,9 @@ async function timData(o, t) {
   const k = nyckelE(e, t); let arr = minneHamta(k);
   if (!arr) { arr = await DB.get(k); if (!arr) return null; minneSatt(k, arr); }
   e.anv = Date.now();
-  if (e.y0 === o.y0 && e.x0 === o.x0 && e.y1 === o.y1 && e.x1 === o.x1) return arr;
+  // 1/12: samma kanter racker inte - aven upplosningen maste vara densamma (Snodrev i 10 km fick 5 km-byvinden
+  // oforandrad och last den som 10 km -> byvinden hamnade pa fel punkter och sannolikheten blev fel)
+  if (e.y0 === o.y0 && e.x0 === o.x0 && e.y1 === o.y1 && e.x1 === o.x1 && (o.s || e.s) === e.s) return arr;
   const eny = (e.y1 - e.y0) / e.s + 1, enx = (e.x1 - e.x0) / e.s + 1, dy = (o.y0 - e.y0) / e.s, dx = (o.x0 - e.x0) / e.s;
   const kk = (o.s || e.s) / e.s;   // 22/11: finare sparat rutnat (t.ex. 5 km) an fragat (10 km) - ta var k:e ruta (forut antogs k = 1)
   const ut = new arr.constructor(ENS_MEDL * o.ny * o.nx);
