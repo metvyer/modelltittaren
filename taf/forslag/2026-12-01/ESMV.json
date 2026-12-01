@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESMV 010500Z 0106/0115 18006KT 0800 FG OVC002 TEMPO 0106/0110 0300 FG VV001 BECMG 0112/0114 2500 BR OVC003 PROB40 TEMPO 0112/0115 0800 FG OVC002",
+ "motivering": "Hagshult har haft dimma hela natten med sikt 650–1000 m och OVC001–002 i svag sydlig vind, och liknande förhållanden råder i stora delar av Småland (Växjö 400–800 m FG, Tomtabacken 170 m, VViS-stationer 300–1000 m). Ensemblen är mycket säker på fortsatt dimma under förmiddagen, men den är klart för pessimistisk med sikt kring 130–150 m och bas nära marken jämfört med observerade 700–1000 m och 100–200 ft, så grundläget är satt efter observationerna med en TEMPO för tätare dimma ner mot 300 m. Ensemblen visar att dimman lättar till låga moln efter middag (dimsannolikheten sjunker från 90 % till 20 % mellan 10Z och 14Z, median för sikt över 1 km kl 14Z); med tanke på att modellen ligger för lågt i sikt har jag lagt förbättringen till 2500 m och OVC003 runt 12–14Z. Decembersolen ger dock mycket liten uppvärmning och den fuktiga sydliga luften är ihållande, så en PROB40 för kvarliggande dimma under eftermiddagen behövs. Lätt duggregn kan förekomma på förmiddagen (VViS rapporterar nederbörd), men radarn är torr och mängderna obetydliga. Största osäkerheten är om dimman verkligen lättar före 15Z."
+}

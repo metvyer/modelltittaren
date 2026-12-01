@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Göteborg/Landvetter",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESGG 010500Z 0106/0115 19017KT 2500 DZ BR OVC003 TEMPO 0106/0110 1000 +DZ BR VV002 BECMG 0110/0112 19015KT 4500 -DZ BR OVC004 TEMPO 0112/0115 2000 DZ BR OVC002 PROB30 TEMPO 0106/0112 20020G30KT",
+ "motivering": "Landvetter ligger mitt i det nordnordostligt orienterade nederbördsband som syns på radarn längs västkusten, och har under natten haft duggregn, ibland kraftigt, med sikt 600–3400 m och vertikal sikt 200–300 ft. Ensemblen är mycket säker på fortsatt lågt molntäcke (97 % för bas under 500 ft, median ca 280 ft) och nederbörd till omkring 10Z, därefter avtagande sannolikhet ner mot 60 % kl 15Z. Molnbasen stämmer väl med observationerna, och ensemblens sikt (median ca 2–3 km) ligger nära SMHI- och VViS-värdena runt flygplatsen (2–6 km), men observationerna visar perioder ner mot 600–1000 m som jag lagt som TEMPO i början. Vinden underskattas kraftigt: modellen har 9–10 KT medan flygplatsen observerar 16–18 KT och Vinga/Säve har byar 30 KT, så medelvinden är höjd och en PROB30 för byar har lagts till. Under eftermiddagen förväntas bandet försvagas och basen lyfta något till ca 400 ft, men med 75–80 % sannolikhet för bas under 500 ft finns tydlig risk att det blir kvar på 200–300 ft. Största osäkerheten är bandets förflyttning österut och när duggregnet faktiskt avtar."
+}
