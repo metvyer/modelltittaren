@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESMS 010500Z 0106/0115 19010KT 0200 FG VV002 BECMG 0810 2500 BR OVC003 PROB30 TEMPO 0912 0600 FG VV002 BECMG 1113 6000 BKN005 TEMPO 1115 3000 BR BKN003",
+ "motivering": "Ensemblen lyfter molnbasen från 200 ft till 500–700 ft och sikten till 7–8 km redan 09–10Z, och efter middag är det bara 15–25 % chans för bas under 500 ft. Men modellen stämmer dåligt nu: Sturup har haft dimma med 150–200 m sikt och VV001–003 sedan 23Z, och Hörby, Dörröd, Knivsåsen och Svedala visar 130–350 m sikt, medan ensemblens median för 06Z är drygt 1 km. Eftersom modellen uppenbart är för optimistisk i utgångsläget har jag behållit dimma i grundläget och lagt förbättringen till 08–10Z i stället för ensemblens 07–08Z, med en PROB30 TEMPO för att dimman hänger kvar till mitt på dagen. Vinden på 10 kt från syd och lite starkare vind vid kusten (Falsterbo 4,5 km sikt, bas 90 m) talar för att dimman till slut lyfter till låg stratus. På eftermiddagen följer jag ensemblen mot BKN005 och 6 km men med TEMPO för sämre sikt och bas 300 ft, eftersom avkylningen börjar redan vid 14–15Z. Största osäkerheten är om dimman alls släpper i dag – klimatologiskt är det inte ovanligt att den ligger kvar hela dagen i den här typen av läge."
+}

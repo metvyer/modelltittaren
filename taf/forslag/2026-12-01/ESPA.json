@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESPA 010500Z 0106/0115 17005KT 9000 OVC004 BECMG 0709 3000 -SN BR OVC004 TEMPO 0912 1500 -RASN BR OVC002 PROB30 TEMPO 0913 2000 -FZDZ OVC002 BECMG 1214 VRB03KT 2000 BR OVC002 PROB30 TEMPO 1315 0500 FZFG VV001",
+ "motivering": "Ett nederbördsområde knutet till en varmfront rör sig norrut längs Norrlandskusten; radarn visar det vid Umeå och Örnsköldsvik där det regnar eller faller regnblandad snö i +3 grader. Ensemblen för in nederbörden till Kallax 08–12Z med 70–80 % sannolikhet, men bara 0,1–0,5 mm/h, sänker basen till 100–200 ft och ger sikt 1,5–3 km, och efter 13Z vind som mojnar och vrider nordväst med ökad risk för dimma. Modellen är för varm: Kallax ligger på −3 med daggpunkt −3 och OVC003 medan ensemblens median för 06Z är −0,5 och upp mot +2 till förmiddagen. Jag tror därför att nederbörden börjar som lätt snö och att det kalla markskiktet bara långsamt tas bort, vilket ger regnblandad snö och en risk för underkylt duggregn – därav PROB30 för -FZDZ. Molnbasen har redan sjunkit från 700 till 300 ft under natten, så jag ligger nära eller något lägre än ensemblens median. Största osäkerheten är nederbördsformen och temperaturen vid marken, och i andra hand om dimman på eftermiddagen blir frysande."
+}

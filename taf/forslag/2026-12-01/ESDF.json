@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESDF 010500Z 0106/0115 20007KT 0400 FG OVC001 BECMG 0810 2500 BR OVC003 PROB30 TEMPO 0811 0600 FG OVC001 BECMG 1113 6000 OVC005 TEMPO 1115 3000 BR OVC003",
+ "motivering": "Ensemblen ligger i ett fuktigt sydvästflöde under högtrycket med heltäckande låga moln hela dagen, medianbas 100–200 ft och sikt runt 1 km fram till 09–10Z, därefter långsam upptorkning till bas 300–500 ft och sikt 4–7 km på eftermiddagen. Observationerna är tydligt sämre än modellen just nu: ESDF har gått från OVC005 till dimma med 350 m sikt och OVC001 de senaste två timmarna, Bredåkra rapporterar bas 30 m och VViS-stationerna runt flygplatsen visar 200–1000 m sikt och 98–100 % fuktighet. Jag har därför startat i dimma och skjutit förbättringen något senare än ensemblens median, och lagt en PROB30 TEMPO för att dimman ligger kvar en bit in på förmiddagen. Karlskrona och Utklippan med bas kring 150 m och god sikt talar för att det finns ett lyft till låg stratus när vinden ökar något och dagsljuset kommer. Ensemblen ger fortfarande 40–60 % för bas under 500 ft på eftermiddagen, så TEMPO 1115 med BR och OVC003 täcker den sämre halvan. Största osäkerheten är hur snabbt dimman lättar – i ett svagt sydvästflöde i december kan den mycket väl ligga kvar hela dagen."
+}

@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESPE 010500Z 0106/0115 VRB03KT 8000 OVC004 PROB30 TEMPO 0611 0700 FZFG VV002 BECMG 0810 4000 -SN OVC004 TEMPO 0912 1500 SN VV003 BECMG 1214 8000 NSW OVC005",
+ "motivering": "Ensemblen ger i stort sett stiltje, −6 till −9 grader och lätt snöfall 08–11Z med 30–47 % sannolikhet, då sikten går ned till runt 2,5 km och basen sjunker mot 200–300 ft. I början av perioden är modellen för hög med molnbasen (median över 1000 ft) jämfört med observationerna, där Vidsel och grannstationerna i Älvsbyn och Arvidsjaur visar vertikal sikt eller bas kring 400–500 ft. Jag har därför lagt basen på 400 ft redan från start och följer ensemblen när den sänker sikten med snö på förmiddagen. Natten har haft korta perioder med frysande dimma och 650 m sikt, och Kåbdalis har 300 m sikt nu, så jag har en PROB30 TEMPO för FZFG under förmiddagen. Mot eftermiddagen klingar snön av enligt ensemblen och sikten ökar, men basen ligger troligen kvar lågt i den kalla och fuktiga luften. Största osäkerheten är hur mycket snö som faktiskt når Vidsel, eftersom nederbördsområdet längs kusten kan bli kvar öster om flygplatsen."
+}
