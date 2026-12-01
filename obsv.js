@@ -57,7 +57,7 @@ function obvStationer(d) {
       p: v[9], rr: v[7], rr15: v[14] || [], q: s.q || [] }); }
   if (OBV.metar) for (const m of d.metar || []) { if (!fin(m.lat)) continue; const lag = (m.cl || []).filter(c => c[0] && c[0] !== "CLR" && c[0] !== "SKC" && c[0] !== "NSC" && c[0] !== "NCD" && fin(c[1]));
     const okt = { FEW: 2, SCT: 4, BKN: 6, OVC: 8 }, N = m.vv ? 9 : lag.reduce((a, c) => Math.max(a, okt[c[0]] || 0), 0);
-    ut.push({ typ: "m", id: m.id, n: m.n, lat: m.lat, lon: m.lon, T: m.T, Td: m.Td, dd: m.dd, ff: m.ff, fx: m.fx || NaN, vis: m.vis, wx: m.wx, N: (m.cl || []).length || m.vv ? N : NaN,
+    ut.push({ typ: "m", id: m.id, n: m.n, lat: m.lat, lon: m.lon, h: m.h, T: m.T, Td: m.Td, dd: m.dd, ff: m.ff, fx: m.fx || NaN, vis: m.vis, wx: m.wx, N: (m.cl || []).length || m.vv ? N : NaN,
       bas: m.vv ? m.vv : lag.length ? Math.min(...lag.map(c => c[1])) : (m.cl || []).length ? Infinity : NaN, lag: lag.map(c => [c[0], c[1]]), vv: m.vv, p: obvQnh(m.raw), rr: NaN, raw: m.raw, t: m.t }); }
   return ut;
 }
@@ -440,7 +440,9 @@ function obvLage(nytt) {
   obvAutoStart(); obvKartTid();
 }
 function obvKartKlick(e) { const s = obvNarmast(e, 18); if (s) obvVisaStation(s); return !!s; }
-function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden = true; return true; } visaKTips(obvText(s) + "\nKlicka = senaste dygnet", e.clientX + 14, e.clientY + 14); return true; }
+// 1/12: verklig höjd mot modellens markhöjd (terrang.js) - förklarar ofta varför modellens T/molnbas avviker
+const obvHojd = s => typeof terrJamfor === "function" && isFinite(s.lat) ? terrJamfor(s.lat, s.lon, isFinite(s.h) ? s.h : NaN) : "";
+function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden = true; return true; } const hr = obvHojd(s); visaKTips(obvText(s) + (hr ? "\n" + hr : "") + "\nKlicka = senaste dygnet", e.clientX + 14, e.clientY + 14); return true; }
 (function obvInit() {
   if (!$("flikObsv")) return;
   const vs = $("obvVisa"); for (const [k, t] of OBV_VISA) vs.add(new Option(t, k)); vs.value = OBV.visa; if (vs.selectedIndex < 0) vs.value = "plot";

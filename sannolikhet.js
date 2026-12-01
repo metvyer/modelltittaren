@@ -116,13 +116,20 @@ const basKlass = ft => { if (!isFinite(ft)) return -1; const { gr } = basSkala()
 const basFarg = ft => { const k = basKlass(ft); return k < 0 ? null : basSkala().f[k]; };
 const basEtiketter = () => { const { gr } = basSkala(); return gr.map((g, i) => { const a = i ? gr[i - 1] / 100 : 0; return isFinite(g) ? a + "–" + g / 100 : "> " + a; }); };
 // Forklaring (fargrutor + valbar skala) - lagger in i behallaren f; nar = vad som ska ritas om nar skalan byts
-function basForklaring(f, nar) {
+function basForklaring(f, nar, msl) {   // msl = visa valet över mark/över havet (1/12)
   const sk = basSkala(), et = basEtiketter(), rub = document.createElement("span"); rub.textContent = "Molnbas (hft):"; rub.style.fontWeight = "700"; f.append(rub);
   sk.f.forEach((c, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = c; sp.append(r, et[i]); f.append(sp); });
   const sel = document.createElement("select"); sel.title = "Välj färgskala för molnbas (gäller alla flikar)"; sel.style.marginLeft = "6px";
   for (const [k, s] of Object.entries(BAS_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = basSkalaNamn();
   sel.addEventListener("change", () => { lagra("mt:basSkala", sel.value); if (typeof m0BasSkala === "function") m0BasSkala(); if (nar) nar(); });
   f.append(sel);
+  // 1/12 (Jakob): molnbas över marken (modellens) eller över havet (MSL = bas + modellens markhöjd, terrang.js)
+  if (msl && typeof basMsl !== "undefined") {
+    const m = document.createElement("select"); m.title = "Molnbas över modellens mark (AGL) eller över havet (MSL = bas + modellens markhöjd). Gäller värdelägena och Karta MBR0, inte sannolikheten."; m.style.marginLeft = "6px";
+    m.add(new Option("över marken", "nej")); m.add(new Option("över havet (MSL)", "ja")); m.value = basMsl ? "ja" : "nej";
+    m.addEventListener("change", async () => { basMsl = m.value === "ja"; lagra("mt:basMsl", m.value); if (basMsl) await terrLadda(); if (nar) nar(); });
+    f.append(m);
+  }
 }
 const VFARG_ALLA = ["#dbeafe", "#93c5fd", "#fde68a", "#fbbf24", "#f97316", "#dc2626", "#9f1239", "#581c87"];
 // 22/11: nederbord (och regn) i gront - ljust = lite, morkt = mycket, allra mest lila. Anvands aven av Karta m0.
@@ -785,7 +792,7 @@ function ritaSiffror() {
   const g = $("kSiff"); if (!g) return; g.textContent = ""; if (!siffLage) return;
   let kallor = [];
   if (lage === "p") kallor = P.siffKalla || [];
-  else if (lage === "m0" && typeof M0F !== "undefined" && M0F.o && M0F.data) kallor = [{ o: M0F.o, d: M0F.data, proc: false, lagre: !!M0P[M0F.v].lagre, enh: M0P[M0F.v].enh }];
+  else if (lage === "m0" && typeof M0F !== "undefined" && M0F.o && M0F.data) kallor = [{ o: M0F.o, d: typeof m0Visdata === "function" ? m0Visdata() : M0F.data, proc: false, lagre: !!M0P[M0F.v].lagre, enh: M0P[M0F.v].enh }];
   const rekt = $("karta").getBoundingClientRect(); if (!rekt.width) return;
   const ppu = rekt.width / vb.w, fs = 10.5 / ppu; let antal = 0;
   const fmt = (v, k) => k.proc ? String(Math.round(v * 100)) : (k.enh === "ft" || k.enh === "m" || Math.abs(v) >= 10) ? String(Math.round(v)) : v.toFixed(1).replace(".", ",");
@@ -1165,13 +1172,16 @@ async function probVisa() {
     const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
     if (visa !== "sannolikhet") r.val = new Float32Array(n);
     const fin = isoFinare(vis, r);   // 1/12
+    const mslNu = v === "bas" && typeof basMsl !== "undefined" && basMsl && typeof terrH === "function" && TERR.h && visa !== "sannolikhet" && visa !== "m0rang";
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
       const p = prob[y * o.nx + x]; if (p > pmax) pmax = p;
-      if (fin.length && tacktAvFinare(o, x, y, fin)) { if (visa !== "sannolikhet") r.val[y * o.nx + x] = visaVarde(r.agg, n, y * o.nx + x, visa); continue; }
+      if (fin.length && tacktAvFinare(o, x, y, fin)) { if (visa !== "sannolikhet") r.val[y * o.nx + x] = NaN; continue; }
       let f;
       if (visa === "sannolikhet") { const pr = p * 100; if (pr < rgb[0][0]) continue; f = rgb[0]; for (const k of rgb) if (pr >= k[0]) f = k; }
       else {
-        const w = visaVarde(r.agg, n, y * o.nx + x, visa); r.val[y * o.nx + x] = w;
+        let w = visaVarde(r.agg, n, y * o.nx + x, visa);
+        if (mslNu && isFinite(w)) { const th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); w = isFinite(th) ? w + th * 3.28084 : NaN; }   // 1/12: molnbas över havet
+        r.val[y * o.nx + x] = w;
         if (visa === "m0rang") { if (!isFinite(w)) continue; const fc = m0rangFarg(w); if (!fc) continue; f = [0, parseInt(fc.slice(1, 3), 16), parseInt(fc.slice(3, 5), 16), parseInt(fc.slice(5, 7), 16)]; }
         else {
         if (isFinite(w) && (vext === null || (pa.villkor === "<" ? w < vext : w > vext))) vext = w;
@@ -1316,7 +1326,7 @@ function ritaPForklaring() {
     return;
   }
   if (visaLage() !== "sannolikhet") {
-    if ($("pParam").value === "bas") { basForklaring(f, () => probVisa()); return; }
+    if ($("pParam").value === "bas") { basForklaring(f, () => probVisa(), true); return; }
     const v = $("pParam").value, pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<";
     const ft = w => w.toLocaleString("sv-SE");
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");

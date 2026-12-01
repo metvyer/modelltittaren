@@ -211,7 +211,7 @@ const obsNyckel = d => "obs/" + d.getUTCFullYear() + "/" + String(d.getUTCMonth(
 // METAR (AWC json) -> kompakt: id, namn, lat, lon, tid, raw, T, Td, vind (grader, kt, by kt), sikt (m ur raw), väder, moln [[täckning, bas ft]]
 function obsMetar(m) {
   const raw = m.rawOb || "", sm = raw.match(/\s(\d{4})(?:NDV)?\s/), cav = /\sCAVOK\b/.test(raw);
-  return { id: m.icaoId, n: m.name || "", lat: m.lat, lon: m.lon, t: (m.obsTime || 0) * 1000, raw, T: m.temp, Td: m.dewp,
+  return { id: m.icaoId, n: m.name || "", lat: m.lat, lon: m.lon, h: isFinite(m.elev) ? m.elev : undefined, t: (m.obsTime || 0) * 1000, raw,   // 1/12: h = flygplatsens höjd (m) T: m.temp, Td: m.dewp,
     dd: m.wdir === "VRB" ? null : m.wdir, ff: m.wspd, fx: m.wgst || null, vis: cav ? 9999 : sm ? +sm[1] : null, wx: m.wxString || "",
     cl: cav ? [] : (m.clouds || []).map(c => [c.cover, c.base]) , vv: /\sVV(\d{3})/.test(raw) ? +raw.match(/\sVV(\d{3})/)[1] * 100 : null };
 }

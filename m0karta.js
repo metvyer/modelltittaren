@@ -264,9 +264,17 @@ async function m0Uppdatera() {
     if (t + 1 < M0F.nt) setTimeout(() => { if (hamtnr === M0F.hamtar) { m0Falt(M0F.v, t + 1).catch(() => {}); if (M0F.v2 && M0F.v2 !== "=") m0Falt(M0F.v2, t + 1).catch(() => {}); } }, 300);
   } catch (e) { if (hamtnr === M0F.hamtar) m0Status("Kunde inte hämta (" + e.message + ")."); }
 }
+// 1/12: molnbas över havet (MSL) = bas + modellens markhöjd (terrang.js), om valt i förklaringen
+function m0Visdata() {
+  const d = M0F.data, o = M0F.o; if (!d || !o || M0F.v !== "bas" || typeof basMsl === "undefined" || !basMsl || !TERR.h) return d;
+  if (M0F.mslAv === d) return M0F.msl;
+  const u = new Float32Array(d.length);
+  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const i = y * o.nx + x, th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); u[i] = isFinite(d[i]) && isFinite(th) ? d[i] + th * 3.28084 : NaN; }
+  M0F.mslAv = d; M0F.msl = u; return u;
+}
 function m0Rita() {
   if (typeof VV !== "undefined" && VV.pa && VV.par === "jmf" && typeof vvRita === "function") setTimeout(vvRita, 0);   // 23/11: VViS − modell foljer faltet
-  const g = $("kM0"); g.textContent = ""; const o = M0F.o, d = M0F.data; if (lage !== "m0" || !o || !d) return;
+  const g = $("kM0"); g.textContent = ""; const o = M0F.o, d = m0Visdata(); if (lage !== "m0" || !o || !d) return;
   const pa = M0P[M0F.v], K = pa.klass, F = m0Farger(M0F.v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
   const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data, stigande = K[K.length - 1] > K[0];
@@ -307,7 +315,7 @@ function m0Rita() {
 }
 function m0Forklaring() {
   const f = $("m0Forkl"), pa = M0P[M0F.v], fa = m0Farger(M0F.v); f.textContent = "";
-  if (M0F.v === "bas" && typeof basForklaring === "function") basForklaring(f, () => { m0Rita(); m0Forklaring(); });
+  if (M0F.v === "bas" && typeof basForklaring === "function") basForklaring(f, () => { m0Rita(); m0Forklaring(); }, true);
   else
   pa.klass.forEach((k, i) => { const sp = document.createElement("span"), ii = document.createElement("i"); ii.style.background = fa[i];
     sp.append(ii, pa.tat && k % pa.tat ? "" : (pa.lagre ? "< " : "≥ ") + k.toLocaleString("sv-SE") + (pa.enh ? " " + pa.enh : "")); if (pa.tat) sp.className = "tat"; f.appendChild(sp); });
@@ -349,6 +357,7 @@ function m0Tips(e) {
   const fmt = (w, pa) => isFinite(w) ? (pa.enh === "ft" || pa.enh === "m" || pa.enh === "FL" || Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(1).replace(".", ",")) + (pa.enh ? " " + pa.enh : "") : "–";
   const i = y * o.nx + x, pa = M0P[M0F.v];
   let t = pa.namn + ": " + (isFinite(d[i]) ? fmt(d[i], pa) : M0F.v === "bas" ? "inga moln" : "–");
+  if (M0F.v === "bas" && isFinite(d[i]) && typeof terrH === "function") { const th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); if (isFinite(th)) t += " över marken = " + Math.round(d[i] + th * 3.28084) + " ft över havet (modellens mark " + th + " m)"; }   // 1/12
   if (M0F.v === "isb") { const f = m0Cache.get([M0F.dtg, "isbFL", M0F.t, o.y0, o.y1, o.x0, o.x1].join(":")); if (f && isFinite(f[i])) t += " på FL" + p3(Math.round(f[i] / 5) * 5); }
   if (M0F.v2 && M0F.v2 !== "=" && M0F.data2) t += "\n" + M0P[M0F.v2].namn + ": " + fmt(M0F.data2[i], M0P[M0F.v2]);
   const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s);

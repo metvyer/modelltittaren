@@ -494,6 +494,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <button class="sek liten" id="kamKnapp" aria-pressed="false" title="Webbkameror (Windy.com) i kartutsnittet. Hovra = bild, klick = kamerans sida.">📷 Kameror</button>
     <button class="sek liten" id="vvisKnapp" aria-pressed="false" title="Vägväder från Trafikverkets VViS-stationer (vägtemp, luft, daggpunkt, vind, sikt, nederbördstyp, halkrisk). Observationer – gäller nu, inte kartans prognostid.">🛣 Vägväder</button><select id="vvisPar" class="liten" hidden title="Vad stationerna färgas efter. Halkrisk: röd = is/snö rapporterad eller underkylt regn, orange = vägtemp < +0,5 och vägtemp ≤ daggpunkt eller fukt/nederbörd (nu eller inom 3 h), gul = vägtemp ≤ +1 och nära daggpunkten, grön = ingen tydlig risk. VViS − modell: jämför med fältet i Karta MBR0."></select><select id="vvisH" class="liten" hidden title="Hur långt bakåt diagrammet i hovringsrutan visar (stationens mätningar). Modellens yttemp finns bara ca 1 dygn bakåt."><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select>
     <button class="sek liten" id="konradKnapp" aria-pressed="false">⚡ KONRAD3D</button>
+    <select id="terrLage" class="liten" title="Modellens terräng (MEPS 2,5 km): skuggad relief och höjdkurvor ovanpå fälten, eller höjden i färg under fälten. Modellhöjden visas också efter koordinaten när du pekar i kartan."></select>
     <button class="sek liten" id="qffKnapp" aria-pressed="false" title="Isobarer (marktryck QFF, MEPS medlem 0) ovanpå kartan.">〰 Isobarer</button><select id="qffSteg" class="liten" hidden title="Avstånd mellan isobarerna"><option value="2">2 hPa</option><option value="5">5 hPa</option><option value="10">10 hPa</option></select>
     <button class="sek liten" id="formAter" hidden title="Kartrutans form: dra i nedre högra hörnet (⇲) för att ändra bredd och höjd – sparas per flik. Den här knappen återställer fliken.">⇲ Återställ form</button>
     <button class="sek liten" id="bildKnapp" aria-pressed="false" title="Bildspel: spara vyer i förväg (flik, tid, zoom, ritade linjer, mätning, anteckning) och bläddra fram dem – t.ex. under en sändning. Sparas i webbläsaren och med din sändning.">🖼 Bilder</button>
@@ -1649,6 +1650,7 @@ function tolkaMetar(raw) {
   const vd = raw.match(/\b(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?KT\b/), ff = vd ? +vd[2] : NaN, gg = vd && vd[3] ? +vd[3] : NaN, dd = vd && vd[1] !== "VRB" && +vd[2] > 0 ? +vd[1] : NaN;
   return { lager, vv, inga: cavok || nsc, sikt, tc, tcMinus, ff, gg, dd };
 }
+const FLYG_HOJD = {};
 async function hamtaMetar(icao, timmar) {
   const k = icao + ":" + timmar, c = metarCache.get(k); if (c && Date.now() - c.t < METAR_TTL) return c.obs;
   const q = "?ids=" + icao + "&format=json&hours=" + timmar;
@@ -1661,6 +1663,7 @@ async function hamtaMetar(icao, timmar) {
     } catch (e) {}
   }
   if (!Array.isArray(data)) return null;
+  { const e = data.find(o => isFinite(o.elev)); if (e) FLYG_HOJD[icao] = e.elev; }   // 1/12: flygplatsens höjd (m) - jämförs med modellens
   const obs = data.filter(o => o.rawOb && o.obsTime).map(o => ({ t: o.obsTime * 1000, raw: o.rawOb, ...tolkaMetar(o.rawOb) })).sort((a, b) => a.t - b.t);
   metarCache.set(k, { t: Date.now(), obs }); return obs;
 }
@@ -1963,6 +1966,9 @@ function rita() {
   // info
   const d0 = new Date(t0);
   $("iRuta").textContent = isFinite(M.glat) ? M.glat.toFixed(3) + "N " + M.glon.toFixed(3) + "E, " + avstand(M.lat, M.lon, M.glat, M.glon).toFixed(1) + " km från punkten, modellens markhöjd " + Math.round(M.terr) + " m (ruta y=" + M.iy + " x=" + M.ix + ")" : "–";
+  // 1/12: flygplatsens verkliga höjd mot modellens markhöjd (terrang.js / METAR-hämtningens elev)
+  if (isFinite(M.terr) && M.metarIcao && isFinite(FLYG_HOJD[M.metarIcao])) { const h = FLYG_HOJD[M.metarIcao], d = Math.round(M.terr - h);
+    $("iRuta").textContent += " · " + M.metarIcao + " ligger på " + Math.round(h) + " m – modellen " + (d > 0 ? "+" : "") + d + " m" + (Math.abs(d) >= 50 ? (d > 0 ? " (modellen för hög)" : " (modellen för låg)") : ""); }
   const kt = $("iKorning"); kt.textContent = M.dtg + " (+0 = " + d0.getUTCDate() + "/" + (d0.getUTCMonth() + 1) + " " + p2(d0.getUTCHours()) + "Z)";
   if (M.nyFinns) kt.insertAdjacentHTML("beforeend", ' <span class="nyfinns">– Ny körning ' + M.nyFinns + ' finns, tryck Hämta</span>');
   if (M.vald) { kt.insertAdjacentHTML("beforeend", ' <span class="vald">– vald körning</span>'); }
@@ -2901,7 +2907,9 @@ function startaKarta() {
   svg.addEventListener("pointermove", e => {
     kartTips(e);
     const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y);
-    $("kartPos").textContent = ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E";
+    // 1/12: modellens markhöjd (terrang.js) efter koordinaten - "hav" i havsrutor
+    const th = typeof terrH === "function" ? terrH(p.x, KY - 1 - p.y) : NaN, tl = isFinite(th) ? terrL(p.x, KY - 1 - p.y) : NaN;
+    $("kartPos").textContent = ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E" + (isFinite(th) ? " · modellen " + (tl < 50 && th < 5 ? "hav" : th + " m") : "");
     if (!pek.has(e.pointerId) || !drag) return;
     pek.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pek.size >= 2 && drag.nyp) {
@@ -3107,9 +3115,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261201-1200"></script>
+<script src="sannolikhet.js?v=20261201-1230"></script>
 <script src="kombo.js?v=20261201-1200"></script>
-<script src="m0karta.js?v=20261201-0935"></script>
+<script src="m0karta.js?v=20261201-1230"></script>
 <script src="taf.js?v=20261125-2220"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
@@ -3125,7 +3133,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="obsv.js?v=20261130-1120"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261130-1415"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="terrang.js?v=20261201-1230"></script><script src="obsv.js?v=20261201-1230"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261130-1415"></script>
 <script src="fall.js?v=20261124-2050"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>
