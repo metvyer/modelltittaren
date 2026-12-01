@@ -9,6 +9,73 @@
  "utvardering": {
   "poang": {
    "antal": 18,
+   "amd_behov": 10,
+   "amd": [
+    {
+     "metar": "METAR ESMS 010850Z 20011KT 3200 BR OVC002 05/05 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 010920Z 20011KT 5000 BR BKN005 05/05 Q1025",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 010950Z 19011KT 4500 BR BKN005 BKN008 05/04 Q1025",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011020Z 19010KT 5000 BR SCT005 BKN007 06/05 Q1025",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011050Z 20012KT 8000 SCT008 06/05 Q1025",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011150Z 19012KT 8000 BKN010 06/04 Q1025",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011320Z 19011KT 8000 SCT006 05/04 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011350Z 19012KT 9999 FEW007 05/03 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011420Z 18011KT 9999 FEW007 05/03 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 011450Z 18010KT CAVOK 05/03 Q1024",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
    "sikt": 13,
    "tak": 9,
    "vind": 18,
@@ -111,6 +178,7 @@
    "tak_proc": 50,
    "vind_proc": 100,
    "vader_proc": 50,
+   "amd_proc": 44,
    "total_proc": 68
   },
   "kommentar": "Dimman i början och förbättringen 08–10Z kom precis enligt förslaget, och vinden stämde. Upptorkningen gick sedan snabbare och längre än väntat: efter 10Z låg basen på 700–1000 ft eller spridda moln och sikten 8–10 km, och vid 15Z var det CAVOK, medan förslaget behöll BKN005 och TEMPO 3000 BR. Eftermiddagen blev alltså för pessimistisk – här var ensemblens torrare eftermiddag närmare än förslaget."

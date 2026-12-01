@@ -9,6 +9,27 @@
  "utvardering": {
   "poang": {
    "antal": 18,
+   "amd_behov": 3,
+   "amd": [
+    {
+     "metar": "METAR ESIB 011350Z 19011KT 3500 -DZ BR SCT004 BKN005 06/06 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011420Z 19012KT 4000 -DZ BKN005 06/06 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011450Z 19014KT 4500 -DZ BKN005 06/05 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
    "sikt": 15,
    "tak": 18,
    "vind": 18,
@@ -74,6 +95,7 @@
    "tak_proc": 100,
    "vind_proc": 100,
    "vader_proc": 56,
+   "amd_proc": 83,
    "total_proc": 85
   },
   "kommentar": "Molntak och vind träffade hela dagen: basen låg på 500–700 ft och vinden kring 15 KT från syd, som förslaget sa. Däremot fortsatte duggregnet hela dagen i stället för att upphöra (NSW efter 09–11Z), och mot slutet sjönk sikten till 3500–4500 m i duggregn och dis, vilket inte fanns med. Ensemblens ökande duggregnssannolikhet efter 13Z var alltså en riktig signal."

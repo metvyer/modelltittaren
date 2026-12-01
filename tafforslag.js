@@ -35,6 +35,8 @@ function tfRita() {
       h += '<div class="tfRub">Utvärdering mot METAR (' + (q.antal || 0) + ' observationer)</div><div class="tfText">Sikt ' + q.sikt_proc + ' % · molntak ' + q.tak_proc + ' % · vind ' + q.vind_proc + ' % · väder ' + q.vader_proc + ' %' +
         (q.tak_optimistisk || q.sikt_optimistisk ? ' · för optimistisk: tak ' + (q.tak_optimistisk || 0) + ', sikt ' + (q.sikt_optimistisk || 0) : '') +
         (q.tak_pessimistisk || q.sikt_pessimistisk ? ' · för pessimistisk: tak ' + (q.tak_pessimistisk || 0) + ', sikt ' + (q.sikt_pessimistisk || 0) : '') + '</div>' +
+        (q.amd_proc != null ? '<div class="tfText" title="Civila ändringskriterier: tak 100/200/500/1000/1500 ft, sikt 150/350/600/800/1500/3000/5000 m, vind ±10 kt/60°/by 10 kt, FZ/TS/måttlig nederbörd. FEW/SCT räknas inte.">AMD-koll: ' + q.amd_proc + ' % av observationerna utan AMD-behov' + (q.amd_behov ? ' (' + q.amd_behov + ' hade krävt AMD)' : '') + '</div>' : '') +
+        ((q.amd || []).length ? '<details><summary class="karttips">Hade krävt AMD (' + q.amd.length + ')</summary><pre class="tfTaf" style="font-size:11px">' + q.amd.map(x => tfEsc(x.metar) + "  ← " + x.skal.join(", ")).join("\n") + '</pre></details>' : '') +
         (u.kommentar ? '<div class="tfText">' + tfEsc(u.kommentar).replace(/\n/g, "<br>") + '</div>' : '') +
         ((q.missar || []).length ? '<details><summary class="karttips">Missar (' + q.missar.length + ')</summary><pre class="tfTaf" style="font-size:11px">' + q.missar.map(x => tfEsc(x.metar) + "  ← " + x.miss.join(", ")).join("\n") + '</pre></details>' : ''); }
     mer.innerHTML = h; d.appendChild(mer);

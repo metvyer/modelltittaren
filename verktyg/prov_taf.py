@@ -21,4 +21,13 @@ ok("poäng: kortform 0810 = 08-10Z, inte sikt 810 m", g[1]["fran"] == 1920 and g
 ok("poäng: PROB30 TEMPO 0811", g[2]["typ"] == "PROB30 TEMPO" and g[2]["fran"] == 1920 and g[2]["till"] == 2100, g[2])
 s, e, g = T.las_taf("TAF ESSA 302300Z 3100/0106 20010KT 9999 BKN012 BECMG 2302 OVC008")
 ok("poäng: kortform över dygnsgräns (23-02Z)", g[1]["fran"] == 31 * 1440 + 23 * 60 and g[1]["till"] == 32 * 1440 + 2 * 60, g[1])
+# 1/12 kväll: AMD-koll (Jakobs exempel: 500 ft med TEMPO 900 ft, det blir 1000 ft -> AMD; TEMPO 1000 klarar 1400; SCT spelar ingen roll)
+A = "TAF ESDF 010500Z 0106/0115 20010KT 9999 BKN005 TEMPO 0106/0115 BKN009"
+M = lambda r: ["METAR ESDF 0108" + r + " Q1020"]
+ok("amd: TEMPO 900, blir OVC010 -> AMD tak", T.poang(A, M("20Z 20010KT 9999 OVC010 04/03"))["amd"][0]["skal"] == ["tak"])
+ok("amd: TEMPO 1000, blir BKN014 -> ingen AMD", T.poang(A.replace("BKN009", "BKN010"), M("20Z 20010KT 9999 BKN014 04/03"))["amd_behov"] == 0)
+ok("amd: SCT009 i TAF, blir SKC (tak 1500+ i båda) -> ingen AMD", T.poang("TAF ESDF 010500Z 0106/0115 20010KT 9999 SCT009", M("20Z 20010KT 9999 SKC 04/03"))["amd_behov"] == 0)
+ok("amd: sikt 0400 -> 0300 passerar 350 m", T.poang("TAF ESDF 010500Z 0106/0115 20010KT 0400 FG VV001", M("20Z 20010KT 0300 FG VV001 04/03"))["amd"][0]["skal"] == ["sikt"])
+ok("amd: -RA ingen AMD, RA (måttlig) start = AMD", T.poang(A, M("20Z 20010KT 9999 -RA BKN005 04/03"))["amd_behov"] == 0 and T.poang(A, M("20Z 20010KT 9999 RA BKN005 04/03"))["amd"][0]["skal"] == ["väder"])
+ok("amd: vind 20010 -> 20022 (+12 kt) = AMD", T.poang(A, M("20Z 20022KT 9999 BKN005 04/03"))["amd"][0]["skal"] == ["vind"])
 print("Alla prov ok" if not fel else f"{fel} prov FEL"); sys.exit(1 if fel else 0)

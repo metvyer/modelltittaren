@@ -9,6 +9,65 @@
  "utvardering": {
   "poang": {
    "antal": 18,
+   "amd_behov": 9,
+   "amd": [
+    {
+     "metar": "METAR ESDF 010620Z 21011KT 0200 R01/1200N R19/1000N -DZ FG VV001 04/03 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 010650Z 21009KT 0200 R01/1200N R19/1200V1700D -DZ FG VV001 04/03 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 010720Z 22011KT 0200 R01/0900N R19/1000N -DZ FG VV001 04/03 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 010750Z 22010KT 0200 R01/1100N R19/1000N FG VV001 04/04 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 010820Z 21010KT 0200 R01/0900N R19/1000N FG VV001 04/04 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 011020Z 21010KT 0400 R01/1100D R19/1200N FG OVC001 04/04 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 011050Z 21009KT 0200 R01/0500N R19/0600N FG OVC001 05/04 Q1025",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 011120Z 21009KT 190V250 0200 R01/0550N R19/0750N FG OVC001 05/04 Q1025",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 011150Z 22009KT 0500 R01/0900V1400U R19/1200N FG OVC001 05/05 Q1024",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
    "sikt": 16,
    "tak": 16,
    "vind": 18,
@@ -85,6 +144,7 @@
    "tak_proc": 89,
    "vind_proc": 100,
    "vader_proc": 56,
+   "amd_proc": 50,
    "total_proc": 84
   },
   "kommentar": "Dimman hölls rätt in i grundläget, och molntak och sikt stämde väl större delen av dagen. Dimman låg dock kvar ända till 12Z, längre än förslagets BECMG 08–10, så några observationer runt 10–11Z blev för optimistiska. Vädret föll främst på att -DZ i dimman på morgonen inte var med och att BR låg kvar efter att sikten blivit god."

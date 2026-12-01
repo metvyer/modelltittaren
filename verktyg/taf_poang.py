@@ -10,9 +10,45 @@
 #           och ingen tillåten grupp har by inom 10 kt
 #   väder:  nederbörd ja/nej och dimma/dis (FG/BR) ja/nej
 # Dessutom: "för optimistisk" (METAR sämre än alla tillåtna) och "för pessimistisk" (bättre än alla) för sikt och tak.
+# 1/12 kväll (Jakob): AMD-KOLL per METAR enligt de civila ändringskriterierna (ICAO Annex 3 / EU 2017/373). METAR kräver
+# AMD om INGET tillåtet läge ligger i samma intervall för: tak (lägsta BKN/OVC/VV) 100/200/500/1000/1500 ft, sikt
+# 150/350/600/800/1500/3000/5000 m, vind (medel ±10 kt, riktning ±60° vid >= 10 kt, by ±10 kt vid medel >= 15 kt) och
+# betydande väder (FZ-, TS, SQ, FC, måttlig/kraftig nederbörd - början, slut eller ändrad intensitet). FEW/SCT räknas aldrig.
+# Ger "amd_behov" (antal METAR), "amd_proc" (andel UTAN AMD-behov) och "amd" (lista METAR + skäl).
 import re, sys, json
 
 SIKT_K = [800, 1500, 3000, 5000]; TAK_K = [200, 500, 1000, 1500]
+AMD_SIKT = [150, 350, 600, 800, 1500, 3000, 5000]; AMD_TAK = [100, 200, 500, 1000, 1500]
+
+def betydande(w):
+    """Mängd av AMD-väder i en väderlista: FZ, TS, SQ, FC, NB (måttlig), NB+ (kraftig). Lätt nederbörd räknas inte."""
+    ut = set()
+    for x in w:
+        if x.startswith("VC"): continue
+        if "FZ" in x: ut.add("FZ")
+        if "TS" in x: ut.add("TS")
+        if "SQ" in x: ut.add("SQ")
+        if "FC" in x: ut.add("FC")
+        if NB.search(x.replace("SH", "")) and not x.startswith("-"): ut.add("NB+" if x.startswith("+") else "NB")
+    return ut
+
+def amd_skal(m, L):
+    """Skäl till AMD för en METAR mot tillåtna lägen L (tom lista = ingen AMD)."""
+    sk = []
+    if "sikt" in m and klass(m["sikt"], AMD_SIKT) not in [klass(l.get("sikt", 9999), AMD_SIKT) for l in L]: sk.append("sikt")
+    if klass(m["tak"], AMD_TAK) not in [klass(l.get("tak", 99999), AMD_TAK) for l in L]: sk.append("tak")
+    if "ff" in m:
+        ok = False
+        for l in L:
+            if "ff" not in l: ok = True; break
+            dok = m.get("dd") is None or l.get("dd") is None or max(m["ff"], l["ff"]) < 10 or min(abs(m["dd"] - l["dd"]), 360 - abs(m["dd"] - l["dd"])) < 60
+            sok = abs(m["ff"] - l["ff"]) < 10
+            mg, lg = (m.get("fx") or m["ff"]), (l.get("fx") or l["ff"])
+            gok = max(m["ff"], l["ff"]) < 15 or abs(mg - lg) < 10
+            if dok and sok and gok: ok = True; break
+        if not ok: sk.append("vind")
+    if betydande(m["wx"]) not in [betydande(l.get("wx", [])) for l in L]: sk.append("väder")
+    return sk
 klass = lambda v, g: sum(1 for x in g if v >= x)   # 0 = sämst
 NB = re.compile(r"(RA|SN|DZ|SG|PL|GR|GS|UP|SH)")
 
@@ -91,7 +127,7 @@ def poang(taf_txt, metar_rader):
     start, slut, gr = las_taf(taf_txt)
     met = [m for m in (las_metar(r) for r in metar_rader) if m and start <= m["t"] < slut]
     met.sort(key=lambda m: m["t"])
-    res = {"antal": len(met), "sikt": 0, "tak": 0, "vind": 0, "vader": 0, "sikt_optimistisk": 0, "sikt_pessimistisk": 0, "tak_optimistisk": 0, "tak_pessimistisk": 0, "missar": []}
+    res = {"antal": len(met), "amd_behov": 0, "amd": [], "sikt": 0, "tak": 0, "vind": 0, "vader": 0, "sikt_optimistisk": 0, "sikt_pessimistisk": 0, "tak_optimistisk": 0, "tak_pessimistisk": 0, "missar": []}
     for m in met:
         L = tillatna(gr, m["t"]); miss = []
         if "sikt" in m:
@@ -115,8 +151,11 @@ def poang(taf_txt, metar_rader):
         if any(nb(m["wx"]) == nb(l.get("wx", [])) and dim(m["wx"]) == dim(l.get("wx", [])) for l in L): res["vader"] += 1
         else: miss.append("väder")
         if miss: res["missar"].append({"metar": m["raa"], "miss": miss})
+        sk = amd_skal(m, L)
+        if sk: res["amd_behov"] += 1; res["amd"].append({"metar": m["raa"], "skal": sk})
     n = max(1, len(met))
     for e in ("sikt", "tak", "vind", "vader"): res[e + "_proc"] = round(100 * res[e] / n)
+    res["amd_proc"] = round(100 * (len(met) - res["amd_behov"]) / n)
     res["total_proc"] = round((res["sikt_proc"] + res["tak_proc"] + res["vind_proc"] + res["vader_proc"]) / 4)
     return res
 

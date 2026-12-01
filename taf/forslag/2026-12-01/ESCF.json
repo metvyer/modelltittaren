@@ -1,42 +1,52 @@
 {
-  "icao": "ESCF",
-  "namn": "Malmen",
-  "datum": "2026-12-01",
-  "utfardad": "010500Z",
-  "korning": "20261201T00Z",
-  "taf": "TAF ESCF 010500Z 0106/0115 21010KT 9999 OVC009 TEMPO 0106/0110 BKN006 PROB40 0107/0111 6000 -RA BKN006 BECMG 0110/0112 BKN012 TEMPO 0112/0115 BKN008",
-  "motivering": "Ensemblen ger regn 07–10Z (80–100 %) och en molnbas som stiger snabbt från 650 ft kl 06Z till 3000–5000 ft under förmiddagen. Den stiger alltså även under regnet, och därefter ligger basen kring 1500 ft. Observationerna stämmer dåligt med detta, eftersom Malmen har haft obruten OVC008–009 sedan midnatt och SMHI-stationerna runt om rapporterar baser mellan 70 och 270 m. Radarn visar inga ekon kring Linköping just nu, och närmaste regn ligger över Västsverige. Jag tror därför att modellen lyfter molnen för tidigt och att den är för säker på regnet. Jag behåller OVC009 som grundläge med TEMPO BKN006 och ger regnet bara PROB40. Ett försiktigt lyft till BKN012 framåt middag har jag med eftersom temperaturen enligt prognosen stiger till omkring 4 °C och vinden ger viss omblandning, men med TEMPO tillbaka till BKN008. Störst är osäkerheten om stratusen alls lättar under dagen.",
-  "utvardering": {
-    "poang": {
-      "antal": 18,
-      "sikt": 18,
-      "tak": 17,
-      "vind": 18,
-      "vader": 17,
-      "sikt_optimistisk": 0,
-      "sikt_pessimistisk": 0,
-      "tak_optimistisk": 0,
-      "tak_pessimistisk": 1,
-      "missar": [
-        {
-          "metar": "METAR ESCF 010620Z 21008KT 9999 OVC010 02/02 Q1020",
-          "miss": [
-            "tak"
-          ]
-        },
-        {
-          "metar": "METAR ESCF 010650Z 21008KT 9999 -RA OVC009 03/02 Q1021",
-          "miss": [
-            "väder"
-          ]
-        }
-      ],
-      "sikt_proc": 100,
-      "tak_proc": 94,
-      "vind_proc": 100,
-      "vader_proc": 94,
-      "total_proc": 97
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-01",
+ "utfardad": "010500Z",
+ "korning": "20261201T00Z",
+ "taf": "TAF ESCF 010500Z 0106/0115 21010KT 9999 OVC009 TEMPO 0106/0110 BKN006 PROB40 0107/0111 6000 -RA BKN006 BECMG 0110/0112 BKN012 TEMPO 0112/0115 BKN008",
+ "motivering": "Ensemblen ger regn 07–10Z (80–100 %) och en molnbas som stiger snabbt från 650 ft kl 06Z till 3000–5000 ft under förmiddagen. Den stiger alltså även under regnet, och därefter ligger basen kring 1500 ft. Observationerna stämmer dåligt med detta, eftersom Malmen har haft obruten OVC008–009 sedan midnatt och SMHI-stationerna runt om rapporterar baser mellan 70 och 270 m. Radarn visar inga ekon kring Linköping just nu, och närmaste regn ligger över Västsverige. Jag tror därför att modellen lyfter molnen för tidigt och att den är för säker på regnet. Jag behåller OVC009 som grundläge med TEMPO BKN006 och ger regnet bara PROB40. Ett försiktigt lyft till BKN012 framåt middag har jag med eftersom temperaturen enligt prognosen stiger till omkring 4 °C och vinden ger viss omblandning, men med TEMPO tillbaka till BKN008. Störst är osäkerheten om stratusen alls lättar under dagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 1,
+   "amd": [
+    {
+     "metar": "METAR ESCF 010620Z 21008KT 9999 OVC010 02/02 Q1020",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 17,
+   "vind": 18,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESCF 010620Z 21008KT 9999 OVC010 02/02 Q1020",
+     "miss": [
+      "tak"
+     ]
     },
-    "kommentar": "Mycket bra träff: stratusen låg kvar på 800–1000 ft hela perioden precis som grundläget OVC009 sa, och vinden stämde. Det enda som missades var lätt regn kring 07Z, som bara låg som PROB40 med sänkt sikt – regnet kom men sikten förblev 9999. Bedömningen att modellen lyfte molnen för tidigt var rätt."
-  }
+    {
+     "metar": "METAR ESCF 010650Z 21008KT 9999 -RA OVC009 03/02 Q1021",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 94,
+   "amd_proc": 94,
+   "total_proc": 97
+  },
+  "kommentar": "Mycket bra träff: stratusen låg kvar på 800–1000 ft hela perioden precis som grundläget OVC009 sa, och vinden stämde. Det enda som missades var lätt regn kring 07Z, som bara låg som PROB40 med sänkt sikt – regnet kom men sikten förblev 9999. Bedömningen att modellen lyfte molnen för tidigt var rätt."
+ }
 }

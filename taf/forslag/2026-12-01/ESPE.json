@@ -9,6 +9,127 @@
  "utvardering": {
   "poang": {
    "antal": 18,
+   "amd_behov": 18,
+   "amd": [
+    {
+     "metar": "METAR ESPE 010620Z AUTO 00000KT 1000 0800// R11/P2000N R29/P2000N BR VV005 M07/M07 Q1010",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010650Z 00000KT 2000 SG VV004 M07/M07 Q1011",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010720Z 00000KT 2000 -SG BR VV003 M06/M07 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010750Z 00000KT 2000 -SG BR VV004 M06/M07 Q1011",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010820Z 00000KT 2000 -SG SN VV007 M06/M07 Q1011",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010850Z 00000KT 2000 -SG SN VV009 M06/M07 Q1011",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010920Z 31002KT 3000 -SG -SN VV010 M06/M07 Q1010 RESN",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010950Z 29001KT 3900 -SG -SN BKN015 M06/M07 Q1010",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011020Z 28001KT 9999 -SG SCT038 M07/M07 Q1010",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011050Z 28002KT 9999 BKN024 M07/M08 Q1011",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011120Z AUTO 29001KT 9999 OVC023/// M06/M07 Q1011 REFZDZ",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011150Z AUTO VRB01KT 9999 OVC023/// M06/M06 Q1011",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011220Z AUTO 00000KT 9999 SCT022/// OVC028/// M06/M06 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011250Z AUTO VRB01KT 9999 OVC026/// M06/M06 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011320Z AUTO 24001KT 9999 BKN022/// OVC032/// M06/M06 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011350Z AUTO 00000KT 9999 OVC019/// M06/M07 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011420Z AUTO 00000KT 9999 OVC018/// M07/M07 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011450Z AUTO 00000KT 9999 OVC016/// M06/M07 Q1011",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
    "sikt": 8,
    "tak": 3,
    "vind": 18,
@@ -144,6 +265,7 @@
    "tak_proc": 17,
    "vind_proc": 100,
    "vader_proc": 67,
+   "amd_proc": 0,
    "total_proc": 57
   },
   "kommentar": "Vinden stämde men både molntak och sikt blev för pessimistiska. Snöbyarna och vertikala sikten 300–1000 ft kom på morgonen, men redan från 10Z klarnade det upp till 9999 och molnbas på 1600–3800 ft, medan förslaget låg kvar på OVC004–005 hela dagen. Nederbörden var dessutom kornsnö (SG) snarare än snö."

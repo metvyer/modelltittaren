@@ -9,6 +9,99 @@
  "utvardering": {
   "poang": {
    "antal": 18,
+   "amd_behov": 14,
+   "amd": [
+    {
+     "metar": "METAR ESPA 010620Z COR 00000KT 4000 -FZDZ BR SCT003 BKN005 M02/M02 Q1012",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010650Z COR VRB01KT 4000 -FZDZ BR SCT003 BKN005 M02/M02 Q1012",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010720Z VRB01KT 4000 -FZDZ BR BKN006 M01/M01 Q1011",
+     "skal": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010750Z 04002KT 4000 -FZDZ BR SCT003 BKN008 M01/M01 Q1011",
+     "skal": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010820Z COR 02003KT 3000 -FZRA BR SCT002 BKN004 M01/M01 Q1011 REFZDZ",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010850Z 35004KT 3000 -FZRA BR SCT002 BKN004 M01/M01 Q1011",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010920Z 35005KT 3000 -FZRA BR SCT003 BKN006 M01/M01 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 010950Z 35005KT 5000 -FZRA BKN002 BKN004 M00/M00 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011020Z 35005KT 5000 -FZRA SCT002 BKN003 M00/M00 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011050Z 34005KT 6000 -FZRA SCT002 BKN003 M01/M01 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011120Z 35004KT 7000 -FZRA SCT002 BKN003 M01/M01 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011150Z 32005KT 6000 -FZDZ BR OVC002 M02/M02 Q1010",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011420Z 32007KT 4500 BR OVC003 M03/M03 Q1011",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 011450Z COR 32008KT 3500 BR OVC003 M03/M03 Q1011",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
    "sikt": 9,
    "tak": 13,
    "vind": 18,
@@ -105,6 +198,7 @@
    "tak_proc": 72,
    "vind_proc": 100,
    "vader_proc": 83,
+   "amd_proc": 22,
    "total_proc": 76
   },
   "kommentar": "Vind och väder träffade någorlunda, men nederbördstypen blev fel: det blev underkylt duggregn och underkylt regn i stället för snö, och förslaget hade bara -FZDZ som PROB30. Molnbasen låg lägre än grundläget OVC004 i början (BKN002–003 från morgonen) och sikten var bättre än 2000 BR på eftermiddagen, så sikten blev ofta för pessimistisk."
