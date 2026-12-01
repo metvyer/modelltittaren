@@ -116,6 +116,7 @@ function komboNyPeriod(K) {
   const k = komboNyckel(K); if (P.komboSenast === k) return;
   P.komboSenast = k; P.fragar = false; clearTimeout(P.komboTimer);
   if (!fav) { status("Perioden eller tidssteget har ändrats – tryck Hämta fält för att räkna " + K.namn + "."); return; }
+  if (P.detalj && typeof favDetaljPeriod === "function") { favDetaljPeriod(); return; }   // 1/12: Detalj - oversikt + detaljruta
   status(K.namn + ": ny period – hämtar strax …");
   P.komboTimer = setTimeout(() => { if (komboAktiv() !== K || P.upptagen || komboNyckel(K) !== k) return; P.komboSenast = ""; komboHamta(false); }, 1200);
 }

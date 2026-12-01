@@ -351,6 +351,31 @@ function berakna() {
   if (y1 < y0 || x1 < x0) return null;
   return { v: P.vOverride || $("pParam").value, s, y0, y1, x0, x1, ny: (y1 - y0) / s + 1, nx: (x1 - x0) / s + 1, lat, lon };
 }
+// 1/12 (Jakob): i Favoriter med Detalj galler pStorlek/pUppl detaljrutan. medOversikt kor fn med oversiktens
+// instaellningar (de sparade i P.detaljSpar), sa att oversikten utanfor detaljen ocksa far nya timmar.
+function medOversikt(fn) {
+  if (!(fav && P.detalj && P.detaljSpar)) return fn();
+  const st = $("pStorlek").value, up = $("pUppl").value; $("pStorlek").value = P.detaljSpar.pStorlek; $("pUppl").value = P.detaljSpar.pUppl;
+  let r; try { r = fn(); } catch (e) { $("pStorlek").value = st; $("pUppl").value = up; throw e; }
+  if (r && typeof r.then === "function") return r.finally(() => { $("pStorlek").value = st; $("pUppl").value = up; });
+  $("pStorlek").value = st; $("pUppl").value = up; return r;
+}
+// 1/12: ny period i Favoriter med Detalj - detaljrutan hamtar sina nya timmar i 2,5 km (fran met.no, som nar man
+// tryckte Detalj), kombinationer (Snodrev m.fl.) hamtar aven oversikten (10 km). Vanliga falt: oversikten laddas av svAuto.
+let favPerSenast = "";
+async function favDetaljPeriod() {
+  if (!fav || !P.detalj || P.upptagen) return;
+  const k = [P.dtg, $("pParam").value, $("pKombo").value, $("pFran").value, $("pTill").value, $("pDt").value, P.detalj.lat, P.detalj.lon].join(":");
+  if (k === favPerSenast) return; favPerSenast = k;
+  P.fragar = false;
+  if (typeof komboAktiv === "function" && komboAktiv()) {
+    await medOversikt(() => komboHamta(false));
+    if (!P.fragar) await komboHamta(false);
+  } else {
+    const o0 = berakna(); if (!o0 || !P.dtg) return;
+    if (saknadeTimmar({ ...o0, dtg: P.dtg }, periodTimmar().lista).length) await favDetaljHamta();
+  }
+}
 function ritaOmrade() {
   const g = $("kOmr"); g.textContent = ""; if (lage !== "p") return;
   const o = berakna(); if (!o) return;
@@ -720,6 +745,10 @@ async function svAuto() {
     // nytt fonster/inkognito: ingen korning kand an -> leta senaste (ett litet anrop), sa Sverigeoversikten kan visas direkt
     if (!P.dtg && $("pKorningVal").value === "senaste") { try { await aktivKorning(); } catch (e) { return; } }
     if (!P.dtg) return;
+    // 1/12: Favoriter med Detalj - oversikten (forhamtad) far ocksa de nya timmarna, inte bara detaljrutan
+    if (fav && P.detalj && P.detaljSpar) { const oO = medOversikt(berakna), idx0 = await svIndex();
+      if (oO && idx0 && idx0.v.includes(oO.v) && idx0.dtg === P.dtg) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
+        if (sk.length) { const r = await medOversikt(() => svFas(oo, sk)); if (r && r.antal) { await probVisa(); ritaOmrade(); } } } }
     const o0 = berakna(); if (!o0) return;
     const o = { ...o0, dtg: P.dtg }, { lista } = periodTimmar(), nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1, lista.join(",")].join(":");
     if (nyckel === svAutoSenast) return; svAutoSenast = nyckel;
@@ -1621,7 +1650,8 @@ function meteoDragInit() {
 // Pagar redan en hamtning tas nasta steg nar den ar klar.
 let autoTimer = null;
 function autoHamta() {
-  if (!$("pAuto").checked || fav) return;   // Favoriter hamtar aldrig fran met.no
+  if (fav) { if (P.detalj) { clearTimeout(autoTimer); autoTimer = setTimeout(favDetaljPeriod, 500); } return; }   // Favoriter hamtar bara for Detalj (1/12)
+  if (!$("pAuto").checked) return;
   clearTimeout(autoTimer); P.autoVantar = true;
   autoTimer = setTimeout(() => {
     if (P.upptagen) { P.autoIgen = true; return; }
