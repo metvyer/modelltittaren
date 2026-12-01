@@ -98,12 +98,13 @@ function polPanelRita() {
       const bild = fram ? "bild ca " + obsTidTxt(q.t + POL_FORDROJ_H * 3600e3) : nu - q.t < POL_FORDROJ_H * 3600e3 ? "bilden kommer snart" : "bild finns";
       li.innerHTML = "<b>" + obsTidTxt(q.t) + "</b> " + (fram ? "" : '<span class="dim">(' + obsAlder(q.t) + ")</span> ") + q.sat + ' <span class="dim">' + (POL_INSTR[q.sat] || "") + "</span> · " +
         Math.round(q.d) + " km från banan (" + Math.round(q.vinkel) + "° snett) · " + dag + ' · <span class="dim">' + bild + "</span>";
-      li.title = "Klicka = visa banan och bildsvepet på kartan" + (dag === "natt" ? "\nNatt: sant färg är svart – använd IR" : "");
+      li.title = "Klicka = visa banan och bildsvepet på kartan (klicka igen = släck)" + (dag === "natt" ? "\nNatt: sant färg är svart – använd IR" : "");
       li.className = (fram ? "fram" : "forr") + (POL.valt === q.sat + q.t ? " akt" : "") + (dag === "natt" ? " natt" : "");
-      li.addEventListener("click", () => { POL.valt = q.sat + q.t; polBana(q); polPanelRita(); });
+      li.addEventListener("click", () => { const av = POL.valt === q.sat + q.t; POL.valt = av ? null : q.sat + q.t; polBana(av ? null : q); polPanelRita(); });   // 1/12: klick igen = släck
       lista.appendChild(li);
     }
-    const nasta = POL.lista.find(q => q.t > nu); if (!POL.valt && nasta) polBana(nasta);
+    // 1/12 kväll: ingen bana tänd från början (Jakob) - bara den man klickat på
+    const vald = POL.valt && POL.lista.find(q => q.sat + q.t === POL.valt); polBana(vald || null);
   });
 }
 // banan ±12 min runt passagen och svepets kanter som linjer i kartan (grupp kPol)
