@@ -2,12 +2,14 @@
 # och för hand (Actions -> Prov -> Run workflow). Misslyckas ett prov blir körningen röd (GitHub mejlar ägaren).
 # verktyg/prov_rutnat.mjs: utplockning av rutnät (timData) - grövre rutnät än det sparade ska ge samma värden
 # på gemensamma punkter (felet 1/12 gav Snödrev/Ishalka/Rimfrost fel i Favoriter).
+# verktyg/prov_karta.mjs: isolinjer (molnfritt, detalj ovanpå), täckt av finare, förväntat antal värden ur frågan.
+# verktyg/prov_taf.py: TAF-formkontrollen och poängskriptets ändringsgrupper (kortformen HHHH).
 name: Prov
 
 on:
   push:
     branches: [main]
-    paths: ["*.js", "index.html", "verktyg/prov_*.mjs", ".github/workflows/prov.yml"]
+    paths: ["*.js", "index.html", "verktyg/prov_*", "verktyg/taf_poang.py", "verktyg/taf_kontroll.py", ".github/workflows/prov.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,3 +26,9 @@ jobs:
           node-version: 22
       - name: Rutnät (timData)
         run: node verktyg/prov_rutnat.mjs
+      - name: Karta (isolinjer, detalj ovanpå, förväntat antal värden)
+        if: always()
+        run: node verktyg/prov_karta.mjs
+      - name: TAF (formkontroll och poängskriptets tolkning)
+        if: always()
+        run: python3 verktyg/prov_taf.py

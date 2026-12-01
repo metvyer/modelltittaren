@@ -1143,7 +1143,7 @@ function valjVag() {
 // Forvantat antal varden raknas ur fragan (var[a:s:b][i]...). Bara fragor med index kontrolleras. Ascii: varje
 // variabel maste ha minst sa manga varden. Dods: minst 8 + 4 byte per varde och variabel efter "Data:".
 function dapForvantat(url) {
-  const q = decodeURIComponent((url.split("?")[1] || "").replace(/[?&]mt(dold|fornya)=\d+$/, "")), ut = {};
+  const q = decodeURIComponent((url.split("?")[1] || "").replace(/[?&]mt(dold|fornya)=\d+/g, "")), ut = {};
   for (const del of q.split(/,(?![^\[]*\])/)) {
     const m = del.match(/^([A-Za-z0-9_.]+)((?:\[[^\]]*\])+)$/); if (!m) continue;
     let n = 1; for (const [, ix] of m[2].matchAll(/\[([^\]]*)\]/g)) { const t = ix.split(":").map(Number);
