@@ -122,7 +122,7 @@ function brisStega(d) { if (!BRI.idx) return; BRI.i = Math.max(0, Math.min(BRI.i
     b.addEventListener("click", () => { BRI[falt] = !BRI[falt]; lagra(nyckel, BRI[falt] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(BRI[falt])); BRI.nyckel = ""; brisRita(); }); };
   kn("brisMedel", "mt:brisMedel", "medel"); kn("brisSprid", "mt:brisSprid", "sprid");
   const st = $("brisSteg"); st.value = String(BRI.steg); st.addEventListener("change", () => { BRI.steg = +st.value; lagra("mt:brisSteg", String(BRI.steg)); BRI.nyckel = ""; brisRita(); });
-  $("brisSkala").innerHTML = BRIS_SPRID.map(([v, c], k) => '<span style="background:' + c + '">' + v + (k === BRIS_SPRID.length - 1 ? "+" : "–" + BRIS_SPRID[k + 1][0]) + "</span>").join("") + " hPa";
+  $("brisSkala").innerHTML = BRIS_SPRID.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + v + (k === BRIS_SPRID.length - 1 ? "+" : "–" + BRIS_SPRID[k + 1][0]) + "</span>").join("") + " hPa";
   // flikbyte (body-klassen p/fav) -> visa/dölj; zoom -> etiketterna till nya kanten
   let senast = ""; new MutationObserver(() => { const k = String(brisPa()); if (k !== senast) { senast = k; brisLage(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!brisPa()) return; clearTimeout(BRI.etT); BRI.etT = setTimeout(() => {
