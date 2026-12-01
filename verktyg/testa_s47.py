@@ -15,7 +15,7 @@ async def fall(s, namn, start):
     print("==", namn)
     await s.evaluate(start); await vanta(s)
     await s.evaluate("$('pFran').value='3'; $('pTill').value='3'; $('pTill').dispatchEvent(new Event('change')); $('pFran').dispatchEvent(new Event('change'))"); await vanta(s)
-    await s.click("#favDetalj"); await s.wait_for_timeout(400)
+    await s.evaluate("document.querySelectorAll('dialog[open]').forEach(d=>d.close()); $('favDetalj').click()"); await s.wait_for_timeout(400)
     bx = await s.locator("#karta").bounding_box(); await s.mouse.click(bx["x"] + bx["width"] * 0.45, bx["y"] + bx["height"] * 0.65); await vanta(s)
     print(" 1 timme +3:", await s.evaluate("$('pStatus').textContent.slice(0,120)"), "| vis", await s.evaluate(VIS))
     await s.evaluate("$('pTill').value='6'; $('pTill').dispatchEvent(new Event('change'))"); await vanta(s)
