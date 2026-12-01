@@ -1162,7 +1162,7 @@ function dapHel(url, txt, buf) {
   return namn.every(k => d[k] && d[k].length >= fv[k]);
 }
 async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) {   // 24/11: sig = egen AbortSignal (avbryt just denna hamtning)
-  const orig = url;
+  const orig = url; let helForsok = 0;
   if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length); if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
   for (let f = 1; f <= 4; f++) {
     if (stoppad) throw new Error("stoppad");
@@ -1201,9 +1201,13 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
       }
     }
     // 1/12: cachetraff via mellanservern som ar ofullstandig -> en gang till forbi cachen (mtfornya, tas bort i mellanservern)
-    if (st === 200 && url !== orig && cache === "HIT" && !/[?&]mtfornya=/.test(url) && /\.(ascii|dods)\?/.test(url) && !dapHel(url, txt, buf)) {
-      const fy = "mtfornya=" + Date.now(); url = /[?&]mtdold=1$/.test(url) ? url.replace(/([?&])mtdold=1$/, "$1" + fy + "&mtdold=1") : url + (url.includes("?") ? "&" : "?") + fy;
-      status("Svaret ur mellanserverns cache var ofullständigt – hämtar på nytt …"); f--; continue;
+    // (1/12 em: aven farska svar (MISS) kan vara avklippta - kontrollen galler alla svar, hogst tva nya forsok;
+    // via mellanservern med ny mtfornya varje gang sa det avklippta cachade svaret inte anvands igen)
+    if (st === 200 && helForsok < 2 && /\.(ascii|dods)\?/.test(url) && !dapHel(url, txt, buf)) {
+      helForsok++;
+      if (url !== orig) { const fy = "mtfornya=" + Date.now(), u0 = url.replace(/[?&]mtfornya=\d+(?=&mtdold=1$|$)/, "");
+        url = /[?&]mtdold=1$/.test(u0) ? u0.replace(/([?&])mtdold=1$/, "$1" + fy + "&mtdold=1") : u0 + (u0.includes("?") ? "&" : "?") + fy; }
+      status("Svaret var ofullständigt (avklippt) – hämtar på nytt …"); f--; continue;
     }
     if (st === 200) return { st, txt, buf, cache };
     if (st === 404 && typeof korningBorta === "function") korningBorta(orig);   // 27/11: tid-hojdens korning kan ha tagits bort hos met.no
