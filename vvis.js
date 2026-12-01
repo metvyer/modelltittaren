@@ -161,7 +161,7 @@ async function vvModell(s) {   // MEPS yttemp (medlem 0) i stationens ruta: sena
   const d = { ny, aldst }; VV.mod.set(k, { t: Date.now(), d }); return d;
 }
 function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara null)
-  const W = 500, H = 240, vL = 44, hR = 8, top = 8, nbH = 36, botT = H - 18, tempB = botT - nbH - 6;
+  const W = 1000, H = 360, vL = 44, hR = 8, top = 8, nbH = 36, botT = H - 18, tempB = botT - nbH - 6;
   const nu = Date.now(), fram = VV.h === 6 ? 3 : VV.h === 24 ? 12 : 24, x0 = nu - VV.h * 3600e3, x1 = nu + fram * 3600e3;
   const X = t => vL + (t - x0) / (x1 - x0) * (W - vL - hR);
   const obs = h.obs.map(o => ({ ...o, ms: new Date(o.t).getTime() })).filter(o => o.ms >= x0);
@@ -239,7 +239,7 @@ function vvTipsText(s, diag) {
 function vvVisa(s, x, y) {
   VV.tipsXY = [x, y]; const c = VV.hist.get(s.id + ":" + VV.h), cm = VV.mod.get(vvRuta(s).join(":"));
   const klar = c && Date.now() - c.t < 5 * 60e3 && cm;
-  $("kTips").style.maxWidth = "520px";
+  $("kTips").style.maxWidth = Math.min(1020, innerWidth - 16) + "px"; $("kTips").dataset.bred = "1";   // 1/12: storre diagram
   visaKTips(vvTipsText(s, klar ? vvDiagram(c.d, cm.d) : null), x, y, true);
   if (klar || VV.tipsId === s.id) return;
   VV.tipsId = s.id; clearTimeout(VV.tipsTim);

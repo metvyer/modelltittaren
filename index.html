@@ -2987,7 +2987,7 @@ function kartTips(e) {
   if (!mk && typeof kamTips === "function" && kamTips(e)) return;   /* 23/11: webbkameror (kam.js) */
   if (!mk && typeof vvisTips === "function" && vvisTips(e)) return;
   if (!mk && typeof konradTips === "function" && konradTips(e)) return;   /* 24/11: KONRAD3D (konrad.js) */   /* 23/11: vagvader VViS (vvis.js) */
-  if ($("kTips").style.maxWidth === "420px" || $("kTips").style.maxWidth === "520px") $("kTips").style.maxWidth = "";
+  if ($("kTips").style.maxWidth === "420px" || $("kTips").dataset.bred) { $("kTips").style.maxWidth = ""; delete $("kTips").dataset.bred; }
   if (!mk && lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;   /* 28/11: ledskiktskartan (led.js) */
