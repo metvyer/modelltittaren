@@ -546,7 +546,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
       <span class="dim">vid</span> <input id="favLinjeTr" class="koord" inputmode="decimal" style="width:4.5em" title="Linjens tröskel – följer med när du väljer en ny tröskel ovan"> <span id="favLinjeEnh" class="enhet"></span></div>
     <div class="favrad" title="Kombinerad sannolikhet (per medlem och timme). Förhämtat i 10 km 15 okt–31 mars (laddas direkt). Utanför säsongen, i Detalj här eller längre än +36 h hämtas fälten från met.no."><b>Vinter</b><span id="favVinter"></span></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
-    <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><button class="sek liten" id="favHela" hidden title="Tillbaka till hela den förhämtade rutan. Det hämtade detaljområdet ligger kvar ovanpå.">Hela Sverige</button><span id="favDetaljInfo" class="dim"></span></div>
+    <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
   <div class="pkontroller">
     <div class="falt ejFav"><label for="pKorningVal">Körning</label><select id="pKorningVal"></select></div>
@@ -3107,7 +3107,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261201-1110"></script>
+<script src="sannolikhet.js?v=20261201-1140"></script>
 <script src="kombo.js?v=20261130-1020"></script>
 <script src="m0karta.js?v=20261201-0935"></script>
 <script src="taf.js?v=20261125-2220"></script>

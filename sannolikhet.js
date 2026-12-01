@@ -353,8 +353,11 @@ function ritaOmrade() {
     fill: "none", "vector-effect": "non-scaling-stroke", style: stil }));
   // 30/11 (Jakob "Kör"): inga gröna ytor längre - det som finns i cachen/översikten laddas automatiskt (svAuto)
   // sparade omraden for samma parameter och korning (tunt, prickat)
-  for (const e of P.index) if (P.dtg && e.dtg === P.dtg && e.v === o.v) r(e, "stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3");
-  r(o, "stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4");
+  // 1/12 (Jakob): i Favoriter inga ramar - detaljen (2,5 km) ligger bara ovanpa oversikten, som syns runtom
+  if (!fav) {
+    for (const e of P.index) if (P.dtg && e.dtg === P.dtg && e.v === o.v) r(e, "stroke:var(--dim);stroke-width:1;stroke-dasharray:2 3");
+    r(o, "stroke:var(--acc);stroke-width:2;stroke-dasharray:6 4");
+  }
   $("pOmrade").textContent = Math.round((o.y1 - o.y0) * 2.5 + o.s * 2.5) + " × " + Math.round((o.x1 - o.x0) * 2.5 + o.s * 2.5) + " km, " + o.ny * o.nx + " punkter (var " + (o.s * 2.5).toLocaleString("sv-SE") + " km), mitt " + o.lat.toFixed(2) + "N " + o.lon.toFixed(2) + "E";
 }
 
@@ -1789,8 +1792,8 @@ async function favIn() {
 const DETALJ_KM = 400, DETALJ_UPPL = "1";
 let favDetaljVantar = false;
 function favDetaljKnappar() {
-  const b = $("favDetalj"), h = $("favHela"); if (!b) return;
-  b.setAttribute("aria-pressed", String(favDetaljVantar)); h.hidden = !P.detalj;
+  const b = $("favDetalj"); if (!b) return;   // 1/12: knappen Hela Sverige borttagen (Jakob)
+  b.setAttribute("aria-pressed", String(favDetaljVantar));
   $("karta").classList.toggle("valjDetalj", favDetaljVantar);
   $("favDetaljInfo").textContent = favDetaljVantar ? "Klicka på kartan där du vill ha detalj …" :
     P.detalj ? "400 × 400 km i 2,5 km runt " + P.detalj.lat.toFixed(2) + "N " + P.detalj.lon.toFixed(2) + "E" : "";
@@ -1827,10 +1830,9 @@ function favDetaljAv() {
     if (!favLinjePa) { favLinjePa = true; lagra("mt:favLinje", "ja"); } favLinjeRad(); probVisa(); });
 })();
 (function favDetaljInit() {
-  const b = $("favDetalj"), h = $("favHela"); if (!b) return;
+  const b = $("favDetalj"); if (!b) return;
   b.addEventListener("click", () => { favDetaljVantar = !favDetaljVantar; favDetaljKnappar();
     if (favDetaljVantar) status("Klicka på kartan där du vill ha detalj (400 × 400 km i 2,5 km).", ""); });
-  h.addEventListener("click", () => { favDetaljAv(); ritaOmrade(); P.fragar = false; probVisa(); status("Hela den förhämtade rutan – detaljområdet ligger kvar ovanpå.", ""); });
 })();
 function favUt() {
   if (!favSpar) return;
