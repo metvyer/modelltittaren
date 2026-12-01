@@ -381,7 +381,7 @@ function obsFyllForkl() {
   $("obsForkl").innerHTML = OBS.lage === "rad" ? (OBS.rad === "metno"
     ? "Nederbördsintensitet mm/h (met.no, logaritmisk skala 0,1–50). " + (obsMetCat.filer.length ? "<img alt='' src='https://thredds.met.no/thredds/wms/" + obsMetCat.filer.slice(-1)[0] + "?request=GetLegendGraphic&layer=lwe_precipitation_rate&colorbaronly=true&vertical=false&width=200&height=12&palette=metnoprecipitation&colorscalerange=0.1,50&logscale=true&numcolorbands=250' style='height:12px;vertical-align:middle' onerror='this.remove()'> 0,1 – 50 mm/h" : "")
     : "Radarreflektivitet med SMHI:s färgskala. Mellanservern sparar SMHI:s bilder var 5:e minut (senaste 6 h).")
-    : OBS_SAT[OBS.sat].gibs ? "Polär satellit (NASA GIBS). " + (OBS_SAT[OBS.sat].pass ? "Varje bild = en passage (6-minuters delar). " : "Dygnsmosaik = dagens passager sammansatta. ") + "Bilderna kommer ca 3 h efter passagen. Sant färg kräver dagsljus. Källa: NASA GIBS (ESDIS)."
+    : OBS_SAT[OBS.sat].gibs ? "Polär satellit (NASA GIBS). " + (OBS_SAT[OBS.sat].pass ? "Varje bild = en passage (6-minuters delar). " : "Dygnsmosaik = dagens passager sammansatta. ") + "Bilderna kommer ca 3 h efter passagen. Sant och falsk färg kräver dagsljus – vintertid är norra Norden svart (solen för låg), använd då IR natt. Källa: NASA GIBS (ESDIS)."
     : OBS_SAT[OBS.sat].genom ? "Genomskinligt lager – kartan syns under." : "";
 }
 (function obsInit() {
