@@ -51,6 +51,13 @@ def las_taf(txt):
                 if k + 1 < len(kropp) and kropp[k + 1] == "TEMPO": typ = x + " TEMPO"; k += 1
             if x.startswith("FM"): akt = {"typ": "FM", "fran": int(x[2:4]) * 1440 + int(x[4:6]) * 60 + int(x[6:8]), "till": slut, "tok": []}; k += 1; continue
             per = kropp[k + 1] if k + 1 < len(kropp) else ""; m = re.fullmatch(r"(\d{4})/(\d{4})", per)
+            # 1/12: aldre kortform HHHH (t.ex. "BECMG 0810") direkt efter BECMG/TEMPO/PROB = period utan dag -
+            # lagg till dagen fran giltighetens start (nasta dag om timmen redan passerats). Lases annars som sikt 810 m.
+            if not m and re.fullmatch(r"\d{4}", per) and int(per[:2]) <= 24 and int(per[2:]) <= 24:
+                d0 = start // 1440; h1, h2 = int(per[:2]), int(per[2:])
+                f = d0 * 1440 + h1 * 60; f += 1440 if f < start else 0
+                ti = (f // 1440) * 1440 + h2 * 60; ti += 1440 if ti <= f else 0
+                akt = {"typ": typ, "fran": f, "till": ti, "tok": []}; k += 2; continue
             akt = {"typ": typ, "fran": tid(m.group(1), 0) if m else start, "till": tid(m.group(2), 0) if m else slut, "tok": []}; k += 2 if m else 1; continue
         akt["tok"].append(x); k += 1
     grupper.append(akt)
