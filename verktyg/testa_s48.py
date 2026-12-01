@@ -11,17 +11,21 @@ def get(u, t=40):
         with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r: return r.read().decode("utf-8", "replace")
     except Exception as e: return "FEL " + str(e)
 sedda, ko, traff, n = set(), [(TOP + "catalog.xml", 0)], [], 0
-while ko and n < 400:
+while ko and n < 600:
     u, d = ko.pop(0)
     if u in sedda: continue
     sedda.add(u); n += 1; x = get(u)
     if x.startswith("FEL"): continue
     bas = u.rsplit("/", 1)[0] + "/"
-    for m in re.finditer(r'<catalogRef[^>]*xlink:href="([^"]+)"[^>]*xlink:title="([^"]*)"', x):
-        href, titel = m.group(1), m.group(2); nu = href if href.startswith("http") else (TOP[:-len("thredds/")] + href if href.startswith("/") else bas + href)
+    for tag in re.findall(r"<catalogRef\b[^>]*>", x):
+        hm, tm = re.search(r'xlink:href="([^"]+)"', tag), re.search(r'(?:xlink:title|name)="([^"]+)"', tag)
+        if not hm: continue
+        href, titel = hm.group(1), tm.group(1) if tm else ""
+        nu = href if href.startswith("http") else ("https://thredds.met.no" + href if href.startswith("/") else bas + href)
+        if d <= 1: print("  " * d + "katalog:", titel, "->", nu)
         if ORD.search(titel) or ORD.search(href): traff.append(("katalog", titel, nu))
         if d < 3 and (ORD.search(titel) or ORD.search(href) or d < 2): ko.append((nu, d + 1))
-    for m in re.finditer(r'<dataset[^>]*name="([^"]+)"[^>]*urlPath="([^"]+)"', x):
+    for m in re.finditer(r'<dataset\b[^>]*?name="([^"]+)"[^>]*?urlPath="([^"]+)"', x):
         if ORD.search(m.group(1)) or ORD.search(m.group(2)): traff.append(("dataset", m.group(1), m.group(2)))
     time.sleep(0.2)
 print("kataloger lästa:", n)
