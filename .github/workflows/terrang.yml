@@ -1,0 +1,24 @@
+# Modelltittaren - MODELLENS TERRÄNG (1/12): hämtas EN gång ur MEPS det-filen och läggs i repot (terrang/).
+# Bara för hand (Actions -> Terräng -> Run workflow). Se verktyg/terrang.py.
+name: Terräng
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  terrang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta terräng och land/hav
+        run: pip install --quiet numpy && python3 verktyg/terrang.py
+      - name: Lägg i repot
+        run: |
+          git config user.name "metvyer-bot"; git config user.email "metvyer-bot@users.noreply.github.com"
+          git add terrang
+          git commit -m "Terräng: modellhöjd och land/hav ur MEPS (en gång)" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done; exit 1
