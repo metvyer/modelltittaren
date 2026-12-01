@@ -246,6 +246,13 @@ function tafHovring(icao) {
   if (Mo) h += '\n\n<span style="font-family:monospace;font-size:12px">' + tafEsc(Mo.raw) + "</span>";
   return h + "</div>";
 }
+// 1/12: till urklipp - clipboard-API, annars gammal metod (markerad textruta), sa det fungerar aven utan https-behorighet
+async function tafKopiera(txt) {
+  txt = String(txt).replace(/\s+/g, " ").trim().replace(/=*$/, "="); if (!/^TAF\b/.test(txt)) txt = "TAF " + txt;
+  try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+  try { const t = document.createElement("textarea"); t.value = txt; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+    const ok = document.execCommand("copy"); t.remove(); return ok; } catch (e) { return false; }
+}
 function tafHovringPa(elm, icao) {
   // TAF-raderna ar langa: rutan far vara bredare an vanliga tips (max-width aterstalls nar musen lamnar)
   elm.addEventListener("mousemove", e => { $("kTips").style.maxWidth = "560px"; visaKTips(tafHovring(icao), e.clientX + 14, e.clientY + 14, true); });
@@ -356,6 +363,11 @@ function tafRitaTabell() {
       if (rad === "sv") {
         c1.innerHTML = "<b>" + icao + "</b> <span class=\"dim\">" + namn + "</span>" + (T && T.amd ? ' <span class="amd">AMD</span>' : "") + (T && T.cor ? ' <span class="cor">COR</span>' : "") +
           (TAFS.larm[icao] ? ' <span class="larmtxt">⚠ ' + TAFS.larm[icao] + "</span>" : "");
+        // 1/12 (Jakob): kopiera TAF:en (en rad, som den kom) - eller den senaste utgångna om ingen gäller
+        const kt = T ? T.raw : TAFS.gammal && TAFS.gammal[icao];
+        if (kt) { const k = document.createElement("button"); k.className = "tafx tafkop"; k.textContent = "⧉"; k.title = "Kopiera " + (T ? "TAF:en" : "den senaste (utgångna) TAF:en") + " för " + icao;
+          k.addEventListener("click", async e => { e.stopPropagation(); const ok = await tafKopiera(kt); k.textContent = ok ? "✓" : "!"; k.title = ok ? "Kopierad" : "Kunde inte kopiera"; setTimeout(() => { k.textContent = "⧉"; }, 1500); });
+          c1.appendChild(k); }
         const x = document.createElement("button"); x.className = "tafx"; x.textContent = "×"; x.title = "Ta bort " + icao; x.addEventListener("click", () => tafVaxla(icao)); c1.appendChild(x);
         tafHovringPa(c1.querySelector("b"), icao);   // 23/11: hovra pa koden = TAF (+ aldre vid AMD) och METAR
       } else c1.innerHTML = '<span class="dim">sidvind' + (banor.length ? "" : " (inga banor)") + "</span>";
