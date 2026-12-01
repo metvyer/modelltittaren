@@ -1,0 +1,22 @@
+{
+ "nx": 949,
+ "ny": 1069,
+ "rad0": "söder",
+ "korning": "20261201T06Z",
+ "hamtad": "2026-12-01T09:57Z",
+ "hojd": {
+  "fil": "hojd.i16.gz",
+  "typ": "int16le",
+  "enhet": "m",
+  "saknas": -32768,
+  "min": -63.158255943113225,
+  "max": 2020.529834984424
+ },
+ "land": {
+  "fil": "land.u8.gz",
+  "typ": "uint8",
+  "enhet": "%",
+  "saknas": 255
+ },
+ "kalla": "MET Norway, MEPS 2,5 km (surface_geopotential / 9,80665, land_area_fraction), CC BY 4.0"
+}
