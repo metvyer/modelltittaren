@@ -29,7 +29,7 @@ while ko and n < 600:
         if ORD.search(m.group(1)) or ORD.search(m.group(2)): traff.append(("dataset", m.group(1), m.group(2)))
     time.sleep(0.2)
 print("kataloger lästa:", n)
-x = get(TOP + "metno.xml"); print("--- metno.xml (början) ---"); print(x[:6000])
+x = get(TOP + "catalog/metno.xml"); print("--- metno.xml (början) ---"); print(x[:6000])
 for u in ["catalog/bris/catalog.xml", "catalog/aibris/catalog.xml", "catalog/brislatest/catalog.xml", "catalog/metpplatest/catalog.xml", "catalog/meps25epsarchive/catalog.xml"]:
     y = get(TOP + u, 30); print("---", u, "->", y[:300].replace("\n", " "))
 for t in traff[:80]: print("TRÄFF", *t)
