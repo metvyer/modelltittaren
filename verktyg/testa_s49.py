@@ -20,7 +20,7 @@ async def main():
         await s.screenshot(path="matprov/s49_gavle.png")
         await s.fill("#geoSok", "siljan"); await s.wait_for_timeout(1500)
         print("träffar 'siljan':", await s.evaluate("[...document.querySelectorAll('#geoTraff li')].map(l=>l.textContent).slice(0,4).join(' | ')"))
-        await s.press("#geoSok", "Escape"); await s.evaluate("document.activeElement.blur()"); await s.wait_for_timeout(400)
+        await s.press("#geoSok", "Escape"); await s.evaluate("document.activeElement.blur(); document.querySelectorAll('.testskylt').forEach(d => { d.hidden = true; d.style.display = 'none'; })"); await s.wait_for_timeout(400)
         # hovring på en väg
         h = await s.evaluate("(() => { const k = $('karta').getBoundingClientRect(); const p = [...document.querySelectorAll('.geo-vagar path')].find(p => { const r = p.getBoundingClientRect(); const L = p.getTotalLength(), q = p.getPointAtLength(L/2), m = p.getScreenCTM(); const x = q.x*m.a+q.y*m.c+m.e, y = q.x*m.b+q.y*m.d+m.f; return x > k.left+20 && x < k.right-20 && y > k.top+20 && y < k.bottom-20; }); const L = p.getTotalLength(), q = p.getPointAtLength(L/2), m = p.getScreenCTM(); return [q.x*m.a+q.y*m.c+m.e, q.x*m.b+q.y*m.d+m.f]; })()")
         await s.mouse.move(h[0], h[1]); await s.wait_for_timeout(500)
