@@ -170,6 +170,9 @@ body.fall #kProb, body.fall #kM0, body.fall #kSiff, body.fall #kOmr { display: n
 body.led #kProb, body.led #kM0, body.led #kSiff, body.led #kOmr { display: none; }
 body.obsv #kProb, body.obsv #kM0, body.obsv #kSiff, body.obsv #kOmr { display: none; }
 body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; }
+body.ljus .baraTH, body.ljus .baraP, body.ljus .ejTaf { display: none !important; } body.ljus #kProb, body.ljus #kM0, body.ljus #kSiff, body.ljus #kOmr { display: none; }
+.ljskala span { display: inline-block; padding: 0 5px; margin: 0 2px 2px 0; border-radius: 3px; font-size: 12px; }
+.ljTab { border-collapse: collapse; font-size: 13px; margin: 4px 0 8px; } .ljTab td { padding: 2px 8px 2px 0; vertical-align: top; } .ljRub { font-weight: 700; margin-top: 8px; } .ljKurva { width: 100%; max-width: 640px; height: auto; display: block; }
 .ledruta { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; } .ledruta[hidden] { display: none; }
 .ledruta svg, #vyLed svg { width: 100%; display: block; user-select: none; cursor: ns-resize; } #ledTH, #ledTH2 { cursor: crosshair; }
 .ledprofiler { display: grid; grid-template-columns: 1fr 0.86fr; gap: 6px; margin-top: 6px; } .ledprofiler.en { grid-template-columns: 1fr; max-width: 520px; }
@@ -479,7 +482,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
 </div>
 <div class="flikar" role="tablist" aria-label="Vy">
-  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true">Tid-höjd</button><button role="tab" id="flikP" aria-selected="false">Sannolikhet (ensemble)</button><button role="tab" id="flikM0" aria-selected="false" title="Kartfält ur medlem 0 (det-körningen): ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">Karta MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: udda saker att undersöka – först graupel i hela kolumnen (MEPS medlem 0, 2,5 km)">Experiment</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Observationer</button><button role="tab" id="flikKlim" aria-selected="false" title="Klimat: statistik ur SMHI:s stationsobservationer (hela historiken) – t.ex. hur låg molnbasen brukar bli vid den här vinden och årstiden">Klimat</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm">TAF</button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button>
+  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true">Tid-höjd</button><button role="tab" id="flikP" aria-selected="false">Sannolikhet (ensemble)</button><button role="tab" id="flikM0" aria-selected="false" title="Kartfält ur medlem 0 (det-körningen): ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">Karta MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: udda saker att undersöka – först graupel i hela kolumnen (MEPS medlem 0, 2,5 km)">Experiment</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Observationer</button><button role="tab" id="flikLjus" aria-selected="false" title="Sol, måne, skymning och uppskattad belysning på marken">Ljus</button><button role="tab" id="flikKlim" aria-selected="false" title="Klimat: statistik ur SMHI:s stationsobservationer (hela historiken) – t.ex. hur låg molnbasen brukar bli vid den här vinden och årstiden">Klimat</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm">TAF</button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button>
 </div>
 
 <div class="nykorning" id="nyKorning" hidden role="status"></div>
@@ -529,6 +532,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="kartram">
   <div class="karttid baraP" id="kartTid" aria-live="polite"></div>
   <div class="karttid" id="kartTidBris" hidden></div>
+  <div class="karttid" id="kartTidLjus" hidden></div>
   <div class="karttom baraP" id="kartTom" aria-live="polite" hidden></div>
   <div class="karttom baraP kartbland" id="kartBland" aria-live="polite" hidden></div>
   <div class="mattips" id="matTips" hidden>Mäter: klicka nästa punkt · högerklick, dubbelklick, Enter eller Esc = klar</div>
@@ -537,7 +541,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -737,6 +741,24 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <p class="karttips">Källor: SMHI öppna data (CC BY 4.0) och METAR via aviationweather.gov. Varje timme sparas i ett arkiv. Väder från automatstationer är maskinbestämt och kan ta fel.</p>
 </div>
 <!-- NYTT 30/11: Klimat (klimat.js) -->
+<div id="vyLjus" hidden>
+  <p class="karttips" style="margin-top:0">Sol och måne räknas för vald tid; belysningen är en uppskattning för vågrät mark. Klicka på kartan för en punkt. Moln och snö kan tas ur MEPS (bara inom senaste körningen). Spilljus från samhällen är inte med.</p>
+  <div class="pkontroller">
+    <div class="falt"><label for="ljDatum">Datum (UTC)</label><input id="ljDatum" type="date"></div>
+    <div class="falt"><label for="ljKl">Tid (UTC)</label><input id="ljKl" type="time" step="600"></div>
+    <div class="falt"><label>Stega</label><div class="rad"><button class="sek liten" id="ljM1d" title="1 dygn bakåt">−1 d</button><button class="sek liten" id="ljM1h">−1 h</button><button class="sek liten" id="ljM10">−10 min</button><button class="sek liten" id="ljNu">Nu</button><button class="sek liten" id="ljP10">+10 min</button><button class="sek liten" id="ljP1h">+1 h</button><button class="sek liten" id="ljP1d" title="1 dygn framåt">+1 d</button></div></div>
+  </div>
+  <p class="karttips" id="ljLokal" style="margin:2px 0"></p>
+  <div class="pkontroller">
+    <div class="falt"><label>Väder ur modellen</label><div class="rad"><button class="sek liten" id="ljMoln" aria-pressed="false" title="Räkna in MEPS molnmängd (totalt och låga moln) i belysningen. Hämtas från met.no för vald timme (karta 30 km) och för punkten hela körningen.">Moln (MEPS)</button><button class="sek liten" id="ljSno" aria-pressed="true" title="Snötäcke ur MEPS: under moln studsar ljuset mellan snö och moln och det blir ljusare (upp till ca 1,8 gånger vid mulet). Bara när Moln är på.">Snö</button></div></div>
+    <div class="falt"><label for="ljHojd">Höjd över marken (m)</label><input id="ljHojd" class="koord" inputmode="decimal" style="width:5em" placeholder="0" title="T.ex. mast eller fjälltopp: horisonten sänks och solen/månen går upp tidigare och ner senare"></div>
+  </div>
+  <div class="forklaring">Belysning: <span class="ljskala" id="ljSkala"></span><br>Linjer: <span style="color:#f59e0b">━</span> solen upp/ner, <span style="color:#fb923c">╍</span> −6° (civil), <span style="color:#c084fc">╍</span> −12° (nautisk), <span style="color:#94a3b8">┄</span> −18° (astronomisk), <span style="color:#64748b">┈</span> månen upp/ner.</div>
+  <dl class="info"><dt>Status</dt><dd id="ljStatus">–</dd></dl>
+  <div id="ljTabell"></div>
+  <div id="ljKurva"></div>
+  <p class="karttips">Uppskattning: solljus ur tabell mot solhöjd (3,4 lx vid −6°, ca 0,008 lx vid −12°), månljus 0,3 lx för fullmåne i zenit skalat med fas, avstånd, höjd och luftmassa, natthimmel 0,002 lx (klart) – 0,0001 lx (mulet). Moln: dämpning efter molnmängd, mer för låga moln; spridda moln (SCT) ger ungefär som klart men ojämnt. Sol och måne: Astronomy Engine (MIT). Moln och snö: MEPS, MET Norway (CC BY 4.0).</p>
+</div>
 <div id="vyKlim" hidden>
   <p class="karttips" style="margin-top:0">Statistik ur SMHI:s stationsobservationer, hela historiken. Välj station i listan eller klicka på kartan (grön = finns i arkivet, grå = kan hämtas). Ställ in årstid och villkor och tryck Räkna.</p>
   <div class="pkontroller"><span class="karttips">Källa:</span><button class="sek liten" id="klKallaSmhi" aria-pressed="true" title="SMHI:s stationsobservationer (synop/automat) – hela historiken, oftast från 1940–60-talet">SMHI-station</button><button class="sek liten" id="klKallaMetar" aria-pressed="false" title="METAR från flygplatsen – historik från Iowa Environmental Mesonet (Iowa State University), oftast från 1970-talet. Molntak BKN/OVC/VV och QNH som i METAR.">METAR (Iowa)</button>
@@ -3017,6 +3039,7 @@ function kartTips(e) {
   if (!mk && typeof vvisTips === "function" && vvisTips(e)) return;
   if (!mk && typeof konradTips === "function" && konradTips(e)) return;   /* 24/11: KONRAD3D (konrad.js) */   /* 23/11: vagvader VViS (vvis.js) */
   if ($("kTips").style.maxWidth === "420px" || $("kTips").dataset.bred) { $("kTips").style.maxWidth = ""; delete $("kTips").dataset.bred; }
+  if (!mk && lage === "ljus" && e.pointerType !== "touch" && typeof ljTips === "function" && ljTips(e)) return;   /* 1/12: Ljus */
   if (!mk && lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;   /* 28/11: ledskiktskartan (led.js) */
@@ -3048,6 +3071,7 @@ function kartKlick(e, mal) {
   if (lage === "exp") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof expKartKlick === "function") expKartKlick(ll.lat, ll.lon); return; }
   if (lage === "fall") return;   // 24/11: Spara vaderfall (inget att klicka pa an)
   if (lage === "obsv") { if (typeof obvKartKlick === "function") obvKartKlick(e); return; }   // 30/11: Observationer
+  if (lage === "ljus") { if (typeof ljKartKlick === "function") ljKartKlick(e); return; }   // 1/12: Ljus
   if (lage === "klim") { if (typeof klKartKlick === "function") klKartKlick(e); return; }   // 30/11: Klimat
   if (lage === "led") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof ledKartKlick === "function") ledKartKlick(ll.lat, ll.lon); return; }   // 24/11: Ledskikt
   if (lage === "brand") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof brandKartKlick === "function") brandKartKlick(ll.lat, ll.lon); return; }   // 24/11: Brandrisk   // 22/11: Experiment
@@ -3165,7 +3189,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261201-1850"></script>
+<script src="sannolikhet.js?v=20261201-2300"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261201-1230"></script>
 <script src="taf.js?v=20261201-1545"></script>
@@ -3174,6 +3198,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
 <script src="bris.js?v=20261201-2130"></script>
+<script src="lib/astronomy.min.js?v=2.1.19"></script>
+<script src="ljus.js?v=20261201-2300"></script>
 <script src="exp.js?v=20261130-1415"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>

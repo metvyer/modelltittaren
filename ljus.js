@@ -1,0 +1,245 @@
+// ljus.js - NYTT 1/12 kväll (Jakob "Kör"): fliken LJUS - sol, måne och ljusförhållanden.
+// Sol- och månläge, upp/ner, skymningar (civil -6°, nautisk -12°, astronomisk -18°) och BMNT/BMCT/EECT/EENT räknas
+// i webbläsaren med Astronomy Engine (lib/astronomy.min.js, MIT) - inget hämtas för det.
+// Belysning på marken (lux, vågrät yta) är en UPPSKATTNING:
+//   sol:  tabell över klar himmel mot solhöjd (400 lx vid solnedgång, 3,4 lx vid -6°, ca 0,008 lx vid -12°)
+//   måne: 0,30 lx för fullmåne i zenit vid normal magnitud (-12,7), skalas med månens magnitud (fas + avstånd),
+//         sin(höjd) och luftmassa (extinktion 0,2 mag/luftmassa)
+//   natthimmel: stjärnljus + luftsken 0,002 lx (klart), 0,0001 lx (mulet)
+//   moln (valfritt, MEPS): T = 1 - 0,75·N^3,4 (Kasten-Czeplak), låga moln dämpar mer; SCT ger nästan klart men ojämnt
+//   snö (valfritt, MEPS snötäcke): under moln studsar ljuset mellan snö och moln -> upp till ca x1,8 vid mulet
+// Spilljus från samhällen är INTE med (Falchi-atlasen avvaktar Jakobs beslut, se planfilen).
+const LJ_KLASS = [[1e-3, "#0b1026", "mycket mörkt"], [1e-2, "#1e2a5a", "mörkt (stjärnljus)"], [0.1, "#34478f", "svagt månljus"], [1, "#6d83c9", "månsken / djup skymning"],
+  [10, "#a78bfa", "skymning"], [100, "#f4a261", "ljus skymning"], [1000, "#f6d365", "gryning / mörk dag"], [1e9, null, "dag"]];
+const LJ_S = 12;   // kartans rutnät: var 12:e MEPS-ruta (30 km)
+let LJ = { t: Math.round(Date.now() / 600e3) * 600e3, punkt: null, hojd: +(lasa("mt:ljusHojd") || 0) || 0, moln: lasa("mt:ljusMoln") === "ja", sno: lasa("mt:ljusSno") !== "nej",
+  korning: null, falt: new Map(), serie: new Map(), ll: null, nyckel: "" };
+const ljPa = () => typeof lage !== "undefined" && lage === "ljus";
+const LJ_RAD = Math.PI / 180;
+
+// ---------- astronomi ----------
+function ljGeo(d) {   // geocentriska ra/dec (av datum) för sol och måne + månens magnitud
+  const A = Astronomy, T = A.MakeTime(d), R = A.Rotation_EQJ_EQD(T);
+  const s = A.EquatorFromVector(A.RotateVector(R, A.GeoVector(A.Body.Sun, T, true)));
+  const m = A.EquatorFromVector(A.RotateVector(R, A.GeoMoon(T)));
+  const il = A.Illumination(A.Body.Moon, T);
+  return { gast: A.SiderealTime(T), sRa: s.ra, sDec: s.dec, mRa: m.ra, mDec: m.dec, mDist: m.dist * 149597870.7, mMag: il.mag, fas: il.phase_fraction };
+}
+function ljHojd(g, lat, lon, ra, dec) {   // höjd (grader) ur timvinkel
+  const H = (g.gast * 15 + lon - ra * 15) * LJ_RAD, f = lat * LJ_RAD, d = dec * LJ_RAD;
+  return Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H)) / LJ_RAD;
+}
+const LJ_SOL = [[-18, -5], [-15, -3.3], [-12, -2.1], [-9, -0.9], [-6, 0.53], [-4, 1.3], [-2, 2.0], [0, 2.6], [2, 3.15], [5, 3.6], [10, 4.0], [20, 4.4], [30, 4.65], [45, 4.88], [60, 5.0], [90, 5.05]];
+function ljSolLux(h) {
+  if (h <= -18) return 0; if (h >= 90) return 10 ** 5.05;
+  for (let i = 1; i < LJ_SOL.length; i++) if (h <= LJ_SOL[i][0]) { const [a, la] = LJ_SOL[i - 1], [b, lb] = LJ_SOL[i]; return 10 ** (la + (lb - la) * (h - a) / (b - a)); }
+  return 0;
+}
+function ljManeLux(h, mag) {
+  if (h <= -0.8) return 0;
+  const hh = Math.max(h, 0.5), X = 1 / (Math.sin(hh * LJ_RAD) + 0.50572 * (hh + 6.07995) ** -1.6364);   // Kasten-Young
+  return 0.30 * 10 ** (-0.4 * (mag + 12.7)) * Math.sin(hh * LJ_RAD) * 10 ** (-0.4 * 0.2 * (X - 1)) * (h < 0 ? (h + 0.8) / 0.8 : 1);
+}
+// belysning: {klart, lux} där lux tar hänsyn till moln/snö om de finns (N, Nl 0-1; sno true/false)
+function ljLux(hs, hm, mag, N, Nl, sno) {
+  const sol = ljSolLux(hs), mane = ljManeLux(hm, mag), klart = sol + mane + 0.002;
+  if (N === undefined || !isFinite(N)) return { klart, lux: klart };
+  const T = (1 - 0.75 * N ** 3.4) * (1 - 0.4 * (isFinite(Nl) ? Nl : 0) ** 2);
+  const golv = 0.002 * (1 - 0.95 * N * N), snoF = sno ? 1 + 0.8 * N : 1;
+  return { klart, lux: ((sol + mane) * T + golv) * snoF };
+}
+const ljKlass = lux => LJ_KLASS.findIndex(k => lux < k[0]);
+const ljLuxTxt = v => v >= 1000 ? Math.round(v / 1000) + " klx" : v >= 10 ? Math.round(v) + " lx" : v >= 1 ? v.toFixed(1).replace(".", ",") + " lx" : v >= 0.001 ? (v * 1000).toFixed(v >= 0.01 ? 0 : 1).replace(".", ",") + " mlx" : (v * 1e6).toFixed(0) + " µlx";
+
+// ---------- MEPS moln/snö ----------
+async function ljKorning() {
+  if (LJ.korning && Date.now() - LJ.korning.koll < 10 * 60e3) return LJ.korning;
+  const k = typeof sokKorning === "function" ? await sokKorning() : null;
+  if (k) LJ.korning = { dtg: k.dtg, nt: k.nt, t0: dtgDatum(k.dtg).getTime(), koll: Date.now() };
+  return LJ.korning;
+}
+async function ljHamtaVar(dtg, fraga, n) {
+  let res = await hamta(BAS + FIL(dtg) + ".dods?" + enc(fraga), true, true), raa = null;
+  if (res.st === 200 && res.buf) raa = lasDods(res.buf, n);
+  if (!raa) { res = await hamta(BAS + FIL(dtg) + ".ascii?" + enc(fraga)); if (res.st !== 200) throw new Error("svar " + res.st); const d = tolka(res.txt); raa = d[fraga.split("[")[0]]; }
+  if (!raa || raa.length < n) throw new Error("oväntat svar"); return raa;
+}
+const ljO = () => { const y1 = Math.floor((KY - 1) / LJ_S) * LJ_S, x1 = Math.floor((KX - 1) / LJ_S) * LJ_S; return { x0: 0, y0: 0, s: LJ_S, nx: x1 / LJ_S + 1, ny: y1 / LJ_S + 1, y1, x1 }; };
+const ljFrac = v => v > 1.5 ? v / 100 : v;
+async function ljFaltMoln(t) {   // {N, Nl, sno} på kartans rutnät för timindex t
+  const K = LJ.korning, k = K.dtg + ":" + t; if (LJ.falt.has(k)) return LJ.falt.get(k);
+  const o = ljO(), n = o.nx * o.ny, rum = "[" + t + ":1:" + t + "][0][0:" + o.s + ":" + o.y1 + "][0:" + o.s + ":" + o.x1 + "]";
+  const [N, Nl, S] = await Promise.all(["cloud_area_fraction", "low_type_cloud_area_fraction", "liquid_water_content_of_surface_snow"].map(v => ljHamtaVar(K.dtg, v + rum, n).catch(() => null)));
+  if (!N) throw new Error("moln kunde inte hämtas");
+  const ut = { N: Float32Array.from(N, ljFrac), Nl: Nl ? Float32Array.from(Nl, ljFrac) : null, S: S ? Float32Array.from(S) : null };
+  LJ.falt.set(k, ut); if (LJ.falt.size > 30) LJ.falt.delete(LJ.falt.keys().next().value); return ut;
+}
+async function ljSerieMoln(lat, lon) {   // hela körningen i punkten: N, Nl per timme + snö vid start
+  const K = LJ.korning, r = typeof ruta === "function" ? ruta(lat, lon) : null; if (!r) return null;
+  const k = K.dtg + ":" + r.iy + ":" + r.ix; if (LJ.serie.has(k)) return LJ.serie.get(k);
+  const rum = "[0:1:" + (K.nt - 1) + "][0][" + r.iy + "][" + r.ix + "]";
+  const [N, Nl, S] = await Promise.all([ljHamtaVar(K.dtg, "cloud_area_fraction" + rum, K.nt), ljHamtaVar(K.dtg, "low_type_cloud_area_fraction" + rum, K.nt).catch(() => null),
+    ljHamtaVar(K.dtg, "liquid_water_content_of_surface_snow" + rum, K.nt).catch(() => null)]);
+  const ut = { N: Array.from(N, ljFrac), Nl: Nl ? Array.from(Nl, ljFrac) : null, S: S ? Array.from(S) : null };
+  LJ.serie.set(k, ut); if (LJ.serie.size > 20) LJ.serie.delete(LJ.serie.keys().next().value); return ut;
+}
+const ljTidIndex = t => { const K = LJ.korning; if (!K) return -1; const i = Math.round((t - K.t0) / 3600e3); return i >= 0 && i < K.nt ? i : -1; };
+
+// ---------- kartan ----------
+async function ljRitaKarta() {
+  const g = $("kLjus"); if (!g || !ljPa()) return;
+  const o = ljO(), n = o.nx * o.ny;
+  if (!LJ.ll) { LJ.ll = { lat: new Float32Array(n), lon: new Float32Array(n) }; for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const p = franRuta(x * o.s, y * o.s); LJ.ll.lat[y * o.nx + x] = p.lat; LJ.ll.lon[y * o.nx + x] = p.lon; } }
+  const t = LJ.t, geo = ljGeo(new Date(t));
+  let M = null, molnTxt = "";
+  if (LJ.moln) {
+    ljStatus("Hämtar moln ur MEPS …");
+    try { const K = await ljKorning(); const ti = K ? ljTidIndex(t) : -1;
+      if (ti < 0) molnTxt = " · moln: tiden ligger utanför senaste MEPS-körningen – klar himmel visas";
+      else { M = await ljFaltMoln(ti); molnTxt = " · moln: MEPS " + K.dtg.slice(6, 8) + "/" + (+K.dtg.slice(4, 6)) + " " + K.dtg.slice(9, 11) + "Z +" + ti + " h" + (LJ.sno && M.S ? ", snö" : ""); } }
+    catch (e) { molnTxt = " · moln kunde inte hämtas (" + e.message + ") – klar himmel visas"; }
+    if (LJ.t !== t || !ljPa()) return;
+  }
+  const hs = new Float32Array(n), hm = new Float32Array(n), cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
+  const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data, rgb = LJ_KLASS.map(k => k[1] ? [parseInt(k[1].slice(1, 3), 16), parseInt(k[1].slice(3, 5), 16), parseInt(k[1].slice(5, 7), 16)] : null);
+  for (let j = 0; j < n; j++) {
+    const la = LJ.ll.lat[j], lo = LJ.ll.lon[j]; hs[j] = ljHojd(geo, la, lo, geo.sRa, geo.sDec);
+    const hg = ljHojd(geo, la, lo, geo.mRa, geo.mDec); hm[j] = hg - 57.3 * Math.asin(6378 / geo.mDist) * Math.cos(hg * LJ_RAD);   // topocentrisk (parallax)
+    const L = ljLux(hs[j], hm[j], geo.mMag, M ? M.N[j] : undefined, M && M.Nl ? M.Nl[j] : 0, !!(M && LJ.sno && M.S && M.S[j] >= 1)), k = ljKlass(L.lux), c = rgb[k];
+    if (!c) continue; const y = Math.floor(j / o.nx), x = j % o.nx, q = ((o.ny - 1 - y) * o.nx + x) * 4; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = 150;
+  }
+  cx.putImageData(img, 0, 0);
+  g.textContent = "";
+  g.appendChild(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none", style: "image-rendering:auto" }));
+  // linjer: solen upp/ner, civil, nautisk, astronomisk; månen upp/ner
+  LJ.et = [];
+  for (const [v, farg, streck, text] of [[-0.833, "#f59e0b", "", "sol ↑↓"], [-6, "#fb923c", "7 4", "−6°"], [-12, "#c084fc", "4 4", "−12°"], [-18, "#94a3b8", "2 4", "−18°"]]) {
+    const dd = isoSegment(hs, o, v); if (!dd) continue;
+    g.appendChild(el("path", { d: dd, fill: "none", stroke: farg, "stroke-width": 2, "stroke-dasharray": streck, "vector-effect": "non-scaling-stroke" })); LJ.et.push({ d: dd, text, farg }); }
+  const dm = isoSegment(hm, o, 0); if (dm) { g.appendChild(el("path", { d: dm, fill: "none", stroke: "#e2e8f0", "stroke-width": 1.6, "stroke-dasharray": "1 3", "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })); LJ.et.push({ d: dm, text: "måne ↑↓", farg: "#64748b" }); }
+  ljEtiketter();
+  LJ.hs = hs; LJ.hm = hm; LJ.M = M; LJ.geo = geo;
+  ljPunktMark();
+  $("kartTidLjus").textContent = "Ljus " + ljTid(t) + " · måne " + Math.round(geo.fas * 100) + " % belyst";
+  ljStatus(ljTid(t) + molnTxt);
+}
+function ljEtiketter() {
+  const g = $("kLjus"); if (!g || !LJ.et || typeof isoKantEtiketter !== "function") return;
+  g.querySelectorAll(".ljEt").forEach(e => e.remove());
+  for (const f of new Set(LJ.et.map(e => e.farg))) isoKantEtiketter(g, LJ.et.filter(e => e.farg === f), f, "ljEt");
+}
+function ljPunktMark() {
+  const g = $("kLjus"); if (!g || !LJ.punkt) return; g.querySelectorAll(".ljPkt").forEach(e => e.remove());
+  const f = rutaF(LJ.punkt.lat, LJ.punkt.lon), r = vb.w / 90;
+  g.appendChild(el("circle", { class: "ljPkt", cx: f.fx, cy: KY - 1 - f.fy, r, fill: "none", stroke: "#fde047", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
+}
+function ljTips(e) {
+  if (!LJ.hs) return false;
+  const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y), o = ljO(), x = Math.round(p.x / o.s), y = Math.round((KY - 1 - p.y) / o.s);
+  const g = LJ.geo, hs = ljHojd(g, ll.lat, ll.lon, g.sRa, g.sDec), hg = ljHojd(g, ll.lat, ll.lon, g.mRa, g.mDec), hm = hg - 57.3 * Math.asin(6378 / g.mDist) * Math.cos(hg * LJ_RAD);
+  const j = x >= 0 && y >= 0 && x < o.nx && y < o.ny ? y * o.nx + x : -1, M = LJ.M;
+  const L = ljLux(hs, hm, g.mMag, M && j >= 0 ? M.N[j] : undefined, M && M.Nl && j >= 0 ? M.Nl[j] : 0, !!(M && LJ.sno && M.S && j >= 0 && M.S[j] >= 1));
+  let t = "<b>Ljus " + ljTid(LJ.t) + "</b><br>Solen " + hs.toFixed(1).replace(".", ",") + "° (" + ljFas(hs) + ") · månen " + hm.toFixed(1).replace(".", ",") + "°<br>Belysning " + ljLuxTxt(L.lux) + " (" + LJ_KLASS[ljKlass(L.lux)][2] + ")";
+  if (M && j >= 0) t += "<br>Moln " + Math.round(M.N[j] * 8) + "/8" + (M.Nl ? ", låga " + Math.round(M.Nl[j] * 8) + "/8" : "") + (M.S ? " · snö " + (M.S[j] >= 1 ? "ja" : "nej") : "") + " · klart vore " + ljLuxTxt(L.klart) + (M.N[j] > 0.25 && M.N[j] < 0.75 ? "<br>Ojämnt: glugg/skugga ger mer eller mindre" : "");
+  visaKTips(t, e.clientX + 14, e.clientY + 14, true); return true;
+}
+const ljFas = h => h > -0.833 ? "dag" : h > -6 ? "civil skymning" : h > -12 ? "nautisk skymning" : h > -18 ? "astronomisk skymning" : "natt";
+const ljTid = t => { const d = new Date(t); return ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + "Z"; };
+const ljKl = d => d ? p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + "Z" : "–";
+const ljLok = d => d ? d.toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }) : "";
+function ljStatus(t) { const s = $("ljStatus"); if (s) s.textContent = t; }
+
+// ---------- punkten: tabell + kurva ----------
+async function ljPunkt() {
+  if (!ljPa() || !LJ.punkt) return;
+  const A = Astronomy, { lat, lon } = LJ.punkt;
+  const th = typeof terrVid === "function" ? terrVid(lat, lon).h : NaN, hMsl = (isFinite(th) ? th : 0) + LJ.hojd;
+  const obs = new A.Observer(lat, lon, hMsl), d0 = new Date(Math.floor(LJ.t / 86400e3) * 86400e3);
+  const s = (fn) => { try { const r = fn(); return r ? r.date : null; } catch (e) { return null; } };
+  const R = {
+    upp: s(() => A.SearchRiseSet(A.Body.Sun, obs, +1, d0, 1, LJ.hojd)), ner: s(() => A.SearchRiseSet(A.Body.Sun, obs, -1, d0, 1, LJ.hojd)),
+    bmct: s(() => A.SearchAltitude(A.Body.Sun, obs, +1, d0, 1, -6)), bmnt: s(() => A.SearchAltitude(A.Body.Sun, obs, +1, d0, 1, -12)), bmat: s(() => A.SearchAltitude(A.Body.Sun, obs, +1, d0, 1, -18)),
+    eect: s(() => A.SearchAltitude(A.Body.Sun, obs, -1, d0, 1, -6)), eent: s(() => A.SearchAltitude(A.Body.Sun, obs, -1, d0, 1, -12)), eeat: s(() => A.SearchAltitude(A.Body.Sun, obs, -1, d0, 1, -18)),
+    mupp: s(() => A.SearchRiseSet(A.Body.Moon, obs, +1, d0, 1, LJ.hojd)), mner: s(() => A.SearchRiseSet(A.Body.Moon, obs, -1, d0, 1, LJ.hojd)),
+    middag: s(() => A.SearchHourAngle(A.Body.Sun, obs, 0, d0, +1).time) };
+  const hor = (b, d) => { const e = A.Equator(b, d, obs, true, true); return A.Horizon(d, obs, e.ra, e.dec, "normal"); };
+  const nu = new Date(LJ.t), sh = hor(A.Body.Sun, nu), mh = hor(A.Body.Moon, nu), il = A.Illumination(A.Body.Moon, nu), fasv = A.MoonPhase(nu);
+  const smax = R.middag ? hor(A.Body.Sun, R.middag).altitude : NaN;
+  // moln i punkten
+  let serie = null, K = null, molnTxt = "";
+  if (LJ.moln) { try { K = await ljKorning(); serie = K ? await ljSerieMoln(lat, lon) : null; } catch (e) { molnTxt = "moln kunde inte hämtas (" + e.message + ")"; } }
+  const molnVid = t => { if (!serie || !K) return null; const i = Math.round((t - K.t0) / 3600e3); if (i < 0 || i >= K.nt) return null; return { N: serie.N[i], Nl: serie.Nl ? serie.Nl[i] : 0, sno: !!(LJ.sno && serie.S && serie.S[Math.min(i, serie.S.length - 1)] >= 1) }; };
+  const mv = molnVid(LJ.t), L = ljLux(sh.altitude, mh.altitude, il.mag, mv ? mv.N : undefined, mv ? mv.Nl : 0, mv ? mv.sno : false);
+  const rad = (a, b, c) => "<tr><td>" + a + "</td><td><b>" + b + "</b></td><td class='dim'>" + (c || "") + "</td></tr>";
+  const kl = d => d ? ljKl(d) + " <span class='dim'>(" + ljLok(d) + ")</span>" : "–";
+  const dagTxt = R.upp && R.ner ? Math.floor((R.ner - R.upp) / 3600e3) + " h " + Math.round(((R.ner - R.upp) % 3600e3) / 60e3) + " min" : smax > 0 ? "midnattssol" : "solen går inte upp (polarnatt)";
+  const fasNamn = fasv < 10 || fasv > 350 ? "nymåne" : fasv < 170 ? "växande" : fasv < 190 ? "fullmåne" : "avtagande";
+  let h = "<div class='ljRub'>" + lat.toFixed(3) + "N " + lon.toFixed(3) + "E · " + d0.getUTCDate() + "/" + (d0.getUTCMonth() + 1) + " (UTC-dygn)" + (isFinite(th) ? " · modellterräng " + Math.round(th) + " m" : "") + (LJ.hojd ? " + " + LJ.hojd + " m över marken" : "") + "</div>";
+  h += "<table class='ljTab'><tbody>" +
+    rad("Astronomisk gryning (−18°)", kl(R.bmat)) + rad("BMNT – nautisk gryning (−12°)", kl(R.bmnt)) + rad("BMCT – civil gryning (−6°)", kl(R.bmct)) +
+    rad("Soluppgång", kl(R.upp), LJ.hojd ? "med horisontsänkning för " + LJ.hojd + " m" : "") + rad("Solen högst", kl(R.middag), isFinite(smax) ? smax.toFixed(1).replace(".", ",") + "°" : "") +
+    rad("Solnedgång", kl(R.ner)) + rad("EECT – civil skymning slut (−6°)", kl(R.eect)) + rad("EENT – nautisk skymning slut (−12°)", kl(R.eent)) + rad("Astronomisk skymning slut (−18°)", kl(R.eeat)) +
+    rad("Dagslängd", dagTxt) +
+    rad("Månen upp", kl(R.mupp)) + rad("Månen ner", kl(R.mner)) + rad("Månfas", Math.round(il.phase_fraction * 100) + " % belyst", fasNamn) +
+    "</tbody></table>";
+  h += "<div class='ljRub'>Vid " + ljTid(LJ.t) + "</div><table class='ljTab'><tbody>" +
+    rad("Solen", sh.altitude.toFixed(1).replace(".", ",") + "° höjd, bäring " + Math.round(sh.azimuth) + "°", ljFas(sh.altitude)) +
+    rad("Månen", mh.altitude.toFixed(1).replace(".", ",") + "° höjd, bäring " + Math.round(mh.azimuth) + "°", mh.altitude > 0 ? "över horisonten" : "under horisonten") +
+    rad("Belysning klart", ljLuxTxt(L.klart), LJ_KLASS[ljKlass(L.klart)][2]) +
+    (mv ? rad("Belysning med moln", ljLuxTxt(L.lux), "moln " + Math.round(mv.N * 8) + "/8, låga " + Math.round(mv.Nl * 8) + "/8" + (mv.sno ? ", snö" : "") + (mv.N > 0.25 && mv.N < 0.75 ? " – ojämnt" : "")) : (LJ.moln ? rad("Moln", molnTxt || "utanför MEPS-körningen", "") : "")) +
+    "</tbody></table>";
+  $("ljTabell").innerHTML = h;
+  ljKurva(obs, molnVid);
+}
+function ljKurva(obs, molnVid) {
+  const A = Astronomy, W = 620, H = 200, m = { v: 44, h: 8, o: 10, n: 24 }, t0 = LJ.t - 12 * 3600e3, t1 = LJ.t + 12 * 3600e3, lg0 = -4, lg1 = 5;
+  const X = t => m.v + (t - t0) / (t1 - t0) * (W - m.v - m.h), Y = lux => H - m.n - (Math.log10(Math.max(lux, 1e-4)) - lg0) / (lg1 - lg0) * (H - m.o - m.n);
+  const p = [], q = [], fas = [];
+  for (let t = t0; t <= t1; t += 600e3) {
+    const d = new Date(t), es = A.Equator(A.Body.Sun, d, obs, true, true), em = A.Equator(A.Body.Moon, d, obs, true, true);
+    const hs = A.Horizon(d, obs, es.ra, es.dec, "normal").altitude, hm = A.Horizon(d, obs, em.ra, em.dec, "normal").altitude, mag = A.Illumination(A.Body.Moon, d).mag;
+    const mv = molnVid(t), L = ljLux(hs, hm, mag, mv ? mv.N : undefined, mv ? mv.Nl : 0, mv ? mv.sno : false);
+    p.push([X(t), Y(L.klart)]); if (mv) q.push([X(t), Y(L.lux)]); fas.push([t, hs]);
+  }
+  let s = "<svg viewBox='0 0 " + W + " " + H + "' class='ljKurva' role='img' aria-label='Belysning genom dygnet'>";
+  // bakgrund per skymningsfas
+  const fFarg = h => h > -0.833 ? "#fef9c3" : h > -6 ? "#fde68a" : h > -12 ? "#c7d2fe" : h > -18 ? "#a5b4fc" : "#818cf8";
+  for (let i = 0; i < fas.length - 1; i++) s += "<rect x='" + X(fas[i][0]).toFixed(1) + "' y='" + m.o + "' width='" + (X(fas[i + 1][0]) - X(fas[i][0]) + 0.5).toFixed(1) + "' height='" + (H - m.o - m.n) + "' fill='" + fFarg(fas[i][1]) + "' opacity='0.45'/>";
+  for (let lg = lg0; lg <= lg1; lg++) { const y = Y(10 ** lg); s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + y + "' y2='" + y + "' stroke='#94a3b8' stroke-width='0.5'/><text x='" + (m.v - 4) + "' y='" + (y + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + ljLuxTxt(10 ** lg) + "</text>"; }
+  for (let t = Math.ceil(t0 / 3600e3) * 3600e3; t <= t1; t += 3600e3) { const x = X(t), hh = new Date(t).getUTCHours(); if (hh % 3) continue;
+    s += "<line x1='" + x + "' x2='" + x + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#94a3b8' stroke-width='0.5'/><text x='" + x + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + p2(hh) + "Z</text>"; }
+  const linje = (pp, farg, br, str) => "<polyline points='" + pp.map(a => a[0].toFixed(1) + "," + a[1].toFixed(1)).join(" ") + "' fill='none' stroke='" + farg + "' stroke-width='" + br + "'" + (str ? " stroke-dasharray='" + str + "'" : "") + "/>";
+  s += linje(p, q.length ? "#64748b" : "#1d4ed8", q.length ? 1.2 : 2, q.length ? "4 3" : "");
+  if (q.length) s += linje(q, "#1d4ed8", 2);
+  s += "<line x1='" + X(LJ.t) + "' x2='" + X(LJ.t) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#dc2626' stroke-width='1.5'/>";
+  s += "</svg><div class='dim' style='font-size:12px'>Belysning på vågrät mark (logaritmisk skala), ±12 h runt vald tid. " + (q.length ? "Blå = med MEPS-moln" + (LJ.sno ? " och snö" : "") + ", streckad = klar himmel." : "Klar himmel" + (LJ.moln ? " (moln saknas för de här timmarna)" : "") + ".") + " Bakgrund: dag, civil, nautisk, astronomisk skymning, natt.</div>";
+  $("ljKurva").innerHTML = s;
+}
+
+// ---------- flik och kontroller ----------
+function ljusLage(nytt) {
+  const pa = nytt === "ljus", v = $("vyLjus"); if (!v) return; v.hidden = !pa; $("flikLjus").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("ljus", pa);
+  const kt = $("kartTidLjus"); if (kt) kt.hidden = !pa;
+  if (!pa) { const g = $("kLjus"); if (g) g.textContent = ""; LJ.hs = null; return; }
+  $("underrubrik").textContent = "Ljus · sol, måne, skymning och uppskattad belysning (moln och snö ur MEPS som tillval)";
+  if (!LJ.punkt) { const la = parseFloat(($("lat").value || "").replace(",", ".")), lo = parseFloat(($("lon").value || "").replace(",", ".")); LJ.punkt = isFinite(la) && isFinite(lo) ? { lat: la, lon: lo } : { lat: 59.86, lon: 17.64 }; }
+  ljTidFalt(); ljRitaKarta(); ljPunkt();
+}
+function ljTidFalt() { const d = new Date(LJ.t); $("ljDatum").value = d.toISOString().slice(0, 10); $("ljKl").value = p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()); $("ljLokal").textContent = "= " + d.toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit" }) + " svensk tid"; }
+function ljSattTid(t) { LJ.t = Math.round(t / 600e3) * 600e3; ljTidFalt(); clearTimeout(LJ.tim); LJ.tim = setTimeout(() => { ljRitaKarta(); ljPunkt(); }, 120); }
+function ljKartKlick(e) { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); LJ.punkt = { lat: ll.lat, lon: ll.lon }; ljPunktMark(); ljPunkt(); }
+(function ljusInit() {
+  if (!$("flikLjus")) return;
+  $("flikLjus").addEventListener("click", () => bytLage("ljus"));
+  const steg = { ljM1h: -3600e3, ljP1h: 3600e3, ljM10: -600e3, ljP10: 600e3, ljM1d: -86400e3, ljP1d: 86400e3 };
+  for (const [id, d] of Object.entries(steg)) $(id).addEventListener("click", () => ljSattTid(LJ.t + d));
+  $("ljNu").addEventListener("click", () => ljSattTid(Date.now()));
+  const las = () => { const d = $("ljDatum").value, k = $("ljKl").value || "00:00"; if (!d) return; const t = Date.parse(d + "T" + k + ":00Z"); if (isFinite(t)) ljSattTid(t); };
+  $("ljDatum").addEventListener("change", las); $("ljKl").addEventListener("change", las);
+  const kn = (id, falt, nyckel) => { const b = $(id); b.setAttribute("aria-pressed", String(LJ[falt]));
+    b.addEventListener("click", () => { LJ[falt] = !LJ[falt]; lagra(nyckel, LJ[falt] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(LJ[falt])); ljRitaKarta(); ljPunkt(); }); };
+  kn("ljMoln", "moln", "mt:ljusMoln"); kn("ljSno", "sno", "mt:ljusSno");
+  const hj = $("ljHojd"); hj.value = LJ.hojd || ""; hj.addEventListener("change", () => { LJ.hojd = Math.max(0, Math.min(9000, +hj.value.replace(",", ".") || 0)); lagra("mt:ljusHojd", String(LJ.hojd)); ljPunkt(); });
+  $("ljSkala").innerHTML = LJ_KLASS.map((k, i) => k[1] ? "<span style='background:" + k[1] + ";color:" + (i < 4 ? "#fff" : "#111") + "'>" + (i ? "≥ " + ljLuxTxt(LJ_KLASS[i - 1][0]) : "< 1 mlx") + "</span>" : "").join("") + " <span class='dim'>ofärgat = dag (≥ 1 klx)</span>";
+  const svg = $("karta"); if (svg) new MutationObserver(() => { if (!ljPa()) return; clearTimeout(LJ.etT); LJ.etT = setTimeout(() => { ljEtiketter(); ljPunktMark(); }, 80); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
+})();
