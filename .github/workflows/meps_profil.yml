@@ -1,0 +1,19 @@
+# MEPS-profil i en gridpunkt (för jämförelser), startas för hand. Resultat som artefakt (1 dag).
+name: MEPS-profil
+on:
+  workflow_dispatch:
+    inputs:
+      korning: { description: "t.ex. 20261201T00Z", required: true }
+      ix: { required: true }
+      iy: { required: true }
+      tider: { description: "tidsindex, t.ex. 16,19,22", required: true }
+jobs:
+  profil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env: { KORNING: "${{ inputs.korning }}", IX: "${{ inputs.ix }}", IY: "${{ inputs.iy }}", TIDER: "${{ inputs.tider }}" }
+        run: python3 verktyg/meps_profil.py
+      - uses: actions/upload-artifact@v4
+        with: { name: profil, path: ut/profil.json, retention-days: 1 }
