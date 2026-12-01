@@ -21,8 +21,9 @@ async def main():
         await s.fill("#geoSok", "siljan"); await s.wait_for_timeout(1500)
         print("träffar 'siljan':", await s.evaluate("[...document.querySelectorAll('#geoTraff li')].map(l=>l.textContent).slice(0,4).join(' | ')"))
         # hovring på en väg
-        h = await s.evaluate("(() => { const p = document.querySelector('.geo-vagar path'); const r = p.getBoundingClientRect(); const L = p.getTotalLength(), q = p.getPointAtLength(L/2), m = p.getScreenCTM(); return [q.x*m.a+q.y*m.c+m.e, q.x*m.b+q.y*m.d+m.f]; })()")
+        h = await s.evaluate("(() => { const k = $('karta').getBoundingClientRect(); const p = [...document.querySelectorAll('.geo-vagar path')].find(p => { const r = p.getBoundingClientRect(); const L = p.getTotalLength(), q = p.getPointAtLength(L/2), m = p.getScreenCTM(); const x = q.x*m.a+q.y*m.c+m.e, y = q.x*m.b+q.y*m.d+m.f; return x > k.left+20 && x < k.right-20 && y > k.top+20 && y < k.bottom-20; }); const L = p.getTotalLength(), q = p.getPointAtLength(L/2), m = p.getScreenCTM(); return [q.x*m.a+q.y*m.c+m.e, q.x*m.b+q.y*m.d+m.f]; })()")
         await s.mouse.move(h[0], h[1]); await s.wait_for_timeout(500)
         print("hovring väg:", await s.evaluate("$('kTips').hidden ? '(dold)' : $('kTips').textContent.replace(/\\n/g,' / ')"))
+        print("hovring under pekaren:", await s.evaluate("(() => { const e = document.elementFromPoint(" + str(h[0]) + "," + str(h[1]) + "); return e ? e.tagName + ' ' + (e.closest('g[id]')||{}).id : '-'; })()"))
         print("FEL:", fel[:10]); await b.close()
 asyncio.run(main())

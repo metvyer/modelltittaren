@@ -47,6 +47,8 @@ def kod(fc, fcode, pop):
     if fc == "S" and fcode in ("AIRP", "AIRB", "AIRF"): return "a"
     return None
 
+# 1/12: GeoNames har engelska namn på några storstäder - lokala namn i stället
+OVR = {"Gothenburg": "Göteborg", "Copenhagen": "København", "East Helsinki": "Östra Helsingfors (Itä-Helsinki)"}
 rader, antal = [], {}
 for land in LAND:
     z = zipfile.ZipFile(io.BytesIO(hamta(f"https://download.geonames.org/export/dump/{land}.zip")))
@@ -59,7 +61,7 @@ for land in LAND:
             if k == "b" and r[7] in ("HLL", "UPLD") and land not in ("SE",): continue
             lat, lon = float(r[4]), float(r[5]); fx, fy = ruta(lat, lon)
             if not inne(fx, fy): continue
-            namn = r[1].replace("|", "/").strip()
+            namn = OVR.get(r[1], r[1]) if k in ("h", "o") else r[1]; namn = namn.replace("|", "/").strip()
             if not namn: continue
             rader.append(f"{namn}|{fx:.1f}|{fy:.1f}|{k}|{pop}|{land}")
             antal[k] = antal.get(k, 0) + 1
