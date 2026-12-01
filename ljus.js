@@ -12,7 +12,10 @@
 const LJ_KLASS = [[1e-3, "#0b1026", "mycket mörkt"], [1e-2, "#1e2a5a", "mörkt (stjärnljus)"], [0.1, "#34478f", "svagt månljus"], [1, "#6d83c9", "månsken / djup skymning"],
   [10, "#a78bfa", "skymning"], [100, "#f4a261", "ljus skymning"], [1000, "#f6d365", "gryning / mörk dag"], [1e9, null, "dag"]];
 const LJ_S = 12;   // kartans rutnät: var 12:e MEPS-ruta (30 km)
-let LJ = { t: Math.round(Date.now() / 600e3) * 600e3, punkt: null, hojd: +(lasa("mt:ljusHojd") || 0) || 0, moln: lasa("mt:ljusMoln") === "ja", sno: lasa("mt:ljusSno") !== "nej",
+// 1/12 kväll (Jakob): NASA Black Marble (VIIRS, ljus från marken, 2016) som informationslager att tända - var
+// ljuskällorna finns, ingen lux-beräkning. GIBS WMS (samma tjänst som polära satellitbilder), svart görs genomskinligt.
+const LJ_BM = ["VIIRS_Black_Marble", "VIIRS_CityLights_2012"];
+let LJ = { bm: lasa("mt:ljusBM") === "ja", t: Math.round(Date.now() / 600e3) * 600e3, punkt: null, hojd: +(lasa("mt:ljusHojd") || 0) || 0, moln: lasa("mt:ljusMoln") === "ja", sno: lasa("mt:ljusSno") !== "nej",
   korning: null, falt: new Map(), serie: new Map(), ll: null, nyckel: "" };
 const ljPa = () => typeof lage !== "undefined" && lage === "ljus";
 const LJ_RAD = Math.PI / 180;
@@ -84,6 +87,27 @@ async function ljSerieMoln(lat, lon) {   // hela körningen i punkten: N, Nl per
   LJ.serie.set(k, ut); if (LJ.serie.size > 20) LJ.serie.delete(LJ.serie.keys().next().value); return ut;
 }
 const ljTidIndex = t => { const K = LJ.korning; if (!K) return -1; const i = Math.round((t - K.t0) / 3600e3); return i >= 0 && i < K.nt ? i : -1; };
+
+// ---------- Black Marble ----------
+async function ljBlackMarble() {
+  const g = $("kLjusBM"); if (!g) return;
+  if (!ljPa() || !LJ.bm || typeof obsGibs !== "function") { g.textContent = ""; LJ.bmNyck = ""; return; }
+  const vy = obsVy(); if (LJ.bmNyck === vy.nyckel && g.childNodes.length) return;
+  LJ.bmNyck = vy.nyckel; const nyck = vy.nyckel;
+  for (const lager of LJ_BM) {
+    try {
+      const { url, proj } = obsGibs(lager, lager.includes("2012") ? "2012-01-01" : "2016-01-01", vy), im = await obsLaddaBild(url), c = obsVrid(im, proj, vy); if (!c) continue;
+      const cx = c.getContext("2d"), d = cx.getImageData(0, 0, c.width, c.height), px = d.data; let ljus = 0;
+      for (let i = 0; i < px.length; i += 4) { const v = Math.max(px[i], px[i + 1], px[i + 2]); if (v < 45 || px[i + 3] === 0) { px[i + 3] = 0; continue; } ljus++; px[i + 3] = Math.min(255, (v - 45) * 2.2); }
+      if (!ljus) continue; cx.putImageData(d, 0, 0);
+      if (LJ.bmNyck !== nyck || !LJ.bm || !ljPa()) return;
+      g.textContent = ""; g.appendChild(el("image", { href: c.toDataURL(), x: vy.x, y: vy.y, width: vy.w, height: vy.h, preserveAspectRatio: "none" }));
+      $("ljBMInfo").textContent = "Black Marble: NASA (VIIRS " + (lager.includes("2012") ? "2012" : "2016") + "), ljus från marken – inte beräknad belysning.";
+      return;
+    } catch (e) {}
+  }
+  $("ljBMInfo").textContent = "Black Marble kunde inte hämtas från NASA just nu.";
+}
 
 // ---------- kartan ----------
 async function ljRitaKarta() {
@@ -220,10 +244,10 @@ function ljKurva(obs, molnVid) {
 function ljusLage(nytt) {
   const pa = nytt === "ljus", v = $("vyLjus"); if (!v) return; v.hidden = !pa; $("flikLjus").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("ljus", pa);
   const kt = $("kartTidLjus"); if (kt) kt.hidden = !pa;
-  if (!pa) { const g = $("kLjus"); if (g) g.textContent = ""; LJ.hs = null; return; }
+  if (!pa) { const g = $("kLjus"); if (g) g.textContent = ""; const b = $("kLjusBM"); if (b) b.textContent = ""; LJ.bmNyck = ""; LJ.hs = null; return; }
   $("underrubrik").textContent = "Ljus · sol, måne, skymning och uppskattad belysning (moln och snö ur MEPS som tillval)";
   if (!LJ.punkt) { const la = parseFloat(($("lat").value || "").replace(",", ".")), lo = parseFloat(($("lon").value || "").replace(",", ".")); LJ.punkt = isFinite(la) && isFinite(lo) ? { lat: la, lon: lo } : { lat: 59.86, lon: 17.64 }; }
-  ljTidFalt(); ljRitaKarta(); ljPunkt();
+  ljTidFalt(); ljRitaKarta(); ljPunkt(); ljBlackMarble();
 }
 function ljTidFalt() { const d = new Date(LJ.t); $("ljDatum").value = d.toISOString().slice(0, 10); $("ljKl").value = p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()); $("ljLokal").textContent = "= " + d.toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit" }) + " svensk tid"; }
 function ljSattTid(t) { LJ.t = Math.round(t / 600e3) * 600e3; ljTidFalt(); clearTimeout(LJ.tim); LJ.tim = setTimeout(() => { ljRitaKarta(); ljPunkt(); }, 120); }
@@ -239,7 +263,9 @@ function ljKartKlick(e) { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.
   const kn = (id, falt, nyckel) => { const b = $(id); b.setAttribute("aria-pressed", String(LJ[falt]));
     b.addEventListener("click", () => { LJ[falt] = !LJ[falt]; lagra(nyckel, LJ[falt] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(LJ[falt])); ljRitaKarta(); ljPunkt(); }); };
   kn("ljMoln", "moln", "mt:ljusMoln"); kn("ljSno", "sno", "mt:ljusSno");
+  const bm = $("ljBM"); bm.setAttribute("aria-pressed", String(LJ.bm));
+  bm.addEventListener("click", () => { LJ.bm = !LJ.bm; lagra("mt:ljusBM", LJ.bm ? "ja" : "nej"); bm.setAttribute("aria-pressed", String(LJ.bm)); LJ.bmNyck = ""; if (!LJ.bm) $("ljBMInfo").textContent = ""; ljBlackMarble(); });
   const hj = $("ljHojd"); hj.value = LJ.hojd || ""; hj.addEventListener("change", () => { LJ.hojd = Math.max(0, Math.min(9000, +hj.value.replace(",", ".") || 0)); lagra("mt:ljusHojd", String(LJ.hojd)); ljPunkt(); });
   $("ljSkala").innerHTML = LJ_KLASS.map((k, i) => k[1] ? "<span style='background:" + k[1] + ";color:" + (i < 4 ? "#fff" : "#111") + "'>" + (i ? "≥ " + ljLuxTxt(LJ_KLASS[i - 1][0]) : "< 1 mlx") + "</span>" : "").join("") + " <span class='dim'>ofärgat = dag (≥ 1 klx)</span>";
-  const svg = $("karta"); if (svg) new MutationObserver(() => { if (!ljPa()) return; clearTimeout(LJ.etT); LJ.etT = setTimeout(() => { ljEtiketter(); ljPunktMark(); }, 80); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
+  const svg = $("karta"); if (svg) new MutationObserver(() => { if (!ljPa()) return; clearTimeout(LJ.etT); LJ.etT = setTimeout(() => { ljEtiketter(); ljPunktMark(); }, 80); clearTimeout(LJ.bmT); LJ.bmT = setTimeout(ljBlackMarble, 700); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
 })();

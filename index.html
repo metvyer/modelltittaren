@@ -541,7 +541,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -751,10 +751,12 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <p class="karttips" id="ljLokal" style="margin:2px 0"></p>
   <div class="pkontroller">
     <div class="falt"><label>Väder ur modellen</label><div class="rad"><button class="sek liten" id="ljMoln" aria-pressed="false" title="Räkna in MEPS molnmängd (totalt och låga moln) i belysningen. Hämtas från met.no för vald timme (karta 30 km) och för punkten hela körningen.">Moln (MEPS)</button><button class="sek liten" id="ljSno" aria-pressed="true" title="Snötäcke ur MEPS: under moln studsar ljuset mellan snö och moln och det blir ljusare (upp till ca 1,8 gånger vid mulet). Bara när Moln är på.">Snö</button></div></div>
+    <div class="falt"><label>Information</label><div class="rad"><button class="sek liten" id="ljBM" aria-pressed="false" title="NASA Black Marble: ljus från marken sett från satellit (VIIRS, 2016) – var städer, vägar, industri och hamnar lyser. Visar ljuskällorna, inte hur ljust det blir på marken en bit bort.">Black Marble (ljuskällor)</button></div></div>
     <div class="falt"><label for="ljHojd">Höjd över marken (m)</label><input id="ljHojd" class="koord" inputmode="decimal" style="width:5em" placeholder="0" title="T.ex. mast eller fjälltopp: horisonten sänks och solen/månen går upp tidigare och ner senare"></div>
   </div>
   <div class="forklaring">Belysning: <span class="ljskala" id="ljSkala"></span><br>Linjer: <span style="color:#f59e0b">━</span> solen upp/ner, <span style="color:#fb923c">╍</span> −6° (civil), <span style="color:#c084fc">╍</span> −12° (nautisk), <span style="color:#94a3b8">┄</span> −18° (astronomisk), <span style="color:#64748b">┈</span> månen upp/ner.</div>
   <dl class="info"><dt>Status</dt><dd id="ljStatus">–</dd></dl>
+  <p class="karttips" id="ljBMInfo" style="margin:2px 0"></p>
   <div id="ljTabell"></div>
   <div id="ljKurva"></div>
   <p class="karttips">Uppskattning: solljus ur tabell mot solhöjd (3,4 lx vid −6°, ca 0,008 lx vid −12°), månljus 0,3 lx för fullmåne i zenit skalat med fas, avstånd, höjd och luftmassa, natthimmel 0,002 lx (klart) – 0,0001 lx (mulet). Moln: dämpning efter molnmängd, mer för låga moln; spridda moln (SCT) ger ungefär som klart men ojämnt. Sol och måne: Astronomy Engine (MIT). Moln och snö: MEPS, MET Norway (CC BY 4.0).</p>
@@ -3199,7 +3201,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="obs.js?v=20261201-1845"></script>
 <script src="bris.js?v=20261201-2130"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
-<script src="ljus.js?v=20261201-2300"></script>
+<script src="ljus.js?v=20261201-2310"></script>
 <script src="exp.js?v=20261130-1415"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>
