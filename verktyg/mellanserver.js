@@ -565,6 +565,27 @@ export default {
       if (!rad.length || Date.now() - rad[rad.length - 1].t > 7 * 60e3) ctx.waitUntil(smhiSamla(env).catch(() => {}));
       return new Response(JSON.stringify(rad.map(r => r.t)), { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
     }
+    // 1/12 kväll: met.no-radarn via oss - sista filerna i katalogen (katalogen är stor och thredds svarar ibland inte
+    // direkt i mobilen: "failed to fetch") och WMS-bilder för radarnowcasting-filerna. Cache: lista 60 s, bild 1 dygn.
+    if (url.pathname === "/radar/metno/lista") {
+      const ck = new Request("https://cache.modelltittaren/radar/metno/lista"), c = await caches.default.match(ck); if (c) return new Response(c.body, { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+      const r = await fetch("https://thredds.met.no/thredds/catalog/radarnowcasting/catalog.xml", { signal: AbortSignal.timeout(25000) }).catch(e => null);
+      if (!r || !r.ok) return json({ fel: "thredds svarar inte" }, 502);
+      const x = await r.text(), filer = [...new Set([...x.matchAll(/urlPath="(radarnowcasting\/[^"]+\.\d{8}T\d{6}Z\.nc)"/g)].map(m => m[1]))].sort().slice(-60);
+      const svar = new Response(JSON.stringify(filer), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+      ctx.waitUntil(caches.default.put(ck, svar.clone()));
+      return new Response(svar.body, { headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=60" } });
+    }
+    const mw = url.pathname.match(/^\/radar\/metno\/wms\/(radarnowcasting\/[A-Za-z0-9._-]+\.\d{8}T\d{6}Z\.nc)$/);
+    if (mw && /^\?service=WMS&version=1\.3\.0&request=(GetMap|GetLegendGraphic)&/.test(url.search) && url.search.length < 800) {
+      const mal = "https://thredds.met.no/thredds/wms/" + mw[1] + url.search, ck = new Request(mal), c = await caches.default.match(ck);
+      if (c) return new Response(c.body, { headers: { ...cors, "Content-Type": c.headers.get("Content-Type") || "image/png", "Cache-Control": "public, max-age=86400" } });
+      const r = await fetch(mal, { signal: AbortSignal.timeout(25000) }).catch(e => null);
+      if (!r || !r.ok || !(r.headers.get("Content-Type") || "").startsWith("image")) return new Response("thredds svarar inte", { status: 502, headers: cors });
+      const b = await r.arrayBuffer(), h = { "Content-Type": r.headers.get("Content-Type"), "Cache-Control": "public, max-age=86400" };
+      ctx.waitUntil(caches.default.put(ck, new Response(b, { headers: h })));
+      return new Response(b, { headers: { ...cors, ...h } });
+    }
     if (url.pathname === "/gh/status") {
       const rad = env.DB ? (await env.DB.prepare("SELECT nyckel, tid, status FROM gh_start ORDER BY tid DESC LIMIT 20").all().catch(() => ({ results: [] }))).results : [];
       return new Response(JSON.stringify({ nyckel: !!env.GH_NYCKEL, starter: rad }), { headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });

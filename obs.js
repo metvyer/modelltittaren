@@ -72,8 +72,13 @@ async function obsEumTider() {
 let obsMetCat = { t: 0, filer: [] };
 async function obsMetFiler() {
   if (Date.now() - obsMetCat.t < 90e3) return obsMetCat.filer;
-  const x = await (await fetch("https://thredds.met.no/thredds/catalog/radarnowcasting/catalog.xml")).text();
-  const filer = [...new Set([...x.matchAll(/urlPath="(radarnowcasting\/[^"]+\.(\d{8}T\d{6})Z\.nc)"/g)].map(m => m[1]))].sort();
+  // 1/12 kväll: listan via mellanservern (thredds-katalogen är stor och gav "failed to fetch" i mobilen), direkt som reserv
+  let filer = null;
+  try { const r = await fetch(MELLAN.replace(/mepslatest\/$/, "") + "radar/metno/lista", { signal: AbortSignal.timeout(30000) }); if (r.ok) { const l = await r.json(); if (Array.isArray(l) && l.length) filer = l; } } catch (e) {}
+  if (!filer) {
+    const x = await (await fetch("https://thredds.met.no/thredds/catalog/radarnowcasting/catalog.xml", { signal: AbortSignal.timeout(30000) })).text();
+    filer = [...new Set([...x.matchAll(/urlPath="(radarnowcasting\/[^"]+\.(\d{8}T\d{6})Z\.nc)"/g)].map(m => m[1]))].sort();
+  }
   obsMetCat = { t: Date.now(), filer }; return filer;
 }
 const obsMetT = f => { const m = f.match(/\.(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z\.nc$/); return m ? Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : NaN; };
@@ -201,7 +206,10 @@ function obsInnehall(c) { const d = c.getContext("2d").getImageData(0, 0, c.widt
 
 // ---------------- hamtning ----------------
 function obsLaddaBild(url) {
-  return new Promise((ok, fel) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => fel(new Error("bilden kunde inte hämtas")); im.src = url; });
+  // 1/12 kväll: met.no-bild som inte går att hämta direkt -> samma bild via mellanservern
+  const reserv = url.startsWith("https://thredds.met.no/thredds/wms/radarnowcasting/") ? MELLAN.replace(/mepslatest\/$/, "") + "radar/metno/wms/" + url.slice(35) : null;
+  return new Promise((ok, fel) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im);
+    im.onerror = () => { if (reserv && im.src !== reserv) im.src = reserv; else fel(new Error("bilden kunde inte hämtas")); }; im.src = url; });
 }
 async function obsHamtaRam(r, vy) {
   const nyck = r.nyckel + "|" + vy.nyckel; if (OBS.cache.has(nyck)) return OBS.cache.get(nyck);
