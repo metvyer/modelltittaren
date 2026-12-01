@@ -205,11 +205,16 @@ function obsInnehall(c) { const d = c.getContext("2d").getImageData(0, 0, c.widt
   for (let i = 0; i < d.length; i += 64) { m++; if (d[i + 3] > 0 && (d[i] + d[i + 1] + d[i + 2]) > 30) n++; } return m ? n / m : 0; }
 
 // ---------------- hamtning ----------------
+let OBS_METNO_VIA_OSS = false;
 function obsLaddaBild(url) {
   // 1/12 kväll: met.no-bild som inte går att hämta direkt -> samma bild via mellanservern
   const reserv = url.startsWith("https://thredds.met.no/thredds/wms/radarnowcasting/") ? MELLAN.replace(/mepslatest\/$/, "") + "radar/metno/wms/" + url.slice(35) : null;
-  return new Promise((ok, fel) => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im);
-    im.onerror = () => { if (reserv && im.src !== reserv) im.src = reserv; else fel(new Error("bilden kunde inte hämtas")); }; im.src = url; });
+  // 1/12 kväll: nät som stoppar thredds (t.ex. jobbet) svarar ibland inte alls -> byt efter 8 s, och därefter
+  // går alla met.no-bilder direkt via mellanservern resten av besöket
+  return new Promise((ok, fel) => { const im = new Image(); im.crossOrigin = "anonymous"; let klockan = null;
+    const byt = () => { clearTimeout(klockan); if (reserv && im.src !== reserv) { OBS_METNO_VIA_OSS = true; im.src = reserv; } else fel(new Error("bilden kunde inte hämtas")); };
+    im.onload = () => { clearTimeout(klockan); ok(im); }; im.onerror = byt;
+    if (reserv && OBS_METNO_VIA_OSS) im.src = reserv; else { im.src = url; if (reserv) klockan = setTimeout(byt, 8000); } });
 }
 async function obsHamtaRam(r, vy) {
   const nyck = r.nyckel + "|" + vy.nyckel; if (OBS.cache.has(nyck)) return OBS.cache.get(nyck);
