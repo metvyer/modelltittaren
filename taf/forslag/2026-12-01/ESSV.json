@@ -1,0 +1,9 @@
+{
+  "icao": "ESSV",
+  "namn": "Visby",
+  "datum": "2026-12-01",
+  "utfardad": "010500Z",
+  "korning": "20261201T00Z",
+  "taf": "TAF ESSV 010500Z 0106/0115 22013KT 9999 OVC009 BECMG 0108/0110 22016G26KT BECMG 0111/0113 OVC006 PROB40 TEMPO 0112/0115 6000 -DZ BKN004",
+  "motivering": "Ensemblen ger en sydvästvind som ökar till 15–16 kt med byar på 25–28 kt från omkring 09Z. Molnbasen ligger enligt modellen kring 1000 ft på morgonen och sjunker till 450–550 ft på eftermiddagen, då sannolikheten för bas under 500 ft är 20–40 % (70–80 % i grannrutorna). Visby rapporterar kl 0350Z OVC008–009 och 22013KT, vilket betyder att modellens bas ligger ungefär 100–200 ft för högt just nu. Därför har jag dragit ned basen något, till OVC006 under eftermiddagen. Radarn och satellitbilden visar ett tjockt molntäcke men inga nederbördsekon över Gotland. Ensemblen ger bara 30–40 % för nederbörd och mycket små mängder, så jag har lagt det som PROB40 TEMPO med duggregn, sikt 6000 och tillfälligt BKN004. Vindökningen bedömer jag som tämligen säker, eftersom den syns i alla ensemblemedlemmar och stämmer med den kraftiga tryckgradienten (Q1025 i Visby mot Q1013 i Kalmar). Störst är osäkerheten om hur lågt stratusen hinner sjunka i den fuktiga sjöluften mot slutet av perioden."
+}

@@ -1,0 +1,9 @@
+{
+  "icao": "ESCM",
+  "namn": "Uppsala",
+  "datum": "2026-12-01",
+  "utfardad": "010500Z",
+  "korning": "20261201T00Z",
+  "taf": "TAF ESCM 010500Z 0106/0115 20012KT 8000 -RA OVC006 TEMPO 0106/0110 4000 RA BR OVC004 BECMG 0110/0112 21009KT 5000 BR OVC004 PROB30 TEMPO 0112/0115 1200 BR OVC002",
+  "motivering": "Ensemblen ger regn 06–10Z (90–100 % sannolikhet) och en molnbas kring 400–500 ft, där sannolikheten för bas under 500 ft ökar från knappt 40 % på morgonen till runt 75 % på eftermiddagen och bas under 200 ft når 30 % mot 15Z. Kl 0350Z rapporterar Uppsala -RA OVC007 och radarn visar att flygplatsen ligger i sydöstkanten av regnområdet över Mellansverige, så morgonregnet stämmer bra med modellen. Sikten i regnet är 9999 i METAR och 8–20 km på VViS-stationerna, medan ensemblen bara ger 4–6 km, så jag har lagt grundläget på 8000 och bara tagit med de lägre sikterna som TEMPO. Molnbasen har hållit sig mellan 500 och 800 ft under regnet, men i går kväll låg det OVC002 och BR i samma luftmassa med temperatur och daggpunkt lika. När regnet upphör runt 10–12Z bör stratusen sjunka igen, och det är också vad ensemblen visar. Därför har jag med BECMG till 5000 BR OVC004 och PROB30 TEMPO för OVC002 och 1200 m mot eftermiddagen. Ensemblens grannrutor ger 40–45 % för sikt under 1500 m. Störst är osäkerheten om hur snabbt regnkanten drar undan och hur lågt stratusen hinner gå före 15Z."
+}
