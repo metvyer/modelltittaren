@@ -5,5 +5,147 @@
  "utfardad": "010500Z",
  "korning": "20261201T00Z",
  "taf": "TAF ESPE 010500Z 0106/0115 VRB03KT 8000 OVC004 PROB30 TEMPO 0611 0700 FZFG VV002 BECMG 0810 4000 -SN OVC004 TEMPO 0912 1500 SN VV003 BECMG 1214 8000 NSW OVC005",
- "motivering": "Ensemblen ger i stort sett stiltje, −6 till −9 grader och lätt snöfall 08–11Z med 30–47 % sannolikhet, då sikten går ned till runt 2,5 km och basen sjunker mot 200–300 ft. I början av perioden är modellen för hög med molnbasen (median över 1000 ft) jämfört med observationerna, där Vidsel och grannstationerna i Älvsbyn och Arvidsjaur visar vertikal sikt eller bas kring 400–500 ft. Jag har därför lagt basen på 400 ft redan från start och följer ensemblen när den sänker sikten med snö på förmiddagen. Natten har haft korta perioder med frysande dimma och 650 m sikt, och Kåbdalis har 300 m sikt nu, så jag har en PROB30 TEMPO för FZFG under förmiddagen. Mot eftermiddagen klingar snön av enligt ensemblen och sikten ökar, men basen ligger troligen kvar lågt i den kalla och fuktiga luften. Största osäkerheten är hur mycket snö som faktiskt når Vidsel, eftersom nederbördsområdet längs kusten kan bli kvar öster om flygplatsen."
+ "motivering": "Ensemblen ger i stort sett stiltje, −6 till −9 grader och lätt snöfall 08–11Z med 30–47 % sannolikhet, då sikten går ned till runt 2,5 km och basen sjunker mot 200–300 ft. I början av perioden är modellen för hög med molnbasen (median över 1000 ft) jämfört med observationerna, där Vidsel och grannstationerna i Älvsbyn och Arvidsjaur visar vertikal sikt eller bas kring 400–500 ft. Jag har därför lagt basen på 400 ft redan från start och följer ensemblen när den sänker sikten med snö på förmiddagen. Natten har haft korta perioder med frysande dimma och 650 m sikt, och Kåbdalis har 300 m sikt nu, så jag har en PROB30 TEMPO för FZFG under förmiddagen. Mot eftermiddagen klingar snön av enligt ensemblen och sikten ökar, men basen ligger troligen kvar lågt i den kalla och fuktiga luften. Största osäkerheten är hur mycket snö som faktiskt når Vidsel, eftersom nederbördsområdet längs kusten kan bli kvar öster om flygplatsen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "sikt": 8,
+   "tak": 3,
+   "vind": 18,
+   "vader": 12,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 10,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 15,
+   "missar": [
+    {
+     "metar": "METAR ESPE 010620Z AUTO 00000KT 1000 0800// R11/P2000N R29/P2000N BR VV005 M07/M07 Q1010",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010650Z 00000KT 2000 SG VV004 M07/M07 Q1011",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010720Z 00000KT 2000 -SG BR VV003 M06/M07 Q1010",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010750Z 00000KT 2000 -SG BR VV004 M06/M07 Q1011",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010820Z 00000KT 2000 -SG SN VV007 M06/M07 Q1011",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010850Z 00000KT 2000 -SG SN VV009 M06/M07 Q1011",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010920Z 31002KT 3000 -SG -SN VV010 M06/M07 Q1010 RESN",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 010950Z 29001KT 3900 -SG -SN BKN015 M06/M07 Q1010",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011020Z 28001KT 9999 -SG SCT038 M07/M07 Q1010",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011050Z 28002KT 9999 BKN024 M07/M08 Q1011",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011120Z AUTO 29001KT 9999 OVC023/// M06/M07 Q1011 REFZDZ",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011150Z AUTO VRB01KT 9999 OVC023/// M06/M06 Q1011",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011220Z AUTO 00000KT 9999 SCT022/// OVC028/// M06/M06 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011250Z AUTO VRB01KT 9999 OVC026/// M06/M06 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011320Z AUTO 24001KT 9999 BKN022/// OVC032/// M06/M06 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011350Z AUTO 00000KT 9999 OVC019/// M06/M07 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011420Z AUTO 00000KT 9999 OVC018/// M07/M07 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 011450Z AUTO 00000KT 9999 OVC016/// M06/M07 Q1011",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 44,
+   "tak_proc": 17,
+   "vind_proc": 100,
+   "vader_proc": 67,
+   "total_proc": 57
+  },
+  "kommentar": "Vinden stämde men både molntak och sikt blev för pessimistiska. Snöbyarna och vertikala sikten 300–1000 ft kom på morgonen, men redan från 10Z klarnade det upp till 9999 och molnbas på 1600–3800 ft, medan förslaget låg kvar på OVC004–005 hela dagen. Nederbörden var dessutom kornsnö (SG) snarare än snö."
+ }
 }

@@ -5,5 +5,85 @@
   "utfardad": "010500Z",
   "korning": "20261201T00Z",
   "taf": "TAF ESSV 010500Z 0106/0115 22013KT 9999 OVC009 BECMG 0108/0110 22016G26KT BECMG 0111/0113 OVC006 PROB40 TEMPO 0112/0115 6000 -DZ BKN004",
-  "motivering": "Ensemblen ger en sydvästvind som ökar till 15–16 kt med byar på 25–28 kt från omkring 09Z. Molnbasen ligger enligt modellen kring 1000 ft på morgonen och sjunker till 450–550 ft på eftermiddagen, då sannolikheten för bas under 500 ft är 20–40 % (70–80 % i grannrutorna). Visby rapporterar kl 0350Z OVC008–009 och 22013KT, vilket betyder att modellens bas ligger ungefär 100–200 ft för högt just nu. Därför har jag dragit ned basen något, till OVC006 under eftermiddagen. Radarn och satellitbilden visar ett tjockt molntäcke men inga nederbördsekon över Gotland. Ensemblen ger bara 30–40 % för nederbörd och mycket små mängder, så jag har lagt det som PROB40 TEMPO med duggregn, sikt 6000 och tillfälligt BKN004. Vindökningen bedömer jag som tämligen säker, eftersom den syns i alla ensemblemedlemmar och stämmer med den kraftiga tryckgradienten (Q1025 i Visby mot Q1013 i Kalmar). Störst är osäkerheten om hur lågt stratusen hinner sjunka i den fuktiga sjöluften mot slutet av perioden."
+  "motivering": "Ensemblen ger en sydvästvind som ökar till 15–16 kt med byar på 25–28 kt från omkring 09Z. Molnbasen ligger enligt modellen kring 1000 ft på morgonen och sjunker till 450–550 ft på eftermiddagen, då sannolikheten för bas under 500 ft är 20–40 % (70–80 % i grannrutorna). Visby rapporterar kl 0350Z OVC008–009 och 22013KT, vilket betyder att modellens bas ligger ungefär 100–200 ft för högt just nu. Därför har jag dragit ned basen något, till OVC006 under eftermiddagen. Radarn och satellitbilden visar ett tjockt molntäcke men inga nederbördsekon över Gotland. Ensemblen ger bara 30–40 % för nederbörd och mycket små mängder, så jag har lagt det som PROB40 TEMPO med duggregn, sikt 6000 och tillfälligt BKN004. Vindökningen bedömer jag som tämligen säker, eftersom den syns i alla ensemblemedlemmar och stämmer med den kraftiga tryckgradienten (Q1025 i Visby mot Q1013 i Kalmar). Störst är osäkerheten om hur lågt stratusen hinner sjunka i den fuktiga sjöluften mot slutet av perioden.",
+  "utvardering": {
+    "poang": {
+      "antal": 18,
+      "sikt": 12,
+      "tak": 11,
+      "vind": 18,
+      "vader": 12,
+      "sikt_optimistisk": 6,
+      "sikt_pessimistisk": 0,
+      "tak_optimistisk": 7,
+      "tak_pessimistisk": 0,
+      "missar": [
+        {
+          "metar": "METAR ESSV 010850Z 21016KT 7000 OVC004 05/04 Q1023",
+          "miss": [
+            "tak"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 010920Z 20019KT 6000 OVC003 05/04 Q1023",
+          "miss": [
+            "tak"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 010950Z 21017KT 4500 BR OVC003 05/04 Q1023",
+          "miss": [
+            "sikt",
+            "tak",
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 011020Z 21017KT 4300 BR OVC003 05/04 Q1023",
+          "miss": [
+            "sikt",
+            "tak",
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 011050Z 21017KT 4000 BR OVC003 05/04 Q1023",
+          "miss": [
+            "sikt",
+            "tak",
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 011120Z 21018KT 2500 BR OVC003 05/04 Q1023",
+          "miss": [
+            "sikt",
+            "tak",
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 011150Z 21018KT 4000 BR OVC003 05/04 Q1022",
+          "miss": [
+            "sikt",
+            "tak",
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSV 011220Z 21018KT 4700 BR OVC003 05/05 Q1022",
+          "miss": [
+            "sikt",
+            "väder"
+          ]
+        }
+      ],
+      "sikt_proc": 67,
+      "tak_proc": 61,
+      "vind_proc": 100,
+      "vader_proc": 67,
+      "total_proc": 74
+    },
+    "kommentar": "Vinden träffade bra, inklusive höjningen till 16–19 KT. Molnbasen sjönk däremot tidigare och lägre än väntat – redan från 09Z låg OVC003 och sikten gick ned till 2500–4500 m i dis, medan förslaget hade OVC009 och BECMG till OVC006 först 11–13Z. Förslaget var alltså för optimistiskt på förmiddagen; TEMPO BKN004 och 6000 för eftermiddagen var närmare utfallet men borde kommit tidigare."
+  }
 }

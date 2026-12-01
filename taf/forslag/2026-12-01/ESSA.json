@@ -5,5 +5,62 @@
   "utfardad": "010500Z",
   "korning": "20261201T00Z",
   "taf": "TAF ESSA 010500Z 0106/0115 20010KT 9999 OVC009 BECMG 0107/0109 8000 -RA BKN006 TEMPO 0108/0112 4000 RA BKN004 BECMG 0112/0114 NSW BKN006 PROB30 TEMPO 0113/0115 BKN004",
-  "motivering": "Ensemblen har regn över Arlanda främst 08–11Z (90–100 %). Median för molnbasen är 450–550 ft och sannolikheten för bas under 1000 ft 70–100 %, medan risken för bas under 200 ft är nära noll. Efter att molnen lyft till omkring 4000 ft under natten rapporterar Arlanda kl 0350Z åter OVC010, och i går kväll låg det OVC006. Modellen har alltså den låga basen ungefär rätt, men ligger i underkant just nu. Därför börjar jag på OVC009 och låter basen sjunka till 600 ft när regnkanten från nordväst når fram. Ensemblens sikter på 6–8 km och 9999 i observationerna gör att sikten bara går ner tillfälligt till 4000 m i TEMPO. Efter regnet ger modellen fortsatt bas runt 400–500 ft, och sannolikheten för bas under 500 ft ökar till ungefär 50 %. Det har jag uttryckt med PROB30 TEMPO BKN004 mot slutet. Störst är osäkerheten om hur långt söderut regnområdet når, eftersom Arlanda ligger nära dess sydkant."
+  "motivering": "Ensemblen har regn över Arlanda främst 08–11Z (90–100 %). Median för molnbasen är 450–550 ft och sannolikheten för bas under 1000 ft 70–100 %, medan risken för bas under 200 ft är nära noll. Efter att molnen lyft till omkring 4000 ft under natten rapporterar Arlanda kl 0350Z åter OVC010, och i går kväll låg det OVC006. Modellen har alltså den låga basen ungefär rätt, men ligger i underkant just nu. Därför börjar jag på OVC009 och låter basen sjunka till 600 ft när regnkanten från nordväst når fram. Ensemblens sikter på 6–8 km och 9999 i observationerna gör att sikten bara går ner tillfälligt till 4000 m i TEMPO. Efter regnet ger modellen fortsatt bas runt 400–500 ft, och sannolikheten för bas under 500 ft ökar till ungefär 50 %. Det har jag uttryckt med PROB30 TEMPO BKN004 mot slutet. Störst är osäkerheten om hur långt söderut regnområdet når, eftersom Arlanda ligger nära dess sydkant.",
+  "utvardering": {
+    "poang": {
+      "antal": 18,
+      "sikt": 18,
+      "tak": 18,
+      "vind": 18,
+      "vader": 12,
+      "sikt_optimistisk": 0,
+      "sikt_pessimistisk": 0,
+      "tak_optimistisk": 0,
+      "tak_pessimistisk": 0,
+      "missar": [
+        {
+          "metar": "METAR ESSA 010650Z 21013KT 9999 -RA OVC006 01/00 Q1019 NOSIG",
+          "miss": [
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSA 010920Z 22012KT 9999 BKN006 02/01 Q1018 TEMPO BKN004",
+          "miss": [
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSA 010950Z 21011KT 9999 BKN006 02/01 Q1018 TEMPO BKN004",
+          "miss": [
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSA 011020Z 21013KT 9999 OVC006 02/01 Q1018 TEMPO BKN004",
+          "miss": [
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSA 011120Z 20011KT 9999 BKN004 02/01 Q1017 TEMPO BKN004",
+          "miss": [
+            "väder"
+          ]
+        },
+        {
+          "metar": "METAR ESSA 011150Z 22012KT 9999 OVC005 02/01 Q1017 TEMPO BKN004",
+          "miss": [
+            "väder"
+          ]
+        }
+      ],
+      "sikt_proc": 100,
+      "tak_proc": 100,
+      "vind_proc": 100,
+      "vader_proc": 67,
+      "total_proc": 92
+    },
+    "kommentar": "Sikt, molntak och vind träffade hela perioden: basen låg på 400–600 ft och sikten var god. Regnet kom lite tidigare (redan 0650Z) än BECMG 07–09 och var mest lätt, och efter middag föll lätt duggregn trots NSW, vilket gav missarna på väder."
+  }
 }

@@ -5,5 +5,25 @@
  "utfardad": "010500Z",
  "korning": "20261201T00Z",
  "taf": "TAF ESIA 010500Z 0106/0115 20016G26KT 9999 OVC006 TEMPO 0106/0111 21020G30KT PROB40 TEMPO 0106/0110 5000 -RA OVC004 BECMG 0111/0113 21012KT BKN012 PROB30 TEMPO 0113/0115 BKN007",
- "motivering": "Karlsborg saknar METAR, så bedömningen bygger på ensemblen, grannflygplatserna (Linköping OVC009, Kalmar/Norrköpingsområdet OVC005, Jönköping OVC002 i dis) och SMHI- och VViS-stationer. Ensemblen ger kraftig sydsydvästlig vind 21–23 KT med byar 30–33 KT på förmiddagen, vilket troligen är överdrivet för själva flygplatsen: modellpunkten fångar sannolikt fri vind över Vättern, och bara Visingsö (23 KT) visar sådana värden medan landstationerna har 5–12 KT. Jag har därför sänkt medelvinden till 16 KT med byar 26 KT och lagt den starkare vinden som TEMPO. Ensemblen har 77–97 % nederbördssannolikhet kl 06–08Z, men radarn är i stort sett torr kring norra Vättern och samtliga VViS-stationer inom 30 km rapporterar uppehåll och 20 km sikt, så regnet är nedtonat till PROB40. Molnbasen ligger i ensemblen kring 450–550 ft på förmiddagen och höjs mot 900–1200 ft efter middag; daggpunktsdifferensen på 1 grad vid VViS-stationerna och Linköpings OVC009 talar för att basen inte ligger särskilt lågt, så grundläget är OVC006 med upptorkning till BKN012. Största osäkerheten är vinden vid själva flygplatsen och om det lägre molnet kring 200–300 ft som Kettstaka och Gårdsjö rapporterar når fram."
+ "motivering": "Karlsborg saknar METAR, så bedömningen bygger på ensemblen, grannflygplatserna (Linköping OVC009, Kalmar/Norrköpingsområdet OVC005, Jönköping OVC002 i dis) och SMHI- och VViS-stationer. Ensemblen ger kraftig sydsydvästlig vind 21–23 KT med byar 30–33 KT på förmiddagen, vilket troligen är överdrivet för själva flygplatsen: modellpunkten fångar sannolikt fri vind över Vättern, och bara Visingsö (23 KT) visar sådana värden medan landstationerna har 5–12 KT. Jag har därför sänkt medelvinden till 16 KT med byar 26 KT och lagt den starkare vinden som TEMPO. Ensemblen har 77–97 % nederbördssannolikhet kl 06–08Z, men radarn är i stort sett torr kring norra Vättern och samtliga VViS-stationer inom 30 km rapporterar uppehåll och 20 km sikt, så regnet är nedtonat till PROB40. Molnbasen ligger i ensemblen kring 450–550 ft på förmiddagen och höjs mot 900–1200 ft efter middag; daggpunktsdifferensen på 1 grad vid VViS-stationerna och Linköpings OVC009 talar för att basen inte ligger särskilt lågt, så grundläget är OVC006 med upptorkning till BKN012. Största osäkerheten är vinden vid själva flygplatsen och om det lägre molnet kring 200–300 ft som Kettstaka och Gårdsjö rapporterar når fram.",
+ "utvardering": {
+  "poang": {
+   "antal": 0,
+   "sikt": 0,
+   "tak": 0,
+   "vind": 0,
+   "vader": 0,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": null,
+   "tak_proc": null,
+   "vind_proc": null,
+   "vader_proc": null,
+   "total_proc": null
+  },
+  "kommentar": "Karlsborg saknar METAR, så förslaget kan inte poängsättas mot observationer. Poängen räknas därför inte in i dagens snitt."
+ }
 }

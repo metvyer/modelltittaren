@@ -5,5 +5,145 @@
  "utfardad": "010500Z",
  "korning": "20261201T00Z",
  "taf": "TAF ESGG 010500Z 0106/0115 19017KT 2500 DZ BR OVC003 TEMPO 0106/0110 1000 +DZ BR VV002 BECMG 0110/0112 19015KT 4500 -DZ BR OVC004 TEMPO 0112/0115 2000 DZ BR OVC002 PROB30 TEMPO 0106/0112 20020G30KT",
- "motivering": "Landvetter ligger mitt i det nordnordostligt orienterade nederbördsband som syns på radarn längs västkusten, och har under natten haft duggregn, ibland kraftigt, med sikt 600–3400 m och vertikal sikt 200–300 ft. Ensemblen är mycket säker på fortsatt lågt molntäcke (97 % för bas under 500 ft, median ca 280 ft) och nederbörd till omkring 10Z, därefter avtagande sannolikhet ner mot 60 % kl 15Z. Molnbasen stämmer väl med observationerna, och ensemblens sikt (median ca 2–3 km) ligger nära SMHI- och VViS-värdena runt flygplatsen (2–6 km), men observationerna visar perioder ner mot 600–1000 m som jag lagt som TEMPO i början. Vinden underskattas kraftigt: modellen har 9–10 KT medan flygplatsen observerar 16–18 KT och Vinga/Säve har byar 30 KT, så medelvinden är höjd och en PROB30 för byar har lagts till. Under eftermiddagen förväntas bandet försvagas och basen lyfta något till ca 400 ft, men med 75–80 % sannolikhet för bas under 500 ft finns tydlig risk att det blir kvar på 200–300 ft. Största osäkerheten är bandets förflyttning österut och när duggregnet faktiskt avtar."
+ "motivering": "Landvetter ligger mitt i det nordnordostligt orienterade nederbördsband som syns på radarn längs västkusten, och har under natten haft duggregn, ibland kraftigt, med sikt 600–3400 m och vertikal sikt 200–300 ft. Ensemblen är mycket säker på fortsatt lågt molntäcke (97 % för bas under 500 ft, median ca 280 ft) och nederbörd till omkring 10Z, därefter avtagande sannolikhet ner mot 60 % kl 15Z. Molnbasen stämmer väl med observationerna, och ensemblens sikt (median ca 2–3 km) ligger nära SMHI- och VViS-värdena runt flygplatsen (2–6 km), men observationerna visar perioder ner mot 600–1000 m som jag lagt som TEMPO i början. Vinden underskattas kraftigt: modellen har 9–10 KT medan flygplatsen observerar 16–18 KT och Vinga/Säve har byar 30 KT, så medelvinden är höjd och en PROB30 för byar har lagts till. Under eftermiddagen förväntas bandet försvagas och basen lyfta något till ca 400 ft, men med 75–80 % sannolikhet för bas under 500 ft finns tydlig risk att det blir kvar på 200–300 ft. Största osäkerheten är bandets förflyttning österut och när duggregnet faktiskt avtar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "sikt": 8,
+   "tak": 17,
+   "vind": 18,
+   "vader": 0,
+   "sikt_optimistisk": 2,
+   "sikt_pessimistisk": 8,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESGG 010620Z 19016KT 9000 -RA OVC003 05/04 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010650Z 19014KT 6000 OVC004 05/04 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010720Z 19016KT 5000 BKN005 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010750Z 19016KT 6000 BKN004 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010820Z 19015KT 6000 BKN004 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010850Z 20016KT 4200 BR BKN004 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010920Z 20017KT 4500 BR BKN004 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 010950Z 20018KT 5000 OVC004 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011020Z 20016KT 2300 BKN003 05/05 Q1020",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011050Z 20017KT 4200 BR OVC003 05/05 Q1020",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011120Z 21020KT 0700 R03/1300N R21/1400N FG VV003 05/05 Q1020",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011150Z 20019KT 1300 -DZ VV003 05/05 Q1019",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011220Z 20019KT 2600 DZ VV004 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011250Z 20016KT 1900 -DZ VV004 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011320Z 19015KT 2000 -DZ VV004 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011350Z 19014KT 2100 -DZ OVC002 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011420Z 20013KT 2700 BR OVC002 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 011450Z 19014KT 2500 BR VV003 05/05 Q1019",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 44,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 0,
+   "total_proc": 60
+  },
+  "kommentar": "Molntak och vind träffade bra – basen låg 200–500 ft och den höjda vinden runt 15–20 KT stämde, vilket var en riktig korrigering av modellen. Sikten var för pessimistisk på förmiddagen: duggregnet upphörde i stort sett efter 06Z och sikten låg 4–9 km, medan förslaget hade 2500 DZ. Vädergruppen missade helt eftersom DZ BR låg i grundläget hela dagen medan det verkliga vädret växlade mellan uppehåll, BR, FG och DZ; en kort dimperiod med 700 m vid 11Z fanns inte heller med."
+ }
 }

@@ -5,5 +5,77 @@
  "utfardad": "010500Z",
  "korning": "20261201T00Z",
  "taf": "TAF ESIB 010500Z 0106/0115 19016KT 9999 -DZ OVC005 TEMPO 0106/0109 4000 -RADZ BR OVC003 BECMG 0109/0111 21015KT NSW OVC006 PROB40 TEMPO 0111/0115 OVC004 PROB30 TEMPO 0106/0115 20018G28KT",
- "motivering": "Ensemblen ger ett sammanhängande lågt molntäcke hela perioden med median för molnbasen kring 450–560 ft och 30–45 % chans för bas under 500 ft, samt lätt nederbörd framför allt i början (P 80 % kl 06Z, sedan avtagande). Observationerna stämmer bra med molnbasen: Såtenäs har legat på OVC004–006 hela natten med inslag av duggregn och tillfälligt dis ner mot 3–5 km, och SMHI-stationen anger bas kring 150 m. Radarn visar ett nederbördsband från Göteborg och upp längs Vänerns västsida, alldeles väster om flygplatsen, så regn/duggregn i början är rimligt. Ensemblens sikt (median 3–6 km) är tydligt för pessimistisk jämfört med observerade 9999 under större delen av natten, så jag har lagt grundsikten på 9999 och bara tillfälligt nedsatt sikt med band och dis i början. Vinden underskattas däremot med 4–6 knop (observerat 15–18 KT mot modellens 11–12), så jag har höjt medelvinden och lagt en PROB30 för byar kring 28 KT, i linje med Trollhättans G27. Största osäkerheten är hur länge bandet ligger kvar nära Vänern och om molnbasen under eftermiddagen sjunker igen mot 300–400 ft när ensemblen visar något ökande duggregnssannolikhet efter 13Z."
+ "motivering": "Ensemblen ger ett sammanhängande lågt molntäcke hela perioden med median för molnbasen kring 450–560 ft och 30–45 % chans för bas under 500 ft, samt lätt nederbörd framför allt i början (P 80 % kl 06Z, sedan avtagande). Observationerna stämmer bra med molnbasen: Såtenäs har legat på OVC004–006 hela natten med inslag av duggregn och tillfälligt dis ner mot 3–5 km, och SMHI-stationen anger bas kring 150 m. Radarn visar ett nederbördsband från Göteborg och upp längs Vänerns västsida, alldeles väster om flygplatsen, så regn/duggregn i början är rimligt. Ensemblens sikt (median 3–6 km) är tydligt för pessimistisk jämfört med observerade 9999 under större delen av natten, så jag har lagt grundsikten på 9999 och bara tillfälligt nedsatt sikt med band och dis i början. Vinden underskattas däremot med 4–6 knop (observerat 15–18 KT mot modellens 11–12), så jag har höjt medelvinden och lagt en PROB30 för byar kring 28 KT, i linje med Trollhättans G27. Största osäkerheten är hur länge bandet ligger kvar nära Vänern och om molnbasen under eftermiddagen sjunker igen mot 300–400 ft när ensemblen visar något ökande duggregnssannolikhet efter 13Z.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "sikt": 15,
+   "tak": 18,
+   "vind": 18,
+   "vader": 10,
+   "sikt_optimistisk": 3,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESIB 011120Z 20015KT 9000 -DZ BKN007 07/06 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011150Z 20014KT 9000 -DZ BKN006 BKN022 06/06 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011220Z 20014KT 8000 -DZ FEW005 BKN006 07/06 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011250Z 19014KT 7000 -DZ FEW005 BKN006 06/06 Q1017",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011320Z 19013KT 6000 -DZ BKN005 06/06 Q1017",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011350Z 19011KT 3500 -DZ BR SCT004 BKN005 06/06 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011420Z 19012KT 4000 -DZ BKN005 06/06 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 011450Z 19014KT 4500 -DZ BKN005 06/05 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 56,
+   "total_proc": 85
+  },
+  "kommentar": "Molntak och vind träffade hela dagen: basen låg på 500–700 ft och vinden kring 15 KT från syd, som förslaget sa. Däremot fortsatte duggregnet hela dagen i stället för att upphöra (NSW efter 09–11Z), och mot slutet sjönk sikten till 3500–4500 m i duggregn och dis, vilket inte fanns med. Ensemblens ökande duggregnssannolikhet efter 13Z var alltså en riktig signal."
+ }
 }
