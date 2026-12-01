@@ -289,14 +289,14 @@ function m0Rita() {
     const tr = m0TrVal(lv);
     nivaer.forEach((nv, i) => {
       if (tr.includes(nv)) return;   // ritas som egen linje nedan
-      const dd = isoSegment(f2, oo, nv); if (!dd) return;
+      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv]); if (!dd) return;
       const st = p2_.isoSteg ? { streck: "", bredd: 1.4 } : ISO_STIL[isoStilIndex(i, nivaer.length)];
       g.appendChild(el("path", { d: dd, fill: "none", stroke: c_isoKant(), "stroke-width": st.bredd + 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
       g.appendChild(el("path", { d: dd, fill: "none", stroke: c_iso(), "stroke-width": st.bredd + 0.2, "stroke-dasharray": st.streck, "vector-effect": "non-scaling-stroke", "stroke-linecap": st.streck ? "butt" : "round" }));
       isoEtiketter(g, dd, String(nv).replace(".", ","));
     });
     for (const nv of tr) {   // egna troskellinjer - linje 1 magenta, linje 2 turkos (23/11), tjockare
-      const dd = isoSegment(f2, oo, nv); if (!dd) continue;
+      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv]); if (!dd) continue;
       g.appendChild(el("path", { d: dd, fill: "none", stroke: "#ffffff", "stroke-width": 6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.9 }));
       g.appendChild(el("path", { d: dd, fill: "none", stroke: m0TrFarg(lv, nv), "stroke-width": 3, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
       isoEtiketter(g, dd, String(nv).replace(".", ","));
