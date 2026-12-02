@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESMS 020500Z 0206/0215 20010KT 9999 SCT020 BKN100 BECMG 0207/0209 BKN010 TEMPO 0207/0210 -RA BKN007 BECMG 0210/0212 BKN006 TEMPO 0212/0215 4000 -DZ BR BKN004",
+ "motivering": "Sturup har CAVOK med höga moln (bas ca 3000 m) men radarn visar ett regnområde över Själland och Öresund som rör sig mot nordost och ensemblen ger 60–70 % regnsannolikhet 07–08Z. Därefter sänks molnbasen: median ca 1000 ft kl 07Z, 700–800 ft 08–09Z och 500–600 ft från middag, med 90–100 % sannolikhet för bas under 1000 ft efter 10Z. Ensemblen lägger in de låga molnen redan 06Z men observationerna är fortfarande klara, så jag förskjuter försämringen en timme. BKN010 och BKN006 är satta i nederkant av sina AMD-intervall, och TEMPO BKN007 i regnet. Under eftermiddagen ökar sannolikheten för sikt under 5000 m till ca 40 % och bas under 500 ft till 35–50 %, vilket ger TEMPO 4000 m i dis/duggregn med BKN004. Vinden prognoseras 10 kt efter observationerna, något mer än ensemblens 8 kt. Största osäkerheten är hur lågt stratusen går på eftermiddagen – 300–400 ft är fullt möjligt."
+}

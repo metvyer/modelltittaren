@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESPE 020500Z 0206/0215 11004KT 1200 BR VV003 TEMPO 0206/0213 0400 FG VV001 PROB40 TEMPO 0210/0214 0800 -FZDZ BR PROB30 0213/0215 4000 BR BKN006",
+ "motivering": "Vidsel ligger i kall och fuktig inlandsluft (-4 °C) med VV004–006 och sikten som just sjunkit till 1200 m i dis, och grannstationerna Arvidsjaur och Älvsbyn har tak 300–400 ft. Ensemblen ger dimma nästan hela perioden (P sikt under 800 m 80–100 % fram till 12Z) i svag ostlig vind, men den är ca 1 grad för varm vid start och brukar överdriva dimtätheten, så huvudläget blir 1200 m och VV003 med TEMPO tät dimma 400 m och VV001. Mot middag når ett nederbördsområde med varmare luft i höjd (P nederbörd 70–90 %, låg snöandel) samtidigt som marken stannar under noll, vilket ger risk för underkylt duggregn – därav PROB40 TEMPO -FZDZ. Efter 13Z vrider vinden mot väst i ensemblen och flera medlemmar lättar upp, vilket tas som PROB30 för 4000 m och BKN006. Sikten 1200 m är vald för att ligga mitt i intervallet 800–1499 m där jag tror den mest ligger. Största osäkerheten är nederbördsformen – snö eller kornsnö är också möjligt."
+}

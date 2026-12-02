@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESDF 020500Z 0206/0215 21008KT 9999 SCT010 BECMG 0207/0209 BKN010 BECMG 0210/0212 BKN005 TEMPO 0212/0215 3000 -DZ BR BKN003",
+ "motivering": "Stratusen som låg på 400–800 ft under natten har lättat och Kallinge rapporterar nu NCD i ett uppklarnat område som syns på satelliten över sydöstra Sverige. Ensemblen för tillbaka låga moln redan under förmiddagen: 50 % sannolikhet för bas under 1500 ft kl 08Z, 62 % under 1000 ft kl 10Z och 60–85 % under 500 ft efter 12Z, med sikten sjunkande mot 3000–5000 m i dis och duggregn under eftermiddagen. Med fortsatt fuktig sydvästlig vind från Östersjön (ESKN och ESSB ligger i OVC004–007) tror jag på ensemblens förlopp men lägger sänkningen något mjukare än medianen, som historiskt gärna är för låg. BKN010 och BKN005 är valda som nedre gräns i intervallen 1000–1499 respektive 500–999 ft så att det mest troliga utfallet inte kräver AMD. TEMPO 3000 m och BKN003 täcker eftermiddagens duggregn med tak 200–499 ft, där ensemblen har medianen kring 300 ft. Vinden hålls på 8 kt eftersom observationerna inte visar några byar trots ensemblens 20 kt. Största osäkerheten är när stratusen återkommer – det kan ske redan vid 06Z eller dröja till efter middag."
+}
