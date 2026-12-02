@@ -441,7 +441,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   .frimModal { position: fixed; inset: 4vh 3vw; z-index: 60; background: #fff; color: #111; border: 1px solid #94a3b8; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; } .frimModal[hidden] { display: none; }
   .frimHuvud { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
   .frimRut { overflow: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; } .frim { margin: 0; border: 2px solid #cbd5e1; border-radius: 5px; background: #f8fafc; } .frim svg { width: 100%; display: block; aspect-ratio: 47 / 54; }
-  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .ltPrick { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 6px; vertical-align: -1px; border: 1px solid #fff; box-shadow: 0 0 0 1px #94a3b8; } .brisOm summary { cursor: pointer; font-weight: 600; } .brisOm p { margin: 4px 0; } .klKort { text-align: left; font-size: 12px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #111; cursor: pointer; min-width: 150px; font-weight: 400; } .klKort.vald { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
+  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .metRut { overflow: auto; padding: 8px 10px; } .metSvg { width: 100%; height: auto; display: block; } .rosRad { font-size: 12px; margin: 8px 0 2px; } .rosRut { display: flex; flex-wrap: wrap; gap: 10px; } .rosSvg { width: 190px; height: auto; }
+  .ltPrick { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 6px; vertical-align: -1px; border: 1px solid #fff; box-shadow: 0 0 0 1px #94a3b8; } .brisOm summary { cursor: pointer; font-weight: 600; } .brisOm p { margin: 4px 0; } .klKort { text-align: left; font-size: 12px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #111; cursor: pointer; min-width: 150px; font-weight: 400; } .klKort.vald { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
   #brisKlVal[hidden] { display: none !important; }
   .brishamt.pagar { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 8px; }
   .brisskala span { display: inline-block; padding: 0 5px; margin-right: 2px; border-radius: 3px; font-size: 12px; color: #111; }
@@ -601,7 +602,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="pkontroller">
       <div class="falt"><label for="brisEns">Ensemble</label><select id="brisEns" title="Bris: MET Norways AI-modell, 2,5 km i grunden, 10 dygn. AIFS ENS: ECMWF:s AI-ensemble, 15 dygn, 4 körningar/dygn. IFS ENS: ECMWF:s fysikmodell, 15 dygn, bara 00Z-körningen. AIFS och IFS hämtas via dynamical.org (ideell organisation som gör om ECMWF:s öppna data)."></select></div>
       <div class="falt"><label for="brisKor">Körning (sparade i Cloudflare + senaste)</label><select id="brisKor"></select></div>
-      <div class="falt"><label>Hämta (bara när någon trycker)</label><div class="rad"><button class="sek liten" id="brisHamtP" title="Marktryck för alla 44 tider (ca 15 min)">Hämta tryck</button><button class="sek liten" id="brisHamtNb" title="Nederbörd 6 h för alla tider (ca 15 min)">Hämta nederbörd</button><button class="sek liten" id="brisHamtB" title="Tryck först, sedan nederbörd (ca 30 min)">Hämta båda</button></div></div>
+      <div class="falt"><label>Hämta (bara när någon trycker)</label><div class="rad"><button class="sek liten" id="brisHamtP" title="Marktryck för alla 44 tider (ca 15 min)">Hämta tryck</button><button class="sek liten" id="brisHamtNb" title="Nederbörd 6 h för alla tider (ca 15 min)">Hämta nederbörd</button><button class="sek liten" id="brisHamtB" title="Tryck först, sedan nederbörd (ca 30 min)">Hämta båda</button><button class="sek liten" id="brisHamtV" title="10 m-vind för alla medlemmar och tider (IFS även byvind). Behövs för vindkartor, meteogrammets vind och vindrosen.">Hämta vind</button></div></div>
     </div>
     <div class="brishamt" id="brisHamtInfo">–</div>
     <div class="pkontroller">
@@ -613,7 +614,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="forklaring"><span class="brisskala" id="brisSkala"></span></div>
     <!-- 2/12: kluster (scenarier) -->
     <div class="pkontroller">
-      <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button><button class="sek liten" id="brisFrimKnapp" title="Alla medlemmar som små kartor bredvid varandra (marktryck). I klusterläge sorterade och färgade efter kluster.">Frimärken</button></div></div>
+      <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button><button class="sek liten" id="brisFrimKnapp" title="Alla medlemmar som små kartor bredvid varandra (marktryck). I klusterläge sorterade och färgade efter kluster.">Frimärken</button><button class="sek liten" id="brisMetKnapp" title="Meteogram och vindros för punkten i Lat/Lon (överst). I klusterläge ett band per kluster.">Meteogram</button></div></div>
       <div id="brisKlVal" hidden style="display:contents">
         <div class="falt"><label for="brisKlVar">Klustra på</label><select id="brisKlVar" title="Marktryck över Skandinavien (alla tre modellerna) eller 500 hPa-höjd över ett större område, ca 15°V–40°O och 50–75°N (bara AIFS och IFS – Bris saknar 500 hPa)"><option value="p">Marktryck</option><option value="z">500 hPa (AIFS/IFS)</option></select></div>
         <div class="falt" hidden><label for="brisKlSet">Modeller</label><select id="brisKlSet"></select></div>
@@ -629,6 +630,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="klKortRad" id="brisKlKort"></div>
     <p class="karttips" id="brisKlInfo"></p>
     <div class="frimModal" id="brisFrim" hidden><div class="frimHuvud"><span id="brisFrimRub">–</span><button class="sek liten" id="brisFrimStang" title="Stäng (Esc)">Stäng ✕</button></div><div class="frimRut" id="brisFrimRut"></div></div>
+    <div class="frimModal" id="brisMet" hidden><div class="frimHuvud"><span id="brisMetRub">–</span><button class="sek liten" id="brisMetStang" title="Stäng (Esc)">Stäng ✕</button></div><div class="metRut" id="brisMetRut"></div></div>
     <details class="brisOm"><summary id="brisOmRub">Om modellen</summary><p id="brisOmText"></p></details>
     <details class="brisOm"><summary>Så räknas klustren</summary><p>
       För varje tidsfönster (dag 2–3, 4–5, 6–8 och 9–12) tas varje medlems marktryck över Skandinavien (rutnät med 40 km mellan punkterna) var 12:e timme, och tiderna läggs efter varandra – det är hela förloppet i fönstret som jämförs, inte en enskild tid.
@@ -3236,7 +3238,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
-<script src="bris.js?v=20261202-1040"></script>
+<script src="bris.js?v=20261202-1130"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
 <script src="exp.js?v=20261130-1415"></script>

@@ -723,14 +723,14 @@ export default {
       const nu = Date.now(), dygn = new Date(nu - 86400e3).toISOString();
       const lista = (await env.DB.prepare("SELECT dtg, vad, tid, status FROM bris_bestall WHERE tid > ? ORDER BY tid DESC LIMIT 20").bind(dygn).all()).results;
       if (url.pathname === "/bris/status") return J({ senaste, bestallningar: lista });
-      const vad = ["p", "nb", "bada"].includes(url.searchParams.get("vad")) ? url.searchParams.get("vad") : null;
+      const vad = ["p", "nb", "bada", "v"].includes(url.searchParams.get("vad")) ? url.searchParams.get("vad") : null;   // 2/12: + v = 10 m-vind (+ byvind för IFS)
       // 2/12: modell = bris (thredds) eller aifs/ifs (ECMWF via dynamical.org); för aifs/ifs får dtg vara tomt = senaste
       const modell = ["bris", "aifs", "ifs", "kluster"].includes(url.searchParams.get("modell")) ? url.searchParams.get("modell") : "bris";
       const dtgIn = /^\d{8}T\d{2}Z$/.test(url.searchParams.get("dtg") || "") ? url.searchParams.get("dtg") : "";
       const dtg = modell === "bris" ? (dtgIn || senaste) : modell + ":" + (dtgIn || "senaste");
       if (!vad || !dtg) return J({ fel: vad ? "ingen Bris-körning hos met.no just nu" : "vad saknas" }, 400);
       if (!env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
-      const nyss = lista.find(x => x.dtg === dtg && (x.vad === vad || x.vad === "bada") && x.status === 204 && nu - Date.parse(x.tid) < 45 * 60e3);
+      const nyss = lista.find(x => x.dtg === dtg && (x.vad === vad || (x.vad === "bada" && vad !== "v")) && x.status === 204 && nu - Date.parse(x.tid) < 45 * 60e3);
       if (nyss) return J({ status: "pagar", tid: nyss.tid, dtg });
       if (lista.filter(x => x.status === 204).length >= 20) return J({ fel: "max 20 beställningar per dygn - försök senare" }, 429);
       const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/bris.yml/dispatches", { method: "POST",

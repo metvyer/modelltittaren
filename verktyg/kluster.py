@@ -140,9 +140,9 @@ def main():
         f, b = klustra(delar, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
     # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
     # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
-    gammalt = {}
+    gammalt = {}; gammalt_serier = {}
     if not aws("cp", B + "kluster/index.json", "ut/kl_gammal.json").returncode:
-        try: gammalt = json.load(open("ut/kl_gammal.json", encoding="utf-8")).get("frimarken", {})
+        try: gj = json.load(open("ut/kl_gammal.json", encoding="utf-8")); gammalt = gj.get("frimarken", {}); gammalt_serier = gj.get("serier", {})
         except Exception: gammalt = {}
     index["frimarken"] = {}
     for d in delar:
@@ -179,6 +179,44 @@ def main():
             finns.add(i)
         index["frimarkenz"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
         print(f"  frimärken 500 hPa {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+    # 2/12: PUNKTSERIER för meteogram och vindros: alla medlemmar, alla tider, per block om 6 x 6 KL-punkter.
+    # <modell>/<dtg>/<namn>_<blk>.bin.gz, namn = "b<mask>t<antal tider>" (ändras när innehållet växer -> ny fil, så
+    # Cloudflares eviga cache aldrig visar en gammal). Innehåll: för varje variabel i "vars" uint16 [tider][medlemmar][36].
+    # Kodning: p 0,1 hPa, n 0,1 mm/6 h, u/v (värde + 100) / 0,1 m/s, g 0,1 m/s; 65535 = saknas.
+    BL = 6; nbx = -(-KL["nx"] // BL); nby = -(-KL["ny"] // BL)
+    index["serier"] = {}
+    for d in delar:
+        m, dtg, nt = d["m"], d["dtg"], len(d["tider"])
+        data = {"p": d["p"], "n": d["n"]}
+        for typ in ("u", "v", "g"):
+            if not aws("cp", f"{B}{m}/{dtg}/medl_{typ}.npz", f"ut/kl_{m}_{typ}.npz").returncode:
+                z = np.load(f"ut/kl_{m}_{typ}.npz"); data[typ] = {int(i): z["v"][k] for k, i in enumerate(z["i"])}
+        vars_ = [t for t in ("p", "n", "u", "v", "g") if data.get(t)]
+        if "u" in vars_ and "v" not in vars_: vars_.remove("u")
+        mask = sum({"p": 1, "n": 2, "u": 4, "v": 4, "g": 8}[t] for t in vars_ if t != "v")
+        antal = max(len(data[t]) for t in vars_); namn = f"b{mask}t{antal}"
+        medl = int(next(iter(d["p"].values())).shape[0])
+        full = {}
+        for t in vars_:
+            A = np.full((nt, medl, KL["ny"] * KL["nx"]), 65535, np.uint16)
+            for i, a in data[t].items():
+                if i < nt: A[i, :min(medl, a.shape[0])] = a[:medl]
+            full[t] = A.reshape(nt, medl, KL["ny"], KL["nx"])
+        g = gammalt_serier.get(m, {})
+        if g.get("dtg") == dtg and g.get("namn") == namn: print(f"  serier {m}: oförändrade ({namn})"); index["serier"][m] = g; continue
+        for by in range(nby):
+            for bx in range(nbx):
+                blob = b""
+                for t in vars_:
+                    blk = np.full((nt, medl, BL, BL), 65535, np.uint16)
+                    del_ = full[t][:, :, by * BL:(by + 1) * BL, bx * BL:(bx + 1) * BL]
+                    blk[:, :, :del_.shape[2], :del_.shape[3]] = del_
+                    blob += blk.astype("<u2").tobytes()
+                nr = by * nbx + bx; fil = f"ut/kluster/{namn}_{m}_{nr}.bin.gz"
+                with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(blob)
+                aws("cp", fil, f"{B}{m}/{dtg}/{namn}_{nr}.bin.gz", "--content-type", "application/octet-stream")
+        index["serier"][m] = {"dtg": dtg, "namn": namn, "ref": d["ref"], "tider": d["tider"], "medl": medl, "vars": vars_, "bl": BL, "nbx": nbx}
+        print(f"  serier {m} {dtg}: {namn}, {vars_}, {nbx * nby} block", flush=True)
     # 2/12: marktryck på K5 (AIFS/IFS) för lågtrycken: <modell>/<dtg>/q_<i>.bin.gz (uint16 0,1 hPa)
     index["frimarkenq"] = {}
     gammalq = {}

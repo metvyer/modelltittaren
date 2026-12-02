@@ -6,7 +6,7 @@ name: Ensemble Bris/AIFS/IFS (beställning)
 on:
   workflow_dispatch:
     inputs:
-      vad: { description: "p, nb eller bada", required: true, default: "p" }
+      vad: { description: "p, nb, bada eller v (vind)", required: true, default: "p" }
       dtg: { description: "Körning YYYYMMDDTHHZ (tomt = senaste)", required: false, default: "" }
       modell: { description: "bris, aifs, ifs (2/12: AIFS/IFS ENS via dynamical.org) eller kluster (bara räkna om klustren)", required: false, default: "bris" }
 
@@ -43,4 +43,5 @@ jobs:
             python3 verktyg/bris.py
           fi
           # 2/12: klustren räknas om efter varje tryckhämtning (och vid modell = kluster)
-          if [ "$VAD" != "nb" ] || [ "$MODELL" = "kluster" ]; then python3 verktyg/kluster.py; fi
+          # 2/12: + punktserier (meteogram/vindros) -> körs efter varje hämtning
+          python3 verktyg/kluster.py

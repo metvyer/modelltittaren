@@ -10,6 +10,10 @@ import io, os, subprocess
 import numpy as np
 
 KL = dict(x0=100, y0=100, s=16, nx=47, ny=54)
+# 2/12: vind (Jakob "Kör"): gränser för andel medlemmar (m/s) och lagring av medlemmarnas u/v (öst/nord) och byvind
+VGR = [10, 15, 20, 25]          # medelvind
+BGR = [15, 20, 25, 30]          # byvind (bara IFS)
+VOFF = 100.0                    # u/v lagras som (u + 100) / 0,1
 # 2/12: 500 hPa-rutnätet (bara AIFS/IFS) - större, ungefär 15°V-40°O, 50-75°N, var 24:e kartruta (60 km) = 66 x 51 punkter.
 K5 = dict(x0=-420, y0=-60, s=24, nx=66, ny=51)
 E = "https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"
@@ -39,8 +43,9 @@ def aws(*a, ok_fel=True):
 
 class Medlemmar:
     """Samlar medlemsfält per tid och sparar/sammanfogar med det som redan finns i R2."""
-    def __init__(self, ens, dtg, typ, steg):
-        self.nyckel = f"s3://modelltittaren-data/{ens}/{dtg}/medl_{typ}.npz"; self.steg = steg; self.d = {}
+    def __init__(self, ens, dtg, typ, steg, off=0.0):
+        # off: förskjutning så att negativa värden (vindkomposanter) ryms i uint16: lagras round((a + off) / steg)
+        self.nyckel = f"s3://modelltittaren-data/{ens}/{dtg}/medl_{typ}.npz"; self.steg = steg; self.off = off; self.d = {}
         self.fil = f"ut/medl_{ens}_{typ}.npz"
         if aws("cp", self.nyckel, self.fil).returncode == 0:
             try:
@@ -50,7 +55,7 @@ class Medlemmar:
             except Exception as e: print("  kunde inte läsa gamla medlemsfält:", e)
 
     def lagg(self, i, a):   # a = (medlemmar, punkter) i hPa resp. mm
-        self.d[int(i)] = np.where(np.isfinite(a), np.clip(np.round(a / self.steg), 0, 65534), 65535).astype(np.uint16)
+        self.d[int(i)] = np.where(np.isfinite(a), np.clip(np.round((a + self.off) / self.steg), 0, 65534), 65535).astype(np.uint16)
 
     def spara(self):
         if not self.d: return

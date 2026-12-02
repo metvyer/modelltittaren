@@ -20,7 +20,7 @@ import gzip, json, math, os, subprocess, sys, time
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kluster_rut import Medlemmar, sampla, K5, punkter   # 2/12: medlemsfält för klustringen (+ 500 hPa på K5)
+from kluster_rut import Medlemmar, sampla, K5, punkter, VGR, BGR, VOFF   # 2/12: medlemsfält för klustringen (+ 500 hPa på K5)
 
 DATASET = {"aifs": "ecmwf-aifs-ens-forecast", "ifs": "ecmwf-ifs-ens-forecast-15-day-0-25-degree"}
 NAMN = {"aifs": "ECMWF AIFS ENS", "ifs": "ECMWF IFS ENS"}
@@ -51,7 +51,7 @@ def main():
     dynamical_catalog.identify("metvyer")   # frivillig märkning som dynamical.org ber om
     modell = os.environ.get("MODELL", "aifs"); vad = os.environ.get("VAD", "p"); dtg_in = os.environ.get("DTG", "")
     if modell not in DATASET: print("okänd modell", modell); return 1
-    vad = vad if vad in ("p", "nb", "bada") else "p"
+    vad = vad if vad in ("p", "nb", "bada", "v") else "p"
     B = f"s3://modelltittaren-data/{modell}/"
     os.makedirs("ut", exist_ok=True)
     t0 = time.time(); ds = dynamical_catalog.open(DATASET[modell], chunks=None); print(f"{DATASET[modell]} öppnad {time.time() - t0:.1f} s", flush=True)
@@ -88,6 +88,7 @@ def main():
                                       "medl": int(ds.sizes["ensemble_member"]), "tider": tider, "ref": ref, "medelSteg": 0.1, "spridSteg": 0.01,
                                       "nbSteg": 0.01, "nbGr": NB_GR, "p": {"klara": []}, "nb": {"klara": []}}
     idx["korningar"][dtg] = K
+    K.setdefault("v", {"klara": []}); K["vGr"] = VGR; K["bGr"] = BGR; K["vSteg"] = 0.1; K["by"] = modell == "ifs"
     for gam in sorted(idx["korningar"])[:-SPARA]:
         if gam == dtg: continue
         print("Tar bort gammal körning", gam); aws("rm", "--recursive", B + gam + "/", ok_fel=True); idx["korningar"].pop(gam, None)
@@ -170,6 +171,32 @@ def main():
             antal = [np.where(ok.any(axis=0), np.sum((tot >= g) & ok, axis=0), 255).astype(np.uint8) for g in NB_GR]
             ladda_upp(f"n_{i}.bin.gz", km.tobytes() + b"".join(x.tobytes() for x in antal), i, "nb", skriv=(i % 4 == 3 or i == len(sex) - 1))
         MN.spara(); skriv_index(); print(f"  nederbörd klart ({time.time() - t0:.0f} s)", flush=True)
+    if vad == "v":
+        # 2/12: 10 m-vind (u öst, v nord) + byvind för IFS. Fil v_<i>: n uint16 medelvind 0,1 m/s, len(VGR) x n uint8 antal >= gräns,
+        # för IFS dessutom n uint16 medelbyvind 0,1 m/s + len(BGR) x n uint8 antal. Byvinden = högsta i stegen inom de 6 h.
+        lat, lon, vu = utsnitt("wind_u_10m"); _, _, vv = utsnitt("wind_v_10m"); w = vikter(lat, lon)
+        vg = utsnitt("wind_gust_10m")[2] if modell == "ifs" else None
+        MU = Medlemmar(modell, dtg, "u", 0.1, VOFF); MV = Medlemmar(modell, dtg, "v", 0.1, VOFF); MG = Medlemmar(modell, dtg, "g", 0.1) if vg is not None else None
+        for i, k in enumerate(sex):
+            if i in K["v"]["klara"] and i in MU.d: continue
+            u = interp(vu[k], w); v = interp(vv[k], w); f = np.hypot(u, v); ok = np.isfinite(f)
+            MU.lagg(i, sampla(u.reshape(u.shape[0], ny, nx), X0, Y0, S)); MV.lagg(i, sampla(v.reshape(v.shape[0], ny, nx), X0, Y0, S))
+            def del_(a, gr):
+                m = np.nanmean(a, axis=0); km = np.where(np.isfinite(m), np.clip(np.round(m * 10), 0, 65534), 65535).astype("<u2")
+                okk = np.isfinite(a); ant = [np.where(okk.any(axis=0), np.sum((a >= g) & okk, axis=0), 255).astype(np.uint8) for g in gr]
+                return km.tobytes() + b"".join(x.tobytes() for x in ant)
+            data = del_(np.where(ok, f, np.nan), VGR)
+            if vg is not None:
+                L = leads_h[k]; gmax = None
+                for q in range(1, len(leads_h)):
+                    if L - 6 < leads_h[q] <= L:
+                        d = interp(vg[q], w); gmax = d if gmax is None else np.fmax(gmax, d)
+                if gmax is None: gmax = np.full_like(f, np.nan)
+                MG.lagg(i, sampla(gmax.reshape(gmax.shape[0], ny, nx), X0, Y0, S)); data += del_(gmax, BGR)
+            ladda_upp(f"v_{i}.bin.gz", data, i, "v", skriv=(i % 4 == 3 or i == len(sex) - 1))
+        MU.spara(); MV.spara()
+        if MG: MG.spara()
+        skriv_index(); print(f"  vind klart ({time.time() - t0:.0f} s)", flush=True)
     print(f"{NAMN[modell]} klart: {dtg} {vad}, tryck {len(K['p']['klara'])}/{len(sex)}, nederbörd {len(K['nb']['klara'])}/{len(sex) - 1}, {time.time() - t0:.0f} s")
     return 0
 

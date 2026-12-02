@@ -17,7 +17,7 @@ import gzip, json, os, re, struct, subprocess, sys, time, urllib.error, urllib.r
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kluster_rut import Medlemmar, sampla   # 2/12: medlemsfält för klustringen
+from kluster_rut import Medlemmar, sampla, VGR, VOFF   # 2/12: medlemsfält för klustringen (+ vind)
 
 T = "https://thredds.met.no/thredds/"
 UA = "Modelltittaren-bris (github.com/metvyer/modelltittaren)"
@@ -86,7 +86,7 @@ def ascii_tal(txt, namn):
 
 def main():
     os.makedirs("ut", exist_ok=True)
-    vad = os.environ.get("VAD", "p"); vad = vad if vad in ("p", "nb", "bada") else "p"
+    vad = os.environ.get("VAD", "p"); vad = vad if vad in ("p", "nb", "bada", "v") else "p"
     dtg = os.environ.get("DTG", "")
     kat = hamta(T + "catalog/brisnordiclatest/catalog.xml", 60)
     if not kat: print("Katalogen svarar inte."); return 1
@@ -109,7 +109,7 @@ def main():
              "tider": [int(round(t * 1000)) for t in tt], "ref": int(round(tt[0] * 1000)),
              "medelSteg": 0.1, "spridSteg": 0.01, "nbSteg": 0.01, "nbGr": NB_GR, "p": {"klara": []}, "nb": {"klara": []}}
         idx["korningar"][dtg] = K
-    K.setdefault("p", {"klara": []}); K.setdefault("nb", {"klara": []})
+    K.setdefault("p", {"klara": []}); K.setdefault("nb", {"klara": []}); K.setdefault("v", {"klara": []}); K["vGr"] = VGR; K["vSteg"] = 0.1; K["by"] = False
     # högst SPARA körningar - äldsta bort (inte den vi jobbar med)
     for gam in sorted(idx["korningar"])[:-SPARA]:
         if gam == dtg: continue
@@ -162,6 +162,27 @@ def main():
             antal = [np.where(ok.any(axis=0), np.sum((d6 >= g) & ok, axis=0), 255).astype(np.uint8) for g in NB_GR]
             ladda_upp(f"n_{i}.bin.gz", km.tobytes() + b"".join(x.tobytes() for x in antal), i, "nb")
             print(f"  nederbörd +{(K['tider'][i] - K['ref']) / 3600e3:.0f} h klart ({time.time() - t0:.0f} s), medel max {np.nanmax(medel):.1f} mm", flush=True)
+    if vad == "v":
+        # 2/12: 10 m-vind. Bris anger x/y längs rutnätet (Lambert) -> vrids till öst/nord med vinkeln n * (lon - 15°).
+        import math
+        rad = math.pi / 180; p0 = 63.3 * rad; nL = math.sin(p0); R = 6371000.0
+        Fk = math.cos(p0) * math.tan(math.pi / 4 + p0 / 2) ** nL / nL; rho0 = R * Fk / math.tan(math.pi / 4 + p0 / 2) ** nL
+        FX, FY = np.meshgrid(K["x0"] + K["s"] * np.arange(nx), K["y0"] + K["s"] * np.arange(ny))
+        xx = FX * MEPS["dx"] + MEPS["x0"]; dyy = rho0 - (FY * MEPS["dx"] + MEPS["y0"]); th = np.arctan2(xx, dyy)   # = n * (lon - 15)
+        cth, sth = np.cos(th), np.sin(th)
+        MU = Medlemmar("bris", dtg, "u", 0.1, VOFF); MV = Medlemmar("bris", dtg, "v", 0.1, VOFF)
+        for i in range(nt):
+            if i in K["v"]["klara"] and i in MU.d: continue
+            gx = falt("x_wind_10m", i); gy = falt("y_wind_10m", i)
+            if gx is None or gy is None: print(f"  vind tid {i}: misslyckades"); fel += 1; break
+            u = gx * cth + gy * sth; v = -gx * sth + gy * cth; f = np.hypot(u, v); ok = np.isfinite(f)
+            MU.lagg(i, sampla(u, K["x0"], K["y0"], K["s"])); MV.lagg(i, sampla(v, K["x0"], K["y0"], K["s"]))
+            medel = np.nanmean(f, axis=0)
+            km = np.where(np.isfinite(medel), np.clip(np.round(medel * 10), 0, 65534), 65535).astype("<u2")
+            antal = [np.where(ok.any(axis=0), np.sum((f >= g) & ok, axis=0), 255).astype(np.uint8) for g in VGR]
+            ladda_upp(f"v_{i}.bin.gz", km.tobytes() + b"".join(x.tobytes() for x in antal), i, "v")
+            print(f"  vind +{(K['tider'][i] - K['ref']) / 3600e3:.0f} h klart ({time.time() - t0:.0f} s), medel max {np.nanmax(medel):.1f} m/s", flush=True)
+        MU.spara(); MV.spara()
     if MP and vad == "p": MP.spara()
     if MN: MN.spara()
     print(f"Bris klart: {dtg} {vad}, {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.0f} MB från thredds, "

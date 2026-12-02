@@ -20,10 +20,13 @@ const BRIS_ENS = { bris: { namn: "Bris", lang: "Bris (MET Norway, AI, 50 medlemm
 const BRIS_SPRID = [[1, "#fef9c3"], [2, "#fde68a"], [3, "#fbbf24"], [4, "#f97316"], [6, "#dc2626"], [8, "#9d174d"], [12, "#581c87"]];   // hPa
 const BRIS_NBP = [[5, "#dbeafe"], [10, "#bfdbfe"], [20, "#93c5fd"], [30, "#60a5fa"], [50, "#2563eb"], [70, "#1d4ed8"], [90, "#312e81"]];   // %
 const BRIS_NBM = [[0.2, "#ecfccb"], [0.5, "#bef264"], [1, "#4ade80"], [2, "#16a34a"], [5, "#0ea5e9"], [10, "#2563eb"], [20, "#7c3aed"]];   // mm/6 h
-const BRIS_FARG = { sprid: "Spridning tryck", nbp: "Nederbörd – sannolikhet", nbm: "Nederbörd – medel", av: "Ingen färg" };
+const BRIS_FARG = { sprid: "Spridning tryck", nbp: "Nederbörd – sannolikhet", nbm: "Nederbörd – medel", vp: "Medelvind – sannolikhet", vm: "Medelvind – medel", bp: "Byvind – sannolikhet (IFS)", bm: "Byvind – medel (IFS)", av: "Ingen färg" };
+const BRIS_VM = [[5, "#e0f2fe"], [8, "#bae6fd"], [11, "#7dd3fc"], [14, "#fde047"], [17, "#f97316"], [21, "#dc2626"], [25, "#7e22ce"]];   // m/s
+const BRIS_VP = [[5, "#fef3c7"], [10, "#fde68a"], [20, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"], [70, "#9d174d"], [90, "#581c87"]];   // %
 let BRI = { ens: BRIS_ENS[lasa("mt:brisEns")] ? lasa("mt:brisEns") : "bris", modell: lasa("mt:pModell") === "bris" ? "bris" : "meps", idx: null, dtg: null, i: null, falt: new Map(), status: null,
   medel: lasa("mt:brisMedel") !== "nej", farg: BRIS_FARG[lasa("mt:brisFarg")] ? lasa("mt:brisFarg") : "sprid", gr: +(lasa("mt:brisGr") || 1) || 1,
-  steg: [2, 4, 5].includes(+lasa("mt:brisSteg")) ? +lasa("mt:brisSteg") : 4, et: [], nyckel: "", poll: null };
+  steg: [2, 4, 5].includes(+lasa("mt:brisSteg")) ? +lasa("mt:brisSteg") : 4, et: [], nyckel: "", poll: null,
+  grV: +(lasa("mt:brisGrV") || 15) || 15, grB: +(lasa("mt:brisGrB") || 20) || 20 };
 const brisPa = () => typeof lage !== "undefined" && lage === "p" && !(typeof fav !== "undefined" && fav) && BRI.modell === "bris";
 const brisK = () => BRI.idx && BRI.dtg ? BRI.idx.korningar[BRI.dtg] : null;
 const brisDtgTxt = d => !d ? "senaste" : (+d.slice(6, 8)) + "/" + (+d.slice(4, 6)) + " " + d.slice(9, 11) + "Z";
@@ -43,6 +46,11 @@ async function brisFil(K, dtg, typ, i) {
   const n = K.ny * K.nx; let ut;
   if (typ === "p") { const u = new Uint16Array(buf, 0, 2 * n), m = new Float32Array(n), s = new Float32Array(n);
     for (let j = 0; j < n; j++) { m[j] = u[j] === 65535 ? NaN : u[j] * K.medelSteg; s[j] = u[n + j] === 65535 ? NaN : u[n + j] * K.spridSteg; } ut = { m, s }; }
+  else if (typ === "v") {   // 2/12: medelvind (+ byvind för IFS): uint16 medel 0,1 m/s, uint8 antal per gräns
+    const del_ = (o, gr) => { const u = new Uint16Array(buf.slice(o, o + 2 * n)), m = new Float32Array(n); for (let j = 0; j < n; j++) m[j] = u[j] === 65535 ? NaN : u[j] * 0.1;
+      return { m, antal: gr.map((g, q) => new Uint8Array(buf.slice(o + 2 * n + q * n, o + 3 * n + q * n))) }; };
+    const vGr = K.vGr || [10, 15, 20, 25], bGr = K.bGr || [15, 20, 25, 30], ett = 2 * n + vGr.length * n;
+    ut = { v: del_(0, vGr), b: K.by && buf.byteLength >= ett + 2 * n ? del_(ett, bGr) : null }; }
   else { const u = new Uint16Array(buf, 0, n), m = new Float32Array(n); for (let j = 0; j < n; j++) m[j] = u[j] === 65535 ? NaN : u[j] * (K.nbSteg || 0.01);
     ut = { m, antal: K.nbGr.map((g, q) => new Uint8Array(buf, 2 * n + q * n, n)) }; }
   BRI.falt.set(k, ut); if (BRI.falt.size > 40) BRI.falt.delete(BRI.falt.keys().next().value); return ut;
@@ -59,7 +67,8 @@ function brisPagar() {
   const nyast = Object.keys(BRI.idx && BRI.idx.korningar || {}).sort().pop() || "";
   const passar = x => e === "bris" ? x.dtg === BRI.dtg : (x.dtg === e + ":" + (BRI.dtg || "senaste") || (x.dtg === e + ":senaste" && (!BRI.dtg || BRI.dtg === nyast)));
   return b.filter(x => x.status === 204 && passar(x) && nu - Date.parse(x.tid) < 45 * 60e3).some(x => {
-    const nt = K ? K.tider.length : 44, pK = K ? (K.p.klara || []).length : 0, nK = K ? (K.nb.klara || []).length : 0;
+    const nt = K ? K.tider.length : 44, pK = K ? (K.p.klara || []).length : 0, nK = K ? (K.nb.klara || []).length : 0, vK = K && K.v ? (K.v.klara || []).length : 0;
+    if (x.vad === "v") return vK < nt;
     return (x.vad !== "nb" && pK < nt) || (x.vad !== "p" && nK < nt - 1); });
 }
 
@@ -102,13 +111,14 @@ function brisHamtRad() {
   const K = brisK(), info = $("brisHamtInfo"), sen = BRI.ens === "bris" && BRI.status ? BRI.status.senaste : null;
   const nt = K ? K.tider.length : 44, pk = K ? K.p.klara.length : 0, nk = K ? K.nb.klara.length : 0;
   const ingen = BRI.ens === "bris" && !BRI.dtg;
-  $("brisHamtP").disabled = ingen || pk >= nt; $("brisHamtNb").disabled = ingen || nk >= nt - 1; $("brisHamtB").disabled = ingen || (pk >= nt && nk >= nt - 1);
+  const vk = K && K.v ? K.v.klara.length : 0;
+  $("brisHamtP").disabled = ingen || pk >= nt; $("brisHamtNb").disabled = ingen || nk >= nt - 1; $("brisHamtB").disabled = ingen || (pk >= nt && nk >= nt - 1); $("brisHamtV").disabled = ingen || vk >= nt;
   let t = "";
   if (!BRI.dtg && BRI.ens !== "bris") t = brisPagar() ? "⏳ Beställt – senaste körningen hämtas (tar några minuter). Den dyker upp i listan Körning när de första tiderna är klara." : "Tryck Hämta tryck, Hämta nederbörd eller Hämta båda – den senaste kompletta " + BRIS_ENS[BRI.ens].namn + "-körningen hämtas (" + (BRI.ens === "ifs" ? "bara 00Z, kommer ofta först dagen efter" : "var 6:e timme") + "). Går fort: oftast några minuter.";
   else if (!BRI.dtg) t = "Ingen Bris-körning hittades.";
-  else if (brisPagar()) t = "⏳ Hämtar " + BRIS_ENS[BRI.ens].namn + " " + brisDtgTxt(BRI.dtg) + " – det tar en stund (" + (BRI.ens === "bris" ? "ca 15 min för trycket, lika länge för nederbörden" : "oftast några minuter") + "). Klart hittills: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + ". Du kan titta på de tider som är klara.";
+  else if (brisPagar()) t = "⏳ Hämtar " + BRIS_ENS[BRI.ens].namn + " " + brisDtgTxt(BRI.dtg) + " – det tar en stund (" + (BRI.ens === "bris" ? "ca 15 min för trycket, lika länge för nederbörden" : "oftast några minuter") + "). Klart hittills: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + ", vind " + vk + "/" + nt + ". Du kan titta på de tider som är klara.";
   else if (!pk && !nk) t = "Inget hämtat för den här körningen. Tryck Hämta tryck, Hämta nederbörd eller Hämta båda (tryck först).";
-  else t = "Sparat: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + "." + (sen && sen !== BRI.dtg ? " Nyare körning finns: " + brisDtgTxt(sen) + " (välj den i Körning)." : "");
+  else t = "Sparat: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + ", vind " + vk + "/" + nt + (BRI.ens === "ifs" ? " (med byvind)" : "") + "." + (sen && sen !== BRI.dtg ? " Nyare körning finns: " + brisDtgTxt(sen) + " (välj den i Körning)." : "");
   info.textContent = t; info.classList.toggle("pagar", brisPagar());
   $("brisInfo").textContent = K ? "Körning " + brisDtgTxt(BRI.dtg) + " · " + K.medl + " medlemmar · " + (K.s * 2.5) + " km · " + K.tider.length + " tider (6 h)" + (BRI.idx.skapad ? " · senast uppdaterad " + BRI.idx.skapad.slice(11, 16) + "Z" : "") : (BRI.dtg ? "Körning " + brisDtgTxt(BRI.dtg) + " · inget hämtat" : "–");
 }
@@ -384,13 +394,13 @@ async function brisRita() {
   const K = brisK(), dtg = BRI.dtg, i = BRI.i;
   brisSkala();
   if (!K || i === null) { g.textContent = ""; BRI.nyckel = ""; $("kartTidBris").textContent = "Bris – inget hämtat"; $("brisStatus").textContent = "–"; return; }
-  const vilP = BRI.medel || BRI.farg === "sprid", vilN = BRI.farg === "nbp" || BRI.farg === "nbm";
-  const harP = brisHar(K, "p", i), harN = brisHar(K, "nb", i);
-  const nyck = dtg + ":" + i + ":" + BRI.medel + BRI.farg + BRI.gr + BRI.steg + ":" + harP + harN;
+  const vilP = BRI.medel || BRI.farg === "sprid", vilN = BRI.farg === "nbp" || BRI.farg === "nbm", vilV = /^[vb][pm]$/.test(BRI.farg);
+  const harP = brisHar(K, "p", i), harN = brisHar(K, "nb", i), harV = brisHar(K, "v", i);
+  const nyck = dtg + ":" + i + ":" + BRI.medel + BRI.farg + BRI.gr + BRI.grV + BRI.grB + BRI.steg + ":" + harP + harN + harV;
   if (BRI.nyckel === nyck && g.childNodes.length) return;
   $("brisStatus").textContent = "Hämtar " + brisTidTxt(K, K.tider[i]) + " …";
-  let dp = null, dn = null;
-  try { [dp, dn] = await Promise.all([vilP && harP ? brisFil(K, dtg, "p", i) : null, vilN && harN ? brisFil(K, dtg, "n", i) : null]); }
+  let dp = null, dn = null, dv = null;
+  try { [dp, dn, dv] = await Promise.all([vilP && harP ? brisFil(K, dtg, "p", i) : null, vilN && harN ? brisFil(K, dtg, "n", i) : null, vilV && harV ? brisFil(K, dtg, "v", i) : null]); }
   catch (e) { $("brisStatus").textContent = "Kunde inte hämta: " + e.message; return; }
   if (!brisPa() || BRI.i !== i || BRI.dtg !== dtg) return;
   BRI.nyckel = nyck; g.textContent = ""; BRI.et = [];
@@ -399,6 +409,12 @@ async function brisRita() {
   if (BRI.farg === "sprid") { if (dp) { lista = BRIS_SPRID; varde = j => dp.s[j]; } else saknas.push("tryck"); }
   else if (BRI.farg === "nbp") { if (dn) { const q = Math.max(0, K.nbGr.indexOf(BRI.gr)), a = dn.antal[q]; lista = BRIS_NBP; varde = j => a[j] === 255 ? NaN : a[j] / K.medl * 100; } else saknas.push(i === 0 ? "nederbörd (finns från +6 h)" : "nederbörd"); }
   else if (BRI.farg === "nbm") { if (dn) { lista = BRIS_NBM; varde = j => dn.m[j]; } else saknas.push(i === 0 ? "nederbörd (finns från +6 h)" : "nederbörd"); }
+  else if (vilV) {
+    const by = BRI.farg[0] === "b", d = dv && (by ? dv.b : dv.v);
+    if (by && !K.by) saknas.push("byvind (finns bara för IFS)");
+    else if (!d) saknas.push(by && i === 0 ? "byvind (finns från +6 h)" : by ? "byvind" : "vind");
+    else if (BRI.farg[1] === "m") { lista = BRIS_VM; varde = j => d.m[j]; }
+    else { const gr = by ? (K.bGr || [15, 20, 25, 30]) : (K.vGr || [10, 15, 20, 25]), q = Math.max(0, gr.indexOf(by ? BRI.grB : BRI.grV)), a = d.antal[q]; lista = BRIS_VP; varde = j => a[j] === 255 ? NaN : a[j] / K.medl * 100; } }
   if (lista) {
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
     const rgb = lista.map(([v, c]) => [v, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
@@ -423,16 +439,22 @@ async function brisRita() {
       g.appendChild(el("text", { x: X, y: Y, class: "brisHL", "font-size": fs, "font-weight": 800, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 7, "paint-order": "stroke" }, c.typ));
       g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(c.v)))); }
   } else if (BRI.medel && !dp) saknas.push("tryck");
-  const vad = [BRI.medel && dp ? "isobarer" : "", lista ? BRIS_FARG[BRI.farg].toLowerCase() + (BRI.farg === "nbp" ? " ≥ " + String(BRI.gr).replace(".", ",") + " mm/6 h" : "") : ""].filter(Boolean).join(" + ");
+  const vad = [BRI.medel && dp ? "isobarer" : "", lista ? BRIS_FARG[BRI.farg].replace(" (IFS)", "").toLowerCase() + (BRI.farg === "nbp" ? " ≥ " + String(BRI.gr).replace(".", ",") + " mm/6 h" : BRI.farg === "vp" ? " ≥ " + BRI.grV + " m/s" : BRI.farg === "bp" ? " ≥ " + BRI.grB + " m/s" : "") : ""].filter(Boolean).join(" + ");
   $("kartTidBris").textContent = BRIS_ENS[BRI.ens].namn + " " + brisTidTxt(K, K.tider[i]) + (vad ? " · " + vad : "");
   let x = ""; if (dp) { let smx = 0; for (const w of dp.s) if (w > smx) smx = w; x = " · största spridning " + smx.toFixed(1).replace(".", ",") + " hPa"; }
   $("brisStatus").textContent = brisTidTxt(K, K.tider[i]) + x + (saknas.length ? " · ej hämtat för den här tiden: " + [...new Set(saknas)].join(", ") : "");
 }
 function brisSkala() {
-  const f = BRI.farg, l = f === "sprid" ? BRIS_SPRID : f === "nbp" ? BRIS_NBP : f === "nbm" ? BRIS_NBM : null, e = f === "sprid" ? "hPa" : f === "nbp" ? "%" : "mm/6 h";
-  $("brisGrFalt").hidden = f !== "nbp";
-  $("brisSkala").innerHTML = l ? l.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + String(v).replace(".", ",") + (k === l.length - 1 ? "+" : "–" + String(l[k + 1][0]).replace(".", ",")) + "</span>").join("") + " " + e +
-    (f === "sprid" ? " – spridning (standardavvikelse mellan medlemmarna), under 1 hPa ofärgat" : f === "nbp" ? " av medlemmarna har minst " + String(BRI.gr).replace(".", ",") + " mm på 6 h" : " – medlemmarnas medel, 6 h fram till tiden") : "";
+  const f = BRI.farg, l = f === "sprid" ? BRIS_SPRID : f === "nbp" ? BRIS_NBP : f === "nbm" ? BRIS_NBM : f === "vm" || f === "bm" ? BRIS_VM : f === "vp" || f === "bp" ? BRIS_VP : null;
+  const e = f === "sprid" ? "hPa" : f === "nbp" || f === "vp" || f === "bp" ? "%" : f === "nbm" ? "mm/6 h" : "m/s";
+  const grf = f === "nbp" || f === "vp" || f === "bp"; $("brisGrFalt").hidden = !grf;
+  if (grf) { const gr = $("brisGr"), typ = f[0], vals = typ === "n" ? [0.5, 1, 2, 5, 10, 20] : typ === "v" ? [10, 15, 20, 25] : [15, 20, 25, 30], enh = typ === "n" ? " mm/6 h" : " m/s";
+    const v = typ === "n" ? BRI.gr : typ === "v" ? BRI.grV : BRI.grB;
+    if (gr.dataset.typ !== typ) { gr.textContent = ""; for (const x of vals) gr.add(new Option("≥ " + String(x).replace(".", ",") + enh, String(x))); gr.dataset.typ = typ; }
+    gr.value = String(v); }
+  const txt = f === "sprid" ? " – spridning (standardavvikelse mellan medlemmarna), under 1 hPa ofärgat" : f === "nbp" ? " av medlemmarna har minst " + String(BRI.gr).replace(".", ",") + " mm på 6 h" : f === "nbm" ? " – medlemmarnas medel, 6 h fram till tiden" :
+    f === "vp" ? " av medlemmarna har medelvind (10 m) minst " + BRI.grV + " m/s" : f === "bp" ? " av medlemmarna har byvind minst " + BRI.grB + " m/s (högsta under 6 h, bara IFS)" : f === "vm" ? " – medlemmarnas medel av 10 m-vinden" : " – medlemmarnas medel av byvinden (högsta under 6 h, bara IFS)";
+  $("brisSkala").innerHTML = l ? l.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + String(v).replace(".", ",") + (k === l.length - 1 ? "+" : "–" + String(l[k + 1][0]).replace(".", ",")) + "</span>").join("") + " " + e + txt : "";
 }
 function brisEtiketter() {
   const g = $("kBris"); if (!g || !BRI.et.length || typeof isoKantEtiketter !== "function") return;
@@ -470,12 +492,17 @@ function brisStega(d) {
   $("brisHamtP").addEventListener("click", () => brisBestall("p"));
   $("brisHamtNb").addEventListener("click", () => brisBestall("nb"));
   $("brisHamtB").addEventListener("click", () => brisBestall("bada"));
+  $("brisHamtV").addEventListener("click", () => brisBestall("v"));
+  $("brisMetKnapp").addEventListener("click", () => metVisa());
+  $("brisMetStang").addEventListener("click", metStang);
   const b = $("brisMedel"); b.setAttribute("aria-pressed", String(BRI.medel));
   b.addEventListener("click", () => { BRI.medel = !BRI.medel; lagra("mt:brisMedel", BRI.medel ? "ja" : "nej"); b.setAttribute("aria-pressed", String(BRI.medel)); brisRita(); });
   const fa = $("brisFarg"); for (const k in BRIS_FARG) fa.add(new Option(BRIS_FARG[k], k)); fa.value = BRI.farg;
   fa.addEventListener("change", () => { BRI.farg = fa.value; lagra("mt:brisFarg", BRI.farg); brisRita(); });
   const gr = $("brisGr"); for (const v of [0.5, 1, 2, 5, 10, 20]) gr.add(new Option("≥ " + String(v).replace(".", ",") + " mm/6 h", String(v))); gr.value = String(BRI.gr); if (!gr.value) { gr.value = "1"; BRI.gr = 1; }
-  gr.addEventListener("change", () => { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); brisRita(); });
+  gr.addEventListener("change", () => { const t = gr.dataset.typ || "n";
+    if (t === "v") { BRI.grV = +gr.value; lagra("mt:brisGrV", gr.value); } else if (t === "b") { BRI.grB = +gr.value; lagra("mt:brisGrB", gr.value); } else { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); }
+    brisSkala(); brisRita(); });
   $("brisKlPa").addEventListener("click", async () => { KLU.pa = !KLU.pa; lagra("mt:klPa", KLU.pa ? "ja" : "nej"); if (KLU.pa) await klLasIndex(); klPanel(); BRI.nyckel = ""; brisRita(); });
   $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; klPanel(); brisRita(); });
   $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = 0; klPanel(); brisRita(); });
@@ -490,7 +517,7 @@ function brisStega(d) {
   const lv = $("brisLt"); lv.value = LT.lage; lv.addEventListener("change", () => { LT.lage = lv.value; lagra("mt:ltLage", LT.lage); ltRita(); });
   const lg = $("brisLtGr"); lg.value = String(LT.gr); lg.addEventListener("change", () => { LT.gr = +lg.value; lagra("mt:ltGr", lg.value); ltRita(); });
   $("brisFrimStang").addEventListener("click", friStang);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && FRI.oppen) friStang(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && FRI.oppen) friStang(); if (e.key === "Escape" && MET.oppen) metStang(); });
   const st = $("brisSteg"); st.value = String(BRI.steg); st.addEventListener("change", () => { BRI.steg = +st.value; lagra("mt:brisSteg", String(BRI.steg)); brisRita(); });
   let senast = ""; new MutationObserver(() => { const k = String(brisPa()); if (k !== senast) { senast = k; brisLage(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!brisPa()) return; clearTimeout(BRI.etT); BRI.etT = setTimeout(() => {
@@ -498,3 +525,108 @@ function brisStega(d) {
     document.querySelectorAll(".brisHLv").forEach(t => { const h = t.previousSibling; if (h) t.setAttribute("y", +h.getAttribute("y") + fs * 0.78); t.setAttribute("font-size", fs * 0.4); t.setAttribute("stroke-width", fs / 14); }); }, 80); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
   setTimeout(brisLage, 0);
 })();
+
+// ---------- 2/12: METEOGRAM och VINDROS per kluster för en fri punkt (Jakob "Kör") ----------
+// Punktserierna skrivs av kluster.py: <modell>/<dtg>/<namn>_<blk>.bin.gz, 6 x 6 punkter av 40 km-rutnätet per fil,
+// alla medlemmar och alla tider. Punkten = Lat/Lon-fälten överst (närmaste rutnätspunkt).
+let MET = { oppen: false, bin: new Map() };
+const ROS_KL = [[0, "#dbeafe"], [5, "#93c5fd"], [10, "#facc15"], [15, "#f97316"], [20, "#dc2626"]];   // m/s
+function metStang() { MET.oppen = false; const d = $("brisMet"); if (d) d.hidden = true; }
+async function metBlock(m, S, nr) {
+  const k = m + S.dtg + S.namn + ":" + nr; if (MET.bin.has(k)) return MET.bin.get(k);
+  const r = await fetch(BRIS_MS + "r2/" + m + "/" + S.dtg + "/" + S.namn + "_" + nr + ".bin.gz", { signal: AbortSignal.timeout(40000) }); if (!r.ok) throw new Error(kluNamn(m) + ": punktserie saknas (" + r.status + ")");
+  let buf = await r.arrayBuffer(); if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const u = new Uint16Array(buf); MET.bin.set(k, u); if (MET.bin.size > 12) MET.bin.delete(MET.bin.keys().next().value); return u;
+}
+const kvant = (a, q) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
+async function metVisa() {
+  const d = $("brisMet"), rut = $("brisMetRut"), rub = $("brisMetRub"); MET.oppen = true; d.hidden = false; rut.innerHTML = ""; rub.textContent = "Hämtar …";
+  const lat = parseFloat(String($("lat").value).replace(",", ".")), lon = parseFloat(String($("lon").value).replace(",", "."));
+  if (!isFinite(lat) || !isFinite(lon)) { rub.textContent = "Välj en punkt först (Lat/Lon överst eller Fri punkt på kartan)."; return; }
+  await klLasIndex(); const I = KLU.idx; if (!I || !I.serier) { rub.textContent = "Inga punktserier än – de skapas efter nästa hämtning (eller tryck Räkna om)."; return; }
+  const G = I.rutnat, rf = rutaF(lat, lon), ix = Math.round((rf.fx - G.x0) / G.s), iy = Math.round((rf.fy - G.y0) / G.s);
+  if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny) { rub.textContent = "Punkten ligger utanför området (Skandinavien med omnejd)."; return; }
+  const gp = franRuta(G.x0 + ix * G.s, G.y0 + iy * G.s);
+  // vilka medlemmar: i klusterläge klustrets modeller och grupper, annars vald ensemble
+  let mods, grupp = null, F = null, Tval = null;
+  if (KLU.pa && klFonster()) { F = klFonster(); mods = F.modeller.filter(m => I.serier[m]); grupp = {}; F.kluster.forEach((c, j) => { for (const [m, l] of Object.entries(c.vilka || {})) for (const q of l) grupp[m + q] = j; }); Tval = F.tider[KLU.t]; }
+  else { mods = I.serier[BRI.ens] ? [BRI.ens] : []; const K = brisK(); if (K && BRI.i !== null) Tval = K.tider[BRI.i]; }
+  if (!mods.length) { rub.textContent = "Ingen punktserie för " + BRIS_ENS[BRI.ens].namn + " än."; return; }
+  const BL = I.serier[mods[0]].bl, nbx = I.serier[mods[0]].nbx, nr = Math.floor(iy / BL) * nbx + Math.floor(ix / BL), inne = (iy % BL) * BL + (ix % BL);
+  const medl = [], fel = [];   // {m, q, j, tider[], p[], n[], f[], dir[], g[]}
+  for (const m of mods) {
+    const S = I.serier[m]; let u; try { u = await metBlock(m, S, nr); } catch (e) { fel.push(e.message); continue; }
+    const nt = S.tider.length, M = S.medl, per = nt * M * BL * BL, vi = t => S.vars.indexOf(t);
+    const val = (t, ti, q) => { const k = vi(t); if (k < 0) return NaN; const w = u[k * per + (ti * M + q) * BL * BL + inne]; return w === 65535 ? NaN : w; };
+    for (let q = 0; q < M; q++) {
+      const x = { m, q, j: grupp ? grupp[m + q] : 0, rep: false, tider: S.tider, p: [], n: [], f: [], dir: [], g: [] };
+      if (grupp && x.j === undefined) continue;
+      for (let ti = 0; ti < nt; ti++) {
+        x.p.push(val("p", ti, q) * 0.1); x.n.push(val("n", ti, q) * 0.1);
+        const uu = val("u", ti, q) * 0.1 - 100, vv = val("v", ti, q) * 0.1 - 100;
+        x.f.push(Math.hypot(uu, vv)); x.dir.push((Math.atan2(-uu, -vv) * 180 / Math.PI + 360) % 360); x.g.push(val("g", ti, q) * 0.1);
+      }
+      if (F) x.rep = F.kluster.some((c, j) => j === x.j && c.rep[0] === m && c.rep[1] === q);
+      medl.push(x);
+    }
+  }
+  if (!MET.oppen) return;
+  if (!medl.length) { rub.textContent = fel.join("; ") || "Inga medlemmar."; return; }
+  const nGr = grupp ? F.kluster.length : 1, bok = "ABCDE", farg = j => grupp ? KLF[j] : "#475569";
+  const allaT = [...new Set(medl.flatMap(x => x.tider))].sort((a, b) => a - b);
+  const harV = medl.some(x => x.f.some(isFinite)), harG = medl.some(x => x.g.some(isFinite)), harN = medl.some(x => x.n.some(isFinite));
+  // ---- meteogram ----
+  const W = 940, Lm = 52, Rm = 14, ph = 120, gap = 26, paneler = [["p", "Marktryck (hPa)"]].concat(harN ? [["n", "Nederbörd 6 h (mm)"]] : [], harV ? [["f", "Medelvind 10 m (m/s)"]] : [], harG ? [["g", "Byvind (m/s, IFS)"]] : []);
+  const H = paneler.length * (ph + gap) + 30, t0 = allaT[0], t1 = allaT[allaT.length - 1], X = t => Lm + (t - t0) / (t1 - t0) * (W - Lm - Rm);
+  let svg = "<svg viewBox='0 0 " + W + " " + H + "' class='metSvg'>";
+  for (let t = Math.ceil(t0 / 86400e3) * 86400e3; t <= t1; t += 86400e3) { const d = new Date(t);
+    svg += "<line x1='" + X(t) + "' x2='" + X(t) + "' y1='4' y2='" + (H - 22) + "' stroke='#e2e8f0'/><text x='" + (X(t) + 3) + "' y='" + (H - 8) + "' font-size='11' fill='#475569'>" + ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + "</text>"; }
+  if (F) svg += "<rect x='" + X(F.tider[0]) + "' y='4' width='" + Math.max(2, X(F.tider[F.tider.length - 1]) - X(F.tider[0])) + "' height='" + (H - 26) + "' fill='#ede9fe' opacity='.55'/>";
+  if (Tval) svg += "<line x1='" + X(Tval) + "' x2='" + X(Tval) + "' y1='4' y2='" + (H - 22) + "' stroke='#7c3aed' stroke-dasharray='3 3'/>";
+  paneler.forEach(([v, namn], k) => {
+    const y0 = 6 + k * (ph + gap), stat = [];
+    for (let j = 0; j < nGr; j++) { const rad = [];
+      for (const t of allaT) { const a = medl.filter(x => x.j === j).map(x => { const i = x.tider.indexOf(t); return i < 0 ? NaN : x[v][i]; }).filter(isFinite);
+        rad.push(a.length >= 3 ? { t, q10: kvant(a, .1), q25: kvant(a, .25), q50: kvant(a, .5), q75: kvant(a, .75), q90: kvant(a, .9) } : null); }
+      stat.push(rad); }
+    let mn = Infinity, mx = -Infinity; for (const rad of stat) for (const z of rad) if (z) { mn = Math.min(mn, z.q10); mx = Math.max(mx, z.q90); }
+    if (!isFinite(mn)) return; if (v !== "p") mn = 0; if (mx - mn < (v === "p" ? 8 : 2)) mx = mn + (v === "p" ? 8 : 2);
+    const Y = w => y0 + ph - (w - mn) / (mx - mn) * ph, steg = v === "p" ? (mx - mn > 40 ? 10 : 5) : (mx - mn > 20 ? 5 : mx - mn > 8 ? 2 : 1);
+    svg += "<text x='" + Lm + "' y='" + (y0 + 10) + "' font-size='12' font-weight='600' fill='#111'>" + namn + "</text>";
+    for (let w = Math.ceil(mn / steg) * steg; w <= mx; w += steg) svg += "<line x1='" + Lm + "' x2='" + (W - Rm) + "' y1='" + Y(w) + "' y2='" + Y(w) + "' stroke='#f1f5f9'/><text x='" + (Lm - 4) + "' y='" + (Y(w) + 4) + "' font-size='10' text-anchor='end' fill='#64748b'>" + w + "</text>";
+    stat.forEach((rad, j) => { const z = rad.filter(Boolean); if (z.length < 2) return; const fa = farg(j);
+      const band = (a, b) => "M" + z.map(p => X(p.t).toFixed(1) + " " + Y(p[a]).toFixed(1)).join("L") + "L" + z.slice().reverse().map(p => X(p.t).toFixed(1) + " " + Y(p[b]).toFixed(1)).join("L") + "Z";
+      if (!grupp) svg += "<path d='" + band("q10", "q90") + "' fill='" + fa + "' opacity='.12'/>";
+      svg += "<path d='" + band("q25", "q75") + "' fill='" + fa + "' opacity='" + (grupp ? .22 : .25) + "'/>";
+      svg += "<path d='M" + z.map(p => X(p.t).toFixed(1) + " " + Y(p.q50).toFixed(1)).join("L") + "' fill='none' stroke='" + fa + "' stroke-width='2'/>"; });
+    for (const x of medl.filter(x => x.rep)) { const pts = x.tider.map((t, i) => [t, x[v][i]]).filter(([, w]) => isFinite(w));
+      if (pts.length > 1) svg += "<path d='M" + pts.map(([t, w]) => X(t).toFixed(1) + " " + Y(w).toFixed(1)).join("L") + "' fill='none' stroke='" + farg(x.j) + "' stroke-width='1' stroke-dasharray='4 3'/>"; }
+    svg += "<rect x='" + Lm + "' y='" + y0 + "' width='" + (W - Lm - Rm) + "' height='" + ph + "' fill='none' stroke='#cbd5e1'/>";
+  });
+  svg += "</svg>";
+  // ---- vindrosor ----
+  let ros = "";
+  if (harV) {
+    const fonster = F ? F.tider : Tval ? [Tval - 6 * 3600e3, Tval, Tval + 6 * 3600e3] : [];
+    const R = 78, C = 92;
+    for (let j = 0; j < nGr; j++) {
+      const sek = Array.from({ length: 8 }, () => ROS_KL.map(() => 0)); let ant = 0;
+      for (const x of medl.filter(x => x.j === j)) for (const t of fonster) { const i = x.tider.indexOf(t); if (i < 0 || !isFinite(x.f[i])) continue;
+        const s8 = Math.round(x.dir[i] / 45) % 8; let kl = 0; for (const [k, [g]] of ROS_KL.entries()) if (x.f[i] >= g) kl = k; sek[s8][kl]++; ant++; }
+      if (!ant) continue;
+      const max = Math.max(...sek.map(a => a.reduce((s, w) => s + w, 0))) / ant;
+      let g = "<svg viewBox='0 0 " + 2 * C + " " + (2 * C + 18) + "' class='rosSvg'><circle cx='" + C + "' cy='" + C + "' r='" + R + "' fill='none' stroke='#e2e8f0'/><circle cx='" + C + "' cy='" + C + "' r='" + R / 2 + "' fill='none' stroke='#f1f5f9'/>";
+      ["N", "NO", "O", "SO", "S", "SV", "V", "NV"].forEach((nm, s8) => { const a = s8 * Math.PI / 4; g += "<text x='" + (C + (R + 9) * Math.sin(a)) + "' y='" + (C - (R + 9) * Math.cos(a) + 4) + "' font-size='10' text-anchor='middle' fill='#64748b'>" + nm + "</text>";
+        let r0 = 0; sek[s8].forEach((w, kl) => { if (!w) return; const r1 = r0 + w / ant / max * R, a0 = a - Math.PI / 8 * 0.85, a1 = a + Math.PI / 8 * 0.85, pt = (r, b) => (C + r * Math.sin(b)).toFixed(1) + " " + (C - r * Math.cos(b)).toFixed(1);
+          g += "<path d='M" + pt(r0, a0) + "L" + pt(r1, a0) + "A" + r1.toFixed(1) + " " + r1.toFixed(1) + " 0 0 1 " + pt(r1, a1) + "L" + pt(r0, a1) + (r0 > 0 ? "A" + r0.toFixed(1) + " " + r0.toFixed(1) + " 0 0 0 " + pt(r0, a0) : "") + "Z' fill='" + ROS_KL[kl][1] + "' stroke='#fff' stroke-width='.5'/>"; r0 = r1; }); });
+      g += "<text x='" + C + "' y='" + (2 * C + 14) + "' font-size='11' text-anchor='middle' fill='#111'>" + (grupp ? "<tspan font-weight='700' fill='" + KLF[j] + "'>" + bok[j] + "</tspan> · " : "") + ant + " värden, yttre ring " + Math.round(max * 100) + " %</text></svg>";
+      ros += g;
+    }
+    ros = "<div class='rosRad'><b>Vindros " + (F ? "i klusterfönstret (" + KLU_F[F.nr] + ")" : "kring vald tid (±6 h)") + "</b> – riktning vinden kommer ifrån, färg = medelvind: " +
+      ROS_KL.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + v + (k === ROS_KL.length - 1 ? "+" : "–" + ROS_KL[k + 1][0])).join(" ") + " m/s</div><div class='rosRut'>" + ros + "</div>";
+  } else ros = "<p class='karttips'>Ingen vind hämtad för " + mods.map(kluNamn).join("/") + " – tryck Hämta vind för att få vindros och vind i meteogrammet.</p>";
+  rut.innerHTML = svg + ros + (fel.length ? "<div class='frimFel'>" + fel.join("; ") + "</div>" : "");
+  rub.textContent = "Meteogram " + lat.toFixed(2).replace(".", ",") + "° N " + lon.toFixed(2).replace(".", ",") + "° O (närmaste punkt i 40 km-rutnätet: " + gp.lat.toFixed(2).replace(".", ",") + ", " + gp.lon.toFixed(2).replace(".", ",") + ") · " +
+    mods.map(m => kluNamn(m) + " " + brisDtgTxt(I.serier[m].dtg)).join(", ") + " · " + medl.length + " medlemmar · " +
+    (grupp ? "band = 25–75 % per kluster, linje = median, streckad = klustrets representant, lila fält = klusterfönstret" : "mörkt band 25–75 %, ljust 10–90 %, linje = median");
+}
