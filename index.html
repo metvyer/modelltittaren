@@ -167,6 +167,8 @@ body.exp .baraTH, body.exp .baraP, body.exp .ejTaf { display: none !important; }
 body.exp #kProb, body.exp #kM0, body.exp #kSiff, body.exp #kOmr { display: none; } body:not(.exp) #kExp { display: none; }
 body.obsv .baraTH, body.obsv .baraP, body.obsv .ejTaf, body.led .baraTH, body.led .baraP, body.led .ejTaf, body.fall .baraTH, body.fall .baraP, body.fall .ejTaf { display: none !important; }
 body.fall #kProb, body.fall #kM0, body.fall #kSiff, body.fall #kOmr { display: none; }
+/* 2/12: sparade fall - bildspelet får hela bredden, kartan behövs inte */
+body.fall .kartpanel { display: none !important; } body.fall .arbete { display: block !important; } body.fall .arbete > section, body.fall .arbete > div { max-width: none !important; width: auto !important; }
 body.led #kProb, body.led #kM0, body.led #kSiff, body.led #kOmr { display: none; }
 body.obsv #kProb, body.obsv #kM0, body.obsv #kSiff, body.obsv #kOmr { display: none; }
 body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; }
