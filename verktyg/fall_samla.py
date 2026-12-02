@@ -447,7 +447,7 @@ def main():
         if fil.startswith("sida_") and fil.endswith(".png"):
             m = json.load(open(os.path.join(UT, fil[:-4] + ".json"), encoding="utf-8")) if os.path.exists(os.path.join(UT, fil[:-4] + ".json")) else {}
             bilder.append({"id": fil[:-4], "fil": fil, "rubrik": m.get("rubrik", fil), "auto": m.get("auto", "")})
-    ordning = {"metar": 1, "sigmet": 2, "sida_": 3, "sond_": 4, "meps_": 5}
+    ordning = {"metar": 1, "sigmet": 2, "sida_rad": 3, "sida_sat": 4, "sond_": 5, "meps_": 6, "sida_m0": 7}
     bilder.sort(key=lambda b: next((v for k, v in ordning.items() if b["id"].startswith(k)), 9))
     with open(os.path.join(UT, "logg.txt"), "w", encoding="utf-8") as f: f.write("\n".join(LOGG))
     bildspel(bilder)
