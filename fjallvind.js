@@ -1,0 +1,369 @@
+// fjallvind.js - NYTT 2/12 natt (Jakob "Kör"): fliken FJÄLLVIND.
+// Data: verktyg/fjallvind.py hämtar efter varje MEPS-körning (00/06/12/18Z) nio rutor över fjällkedjan i 2,5 km till R2
+// fjall/: ytfält varje timme +3..+48 (byvind, vind 10 m, T2m, tryck, moln) och modellnivåer var 3:e timme (vind, T, w).
+// Kartan visar ett ytfält för vald ruta. Klick = punkt + tvärsnitt vinkelrätt mot fjällkedjan (eller egen linje).
+// Snittet: vind i färg, isentroper (potentiell temperatur), upp-/nedvind, terräng och byvind längs linjen.
+// Lägesanalysen räknar uppströms: vind tvärs kedjan U, stabilitet N, fjällhöjd h, Froudetal Fr = U/(N h), stabilt skikt
+// nära krönhöjd och kritisk nivå - och säger vilken typ av läge det är och var det borde blåsa mest.
+const FJ_MS = "https://modelltittaren.metvyer.workers.dev/r2/fjall/";
+const FJ_KT = 1.94384, FJ_G = 9.80665, FJ_RD = 287.05;
+// färgskalor: [gräns, färg] - värdet får färgen för den högsta gräns det når
+const FJ_SKALA = {
+  by: { namn: "Byvind", enhet: "kt", k: [[20, "#e0f2fe"], [30, "#93c5fd"], [40, "#60a5fa"], [50, "#fde047"], [60, "#fb923c"], [70, "#ef4444"], [80, "#b91c1c"], [90, "#7e22ce"], [100, "#3b0764"]] },
+  ff: { namn: "Medelvind 10 m", enhet: "kt", k: [[10, "#e0f2fe"], [15, "#93c5fd"], [20, "#60a5fa"], [25, "#fde047"], [30, "#fb923c"], [40, "#ef4444"], [50, "#b91c1c"], [60, "#7e22ce"]] },
+  t: { namn: "Temperatur 2 m", enhet: "°C", k: [[-40, "#3b0764"], [-30, "#6d28d9"], [-25, "#4338ca"], [-20, "#2563eb"], [-15, "#0ea5e9"], [-10, "#67e8f9"], [-5, "#a7f3d0"], [0, "#fef08a"], [5, "#fdba74"], [10, "#f87171"]] },
+  moln: { namn: "Total molnmängd", enhet: "/8", k: [[1, "#f1f5f9"], [3, "#cbd5e1"], [5, "#94a3b8"], [7, "#64748b"], [8, "#334155"]] }
+};
+const FJ_SNITT_FARG = [[10, "#f8fafc"], [20, "#e0f2fe"], [30, "#bae6fd"], [40, "#fde68a"], [50, "#fdba74"], [60, "#fb923c"], [70, "#f87171"], [80, "#dc2626"], [90, "#991b1b"], [100, "#7e22ce"]];
+let FJ = { idx: null, ruta: lasa("mt:fjRuta") || "kebne", yt: new Map(), h: new Map(), ti: -1, lager: lasa("mt:fjLager") || "by", pilar: lasa("mt:fjPilar") !== "nej",
+  isobar: lasa("mt:fjIsobar") !== "nej", punkt: null, linje: null, egen: false, rita: 0, komp: lasa("mt:fjKomp") || "fart", laddar: false, nyck: "" };
+const fjPa = () => typeof lage !== "undefined" && lage === "fjall";
+const fjRuta = id => FJ.idx && FJ.idx.rutor.find(r => r.id === id);
+const fjTidTxt = t => { const d = new Date(t); return VECKODAG[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + "Z"; };
+const fjRef = () => Date.UTC(+FJ.idx.dtg.slice(0, 4), +FJ.idx.dtg.slice(4, 6) - 1, +FJ.idx.dtg.slice(6, 8), +FJ.idx.dtg.slice(9, 11));
+const fjFarg = (sk, v) => { if (!isFinite(v)) return null; let f = null; for (const [g, c] of sk) if (v >= g) f = c; return f; };
+const fjHex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+
+async function fjGz(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error("saknas (" + r.status + ")");
+  let buf = await r.arrayBuffer(); if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return new Int16Array(buf);
+}
+async function fjIndex() {
+  const r = await fetch(FJ_MS + "index.json?t=" + Math.floor(Date.now() / 60e3), { cache: "no-store" }); if (!r.ok) throw new Error("ingen data än (" + r.status + ")");
+  const I = await r.json(); if (!FJ.idx || FJ.idx.dtg !== I.dtg) { FJ.yt.clear(); FJ.h.clear(); } FJ.idx = I; return I;
+}
+// ytfält för en ruta: { zs, by, u, v, t, msl, ps, moln } (Float32Array, by/u/v i m/s, t i °C, msl/ps i hPa, moln i /8)
+async function fjYt(id) {
+  if (FJ.yt.has(id)) return FJ.yt.get(id);
+  const I = FJ.idx, R = fjRuta(id), n = R.nx * R.ny, nt = I.ytTider.length, a = await fjGz(FJ_MS + I.dtg + "/y_" + id + ".bin.gz");
+  const av = (off, len, s, f) => { const o = new Float32Array(len); for (let i = 0; i < len; i++) { const q = a[off + i]; o[i] = q === -32768 ? NaN : q / s + f; } return o; };
+  const ut = { zs: av(0, n, 1, 0) }, namn = ["by", "u", "v", "t", "msl", "ps", "moln"];
+  I.yt.forEach(([v, s, f], k) => { ut[namn[k]] = av(n + k * nt * n, nt * n, s, f); });
+  for (let i = 0; i < ut.t.length; i++) { ut.t[i] -= 273.15; ut.msl[i] /= 100; ut.ps[i] /= 100; ut.moln[i] *= 8; }
+  FJ.yt.set(id, ut); return ut;
+}
+// modellnivåer för en ruta och tid: { u, v, T, w } (Float32Array nk*n), nivå 0 = högst upp
+async function fjH(id, tt) {
+  const key = id + "_" + tt; if (FJ.h.has(key)) return FJ.h.get(key);
+  const I = FJ.idx, R = fjRuta(id), n = R.nx * R.ny, nk = I.niv.length, a = await fjGz(FJ_MS + I.dtg + "/h_" + id + "_" + tt + ".bin.gz");
+  const ut = {}; ["u", "v", "T", "w"].forEach((nm, k) => { const [, s, f] = I.hv[k], o = new Float32Array(nk * n);
+    for (let i = 0; i < nk * n; i++) { const q = a[k * nk * n + i]; o[i] = q === -32768 ? NaN : q / s + f; } ut[nm] = o; });
+  if (FJ.h.size > 12) FJ.h.delete(FJ.h.keys().next().value);
+  FJ.h.set(key, ut); return ut;
+}
+
+// ---------- karta ----------
+function fjRitaKarta() {
+  const g = $("kFjall"); if (!g) return; g.textContent = "";
+  if (!fjPa() || !FJ.idx) return;
+  const I = FJ.idx;
+  for (const R of I.rutor) {   // alla rutors kanter, vald ruta tjockare
+    const vald = R.id === FJ.ruta;
+    g.appendChild(el("rect", { x: R.x0 - 0.5, y: KY - 1 - (R.y0 + R.ny - 1) - 0.5, width: R.nx, height: R.ny, fill: "none", stroke: vald ? "#0f172a" : "#475569", "stroke-width": vald ? 2 : 1,
+      "stroke-dasharray": vald ? "" : "4 3", "vector-effect": "non-scaling-stroke", opacity: vald ? 0.9 : 0.6 }));
+    g.appendChild(el("text", { x: R.x0 + 1, y: KY - 1 - (R.y0 + R.ny - 1) + 1, "font-size": vb.w / 70, "dominant-baseline": "hanging", fill: "#0f172a", stroke: "#fff", "stroke-width": vb.w / 400, "paint-order": "stroke", opacity: vald ? 1 : 0.7 }, R.namn));
+  }
+  const Y = FJ.yt.get(FJ.ruta), R = fjRuta(FJ.ruta); if (!Y || !R || FJ.ti < 0) { fjRitaLinje(); return; }
+  const n = R.nx * R.ny, off = FJ.ti * n, sk = FJ_SKALA[FJ.lager].k;
+  const cv = document.createElement("canvas"); cv.width = R.nx; cv.height = R.ny; const cx = cv.getContext("2d"), img = cx.createImageData(R.nx, R.ny), px = img.data;
+  for (let y = 0; y < R.ny; y++) for (let x = 0; x < R.nx; x++) { const i = y * R.nx + x, v = fjVarde(Y, off + i), f = fjFarg(sk, v); if (!f) continue;
+    const c = fjHex(f), q = ((R.ny - 1 - y) * R.nx + x) * 4; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = 200; }
+  cx.putImageData(img, 0, 0);
+  g.appendChild(el("image", { href: cv.toDataURL(), x: R.x0 - 0.5, y: KY - 1 - (R.y0 + R.ny - 1) - 0.5, width: R.nx, height: R.ny, preserveAspectRatio: "none", style: "image-rendering:pixelated" }));
+  const o = { x0: R.x0, y0: R.y0, s: 1, nx: R.nx, ny: R.ny };
+  if (FJ.isobar && typeof isoSegment === "function") {
+    const f = fjSlata(Y.msl.subarray(off, off + n), R.nx, R.ny, 4); let lo = Infinity, hi = -Infinity; for (const v of f) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    const steg = hi - lo > 16 ? 2 : 1;
+    for (let p = Math.ceil(lo / steg) * steg; p <= hi; p += steg) { const d = isoSegment(f, o, p); if (!d) continue;
+      g.appendChild(el("path", { d, fill: "none", stroke: "#1e293b", "stroke-width": 1.1, "vector-effect": "non-scaling-stroke", opacity: 0.8 }));
+      if (typeof isoEtiketter === "function") isoEtiketter(g, d, String(p)); }
+  }
+  if (FJ.pilar) {   // vindpilar (vind 10 m) var 4:e ruta, längd efter styrkan - rutnätets x/y = kartans x/y
+    const st = Math.max(2, Math.round(vb.w / 18)), L = st * 0.7; let d = "";
+    for (let y = Math.floor(st / 2); y < R.ny; y += st) for (let x = Math.floor(st / 2); x < R.nx; x += st) { const i = off + y * R.nx + x, u = Y.u[i], v = Y.v[i]; if (!isFinite(u)) continue;
+      const fs = Math.hypot(u, v); if (fs < 1) continue; const k = Math.min(1, fs / 25) * L / fs, X0 = R.x0 + x, Y0 = KY - 1 - (R.y0 + y), ex = u * k, ey = -v * k;
+      const X1 = X0 + ex, Y1 = Y0 + ey, hx = -ex * 0.35, hy = -ey * 0.35;
+      d += "M" + (X0 - ex).toFixed(2) + " " + (Y0 - ey).toFixed(2) + "L" + X1.toFixed(2) + " " + Y1.toFixed(2) + "M" + (X1 + hx - hy * 0.6).toFixed(2) + " " + (Y1 + hy + hx * 0.6).toFixed(2) + "L" + X1.toFixed(2) + " " + Y1.toFixed(2) + "L" + (X1 + hx + hy * 0.6).toFixed(2) + " " + (Y1 + hy - hx * 0.6).toFixed(2); }
+    g.appendChild(el("path", { d, fill: "none", stroke: "#fff", "stroke-width": 3, "vector-effect": "non-scaling-stroke", opacity: 0.7 }));
+    g.appendChild(el("path", { d, fill: "none", stroke: "#111827", "stroke-width": 1.3, "vector-effect": "non-scaling-stroke" }));
+  }
+  fjRitaLinje();
+}
+// utjämning (lådfilter, två varv) - trycket vid havsytan är brusigt över fjällen (reduktionen)
+function fjSlata(f, nx, ny, r) {
+  let a = Float32Array.from(f);
+  for (let varv = 0; varv < 2; varv++) { const b = new Float32Array(a.length);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { let s = 0, n = 0;
+      for (let dy = -r; dy <= r; dy++) { const yy = y + dy; if (yy < 0 || yy >= ny) continue; for (let dx = -r; dx <= r; dx++) { const xx = x + dx; if (xx < 0 || xx >= nx) continue; const v = a[yy * nx + xx]; if (isFinite(v)) { s += v; n++; } } }
+      b[y * nx + x] = n ? s / n : NaN; }
+    a = b; }
+  return a;
+}
+function fjVarde(Y, i) {
+  switch (FJ.lager) { case "by": return Y.by[i] * FJ_KT; case "ff": return Math.hypot(Y.u[i], Y.v[i]) * FJ_KT; case "t": return Y.t[i]; case "moln": return Y.moln[i]; }
+  return NaN;
+}
+function fjRitaLinje() {
+  const g = $("kFjall"); if (!g) return; let s = g.querySelector(".fjLinje"); if (s) s.remove();
+  const gg = el("g", { class: "fjLinje" }); g.appendChild(gg);
+  if (FJ.linje) { const [a, b] = FJ.linje;
+    gg.appendChild(el("line", { x1: a[0], y1: KY - 1 - a[1], x2: b[0], y2: KY - 1 - b[1], stroke: "#fff", "stroke-width": 5, "vector-effect": "non-scaling-stroke" }));
+    gg.appendChild(el("line", { x1: a[0], y1: KY - 1 - a[1], x2: b[0], y2: KY - 1 - b[1], stroke: "#7c3aed", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
+    gg.appendChild(el("text", { x: a[0], y: KY - 1 - a[1], "font-size": vb.w / 60, "font-weight": 700, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 350, "paint-order": "stroke", "text-anchor": "middle", "dominant-baseline": "central" }, "A"));
+    gg.appendChild(el("text", { x: b[0], y: KY - 1 - b[1], "font-size": vb.w / 60, "font-weight": 700, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 350, "paint-order": "stroke", "text-anchor": "middle", "dominant-baseline": "central" }, "B")); }
+  if (FJ.punkt) gg.appendChild(el("circle", { cx: FJ.punkt[0], cy: KY - 1 - FJ.punkt[1], r: vb.w / 220, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 900 }));
+}
+
+// ---------- panel ----------
+function fjLegend() {
+  const sk = FJ_SKALA[FJ.lager]; let h = sk.namn + " (" + sk.enhet + "): ";
+  sk.k.forEach(([g, c], i) => { const n = sk.k[i + 1]; h += "<span style='display:inline-block;padding:0 5px;margin:0 2px 2px 0;border-radius:3px;font-size:12px;background:" + c + ";color:" + (i > sk.k.length * 0.6 && FJ.lager !== "t" ? "#fff" : "#111") + "'>" + (n ? g + "–" + n[0] : "≥ " + g) + "</span>"; });
+  $("fjLegend").innerHTML = h + (FJ.isobar ? " · linjer = tryck vid havsytan (hPa)" : "") + (FJ.pilar ? " · pilar = vind 10 m" : "");
+}
+function fjTider() {
+  const s = $("fjTid"), I = FJ.idx; s.textContent = ""; if (!I) return;
+  const ref = fjRef(); I.ytTider.forEach((h, k) => s.add(new Option(fjTidTxt(ref + h * 3600e3) + " (+" + h + ")" + (I.hTider.includes(h) ? " · snitt" : ""), k)));
+  if (FJ.ti < 0 || FJ.ti >= I.ytTider.length) { const nu = Date.now(); FJ.ti = Math.max(0, I.ytTider.findIndex(h => ref + h * 3600e3 >= nu - 1800e3)); }
+  s.value = FJ.ti;
+}
+function fjStatus(t) { $("fjStatus").textContent = t; }
+async function fjLas(hamta) {
+  if (FJ.laddar) return; FJ.laddar = true;
+  try {
+    fjStatus("Hämtar register …"); await fjIndex();
+    const sel = $("fjRutaVal"); if (!sel.options.length) for (const R of FJ.idx.rutor) sel.add(new Option(R.namn, R.id));
+    if (!fjRuta(FJ.ruta)) FJ.ruta = FJ.idx.rutor[0].id; sel.value = FJ.ruta; fjTider();
+    if (hamta || FJ.yt.has(FJ.ruta)) { fjStatus("Hämtar " + fjRuta(FJ.ruta).namn + " …"); await fjYt(FJ.ruta); if (hamta) fjZooma(fjRuta(FJ.ruta)); }
+    fjStatus("MEPS " + FJ.idx.dtg + " (hämtad " + FJ.idx.skapad.slice(11) + "). " + (FJ.yt.has(FJ.ruta) ? fjRuta(FJ.ruta).namn + " laddad. Klicka i rutan för punkt och tvärsnitt." : "Välj område och tryck Hämta (ca 1 MB)."));
+  } catch (e) { fjStatus("Fjällvind: " + e.message + " – datan görs efter varje MEPS-körning 00/06/12/18Z (klar ca 4 h efter)."); }
+  FJ.laddar = false; fjLegend(); fjRitaKarta(); if (FJ.punkt) fjPunkt();
+}
+async function fjVaxlaRuta(id) {
+  if (id === FJ.ruta && FJ.yt.has(id)) return; FJ.ruta = id; lagra("mt:fjRuta", id); $("fjRutaVal").value = id; FJ.linje = null; FJ.punkt = null;
+  $("fjSnitt").innerHTML = ""; $("fjAnalys").innerHTML = ""; $("fjPunktInfo").innerHTML = "";
+  await fjLas(true);
+}
+function fjSattTid(k) { const I = FJ.idx; if (!I) return; FJ.ti = Math.max(0, Math.min(I.ytTider.length - 1, k)); $("fjTid").value = FJ.ti; fjRitaKarta(); if (FJ.punkt) fjPunkt(); }
+
+function fjZooma(R) {   // kartan till rutan (med lite marginal)
+  if (typeof satVb !== "function") return; const asp = vb.h / vb.w, w = Math.max(R.nx, R.ny / asp) * 1.15, cx = R.x0 + R.nx / 2, cy = KY - 1 - (R.y0 + R.ny / 2);
+  satVb(cx - w / 2, cy - w * asp / 2, w);
+}
+// rutans lokala index ur kartans rutnätskoordinater
+const fjInne = (R, gx, gy) => gx >= R.x0 - 0.5 && gx <= R.x0 + R.nx - 0.5 && gy >= R.y0 - 0.5 && gy <= R.y0 + R.ny - 0.5;
+// bilinjär interpolation i ett fält (n = nx*ny, offset off) vid rutans lokala koordinater (lx, ly)
+function fjBil(f, off, R, lx, ly) {
+  const x = Math.max(0, Math.min(R.nx - 1.001, lx)), y = Math.max(0, Math.min(R.ny - 1.001, ly)), x0 = Math.floor(x), y0 = Math.floor(y), a = x - x0, b = y - y0, i = off + y0 * R.nx + x0;
+  return (1 - a) * (1 - b) * f[i] + a * (1 - b) * f[i + 1] + (1 - a) * b * f[i + R.nx] + a * b * f[i + R.nx + 1];
+}
+// fjällkedjans riktning vid rutan (enhetsvektor i rutnätet) ur grannrutornas mittpunkter
+function fjKedja(R) {
+  const L = FJ.idx.rutor, i = L.indexOf(R), a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)];
+  const dx = (b.x0 + b.nx / 2) - (a.x0 + a.nx / 2), dy = (b.y0 + b.ny / 2) - (a.y0 + a.ny / 2), l = Math.hypot(dx, dy); return l > 1 ? [dx / l, dy / l] : [0.55, 0.835];   // en ensam ruta: kedjans ungefärliga riktning i rutnätet
+}
+function fjKartKlick(e) {
+  if (!FJ.idx) return;
+  const p = kartPunkt(e), gx = p.x, gy = KY - 1 - p.y;
+  if (FJ.rita) {   // egen linje: två klick
+    const R = fjRuta(FJ.ruta); if (!R || !fjInne(R, gx, gy)) { fjStatus("Klicka inom den valda rutan."); return; }
+    if (FJ.rita === 1) { FJ.linje = [[gx, gy], [gx, gy]]; FJ.rita = 2; fjStatus("Klicka där linjen ska sluta (B)."); fjRitaLinje(); return; }
+    FJ.linje[1] = [gx, gy]; FJ.rita = 0; FJ.egen = true; $("fjEgen").setAttribute("aria-pressed", "false"); FJ.punkt = [(FJ.linje[0][0] + gx) / 2, (FJ.linje[0][1] + gy) / 2];
+    fjPunkt(); return;
+  }
+  const R = FJ.idx.rutor.find(r => fjInne(r, gx, gy) && r.id === FJ.ruta) || FJ.idx.rutor.find(r => fjInne(r, gx, gy));
+  if (!R) { fjStatus("Klicka inom en av fjällrutorna."); return; }
+  FJ.punkt = [gx, gy]; FJ.egen = false;
+  if (R.id !== FJ.ruta || !FJ.yt.has(R.id)) { const pk = FJ.punkt; fjVaxlaRuta(R.id).then(() => { FJ.punkt = pk; fjStandardLinje(); fjPunkt(); }); return; }
+  fjStandardLinje(); fjPunkt();
+}
+function fjStandardLinje() {   // vinkelrätt mot kedjan genom punkten, 200 km, kapad vid rutans kant
+  const R = fjRuta(FJ.ruta), [kx, ky] = fjKedja(R); let ex = ky, ey = -kx; if (ex < 0) { ex = -ex; ey = -ey; }   // A i väster, B i öster
+  const halv = 40; let [px, py] = FJ.punkt, ta = halv, tb = halv;
+  const klipp = t => { const x = px + ex * t, y = py + ey * t; return fjInne(R, x, y); };
+  while (ta > 2 && !klipp(-ta)) ta -= 1; while (tb > 2 && !klipp(tb)) tb -= 1;
+  FJ.linje = [[px - ex * ta, py - ey * ta], [px + ex * tb, py + ey * tb]];
+}
+async function fjPunkt() {
+  const R = fjRuta(FJ.ruta), Y = FJ.yt.get(FJ.ruta); if (!R || !Y || !FJ.punkt) return;
+  fjRitaLinje();
+  const I = FJ.idx, n = R.nx * R.ny, lx = FJ.punkt[0] - R.x0, ly = FJ.punkt[1] - R.y0, off = FJ.ti * n, ref = fjRef();
+  const ll = franRuta(FJ.punkt[0], FJ.punkt[1]), u = fjBil(Y.u, off, R, lx, ly), v = fjBil(Y.v, off, R, lx, ly), zs = fjBil(Y.zs, 0, R, lx, ly);
+  const dd = fjRiktning(u, v, ll.lon);
+  let h = "<b>Punkt " + ll.lat.toFixed(2).replace(".", ",") + "° N, " + ll.lon.toFixed(2).replace(".", ",") + "° E</b> · modellterräng " + Math.round(zs) + " m<br>" + fjTidTxt(ref + I.ytTider[FJ.ti] * 3600e3) +
+    ": byvind <b>" + Math.round(fjBil(Y.by, off, R, lx, ly) * FJ_KT) + " kt</b>, medelvind " + p2(Math.round(dd / 10) * 10 % 360 || 360).padStart(3, "0") + "° " + Math.round(Math.hypot(u, v) * FJ_KT) + " kt, " +
+    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C, " + Math.round(fjBil(Y.msl, off, R, lx, ly)) + " hPa, moln " + Math.round(fjBil(Y.moln, off, R, lx, ly)) + "/8";
+  $("fjPunktInfo").innerHTML = h + fjSerie(Y, R, lx, ly);
+  const sv = $("fjSerieSvg"); if (sv) sv.addEventListener("click", ev => { const r = sv.getBoundingClientRect(), k = Math.round((ev.clientX - r.left) / r.width * 640 - 40) / ((640 - 50) / (I.ytTider.length - 1)); if (isFinite(k)) fjSattTid(Math.round(k)); });
+  await fjSnitt();
+}
+// meteorologisk vindriktning (varifrån, grader) ur rutnätets u/v - rutnätet är vridet n*(lon-15) mot norr
+function fjRiktning(u, v, lon) { const th = Math.sin(63.3 * Math.PI / 180) * (lon - 15) * Math.PI / 180, ue = u * Math.cos(th) + v * Math.sin(th), vn = -u * Math.sin(th) + v * Math.cos(th);
+  return (Math.atan2(-ue, -vn) * 180 / Math.PI + 360) % 360; }
+function fjSerie(Y, R, lx, ly) {   // byvind och medelvind i punkten hela perioden
+  const I = FJ.idx, n = R.nx * R.ny, nt = I.ytTider.length, W = 640, H = 130, m = { v: 40, h: 10, o: 8, n: 22 }, by = [], ff = [];
+  for (let k = 0; k < nt; k++) { by.push(fjBil(Y.by, k * n, R, lx, ly) * FJ_KT); ff.push(Math.hypot(fjBil(Y.u, k * n, R, lx, ly), fjBil(Y.v, k * n, R, lx, ly)) * FJ_KT); }
+  const top = Math.max(40, Math.ceil(Math.max(...by.filter(isFinite)) / 10) * 10), X = k => m.v + k * (W - m.v - m.h) / (nt - 1), Yy = v => H - m.n - v / top * (H - m.o - m.n), ref = fjRef();
+  let s = "<svg id='fjSerieSvg' viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:640px;display:block;cursor:pointer' role='img' aria-label='Byvind och medelvind i punkten'>";
+  for (let v = 0; v <= top; v += top > 60 ? 20 : 10) s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Yy(v) + "' y2='" + Yy(v) + "' stroke='#cbd5e1' stroke-width='0.6'/><text x='" + (m.v - 4) + "' y='" + (Yy(v) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + v + "</text>";
+  I.ytTider.forEach((h, k) => { const d = new Date(ref + h * 3600e3); if (d.getUTCHours() % 6) return; s += "<line x1='" + X(k) + "' x2='" + X(k) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='" + (d.getUTCHours() ? "#e2e8f0" : "#94a3b8") + "' stroke-width='0.6'/><text x='" + X(k) + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + (d.getUTCHours() ? p2(d.getUTCHours()) + "Z" : VECKODAG[d.getUTCDay()] + " " + d.getUTCDate()) + "</text>"; });
+  const lin = (a, f, b) => "<polyline points='" + a.map((v, k) => X(k).toFixed(1) + "," + Yy(isFinite(v) ? v : 0).toFixed(1)).join(" ") + "' fill='none' stroke='" + f + "' stroke-width='" + b + "'/>";
+  s += lin(ff, "#2563eb", 1.6) + lin(by, "#dc2626", 2) + "<line x1='" + X(FJ.ti) + "' x2='" + X(FJ.ti) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#7c3aed' stroke-width='1.5'/>";
+  s += "<text x='" + (m.v + 4) + "' y='" + (m.o + 9) + "' font-size='10' fill='#dc2626'>byvind</text><text x='" + (m.v + 50) + "' y='" + (m.o + 9) + "' font-size='10' fill='#2563eb'>medelvind 10 m (kt)</text></svg>";
+  return s + "<div class='dim' style='font-size:12px'>Klicka i diagrammet för att byta tid.</div>";
+}
+
+// ---------- tvärsnitt ----------
+// enkel marching squares i indexrummet (i = kolumn, k = nivå); punkterna läggs ut i (x, z) med xs[i] och z[k][i]
+function fjKontur(f, nk, ni, niva, xs, z) {
+  let d = ""; const P = (i, k) => { const i0 = Math.min(ni - 2, Math.floor(i)), k0 = Math.min(nk - 2, Math.floor(k)), a = i - i0, b = k - k0;
+    const zz = (1 - a) * (1 - b) * z[k0][i0] + a * (1 - b) * z[k0][i0 + 1] + (1 - a) * b * z[k0 + 1][i0] + a * b * z[k0 + 1][i0 + 1]; return [xs[i0] + a * (xs[i0 + 1] - xs[i0]), zz]; };
+  const seg = [];
+  for (let k = 0; k < nk - 1; k++) for (let i = 0; i < ni - 1; i++) {
+    const A = f[k][i], B = f[k][i + 1], C = f[k + 1][i + 1], D = f[k + 1][i]; if (![A, B, C, D].every(isFinite)) continue;
+    const c = (A >= niva ? 1 : 0) | (B >= niva ? 2 : 0) | (C >= niva ? 4 : 0) | (D >= niva ? 8 : 0); if (c === 0 || c === 15) continue;
+    const ip = (p, q) => (niva - p) / (q - p);
+    const E = { s: () => P(i + ip(A, B), k), o: () => P(i + 1, k + ip(B, C)), n: () => P(i + ip(D, C), k + 1), v: () => P(i, k + ip(A, D)) };
+    const par = { 1: "sv", 2: "so", 3: "vo", 4: "on", 5: "sonv", 6: "sn", 7: "vn", 8: "vn", 9: "sn", 10: "svon", 11: "on", 12: "vo", 13: "so", 14: "sv" }[c];
+    for (let j = 0; j < par.length; j += 2) seg.push([E[par[j]](), E[par[j + 1]]()]);
+  }
+  return seg;
+}
+async function fjSnitt() {
+  const ruta = $("fjSnitt"), ana = $("fjAnalys"); if (!FJ.linje) { ruta.innerHTML = ""; ana.innerHTML = ""; return; }
+  const I = FJ.idx, R = fjRuta(FJ.ruta), Y = FJ.yt.get(FJ.ruta), n = R.nx * R.ny, ref = fjRef();
+  const h0 = I.ytTider[FJ.ti], tt = I.hTider.reduce((b, h) => Math.abs(h - h0) < Math.abs(b - h0) ? h : b, I.hTider[0]), tk = I.ytTider.indexOf(tt);
+  ruta.innerHTML = "<div class='dim'>Hämtar modellnivåer för " + fjTidTxt(ref + tt * 3600e3) + " …</div>";
+  let M; try { M = await fjH(FJ.ruta, tt); } catch (e) { ruta.innerHTML = "<div class='dim'>Kunde inte hämta modellnivåerna (" + e.message + ").</div>"; return; }
+  const [a, b] = FJ.linje, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 3) { ruta.innerHTML = "<div class='dim'>Linjen är för kort.</div>"; return; }
+  const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L, ni = Math.max(2, Math.round(L) + 1), nk = I.niv.length;
+  const xs = [], zs = [], ps = [], by = [], pts = [];
+  for (let i = 0; i < ni; i++) { const t = i * L / (ni - 1), gx = a[0] + ex * t, gy = a[1] + ey * t, lx = gx - R.x0, ly = gy - R.y0; pts.push([lx, ly]); xs.push(t * 2.5);
+    zs.push(fjBil(Y.zs, 0, R, lx, ly)); ps.push(fjBil(Y.ps, tk * n, R, lx, ly) * 100); by.push(fjBil(Y.by, FJ.ti * n, R, lx, ly) * FJ_KT); }
+  // nivåernas tryck och höjd (hypsometriskt nerifrån, bara temperaturen), potentiell temperatur, vind
+  const z = [], th = [], fart = [], komp = [], w = [];
+  for (let k = 0; k < nk; k++) { z.push(new Array(ni)); th.push(new Array(ni)); fart.push(new Array(ni)); komp.push(new Array(ni)); w.push(new Array(ni)); }
+  for (let i = 0; i < ni; i++) {
+    const [lx, ly] = pts[i]; let pu = ps[i], zu = zs[i], Tu = null;
+    for (let k = nk - 1; k >= 0; k--) {
+      const p = I.ap[k] + I.b[k] * ps[i], T = fjBil(M.T, k * n, R, lx, ly), u = fjBil(M.u, k * n, R, lx, ly), v = fjBil(M.v, k * n, R, lx, ly);
+      const Tm = Tu === null ? T : (T + Tu) / 2; z[k][i] = zu + FJ_RD * Tm / FJ_G * Math.log(pu / p); zu = z[k][i]; pu = p; Tu = T;
+      th[k][i] = T * Math.pow(1e5 / p, 0.2857); fart[k][i] = Math.hypot(u, v) * FJ_KT; komp[k][i] = (u * ex + v * ey) * FJ_KT; w[k][i] = fjBil(M.w, k * n, R, lx, ly);
+    }
+  }
+  const visa = FJ.komp === "komp" ? komp : fart;
+  // rita
+  const W = 680, H = 360, m = { v: 46, h: 46, o: 10, n: 30 }, zmax = 6000, X = x => m.v + x / xs[ni - 1] * (W - m.v - m.h), Z = h => H - m.n - Math.min(zmax, Math.max(0, h)) / zmax * (H - m.o - m.n);
+  let s = "<svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:720px;display:block' role='img' aria-label='Tvärsnitt'><defs><clipPath id='fjKlipp'><rect x='" + m.v + "' y='" + m.o + "' width='" + (W - m.v - m.h) + "' height='" + (H - m.o - m.n) + "'/></clipPath></defs><g clip-path='url(#fjKlipp)'>";
+  const fargV = v => { if (FJ.komp === "komp") { const a_ = Math.abs(v); if (a_ < 10) return "#f8fafc"; const f = fjFarg(FJ_SNITT_FARG, a_); return v < 0 ? ({ "#e0f2fe": "#dbeafe", "#bae6fd": "#bfdbfe", "#fde68a": "#93c5fd", "#fdba74": "#60a5fa", "#fb923c": "#3b82f6", "#f87171": "#2563eb", "#dc2626": "#1d4ed8", "#991b1b": "#1e3a8a", "#7e22ce": "#172554" }[f] || f) : f; } return fjFarg(FJ_SNITT_FARG, v) || "#ffffff"; };
+  for (let k = 0; k < nk - 1; k++) for (let i = 0; i < ni - 1; i++) {
+    const v = (visa[k][i] + visa[k][i + 1] + visa[k + 1][i] + visa[k + 1][i + 1]) / 4; if (!isFinite(v)) continue;
+    s += "<polygon points='" + [[i, k], [i + 1, k], [i + 1, k + 1], [i, k + 1]].map(([ii, kk]) => X(xs[ii]).toFixed(1) + "," + Z(z[kk][ii]).toFixed(1)).join(" ") + "' fill='" + fargV(v) + "' stroke='" + fargV(v) + "' stroke-width='0.4'/>";
+  }
+  const linjer = (seg, farg, br, str) => seg.length ? "<path d='" + seg.map(([p, q]) => "M" + X(p[0]).toFixed(1) + " " + Z(p[1]).toFixed(1) + "L" + X(q[0]).toFixed(1) + " " + Z(q[1]).toFixed(1)).join("") + "' fill='none' stroke='" + farg + "' stroke-width='" + br + "'" + (str ? " stroke-dasharray='" + str + "'" : "") + "/>" : "";
+  let tlo = Infinity, thi = -Infinity; for (let k = 0; k < nk; k++) for (let i = 0; i < ni; i++) if (z[k][i] < zmax + 500) { tlo = Math.min(tlo, th[k][i]); thi = Math.max(thi, th[k][i]); }
+  const etik = [];
+  for (let q = Math.ceil(tlo / 2) * 2; q <= thi; q += 2) { const sg = fjKontur(th, nk, ni, q, xs, z); s += linjer(sg, "#111827", q % 10 ? 0.7 : 1.3);
+    if (q % 4 === 0 && sg.length) { const p = sg.reduce((best, sgm) => sgm[0][0] < best[0] ? sgm[0] : best, [1e9, 0]); if (p[0] < 1e8) etik.push([p[0], p[1], q]); } }
+  for (const lv of [-4, -2]) s += linjer(fjKontur(w, nk, ni, lv, xs, z).filter(() => true), "#1d4ed8", lv === -4 ? 1.8 : 1.2, "4 3");
+  for (const lv of [2, 4]) s += linjer(fjKontur(w, nk, ni, lv, xs, z), "#15803d", lv === 4 ? 1.8 : 1.2);
+  s += "<polygon points='" + X(0) + "," + (H - m.n) + " " + xs.map((x, i) => X(x).toFixed(1) + "," + Z(zs[i]).toFixed(1)).join(" ") + " " + X(xs[ni - 1]) + "," + (H - m.n) + "' fill='#57534e'/></g>";
+  for (const [x, zz, q] of etik) if (zz < zmax) s += "<text x='" + (X(x) + 2).toFixed(1) + "' y='" + (Z(zz) - 2).toFixed(1) + "' font-size='8' fill='#111827'>" + q + " K</text>";
+  // byvind längs linjen (höger axel 0-100 kt)
+  const B = v => H - m.n - Math.min(100, Math.max(0, v)) / 100 * (H - m.o - m.n);
+  s += "<polyline points='" + by.map((v, i) => X(xs[i]).toFixed(1) + "," + B(v).toFixed(1)).join(" ") + "' fill='none' stroke='#c026d3' stroke-width='2.2'/>";
+  for (let h = 0; h <= zmax; h += 1000) s += "<text x='" + (m.v - 4) + "' y='" + (Z(h) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + (h ? h / 1000 + " km" : "0") + "</text>";
+  for (let v = 0; v <= 100; v += 20) s += "<text x='" + (W - m.h + 4) + "' y='" + (B(v) + 3) + "' font-size='9' fill='#c026d3'>" + v + "</text>";
+  for (let x = 0; x <= xs[ni - 1]; x += 25) s += "<text x='" + X(x) + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + x + "</text>";
+  s += "<text x='" + X(0) + "' y='" + (H - 4) + "' font-size='11' font-weight='700' fill='#7c3aed'>A</text><text x='" + X(xs[ni - 1]) + "' y='" + (H - 4) + "' font-size='11' font-weight='700' text-anchor='end' fill='#7c3aed'>B</text>";
+  s += "<text x='" + (W / 2) + "' y='" + (H - 4) + "' font-size='10' text-anchor='middle' fill='#475569'>km från A</text><text x='" + (W - 6) + "' y='" + (m.o + 2) + "' font-size='9' text-anchor='end' fill='#c026d3' dominant-baseline='hanging'>byvind kt</text></svg>";
+  const fl = FJ_SNITT_FARG.map(([g, c], i) => "<span style='display:inline-block;padding:0 4px;margin:0 1px 2px 0;border-radius:3px;font-size:11px;background:" + c + ";color:" + (i > 6 ? "#fff" : "#111") + "'>" + g + "</span>").join("");
+  ruta.innerHTML = "<div style='font-weight:700;margin:6px 0 2px'>Tvärsnitt A–B " + fjTidTxt(ref + tt * 3600e3) + (tt !== h0 ? " <span class='dim' style='font-weight:400'>(närmaste tid med modellnivåer – kartan visar " + fjTidTxt(ref + h0 * 3600e3) + ")</span>" : "") + "</div>" + s +
+    "<div class='dim' style='font-size:12px'>" + (FJ.komp === "komp" ? "Vind längs snittet A→B (kt; blått = mot A): " : "Vindstyrka (kt): ") + fl + " · svarta linjer = isentroper (potentiell temperatur, var 2 K) – där de ligger tätt är luften stabil, där de störtar nedåt sjunker luften · <span style='color:#1d4ed8'>streckat blått</span> = nedåtvind 2/4 m/s, <span style='color:#15803d'>grönt</span> = uppåtvind · <span style='color:#c026d3'>lila</span> = byvind 10 m längs linjen.</div>";
+  ana.innerHTML = fjAnalys({ xs, zs, z, th, komp, w, by, ni, nk, ex, ey, R, a });
+}
+
+// ---------- lägesanalys ----------
+function fjAnalys(S) {
+  const { xs, zs, z, th, komp, w, by, ni, nk } = S, dx = xs[1] - xs[0];
+  const ic = zs.indexOf(Math.max(...zs)), zc = zs[ic];
+  const iv = (col, h) => { for (let k = nk - 1; k > 0; k--) if (z[k - 1][col] >= h) { const a = (h - z[k][col]) / (z[k - 1][col] - z[k][col]); return [k, a]; } return [0, 0]; };
+  const vid = (f, col, h) => { const [k, a] = iv(col, h); return k > 0 ? f[k][col] + a * (f[k - 1][col] - f[k][col]) : f[0][col]; };
+  // strömningens riktning tvärs kedjan på krönhöjd (+ = från A mot B)
+  let c = 0; for (let h = zc + 200; h <= zc + 1500; h += 200) c += vid(komp, ic, h); c /= 7;
+  const fran = c >= 0 ? "A" : "B", sgn = c >= 0 ? 1 : -1;
+  // uppströms kolumn ca 40 km från krönet (eller linjens ände)
+  const iu = Math.max(0, Math.min(ni - 1, ic - sgn * Math.round(40 / dx)));
+  // fjällets höjd räknas mot lägsta terrängen uppströms (inom 60 km), vinden U på krönhöjd i uppströmskolumnen
+  let zu = zs[iu]; for (let i = 0; i < ni; i++) { const d = (ic - i) * sgn * dx; if (d > 5 && d <= 60) zu = Math.min(zu, zs[i]); }
+  const hM = Math.max(200, zc - zu);
+  let U = 0, nU = 0; for (let h = Math.max(zs[iu] + 100, zc - 500); h <= zc + 500; h += 100) { U += sgn * vid(komp, iu, h) / FJ_KT; nU++; } U /= Math.max(1, nU);
+  const za = zs[iu] + 50, thA = vid(th, iu, za), thB = vid(th, iu, zc + 1000), N2 = FJ_G / ((thA + thB) / 2) * (thB - thA) / (zc + 1000 - za), N = N2 > 0 ? Math.sqrt(N2) : 0;
+  const thC = vid(th, iu, zc + 3000), N2o = FJ_G / ((thB + thC) / 2) * (thC - thB) / 2000, No = N2o > 0 ? Math.sqrt(N2o) : 0;
+  const Fr = N > 0 ? U / (N * hM) : Infinity;
+  // stabilt skikt nära krönhöjd: största dθ/dz över 300 m mellan krön -700 och krön +1500 m
+  let inv = 0, invZ = null; for (let h = Math.max(zs[iu] + 50, zc - 700); h <= zc + 1500; h += 100) { const g = (vid(th, iu, h + 300) - vid(th, iu, h)) / 0.3; if (g > inv) { inv = g; invZ = h + 150; } }
+  // kritisk nivå: lägsta höjd över krönet där vinden tvärs kedjan vänder (uppströms)
+  let krit = null; for (let h = zc + 200; h <= 6000; h += 100) if (sgn * vid(komp, iu, h) <= 0) { krit = h; break; }
+  // byvindens max längs linjen
+  let ib = 0; by.forEach((v, i) => { if (v > by[ib]) ib = i; }); const avst = (ib - ic) * dx * sgn;
+  const var_ = Math.abs(avst) <= 5 ? "på krönet" : avst > 0 ? Math.round(avst) + " km i lä om krönet" : Math.round(-avst) + " km på lovartsidan";
+  // nedåtvind i lä (inom 40 km, under 4 km) och hopp (uppåtvind längre ut)
+  let wmin = 0, wmax = 0, iHopp = null; for (let i = 0; i < ni; i++) { const d = (i - ic) * sgn * dx; if (d <= 0 || d > 60) continue;
+    for (let k = 0; k < nk; k++) if (z[k][i] < 4000) { if (d <= 40 && w[k][i] < wmin) wmin = w[k][i]; if (d > 10 && w[k][i] > wmax) { wmax = w[k][i]; iHopp = d; } } }
+  const Ucr = Math.abs(c) / FJ_KT, f1 = v => v.toFixed(1).replace(".", ","), f2 = v => v.toFixed(2).replace(".", ",");
+  let typ, txt;
+  const stabNara = inv >= 8, skarm = N > 0 && No > 0 && N > 1.4 * No, kritL = krit !== null && krit < zc + 4000;
+  const iLa = avst > 5, nerLa = wmin <= -1.5, orsak = stabNara ? "ett stabilt skikt nära krönhöjd (ca " + Math.round(invZ / 100) * 100 + " m)" : skarm ? "stabilare luft nära krönhöjd än högre upp" : kritL ? "en kritisk nivå där vinden vänder (ca " + Math.round(krit / 100) * 100 + " m)" : "";
+  const hopp = iHopp ? " Strömningen studsar upp igen (hydrauliskt hopp) ca " + Math.round(iHopp) + " km i lä – där är det kraftig turbulens, och dalarna längre bort ligger ofta i lä med svagare vind." : "";
+  if (Ucr < 8) { typ = "Svag vind tvärs kedjan"; txt = "Vinden tvärs fjällen är svag på krönhöjd (" + f1(Ucr) + " m/s). Inga stora effekter av fjällkedjan som helhet – det som avgör är lokala dal- och kanalvindar."; }
+  else if (iLa && nerLa) { typ = "Fallvind i lä" + (orsak ? " – klassiskt läge" : ""); txt = "Modellen låter luften störta nerför läsidan (nedåtvind " + f1(-wmin) + " m/s) och de hårdaste byarna hamnar " + var_ + " – på läsluttningen och de första massiven i lä, inte på krönet." + (orsak ? " Det hänger ihop med " + orsak + ", som är det typiska upplägget för fallvindsstorm." : " Något tydligt stabilt skikt vid krönhöjd syns inte, så det är snarare en kraftig bergvåg än en full fallvindsstorm – men effekten på läsidan är densamma.") + hopp; }
+  else if (Fr < 0.5) { typ = "Blockering"; txt = "Luften nära marken är för stabil för att ta sig över fjällen och går runt eller genom pass och dalar. Räkna med kanalisering och starkare vind i pass och dalar i vindens riktning, och förstärkt vind längs lovartsidan (barriärvind). Läsidan har ofta svag vind nere i dalarna, medan vinden ovanför kan vara stark."; }
+  else if (Fr <= 1.6 || nerLa) { typ = "Bergvågor"; txt = "Luften tar sig över fjällen och sätter igång bergvågor (nedåtvind i lä " + (nerLa ? f1(-wmin) + " m/s" : "svag") + "). Vinden förstärks på krönet och en bit ner på läsidan. Högsta byvinden " + var_ + ". Turbulens och lävågsmoln är troliga." + hopp; }
+  else { typ = "Överströmning"; txt = "Svag stabilitet: luften går rakt över fjällen nästan som om de inte fanns. Det blåser mest på topparna och lovartsidan, läsidan påverkas lite. Högsta byvinden " + var_ + "."; }
+  typ += " (Fr ≈ " + (isFinite(Fr) ? f2(Fr) : "∞") + ")";
+  let h = "<div style='margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)'><b>Läge: " + typ + "</b><br>" + txt +
+    "<br><br><b>Siffrorna</b> (uppströms = kolumnen ca " + Math.round(Math.abs(ic - iu) * dx) + " km från krönet åt " + fran + "-hållet):<ul style='margin:4px 0;padding-left:18px'>" +
+    "<li>Krönet i snittet: " + Math.round(zc) + " m (modellterräng) vid " + Math.round(xs[ic]) + " km. Strömningen går från " + fran + " mot " + (fran === "A" ? "B" : "A") + ".</li>" +
+    "<li>Vind tvärs kedjan på krönhöjd: " + f1(Ucr) + " m/s (" + Math.round(Ucr * FJ_KT) + " kt). Uppströms (krönhöjd ±500 m) U = " + f1(U) + " m/s.</li>" +
+    "<li>Stabilitet uppströms upp till krön + 1 km: N = " + (N > 0 ? f2(N * 100) + "·10⁻² s⁻¹" : "neutral eller instabil") + "; högre upp (krön +1–3 km): " + (No > 0 ? f2(No * 100) + "·10⁻² s⁻¹" : "neutral") + ".</li>" +
+    "<li>Fjällets höjd över lägsta terrängen uppströms (inom 60 km) h = " + Math.round(hM) + " m → Froudetal Fr = U/(N·h) = " + (isFinite(Fr) ? f2(Fr) : "∞") + ".</li>" +
+    "<li>Stabilt skikt nära krönhöjd: " + (stabNara ? "ja, " + f1(inv) + " K/km vid ca " + Math.round(invZ / 100) * 100 + " m" : "nej (störst " + f1(inv) + " K/km)") + ". Kritisk nivå: " + (krit !== null ? "ca " + Math.round(krit / 100) * 100 + " m" : "ingen under 6 km") + ".</li>" +
+    "<li>Nedåtvind i lä (inom 40 km): " + (wmin < -0.5 ? f1(-wmin) + " m/s" : "obetydlig") + ". Högsta byvinden längs linjen: " + Math.round(by[ib]) + " kt, " + var_ + ".</li></ul>" +
+    "<span class='dim' style='font-size:12px'>Läget bestäms först av vad modellen faktiskt gör (nedåtvind och byvindens läge), sedan av Froudetalet: Fr &lt; 0,5 blockering · 0,5–1,6 bergvågor/fallvind (fallvind om det finns ett stabilt skikt nära krönhöjd, stabilare luft nedtill än upptill eller en kritisk nivå) · &gt; 1,6 överströmning. Gränserna är grova tumregler; bedöm alltid snittet själv.</span></div>";
+  return h;
+}
+
+// ---------- tips på kartan ----------
+function fjTips(e) {
+  if (!FJ.idx) return false;
+  const R = fjRuta(FJ.ruta), Y = FJ.yt.get(FJ.ruta); if (!R || !Y) return false;
+  const p = kartPunkt(e), gx = p.x, gy = KY - 1 - p.y; if (!fjInne(R, gx, gy)) return false;
+  const n = R.nx * R.ny, off = FJ.ti * n, lx = gx - R.x0, ly = gy - R.y0, ll = franRuta(gx, gy), u = fjBil(Y.u, off, R, lx, ly), v = fjBil(Y.v, off, R, lx, ly);
+  const t = "byvind " + Math.round(fjBil(Y.by, off, R, lx, ly) * FJ_KT) + " kt · medel " + String(Math.round(fjRiktning(u, v, ll.lon) / 10) * 10 % 360 || 360).padStart(3, "0") + "° " + Math.round(Math.hypot(u, v) * FJ_KT) + " kt\n" +
+    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C · terräng " + Math.round(fjBil(Y.zs, 0, R, lx, ly)) + " m";
+  visaKTips(t, e.clientX + 14, e.clientY + 14); return true;
+}
+
+// ---------- flik ----------
+function fjallLage(nytt) {
+  const pa = nytt === "fjall", v = $("vyFjall"); if (!v) return; v.hidden = !pa; $("flikFjall").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("fjall", pa);
+  if (!pa) { const g = $("kFjall"); if (g) g.textContent = ""; return; }
+  $("underrubrik").textContent = "Fjällvind · MEPS 2,5 km över fjällkedjan: ytfält och tvärsnitt med lägesanalys";
+  fjLas(false);
+}
+(function fjInit() {
+  if (!$("flikFjall")) return;
+  $("flikFjall").addEventListener("click", () => bytLage("fjall"));
+  $("fjHamta").addEventListener("click", () => { FJ.yt.delete(FJ.ruta); fjLas(true); });
+  $("fjRutaVal").addEventListener("change", e => fjVaxlaRuta(e.target.value));
+  $("fjTid").addEventListener("change", e => fjSattTid(+e.target.value));
+  $("fjM1").addEventListener("click", () => fjSattTid(FJ.ti - 1)); $("fjP1").addEventListener("click", () => fjSattTid(FJ.ti + 1));
+  $("fjM3").addEventListener("click", () => fjSattTid(FJ.ti - 3)); $("fjP3").addEventListener("click", () => fjSattTid(FJ.ti + 3));
+  const lg = $("fjLager"); lg.value = FJ.lager; lg.addEventListener("change", () => { FJ.lager = lg.value; lagra("mt:fjLager", FJ.lager); fjLegend(); fjRitaKarta(); });
+  const kn = (id, f, nyck) => { const b = $(id); b.setAttribute("aria-pressed", String(FJ[f])); b.addEventListener("click", () => { FJ[f] = !FJ[f]; lagra(nyck, FJ[f] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(FJ[f])); fjLegend(); fjRitaKarta(); }); };
+  kn("fjPilar", "pilar", "mt:fjPilar"); kn("fjIsobar", "isobar", "mt:fjIsobar");
+  $("fjEgen").addEventListener("click", () => { FJ.rita = FJ.rita ? 0 : 1; $("fjEgen").setAttribute("aria-pressed", String(!!FJ.rita)); if (FJ.rita) fjStatus("Klicka där linjen ska börja (A), inom den valda rutan."); });
+  const ko = $("fjKomp"); ko.value = FJ.komp; ko.addEventListener("change", () => { FJ.komp = ko.value; lagra("mt:fjKomp", FJ.komp); fjSnitt(); });
+  const svg = $("karta"); if (svg) new MutationObserver(() => { if (!fjPa()) return; clearTimeout(FJ.mo); FJ.mo = setTimeout(fjRitaKarta, 120); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
+})();
