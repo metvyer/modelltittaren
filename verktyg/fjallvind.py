@@ -62,7 +62,7 @@ def main():
     ap = [float(x) for x in txt.split("ap[65]")[1].split("\n")[1].split(",")]; b = [float(x) for x in txt.split("b[65]")[1].split("\n")[1].split(",")]
     niv = list(range(NIV_GLES[0], NIV_GLES[2] + 1, NIV_GLES[1])) + list(range(NIV_TAT[0], NIV_TAT[2] + 1))
     def en_ruta(rid, namn, la, lo):
-        fx, fy = F.ruta(la, lo); x0 = int(round(fx)) - 50; y0 = int(round(fy)) - H // 2; x1 = x0 + W - 1; y1 = y0 + H - 1; n = W * H
+        fy, fx = F.ruta(la, lo); x0 = fx - 50; y0 = fy - H // 2; x1 = x0 + W - 1; y1 = y0 + H - 1; n = W * H   # ruta() ger (iy, ix)
         yx = f"[{y0}:1:{y1}][{x0}:1:{x1}]"
         zs = F.hamta_bin(F.BAS + F.FIL(dtg) + ".dods?" + F.enc(f"surface_geopotential[0][0]{yx}"), n)
         if zs is None: print("  saknar terräng", rid); return None
