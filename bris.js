@@ -61,6 +61,7 @@ function brisLage() {
   const pa = brisPa(); document.body.classList.toggle("bris", pa);
   const bp = $("brisPanel"); if (bp) bp.hidden = !pa; const kt = $("kartTidBris"); if (kt) kt.hidden = !pa;
   if (!pa) { const g = $("kBris"); if (g) g.textContent = ""; BRI.nyckel = ""; clearTimeout(BRI.poll); BRI.poll = null; return; }
+  const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning";
   brisUppdatera(true);
 }
 async function brisUppdatera(forsta) {
@@ -90,7 +91,7 @@ function brisFyllTider() {
   sel.value = BRI.i === null ? "" : String(BRI.i);
 }
 function brisHamtRad() {
-  const K = brisK(), info = $("brisHamtInfo"), sen = BRI.status && BRI.status.senaste;
+  const K = brisK(), info = $("brisHamtInfo"), sen = BRI.ens === "bris" && BRI.status ? BRI.status.senaste : null;
   const nt = K ? K.tider.length : 44, pk = K ? K.p.klara.length : 0, nk = K ? K.nb.klara.length : 0;
   const ingen = BRI.ens === "bris" && !BRI.dtg;
   $("brisHamtP").disabled = ingen || pk >= nt; $("brisHamtNb").disabled = ingen || nk >= nt - 1; $("brisHamtB").disabled = ingen || (pk >= nt && nk >= nt - 1);
@@ -101,7 +102,7 @@ function brisHamtRad() {
   else if (!pk && !nk) t = "Inget hämtat för den här körningen. Tryck Hämta tryck, Hämta nederbörd eller Hämta båda (tryck först).";
   else t = "Sparat: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + "." + (sen && sen !== BRI.dtg ? " Nyare körning finns: " + brisDtgTxt(sen) + " (välj den i Körning)." : "");
   info.textContent = t; info.classList.toggle("pagar", brisPagar());
-  $("brisInfo").textContent = K ? "Körning " + brisDtgTxt(BRI.dtg) + " · " + K.medl + " medlemmar · 10 km · " + K.tider.length + " tider (6 h)" + (BRI.idx.skapad ? " · senast uppdaterad " + BRI.idx.skapad.slice(11, 16) + "Z" : "") : (BRI.dtg ? "Körning " + brisDtgTxt(BRI.dtg) + " · inget hämtat" : "–");
+  $("brisInfo").textContent = K ? "Körning " + brisDtgTxt(BRI.dtg) + " · " + K.medl + " medlemmar · " + (K.s * 2.5) + " km · " + K.tider.length + " tider (6 h)" + (BRI.idx.skapad ? " · senast uppdaterad " + BRI.idx.skapad.slice(11, 16) + "Z" : "") : (BRI.dtg ? "Körning " + brisDtgTxt(BRI.dtg) + " · inget hämtat" : "–");
 }
 async function brisBestall(vad) {
   if (!BRI.dtg && BRI.ens === "bris") return; const info = $("brisHamtInfo"); if (!BRI.dtg) BRI.vantar = BRI.ens;
@@ -194,7 +195,7 @@ function brisStega(d) {
   m.value = BRI.modell;
   m.addEventListener("change", () => { BRI.modell = m.value; lagra("mt:pModell", BRI.modell); brisLage(); if (!brisPa() && typeof probVisa === "function") probVisa(); });
   const ev = $("brisEns"); for (const k in BRIS_ENS) ev.add(new Option(BRIS_ENS[k].lang, k)); ev.value = BRI.ens;
-  ev.addEventListener("change", () => { BRI.ens = ev.value; lagra("mt:brisEns", BRI.ens); BRI.dtg = null; BRI.i = null; BRI.nyckel = ""; BRI.idx = null; brisUppdatera(true); });
+  ev.addEventListener("change", () => { BRI.ens = ev.value; const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning"; lagra("mt:brisEns", BRI.ens); BRI.dtg = null; BRI.i = null; BRI.nyckel = ""; BRI.idx = null; brisUppdatera(true); });
   $("brisKor").addEventListener("change", () => { BRI.dtg = $("brisKor").value || (BRI.ens === "bris" ? null : ""); BRI.i = null; BRI.nyckel = ""; brisFyllTider(); brisHamtRad(); brisRita();
     clearTimeout(BRI.poll); BRI.poll = brisPagar() ? setTimeout(() => brisUppdatera(false), 20000) : null; });
   $("brisTid").addEventListener("change", () => { BRI.i = $("brisTid").value === "" ? null : +$("brisTid").value; brisRita(); });
