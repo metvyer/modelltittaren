@@ -11,7 +11,7 @@ async def main():
         await pg.evaluate("bytLage('fall')"); await pg.wait_for_timeout(3000)
         print("lista:", await pg.evaluate("$('fallLista').innerText"))
         await pg.evaluate("document.querySelector('.fallKort').click()"); await pg.wait_for_timeout(5000)
-        for i in [0, 1, 3, 4]:
+        for i in [0, 18, 41]:
             await pg.evaluate(f"FALL.i = {i}; fallRita()"); await pg.wait_for_timeout(3500)
             print(i, await pg.evaluate("document.querySelector('.fallText').innerText.slice(0, 200)"))
             await pg.screenshot(path=f"matprov/s65_{i}.png")
