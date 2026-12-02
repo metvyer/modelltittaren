@@ -578,7 +578,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
   <div class="pkontroller">
-    <div class="falt ejFav" id="pModellFalt"><label for="pModell">Modell</label><select id="pModell" title="MEPS: sannolikheter för byvind, sikt, molnbas m.m. (2,5 km, 30 medlemmar, +0–61 h). Bris: MET Norways AI-ensemble – marktryck, 50 medlemmar, var 6:e timme i 10 dygn."><option value="meps">MEPS</option><option value="bris">Bris – marktryck 10 dygn</option></select></div>
+    <div class="falt ejFav" id="pModellFalt"><label for="pModell">Modell</label><select id="pModell" title="MEPS: sannolikheter för byvind, sikt, molnbas m.m. (2,5 km, 30 medlemmar, +0–61 h). Bris: MET Norways AI-ensemble – marktryck, 50 medlemmar, var 6:e timme i 10 dygn."><option value="meps">MEPS</option><option value="bris">Bris / AIFS / IFS – tryck och nederbörd 10–15 dygn</option></select></div>
     <div class="falt ejFav ejBris"><label for="pKorningVal">Körning</label><select id="pKorningVal"></select></div>
     <div class="falt ejFav"><label for="pParam">Parameter</label><select id="pParam"></select></div>
     <div class="falt ejFav"><label for="pKombo">Kombinera</label><select id="pKombo" title="Kombinerad sannolikhet: villkoren räknas per medlem och timme – en medlem räknas om allt är uppfyllt samtidigt någon gång i perioden"></select></div>
@@ -593,7 +593,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <!-- 1/12 kväll: Bris (MET Norways AI-ensemble) - marktryck medel + spridning, bris.js -->
   <div class="brispanel" id="brisPanel" hidden>
     <div class="pkontroller">
-      <div class="falt"><label for="brisKor">Körning (sparade i Cloudflare + senaste hos met.no)</label><select id="brisKor"></select></div>
+      <div class="falt"><label for="brisEns">Ensemble</label><select id="brisEns" title="Bris: MET Norways AI-modell, 2,5 km i grunden, 10 dygn. AIFS ENS: ECMWF:s AI-ensemble, 15 dygn, 4 körningar/dygn. IFS ENS: ECMWF:s fysikmodell, 15 dygn, bara 00Z-körningen. AIFS och IFS hämtas via dynamical.org (ideell organisation som gör om ECMWF:s öppna data)."></select></div>
+      <div class="falt"><label for="brisKor">Körning (sparade i Cloudflare + senaste)</label><select id="brisKor"></select></div>
       <div class="falt"><label>Hämta (bara när någon trycker)</label><div class="rad"><button class="sek liten" id="brisHamtP" title="Marktryck för alla 44 tider (ca 15 min)">Hämta tryck</button><button class="sek liten" id="brisHamtNb" title="Nederbörd 6 h för alla tider (ca 15 min)">Hämta nederbörd</button><button class="sek liten" id="brisHamtB" title="Tryck först, sedan nederbörd (ca 30 min)">Hämta båda</button></div></div>
     </div>
     <div class="brishamt" id="brisHamtInfo">–</div>
@@ -606,7 +607,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="forklaring"><span class="brisskala" id="brisSkala"></span></div>
     <dl class="info"><dt>Bris</dt><dd id="brisInfo">–</dd><dt>Status</dt><dd id="brisStatus">–</dd></dl>
     <div class="forklaring">Isobarerna är <b>medlemmarnas medelvärde</b> – det jämnar ut djupa lågtryck när medlemmarna är oense om läget, så titta på spridningen samtidigt.
-      Bris är MET Norways AI-modell (märkt "staging" hos met.no) och har inte byvind, sikt eller molnbas. Data: MET Norway, CC BY 4.0.</div>
+      Bris och AIFS är AI-modeller, IFS är ECMWF:s fysikmodell; ingen av dem har byvind, sikt eller molnbas här. AIFS/IFS visas i 20 km rutor (0,25° omräknat till kartan). <span id="brisKalla"></span></div>
   </div>
   <div class="pkontroller pk2">
     <div class="falt doldfalt"><label for="pFran">Från</label><select id="pFran"></select></div>
@@ -3200,7 +3201,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
-<script src="bris.js?v=20261201-2130"></script>
+<script src="bris.js?v=20261202-0800"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
 <script src="exp.js?v=20261130-1415"></script>

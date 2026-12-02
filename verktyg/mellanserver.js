@@ -724,19 +724,22 @@ export default {
       const lista = (await env.DB.prepare("SELECT dtg, vad, tid, status FROM bris_bestall WHERE tid > ? ORDER BY tid DESC LIMIT 20").bind(dygn).all()).results;
       if (url.pathname === "/bris/status") return J({ senaste, bestallningar: lista });
       const vad = ["p", "nb", "bada"].includes(url.searchParams.get("vad")) ? url.searchParams.get("vad") : null;
-      const dtg = /^\d{8}T\d{2}Z$/.test(url.searchParams.get("dtg") || "") ? url.searchParams.get("dtg") : senaste;
+      // 2/12: modell = bris (thredds) eller aifs/ifs (ECMWF via dynamical.org); för aifs/ifs får dtg vara tomt = senaste
+      const modell = ["bris", "aifs", "ifs"].includes(url.searchParams.get("modell")) ? url.searchParams.get("modell") : "bris";
+      const dtgIn = /^\d{8}T\d{2}Z$/.test(url.searchParams.get("dtg") || "") ? url.searchParams.get("dtg") : "";
+      const dtg = modell === "bris" ? (dtgIn || senaste) : modell + ":" + (dtgIn || "senaste");
       if (!vad || !dtg) return J({ fel: vad ? "ingen Bris-körning hos met.no just nu" : "vad saknas" }, 400);
       if (!env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
       const nyss = lista.find(x => x.dtg === dtg && (x.vad === vad || x.vad === "bada") && x.status === 204 && nu - Date.parse(x.tid) < 45 * 60e3);
       if (nyss) return J({ status: "pagar", tid: nyss.tid, dtg });
-      if (lista.filter(x => x.status === 204).length >= 12) return J({ fel: "max 12 beställningar per dygn - försök senare" }, 429);
+      if (lista.filter(x => x.status === 204).length >= 20) return J({ fel: "max 20 beställningar per dygn - försök senare" }, 429);
       const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/bris.yml/dispatches", { method: "POST",
         headers: { "Authorization": "Bearer " + env.GH_NYCKEL, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...UA },
-        body: JSON.stringify({ ref: "main", inputs: { vad, dtg } }) });
+        body: JSON.stringify({ ref: "main", inputs: { vad, dtg: modell === "bris" ? dtg : dtgIn, modell } }) });
       const tid = new Date().toISOString(), svar = r.status === 204 ? "" : (await r.text()).slice(0, 200);
       await env.DB.prepare("INSERT INTO bris_bestall (dtg, vad, tid, status) VALUES (?, ?, ?, ?)").bind(dtg, vad, tid, r.status).run();
       await env.DB.prepare("DELETE FROM bris_bestall WHERE tid < ?").bind(new Date(nu - 7 * 86400e3).toISOString()).run();
-      await loggaHamtning(env.DB, "github", "Bris " + vad + " " + dtg + (svar ? " || " + svar : ""), r.status, 0, Date.now() - nu);
+      await loggaHamtning(env.DB, "github", (modell === "bris" ? "Bris " : "") + vad + " " + dtg + (svar ? " || " + svar : ""), r.status, 0, Date.now() - nu);
       return r.status === 204 ? J({ status: "bestalld", tid, dtg }) : J({ fel: "GitHub svarade " + r.status, svar }, 502);
     }
     if (url.pathname === "/klimat/bestall") {
@@ -874,7 +877,7 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)

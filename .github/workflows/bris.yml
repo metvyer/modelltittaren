@@ -1,16 +1,17 @@
 # Modelltittaren - Bris (MET Norways AI-ensemble, 50 medlemmar, 6 h) PÅ BESTÄLLNING (1/12 kväll, Jakob).
 # Startas av mellanservern /bris/bestall (knapparna i Sannolikhet -> Bris). Inget schema - inget hämtas utan beställning.
 # vad: p = marktryck, nb = nederbörd, bada = tryck först, sedan nederbörd. Varje tid laddas upp till R2 bris/ direkt.
-name: Bris (beställning)
+name: Ensemble Bris/AIFS/IFS (beställning)
 
 on:
   workflow_dispatch:
     inputs:
       vad: { description: "p, nb eller bada", required: true, default: "p" }
       dtg: { description: "Körning YYYYMMDDTHHZ (tomt = senaste)", required: false, default: "" }
+      modell: { description: "bris, aifs eller ifs (2/12: AIFS/IFS ENS via dynamical.org)", required: false, default: "bris" }
 
 concurrency:
-  group: bris
+  group: ens-${{ inputs.modell || 'bris' }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +23,7 @@ jobs:
       - name: Hämta, räkna och ladda upp
         env:
           VAD: "${{ inputs.vad }}"
+          MODELL: "${{ inputs.modell }}"
           DTG: "${{ inputs.dtg }}"
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
@@ -29,5 +31,10 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |
-          python3 -m pip install --quiet numpy || python3 -m pip install --quiet --break-system-packages numpy
-          python3 verktyg/bris.py
+          if [ "$MODELL" = "aifs" ] || [ "$MODELL" = "ifs" ]; then
+            python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
+            python3 verktyg/dyn_ens.py
+          else
+            python3 -m pip install --quiet numpy || python3 -m pip install --quiet --break-system-packages numpy
+            python3 verktyg/bris.py
+          fi
