@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Göteborg/Landvetter",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESGG 020500Z 0206/0215 19016KT 3000 -RADZ BKN004 OVC007 TEMPO 0206/0211 1500 RADZ BKN003 BECMG 0211/0213 2000 RADZ OVC003 PROB40 TEMPO 0213/0215 0800 DZ BR OVC002",
+ "motivering": "Landvetter ligger mitt i regn- och duggregnsbandet längs västkusten och har under natten haft 3300–9999 m i -RA/DZ, ibland +DZ, med BKN/OVC 400–500 ft och periodvis VV004. Ensemblen är mycket säker på nederbörd hela dagen (P 100 %) med ökande mängder mot eftermiddagen, molnbas 370–460 ft och sikt som sjunker från 3000–3800 m till 2000–2500 m efter middag, med 10-percentil kring 400–800 m kl 14–15. Modellen underskattar tydligt vinden: METAR visar 17–18 kt mot modellens 10 kt, så jag följer observationerna med 16 kt och räknar med att vinden avtar något under eftermiddagen men inte mer än 10 kt. Basen skrivs BKN004 i intervallet 200–499 ft där både obs och ensemble ligger, och sikten 3000 m (nedre gräns för 3000–4999 m) så att nattens typiska värden 3300–4900 m hamnar rätt. Kraftigare duggregnsperioder med 1500–2900 m och bas 300 ft täcks av TEMPO fram till 11Z, och efter middag låter jag sikten bli 2000 m och basen OVC003 som huvudläge i takt med att modellen ökar nederbörden. Mot slutet av perioden finns en betydande risk för dimma/tät dugg med sikt under 1500 m och bas 200 ft, därför PROB40 TEMPO 0800 OVC002. Största osäkerheten är om sikten tidvis går upp till över 5000 m mellan skurbanden, som i natt, vilket skulle ge utfall utanför prognosen."
+}

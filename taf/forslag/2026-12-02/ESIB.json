@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESIB 020500Z 0206/0215 19015KT 9999 -RADZ OVC006 PROB30 TEMPO 0206/0212 4000 -RADZ BKN004 TEMPO 0212/0215 3000 RADZ BKN004 PROB30 TEMPO 0213/0215 1200 DZ BR BKN002",
+ "motivering": "Såtenäs ligger i den fuktiga sydliga strömmen strax öster om det nordsydligt orienterade regn- och duggregnsbandet som radarn visar över Bohuslän, Dalsland och västra Vänern. Ensemblen ger medelvind 13–14 kt från 200°, en molnbas kring 600–800 ft med ungefär 15–20 % chans under 500 ft och god sikt fram till middag, men därefter ökande nederbörd och en tydligt bredare spridning nedåt (10-percentilen på sikt 800–1300 m och bas 200–300 ft kl 13–15). Observationerna stämmer bra: METAR har legat på OVC005–008 med -DZ/-DZRA och 8000–9999 m, vinden har snarare legat 1–2 kt över modellen, så jag skriver 15 kt. Grundläget OVC006 är valt mitt i intervallet 500–999 ft där både modell och obs ligger, och de tillfälliga nedgångarna till 400–500 ft som syns i natt tas med en PROB30 TEMPO. När bandet driver in under eftermiddagen bedömer jag att sikten går ned till 3000–4500 m i regn och basen till 200–499 ft, därför TEMPO 3000 (nedre gräns i intervallet) och BKN004. Byar kring 25 kt är troliga men inte med i prognosen eftersom medelvinden ligger nära 15 kt och byar sällan rapporteras här. Största osäkerheten är när bandet når fram – kommer det tidigare eller blir det mer duggregn och dis kan sikten och basen bli lägre än i huvudspåret, vilket PROB30-gruppen med 1200 m och BKN002 täcker."
+}
