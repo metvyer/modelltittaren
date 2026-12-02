@@ -39,7 +39,7 @@ def las_modell(m, typ="p"):
         if aws("cp", f"{B}{m}/{dtg}/medl_{typ}.npz", f"ut/kl_{m}_{typ}.npz").returncode: continue
         z = np.load(f"ut/kl_{m}_{typ}.npz"); ut = {"m": m, "dtg": dtg, "ref": K["ref"], "tider": K["tider"],
               "p": {int(i): z["v"][k] for k, i in enumerate(z["i"])}, "n": {}}
-        if typ == "z": print(f"{m} {dtg}: 500 hPa {len(ut['p'])} tider", flush=True); return ut
+        if typ in ("z", "q"): print(f"{m} {dtg}: {typ} {len(ut['p'])} tider", flush=True); return ut
         if not aws("cp", f"{B}{m}/{dtg}/medl_n.npz", f"ut/kl_{m}_n.npz").returncode:
             zn = np.load(f"ut/kl_{m}_n.npz"); ut["n"] = {int(i): zn["v"][k] for k, i in enumerate(zn["i"])}
         print(f"{m} {dtg}: tryck {len(ut['p'])} tider, nederbörd {len(ut['n'])} tider", flush=True)
@@ -179,6 +179,25 @@ def main():
             finns.add(i)
         index["frimarkenz"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
         print(f"  frimärken 500 hPa {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+    # 2/12: marktryck på K5 (AIFS/IFS) för lågtrycken: <modell>/<dtg>/q_<i>.bin.gz (uint16 0,1 hPa)
+    index["frimarkenq"] = {}
+    gammalq = {}
+    if os.path.exists("ut/kl_gammal.json"):
+        try: gammalq = json.load(open("ut/kl_gammal.json", encoding="utf-8")).get("frimarkenq", {})
+        except Exception: gammalq = {}
+    for m in ("aifs", "ifs"):
+        d = las_modell(m, "q")
+        if not d: continue
+        g = gammalq.get(m, {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        for i, a in sorted(d["p"].items()):
+            if i not in finns:
+                fil = f"ut/kluster/q_{m}_{i}.bin.gz"
+                with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
+                if aws("cp", fil, f"{B}{m}/{d['dtg']}/q_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
+                nya += 1
+            finns.add(i)
+        index["frimarkenq"][m] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
+        print(f"  marktryck K5 {m} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
     aws("rm", "--recursive", B + "kluster/")
     for namn, data in alla_bin.items():
         with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)

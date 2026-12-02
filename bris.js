@@ -253,7 +253,7 @@ async function friVisa() {
 // Räknas i webbläsaren från frimärksfilerna (marktryck, 40 km-rutnätet). Likt ECMWF:s cyklonprodukter men enklare:
 // lågtryck = lokalt minimum som är lägst inom ca 240 km och minst 1,5 hPa under sin omgivning; spår = närmaste
 // lågtryck 6 h senare inom 700 km (högst ~115 km/h).
-const LT = { lage: ["av", "centra", "spar"].includes(lasa("mt:ltLage")) ? lasa("mt:ltLage") : "av", gr: +(lasa("mt:ltGr") || 0) || 0, tok: 0 };
+const LT = { nyck: "", lage: ["av", "centra", "spar"].includes(lasa("mt:ltLage")) ? lasa("mt:ltLage") : "av", gr: +(lasa("mt:ltGr") || 0) || 0, tok: 0 };
 const LT_F = [[970, "#581c87"], [980, "#b91c1c"], [990, "#f97316"], [1000, "#eab308"], [9999, "#64748b"]];
 const ltFarg = v => (LT_F.find(([g]) => v < g) || LT_F[4])[1];
 const LT_SP = [[5, "#fef3c7"], [10, "#fde68a"], [20, "#fbbf24"], [40, "#f97316"], [60, "#dc2626"], [80, "#7f1d1d"]];   // % medlemmar
@@ -294,13 +294,20 @@ async function ltRita() {
   if (LT.lage === "av" || !brisPa()) { g.textContent = ""; if (info) info.textContent = ""; return; }
   const U = await friUrval("p"); if (tok !== LT.tok) return;
   if (U.fel) { g.textContent = ""; info.textContent = "Lågtryck: " + U.fel; return; }
-  const { o, T, grupp } = U, fs = vb.w / 160, gr = LT.gr || 9999;
+  const { T, grupp } = U, fs = vb.w / 160, gr = LT.gr || 9999, I = U.I;
+  // AIFS/IFS: marktryck på det stora K5-rutnätet (lågtrycken kommer från Atlanten); Bris: Skandinavien-rutnätet
+  const G5 = I.rutnat5, o5 = G5 && { x0: G5.x0, y0: G5.y0, s: G5.s, nx: G5.nx, ny: G5.ny, y1: G5.y0 + (G5.ny - 1) * G5.s };
+  const kalla = U.mods.map(m => I.frimarkenq && I.frimarkenq[m] && o5 ? { m, fm: I.frimarkenq[m], pre: "q", o: o5 } : { m, fm: I[U.fk][m], pre: "s", o: U.o });
+  const o = kalla.some(k => k.pre === "q") ? o5 : U.o;
   const nyck = [LT.lage, LT.gr, T, U.mods.join(), grupp ? KLU.set + KLU.f : "", Math.round(vb.w)].join(":"); if (nyck === LT.nyck && g.childNodes.length) return; LT.nyck = nyck;
   const tider = LT.lage === "centra" ? [T] : [-12, -6, 0, 6, 12].map(h => T + h * 3600e3);
   info.textContent = "Lågtryck: hämtar " + tider.length + " tider …";
   const per = new Map(), fel = [];   // nyckel m+q -> [lag per tid]
-  for (const [k, t] of tider.entries()) { const r = await friMedl(U, t); if (tok !== LT.tok) return; fel.push(...r.fel);
-    for (const x of r.ut) { const key = x.m + "|" + x.q; if (!per.has(key)) per.set(key, { m: x.m, q: x.q, lag: [] }); per.get(key).lag[k] = ltHitta(x.u, o); } }
+  for (const [k, t] of tider.entries()) for (const K of kalla) {
+    const i = K.fm.tider.indexOf(t); if (i < 0 || !K.fm.i.includes(i)) { fel.push(kluNamn(K.m) + ": ingen tid " + brisTidTxt({ ref: K.fm.ref }, t)); continue; }
+    let u; try { u = await friFil(K.m, K.fm.dtg, i, K.pre); } catch (e) { fel.push(e.message); continue; } if (tok !== LT.tok) return;
+    const nn = K.o.nx * K.o.ny, nm = Math.floor(u.length / nn);
+    for (let q = 0; q < nm; q++) { const key = K.m + "|" + q; if (!per.has(key)) per.set(key, { m: K.m, q, lag: [] }); per.get(key).lag[k] = ltHitta(u.subarray(q * nn, (q + 1) * nn), K.o); } }
   g.textContent = ""; const antMedl = per.size; let antLag = 0;
   if (!antMedl) { info.textContent = "Lågtryck: " + ([...new Set(fel)].join("; ") || "inga medlemmar"); return; }
   const Y = yy => KY - 1 - yy;
@@ -308,7 +315,7 @@ async function ltRita() {
     for (const { m, q, lag } of per.values()) for (const p of lag[0] || []) { if (p.v >= gr) continue; antLag++;
       const j = grupp ? grupp[m + q] : null;
       g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * (p.v < 980 ? 1.25 : 1), fill: ltFarg(p.v), "fill-opacity": 0.8, stroke: j !== null && j !== undefined ? KLF[j] : "#fff", "stroke-width": j !== null && j !== undefined ? fs * 0.45 : fs * 0.2 })); }
-    info.innerHTML = "Lågtryckscentra: " + antLag + " st från " + antMedl + " medlemmar" + (LT.gr ? " (bara under " + LT.gr + " hPa)" : "") + ". Färg = centrumtryck: " +
+    info.innerHTML = "Lågtryckscentra: " + antLag + " st från " + antMedl + " medlemmar" + (kalla.some(k => k.pre === "q") ? " (AIFS/IFS över ett större område än Bris)" : "") + (LT.gr ? " (bara under " + LT.gr + " hPa)" : "") + ". Färg = centrumtryck: " +
       LT_F.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + (k === 0 ? "&lt;970" : k === 4 ? "≥1000" : LT_F[k - 1][0] + "–" + v)).join(" ") + (grupp ? ". Ram = kluster." : ".");
   } else {
     // spår per medlem, sannolikhet = andel medlemmar med ett lågtryck (under gränsen) inom 300 km någon gång under de 24 h
@@ -334,7 +341,7 @@ async function ltRita() {
       const qq = ((o.ny - 1 - y) * o.nx + x) * 4; px[qq] = f[1]; px[qq + 1] = f[2]; px[qq + 2] = f[3]; px[qq + 3] = 140; }
     cx.putImageData(img, 0, 0);
     g.insertBefore(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none", style: "image-rendering:auto" }), g.firstChild);
-    info.innerHTML = "Spår " + brisTidTxt({ ref: [...per.values()][0] ? U.I.frimarken[[...per.values()][0].m].ref : T }, tider[0]).replace(/ \(.*/, "") + " – " + brisTidTxt({ ref: U.I.frimarken[[...per.values()][0].m].ref }, tider[4]) + ": " + antLag + " lågtrycksspår från " + antMedl + " medlemmar" + (LT.gr ? " (som når under " + LT.gr + " hPa)" : "") +
+    info.innerHTML = "Spår " + brisTidTxt({ ref: kalla[0].fm.ref }, tider[0]).replace(/ \(.*/, "") + " – " + brisTidTxt({ ref: kalla[0].fm.ref }, tider[4]).replace(/ \(.*/, "") + ": " + antLag + " lågtrycksspår från " + antMedl + " medlemmar" + (LT.gr ? " (som når under " + LT.gr + " hPa)" : "") +
       ". Prick = läget vid vald tid. Färg på kartan = andel medlemmar med ett lågtrycks centrum inom 300 km under de 24 timmarna: " +
       LT_SP.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + v + (k === LT_SP.length - 1 ? "+" : "–" + LT_SP[k + 1][0]) + " %").join(" ") + (fel.length ? " · saknas: " + [...new Set(fel)].join("; ") : "");
   }

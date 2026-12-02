@@ -146,6 +146,11 @@ def main():
             MZ = Medlemmar(modell, dtg, "z", 1.0)
             for i, k in enumerate(sex): MZ.lagg(i, interp(v5[k], w5))           # (medl, punkter) meter
             MZ.spara(); del v5
+            # marktryck på samma stora K5-rutnät - för lågtryckscentra/spår (lågtrycken kommer från Atlanten)
+            aq = ds["pressure_reduced_to_mean_sea_level"].isel(init_time=ii).sel(latitude=slice(float(LA5.max()) + 0.5, float(LA5.min()) - 0.5), longitude=slice(float(LO5.min()) - 0.5, float(LO5.max()) + 0.5))
+            vq = aq.values.astype(np.float32); MQ = Medlemmar(modell, dtg, "q", 0.1)
+            for i, k in enumerate(sex): MQ.lagg(i, interp(vq[k], w5) / 100.0)   # hPa
+            MQ.spara(); del vq
         except Exception as e: print("  500 hPa gick inte:", e, flush=True)
     if vad in ("nb", "bada"):
         lat, lon, v = utsnitt("precipitation_surface"); w = vikter(lat, lon); MN = Medlemmar(modell, dtg, "n", 0.1)
