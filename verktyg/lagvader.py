@@ -301,20 +301,26 @@ def main():
         pr, dagA, morkA = period_falt(tim)
         if pr is None: continue
         pr = utjamna(pr); rattat = []
-        # automatisk rättning mot observationerna - bara första perioden (observationerna gäller nu)
+        # automatisk rättning mot observationerna - bara första perioden (observationerna gäller nu).
+        # Mjuk analys (Cressman-likt): varje säker station drar sannolikheten mot 1 (lågväder) eller 0 med en vikt som
+        # avtar med avståndet (gauss, ca 40 km). Långt från stationer ändras inget. Ger släta områden i stället för ringar.
         if nr == 0 and obsok:
+            sw = np.zeros(lat.shape); sv = np.zeros(lat.shape); mm_ = np.zeros(lat.shape); md_ = np.zeros(lat.shape)
+            for o in obsok:
+                d = km(o["lat"], o["lon"], lat, lon); w = np.exp(-(d / 50.0) ** 2); w[d > 150] = 0
+                sw += w; sv += w * (1.0 if o["obsLag"] else 0.0)
+                if o["obsLag"]: (mm_ if o["mork"] else md_)[:] += w
+            # full vikt först när ungefär två stationer säger samma sak - en ensam station drar bara halvvägs.
+            # Stationerna står på land: över hav (havsgränserna) ändras inget.
+            vikt = np.where(hav, 0.0, np.clip(sw / 1.6, 0, 1)); obsv = np.where(sw > 1e-6, sv / np.maximum(sw, 1e-6), 0)
+            ny_pr = (1 - vikt) * pr + vikt * obsv
+            skillnad = (ny_pr >= 0.5) != (pr >= 0.5)
+            morkA = np.where(skillnad & (ny_pr >= 0.5), np.maximum(morkA, (mm_ > md_).astype(float)), morkA)
+            dagA = np.where(skillnad & (ny_pr >= 0.5), np.maximum(dagA, (md_ >= mm_).astype(float)), dagA)
+            pr = utjamna(ny_pr)
             for o in obsok:
                 fx, fy = ruta(o["lat"], o["lon"]); ix = int(round((fx - G["x0"]) / G["s"])); iy = int(round((fy - G["y0"]) / G["s"]))
-                if not (0 <= ix < G["nx"] and 0 <= iy < G["ny"]): continue
-                mod = pr[iy, ix] >= 0.5
-                if o["obsLag"] == mod: continue
-                # minst en grannstation inom 80 km som säger samma sak, och ingen inom 40 km som säger emot -> inte en enskild station
-                grann = [q for q in obsok if q is not o and km(o["lat"], o["lon"], q["lat"], q["lon"]) < 80]
-                if not any(q["obsLag"] == o["obsLag"] for q in grann) or any(q["obsLag"] != o["obsLag"] and km(o["lat"], o["lon"], q["lat"], q["lon"]) < 40 for q in grann): continue
-                d = km(o["lat"], o["lon"], lat, lon); nara = d < 35
-                if o["obsLag"]: pr = np.where(nara, np.maximum(pr, 0.75), pr); morkA = np.where(nara, np.maximum(morkA, 1.0 if o["mork"] else morkA), morkA); dagA = np.where(nara, np.maximum(dagA, 0.0 if o["mork"] else 1.0), dagA)
-                else: pr = np.where(nara, np.minimum(pr, 0.2), pr)
-                rattat.append(o["id"])
+                if 0 <= ix < G["nx"] and 0 <= iy < G["ny"] and skillnad[iy, ix]: rattat.append(o["id"])
         # manuella justeringar som överlappar perioden
         mot = []
         for j in just:
@@ -327,7 +333,9 @@ def main():
                 morkA = np.where(inne & (morkA + dagA == 0), mm.astype(float), morkA); dagA = np.where(inne & (morkA + dagA == 0), (~mm).astype(float), dagA)
             if j.get("motivering"): mot.append(j["motivering"])
         mask = ta_bort_sma(pr >= 0.5, MIN_CELLER)
-        hel = np.clip(np.round(np.nan_to_num(pr) * 100), 0, 100).astype(np.uint8); hel[~mask] = np.minimum(hel[~mask], 49)
+        mask = ~ta_bort_sma(~mask, MIN_CELLER)   # fyll även små hål
+        if nr == 0: forsta = mask
+        hel = np.clip(np.round(np.nan_to_num(pr) * 100), 0, 100).astype(np.uint8); hel[~mask] = np.minimum(hel[~mask], 49); hel[mask] = np.maximum(hel[mask], 50)
         flagg = ((dagA >= 0.5).astype(np.uint8) | ((morkA >= 0.5).astype(np.uint8) << 1) | (hav.astype(np.uint8) << 2))
         # tidslinjer: områdets kant timme för timme (sannolikhet per timme = andel medlemmar med lågväder den timmen)
         lager_t = []; tider_t = []
@@ -354,6 +362,7 @@ def main():
     if tn not in falt and tn in I["tider"]:
         s_ = las_falt(dtg, "sikt", tn, G["ny"], G["nx"]); b_ = las_falt(dtg, "bas", tn, G["ny"], G["nx"])
         if s_ is not None and b_ is not None: falt[tn] = (s_, b_)
+    forsta = locals().get("forsta")
     if tn in falt:
         tim = timmar_lag([tn], falt, lat, lon, hav, ref); modell = tim[0][1].mean(axis=0)
         for o in obs:
@@ -361,7 +370,9 @@ def main():
             fx, fy = ruta(o["lat"], o["lon"]); ix = int(round((fx - G["x0"]) / G["s"])); iy = int(round((fy - G["y0"]) / G["s"]))
             if not (0 <= ix < G["nx"] and 0 <= iy < G["ny"]): continue
             o["modProc"] = int(round(float(modell[iy, ix]) * 100))
-            o["stammer"] = bool(o["obsLag"] == bool(modell[iy, ix] >= 0.5)) if o["sakert"] else None
+            # stämmer = observationen mot den färdiga kartan för första perioden (modellen + rättningen); modProc = rå modell
+            kart = bool(forsta[iy, ix]) if forsta is not None else bool(modell[iy, ix] >= 0.5)
+            o["stammer"] = bool(o["obsLag"] == kart) if o["sakert"] else None
             for k in ("tid", "ok", "sakert"): o.pop(k, None)
             index["obs"].append(o)
         index["obsTid"] = NU.strftime("%Y-%m-%dT%H:%MZ"); index["obsModellTid"] = (ref + timedelta(hours=tn)).strftime("%Y-%m-%dT%HZ")
