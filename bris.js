@@ -118,7 +118,7 @@ async function brisBestall(vad) {
 const KLU_SET = { alla: "Alla modeller tillsammans", bris: "Bara Bris", aifs: "Bara AIFS ENS", ifs: "Bara IFS ENS" };
 const KLU_F = { 1: "dag 2–3", 2: "dag 4–5", 3: "dag 6–8", 4: "dag 9–12" };
 let KLU = { pa: lasa("mt:klPa") === "ja", idx: null, set: KLU_SET[lasa("mt:klSet")] ? lasa("mt:klSet") : "alla", f: +(lasa("mt:klF") || 2) || 2, t: 0, val: 0, bin: new Map() };
-const klNamn = m => ({ bris: "Bris", aifs: "AIFS", ifs: "IFS" })[m] || m;
+const kluNamn = m => ({ bris: "Bris", aifs: "AIFS", ifs: "IFS" })[m] || m;
 async function klLasIndex() {
   try { const r = await fetch(BRIS_MS + "r2/kluster/index.json?t=" + Math.floor(Date.now() / 15e3), { cache: "no-store", signal: AbortSignal.timeout(20000) }); KLU.idx = r.ok ? await r.json() : null; } catch (e) { KLU.idx = null; }
 }
@@ -147,9 +147,9 @@ function klPanel() {
   const bok = "ABCDE";
   ruta.innerHTML = F.k === 1 ? "<div class='klKort vald'><b>En huvudutveckling</b> – medlemmarna delar inte upp sig i tydliga grupper (silhuett " + F.silhuett.toFixed(2).replace(".", ",") + "). Kartan visar medlemmen närmast mitten.</div>" :
     F.kluster.map((c, j) => "<button class='klKort" + (j === KLU.val ? " vald" : "") + "' data-j='" + j + "'><b>" + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + " av " + F.medl + ")</span><br>" +
-      Object.entries(c.per_modell).map(([m, n]) => klNamn(m) + " " + n).join(", ") + "<br><span class='dim'>visar " + klNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span></button>").join("");
+      Object.entries(c.per_modell).map(([m, n]) => kluNamn(m) + " " + n).join(", ") + "<br><span class='dim'>visar " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span></button>").join("");
   ruta.querySelectorAll(".klKort[data-j]").forEach(b => b.addEventListener("click", () => { KLU.val = +b.dataset.j; klPanel(); brisRita(); }));
-  const kor = Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => klNamn(m) + " " + brisDtgTxt(d)).join(", ");
+  const kor = Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => kluNamn(m) + " " + brisDtgTxt(d)).join(", ");
   info.textContent = KLU_F[F.nr] + " (+" + F.fran + "–" + F.till + " h" + (KLU.set === "alla" ? " från nyaste körningen" : "") + "), " + F.tider.length + " tider, " + F.medl + " medlemmar, " + F.eof + " EOF, silhuett " + F.silhuett.toFixed(2).replace(".", ",") +
     " (över ca 0,25 = tydliga grupper). Körningar: " + kor + ". Räknat " + (I.skapad || "").slice(11, 16) + "Z. Färg = andel av klustrets medlemmar med minst 1 mm/6 h (om nederbörd hämtats).";
 }
@@ -179,7 +179,7 @@ async function klRita(g) {
     g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(h.v)))); }
   const st = KLU.idx.set[KLU.set], kk = F.kluster[KLU.val] || F.kluster[0], bok = "ABCDE";
   $("kartTidBris").textContent = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
-  $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": " + klNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)";
+  $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)";
 }
 
 async function brisRita() {
