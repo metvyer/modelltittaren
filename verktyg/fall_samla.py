@@ -461,6 +461,11 @@ def main():
             bilder.append({"id": f"meps_{icao}", "fil": fil, "rubrik": f"MEPS tid–höjd {fl[1]} ({icao})", "auto": f"MEPS {kor}: mest underkylt vatten 09–18Z {s['max_slw']} g/kg på {s['fot']} ft ({s.get('tid', '')}). Smältskikt: {sm}."})
             logg(f"  MEPS {icao}: {s}")
         json.dump(sam, open(os.path.join(UT, "meps_sammanfattning.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    # MEPS-bilder som inte gick att göra om (thredds nere) - använd förra körningens bilder
+    gjorda = {b["id"] for b in bilder}
+    for icao in PROFILPUNKTER:
+        if f"meps_{icao}" not in gjorda and os.path.exists(os.path.join(UT, f"meps_{icao}.png")):
+            fl = next(x for x in FLYG if x[0] == icao); bilder.append({"id": f"meps_{icao}", "fil": f"meps_{icao}.png", "rubrik": f"MEPS tid–höjd {fl[1]} ({icao})", "auto": "Från tidigare insamling."})
     # skärmbilder från sidan (fall_bilder.py) läggs i samma mapp före uppladdning
     for fil in sorted(os.listdir(UT)):
         if fil.startswith("sida_") and fil.endswith(".png"):
