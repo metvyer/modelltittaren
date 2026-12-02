@@ -84,7 +84,54 @@
    ],
    "motivering": "Låga moln över hela Norrbotten-/Västerbottenskusten och Torneälvdalen kl 16Z: Luleå VV003, Älvsbyn 60 m/sikt 670 m, Överkalix 70 m, Haparanda 110 m, Lakaträsk 170 m, Umeå 90 m m.fl. (Skellefteå undantag) – modellen släpper allt till 0–5 %, ingen tydlig upplösning i sikte",
    "fran": "2026-12-02T18Z",
-   "till": "2026-12-03T00Z"
+   "till": "2026-12-02T22Z"
+  }
+ ],
+ "2026-12-02T22Z": [],
+ "2026-12-03T00Z": [
+  {
+   "fran": "2026-12-03T00Z",
+   "till": "2026-12-03T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.5,
+     16.6
+    ],
+    [
+     60.4,
+     18.3
+    ],
+    [
+     59.85,
+     18.9
+    ],
+    [
+     59.3,
+     18.4
+    ],
+    [
+     58.75,
+     17.0
+    ],
+    [
+     58.3,
+     16.6
+    ],
+    [
+     58.4,
+     15.0
+    ],
+    [
+     59.4,
+     15.0
+    ],
+    [
+     60.0,
+     15.9
+    ]
+   ],
+   "motivering": "Mälardalen–Östergötland: utbredd stratus/duggregn i ostlig vind kl 21Z – Arlanda och Enköping bas 60 m, Uppsala 90 m, ESSA VV003 sikt 2100 m, Eskilstuna, Film, Svanberga, Kolmården, Sala, Kettstaka bas 70–140 m – ingen upplösning i sikte men modellen släpper till ca 30 %"
   }
  ]
 }
