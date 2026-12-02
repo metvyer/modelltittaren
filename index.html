@@ -637,7 +637,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
       Medelvärdet av alla medlemmar dras bort så att bara avvikelserna återstår. De förenklas med EOF (huvudkomponenter) till de 3–8 mönster som tillsammans förklarar 85 % av skillnaderna mellan medlemmarna.</p><p>
       Därefter delar k-means in medlemmarna i 2, 3, 4 eller 5 grupper. Antalet väljs efter <b>silhuetten</b> (hur tydligt grupperna skiljer sig, −1 till 1), och varje grupp måste ha minst 8 % av medlemmarna (minst 4). Under 0,15 visas en huvudutveckling i stället; över ca 0,25 är grupperna tydliga.
       Kartan visar den medlem som ligger närmast gruppens mitt – ett riktigt modellfält, inte ett utsmetat medel.</p><p>
-      <b>Alla modeller</b> klustrar Bris, AIFS och IFS tillsammans (senaste körningen av var, matchade på giltig tid). Hamnar en modell nästan ensam i en grupp beror det oftast på att modellerna skiljer sig åt, inte på att vädret har två lika troliga utfall – jämför då med raderna för varje modell för sig.
+      <b>Alla modeller</b> klustrar Bris, AIFS och IFS tillsammans (senaste körningen av var, matchade på giltig tid – men bara körningar som startat inom 12 h från den nyaste; annars skulle grupperna mest dela på körningsskillnad). Hamnar en modell nästan ensam i en grupp beror det oftast på att modellerna skiljer sig åt, inte på att vädret har två lika troliga utfall – jämför då med raderna för varje modell för sig.
       Klicka på ett kort i en annan rad för att se samma dag i den modellens klustring.</p><p>
       <b>500 hPa</b> (bara AIFS och IFS – Bris har inga höjdfält) klustras på samma sätt men över ett större område, ungefär 15°V–40°O och 50–75°N med 60 km mellan punkterna, eftersom tråg och ryggar uppströms styr vädret här några dagar senare. Det ger stabilare grupper längre fram, men kan dela på skillnader som aldrig når Skandinavien.</p></details>
     <details class="brisOm"><summary>Så hittas lågtrycken</summary><p>
@@ -3237,7 +3237,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261201-1845"></script>
+<script src="obs.js?v=20261202-1110"></script>
 <script src="bris.js?v=20261202-1130"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>

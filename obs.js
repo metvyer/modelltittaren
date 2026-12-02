@@ -19,7 +19,7 @@ const OBS_SAT = {
   truecolour:  { namn: "Truecolour (bara dag)", lager: "mtg_fd:rgb_truecolour", fmt: "image/jpeg" },
   ir105:       { namn: "IR 10,5 µm (molntoppstemperatur)", lager: "mtg_fd:ir105_hrfi", fmt: "image/png" },
   vis06:       { namn: "VIS 0,6 µm (synligt, dag)", lager: "mtg_fd:vis06_hrfi", fmt: "image/jpeg" },
-  cloudtype:   { namn: "Molntyp RGB", lager: "mtg_fd:rgb_cloudtype", fmt: "image/jpeg" },
+  cloudtype:   { namn: "cloudType RGB", lager: "mtg_fd:rgb_cloudtype", fmt: "image/jpeg" },
   cloudphase:  { namn: "Molnfas RGB (is/vatten)", lager: "mtg_fd:rgb_cloudphase", fmt: "image/jpeg" },
   fog:         { namn: "Dimma / låga moln RGB", lager: "mtg_fd:rgb_fog", fmt: "image/jpeg" },
   snow:        { namn: "Snö RGB (snö vs moln, dag)", lager: "mtg_fd:rgb_snow", fmt: "image/jpeg" },

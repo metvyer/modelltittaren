@@ -135,9 +135,11 @@ def main():
     alla_bin = {}
     for d in delar:
         f, b = klustra([d], d["m"], d["ref"]); index["set"][d["m"]] = {"ref": d["ref"], "fonster": f}; alla_bin.update(b)
-    if len(delar) > 1:
-        base = max(d["ref"] for d in delar)
-        f, b = klustra(delar, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
+    # 2/12 (Jakob): "alla" bara med körningar inom 12 h från den nyaste - annars delar klustren på körningsskillnad
+    base = max(d["ref"] for d in delar); nara = [d for d in delar if base - d["ref"] <= 12 * 3600e3]
+    if len(nara) > 1:
+        f, b = klustra(nara, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
+    else: print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar])
     # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
     # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
     gammalt = {}; gammalt_serier = {}
@@ -160,9 +162,9 @@ def main():
     dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
     for d in dz:
         f, b = klustra([d], d["m"] + "z", d["ref"], K5, 1.0); index["set"][d["m"] + "z"] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
-    if len(dz) > 1:
-        base = max(d["ref"] for d in dz)
-        f, b = klustra(dz, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
+    base = max(d["ref"] for d in dz) if dz else 0; dz_n = [d for d in dz if base - d["ref"] <= 12 * 3600e3]
+    if len(dz_n) > 1:
+        f, b = klustra(dz_n, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
     index["rutnat5"] = K5; index["frimarkenz"] = {}
     gammalz = {}
     if os.path.exists("ut/kl_gammal.json"):
