@@ -1191,13 +1191,13 @@ async function probVisa() {
     const mslNu = v === "bas" && typeof basMsl !== "undefined" && basMsl && typeof terrH === "function" && TERR.h && visa !== "sannolikhet" && visa !== "m0rang";
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
       const p = prob[y * o.nx + x]; if (p > pmax) pmax = p;
-      if (fin.length && tacktAvFinare(o, x, y, fin)) { if (visa !== "sannolikhet") r.val[y * o.nx + x] = NaN; continue; }
+      const tackt = fin.length && tacktAvFinare(o, x, y, fin);   // 2/12: ritas anda - masken nedan klipper bort exakt det finare omradet (annars rand utan varden vid kanten)
       let f;
       if (visa === "sannolikhet") { const pr = p * 100; if (pr < rgb[0][0]) continue; f = rgb[0]; for (const k of rgb) if (pr >= k[0]) f = k; }
       else {
         let w = visaVarde(r.agg, n, y * o.nx + x, visa);
         if (mslNu && isFinite(w)) { const th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); w = isFinite(th) ? w + th * 3.28084 : NaN; }   // 1/12: molnbas över havet
-        r.val[y * o.nx + x] = w;
+        r.val[y * o.nx + x] = tackt ? NaN : w;
         if (visa === "m0rang") { if (!isFinite(w)) continue; const fc = m0rangFarg(w); if (!fc) continue; f = [0, parseInt(fc.slice(1, 3), 16), parseInt(fc.slice(3, 5), 16), parseInt(fc.slice(5, 7), 16)]; }
         else {
         if (isFinite(w) && (vext === null || (pa.villkor === "<" ? w < vext : w > vext))) vext = w;
@@ -1207,8 +1207,15 @@ async function probVisa() {
       px[i] = f[1]; px[i + 1] = f[2]; px[i + 2] = f[3]; px[i + 3] = 255; ritade++;
     }
     cx.putImageData(img, 0, 0);
-    g.appendChild(el("image", { href: skarpaRutor(cv), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
-      preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
+    const bild = el("image", { href: skarpaRutor(cv), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
+      preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" });
+    if (fin.length) {   // 2/12: grova rutor syns bara utanfor de finare omradenas yttre kanter
+      const id = "finMask" + (++probVisa.maskNr || (probVisa.maskNr = 1)), mk = el("mask", { id, maskUnits: "userSpaceOnUse" });
+      mk.appendChild(el("rect", { x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, fill: "#fff" }));
+      for (const q of fin) mk.appendChild(el("rect", { x: q.x0 - q.s / 2, y: KY - 1 - (q.y0 + (q.ny - 1) * q.s) - q.s / 2, width: q.nx * q.s, height: q.ny * q.s, fill: "#000" }));
+      g.appendChild(mk); bild.setAttribute("mask", "url(#" + id + ")");
+    }
+    g.appendChild(bild);
   }
   if (vis.length && !ritade) {
     // extremvardet i nagon medlem (hela perioden) - visar hur langt fran troskeln faltet ligger
