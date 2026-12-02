@@ -283,6 +283,10 @@ def sonderingar():
         if t > NU - timedelta(minutes=80): continue
         for stn, namn in SOND:
             rad = wyoming(stn, t)
+            gam = os.path.join(UT, f"sond_{stn}_{t:%H}.txt")
+            if not rad and os.path.exists(gam):   # Wyoming svarar inte alltid - använd den som hämtades förra gången
+                rad = [tuple(None if x == "" else float(x) for x in (ln.split(" ") + [""] * 7)[:7]) for ln in open(gam, encoding="utf-8").read().splitlines()[2:] if ln.strip()]
+                rad = [r for r in rad if r[1] is not None and r[2] is not None]; logg(f"  sondering {stn} {t:%H}Z från förra hämtningen")
             if not rad: logg(f"  sondering {stn} {t:%H}Z saknas"); continue
             with open(os.path.join(UT, f"sond_{stn}_{t:%H}.txt"), "w", encoding="utf-8") as f:
                 f.write(f"{namn} {stn} {t:%Y-%m-%d %H}Z (University of Wyoming)\nPRES HGHT TEMP DWPT RELH DRCT SKNT\n" + "\n".join(" ".join("" if v is None else f"{v:g}" for v in r) for r in rad))

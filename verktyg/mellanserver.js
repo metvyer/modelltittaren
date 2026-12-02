@@ -877,7 +877,7 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+_\d\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[a-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+_\d\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[A-Za-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
