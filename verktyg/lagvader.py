@@ -143,6 +143,25 @@ def ta_bort_sma(m, minst):
     return ut
 
 
+MIN_EGEN_TID = 60   # 2/12: bara bitar >= ca 1500 km² (60 rutor à 5 km) kan få egen tid
+EGEN_UTANFOR = 0.2  # timmar då högst 20 % av biten har lågväder räknas som "utanför" bitens tid
+MAX_EGEN_TID = 3
+
+
+def komponenter(m):
+    """Sammanhängande områden (4-grannar) i masken -> lista av listor med (y, x)."""
+    ny, nx = m.shape; sedd = np.zeros(m.shape, bool); ut = []
+    for y0, x0 in zip(*np.nonzero(m)):
+        if sedd[y0, x0]: continue
+        stack = [(y0, x0)]; sedd[y0, x0] = True; celler = []
+        while stack:
+            y, x = stack.pop(); celler.append((y, x))
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < ny and 0 <= xx < nx and m[yy, xx] and not sedd[yy, xx]: sedd[yy, xx] = True; stack.append((yy, xx))
+        ut.append(celler)
+    return ut
+
+
 MIN_TIMMAR = 2   # 2/12 kväll (Jakob): en medlem har lågväder i perioden om det gäller minst 2 timmar
 
 
@@ -337,26 +356,30 @@ def main():
         if nr == 0: forsta = mask
         hel = np.clip(np.round(np.nan_to_num(pr) * 100), 0, 100).astype(np.uint8); hel[~mask] = np.minimum(hel[~mask], 49); hel[mask] = np.maximum(hel[mask], 50)
         flagg = ((dagA >= 0.5).astype(np.uint8) | ((morkA >= 0.5).astype(np.uint8) << 1) | (hav.astype(np.uint8) << 2))
-        # tidslinjer: områdets kant timme för timme (sannolikhet per timme = andel medlemmar med lågväder den timmen)
-        lager_t = []; tider_t = []
-        for t, l, m in tim:
-            q = ta_bort_sma(utjamna(l.mean(axis=0)) >= 0.5, MIN_CELLER)
-            lager_t.append(q); tider_t.append(t)
-        linjer = []
-        if len(lager_t) > 2:
-            sist = lager_t[0]; linjer.append(0)
-            for k in range(1, len(lager_t)):
-                u = (sist | lager_t[k]).sum(); d_ = (sist ^ lager_t[k]).sum()
-                if u > 200 and d_ / u > 0.35 and len(linjer) < 3: linjer.append(k); sist = lager_t[k]
-            if len(linjer) == 1: linjer = []   # ingen tydlig förändring -> inga linjer
-            elif linjer[-1] != len(lager_t) - 1 and len(linjer) < 3: linjer.append(len(lager_t) - 1)
-        tl = [np.where(lager_t[k], 100, 0).astype(np.uint8) for k in linjer]
+        # 2/12 kväll (Jakob): inga tidslinjer. I stället får en avskild bit (sammanhängande område) en egen tid om
+        # lågvädret där tydligt ligger i en kortare del av perioden; annars gäller hela perioden (ingen etikett).
+        tim_f = [(t, utjamna(l.mean(axis=0)) >= 0.5) for t, l, m in tim]
+        etiketter = []
+        if len(tim_f) > 2:
+            for celler in sorted(komponenter(mask), key=len, reverse=True):
+                if len(celler) < MIN_EGEN_TID: break
+                ys, xs = np.array([c[0] for c in celler]), np.array([c[1] for c in celler])
+                andel = [float(q[ys, xs].mean()) for _, q in tim_f]
+                akt = [k for k, a_ in enumerate(andel) if a_ > EGEN_UTANFOR]
+                if not akt: continue
+                ta, tb = tim_f[akt[0]][0], tim_f[akt[-1]][0]
+                if tb - ta > (t1 - t0) - 1: continue   # fönstret måste vara minst 1 h kortare än perioden
+                if tb == ta: tb = ta + 1
+                # etiketten på den ruta i biten som ligger närmast bitens tyngdpunkt
+                k_ = int(np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2))
+                etiketter.append({"ix": int(xs[k_]), "iy": int(ys[k_]), "text": f"{(ref + timedelta(hours=ta)):%H}–{(ref + timedelta(hours=tb)):%H}Z", "rutor": len(celler)})
+                if len(etiketter) >= MAX_EGEN_TID: break
         namn = f"{dtg}_{p:%d%H}.bin.gz"
-        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in [hel, flagg] + tl))
+        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in [hel, flagg]))
         index["perioder"].append({"fran": p.strftime("%Y-%m-%dT%HZ"), "till": slut.strftime("%Y-%m-%dT%HZ"), "fil": namn, "version": 2,
-                                  "andel": round(float(mask.mean()) * 100, 1), "linjer": [(ref + timedelta(hours=tider_t[k])).strftime("%HZ") for k in linjer],
+                                  "andel": round(float(mask.mean()) * 100, 1), "linjer": [], "etiketter": etiketter,
                                   "rattatObs": rattat, "just": mot})
-        print(f"  {p:%d %H}-{slut:%H}Z: {mask.sum()} rutor, linjer {index['perioder'][-1]['linjer']}, obs-rättat {len(rattat)}, manuellt {len(mot)}", flush=True)
+        print(f"  {p:%d %H}-{slut:%H}Z: {mask.sum()} rutor, egna tider {[e["text"] for e in etiketter]}, obs-rättat {len(rattat)}, manuellt {len(mot)}", flush=True)
     # observationer just nu mot modellen samma timme (prickarna)
     tn = int(round((NU - ref).total_seconds() / 3600))
     if tn not in falt and tn in I["tider"]:

@@ -34,7 +34,7 @@ function lagPanel() {
     b.addEventListener("click", () => { LAG.del = k; lagPanel(); lagRita(); }); dr.appendChild(b); }
   $("lagDelarRad").style.display = "none";
   const ok = I.obs.filter(o => o.stammer === true).length, fel = I.obs.filter(o => o.stammer === false).length;
-  $("lagStatus").textContent = "Ensemblekörning " + I.dtg + ", karta gjord " + I.skapad.slice(11) + ". " + (P ? lagTid(P.fran) + "–" + P.till.slice(11) + ": lågväder på " + P.andel + " % av ytan" + (P.linjer && P.linjer.length ? ", läget ändras – streckade linjer visar kanten kl. " + P.linjer.join(", ") : "") + (P.rattatObs && P.rattatObs.length ? ". Rättat mot " + P.rattatObs.length + " observationer" : "") + "." : "") +
+  $("lagStatus").textContent = "Ensemblekörning " + I.dtg + ", karta gjord " + I.skapad.slice(11) + ". " + (P ? lagTid(P.fran) + "–" + P.till.slice(11) + ": lågväder på " + P.andel + " % av ytan" + (P.etiketter && P.etiketter.length ? ". Områden med tidsruta har lågväder bara den tiden, övriga hela perioden" : "") + (P.rattatObs && P.rattatObs.length ? ". Rättat mot " + P.rattatObs.length + " observationer" : "") + "." : "") +
     (I.obs.length ? " Observationer " + (I.obsTid || "").slice(11) + " mot modellen " + (I.obsModellTid || "").slice(11) + ": " + ok + " stämmer, " + fel + " stämmer inte." : "");
   const J = $("lagJust"); J.innerHTML = P && P.just && P.just.length ? "<b>Bedömning:</b><ul>" + P.just.map(j => "<li>" + String(typeof j === "string" ? j : j.motivering || "").replace(/[<>&]/g, "") + "</li>").join("") + "</ul>" : "";
 }
@@ -60,14 +60,10 @@ async function lagRita() {
   g.appendChild(el("image", { href: cv.toDataURL(), x: G.x0 - G.s / 2, y: KY - 1 - G.y1 - G.s / 2, width: G.nx * G.s, height: G.ny * G.s, preserveAspectRatio: "none", style: "image-rendering:pixelated" }));
   const f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = prob[i];
   const dd = isoSegment(f, o, 50); if (dd) g.appendChild(el("path", { d: dd, fill: "none", stroke: "#1e293b", "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
-  // tidslinjer: områdets kant vid olika tider (bara när läget ändras tydligt)
-  const LF = ["#0f766e", "#b45309", "#be185d"];
-  (P.linjer || []).forEach((tt, k) => { const L = u.subarray((2 + k) * n, (3 + k) * n); if (L.length < n) return;
-    const ff = new Float32Array(n); for (let i = 0; i < n; i++) ff[i] = L[i];
-    const d2 = isoSegment(ff, o, 50); if (!d2) return;
-    g.appendChild(el("path", { d: d2, fill: "none", stroke: "#fff", "stroke-width": 4.5, "vector-effect": "non-scaling-stroke", opacity: 0.8 }));
-    g.appendChild(el("path", { d: d2, fill: "none", stroke: LF[k % 3], "stroke-width": 2.4, "stroke-dasharray": "7 4", "vector-effect": "non-scaling-stroke" }));
-    if (typeof isoEtiketter === "function") isoEtiketter(g, d2, tt); });
+  // 2/12 kväll: avskilda bitar med egen tid (lågvädret där bara en del av perioden) - liten tidsruta mitt i biten
+  for (const e of (P.etiketter || [])) { const fx = G.x0 + e.ix * G.s, fy = G.y0 + e.iy * G.s, h = vb.w / 55, w = h * 3.4;
+    g.appendChild(el("rect", { x: fx - w / 2, y: KY - 1 - fy - h / 2, width: w, height: h, rx: h * 0.2, fill: "#fff", stroke: "#1e293b", "stroke-width": h * 0.06, opacity: 0.92 }));
+    g.appendChild(el("text", { x: fx, y: KY - 1 - fy, "font-size": h * 0.68, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "#111827" }, e.text)); }
   // observationer
   if (LAG.obs) { const r_ = vb.w / 170;
     for (const ob of I.obs) { const r = rutaF(ob.lat, ob.lon);
