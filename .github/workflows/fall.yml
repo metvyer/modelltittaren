@@ -1,0 +1,38 @@
+# Modelltittaren - SPARAT VÄDERFALL (2/12, Jakob): samlar observationer, sonderingar, MEPS och skärmbilder för ett
+# fall och lägger dem i R2 fall/<ID>/ (fliken Spara väderfall visar bildspelet). Startas för hand / av Claude.
+name: Sparat väderfall
+
+on:
+  workflow_dispatch:
+    inputs:
+      fall: { description: "Fallets id", required: false, default: "2026-12-02-isbildning" }
+      bilder: { description: "Ta skärmbilder från sidan (ja/nej)", required: false, default: "ja" }
+
+concurrency:
+  group: fall
+  cancel-in-progress: false
+
+jobs:
+  fall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Samla
+        env:
+          FALL_ID: ${{ inputs.fall }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          python3 -m pip install -q numpy matplotlib || python3 -m pip install -q --break-system-packages numpy matplotlib
+          if [ "${{ inputs.bilder }}" = "ja" ]; then
+            python3 -m pip install -q playwright || python3 -m pip install -q --break-system-packages playwright
+            python3 -m playwright install --with-deps chromium > /dev/null
+            # tidigare skärmbilder (radar/satellit samlas under dagen) hämtas först så att de finns kvar i bildspelet
+            mkdir -p "ut/fall/$FALL_ID"; aws s3 sync "s3://modelltittaren-data/fall/$FALL_ID/" "ut/fall/$FALL_ID/" --endpoint-url https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com --only-show-errors --exclude "*" --include "sida_*" || true
+            python3 verktyg/fall_bilder.py || true
+          fi
+          python3 verktyg/fall_samla.py

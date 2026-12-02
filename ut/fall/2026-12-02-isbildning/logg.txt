@@ -1,0 +1,81 @@
+METAR: 218 st
+  fel (1) https://aviationweather.gov/api/data/taf?ids=ENTC,ENAT,ENEV,ESNQ,ESNG,ESUP,ESPE,ESPA,ESNJ,ESNS,ESNU,ESNO,ESNZ,: HTTP Error 400: Bad Request
+  fel (2) https://aviationweather.gov/api/data/taf?ids=ENTC,ENAT,ENEV,ESNQ,ESNG,ESUP,ESPE,ESPA,ESNJ,ESNS,ESNU,ESNO,ESNZ,: HTTP Error 400: Bad Request
+  fel (3) https://aviationweather.gov/api/data/taf?ids=ENTC,ENAT,ENEV,ESNQ,ESNG,ESUP,ESPE,ESPA,ESNJ,ESNS,ESNU,ESNO,ESNZ,: HTTP Error 400: Bad Request
+SIGMET: 6 st (5 isbildning)
+Varningar: 6
+  sondering Sodankylä 00Z: 2770 nivåer, smältskikt []
+  sondering Luleå 00Z: 3858 nivåer, smältskikt [(2604, 7078, 3.1)]
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=01152&src=UNKNOWN&type=TEXT:LIST: HTTP Error 503: Too Busy
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=01152&src=UNKNOWN&type=TEXT:LIST: HTTP Error 503: Too Busy
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  sondering 01152 00Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=22113&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=22113&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  sondering 22113 00Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=02365&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2000%3A00%3A00&id=02365&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0200&TO=0200&: HTTP Error 404: Not Found
+  sondering 02365 00Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02836&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02836&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  sondering 02836 06Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02185&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02185&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  sondering 02185 06Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=01152&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=01152&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  sondering 01152 06Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=22113&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=22113&src=UNKNOWN&type=TEXT:LIST: HTTP Error 404: Data Not Found
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  sondering 22113 06Z saknas
+  fel (1) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02365&src=UNKNOWN&type=TEXT:LIST: HTTP Error 503: Too Busy
+  fel (2) https://weather.uwyo.edu/wsgi/sounding?datetime=2026-12-02%2006%3A00%3A00&id=02365&src=UNKNOWN&type=TEXT:LIST: HTTP Error 400: Bad Request
+  fel (1) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  fel (2) https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR=2026&MONTH=12&FROM=0206&TO=0206&: HTTP Error 404: Not Found
+  sondering 02365 06Z saknas
+MEPS-körning: 20261202T06Z
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  ESNQ air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  ESPA air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  ESNU air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  EFKT air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  EFRO air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  EFOU air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  EFIV air_temperature_ml: fel storlek None
+  fel (1) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (2) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  fel (3) https://thredds.met.no/thredds/dodsC/mepslatest/meps_det_2_5km_20261202T06Z.ncml.ascii?air_temperature_ml[0:1:: HTTP Error 400: 
+  EFKS air_temperature_ml: fel storlek None

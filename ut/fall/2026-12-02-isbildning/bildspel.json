@@ -1,0 +1,44 @@
+{
+ "id": "2026-12-02-isbildning",
+ "titel": "Isbildning och underkylt regn – norra Norrland och Finland 2/12 2026",
+ "uppdaterad": "2026-12-02 10:23Z",
+ "period": "02/12 06Z–18Z",
+ "inledning": "",
+ "kallor": "METAR/TAF/SIGMET: aviationweather.gov · Sonderingar: University of Wyoming · MEPS: MET Norway (thredds), CC BY 4.0 · Varningar: SMHI, FMI",
+ "bilder": [
+  {
+   "id": "metar",
+   "fil": "metar_tidslinje.png",
+   "rubrik": "Observationer: väder per flygplats",
+   "auto": "22 METAR/SPECI med underkylt, iskorn eller okänd nederbörd (lista i metar_underkylt.txt)."
+  },
+  {
+   "id": "sigmet",
+   "fil": "sigmet_karta.png",
+   "rubrik": "SIGMET för isbildning",
+   "auto": "6 SIGMET i ESAA/EFIN/ENOR/ULMM under dagen (text i sigmet.txt)."
+  },
+  {
+   "id": "sond_02836_00",
+   "fil": "sond_02836_00.png",
+   "rubrik": "Sondering Sodankylä 00Z",
+   "auto": "Smältskikt: inget smältskikt"
+  },
+  {
+   "id": "sond_02185_00",
+   "fil": "sond_02185_00.png",
+   "rubrik": "Sondering Luleå 00Z",
+   "auto": "Smältskikt: 2604–7078 ft, max +3.1 °C"
+  }
+ ],
+ "filer": [
+  "logg.txt",
+  "metar.txt",
+  "metar_underkylt.txt",
+  "sigmet.txt",
+  "sond_02185_00.txt",
+  "sond_02836_00.txt",
+  "taf.txt",
+  "varningar.txt"
+ ]
+}
