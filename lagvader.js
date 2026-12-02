@@ -32,7 +32,7 @@ function lagPanel() {
   if (P && P.delad) for (const [k, t] of [[0, "Hela perioden"], [1, "Första halvan"], [2, "Andra halvan"]]) {
     const b = document.createElement("button"); b.className = "sek liten"; b.textContent = t; b.setAttribute("aria-pressed", String(k === LAG.del));
     b.addEventListener("click", () => { LAG.del = k; lagPanel(); lagRita(); }); dr.appendChild(b); }
-  $("lagDelarRad").hidden = !(P && P.delad);
+  $("lagDelarRad").style.display = P && P.delad ? "" : "none";
   const ok = I.obs.filter(o => o.stammer === true).length, fel = I.obs.filter(o => o.stammer === false).length;
   $("lagStatus").textContent = "Ensemblekörning " + I.dtg + ", karta gjord " + I.skapad.slice(11) + ". " + (P ? lagTid(P.fran) + "–" + P.till.slice(11) + ": lågväder på " + P.andel + " % av ytan" + (P.delad ? ", läget ändras under perioden – se halvorna" : "") + "." : "") +
     (I.obs.length ? " Observationer " + (I.obsTid || "").slice(11) + " mot modellen " + (I.obsModellTid || "").slice(11) + ": " + ok + " stämmer, " + fel + " stämmer inte." : "");

@@ -232,7 +232,9 @@ def main():
     G = {k: I[k] for k in ("y0", "y1", "x0", "x1", "s")}; G["ny"] = (G["y1"] - G["y0"]) // G["s"] + 1; G["nx"] = (G["x1"] - G["x0"]) // G["s"] + 1
     FX, FY = np.meshgrid(G["x0"] + G["s"] * np.arange(G["nx"]), G["y0"] + G["s"] * np.arange(G["ny"]))
     lat, lon = fran_ruta(FX.astype(float), FY.astype(float))
-    hav = landandel(G) < 0.5
+    vatten = landandel(G) < 0.5
+    # bara stora sammanhängande vatten räknas som hav (sjöar, även Ladoga/Vänern, får landets gränser)
+    hav = ta_bort_sma(vatten, 3000)
     print(f"Lågväder: körning {dtg}, {G['ny']} x {G['nx']} rutor, hav {hav.mean() * 100:.0f} %", flush=True)
     # perioder: från den pågående 6-timmarsperioden och framåt, så långt översikten räcker (+36 h)
     start = NU.replace(minute=0, second=0, microsecond=0); start -= timedelta(hours=start.hour % 6)
