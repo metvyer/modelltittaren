@@ -50,7 +50,7 @@ def prov(modell, upl, kalla, dag, hh, steg):
         print(f"    rutnät {ni}x{nj}, första punkt {la1}/{lo1}, msl {v.min()/100:.0f}-{v.max()/100:.0f} hPa, nummer {r.get('number')}")
     return len(rader)
 for modell in ["ifs", "aifs-ens"]:
-    for dag, hh in [(nu.strftime("%Y%m%d"), "00"), ((nu - timedelta(days=1)).strftime("%Y%m%d"), "12")]:
+    for dag, hh in [((nu - timedelta(days=1)).strftime("%Y%m%d"), "12")]:
         ok = None
         for kalla in ["ecmwf", "aws"]:
             for steg in ([120, 360] if modell == "ifs" else [120, 360]):
@@ -60,13 +60,23 @@ for modell in ["ifs", "aifs-ens"]:
             try: prov("ifs", "0p1", "ecmwf", dag, hh, 120)
             except Exception as e: print("  0p1 fel", e)
         break
+st, d, s_ = get(BASER["ecmwf"] + (nu - timedelta(days=1)).strftime("%Y%m%d") + "/12z/ifs/0p25/enfo/"); print("ifs enfo 12z filer:", st, re.findall(r'href="[^"]*?/([^"/]+)"', d.decode(errors="ignore"))[:12])
+st, d, s_ = get(BASER["ecmwf"] + (nu - timedelta(days=1)).strftime("%Y%m%d") + "/12z/aifs-ens/0p25/enfo/"); print("aifs enfo 12z filer:", st, re.findall(r'href="[^"]*?/([^"/]+)"', d.decode(errors="ignore"))[:12])
 print("\n=== 2) dynamical.org AIFS ENS ===")
+try:
+    import dynamical_catalog
+    for f in ["list", "list_datasets", "catalog", "datasets"]:
+        if hasattr(dynamical_catalog, f): x = getattr(dynamical_catalog, f); print("katalog", f, ":", x() if callable(x) else x)
+    for namn in ["ecmwf-ifs-ens-forecast-15-day-0-25-degree", "ecmwf-ifs-ens-forecast", "ecmwf-ifs-ens-forecast-0-25-degree"]:
+        try: d2 = dynamical_catalog.open(namn, chunks=None); print("IFS ENS finns:", namn, dict(d2.sizes), "senaste", d2.init_time.values[-2:], list(d2.data_vars)[:20]); break
+        except Exception as e: print("ej", namn, str(e)[:120])
+except Exception as e: print("katalogfel", e)
 try:
     import dynamical_catalog, xarray as xr, numpy as np
     t0 = time.time(); ds = dynamical_catalog.open("ecmwf-aifs-ens-forecast", chunks=None); print(f"öppnad på {time.time()-t0:.1f} s")
     print(ds)
     v = ds["pressure_reduced_to_mean_sea_level"]; print("chunks/encoding:", v.encoding.get("chunks"), v.encoding.get("preferred_chunks"))
-    it = ds.init_time.values[-3:]; print("senaste init_time:", it, "nu:", nu.isoformat())
+    it = ds.init_time.values[-3:]; print("senaste init_time:", it, "nu:", nu.isoformat(), "inläst längd:", ds.ingested_forecast_length.values[-3:])
     for idx in [-1, -2]:
         try:
             t0 = time.time(); u = v.isel(init_time=idx).sel(latitude=slice(72, 54), longitude=slice(4, 32))
