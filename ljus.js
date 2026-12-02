@@ -285,15 +285,23 @@ function ljHorisontBild(obs, hz, d0, sh, mh) {
   s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Y(0) + "' y2='" + Y(0) + "' stroke='#1e293b' stroke-width='0.8'/>";
   for (let h = 0; h <= hmax; h += hmax > 20 ? 10 : 5) s += "<text x='" + (m.v - 4) + "' y='" + (Y(h) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + h + "°</text>";
   for (const [az, n] of [[0, "N"], [90, "Ö"], [180, "S"], [270, "V"], [360, "N"]]) s += "<text x='" + X(az) + "' y='" + (H - m.n + 13) + "' font-size='10' text-anchor='middle' fill='#475569'>" + n + "</text>";
-  const bana = (b, farg) => { let seg = [], ut = "";
-    for (let t = +d0; t <= +d0 + 86400e3; t += 600e3) { const d = new Date(t), e = A.Equator(b, d, obs, true, true), h = A.Horizon(d, obs, e.ra, e.dec, "normal");
-      if (h.altitude < hmin || (seg.length && Math.abs(h.azimuth - seg[seg.length - 1][2]) > 180)) { if (seg.length > 1) ut += "<polyline points='" + seg.map(q => q[0] + "," + q[1]).join(" ") + "' fill='none' stroke='" + farg + "' stroke-width='2'/>"; seg = []; }
-      if (h.altitude >= hmin) seg.push([X(h.azimuth).toFixed(1), Y(h.altitude).toFixed(1), h.azimuth]); }
-    if (seg.length > 1) ut += "<polyline points='" + seg.map(q => q[0] + "," + q[1]).join(" ") + "' fill='none' stroke='" + farg + "' stroke-width='2'/>"; return ut; };
+  // banan ritas för ±12 h runt vald tid (inte UTC-dygnet, som klöv passager över midnatt); en passage som pågår vid fönstrets kant
+  // följs tills kroppen går under hmin (högst 6 h extra), och vid N (0/360°) delas linjen med interpolerade kantpunkter
+  const tm = LJ.t || +d0 + 43200e3, f0 = tm - 12 * 3600e3, f1 = tm + 12 * 3600e3;
+  const bana = (b, farg) => { const segs = [], inne = new Set(); let seg = null, fore = null, pass = 0;
+    const pos = t => { const d = new Date(t), e = A.Equator(b, d, obs, true, true), h = A.Horizon(d, obs, e.ra, e.dec, "normal"); return [h.azimuth, h.altitude]; };
+    for (let t = f0 - 6 * 3600e3; t <= f1 + 6 * 3600e3; t += 300e3) { const p = pos(t);
+      if (p[1] < hmin) { if (seg) segs.push(seg); seg = null; fore = p; continue; }
+      if (!seg) { pass++; seg = { p: [], id: pass }; }
+      else if (Math.abs(p[0] - fore[0]) > 180) { const upp = fore[0] > p[0], a1 = p[0] + (upp ? 360 : -360), k = ((upp ? 360 : 0) - fore[0]) / (a1 - fore[0]), hk = fore[1] + k * (p[1] - fore[1]);
+        seg.p.push([upp ? 360 : 0, hk]); segs.push(seg); seg = { p: [[upp ? 0 : 360, hk]], id: pass }; }
+      seg.p.push(p); if (t >= f0 && t <= f1) inne.add(pass); fore = p; }
+    if (seg) segs.push(seg);
+    return segs.filter(q => inne.has(q.id) && q.p.length > 1).map(q => "<polyline points='" + q.p.map(a => X(a[0]).toFixed(1) + "," + Y(a[1]).toFixed(1)).join(" ") + "' fill='none' stroke='" + farg + "' stroke-width='2'/>").join(""); };
   s += bana(A.Body.Sun, "#f59e0b") + bana(A.Body.Moon, "#64748b");
   if (sh.altitude >= hmin) s += "<circle cx='" + X(sh.azimuth) + "' cy='" + Y(sh.altitude) + "' r='5' fill='#f59e0b' stroke='#fff'/>";
   if (mh.altitude >= hmin) s += "<circle cx='" + X(mh.azimuth) + "' cy='" + Y(mh.altitude) + "' r='5' fill='#cbd5e1' stroke='#334155'/>";
-  s += "</svg><div class='dim' style='font-size:12px'>Horisont ur modellterrängen (2,5 km, 150 km ut) med solens (orange) och månens (grå) bana under UTC-dygnet; prickarna = vald tid. Grov: smala dalar och branter nära punkten syns inte.</div>";
+  s += "</svg><div class='dim' style='font-size:12px'>Horisont ur modellterrängen (2,5 km, 150 km ut) med solens (orange) och månens (grå) bana ±12 h runt vald tid (hela pågående passager); prickarna = vald tid. Grov: smala dalar och branter nära punkten syns inte.</div>";
   ruta.innerHTML = s;
 }
 
