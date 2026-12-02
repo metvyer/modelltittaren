@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESSV 020500Z 0206/0215 21016KT 9999 SCT007 BKN040 TEMPO 0206/0211 BKN006 TEMPO 0208/0215 21020G30KT BECMG 0211/0213 7000 -RA BKN007 TEMPO 0212/0215 4000 -RA BR BKN004",
+ "motivering": "Visby ligger i kanten av stratusområdet. Senaste timmen har låga moln drivit in (SCT007–BKN006) i sydvästlig vind runt 16–18 kt, utan rapporterade byar. Ensemblen har inga låga moln före 11Z, men observationerna visar att fukten redan finns. Därför ger jag SCT007 i grundläget och TEMPO BKN006 under förmiddagen. Ensemblen ökar vinden till 16–17 kt med byar på 27–31 kt från 09Z. Byarna lägger jag i TEMPO och inte i grundläget, eftersom en by i TAF:en som inte rapporteras i METAR vid medelvind över 15 kt annars skulle kräva AMD. Regnet kommer enligt ensemblen 11–13Z (60–80 %) och basen sjunker sedan till 700–800 ft. Med tanke på att modellen i dag ligger för högt med basen överallt i regionen tar jag med TEMPO BKN004 och 4000 m i regn och dis mot slutet av perioden. Största osäkerheten är hur snabbt stratusen breder ut sig över ön på förmiddagen."
+}

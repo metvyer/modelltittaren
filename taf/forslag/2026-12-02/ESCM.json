@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESCM 020500Z 0206/0215 19010KT 3000 -DZ BR OVC002 TEMPO 0206/0215 1500 DZ BR OVC001 PROB30 TEMPO 0206/0210 0900 DZ BR OVC001 BECMG 0209/0211 -RA BR",
+ "motivering": "Uppsala ligger under ett tjockt stratustäcke i fuktig sydvästlig luft. Under natten har det växlat mellan OVC001 och OVC002 med duggregn och dis, och sikten har legat mellan 1300 och 4900 m. Ensemblen har molnbasens median på 300–550 ft och sikt runt 5 km på förmiddagen. Den ligger alltså klart för högt och för optimistiskt jämfört med METAR, VViS (Drälinge 1300 m) och grannstationerna Film och Sala (bas 30–70 m). Därför lägger jag grundläget på 3000 m och OVC002, vilket täcker intervallen 3000–4999 m och 200–499 ft där de flesta observationerna hamnat. TEMPO 1500 OVC001 täcker skurarna av tätare duggregn med bas under 200 ft, och PROB30 TEMPO 0900 fångar den sämsta sikt som förekom i natt. Duggregnet har rapporterats som måttligt (DZ), så det står med i TEMPO för att undvika AMD på väder. Regnområdet i väster når fram omkring 09–11Z enligt ensemblen (80–90 %), men det är lätt regn och väntas inte lyfta molnen nämnvärt. Mot eftermiddagen sjunker ensemblens bas igen. Största osäkerheten är sikten, som pendlar kraftigt kring gränserna 1500 och 3000 m."
+}

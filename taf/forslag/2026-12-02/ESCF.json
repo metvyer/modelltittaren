@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESCF 020500Z 0206/0215 20010KT 9999 OVC008 TEMPO 0206/0210 BKN010 TEMPO 0208/0215 4000 -RA BKN005 PROB30 TEMPO 0211/0215 BKN004",
+ "motivering": "Malmen har haft OVC008–010 i hela natt med god sikt, och SMHI mäter basen till 270 m. Grannarna Skavsta, Örebro och Kalmar ligger på 500–700 ft. Ensemblen ger en median på 1700–4000 ft på morgonen och 1000–1200 ft på eftermiddagen, alltså klart för högt. Jag följer därför observationerna med OVC008 i grundläget, vilket täcker intervallet 500–999 ft. Basen har periodvis legat på 1000–1200 ft, och det täcks av TEMPO BKN010 under morgonen, där jag taktiskt valt den nedre gränsen för nästa intervall. Regnbandet över Vänern och Västergötland ger enligt ensemblen 50–60 % risk för regn från 07–08Z och framåt. Det är lätt regn som tillfälligt kan ge 4000 m sikt och lägre bas. Mot eftermiddagen sänker ensemblen basen. Med modellens höga bias i åtanke tar jag med PROB30 TEMPO BKN004. Största osäkerheten är hur mycket regn som når hit, eftersom bandet rör sig långsamt österut."
+}

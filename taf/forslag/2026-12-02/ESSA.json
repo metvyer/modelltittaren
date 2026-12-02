@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-02",
+ "utfardad": "020500Z",
+ "korning": "20261202T00Z",
+ "taf": "TAF ESSA 020500Z 0206/0215 20010KT 9999 OVC004 TEMPO 0206/0209 3000 BR OVC003 PROB30 TEMPO 0207/0211 BKN005 BECMG 0209/0211 6000 -RA TEMPO 0210/0215 3000 RA BR",
+ "motivering": "Arlanda har haft OVC003–005 hela natten med dis och sikt ned till 2700 m kring midnatt, men senaste timmarna 9999. Ensemblens molnbas ligger kring 550–1000 ft på förmiddagen, vilket är 200–500 ft högre än observerat. Grannarna Bromma (OVC004) och Uppsala (OVC001–002) visar att stratusen sitter kvar i regionen. Därför sätter jag OVC004 som grundläge, så att hela intervallet 200–499 ft täcks. Ensemblen lyfter basen till 1000 ft eller mer runt 08–11Z, vilket jag inte tror fullt ut. Ett lyft till 500 ft eller strax däröver är dock möjligt, och det får en PROB30 TEMPO BKN005, där jag taktiskt valt intervallets nedre gräns. Regnet från väster når fram 09–11Z (ensemblen 80–90 %). Det är mest lätt regn med god sikt, men tillfälligt måttligt regn och dis kan ge 3000 m. Mot 15Z ökar sannolikheten för bas under 500 ft igen. Största osäkerheten är om stratusen tillfälligt sjunker under 200 ft på morgonen, som i Uppsala."
+}
