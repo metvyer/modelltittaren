@@ -441,7 +441,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   .frimModal { position: fixed; inset: 4vh 3vw; z-index: 60; background: #fff; color: #111; border: 1px solid #94a3b8; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; } .frimModal[hidden] { display: none; }
   .frimHuvud { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
   .frimRut { overflow: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; } .frim { margin: 0; border: 2px solid #cbd5e1; border-radius: 5px; background: #f8fafc; } .frim svg { width: 100%; display: block; aspect-ratio: 47 / 54; }
-  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .brisOm summary { cursor: pointer; font-weight: 600; } .brisOm p { margin: 4px 0; } .klKort { text-align: left; font-size: 12px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #111; cursor: pointer; min-width: 150px; font-weight: 400; } .klKort.vald { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
+  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .ltPrick { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin: 0 2px 0 6px; vertical-align: -1px; border: 1px solid #fff; box-shadow: 0 0 0 1px #94a3b8; } .brisOm summary { cursor: pointer; font-weight: 600; } .brisOm p { margin: 4px 0; } .klKort { text-align: left; font-size: 12px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #111; cursor: pointer; min-width: 150px; font-weight: 400; } .klKort.vald { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
   #brisKlVal[hidden] { display: none !important; }
   .brishamt.pagar { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 8px; }
   .brisskala span { display: inline-block; padding: 0 5px; margin-right: 2px; border-radius: 3px; font-size: 12px; color: #111; }
@@ -547,7 +547,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -615,11 +615,17 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="pkontroller">
       <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button><button class="sek liten" id="brisFrimKnapp" title="Alla medlemmar som små kartor bredvid varandra (marktryck). I klusterläge sorterade och färgade efter kluster.">Frimärken</button></div></div>
       <div id="brisKlVal" hidden style="display:contents">
+        <div class="falt"><label for="brisKlVar">Klustra på</label><select id="brisKlVar" title="Marktryck över Skandinavien (alla tre modellerna) eller 500 hPa-höjd över ett större område, ca 15°V–40°O och 50–75°N (bara AIFS och IFS – Bris saknar 500 hPa)"><option value="p">Marktryck</option><option value="z">500 hPa (AIFS/IFS)</option></select></div>
         <div class="falt" hidden><label for="brisKlSet">Modeller</label><select id="brisKlSet"></select></div>
         <div class="falt"><label for="brisKlF">Tidsfönster</label><select id="brisKlF"></select></div>
         <div class="falt"><label for="brisKlT">Tid i fönstret</label><div class="rad"><button class="sek liten" id="brisKlBak">◀</button><select id="brisKlT"></select><button class="sek liten" id="brisKlFram">▶</button></div></div>
       </div>
     </div>
+    <div class="pkontroller">
+      <div class="falt"><label for="brisLt">Lågtryck (alla medlemmar)</label><select id="brisLt" title="Lågtryckscentra från varje medlem som prickar, eller spår ±12 h kring vald tid med andelen medlemmar som har ett lågtryck inom 300 km. Räknas på marktrycket (40 km-rutnätet)."><option value="av">Av</option><option value="centra">Centra (prickar)</option><option value="spar">Spår + sannolikhet 24 h</option></select></div>
+      <div class="falt"><label for="brisLtGr">Djup</label><select id="brisLtGr"><option value="0">alla</option><option value="1000">under 1000 hPa</option><option value="990">under 990 hPa</option><option value="980">under 980 hPa</option><option value="970">under 970 hPa</option></select></div>
+    </div>
+    <p class="karttips" id="brisLtInfo"></p>
     <div class="klKortRad" id="brisKlKort"></div>
     <p class="karttips" id="brisKlInfo"></p>
     <div class="frimModal" id="brisFrim" hidden><div class="frimHuvud"><span id="brisFrimRub">–</span><button class="sek liten" id="brisFrimStang" title="Stäng (Esc)">Stäng ✕</button></div><div class="frimRut" id="brisFrimRut"></div></div>
@@ -630,7 +636,10 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
       Därefter delar k-means in medlemmarna i 2, 3, 4 eller 5 grupper. Antalet väljs efter <b>silhuetten</b> (hur tydligt grupperna skiljer sig, −1 till 1), och varje grupp måste ha minst 8 % av medlemmarna (minst 4). Under 0,15 visas en huvudutveckling i stället; över ca 0,25 är grupperna tydliga.
       Kartan visar den medlem som ligger närmast gruppens mitt – ett riktigt modellfält, inte ett utsmetat medel.</p><p>
       <b>Alla modeller</b> klustrar Bris, AIFS och IFS tillsammans (senaste körningen av var, matchade på giltig tid). Hamnar en modell nästan ensam i en grupp beror det oftast på att modellerna skiljer sig åt, inte på att vädret har två lika troliga utfall – jämför då med raderna för varje modell för sig.
-      Klicka på ett kort i en annan rad för att se samma dag i den modellens klustring.</p></details>
+      Klicka på ett kort i en annan rad för att se samma dag i den modellens klustring.</p><p>
+      <b>500 hPa</b> (bara AIFS och IFS – Bris har inga höjdfält) klustras på samma sätt men över ett större område, ungefär 15°V–40°O och 50–75°N med 60 km mellan punkterna, eftersom tråg och ryggar uppströms styr vädret här några dagar senare. Det ger stabilare grupper längre fram, men kan dela på skillnader som aldrig når Skandinavien.</p></details>
+    <details class="brisOm"><summary>Så hittas lågtrycken</summary><p>
+      I varje medlems marktryck (40 km-rutnätet, lätt utjämnat) räknas ett lågtryck där trycket är lägst inom ca 240 km och minst 1,5 hPa under omgivningen. <b>Centra</b> visar alla medlemmars lågtryck vid vald tid – ligger prickarna på rad längs en bana betyder det oftast samma lågtryck med olika fart. <b>Spår</b> följer varje lågtryck 6 h i taget (närmaste lågtryck inom 700 km) från 12 h före till 12 h efter vald tid; färgen på kartan är andelen medlemmar som har ett lågtryckscentrum inom 300 km någon gång under de 24 timmarna. Idén kommer från ECMWF:s cyklonprodukter, men här utan frontvågor och med grövre rutnät.</p></details>
     <dl class="info"><dt>Körning</dt><dd id="brisInfo">–</dd><dt>Status</dt><dd id="brisStatus">–</dd></dl>
     <div class="forklaring">Isobarerna är <b>medlemmarnas medelvärde</b> – det jämnar ut djupa lågtryck när medlemmarna är oense om läget, så titta på spridningen samtidigt.
       Bris och AIFS är AI-modeller, IFS är ECMWF:s fysikmodell; ingen av dem har byvind, sikt eller molnbas här. AIFS/IFS visas i 20 km rutor (0,25° omräknat till kartan). <span id="brisKalla"></span></div>
@@ -3227,7 +3236,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
-<script src="bris.js?v=20261202-1100"></script>
+<script src="bris.js?v=20261202-1000b"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
 <script src="exp.js?v=20261130-1415"></script>

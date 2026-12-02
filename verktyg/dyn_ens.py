@@ -20,7 +20,7 @@ import gzip, json, math, os, subprocess, sys, time
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kluster_rut import Medlemmar, sampla   # 2/12: medlemsfält för klustringen
+from kluster_rut import Medlemmar, sampla, K5, punkter   # 2/12: medlemsfält för klustringen (+ 500 hPa på K5)
 
 DATASET = {"aifs": "ecmwf-aifs-ens-forecast", "ifs": "ecmwf-ifs-ens-forecast-15-day-0-25-degree"}
 NAMN = {"aifs": "ECMWF AIFS ENS", "ifs": "ECMWF IFS ENS"}
@@ -48,6 +48,7 @@ def franRuta(fx, fy):
 
 def main():
     import dynamical_catalog
+    dynamical_catalog.identify("Modelltittaren (metvyer.github.io/modelltittaren)")   # frivillig märkning som dynamical.org ber om
     modell = os.environ.get("MODELL", "aifs"); vad = os.environ.get("VAD", "p"); dtg_in = os.environ.get("DTG", "")
     if modell not in DATASET: print("okänd modell", modell); return 1
     vad = vad if vad in ("p", "nb", "bada") else "p"
@@ -132,6 +133,20 @@ def main():
             ks = np.where(np.isfinite(sprid), np.clip(np.round(sprid * 100), 0, 65534), 65535).astype("<u2")
             ladda_upp(f"p_{i}.bin.gz", km.tobytes() + ks.tobytes(), i, "p", skriv=(i % 4 == 3 or i == len(sex) - 1))
         MP.spara(); skriv_index(); print(f"  tryck klart ({time.time() - t0:.0f} s)", flush=True); del v
+        # 2/12: 500 hPa geopotentialhöjd för alla medlemmar på K5 (bara medlemsfält, för klustring och frimärken)
+        try:
+            PX, PY = punkter(K5); LA5, LO5 = franRuta(PX, PY)
+            t1 = time.time()
+            a5 = ds["geopotential_height_500hpa"].isel(init_time=ii).sel(latitude=slice(float(LA5.max()) + 0.5, float(LA5.min()) - 0.5), longitude=slice(float(LO5.min()) - 0.5, float(LO5.max()) + 0.5))
+            lat5 = a5.latitude.values.astype(float); lon5 = a5.longitude.values.astype(float); v5 = a5.values.astype(np.float32)
+            print(f"  geopotential_height_500hpa: {v5.shape} på {time.time() - t1:.1f} s, {v5.nbytes / 1e6:.0f} MB uppackat", flush=True)
+            fi = (lat5[0] - LA5) / (lat5[0] - lat5[1]); fj = (LO5 - lon5[0]) / (lon5[1] - lon5[0])
+            i0 = np.clip(np.floor(fi).astype(int), 0, len(lat5) - 2); j0 = np.clip(np.floor(fj).astype(int), 0, len(lon5) - 2)
+            w5 = (i0, j0, np.clip(fi - i0, 0, 1), np.clip(fj - j0, 0, 1))
+            MZ = Medlemmar(modell, dtg, "z", 1.0)
+            for i, k in enumerate(sex): MZ.lagg(i, interp(v5[k], w5))           # (medl, punkter) meter
+            MZ.spara(); del v5
+        except Exception as e: print("  500 hPa gick inte:", e, flush=True)
     if vad in ("nb", "bada"):
         lat, lon, v = utsnitt("precipitation_surface"); w = vikter(lat, lon); MN = Medlemmar(modell, dtg, "n", 0.1)
         for i, k in enumerate(sex):

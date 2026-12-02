@@ -10,14 +10,23 @@ import io, os, subprocess
 import numpy as np
 
 KL = dict(x0=100, y0=100, s=16, nx=47, ny=54)
+# 2/12: 500 hPa-rutnätet (bara AIFS/IFS) - större, ungefär 15°V-40°O, 50-75°N, var 24:e kartruta (60 km) = 66 x 51 punkter.
+K5 = dict(x0=-420, y0=-60, s=24, nx=66, ny=51)
 E = "https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"
 FX, FY = np.meshgrid(KL["x0"] + KL["s"] * np.arange(KL["nx"]), KL["y0"] + KL["s"] * np.arange(KL["ny"]))
 FX, FY = FX.ravel().astype(float), FY.ravel().astype(float)
 
 
-def sampla(a, gx0, gy0, gs):
-    """a = (medlemmar, ny, nx) på ett kartrutnät med hörn (gx0, gy0) och steg gs -> (medlemmar, punkter), bilinjärt."""
-    fx = (FX - gx0) / gs; fy = (FY - gy0) / gs
+def punkter(G):
+    gx, gy = np.meshgrid(G["x0"] + G["s"] * np.arange(G["nx"]), G["y0"] + G["s"] * np.arange(G["ny"]))
+    return gx.ravel().astype(float), gy.ravel().astype(float)
+
+
+def sampla(a, gx0, gy0, gs, mal=None):
+    """a = (medlemmar, ny, nx) på ett kartrutnät med hörn (gx0, gy0) och steg gs -> (medlemmar, punkter), bilinjärt.
+    mal = annat målrutnät (t.ex. K5) i stället för KL."""
+    PX, PY = punkter(mal) if mal else (FX, FY)
+    fx = (PX - gx0) / gs; fy = (PY - gy0) / gs
     ny, nx = a.shape[-2:]
     i0 = np.clip(np.floor(fy).astype(int), 0, ny - 2); j0 = np.clip(np.floor(fx).astype(int), 0, nx - 2)
     ty = np.clip(fy - i0, 0, 1); tx = np.clip(fx - j0, 0, 1)

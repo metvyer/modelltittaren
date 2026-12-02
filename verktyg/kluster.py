@@ -23,21 +23,23 @@ import gzip, io, json, os, sys
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kluster_rut import KL, aws
+from kluster_rut import KL, K5, aws
 
 MODELLER = ["bris", "aifs", "ifs"]
 FONSTER = [(1, 36, 72), (2, 84, 120), (3, 132, 192), (4, 204, 288)]
 B = "s3://modelltittaren-data/"
 
 
-def las_modell(m):
+def las_modell(m, typ="p"):
+    """typ p = marktryck (KL, med nederbörd), z = 500 hPa geopotentialhöjd (K5, bara AIFS/IFS)."""
     if aws("cp", B + m + "/index.json", f"ut/kl_{m}.json").returncode: return None
     idx = json.load(open(f"ut/kl_{m}.json", encoding="utf-8"))
     for dtg in sorted(idx.get("korningar", {}), reverse=True):
         K = idx["korningar"][dtg]
-        if aws("cp", f"{B}{m}/{dtg}/medl_p.npz", f"ut/kl_{m}_p.npz").returncode: continue
-        z = np.load(f"ut/kl_{m}_p.npz"); ut = {"m": m, "dtg": dtg, "ref": K["ref"], "tider": K["tider"],
+        if aws("cp", f"{B}{m}/{dtg}/medl_{typ}.npz", f"ut/kl_{m}_{typ}.npz").returncode: continue
+        z = np.load(f"ut/kl_{m}_{typ}.npz"); ut = {"m": m, "dtg": dtg, "ref": K["ref"], "tider": K["tider"],
               "p": {int(i): z["v"][k] for k, i in enumerate(z["i"])}, "n": {}}
+        if typ == "z": print(f"{m} {dtg}: 500 hPa {len(ut['p'])} tider", flush=True); return ut
         if not aws("cp", f"{B}{m}/{dtg}/medl_n.npz", f"ut/kl_{m}_n.npz").returncode:
             zn = np.load(f"ut/kl_{m}_n.npz"); ut["n"] = {int(i): zn["v"][k] for k, i in enumerate(zn["i"])}
         print(f"{m} {dtg}: tryck {len(ut['p'])} tider, nederbörd {len(ut['n'])} tider", flush=True)
@@ -73,7 +75,7 @@ def silhuett(X, lab):
     return float(np.mean(s))
 
 
-def klustra(delar, namn, base):
+def klustra(delar, namn, base, G=KL, skala=0.1):
     """delar = lista av modeller (las_modell); base = referenstid (ms) för fönstren."""
     ut_f, binar = [], {}
     for nr, h0, h1 in FONSTER:
@@ -83,7 +85,7 @@ def klustra(delar, namn, base):
             idx = [d["tider"].index(t) if t in d["tider"] else -1 for t in giltiga]
             if min(idx) < 0 or any(i not in d["p"] for i in idx): continue
             P = np.stack([d["p"][i] for i in idx]).astype(float)      # (tider, medl, punkter)
-            P[P >= 65535] = np.nan; P *= 0.1
+            P[P >= 65535] = np.nan; P *= skala
             ok = ~np.isnan(P).any(axis=(0, 2))
             N = np.stack([d["n"][i] if i in d["n"] else np.full_like(d["p"][i], 65535) for i in idx]).astype(float) if d["n"] else None
             for mm in np.where(ok)[0]:
@@ -111,12 +113,12 @@ def klustra(delar, namn, base):
             for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1; vilka.setdefault(vem[q][0], []).append(vem[q][1])
             kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per, "vilka": vilka})
             repf = np.array(rader[rep]).reshape(len(giltiga), -1)
-            fp = np.where(np.isfinite(repf), np.clip(np.round(repf * 10), 0, 65534), 65535).astype("<u2")
+            fp = np.where(np.isfinite(repf), np.clip(np.round(repf / skala), 0, 65534), 65535).astype("<u2")
             nbs = [nb[q] for q in med if nb[q] is not None]
             if nbs:
                 A = np.stack(nbs); A[A >= 65535] = np.nan; A *= 0.1                  # (medl, tider, punkter) mm
                 frac = np.where(np.isnan(A).all(0), 255, np.round(100 * np.nansum(A >= 1.0, axis=0) / np.maximum(1, np.sum(np.isfinite(A), axis=0)))).astype(np.uint8)
-            else: frac = np.full((len(giltiga), KL["nx"] * KL["ny"]), 255, np.uint8)
+            else: frac = np.full((len(giltiga), G["nx"] * G["ny"]), 255, np.uint8)
             blob.append(fp.tobytes() + frac.tobytes())
         ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y),
                      "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl})
@@ -154,6 +156,29 @@ def main():
             finns.add(i)
         index["frimarken"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
         print(f"  frimärken {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+    # 2/12: 500 hPa (bara AIFS/IFS) på K5; set "aifsz", "ifsz", "allaz"; frimärken <modell>/<dtg>/z_<i>.bin.gz (uint16 meter)
+    dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
+    for d in dz:
+        f, b = klustra([d], d["m"] + "z", d["ref"], K5, 1.0); index["set"][d["m"] + "z"] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
+    if len(dz) > 1:
+        base = max(d["ref"] for d in dz)
+        f, b = klustra(dz, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
+    index["rutnat5"] = K5; index["frimarkenz"] = {}
+    gammalz = {}
+    if os.path.exists("ut/kl_gammal.json"):
+        try: gammalz = json.load(open("ut/kl_gammal.json", encoding="utf-8")).get("frimarkenz", {})
+        except Exception: gammalz = {}
+    for d in dz:
+        g = gammalz.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        for i, a in sorted(d["p"].items()):
+            if i not in finns:
+                fil = f"ut/kluster/z_{d['m']}_{i}.bin.gz"
+                with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
+                if aws("cp", fil, f"{B}{d['m']}/{d['dtg']}/z_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
+                nya += 1
+            finns.add(i)
+        index["frimarkenz"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
+        print(f"  frimärken 500 hPa {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
     aws("rm", "--recursive", B + "kluster/")
     for namn, data in alla_bin.items():
         with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)
