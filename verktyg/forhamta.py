@@ -430,6 +430,8 @@ SV_PARAM = {
             "tabell": _trapp([[0, 200, 10], [250, 1000, 50], [1100, 5000, 100], [5500, 20000, 500], [25000, 25000, 1]])},
     # 25/11 (Jakob): nederbord ARET OM (forut bara i vintergruppen) - 5 km, ackumulerad summa i 16 bitar (0,1 mm)
     "nb": {"var": "precipitation_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.1, "bitar": 16, "s": 2},
+    # 2/12 (Jakob): MEPS nederbördstyp som kod 0-7 (255 = ingen nederbörd), 5 km. Sidan gör om till regn/snöblandat/snö/underkylt.
+    "ptyp": {"var": "precipitation_type", "konv": lambda v: v, "tabell": None, "steg": 1, "s": 2},
 }
 
 

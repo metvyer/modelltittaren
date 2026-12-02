@@ -35,6 +35,14 @@ const PPARAM = {
   medel: { namn: "Medelhöga moln", var: "medium_type_cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 5, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
   hog:   { namn: "Höga moln", var: "high_type_cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 5, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
   tot:   { namn: "Total molnmängd", var: "cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 7, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
+  // 2/12 (Jakob "Kör"): NEDERBÖRDSTYP ur MEPS precipitation_type (0 duggregn, 1 regn, 2 snöblandat, 3 snö, 4 underkylt duggregn,
+  // 5 underkylt regn, 6 graupel/iskorn, 7 hagel; ingen nederbörd = fyllnadsvärde). Fyra "ja/nej"-parametrar: 1 = medlemmen har
+  // den typen den timmen, 0 = annan typ eller ingen nederbörd. Sannolikheten = andel medlemmar med typen någon gång i perioden.
+  // Förhämtningen sparar koden en gång (ptyp_<t>) - kalla/ind säger hur den görs om till ja/nej här.
+  ptRegn:  { namn: "Nederbördstyp: regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [0, 1], enhet: "", konv: v => (isFinite(v) && [0, 1].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptBland: { namn: "Nederbördstyp: snöblandat", var: "precipitation_type", kalla: "ptyp", ind: [2], enhet: "", konv: v => (isFinite(v) && Math.round(v) === 2 ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptSno:   { namn: "Nederbördstyp: snö (även graupel)", var: "precipitation_type", kalla: "ptyp", ind: [3, 6], enhet: "", konv: v => (isFinite(v) && [3, 6].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptUnder: { namn: "Nederbördstyp: underkylt regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [4, 5], enhet: "", konv: v => (isFinite(v) && [4, 5].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
   dimma: { namn: "Dimma (modellens dimandel)", var: "fog_area_fraction", enhet: "%", konv: v => Math.min(100, (v > 1.5 ? v : v * 100)), villkor: "≥", agg: "max", std: 50, snabb: [10, 30, 50, 70, 90], bitar: 8, steg: 1 },
   // 20/11 kvall (test P): 0-gradersnivan finns BARA for medlem 0 i ensemblefilen - sidan visar da medlem 0 automatiskt
   noll:  { namn: "0-gradersnivå", var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
@@ -88,6 +96,7 @@ const PKLASS = [[5, "#fde68a"], [10, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"
 const VKLASS = {
   by:   [10, 15, 20, 25, 32, 35, 45, 50],
   nb:   [0.1, 0.5, 1, 5, 10, 20, 40],
+  ptRegn: [1], ptBland: [1], ptSno: [1], ptUnder: [1],
   sikt: [10000, 5000, 3000, 1500, 800, 300],
   bas:  [1500, 1000, 500, 300, 200, 100],
   t0: [5, 2, 0, -5, -10, -20],
@@ -696,8 +705,9 @@ const svS = (idx, v) => (idx && idx.vs && idx.vs[v]) || (idx && idx.s) || 2;
 async function svFas(o, sakn) {
   let idx = await svIndex();
   if (idx && idx.dtg !== o.dtg && (idx.korningar || []).includes(o.dtg)) idx = await svIndexKor(o.dtg);   // 23/11: aldre korning ur R2
-  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(o.v) || o.s % svS(idx, o.v)) return { antal: 0 };
-  const S = svS(idx, o.v), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
+  const KV = PPARAM[o.v].kalla || o.v, IND = PPARAM[o.v].ind;   // 2/12: nederbördstypen ligger i en gemensam fil (ptyp)
+  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || o.s % svS(idx, KV)) return { antal: 0 };
+  const S = svS(idx, KV), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
   const r = svRektangel(o.s, idx);
   // 20/11 kvall: som snabbfasen - overlappar omradet rutan bara delvis tas den delen harifran (andelen = tackt)
   if (o.y1 < r.y0 || o.y0 > r.y1 || o.x1 < r.x0 || o.x0 > r.x1) return { antal: 0 };
@@ -711,7 +721,8 @@ async function svFas(o, sakn) {
   let antal = 0, kb = 0; const lad = [];
   for (const t of tider) {
     status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");
-    const d0 = await svFil(o.dtg, o.v, t, idx.bas); if (!d0) continue;
+    let d0 = await svFil(o.dtg, KV, t, idx.bas); if (!d0) continue;
+    if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
     const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NY * NX) continue;
     kb += d0.gzKb || 0;
     let arr = d;
@@ -1759,6 +1770,14 @@ function favKnappar() {
   const vb_ = $("favVinter"); vb_.textContent = "";
   for (const [k, n] of FAV_VINTER) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.k = k; b.textContent = n;
     setTimeout(() => { if (typeof KOMBO !== "undefined" && KOMBO[k]) b.title = KOMBO[k].text(KOMBO[k].A ? KOMBO[k].A.std : 0, KOMBO[k].B.std) + " – förhämtat 15 okt–31 mars (10 km), annars från met.no när du trycker"; }, 0); b.addEventListener("click", () => favVinter(k)); vb_.appendChild(b); }
+  // 2/12: nederbördstyp - fyra knappar (sannolikhet för typen någon gång i perioden) + MEPS-typkartan i Karta MBR0
+  const pt = $("favPtyp"); if (pt) { pt.textContent = "";
+    for (const [v, t] of [["ptRegn", "Regn"], ["ptBland", "Snöblandat"], ["ptSno", "Snö"], ["ptUnder", "Underkylt"]]) {
+      const b = document.createElement("button"); b.className = "sek liten"; b.dataset.v = v; b.dataset.g = "1"; b.textContent = t;
+      b.title = "Sannolikhet för " + PPARAM[v].namn.split(": ")[1] + " någon gång i perioden (MEPS nederbördstyp, andel medlemmar)"; b.addEventListener("click", () => favVal(v, 1)); pt.appendChild(b); }
+    const k = document.createElement("button"); k.className = "sek liten"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp timme för timme i Karta MBR0 (regn, snöblandat, snö, underkylt …)";
+    k.addEventListener("click", () => { if (typeof M0F !== "undefined") { M0F.v = "ptyp"; lagra("mt:m0Param", "ptyp"); } bytLage("m0"); if (typeof m0Uppdatera === "function") setTimeout(() => { M0F.v = "ptyp"; const s_ = $("m0Param"); if (s_) s_.value = "ptyp"; m0Uppdatera(); }, 300); });
+    pt.appendChild(k); }
   for (const [v, id] of [["by", "favBy"], ["sikt", "favSikt"], ["bas", "favBas"], ["nb", "favNb"]]) {
     const box = $(id); if (!box) continue; box.textContent = "";
     // 25/11 (Jakob): MBR0 forst - medlem 000:s varden som farg (forhamtat, laddas direkt)

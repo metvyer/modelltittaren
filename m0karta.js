@@ -10,6 +10,9 @@
 
 const PAL_SEK = ["#dbeafe", "#93c5fd", "#fde68a", "#fbbf24", "#f97316", "#dc2626", "#9f1239", "#581c87"];
 const PAL_TEMP = ["#312e81", "#1d4ed8", "#3b82f6", "#93c5fd", "#e0f2fe", "#fef3c7", "#fdba74", "#f97316", "#dc2626", "#7f1d1d"];
+// 2/12: nederbördstyp (MEPS precipitation_type) - samma färger i Karta MBR0, Favoriter och Sannolikhet
+const PTYP_NAMN = ["duggregn", "regn", "snöblandat", "snö", "underkylt duggregn", "underkylt regn", "graupel/iskorn", "hagel"];
+const PTYP_FARG = ["#86efac", "#16a34a", "#a855f7", "#2563eb", "#fb923c", "#dc2626", "#06b6d4", "#111827"];
 const PAL_MOLN = ["#f1f5f9", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155"];
 const K_ = v => v - 273.15;
 // 22/11 kvall: LINJER I m0. "Linjer ovanpå" kan vara "=" (samma som fältet). Standardlinjerna tänds/släcks per värde
@@ -40,6 +43,10 @@ const M0P = {
   // Nederbörd och moln
   nb:     { g: "Nederbörd och moln", namn: "Nederbörd", var: "precipitation_amount_acc", enh: "mm/h", klass: [0.1, 0.3, 1, 2, 4, 8], diff: true, pal: typeof PAL_NB !== "undefined" ? PAL_NB : undefined, konv: v => v, iso: [0.1, 1, 4] },
   regn:   { g: "Nederbörd och moln", namn: "Regn", var: "integral_of_rainfall_amount_wrt_time", enh: "mm/h", klass: [0.1, 0.3, 1, 2, 4, 8], diff: true, pal: typeof PAL_NB !== "undefined" ? PAL_NB : undefined, konv: v => v, iso: [0.1, 1] },
+  // 2/12 (Jakob "Kör"): MEPS egen nederbördstyp (precipitation_type). Koderna tolkade mot dagens observationer och 2 m-temperaturen:
+  // 0 duggregn, 1 regn, 2 snöblandat, 3 snö, 4 underkylt duggregn, 5 underkylt regn, 6 graupel/iskorn, 7 hagel. Ingen nederbörd = saknas.
+  ptyp:   { g: "Nederbörd och moln", namn: "Nederbördstyp (MEPS)", var: "precipitation_type", enh: "", klass: [0, 1, 2, 3, 4, 5, 6, 7],
+            pal: PTYP_FARG, etik: PTYP_NAMN, konv: v => (isFinite(v) && v >= 0 && v < 20 ? Math.round(v) : NaN), iso: [], isoVal: [] },
   sno:    { g: "Nederbörd och moln", namn: "Snöfall (snö + graupel + hagel, vatten)", var: "snowfall_amount_acc", enh: "mm/h", klass: [0.1, 0.3, 0.5, 1, 2, 4], diff: true, pal: typeof PAL_SNO !== "undefined" ? PAL_SNO : undefined, konv: v => v, iso: [0.1, 1] },
   graupel:{ g: "Nederbörd och moln", namn: "Graupel", var: "integral_of_graupelfall_amount_wrt_time", enh: "mm/h", klass: [0.05, 0.1, 0.3, 1], diff: true, konv: v => v, iso: [0.1] },
   tot:    { g: "Nederbörd och moln", namn: "Total molnmängd", var: "cloud_area_fraction", enh: "/8", klass: [1, 3, 5, 7, 8], pal: PAL_MOLN, konv: v => Math.min(8, (v > 1.5 ? v / 100 : v) * 8), iso: [4, 7] },
@@ -316,6 +323,7 @@ function m0Rita() {
 function m0Forklaring() {
   const f = $("m0Forkl"), pa = M0P[M0F.v], fa = m0Farger(M0F.v); f.textContent = "";
   if (M0F.v === "bas" && typeof basForklaring === "function") basForklaring(f, () => { m0Rita(); m0Forklaring(); }, true);
+  else if (pa.etik) pa.klass.forEach((k, i) => { const sp = document.createElement("span"), ii = document.createElement("i"); ii.style.background = fa[i]; sp.append(ii, pa.etik[i]); f.appendChild(sp); });
   else
   pa.klass.forEach((k, i) => { const sp = document.createElement("span"), ii = document.createElement("i"); ii.style.background = fa[i];
     sp.append(ii, pa.tat && k % pa.tat ? "" : (pa.lagre ? "< " : "≥ ") + k.toLocaleString("sv-SE") + (pa.enh ? " " + pa.enh : "")); if (pa.tat) sp.className = "tat"; f.appendChild(sp); });
@@ -354,9 +362,9 @@ function m0Tips(e) {
   const o = M0F.o, d = M0F.data; if (!o || !d) return false;
   const p = kartPunkt(e), fy = KY - 1 - p.y, y = Math.round((fy - o.y0) / o.s), x = Math.round((p.x - o.x0) / o.s);
   if (y < 0 || y >= o.ny || x < 0 || x >= o.nx) return false;
-  const fmt = (w, pa) => isFinite(w) ? (pa.enh === "ft" || pa.enh === "m" || pa.enh === "FL" || Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(1).replace(".", ",")) + (pa.enh ? " " + pa.enh : "") : "–";
+  const fmt = (w, pa) => isFinite(w) && pa.etik ? pa.etik[w] || String(w) : isFinite(w) ? (pa.enh === "ft" || pa.enh === "m" || pa.enh === "FL" || Math.abs(w) >= 100 ? Math.round(w) : w.toFixed(1).replace(".", ",")) + (pa.enh ? " " + pa.enh : "") : "–";
   const i = y * o.nx + x, pa = M0P[M0F.v];
-  let t = pa.namn + ": " + (isFinite(d[i]) ? fmt(d[i], pa) : M0F.v === "bas" ? "inga moln" : "–");
+  let t = pa.namn + ": " + (isFinite(d[i]) ? fmt(d[i], pa) : M0F.v === "bas" ? "inga moln" : M0F.v === "ptyp" ? "ingen nederbörd" : "–");
   if (M0F.v === "bas" && isFinite(d[i]) && typeof terrH === "function") { const th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); if (isFinite(th)) t += " över marken = " + Math.round(d[i] + th * 3.28084) + " ft över havet (modellens mark " + th + " m)"; }   // 1/12
   if (M0F.v === "isb") { const f = m0Cache.get([M0F.dtg, "isbFL", M0F.t, o.y0, o.y1, o.x0, o.x1].join(":")); if (f && isFinite(f[i])) t += " på FL" + p3(Math.round(f[i] / 5) * 5); }
   if (M0F.v2 && M0F.v2 !== "=" && M0F.data2) t += "\n" + M0P[M0F.v2].namn + ": " + fmt(M0F.data2[i], M0P[M0F.v2]);

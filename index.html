@@ -587,6 +587,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="favrad"><b>Sikt &lt;</b><span id="favSikt"></span></div>
     <div class="favrad"><b>Molnbas &lt;</b><span id="favBas"></span></div>
     <div class="favrad" title="Nederbörd summerad över perioden (Från–Till). Förhämtat året om i 5 km. Timnederbörd är brusig – dra gärna ut perioden till 3–12 h."><b>Nederbörd ≥</b><span id="favNb"></span></div>
+    <div class="favrad" title="MEPS egen nederbördstyp. Knapparna: andel medlemmar som har den typen någon gång i perioden (förhämtat i 5 km). Typkartan: medlem 0 timme för timme."><b>Nederbördstyp</b><span id="favPtyp"></span></div>
     <!-- 25/11: MBR0-linjen - tands vid vald troskel och foljer med; egen troskel i rutan -->
     <div class="favrad" id="favLinjeRad"><b>MBR0-linje</b><button class="sek liten" id="favLinje" aria-pressed="true" title="Medlem 000:s linje (blå) ovanpå sannolikheten. Följer den valda tröskeln – skriv ett annat värde i rutan för att flytta linjen. Över en period: där MBR0 når värdet någon gång (nederbörd: summan).">Visa</button>
       <span class="dim">vid</span> <input id="favLinjeTr" class="koord" inputmode="decimal" style="width:4.5em" title="Linjens tröskel – följer med när du väljer en ny tröskel ovan"> <span id="favLinjeEnh" class="enhet"></span></div>
@@ -3240,9 +3241,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261201-2300"></script>
+<script src="sannolikhet.js?v=20261202-1630"></script>
 <script src="kombo.js?v=20261201-1200"></script>
-<script src="m0karta.js?v=20261201-1230"></script>
+<script src="m0karta.js?v=20261202-1630"></script>
 <script src="taf.js?v=20261201-1545"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
