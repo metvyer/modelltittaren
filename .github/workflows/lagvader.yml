@@ -1,11 +1,11 @@
 # Modelltittaren - LÅGVÄDER (Experiment, 2/12 Jakob): karta var 6:e timme ur ensemblens förhämtade sikt/molnbas
-# + observationer (METAR, SMHI- och FMI-synop) jämförda med modellen. Klar ca 2 h före varje 6-timmarsperiod.
+# + observationer (METAR, SMHI- och FMI-synop) som rättar första perioden. Varannan timme (xx:41 udda timmar).
 # Manuella justeringar (granskning mot satellit/obs) ligger i verktyg/lagvader_just.json och följer med vid nästa körning.
 name: Lågväder
 
 on:
   schedule:
-    - cron: "47 3,9,15,21 * * *"
+    - cron: "41 1-23/2 * * *"   # 2/12 kväll: varannan timme, klar före nästa jämna timme
   workflow_dispatch:
 
 concurrency:

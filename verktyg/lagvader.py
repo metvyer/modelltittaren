@@ -143,22 +143,44 @@ def ta_bort_sma(m, minst):
     return ut
 
 
-def period_sannolikhet(tlista, falt, lat, lon, hav, ref):
-    """Andel medlemmar med lågväder minst halva tiden + andel mörka timmar per ruta."""
-    lag = np.zeros((ENS,) + lat.shape, np.float32); mork = np.zeros(lat.shape, np.float32); n = 0
+MIN_TIMMAR = 2   # 2/12 kväll (Jakob): en medlem har lågväder i perioden om det gäller minst 2 timmar
+
+
+def timmar_lag(tlista, falt, lat, lon, hav, ref):
+    """Per timme: (lag[medlem, y, x] bool, mörk[y, x] bool) med den timmens gränser (dager/mörker/hav)."""
+    ut = []
     for t in tlista:
         if t not in falt: continue
-        sikt, bas = falt[t]; tid = ref + timedelta(hours=t)
-        m = solhojd(lat, lon, tid) < -6; mork += m; n += 1
+        sikt, bas = falt[t]; m = solhojd(lat, lon, ref + timedelta(hours=t)) < -6
         vg = np.where(hav, GRANS["hav"][0], np.where(m, GRANS["mork"][0], GRANS["dag"][0]))
         bg = np.where(hav, GRANS["hav"][1], np.where(m, GRANS["mork"][1], GRANS["dag"][1]))
-        lag += ((sikt < vg) | (bas < bg))   # NaN (inga moln / saknas) -> inte lågväder
-    if not n: return None, None
-    medl = lag / n >= 0.5
-    return medl.mean(axis=0), mork / n
+        ut.append((t, (sikt < vg) | (bas < bg), m))   # NaN (inga moln / saknas) -> inte lågväder
+    return ut
 
 
-# ---------------- observationer ----------------
+def period_falt(tim, n_medl=ENS):
+    """Sannolikhet (andel medlemmar med lågväder minst MIN_TIMMAR timmar, eller alla timmar om perioden är kortare)
+    + andel av dessa medlemmar som har lågväder i dagertimmar respektive mörkertimmar."""
+    if not tim: return None, None, None
+    krav = min(MIN_TIMMAR, len(tim))
+    antal = sum(l.astype(np.int16) for _, l, _ in tim)
+    dag = sum((l & ~m[None]).astype(np.int16) for _, l, m in tim); mork = sum((l & m[None]).astype(np.int16) for _, l, m in tim)
+    medl = antal >= krav
+    p = medl.mean(axis=0)
+    n = np.maximum(medl.sum(axis=0), 1)
+    return p, (medl & (dag > 0)).sum(axis=0) / n, (medl & (mork > 0)).sum(axis=0) / n
+
+
+def i_polygon(lat, lon, poly):
+    """Vilka rutor (lat/lon-matriser) ligger i polygonen [[lat, lon], ...] (strålmetoden)."""
+    inne = np.zeros(lat.shape, bool); n = len(poly)
+    for i in range(n):
+        y1, x1 = poly[i]; y2, x2 = poly[(i + 1) % n]
+        kors = ((y1 > lat) != (y2 > lat)) & (lon < (x2 - x1) * (lat - y1) / ((y2 - y1) if y2 != y1 else 1e-9) + x1)
+        inne ^= kors
+    return inne
+
+
 def obs_metar():
     d = hamta("https://aviationweather.gov/api/data/metar?bbox=54,4,72,33&format=json&hours=2")
     ut = []
@@ -236,65 +258,114 @@ def main():
     # bara stora sammanhängande vatten räknas som hav (sjöar, även Ladoga/Vänern, får landets gränser)
     hav = ta_bort_sma(vatten, 3000)
     print(f"Lågväder: körning {dtg}, {G['ny']} x {G['nx']} rutor, hav {hav.mean() * 100:.0f} %", flush=True)
-    # perioder: från den pågående 6-timmarsperioden och framåt, så långt översikten räcker (+36 h)
-    start = NU.replace(minute=0, second=0, microsecond=0); start -= timedelta(hours=start.hour % 6)
-    perioder = []
-    p = start
-    while (p + timedelta(hours=6) - ref).total_seconds() / 3600 <= max(I["tider"]):
-        perioder.append(p); p += timedelta(hours=6)
-    behov = sorted({int((p - ref).total_seconds() // 3600) + h for p in perioder for h in range(7)} & set(I["tider"]))
+    # perioder (2/12 kväll, Jakob): första perioden från närmaste jämna timme fram till nästa 6-timmarsgräns
+    # (t.ex. 14-18Z; det som redan passerat släpps), sedan 6-timmarsperioder så långt översikten räcker (+36 h).
+    start = (NU + timedelta(minutes=20)).replace(minute=0, second=0, microsecond=0)
+    if start.hour % 2: start += timedelta(hours=1)
+    perioder = []; p = start
+    while True:
+        slut = p.replace(hour=0) + timedelta(hours=(p.hour // 6 + 1) * 6)
+        if (slut - ref).total_seconds() / 3600 > max(I["tider"]): break
+        perioder.append((p, slut)); p = slut
+    behov = sorted({int((t - ref).total_seconds() // 3600) + h for a_, b_ in perioder for t in [a_] for h in range(int((b_ - a_).total_seconds() // 3600) + 1)} & set(I["tider"]))
     falt = {}
     for t in behov:
         s_ = las_falt(dtg, "sikt", t, G["ny"], G["nx"]); b_ = las_falt(dtg, "bas", t, G["ny"], G["nx"])
         if s_ is not None and b_ is not None: falt[t] = (s_, b_)
     print(f"  {len(falt)} timmar inlästa", flush=True)
-    # manuella justeringar (granskningen) - per periodstart "YYYY-MM-DDTHHZ"
-    just = {}
-    try: just = json.load(open(os.path.join(os.path.dirname(__file__), "lagvader_just.json"), encoding="utf-8"))
-    except Exception: pass
-    index = {"skapad": NU.strftime("%Y-%m-%dT%H:%MZ"), "dtg": dtg, "rutnat": G, "granser": GRANS, "perioder": [], "obs": [],
-             "regel": "minst hälften av medlemmarna, minst halva tiden; områden < ca 30 x 30 km borttagna"}
-    for p in perioder:
-        t0 = int((p - ref).total_seconds() // 3600); tl = [t for t in range(t0, t0 + 7) if t >= 0]
-        hel, mork = period_sannolikhet(tl, falt, lat, lon, hav, ref)
-        if hel is None: continue
-        h1, _ = period_sannolikhet([t for t in tl if t <= t0 + 3], falt, lat, lon, hav, ref)
-        h2, _ = period_sannolikhet([t for t in tl if t >= t0 + 3], falt, lat, lon, hav, ref)
-        m = [ta_bort_sma(utjamna(x) >= 0.5, MIN_CELLER) if x is not None else np.zeros(lat.shape, bool) for x in (hel, h1, h2)]
-        uni = (m[1] | m[2]).sum(); skill = (m[1] ^ m[2]).sum()
-        delad = bool(uni > 150 and skill / max(uni, 1) > 0.35)
-        lager = [np.clip(np.round(np.nan_to_num(utjamna(x) if x is not None else np.zeros(lat.shape)) * 100), 0, 100).astype(np.uint8) for x in (hel, h1, h2)]
-        for k in range(3): lager[k][~m[k]] = np.minimum(lager[k][~m[k]], 49)   # utanför kvarvarande områden < 50 %
-        flagg = ((mork >= 0.5).astype(np.uint8) | (hav.astype(np.uint8) << 1))
-        namn = f"{dtg}_{p:%d%H}.bin.gz"
-        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in lager + [flagg]))
-        nyckel = p.strftime("%Y-%m-%dT%HZ")
-        index["perioder"].append({"fran": nyckel, "till": (p + timedelta(hours=6)).strftime("%Y-%m-%dT%HZ"), "fil": namn, "delad": delad,
-                                  "andel": round(float(m[0].mean()) * 100, 1), "morkAndel": round(float((mork >= 0.5).mean()) * 100), "just": just.get(nyckel, [])})
-        print(f"  {nyckel}: {m[0].sum()} rutor lågväder, {'delad' if delad else 'odelad'} ({skill}/{uni})", flush=True)
-    # observationer just nu mot modellen samma timme
-    tn = int(round((NU - ref).total_seconds() / 3600))
+    # observationer just nu (används både som rättning av första perioden och som prickar)
     obs = obs_metar() + obs_smhi() + obs_fmi()
+    for o in obs:
+        if o.get("lat") is None or o.get("lon") is None or (o["sikt"] is None and o["tak"] is None): o["ok"] = False; continue
+        mork_ = bool(solhojd(o["lat"], o["lon"], NU) < -6); vg, bg = GRANS["mork" if mork_ else "dag"]
+        o["ok"] = True; o["mork"] = mork_
+        o["obsLag"] = bool((o["sikt"] is not None and o["sikt"] < vg) or (o["tak"] is not None and o["tak"] < bg))
+        o["sakert"] = o["obsLag"] or o.get("harTak") is not False   # bra sikt men ingen molnbasmätning = osäkert
+    obsok = [o for o in obs if o["ok"] and o["sakert"]]
+    # manuella justeringar (granskningen): {"fran": .., "till": .., "typ": lagg_till/ta_bort, "polygon": .., "motivering": ..}
+    just = []
+    try:
+        J = json.load(open(os.path.join(os.path.dirname(__file__), "lagvader_just.json"), encoding="utf-8"))
+        for k, lst in J.items():
+            for j in lst:
+                f = datetime.strptime(j.get("fran", k), "%Y-%m-%dT%HZ").replace(tzinfo=timezone.utc)
+                t_ = datetime.strptime(j["till"], "%Y-%m-%dT%HZ").replace(tzinfo=timezone.utc) if j.get("till") else f + timedelta(hours=6)
+                just.append({**j, "_f": f, "_t": t_})
+    except Exception as e: print("  justeringar:", e)
+    index = {"skapad": NU.strftime("%Y-%m-%dT%H:%MZ"), "dtg": dtg, "rutnat": G, "granser": GRANS, "perioder": [], "obs": [],
+             "regel": f"minst hälften av medlemmarna har lågväder minst {MIN_TIMMAR} timmar; områden < ca 30 x 30 km borttagna"}
+    km = lambda la1, lo1, la2, lo2: 111.2 * np.hypot(la2 - la1, (lo2 - lo1) * np.cos(np.radians((la1 + la2) / 2)))
+    for nr, (p, slut) in enumerate(perioder):
+        t0 = int((p - ref).total_seconds() // 3600); t1 = int((slut - ref).total_seconds() // 3600)
+        tim = timmar_lag([t for t in range(t0, t1 + 1) if t >= 0], falt, lat, lon, hav, ref)
+        pr, dagA, morkA = period_falt(tim)
+        if pr is None: continue
+        pr = utjamna(pr); rattat = []
+        # automatisk rättning mot observationerna - bara första perioden (observationerna gäller nu)
+        if nr == 0 and obsok:
+            for o in obsok:
+                fx, fy = ruta(o["lat"], o["lon"]); ix = int(round((fx - G["x0"]) / G["s"])); iy = int(round((fy - G["y0"]) / G["s"]))
+                if not (0 <= ix < G["nx"] and 0 <= iy < G["ny"]): continue
+                mod = pr[iy, ix] >= 0.5
+                if o["obsLag"] == mod: continue
+                # minst en grannstation inom 80 km som säger samma sak, och ingen inom 40 km som säger emot -> inte en enskild station
+                grann = [q for q in obsok if q is not o and km(o["lat"], o["lon"], q["lat"], q["lon"]) < 80]
+                if not any(q["obsLag"] == o["obsLag"] for q in grann) or any(q["obsLag"] != o["obsLag"] and km(o["lat"], o["lon"], q["lat"], q["lon"]) < 40 for q in grann): continue
+                d = km(o["lat"], o["lon"], lat, lon); nara = d < 35
+                if o["obsLag"]: pr = np.where(nara, np.maximum(pr, 0.75), pr); morkA = np.where(nara, np.maximum(morkA, 1.0 if o["mork"] else morkA), morkA); dagA = np.where(nara, np.maximum(dagA, 0.0 if o["mork"] else 1.0), dagA)
+                else: pr = np.where(nara, np.minimum(pr, 0.2), pr)
+                rattat.append(o["id"])
+        # manuella justeringar som överlappar perioden
+        mot = []
+        for j in just:
+            if j["_t"] <= p or j["_f"] >= slut or not j.get("polygon"): continue
+            inne = i_polygon(lat, lon, j["polygon"])
+            if j.get("typ") == "ta_bort": pr = np.where(inne, 0.0, pr)
+            else:
+                pr = np.where(inne, np.maximum(pr, 0.8), pr)
+                mm = solhojd(lat, lon, p + (slut - p) / 2) < -6
+                morkA = np.where(inne & (morkA + dagA == 0), mm.astype(float), morkA); dagA = np.where(inne & (morkA + dagA == 0), (~mm).astype(float), dagA)
+            if j.get("motivering"): mot.append(j["motivering"])
+        mask = ta_bort_sma(pr >= 0.5, MIN_CELLER)
+        hel = np.clip(np.round(np.nan_to_num(pr) * 100), 0, 100).astype(np.uint8); hel[~mask] = np.minimum(hel[~mask], 49)
+        flagg = ((dagA >= 0.5).astype(np.uint8) | ((morkA >= 0.5).astype(np.uint8) << 1) | (hav.astype(np.uint8) << 2))
+        # tidslinjer: områdets kant timme för timme (sannolikhet per timme = andel medlemmar med lågväder den timmen)
+        lager_t = []; tider_t = []
+        for t, l, m in tim:
+            q = ta_bort_sma(utjamna(l.mean(axis=0)) >= 0.5, MIN_CELLER)
+            lager_t.append(q); tider_t.append(t)
+        linjer = []
+        if len(lager_t) > 2:
+            sist = lager_t[0]; linjer.append(0)
+            for k in range(1, len(lager_t)):
+                u = (sist | lager_t[k]).sum(); d_ = (sist ^ lager_t[k]).sum()
+                if u > 200 and d_ / u > 0.35 and len(linjer) < 3: linjer.append(k); sist = lager_t[k]
+            if len(linjer) == 1: linjer = []   # ingen tydlig förändring -> inga linjer
+            elif linjer[-1] != len(lager_t) - 1 and len(linjer) < 3: linjer.append(len(lager_t) - 1)
+        tl = [np.where(lager_t[k], 100, 0).astype(np.uint8) for k in linjer]
+        namn = f"{dtg}_{p:%d%H}.bin.gz"
+        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in [hel, flagg] + tl))
+        index["perioder"].append({"fran": p.strftime("%Y-%m-%dT%HZ"), "till": slut.strftime("%Y-%m-%dT%HZ"), "fil": namn, "version": 2,
+                                  "andel": round(float(mask.mean()) * 100, 1), "linjer": [(ref + timedelta(hours=tider_t[k])).strftime("%HZ") for k in linjer],
+                                  "rattatObs": rattat, "just": mot})
+        print(f"  {p:%d %H}-{slut:%H}Z: {mask.sum()} rutor, linjer {index['perioder'][-1]['linjer']}, obs-rättat {len(rattat)}, manuellt {len(mot)}", flush=True)
+    # observationer just nu mot modellen samma timme (prickarna)
+    tn = int(round((NU - ref).total_seconds() / 3600))
     if tn not in falt and tn in I["tider"]:
         s_ = las_falt(dtg, "sikt", tn, G["ny"], G["nx"]); b_ = las_falt(dtg, "bas", tn, G["ny"], G["nx"])
         if s_ is not None and b_ is not None: falt[tn] = (s_, b_)
     if tn in falt:
-        modell, _ = period_sannolikhet([tn], falt, lat, lon, hav, ref)
+        tim = timmar_lag([tn], falt, lat, lon, hav, ref); modell = tim[0][1].mean(axis=0)
         for o in obs:
-            if o.get("lat") is None or o.get("lon") is None: continue
+            if not o["ok"]: continue
             fx, fy = ruta(o["lat"], o["lon"]); ix = int(round((fx - G["x0"]) / G["s"])); iy = int(round((fy - G["y0"]) / G["s"]))
             if not (0 <= ix < G["nx"] and 0 <= iy < G["ny"]): continue
-            mork = bool(solhojd(o["lat"], o["lon"], NU) < -6)   # stationerna står på land -> land-gränserna
-            vg, bg = GRANS["mork" if mork else "dag"]
-            lagO = (o["sikt"] is not None and o["sikt"] < vg) or (o["tak"] is not None and o["tak"] < bg)
-            if o["sikt"] is None and o["tak"] is None: continue
-            o.update({"obsLag": bool(lagO), "modProc": int(round(float(modell[iy, ix]) * 100)), "mork": bool(mork)})
-            o["stammer"] = bool(bool(lagO) == bool(modell[iy, ix] >= 0.5))
-            if not lagO and o.get("harTak") is False: o["stammer"] = None   # bara sikt mätt och den är bra -> molnbasen okänd
-            o.pop("tid", None)
+            o["modProc"] = int(round(float(modell[iy, ix]) * 100))
+            o["stammer"] = bool(o["obsLag"] == bool(modell[iy, ix] >= 0.5)) if o["sakert"] else None
+            for k in ("tid", "ok", "sakert"): o.pop(k, None)
             index["obs"].append(o)
         index["obsTid"] = NU.strftime("%Y-%m-%dT%H:%MZ"); index["obsModellTid"] = (ref + timedelta(hours=tn)).strftime("%Y-%m-%dT%HZ")
-        ok = sum(1 for o in index["obs"] if o["stammer"]); print(f"  obs: {len(index['obs'])} st, {ok} stämmer", flush=True)
+        okn = sum(1 for o in index["obs"] if o["stammer"]); print(f"  obs: {len(index['obs'])} st, {okn} stämmer med modellen", flush=True)
     json.dump(index, open(os.path.join(UT, "index.json"), "w", encoding="utf-8"), ensure_ascii=False)
     if os.environ.get("TORR"): print("TORR: laddar inte upp"); return 0
     for f in os.listdir(UT):

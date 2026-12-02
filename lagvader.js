@@ -32,11 +32,11 @@ function lagPanel() {
   if (P && P.delad) for (const [k, t] of [[0, "Hela perioden"], [1, "Första halvan"], [2, "Andra halvan"]]) {
     const b = document.createElement("button"); b.className = "sek liten"; b.textContent = t; b.setAttribute("aria-pressed", String(k === LAG.del));
     b.addEventListener("click", () => { LAG.del = k; lagPanel(); lagRita(); }); dr.appendChild(b); }
-  $("lagDelarRad").style.display = P && P.delad ? "" : "none";
+  $("lagDelarRad").style.display = "none";
   const ok = I.obs.filter(o => o.stammer === true).length, fel = I.obs.filter(o => o.stammer === false).length;
-  $("lagStatus").textContent = "Ensemblekörning " + I.dtg + ", karta gjord " + I.skapad.slice(11) + ". " + (P ? lagTid(P.fran) + "–" + P.till.slice(11) + ": lågväder på " + P.andel + " % av ytan" + (P.delad ? ", läget ändras under perioden – se halvorna" : "") + "." : "") +
+  $("lagStatus").textContent = "Ensemblekörning " + I.dtg + ", karta gjord " + I.skapad.slice(11) + ". " + (P ? lagTid(P.fran) + "–" + P.till.slice(11) + ": lågväder på " + P.andel + " % av ytan" + (P.linjer && P.linjer.length ? ", läget ändras – streckade linjer visar kanten kl. " + P.linjer.join(", ") : "") + (P.rattatObs && P.rattatObs.length ? ". Rättat mot " + P.rattatObs.length + " observationer" : "") + "." : "") +
     (I.obs.length ? " Observationer " + (I.obsTid || "").slice(11) + " mot modellen " + (I.obsModellTid || "").slice(11) + ": " + ok + " stämmer, " + fel + " stämmer inte." : "");
-  const J = $("lagJust"); J.innerHTML = P && P.just && P.just.length ? "<b>Justerat vid granskning:</b><ul>" + P.just.map(j => "<li>" + (j.typ === "ta_bort" ? "Borttaget: " : "Tillagt: ") + String(j.motivering || "").replace(/[<>&]/g, "") + "</li>").join("") + "</ul>" : "";
+  const J = $("lagJust"); J.innerHTML = P && P.just && P.just.length ? "<b>Bedömning:</b><ul>" + P.just.map(j => "<li>" + String(typeof j === "string" ? j : j.motivering || "").replace(/[<>&]/g, "") + "</li>").join("") + "</ul>" : "";
 }
 async function lagRita() {
   const g = $("kLag"); if (!g) return; g.textContent = "";
@@ -44,20 +44,30 @@ async function lagRita() {
   const I = LAG.idx, P = I.perioder[LAG.p]; if (!P) return;
   let u; try { u = await lagFil(P.fil); } catch (e) { $("lagStatus").textContent = "Kunde inte hämta kartan (" + e.message + ")."; return; }
   if (!lagAktiv()) return;
-  const G = I.rutnat, n = G.ny * G.nx, prob = u.subarray(LAG.del * n, (LAG.del + 1) * n), fl = u.subarray(3 * n, 4 * n);
+  const G = I.rutnat, n = G.ny * G.nx, v2 = P.version === 2;
+  // version 2 (2/12 kväll): [sannolikhet, flaggor (bit0 lågväder i dagertimmar, bit1 i mörkertimmar, bit2 hav), tidslinjer ...]
+  const prob = u.subarray(0, n), fl = v2 ? u.subarray(n, 2 * n) : u.subarray(3 * n, 4 * n);
   const o = { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y1 };
-  const cv = document.createElement("canvas"); cv.width = G.nx; cv.height = G.ny; const cx = cv.getContext("2d"), img = cx.createImageData(G.nx, G.ny), px = img.data;
+  // ritas i 4x upplösning så att ränderna (både dager och mörker) syns
+  const R = 4, cv = document.createElement("canvas"); cv.width = G.nx * R; cv.height = G.ny * R; const cx = cv.getContext("2d"), img = cx.createImageData(cv.width, cv.height), px = img.data;
   for (let y = 0; y < G.ny; y++) for (let x = 0; x < G.nx; x++) { const i = y * G.nx + x; if (prob[i] < 50) continue;
-    const f = fl[i] & 2 ? LAG_F.hav : fl[i] & 1 ? LAG_F.mork : LAG_F.dag, q = ((G.ny - 1 - y) * G.nx + x) * 4; px[q] = f[0]; px[q + 1] = f[1]; px[q + 2] = f[2]; px[q + 3] = prob[i] >= 80 ? 150 : 105; }
+    const f_ = fl[i], hav = v2 ? f_ & 4 : f_ & 2, dag = v2 ? f_ & 1 : !(f_ & 1), mork = v2 ? f_ & 2 : f_ & 1, a = prob[i] >= 80 ? 165 : 105;
+    for (let yy = 0; yy < R; yy++) for (let xx = 0; xx < R; xx++) {
+      const X = x * R + xx, Y = (G.ny - 1 - y) * R + yy, rand = ((X + Y) >> 2) & 1;
+      const c = hav ? LAG_F.hav : dag && mork ? (rand ? LAG_F.dag : LAG_F.mork) : mork ? LAG_F.mork : LAG_F.dag, q = (Y * cv.width + X) * 4;
+      px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = a; } }
   cx.putImageData(img, 0, 0);
-  g.appendChild(el("image", { href: cv.toDataURL(), x: G.x0 - G.s / 2, y: KY - 1 - G.y1 - G.s / 2, width: G.nx * G.s, height: G.ny * G.s, preserveAspectRatio: "none", style: "image-rendering:auto" }));
+  g.appendChild(el("image", { href: cv.toDataURL(), x: G.x0 - G.s / 2, y: KY - 1 - G.y1 - G.s / 2, width: G.nx * G.s, height: G.ny * G.s, preserveAspectRatio: "none", style: "image-rendering:pixelated" }));
   const f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = prob[i];
   const dd = isoSegment(f, o, 50); if (dd) g.appendChild(el("path", { d: dd, fill: "none", stroke: "#1e293b", "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }));
-  // manuella justeringar
-  for (const j of (P.just || [])) { if (!Array.isArray(j.polygon) || j.polygon.length < 3) continue;
-    const d = "M" + j.polygon.map(([la, lo]) => { const r = rutaF(la, lo); return r.fx.toFixed(1) + " " + (KY - 1 - r.fy).toFixed(1); }).join("L") + "Z";
-    const p = el("path", { d, fill: j.typ === "ta_bort" ? "rgba(255,255,255,0.55)" : "rgba(220,38,38,0.25)", stroke: j.typ === "ta_bort" ? "#475569" : "#dc2626", "stroke-width": 2, "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" });
-    const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = (j.typ === "ta_bort" ? "Borttaget: " : "Tillagt: ") + (j.motivering || ""); p.appendChild(t); g.appendChild(p); }
+  // tidslinjer: områdets kant vid olika tider (bara när läget ändras tydligt)
+  const LF = ["#0f766e", "#b45309", "#be185d"];
+  (P.linjer || []).forEach((tt, k) => { const L = u.subarray((2 + k) * n, (3 + k) * n); if (L.length < n) return;
+    const ff = new Float32Array(n); for (let i = 0; i < n; i++) ff[i] = L[i];
+    const d2 = isoSegment(ff, o, 50); if (!d2) return;
+    g.appendChild(el("path", { d: d2, fill: "none", stroke: "#fff", "stroke-width": 4.5, "vector-effect": "non-scaling-stroke", opacity: 0.8 }));
+    g.appendChild(el("path", { d: d2, fill: "none", stroke: LF[k % 3], "stroke-width": 2.4, "stroke-dasharray": "7 4", "vector-effect": "non-scaling-stroke" }));
+    if (typeof isoEtiketter === "function") isoEtiketter(g, d2, tt); });
   // observationer
   if (LAG.obs) { const r_ = vb.w / 170;
     for (const ob of I.obs) { const r = rutaF(ob.lat, ob.lon);
