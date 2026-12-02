@@ -234,12 +234,12 @@ function expKartPunkt(S, ev) {
 // ---------------- flik och klick ----------------
 function expLage(nytt) {
   // 30/11 (Jakob): två val i Experiment - TAF-förslag eller graupel (tafforslag.js tfExpVal)
-  const taf = typeof tfExpVal === "function" && tfExpVal() === "taf";
+  const taf = typeof tfExpVal === "function" && tfExpVal() !== "graupel";   // 2/12: även Lågväder -> ingen graupel
   const pa = nytt === "exp"; $("vyExp").hidden = !pa; $("expRuta").hidden = !pa || taf; $("flikExp").setAttribute("aria-selected", String(pa));
   if (!pa || taf) { const g = $("kExp"); if (g) g.textContent = ""; return; }
   expUppdatera();
 }
-function expKartKlick(lat, lon) { EXP.lat = lat; EXP.lon = lon; EXP.punkt = null; $("expProfil").hidden = true; expSpara(); expUppdatera(); }
+function expKartKlick(lat, lon) { if (typeof tfExpVal === "function" && tfExpVal() !== "graupel") return; EXP.lat = lat; EXP.lon = lon; EXP.punkt = null; $("expProfil").hidden = true; expSpara(); expUppdatera(); }
 (function expInit() {
   if (!$("expStorlek")) return;
   const st = $("expStorlek"); for (const [v, t] of EXP_STORLEK) st.add(new Option(t, v)); st.value = EXP.km;

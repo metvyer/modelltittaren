@@ -558,7 +558,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -741,7 +741,17 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div id="brPunkt" class="brpunkt" hidden></div>
 </div>
 <div id="vyExp" hidden>
-  <div class="pkontroller" role="group" aria-label="Välj experiment"><span class="karttips">Experiment:</span><button class="sek" id="expValTaf" aria-pressed="true">TAF-förslag</button><button class="sek" id="expValGraupel" aria-pressed="false">Graupel i kolumnen</button></div>
+  <div class="pkontroller" role="group" aria-label="Välj experiment"><span class="karttips">Experiment:</span><button class="sek" id="expValTaf" aria-pressed="true">TAF-förslag</button><button class="sek" id="expValGraupel" aria-pressed="false">Graupel i kolumnen</button><button class="sek" id="expValLag" aria-pressed="false">Lågväder</button></div>
+  <div id="expLag" hidden>
+  <h3 class="exprub">Lågväder per 6-timmarsperiod – ensemblen (MEPS, 30 medlemmar, 5 km) + observationer</h3>
+  <p class="karttips" style="margin-top:0">Färgat = minst hälften av medlemmarna har lågväder minst halva perioden. <b style="color:#f97316">Orange</b> dager: sikt &lt; 2 000 m eller molnbas &lt; 400 ft. <b style="color:#7c3aed">Lila</b> mörker (solen under −6°): sikt &lt; 5 000 m eller molnbas &lt; 1 200 ft. <b style="color:#0891b2">Turkos</b> hav: sikt &lt; 300 m eller molnbas &lt; 100 ft. Mörkare = minst 80 %. Korta byar och små fläckar (under ca 30 × 30 km) räknas inte. Kartan görs var 6:e timme och är klar ca 2 h före perioden.</p>
+  <div class="pkontroller"><div class="falt"><label>Period</label><span id="lagPerioder" class="knapprad"></span></div></div>
+  <div class="pkontroller" id="lagDelarRad" hidden><div class="falt"><label>Läget ändras under perioden</label><span id="lagDelar" class="knapprad"></span></div></div>
+  <div class="pkontroller"><button class="sek liten" id="lagObs" aria-pressed="true" title="Observationer just nu (METAR större prickar, SMHI-/FMI-synop mindre) jämförda med modellen samma timme. Grön = stämmer, röd = stämmer inte, grå = kan inte avgöras (molnbasen mäts inte). Svart kant = observationen visar lågväder. Hovra för detaljer.">Observationer</button><button class="sek liten" id="lagUppdatera">Uppdatera</button></div>
+  <p class="karttips" id="lagStatus">–</p>
+  <div class="karttips" id="lagJust"></div>
+  <details class="brisOm"><summary>Hur kartan görs och justeras</summary><p>Ur ensemblens förhämtade sikt och molnbas (modellens molnbas, inte exakt BKN) avgörs för varje medlem och timme om det är lågväder; mörker räknas per ruta och timme ur solhöjden. En medlem räknas om lågvädret gäller minst halva perioden. Kartan visar var minst hälften av medlemmarna har det, utjämnat, och perioden delas i två halvor om läget tydligt ändras.</p><p>Var 6:e timme granskas kartan mot observationer (METAR, SMHI- och FMI-synop), satellit (cloudType i dagsljus, natt-RGB för dimma/stratus i mörker) och radar. Där modellen uppenbart missar läggs områden till (röd streckad kant) eller tas bort (grå streckad kant) med en kort motivering.</p></details>
+  </div>
   <div class="strram" id="tfRuta" style="margin-bottom:10px">
     <h3 class="exprub" style="margin-top:0">Automatiskt genererade TAF-förslag – inte riktiga TAF</h3>
     <p class="karttips" style="margin-top:0">Varje morgon ca 05Z görs ett förslag för 06–15Z för de 12 TAF-flygplatserna ur MEPS-ensemblen, METAR, SMHI-observationer, VViS, radar, satellit och klimatstatistik. Den riktiga TAF:en används inte. Efter 15Z utvärderas förslaget mot METAR. Experiment – inte för operativt bruk.</p>
@@ -3241,7 +3251,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261202-1630"></script>
+<script src="sannolikhet.js?v=20261202-1700"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261202-1630"></script>
 <script src="taf.js?v=20261201-1545"></script>
@@ -3252,7 +3262,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bris.js?v=20261202-1135"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
-<script src="exp.js?v=20261202-1500"></script>
+<script src="exp.js?v=20261202-1700"></script>
+<script src="lagvader.js?v=20261202-1700"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>
 <script src="omr.js?v=20261123-1115"></script>
@@ -3262,7 +3273,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261201-1250"></script><script src="obsv.js?v=20261201-1230"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261201-2200"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261201-1250"></script><script src="obsv.js?v=20261201-1230"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 </body>

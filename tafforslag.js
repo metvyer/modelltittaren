@@ -48,14 +48,17 @@ function tfRita() {
   if (pp.length) { const s = document.createElement("p"); s.className = "karttips"; s.textContent = "Dagens snitt: " + Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + " % (" + pp.length + " flygplatser). Klicka på en flygplats för motivering och utvärdering."; box.prepend(s); }
 }
 // 30/11 (Jakob): Experiment delas i två val - TAF-förslag eller graupel. Valet sparas (mt:expVal).
-const tfExpVal = () => lasa("mt:expVal") === "graupel" ? "graupel" : "taf";
+const tfExpVal = () => ["graupel", "lag"].includes(lasa("mt:expVal")) ? lasa("mt:expVal") : "taf";   // 2/12: + lag = Lågväder
 function tfVisaVal() {
   const v = tfExpVal(); $("expValTaf").setAttribute("aria-pressed", String(v === "taf")); $("expValGraupel").setAttribute("aria-pressed", String(v === "graupel"));
   $("tfRuta").hidden = v !== "taf"; $("expGraupel").hidden = v !== "graupel";
+  if ($("expValLag")) { $("expValLag").setAttribute("aria-pressed", String(v === "lag")); $("expLag").hidden = v !== "lag"; }
+  if (typeof lagLage === "function") lagLage();
   if (typeof lage !== "undefined" && lage === "exp") { if (typeof expLage === "function") expLage("exp"); if (v === "taf" && !TF.datum.length) tfLaddaDatum(); }
 }
 (function tfInit() {
-  if ($("expValTaf")) { $("expValTaf").addEventListener("click", () => { lagra("mt:expVal", "taf"); tfVisaVal(); }); $("expValGraupel").addEventListener("click", () => { lagra("mt:expVal", "graupel"); tfVisaVal(); }); tfVisaVal(); }
+  if ($("expValTaf")) { $("expValTaf").addEventListener("click", () => { lagra("mt:expVal", "taf"); tfVisaVal(); }); $("expValGraupel").addEventListener("click", () => { lagra("mt:expVal", "graupel"); tfVisaVal(); });
+    if ($("expValLag")) $("expValLag").addEventListener("click", () => { lagra("mt:expVal", "lag"); tfVisaVal(); }); tfVisaVal(); }
   if (!$("tfDatum")) return;
   $("tfDatum").addEventListener("change", e => { TF.val = e.target.value; tfLaddaDag(); });
   $("flikExp").addEventListener("click", () => { if (!TF.datum.length) tfLaddaDatum(); });

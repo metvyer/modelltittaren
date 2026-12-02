@@ -1929,6 +1929,7 @@ function bytLage(nytt) {
   if (nytt === "taf" && typeof tafIn === "function") setTimeout(tafIn, 0);
   if (typeof obsLage === "function") setTimeout(() => obsLage(nytt), 0);   // 21/11 kvall
   if (typeof expLage === "function") setTimeout(() => expLage(nytt), 0);   // 22/11: Experiment
+  if (typeof lagLage === "function") setTimeout(lagLage, 0);   // 2/12: Experiment Lågväder
   if (typeof brandLage === "function") setTimeout(() => brandLage(nytt), 0);   // 24/11: Brandrisk
   if (typeof ledLage === "function") setTimeout(() => ledLage(nytt), 0);   // 24/11: Ledskikt
   if (typeof obvLage === "function") setTimeout(() => obvLage(nytt), 0);   // 30/11: Observationer

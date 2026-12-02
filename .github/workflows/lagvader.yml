@@ -1,0 +1,30 @@
+# Modelltittaren - LÅGVÄDER (Experiment, 2/12 Jakob): karta var 6:e timme ur ensemblens förhämtade sikt/molnbas
+# + observationer (METAR, SMHI- och FMI-synop) jämförda med modellen. Klar ca 2 h före varje 6-timmarsperiod.
+# Manuella justeringar (granskning mot satellit/obs) ligger i verktyg/lagvader_just.json och följer med vid nästa körning.
+name: Lågväder
+
+on:
+  schedule:
+    - cron: "47 3,9,15,21 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: lagvader
+  cancel-in-progress: false
+
+jobs:
+  lagvader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lågväderkarta
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          python3 -m pip install -q numpy || python3 -m pip install -q --break-system-packages numpy
+          python3 verktyg/lagvader.py
