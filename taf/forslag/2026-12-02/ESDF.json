@@ -5,5 +5,105 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESDF 020500Z 0206/0215 21008KT 9999 SCT010 BECMG 0207/0209 BKN010 BECMG 0210/0212 BKN005 TEMPO 0212/0215 3000 -DZ BR BKN003",
- "motivering": "Stratusen som låg på 400–800 ft under natten har lättat och Kallinge rapporterar nu NCD i ett uppklarnat område som syns på satelliten över sydöstra Sverige. Ensemblen för tillbaka låga moln redan under förmiddagen: 50 % sannolikhet för bas under 1500 ft kl 08Z, 62 % under 1000 ft kl 10Z och 60–85 % under 500 ft efter 12Z, med sikten sjunkande mot 3000–5000 m i dis och duggregn under eftermiddagen. Med fortsatt fuktig sydvästlig vind från Östersjön (ESKN och ESSB ligger i OVC004–007) tror jag på ensemblens förlopp men lägger sänkningen något mjukare än medianen, som historiskt gärna är för låg. BKN010 och BKN005 är valda som nedre gräns i intervallen 1000–1499 respektive 500–999 ft så att det mest troliga utfallet inte kräver AMD. TEMPO 3000 m och BKN003 täcker eftermiddagens duggregn med tak 200–499 ft, där ensemblen har medianen kring 300 ft. Vinden hålls på 8 kt eftersom observationerna inte visar några byar trots ensemblens 20 kt. Största osäkerheten är när stratusen återkommer – det kan ske redan vid 06Z eller dröja till efter middag."
+ "motivering": "Stratusen som låg på 400–800 ft under natten har lättat och Kallinge rapporterar nu NCD i ett uppklarnat område som syns på satelliten över sydöstra Sverige. Ensemblen för tillbaka låga moln redan under förmiddagen: 50 % sannolikhet för bas under 1500 ft kl 08Z, 62 % under 1000 ft kl 10Z och 60–85 % under 500 ft efter 12Z, med sikten sjunkande mot 3000–5000 m i dis och duggregn under eftermiddagen. Med fortsatt fuktig sydvästlig vind från Östersjön (ESKN och ESSB ligger i OVC004–007) tror jag på ensemblens förlopp men lägger sänkningen något mjukare än medianen, som historiskt gärna är för låg. BKN010 och BKN005 är valda som nedre gräns i intervallen 1000–1499 respektive 500–999 ft så att det mest troliga utfallet inte kräver AMD. TEMPO 3000 m och BKN003 täcker eftermiddagens duggregn med tak 200–499 ft, där ensemblen har medianen kring 300 ft. Vinden hålls på 8 kt eftersom observationerna inte visar några byar trots ensemblens 20 kt. Största osäkerheten är när stratusen återkommer – det kan ske redan vid 06Z eller dröja till efter middag.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESDF 020750Z 21012KT 9999 DZ BKN011 05/03 Q1021",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020820Z 21011KT 6000 -DZ BKN006 OVC012 05/03 Q1021",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020850Z 21010KT 6000 -DZ SCT005 BKN007 05/04 Q1021",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020920Z 21009KT 7000 SCT005 BKN007 05/04 Q1022",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020950Z 21010KT 8000 -DZ BKN007 05/04 Q1021",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 17,
+   "tak": 13,
+   "vind": 17,
+   "vader": 11,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 4,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESDF 020750Z 21012KT 9999 DZ BKN011 05/03 Q1021",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020820Z 21011KT 6000 -DZ BKN006 OVC012 05/03 Q1021",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020850Z 21010KT 6000 -DZ SCT005 BKN007 05/04 Q1021",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020920Z 21009KT 7000 SCT005 BKN007 05/04 Q1022",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 020950Z 21010KT 8000 -DZ BKN007 05/04 Q1021",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 021350Z COR 21010KT 6000 -RA OVC005 05/04 Q1021",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 021420Z 22010KT 4000 -RA OVC003 05/05 Q1021",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 76,
+   "vind_proc": 100,
+   "vader_proc": 65,
+   "amd_proc": 71,
+   "total_proc": 85
+  },
+  "kommentar": "Morgonens molnfria läge och vinden stämde bra, och eftermiddagens BKN005/OVC005 med regn mot 14Z fångades. Duggregnet och molnbasen BKN006–007 kom dock redan 08–10Z, ett par timmar före BECMG 0210/0212 BKN005, så taket var för optimistiskt och fem METAR hade krävt AMD (tak och måttligt duggregn). Ett tidigare BECMG 0207/0209 BKN007 hade undvikit dem."
+ }
 }

@@ -5,5 +5,266 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESPE 020500Z 0206/0215 11004KT 1200 BR VV003 TEMPO 0206/0213 0400 FG VV001 PROB40 TEMPO 0210/0214 0800 -FZDZ BR PROB30 0213/0215 4000 BR BKN006",
- "motivering": "Vidsel ligger i kall och fuktig inlandsluft (-4 °C) med VV004–006 och sikten som just sjunkit till 1200 m i dis, och grannstationerna Arvidsjaur och Älvsbyn har tak 300–400 ft. Ensemblen ger dimma nästan hela perioden (P sikt under 800 m 80–100 % fram till 12Z) i svag ostlig vind, men den är ca 1 grad för varm vid start och brukar överdriva dimtätheten, så huvudläget blir 1200 m och VV003 med TEMPO tät dimma 400 m och VV001. Mot middag når ett nederbördsområde med varmare luft i höjd (P nederbörd 70–90 %, låg snöandel) samtidigt som marken stannar under noll, vilket ger risk för underkylt duggregn – därav PROB40 TEMPO -FZDZ. Efter 13Z vrider vinden mot väst i ensemblen och flera medlemmar lättar upp, vilket tas som PROB30 för 4000 m och BKN006. Sikten 1200 m är vald för att ligga mitt i intervallet 800–1499 m där jag tror den mest ligger. Största osäkerheten är nederbördsformen – snö eller kornsnö är också möjligt."
+ "motivering": "Vidsel ligger i kall och fuktig inlandsluft (-4 °C) med VV004–006 och sikten som just sjunkit till 1200 m i dis, och grannstationerna Arvidsjaur och Älvsbyn har tak 300–400 ft. Ensemblen ger dimma nästan hela perioden (P sikt under 800 m 80–100 % fram till 12Z) i svag ostlig vind, men den är ca 1 grad för varm vid start och brukar överdriva dimtätheten, så huvudläget blir 1200 m och VV003 med TEMPO tät dimma 400 m och VV001. Mot middag når ett nederbördsområde med varmare luft i höjd (P nederbörd 70–90 %, låg snöandel) samtidigt som marken stannar under noll, vilket ger risk för underkylt duggregn – därav PROB40 TEMPO -FZDZ. Efter 13Z vrider vinden mot väst i ensemblen och flera medlemmar lättar upp, vilket tas som PROB30 för 4000 m och BKN006. Sikten 1200 m är vald för att ligga mitt i intervallet 800–1499 m där jag tror den mest ligger. Största osäkerheten är nederbördsformen – snö eller kornsnö är också möjligt.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 17,
+   "amd": [
+    {
+     "metar": "METAR ESPE 020620Z AUTO 11005KT 1600 -FZDZ BR VV006 M02/M02 Q1005",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020650Z 12006KT 2200 BR VV004 M02/M02 Q1004",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020720Z 11004KT 1500 BR VV003 M02/M02 Q1004",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020750Z 10002KT 2500 BR VV004 M01/M01 Q1004",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020820Z 11004KT 2500 BR VV004 M01/M01 Q1003",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020850Z 10004KT 2000 BR VV003 M00/M00 Q1003",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020920Z 12003KT 2200 BR VV004 M00/M00 Q1002",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020950Z 00000KT 2500 BR VV005 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021020Z 00000KT 2000 BR VV006 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021050Z 00000KT 2000 1200// R11/P2000N R29/1900N BR VV008 M01/M01 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021120Z AUTO 00000KT 2100 PL SCT024/// BKN034/// OVC052/// M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021150Z 00000KT 3000 -RASN VV033 M00/M00 Q1001 REPL",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021220Z 29001KT 3000 -RASN VV035 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021250Z VRB01KT 4000 -RASN VV030 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021320Z 00000KT 9999 -SN FEW001 BKN061 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021350Z 00000KT 9999 -SN FEW001 BKN053 M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021420Z 28001KT CAVOK M00/M00 Q1002",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 0,
+   "tak": 6,
+   "vind": 17,
+   "vader": 9,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 17,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 11,
+   "missar": [
+    {
+     "metar": "METAR ESPE 020620Z AUTO 11005KT 1600 -FZDZ BR VV006 M02/M02 Q1005",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020650Z 12006KT 2200 BR VV004 M02/M02 Q1004",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020720Z 11004KT 1500 BR VV003 M02/M02 Q1004",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020750Z 10002KT 2500 BR VV004 M01/M01 Q1004",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020820Z 11004KT 2500 BR VV004 M01/M01 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020850Z 10004KT 2000 BR VV003 M00/M00 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020920Z 12003KT 2200 BR VV004 M00/M00 Q1002",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 020950Z 00000KT 2500 BR VV005 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021020Z 00000KT 2000 BR VV006 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021050Z 00000KT 2000 1200// R11/P2000N R29/1900N BR VV008 M01/M01 Q1002",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021120Z AUTO 00000KT 2100 PL SCT024/// BKN034/// OVC052/// M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021150Z 00000KT 3000 -RASN VV033 M00/M00 Q1001 REPL",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021220Z 29001KT 3000 -RASN VV035 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021250Z VRB01KT 4000 -RASN VV030 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021320Z 00000KT 9999 -SN FEW001 BKN061 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021350Z 00000KT 9999 -SN FEW001 BKN053 M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 021420Z 28001KT CAVOK M00/M00 Q1002",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 0,
+   "tak_proc": 35,
+   "vind_proc": 100,
+   "vader_proc": 53,
+   "amd_proc": 0,
+   "total_proc": 47
+  },
+  "kommentar": "Molnbas VV003–006 och dis stämde på förmiddagen, men sikten låg på 1500–2500 m, alltså över intervallet 800–1499 m som förslaget valde med 1200 m. Det gav AMD för sikt i varje METAR. Efter 11Z kom blandad nederbörd (PL, -RASN, -SN) med högre molnbas och sedan CAVOK 14Z. Förslaget hade i stället -FZDZ och PROB30 för uppklarning först 13Z, så alla 17 METAR hade krävt AMD. Med 1500 m i stället för 1200 m hade förmiddagens AMD för sikt undvikits."
+ }
 }

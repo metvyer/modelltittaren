@@ -5,5 +5,62 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESSV 020500Z 0206/0215 21016KT 9999 SCT007 BKN040 TEMPO 0206/0211 BKN006 TEMPO 0208/0215 21020G30KT BECMG 0211/0213 7000 -RA BKN007 TEMPO 0212/0215 4000 -RA BR BKN004",
- "motivering": "Visby ligger i kanten av stratusområdet. Senaste timmen har låga moln drivit in (SCT007–BKN006) i sydvästlig vind runt 16–18 kt, utan rapporterade byar. Ensemblen har inga låga moln före 11Z, men observationerna visar att fukten redan finns. Därför ger jag SCT007 i grundläget och TEMPO BKN006 under förmiddagen. Ensemblen ökar vinden till 16–17 kt med byar på 27–31 kt från 09Z. Byarna lägger jag i TEMPO och inte i grundläget, eftersom en by i TAF:en som inte rapporteras i METAR vid medelvind över 15 kt annars skulle kräva AMD. Regnet kommer enligt ensemblen 11–13Z (60–80 %) och basen sjunker sedan till 700–800 ft. Med tanke på att modellen i dag ligger för högt med basen överallt i regionen tar jag med TEMPO BKN004 och 4000 m i regn och dis mot slutet av perioden. Största osäkerheten är hur snabbt stratusen breder ut sig över ön på förmiddagen."
+ "motivering": "Visby ligger i kanten av stratusområdet. Senaste timmen har låga moln drivit in (SCT007–BKN006) i sydvästlig vind runt 16–18 kt, utan rapporterade byar. Ensemblen har inga låga moln före 11Z, men observationerna visar att fukten redan finns. Därför ger jag SCT007 i grundläget och TEMPO BKN006 under förmiddagen. Ensemblen ökar vinden till 16–17 kt med byar på 27–31 kt från 09Z. Byarna lägger jag i TEMPO och inte i grundläget, eftersom en by i TAF:en som inte rapporteras i METAR vid medelvind över 15 kt annars skulle kräva AMD. Regnet kommer enligt ensemblen 11–13Z (60–80 %) och basen sjunker sedan till 700–800 ft. Med tanke på att modellen i dag ligger för högt med basen överallt i regionen tar jag med TEMPO BKN004 och 4000 m i regn och dis mot slutet av perioden. Största osäkerheten är hur snabbt stratusen breder ut sig över ön på förmiddagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESSV 021020Z 20020KT 3900 -RA BKN006 OVC043 06/05 Q1019",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 021050Z 21019KT 3500 -RA OVC005 06/05 Q1019",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 17,
+   "vind": 17,
+   "vader": 14,
+   "sikt_optimistisk": 2,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESSV 020950Z COR 20022KT 7000 -RA FEW008 SCT026 BKN034 07/04 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 021020Z 20020KT 3900 -RA BKN006 OVC043 06/05 Q1019",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 021050Z 21019KT 3500 -RA OVC005 06/05 Q1019",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 88,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 82,
+   "amd_proc": 88,
+   "total_proc": 92
+  },
+  "kommentar": "Bra förslag: vinden 200/16–22 kt, morgonens goda väder och eftermiddagens BKN006 med duggregn och regn stämde. Regnfronten kom dock 10–11Z med 3500–3900 m, ett par timmar före TEMPO 4000 -RA (från 12Z), vilket hade krävt AMD två gånger för sikt."
+ }
 }

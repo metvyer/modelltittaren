@@ -5,5 +5,203 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESGG 020500Z 0206/0215 19016KT 3000 -RADZ BKN004 OVC007 TEMPO 0206/0211 1500 RADZ BKN003 BECMG 0211/0213 2000 RADZ OVC003 PROB40 TEMPO 0213/0215 0800 DZ BR OVC002",
- "motivering": "Landvetter ligger mitt i regn- och duggregnsbandet längs västkusten och har under natten haft 3300–9999 m i -RA/DZ, ibland +DZ, med BKN/OVC 400–500 ft och periodvis VV004. Ensemblen är mycket säker på nederbörd hela dagen (P 100 %) med ökande mängder mot eftermiddagen, molnbas 370–460 ft och sikt som sjunker från 3000–3800 m till 2000–2500 m efter middag, med 10-percentil kring 400–800 m kl 14–15. Modellen underskattar tydligt vinden: METAR visar 17–18 kt mot modellens 10 kt, så jag följer observationerna med 16 kt och räknar med att vinden avtar något under eftermiddagen men inte mer än 10 kt. Basen skrivs BKN004 i intervallet 200–499 ft där både obs och ensemble ligger, och sikten 3000 m (nedre gräns för 3000–4999 m) så att nattens typiska värden 3300–4900 m hamnar rätt. Kraftigare duggregnsperioder med 1500–2900 m och bas 300 ft täcks av TEMPO fram till 11Z, och efter middag låter jag sikten bli 2000 m och basen OVC003 som huvudläge i takt med att modellen ökar nederbörden. Mot slutet av perioden finns en betydande risk för dimma/tät dugg med sikt under 1500 m och bas 200 ft, därför PROB40 TEMPO 0800 OVC002. Största osäkerheten är om sikten tidvis går upp till över 5000 m mellan skurbanden, som i natt, vilket skulle ge utfall utanför prognosen."
+ "motivering": "Landvetter ligger mitt i regn- och duggregnsbandet längs västkusten och har under natten haft 3300–9999 m i -RA/DZ, ibland +DZ, med BKN/OVC 400–500 ft och periodvis VV004. Ensemblen är mycket säker på nederbörd hela dagen (P 100 %) med ökande mängder mot eftermiddagen, molnbas 370–460 ft och sikt som sjunker från 3000–3800 m till 2000–2500 m efter middag, med 10-percentil kring 400–800 m kl 14–15. Modellen underskattar tydligt vinden: METAR visar 17–18 kt mot modellens 10 kt, så jag följer observationerna med 16 kt och räknar med att vinden avtar något under eftermiddagen men inte mer än 10 kt. Basen skrivs BKN004 i intervallet 200–499 ft där både obs och ensemble ligger, och sikten 3000 m (nedre gräns för 3000–4999 m) så att nattens typiska värden 3300–4900 m hamnar rätt. Kraftigare duggregnsperioder med 1500–2900 m och bas 300 ft täcks av TEMPO fram till 11Z, och efter middag låter jag sikten bli 2000 m och basen OVC003 som huvudläge i takt med att modellen ökar nederbörden. Mot slutet av perioden finns en betydande risk för dimma/tät dugg med sikt under 1500 m och bas 200 ft, därför PROB40 TEMPO 0800 OVC002. Största osäkerheten är om sikten tidvis går upp till över 5000 m mellan skurbanden, som i natt, vilket skulle ge utfall utanför prognosen.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 14,
+   "amd": [
+    {
+     "metar": "METAR ESGG 020620Z 19018KT 7000 -RA BKN003 05/04 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020650Z 19016KT 9999 -RA OVC003 05/04 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020720Z 19018KT 6000 -RA OVC003 05/05 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020750Z 19017KT 8000 -RA OVC003 05/05 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020820Z 19017KT 5000 -RA BKN004 05/05 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020920Z 19018KT 6000 -RA OVC004 05/05 Q1016",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020950Z 19017KT 6000 -RA BKN003 OVC006 05/05 Q1016",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021020Z 20018KT 9000 -RA BKN004 05/05 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021150Z 19017KT 4000 -RA BKN005 06/05 Q1015",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021220Z 19017KT 4300 -RA BKN005 06/06 Q1015",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021250Z 20015KT 5000 RA BKN004 06/06 Q1015",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021320Z 20014KT 6000 -RA BKN005 06/06 Q1015",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021350Z 19014KT 7000 -RA BKN003 OVC008 06/06 Q1015",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021420Z 20012KT 8000 -RA BKN003 06/06 Q1016",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt": 5,
+   "tak": 14,
+   "vind": 17,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 12,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 3,
+   "missar": [
+    {
+     "metar": "METAR ESGG 020620Z 19018KT 7000 -RA BKN003 05/04 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020650Z 19016KT 9999 -RA OVC003 05/04 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020720Z 19018KT 6000 -RA OVC003 05/05 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020750Z 19017KT 8000 -RA OVC003 05/05 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020820Z 19017KT 5000 -RA BKN004 05/05 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020920Z 19018KT 6000 -RA OVC004 05/05 Q1016",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 020950Z 19017KT 6000 -RA BKN003 OVC006 05/05 Q1016",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021020Z 20018KT 9000 -RA BKN004 05/05 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021150Z 19017KT 4000 -RA BKN005 06/05 Q1015",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021220Z 19017KT 4300 -RA BKN005 06/06 Q1015",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021250Z 20015KT 5000 RA BKN004 06/06 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021320Z 20014KT 6000 -RA BKN005 06/06 Q1015",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021350Z 19014KT 7000 -RA BKN003 OVC008 06/06 Q1015",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 021420Z 20012KT 8000 -RA BKN003 06/06 Q1016",
+     "miss": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt_proc": 29,
+   "tak_proc": 82,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 18,
+   "total_proc": 78
+  },
+  "kommentar": "Molnbasen (BKN003–005), vinden och regnet stämde bra, men sikten var för pessimistisk: grundläget 3000 m ligger i ett annat AMD-intervall än de observerade 4000–9000 m, vilket gav AMD för sikt i de flesta METAR. BECMG till OVC003 och måttligt regn 11–13Z gav dessutom AMD när basen låg på BKN005 och regnet var lätt. Grundläge 6000 -RA med TEMPO 3000 RA BKN003 hade varit taktiskt bättre och undvikit nästan alla AMD."
+ }
 }

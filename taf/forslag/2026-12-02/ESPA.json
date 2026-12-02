@@ -5,5 +5,214 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESPA 020500Z 0206/0215 14010KT 1500 -FZDZ BR OVC003 BECMG 0207/0209 16014KT 1000 -DZ BR OVC002 TEMPO 0207/0215 0500 FG VV001 TEMPO 0211/0214 -RA BR",
- "motivering": "Mild och fuktig luft från sydost når Norrbottenskusten: Rödkallen har +3 °C medan Kallax ligger på 0 °C med -FZDZ, 2100 m och VV005, och sikten har fallit stadigt hela natten. Ensemblen är mycket entydig med dimma eller stratus ner till marken från 07Z (P sikt under 800 m 80–100 %, bas under 200 ft 90–100 %) i tilltagande sydostvind 14–15 kt. Vid så pass mycket vind tror jag mer på mycket låg stratus OVC002 och sikt runt 1000 m i dis/duggregn som huvudläge, med perioder av tät dimma (TEMPO 0500 FG VV001) – ensemblens 100 m sikt är sannolikt överdriven. Underkylt duggregn bedöms upphöra när temperaturen stiger över noll under morgonen, därför BECMG till -DZ 07–09Z. Kring middag passerar ett regnområde (P nederbörd 80–97 %, hälften av medlemmarna över 1 mm), vilket ger TEMPO -RA. Ensemblens byar på 25–29 kt tas inte med eftersom inversionen över snön troligen dämpar dem. Största osäkerheten är hur länge FZDZ hänger kvar och om sikten mestadels ligger under eller över 800 m."
+ "motivering": "Mild och fuktig luft från sydost når Norrbottenskusten: Rödkallen har +3 °C medan Kallax ligger på 0 °C med -FZDZ, 2100 m och VV005, och sikten har fallit stadigt hela natten. Ensemblen är mycket entydig med dimma eller stratus ner till marken från 07Z (P sikt under 800 m 80–100 %, bas under 200 ft 90–100 %) i tilltagande sydostvind 14–15 kt. Vid så pass mycket vind tror jag mer på mycket låg stratus OVC002 och sikt runt 1000 m i dis/duggregn som huvudläge, med perioder av tät dimma (TEMPO 0500 FG VV001) – ensemblens 100 m sikt är sannolikt överdriven. Underkylt duggregn bedöms upphöra när temperaturen stiger över noll under morgonen, därför BECMG till -DZ 07–09Z. Kring middag passerar ett regnområde (P nederbörd 80–97 %, hälften av medlemmarna över 1 mm), vilket ger TEMPO -RA. Ensemblens byar på 25–29 kt tas inte med eftersom inversionen över snön troligen dämpar dem. Största osäkerheten är hur länge FZDZ hänger kvar och om sikten mestadels ligger under eller över 800 m.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 16,
+   "amd": [
+    {
+     "metar": "METAR ESPA 020620Z 15012KT 3500 DZ BR OVC002 03/03 Q1007",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020650Z COR 16013KT 1000 DZ BR OVC002 03/03 Q1007",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020720Z 15016KT 1100 DZ BR OVC002 03/03 Q1006",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020750Z 15016KT 1100 DZ BR OVC002 03/03 Q1006",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020820Z 16014KT 2500 DZ BR OVC002 03/03 Q1006",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020920Z 16016KT 2000 DZ BR OVC002 03/03 Q1005",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020950Z COR 16017KT 3000 DZ BR OVC002 03/03 Q1004",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021020Z 16016KT 2500 DZ BR OVC002 03/03 Q1004",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021050Z COR 16017KT 2000 DZ BR VV002 04/04 Q1003",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021120Z 16015KT 1700 -RADZ BR VV002 04/04 Q1003",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021150Z 17012KT 1600 RADZ BR VV002 03/03 Q1003",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021220Z 18012KT 3000 RADZ BR VV002 03/03 Q1003",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021250Z 18010KT 3500 RADZ BR VV002 03/03 Q1002",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021320Z 20006KT 170V230 4000 -RADZ BR VV003 03/03 Q1003",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021350Z 21006KT 170V230 3000 RADZ BR VV003 03/03 Q1002",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021420Z 21006KT 4000 -DZ BR VV003 03/03 Q1003",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 4,
+   "tak": 17,
+   "vind": 17,
+   "vader": 17,
+   "sikt_optimistisk": 1,
+   "sikt_pessimistisk": 12,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESPA 020620Z 15012KT 3500 DZ BR OVC002 03/03 Q1007",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020650Z COR 16013KT 1000 DZ BR OVC002 03/03 Q1007",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020920Z 16016KT 2000 DZ BR OVC002 03/03 Q1005",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 020950Z COR 16017KT 3000 DZ BR OVC002 03/03 Q1004",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021020Z 16016KT 2500 DZ BR OVC002 03/03 Q1004",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021050Z COR 16017KT 2000 DZ BR VV002 04/04 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021120Z 16015KT 1700 -RADZ BR VV002 04/04 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021150Z 17012KT 1600 RADZ BR VV002 03/03 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021220Z 18012KT 3000 RADZ BR VV002 03/03 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021250Z 18010KT 3500 RADZ BR VV002 03/03 Q1002",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021320Z 20006KT 170V230 4000 -RADZ BR VV003 03/03 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021350Z 21006KT 170V230 3000 RADZ BR VV003 03/03 Q1002",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 021420Z 21006KT 4000 -DZ BR VV003 03/03 Q1003",
+     "miss": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt_proc": 24,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 6,
+   "total_proc": 81
+  },
+  "kommentar": "Molnbasen OVC002/VV002–003 och vinden träffade hela perioden. Sikten var dock för pessimistisk (1000 m mot observerade 1600–4000 m), och duggregnet var måttligt (DZ, senare RADZ) medan förslaget hade lätt -DZ, så 16 av 17 METAR hade krävt AMD för sikt och/eller väder. Grundläge 2000 DZ BR med TEMPO 1000 hade varit taktiskt bättre och undvikit de flesta."
+ }
 }

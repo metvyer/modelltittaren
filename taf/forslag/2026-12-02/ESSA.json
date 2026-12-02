@@ -5,5 +5,140 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESSA 020500Z 0206/0215 20010KT 9999 OVC004 TEMPO 0206/0209 3000 BR OVC003 PROB30 TEMPO 0207/0211 BKN005 BECMG 0209/0211 6000 -RA TEMPO 0210/0215 3000 RA BR",
- "motivering": "Arlanda har haft OVC003–005 hela natten med dis och sikt ned till 2700 m kring midnatt, men senaste timmarna 9999. Ensemblens molnbas ligger kring 550–1000 ft på förmiddagen, vilket är 200–500 ft högre än observerat. Grannarna Bromma (OVC004) och Uppsala (OVC001–002) visar att stratusen sitter kvar i regionen. Därför sätter jag OVC004 som grundläge, så att hela intervallet 200–499 ft täcks. Ensemblen lyfter basen till 1000 ft eller mer runt 08–11Z, vilket jag inte tror fullt ut. Ett lyft till 500 ft eller strax däröver är dock möjligt, och det får en PROB30 TEMPO BKN005, där jag taktiskt valt intervallets nedre gräns. Regnet från väster når fram 09–11Z (ensemblen 80–90 %). Det är mest lätt regn med god sikt, men tillfälligt måttligt regn och dis kan ge 3000 m. Mot 15Z ökar sannolikheten för bas under 500 ft igen. Största osäkerheten är om stratusen tillfälligt sjunker under 200 ft på morgonen, som i Uppsala."
+ "motivering": "Arlanda har haft OVC003–005 hela natten med dis och sikt ned till 2700 m kring midnatt, men senaste timmarna 9999. Ensemblens molnbas ligger kring 550–1000 ft på förmiddagen, vilket är 200–500 ft högre än observerat. Grannarna Bromma (OVC004) och Uppsala (OVC001–002) visar att stratusen sitter kvar i regionen. Därför sätter jag OVC004 som grundläge, så att hela intervallet 200–499 ft täcks. Ensemblen lyfter basen till 1000 ft eller mer runt 08–11Z, vilket jag inte tror fullt ut. Ett lyft till 500 ft eller strax däröver är dock möjligt, och det får en PROB30 TEMPO BKN005, där jag taktiskt valt intervallets nedre gräns. Regnet från väster når fram 09–11Z (ensemblen 80–90 %). Det är mest lätt regn med god sikt, men tillfälligt måttligt regn och dis kan ge 3000 m. Mot 15Z ökar sannolikheten för bas under 500 ft igen. Största osäkerheten är om stratusen tillfälligt sjunker under 200 ft på morgonen, som i Uppsala.",
+ "utvardering": {
+  "poang": {
+   "antal": 16,
+   "amd_behov": 8,
+   "amd": [
+    {
+     "metar": "METAR ESSA 020750Z 21011KT 3200 DZ OVC004 05/04 Q1013 TEMPO 3000 BKN005",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021120Z 21012KT 9999 OVC005 05/04 Q1013 TEMPO BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021150Z 21012KT 9999 OVC005 05/04 Q1013 TEMPO BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021220Z 22010KT 9999 -RA OVC005 05/04 Q1013 TEMPO BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021250Z 21010KT 9999 -DZ OVC005 05/04 Q1013 TEMPO BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021320Z 22010KT 9999 -DZ OVC006 05/04 Q1013 TEMPO 4000 BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021350Z 22010KT 9999 -RADZ OVC006 05/04 Q1013 TEMPO 4000 BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021420Z 22011KT 9999 -RA OVC005 05/04 Q1013 TEMPO 4000 BKN004",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 16,
+   "tak": 9,
+   "vind": 16,
+   "vader": 11,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 7,
+   "missar": [
+    {
+     "metar": "METAR ESSA 020750Z 21011KT 3200 DZ OVC004 05/04 Q1013 TEMPO 3000 BKN005",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 020820Z 21012KT 9999 -RA OVC005 05/04 Q1013 TEMPO 3000 BKN004",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 020850Z 21012KT 9999 -RA OVC006 05/05 Q1013 TEMPO 3000 BKN004",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021120Z 21012KT 9999 OVC005 05/04 Q1013 TEMPO BKN004",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021150Z 21012KT 9999 OVC005 05/04 Q1013 TEMPO BKN004",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021220Z 22010KT 9999 -RA OVC005 05/04 Q1013 TEMPO BKN004",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021250Z 21010KT 9999 -DZ OVC005 05/04 Q1013 TEMPO BKN004",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021320Z 22010KT 9999 -DZ OVC006 05/04 Q1013 TEMPO 4000 BKN004",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021350Z 22010KT 9999 -RADZ OVC006 05/04 Q1013 TEMPO 4000 BKN004",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 021420Z 22011KT 9999 -RA OVC005 05/04 Q1013 TEMPO 4000 BKN004",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 56,
+   "vind_proc": 100,
+   "vader_proc": 69,
+   "amd_proc": 50,
+   "total_proc": 81
+  },
+  "kommentar": "Sikt och vind stämde, och OVC003–004 stämde på morgonen. Från 10:50 låg molnbasen dock på OVC005–006, medan förslaget bara hade PROB30 TEMPO BKN005 till 11Z, så sju METAR hade krävt AMD för tak. Regnet kom 08Z, 1–3 timmar före BECMG 0209/0211, och måttligt duggregn 0750 gav ytterligare en AMD. Taktiskt hade grundläge OVC005 med TEMPO OVC003 varit bättre och undvikit alla AMD för tak."
+ }
 }

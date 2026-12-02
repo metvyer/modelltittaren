@@ -5,5 +5,187 @@
  "utfardad": "020500Z",
  "korning": "20261202T00Z",
  "taf": "TAF ESMV 020500Z 0206/0215 19006KT 9999 OVC010 BECMG 0207/0209 4000 BR OVC004 BECMG 0210/0212 1500 BR OVC002 TEMPO 0211/0215 0500 FG VV001",
- "motivering": "Hagshult ligger i en svag sydlig ström mellan nederbördsbandet i väster och ett uppklarnat område i sydöst (ESMX och Ljungby nästan molnfria). Under natten har molnbasen höjts från OVC003 med dis till BKN/OVC008–014, och senaste METAR visar OVC010 med 8000 m och 02/02, vilket stämmer väl med ensemblens temperatur och daggpunkt vid 06Z. Ensemblen är däremot mycket tydlig med att fuktigare luft advekteras in under förmiddagen: daggpunkten stiger till 3–4 grader, basen sjunker till 200–400 ft kring 08–09Z och till under 200 ft efter 11Z, och sikten sjunker under 1500 m med över 50 % sannolikhet och dimsannolikhet 40–60 % kl 12–15. Jag startar med OVC010 som observerat och låter det bli OVC004 med dis under 07–09Z, och därefter 1500 m och OVC002 som huvudläge från middag. Dimma med sikt kring 500 m och vertikal sikt 100 ft tas som TEMPO eftersom ensemblens median kl 12–14 ligger runt 500–750 m; låga värden är gränssättande så här har jag försökt pricka nivåerna snarare än att runda uppåt. Största osäkerheten är om den torrare luften i sydöst håller i sig längre så att molnbasen ligger kvar kring 800–1000 ft, men nattens snabba växling mellan OVC003 och OVC010 visar att det låga molnet finns nära."
+ "motivering": "Hagshult ligger i en svag sydlig ström mellan nederbördsbandet i väster och ett uppklarnat område i sydöst (ESMX och Ljungby nästan molnfria). Under natten har molnbasen höjts från OVC003 med dis till BKN/OVC008–014, och senaste METAR visar OVC010 med 8000 m och 02/02, vilket stämmer väl med ensemblens temperatur och daggpunkt vid 06Z. Ensemblen är däremot mycket tydlig med att fuktigare luft advekteras in under förmiddagen: daggpunkten stiger till 3–4 grader, basen sjunker till 200–400 ft kring 08–09Z och till under 200 ft efter 11Z, och sikten sjunker under 1500 m med över 50 % sannolikhet och dimsannolikhet 40–60 % kl 12–15. Jag startar med OVC010 som observerat och låter det bli OVC004 med dis under 07–09Z, och därefter 1500 m och OVC002 som huvudläge från middag. Dimma med sikt kring 500 m och vertikal sikt 100 ft tas som TEMPO eftersom ensemblens median kl 12–14 ligger runt 500–750 m; låga värden är gränssättande så här har jag försökt pricka nivåerna snarare än att runda uppåt. Största osäkerheten är om den torrare luften i sydöst håller i sig längre så att molnbasen ligger kvar kring 800–1000 ft, men nattens snabba växling mellan OVC003 och OVC010 visar att det låga molnet finns nära.",
+ "utvardering": {
+  "poang": {
+   "antal": 17,
+   "amd_behov": 11,
+   "amd": [
+    {
+     "metar": "METAR ESMV 020620Z AUTO 19005KT 160V230 5000 OVC004/// 02/02 Q1018",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020650Z AUTO 20004KT 160V230 8000 OVC004/// 03/02 Q1018",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020920Z AUTO 20006KT 9999 OVC003/// 04/03 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020950Z AUTO 20006KT 150V230 7000 -SHUP OVC003/// 04/03 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021020Z AUTO 21008KT 9999 OVC003/// 04/04 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021150Z AUTO 20008KT 180V240 9999 OVC003/// 04/04 Q1017",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021220Z AUTO 21007KT 160V230 7000 OVC003/// 05/04 Q1017",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021250Z AUTO 21007KT 170V240 7000 OVC003/// 05/04 Q1017",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021320Z AUTO 21007KT 170V230 6000 OVC004/// 05/04 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021350Z AUTO 20006KT 170V240 9999 DZ OVC004/// 05/04 Q1018",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021420Z AUTO 20006KT 9999 DZ VV005 05/05 Q1018",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt": 8,
+   "tak": 14,
+   "vind": 17,
+   "vader": 6,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 9,
+   "tak_optimistisk": 2,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESMV 020620Z AUTO 19005KT 160V230 5000 OVC004/// 02/02 Q1018",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020650Z AUTO 20004KT 160V230 8000 OVC004/// 03/02 Q1018",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020820Z AUTO 19006KT 160V230 7000 -SHRA BR OVC004/// 03/03 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020920Z AUTO 20006KT 9999 OVC003/// 04/03 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 020950Z AUTO 20006KT 150V230 7000 -SHUP OVC003/// 04/03 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021020Z AUTO 21008KT 9999 OVC003/// 04/04 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021120Z AUTO 21007KT 170V230 4300 -RA BR BKN004/// OVC006/// 04/04 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021150Z AUTO 20008KT 180V240 9999 OVC003/// 04/04 Q1017",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021220Z AUTO 21007KT 160V230 7000 OVC003/// 05/04 Q1017",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021250Z AUTO 21007KT 170V240 7000 OVC003/// 05/04 Q1017",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021320Z AUTO 21007KT 170V230 6000 OVC004/// 05/04 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021350Z AUTO 20006KT 170V240 9999 DZ OVC004/// 05/04 Q1018",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 021420Z AUTO 20006KT 9999 DZ VV005 05/05 Q1018",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 47,
+   "tak_proc": 82,
+   "vind_proc": 100,
+   "vader_proc": 35,
+   "amd_proc": 35,
+   "total_proc": 66
+  },
+  "kommentar": "Molnbasen 300–400 ft stämde från 07Z, men den kom redan 06Z, före BECMG 0207/0209. Sikten var för pessimistisk: förslaget gick ned till 1500 m BR med TEMPO dimma 500 m, men det blev mest 6000–9999 m och bara tillfälligt 1900 m, så sikten gav flest AMD (11 av 17). Grundläge 9999 OVC004 med TEMPO 4000 BR OVC003 hade undvikit nästan alla AMD."
+ }
 }
