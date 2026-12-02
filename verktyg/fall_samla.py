@@ -237,12 +237,31 @@ def varningar():
 
 
 # =============================================================== 4) sonderingar
+FMISID = {"02836": 101932}   # Sodankylä Tähtelä - FMI öppna data har sonderingen direkt (Wyoming är ofta överbelastad)
+
+
+def fmi_sond(stn, t):
+    if stn not in FMISID: return None
+    d = hamta(f"https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::sounding::multipointcoverage"
+              f"&fmisid={FMISID[stn]}&starttime={(t - timedelta(minutes=70)):%Y-%m-%dT%H:%M:%SZ}&endtime={(t + timedelta(minutes=30)):%Y-%m-%dT%H:%M:%SZ}", 90, forsok=2)
+    if not d or "<gmlcov:positions>" not in d: return None
+    P = re.search(r"<gmlcov:positions>(.*?)</gmlcov:positions>", d, re.S).group(1); V = re.search(r"<gml:doubleOrNilReasonTupleList>(.*?)</gml:doubleOrNilReasonTupleList>", d, re.S).group(1)
+    pl = [l.split() for l in P.strip().splitlines() if l.strip()]; vl = [l.split() for l in V.strip().splitlines() if len(l.split()) == 7][:len(pl)]
+    rad = []
+    for po, v in zip(pl, vl):   # fält: tryck, vind m/s, riktning, T, Td, RH, ...
+        try:
+            f = [float(x) for x in v]
+            if all(math.isfinite(x) for x in (f[0], f[3])): rad.append((f[0], float(po[2]), f[3], f[4] if math.isfinite(f[4]) else None, f[5], f[2], f[1] * 1.944))
+        except Exception: pass
+    return rad[::5] if len(rad) > 400 else (rad or None)
+
+
 def wyoming(stn, t):
     url = ("https://weather.uwyo.edu/wsgi/sounding?datetime=" + urllib.parse.quote(t.strftime("%Y-%m-%d %H:%M:%S")) + f"&id={stn}&src=UNKNOWN&type=TEXT:LIST")
-    d = hamta(url, 90, forsok=2)
+    d = hamta(url, 45, forsok=1)
     if not d or "PRES" not in d:
         url = (f"https://weather.uwyo.edu/cgi-bin/sounding?region=europe&TYPE=TEXT%3ALIST&YEAR={t:%Y}&MONTH={t:%m}&FROM={t:%d%H}&TO={t:%d%H}&STNM={stn}")
-        d = hamta(url, 90, forsok=2)
+        d = hamta(url, 45, forsok=1)
     if not d or "PRES" not in d: return None
     rad = []
     for ln in re.sub(r"<[^>]+>", "", d).splitlines():
@@ -282,7 +301,7 @@ def sonderingar():
     for t in [datetime(2026, 12, 2, 0, tzinfo=timezone.utc), datetime(2026, 12, 2, 6, tzinfo=timezone.utc), datetime(2026, 12, 2, 12, tzinfo=timezone.utc), datetime(2026, 12, 2, 18, tzinfo=timezone.utc)]:
         if t > NU - timedelta(minutes=80): continue
         for stn, namn in SOND:
-            rad = wyoming(stn, t)
+            rad = fmi_sond(stn, t) or wyoming(stn, t)
             gam = os.path.join(UT, f"sond_{stn}_{t:%H}.txt")
             if not rad and os.path.exists(gam):   # Wyoming svarar inte alltid - använd den som hämtades förra gången
                 rad = [tuple(None if x == "" else float(x) for x in (ln.split(" ") + [""] * 7)[:7]) for ln in open(gam, encoding="utf-8").read().splitlines()[2:] if ln.strip()]

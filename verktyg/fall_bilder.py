@@ -26,7 +26,7 @@ async def main():
         await s.evaluate(stang)
         karta = s.locator("#karta")
         # --- radar och satellit: senaste bilden ---
-        for lage, kalla, rub in [("rad", "smhi", "Radar SMHI"), ("rad", "metno", "Radar met.no"), ("sat", "cloudtype", "Satellit cloudType RGB"), ("sat", "geocolour", "Satellit Geocolour")]:
+        for lage, kalla, rub in [("rad", "smhi", "Radar SMHI"), ("rad", "metno", "Radar met.no"), ("sat", "geocolour", "Satellit Geocolour")]:
             try:
                 await s.evaluate(f"bytLage('{lage}')"); await s.wait_for_timeout(2500); await s.evaluate(stang)
                 await s.evaluate(f"const k = $('obsKalla'); k.value = '{kalla}'; k.dispatchEvent(new Event('change'))"); await s.wait_for_timeout(1500)
