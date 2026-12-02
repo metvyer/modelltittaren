@@ -48,7 +48,7 @@ def franRuta(fx, fy):
 
 def main():
     import dynamical_catalog
-    dynamical_catalog.identify("Modelltittaren (metvyer.github.io/modelltittaren)")   # frivillig märkning som dynamical.org ber om
+    dynamical_catalog.identify("metvyer")   # frivillig märkning som dynamical.org ber om
     modell = os.environ.get("MODELL", "aifs"); vad = os.environ.get("VAD", "p"); dtg_in = os.environ.get("DTG", "")
     if modell not in DATASET: print("okänd modell", modell); return 1
     vad = vad if vad in ("p", "nb", "bada") else "p"
