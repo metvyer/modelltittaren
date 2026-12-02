@@ -16,6 +16,8 @@ Filen har inget färdigt medelvärde - medel, spridning och antal räknas här. 
 import gzip, json, os, re, struct, subprocess, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kluster_rut import Medlemmar, sampla   # 2/12: medlemsfält för klustringen
 
 T = "https://thredds.met.no/thredds/"
 UA = "Modelltittaren-bris (github.com/metvyer/modelltittaren)"
@@ -130,31 +132,38 @@ def main():
         r2_skriv_index(idx)
 
     t0 = time.time(); nt = len(K["tider"]); fel = 0
+    MP = Medlemmar("bris", dtg, "p", 0.1) if vad in ("p", "bada") else None
+    MN = Medlemmar("bris", dtg, "n", 0.1) if vad in ("nb", "bada") else None
     if vad in ("p", "bada"):
         for i in range(nt):
-            if i in K["p"]["klara"]: continue
+            if i in K["p"]["klara"] and i in MP.d: continue
             a = falt("air_pressure_at_sea_level", i)
             if a is None: print(f"  tryck tid {i}: misslyckades"); fel += 1; break
             a = a / 100.0
+            MP.lagg(i, sampla(a, K["x0"], K["y0"], K["s"]))
             medel = np.nanmean(a, axis=0); sprid = np.nanstd(a, axis=0)
             km = np.where(np.isfinite(medel), np.clip(np.round(medel * 10), 0, 65534), 65535).astype("<u2")
             ks = np.where(np.isfinite(sprid), np.clip(np.round(sprid * 100), 0, 65534), 65535).astype("<u2")
             ladda_upp(f"p_{i}.bin.gz", km.tobytes() + ks.tobytes(), i, "p")
             print(f"  tryck +{(K['tider'][i] - K['ref']) / 3600e3:.0f} h klart ({time.time() - t0:.0f} s), spridning max {np.nanmax(sprid):.1f}", flush=True)
     if vad in ("nb", "bada") and not fel:
+        if MP: MP.spara()
         forra = None
         for i in range(1, nt):
-            if i in K["nb"]["klara"]: forra = None; continue
+            if i in K["nb"]["klara"] and i in MN.d: forra = None; continue
             if forra is None: forra = falt("precipitation_amount_acc", i - 1)
             nu = falt("precipitation_amount_acc", i)
             if nu is None or forra is None: print(f"  nederbörd tid {i}: misslyckades"); fel += 1; break
             d6 = np.clip(nu - forra, 0, None); forra = nu
+            MN.lagg(i, sampla(d6, K["x0"], K["y0"], K["s"]))
             ok = np.isfinite(d6)
             medel = np.nanmean(d6, axis=0)
             km = np.where(np.isfinite(medel), np.clip(np.round(medel * 100), 0, 65534), 65535).astype("<u2")
             antal = [np.where(ok.any(axis=0), np.sum((d6 >= g) & ok, axis=0), 255).astype(np.uint8) for g in NB_GR]
             ladda_upp(f"n_{i}.bin.gz", km.tobytes() + b"".join(x.tobytes() for x in antal), i, "nb")
             print(f"  nederbörd +{(K['tider'][i] - K['ref']) / 3600e3:.0f} h klart ({time.time() - t0:.0f} s), medel max {np.nanmax(medel):.1f} mm", flush=True)
+    if MP and vad == "p": MP.spara()
+    if MN: MN.spara()
     print(f"Bris klart: {dtg} {vad}, {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.0f} MB från thredds, "
           f"tryck {len(K['p']['klara'])}/{nt}, nederbörd {len(K['nb']['klara'])}/{nt - 1}")
     return 1 if fel else 0

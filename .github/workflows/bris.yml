@@ -8,10 +8,10 @@ on:
     inputs:
       vad: { description: "p, nb eller bada", required: true, default: "p" }
       dtg: { description: "Körning YYYYMMDDTHHZ (tomt = senaste)", required: false, default: "" }
-      modell: { description: "bris, aifs eller ifs (2/12: AIFS/IFS ENS via dynamical.org)", required: false, default: "bris" }
+      modell: { description: "bris, aifs, ifs (2/12: AIFS/IFS ENS via dynamical.org) eller kluster (bara räkna om klustren)", required: false, default: "bris" }
 
 concurrency:
-  group: ens-${{ inputs.modell || 'bris' }}
+  group: ens-${{ inputs.modell == 'kluster' && 'kluster' || inputs.modell || 'bris' }}
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +34,11 @@ jobs:
           if [ "$MODELL" = "aifs" ] || [ "$MODELL" = "ifs" ]; then
             python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
             python3 verktyg/dyn_ens.py
+          elif [ "$MODELL" = "kluster" ]; then
+            python3 -m pip install --quiet numpy
           else
             python3 -m pip install --quiet numpy || python3 -m pip install --quiet --break-system-packages numpy
             python3 verktyg/bris.py
           fi
+          # 2/12: klustren räknas om efter varje tryckhämtning (och vid modell = kluster)
+          if [ "$VAD" != "nb" ] || [ "$MODELL" = "kluster" ]; then python3 verktyg/kluster.py; fi

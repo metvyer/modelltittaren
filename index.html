@@ -437,6 +437,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   body.bris #kartTid, body.bris #kartBland, body.bris #kartLegend, body.bris #kProb, body.bris #kM0, body.bris #kQff, body.bris #kSiff, body.bris #kOmr { display: none; }
   .brispanel { margin-bottom: 8px; }
   .brishamt { margin: 4px 0 8px; font-size: 13px; }
+  .klKortRad { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; } .klKort { text-align: left; font-size: 12px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; cursor: pointer; min-width: 150px; } .klKort.vald { border-color: #7c3aed; box-shadow: 0 0 0 2px #ddd6fe; }
+  #brisKlVal[hidden] { display: none !important; }
   .brishamt.pagar { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 8px; }
   .brisskala span { display: inline-block; padding: 0 5px; margin-right: 2px; border-radius: 3px; font-size: 12px; color: #111; }
   .brisskala span.mork { color: #fff; }
@@ -605,6 +607,17 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
       <div class="falt" id="brisGrFalt" hidden><label for="brisGr">Gräns</label><select id="brisGr"></select></div>
     </div>
     <div class="forklaring"><span class="brisskala" id="brisSkala"></span></div>
+    <!-- 2/12: kluster (scenarier) -->
+    <div class="pkontroller">
+      <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button></div></div>
+      <div id="brisKlVal" hidden style="display:contents">
+        <div class="falt"><label for="brisKlSet">Modeller</label><select id="brisKlSet"></select></div>
+        <div class="falt"><label for="brisKlF">Tidsfönster</label><select id="brisKlF"></select></div>
+        <div class="falt"><label for="brisKlT">Tid i fönstret</label><div class="rad"><button class="sek liten" id="brisKlBak">◀</button><select id="brisKlT"></select><button class="sek liten" id="brisKlFram">▶</button></div></div>
+      </div>
+    </div>
+    <div class="klKortRad" id="brisKlKort"></div>
+    <p class="karttips" id="brisKlInfo"></p>
     <dl class="info"><dt>Körning</dt><dd id="brisInfo">–</dd><dt>Status</dt><dd id="brisStatus">–</dd></dl>
     <div class="forklaring">Isobarerna är <b>medlemmarnas medelvärde</b> – det jämnar ut djupa lågtryck när medlemmarna är oense om läget, så titta på spridningen samtidigt.
       Bris och AIFS är AI-modeller, IFS är ECMWF:s fysikmodell; ingen av dem har byvind, sikt eller molnbas här. AIFS/IFS visas i 20 km rutor (0,25° omräknat till kartan). <span id="brisKalla"></span></div>
@@ -3201,7 +3214,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261201-1845"></script>
-<script src="bris.js?v=20261202-0815"></script>
+<script src="bris.js?v=20261202-0900"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
 <script src="exp.js?v=20261130-1415"></script>

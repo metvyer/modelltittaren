@@ -19,6 +19,8 @@ Nederbörd: dynamical anger medelintensitet sedan förra steget (kg m-2 s-1) -> 
 import gzip, json, math, os, subprocess, sys, time
 from datetime import datetime, timezone
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kluster_rut import Medlemmar, sampla   # 2/12: medlemsfält för klustringen
 
 DATASET = {"aifs": "ecmwf-aifs-ens-forecast", "ifs": "ecmwf-ifs-ens-forecast-15-day-0-25-degree"}
 NAMN = {"aifs": "ECMWF AIFS ENS", "ifs": "ECMWF IFS ENS"}
@@ -120,19 +122,20 @@ def main():
 
     t0 = time.time()
     if vad in ("p", "bada"):
-        lat, lon, v = utsnitt("pressure_reduced_to_mean_sea_level"); w = vikter(lat, lon)
+        lat, lon, v = utsnitt("pressure_reduced_to_mean_sea_level"); w = vikter(lat, lon); MP = Medlemmar(modell, dtg, "p", 0.1)
         for i, k in enumerate(sex):
-            if i in K["p"]["klara"]: continue
+            if i in K["p"]["klara"] and i in MP.d: continue
             a = interp(v[k], w) / 100.0                                       # (medl, n) hPa
+            MP.lagg(i, sampla(a.reshape(a.shape[0], ny, nx), X0, Y0, S))
             medel = np.nanmean(a, axis=0); sprid = np.nanstd(a, axis=0)
             km = np.where(np.isfinite(medel), np.clip(np.round(medel * 10), 0, 65534), 65535).astype("<u2")
             ks = np.where(np.isfinite(sprid), np.clip(np.round(sprid * 100), 0, 65534), 65535).astype("<u2")
             ladda_upp(f"p_{i}.bin.gz", km.tobytes() + ks.tobytes(), i, "p", skriv=(i % 4 == 3 or i == len(sex) - 1))
-        skriv_index(); print(f"  tryck klart ({time.time() - t0:.0f} s)", flush=True); del v
+        MP.spara(); skriv_index(); print(f"  tryck klart ({time.time() - t0:.0f} s)", flush=True); del v
     if vad in ("nb", "bada"):
-        lat, lon, v = utsnitt("precipitation_surface"); w = vikter(lat, lon)
+        lat, lon, v = utsnitt("precipitation_surface"); w = vikter(lat, lon); MN = Medlemmar(modell, dtg, "n", 0.1)
         for i, k in enumerate(sex):
-            if i == 0 or i in K["nb"]["klara"]: continue
+            if i == 0 or (i in K["nb"]["klara"] and i in MN.d): continue
             # steg som ryms i (L-6h, L]: summa intensitet x steglängd
             L = leads_h[k]; tot = None
             for q in range(1, len(leads_h)):
@@ -141,11 +144,12 @@ def main():
                     tot = d if tot is None else tot + d
             if tot is None: continue
             ok = np.isfinite(tot); tot = np.where(ok, np.clip(tot, 0, None), np.nan)
+            MN.lagg(i, sampla(tot.reshape(tot.shape[0], ny, nx), X0, Y0, S))
             medel = np.nanmean(tot, axis=0)
             km = np.where(np.isfinite(medel), np.clip(np.round(medel * 100), 0, 65534), 65535).astype("<u2")
             antal = [np.where(ok.any(axis=0), np.sum((tot >= g) & ok, axis=0), 255).astype(np.uint8) for g in NB_GR]
             ladda_upp(f"n_{i}.bin.gz", km.tobytes() + b"".join(x.tobytes() for x in antal), i, "nb", skriv=(i % 4 == 3 or i == len(sex) - 1))
-        skriv_index(); print(f"  nederbörd klart ({time.time() - t0:.0f} s)", flush=True)
+        MN.spara(); skriv_index(); print(f"  nederbörd klart ({time.time() - t0:.0f} s)", flush=True)
     print(f"{NAMN[modell]} klart: {dtg} {vad}, tryck {len(K['p']['klara'])}/{len(sex)}, nederbörd {len(K['nb']['klara'])}/{len(sex) - 1}, {time.time() - t0:.0f} s")
     return 0
 

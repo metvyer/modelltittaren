@@ -725,7 +725,7 @@ export default {
       if (url.pathname === "/bris/status") return J({ senaste, bestallningar: lista });
       const vad = ["p", "nb", "bada"].includes(url.searchParams.get("vad")) ? url.searchParams.get("vad") : null;
       // 2/12: modell = bris (thredds) eller aifs/ifs (ECMWF via dynamical.org); för aifs/ifs får dtg vara tomt = senaste
-      const modell = ["bris", "aifs", "ifs"].includes(url.searchParams.get("modell")) ? url.searchParams.get("modell") : "bris";
+      const modell = ["bris", "aifs", "ifs", "kluster"].includes(url.searchParams.get("modell")) ? url.searchParams.get("modell") : "bris";
       const dtgIn = /^\d{8}T\d{2}Z$/.test(url.searchParams.get("dtg") || "") ? url.searchParams.get("dtg") : "";
       const dtg = modell === "bris" ? (dtgIn || senaste) : modell + ":" + (dtgIn || "senaste");
       if (!vad || !dtg) return J({ fel: vad ? "ingen Bris-körning hos met.no just nu" : "vad saknas" }, 400);
@@ -877,11 +877,11 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+_\d\.bin\.gz)|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
-      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
+      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/")   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
       let svar = idx ? null : await caches.default.match(ck);
       if (!svar) {
         const o = await env.R2.get(r2m[1]); if (!o) return new Response("Finns inte", { status: 404, headers: cors });

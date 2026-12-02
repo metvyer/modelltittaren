@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Modelltittaren - KLUSTRING av ensemblemedlemmarna (2/12, Jakob "Kör"): 2-5 troliga utvecklingar för Skandinavien.
+
+Läser medlemsfälten (kluster_rut.py) för senaste körning med marktryck hos Bris, AIFS ENS och IFS ENS och klustrar
+  * varje modell för sig ("bris", "aifs", "ifs") och
+  * alla tillsammans ("alla", ~150 medlemmar; senaste körningen per modell, tiderna matchas på giltig tid).
+Tidsfönster (från körningens start; för "alla" från den nyaste körningen):
+  1 = dag 2-3 (+36..+72 h), 2 = dag 4-5 (+84..+120 h), 3 = dag 6-8 (+132..+192 h), 4 = dag 9-12 (+204..+288 h);
+  var 12:e timme i fönstret. En modell som saknar någon av tiderna (Bris slutar +258 h) är inte med i det fönstret.
+Metod (som ECMWF:s klustring men för vårt område och marktryck):
+  1. avvikelse från alla medlemmars medel, tiderna i fönstret efter varandra
+  2. EOF/PCA (SVD), behåll komponenter till 85 % förklarad varians (3-8 st)
+  3. k-means för k = 2..5 (k-means++ med fast frö, 30 omstarter)
+  4. välj k med bäst silhuett där varje kluster har minst max(4, 8 %) medlemmar; silhuett < 0,15 -> "en huvudutveckling"
+  5. representant = medlemmen närmast klustrets mitt (ett riktigt modellfält, inte ett utsmetat medel)
+Ut till R2 kluster/:
+  index.json  = {"skapad", "korningar": {modell: dtg}, "set": {namn: {"fonster": [{"nr", "fran", "till", "tider", "k",
+                 "silhuett", "medl", "kluster": [{"n", "andel", "rep": [modell, medlem], "per_modell": {...}}]}]}}}
+  <set>_<nr>.bin.gz = för varje kluster och tid: representantens tryck (uint16 0,1 hPa, 47x54) + andel av
+                 klustrets medlemmar med >= 1 mm/6 h (uint8 %, 255 = ingen nederbörd hämtad)
+"""
+import gzip, io, json, os, sys
+from datetime import datetime, timezone
+import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kluster_rut import KL, aws
+
+MODELLER = ["bris", "aifs", "ifs"]
+FONSTER = [(1, 36, 72), (2, 84, 120), (3, 132, 192), (4, 204, 288)]
+B = "s3://modelltittaren-data/"
+
+
+def las_modell(m):
+    if aws("cp", B + m + "/index.json", f"ut/kl_{m}.json").returncode: return None
+    idx = json.load(open(f"ut/kl_{m}.json", encoding="utf-8"))
+    for dtg in sorted(idx.get("korningar", {}), reverse=True):
+        K = idx["korningar"][dtg]
+        if aws("cp", f"{B}{m}/{dtg}/medl_p.npz", f"ut/kl_{m}_p.npz").returncode: continue
+        z = np.load(f"ut/kl_{m}_p.npz"); ut = {"m": m, "dtg": dtg, "ref": K["ref"], "tider": K["tider"],
+              "p": {int(i): z["v"][k] for k, i in enumerate(z["i"])}, "n": {}}
+        if not aws("cp", f"{B}{m}/{dtg}/medl_n.npz", f"ut/kl_{m}_n.npz").returncode:
+            zn = np.load(f"ut/kl_{m}_n.npz"); ut["n"] = {int(i): zn["v"][k] for k, i in enumerate(zn["i"])}
+        print(f"{m} {dtg}: tryck {len(ut['p'])} tider, nederbörd {len(ut['n'])} tider", flush=True)
+        return ut
+    return None
+
+
+def kmeans(X, k, frö, omstarter=30, varv=100):
+    rng = np.random.default_rng(frö); bast = None
+    for _ in range(omstarter):
+        c = [X[rng.integers(len(X))]]
+        for _ in range(1, k):   # k-means++
+            d = np.min(((X[:, None, :] - np.array(c)[None]) ** 2).sum(-1), axis=1); c.append(X[rng.choice(len(X), p=d / d.sum())])
+        c = np.array(c)
+        for _ in range(varv):
+            lab = np.argmin(((X[:, None, :] - c[None]) ** 2).sum(-1), axis=1)
+            ny = np.array([X[lab == j].mean(0) if np.any(lab == j) else c[j] for j in range(k)])
+            if np.allclose(ny, c): break
+            c = ny
+        sse = sum(((X[lab == j] - c[j]) ** 2).sum() for j in range(k))
+        if bast is None or sse < bast[0]: bast = (sse, lab, c)
+    return bast[1], bast[2]
+
+
+def silhuett(X, lab):
+    D = np.sqrt(((X[:, None, :] - X[None]) ** 2).sum(-1)); s = []
+    for i in range(len(X)):
+        egen = lab == lab[i]
+        if egen.sum() < 2: s.append(0); continue
+        a = D[i, egen].sum() / (egen.sum() - 1)
+        b = min(D[i, lab == j].mean() for j in set(lab) if j != lab[i])
+        s.append((b - a) / max(a, b))
+    return float(np.mean(s))
+
+
+def klustra(delar, namn, base):
+    """delar = lista av modeller (las_modell); base = referenstid (ms) för fönstren."""
+    ut_f, binar = [], {}
+    for nr, h0, h1 in FONSTER:
+        giltiga = [base + h * 3600000 for h in range(h0, h1 + 1, 12)]
+        rader, vem, nb = [], [], []
+        for d in delar:
+            idx = [d["tider"].index(t) if t in d["tider"] else -1 for t in giltiga]
+            if min(idx) < 0 or any(i not in d["p"] for i in idx): continue
+            P = np.stack([d["p"][i] for i in idx]).astype(float)      # (tider, medl, punkter)
+            P[P >= 65535] = np.nan; P *= 0.1
+            ok = ~np.isnan(P).any(axis=(0, 2))
+            N = np.stack([d["n"][i] if i in d["n"] else np.full_like(d["p"][i], 65535) for i in idx]).astype(float) if d["n"] else None
+            for mm in np.where(ok)[0]:
+                rader.append(P[:, mm, :].ravel()); vem.append((d["m"], int(mm)))
+                nb.append(N[:, mm, :] if N is not None else None)
+        if len(rader) < 10: print(f"  {namn} fönster {nr}: för få medlemmar ({len(rader)})"); continue
+        X = np.array(rader); X = X - X.mean(0)
+        U, Sv, Vt = np.linalg.svd(X, full_matrices=False); v = Sv ** 2 / (Sv ** 2).sum()
+        nk = int(np.clip(np.searchsorted(np.cumsum(v), 0.85) + 1, 3, 8)); Y = U[:, :nk] * Sv[:nk]
+        bast = None; minst = max(4, int(np.ceil(0.08 * len(Y))))
+        for k in range(2, 6):
+            lab, c = kmeans(Y, k, 1000 + k)
+            if np.bincount(lab, minlength=k).min() < minst: continue
+            s = silhuett(Y, lab)
+            if bast is None or s > bast[0]: bast = (s, k, lab, c)
+        if bast is None or bast[0] < 0.15:
+            lab = np.zeros(len(Y), int); c = Y.mean(0, keepdims=True); k = 1; s = bast[0] if bast else 0.0
+        else: s, k, lab, c = bast
+        ordning = np.argsort(-np.bincount(lab, minlength=k))            # störst först
+        kl, blob = [], []
+        for j in ordning:
+            med = np.where(lab == j)[0]; rep = med[np.argmin(((Y[med] - c[j]) ** 2).sum(1))]
+            per = {}
+            for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1
+            kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per})
+            repf = np.array(rader[rep]).reshape(len(giltiga), -1)
+            fp = np.where(np.isfinite(repf), np.clip(np.round(repf * 10), 0, 65534), 65535).astype("<u2")
+            nbs = [nb[q] for q in med if nb[q] is not None]
+            if nbs:
+                A = np.stack(nbs); A[A >= 65535] = np.nan; A *= 0.1                  # (medl, tider, punkter) mm
+                frac = np.where(np.isnan(A).all(0), 255, np.round(100 * np.nansum(A >= 1.0, axis=0) / np.maximum(1, np.sum(np.isfinite(A), axis=0)))).astype(np.uint8)
+            else: frac = np.full((len(giltiga), KL["nx"] * KL["ny"]), 255, np.uint8)
+            blob.append(fp.tobytes() + frac.tobytes())
+        ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y),
+                     "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl})
+        binar[f"{namn}_{nr}"] = b"".join(blob)
+        print(f"  {namn} fönster {nr} (+{h0}..+{h1} h): {len(Y)} medlemmar, {nk} EOF, k = {k}, silhuett {s:.2f}, storlekar {[x['n'] for x in kl]}", flush=True)
+    return ut_f, binar
+
+
+def main():
+    os.makedirs("ut/kluster", exist_ok=True)
+    delar = [d for d in (las_modell(m) for m in MODELLER) if d]
+    if not delar: print("Inga medlemsfält att klustra."); return 0
+    index = {"skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": {d["m"]: d["dtg"] for d in delar}, "set": {}}
+    alla_bin = {}
+    for d in delar:
+        f, b = klustra([d], d["m"], d["ref"]); index["set"][d["m"]] = {"ref": d["ref"], "fonster": f}; alla_bin.update(b)
+    if len(delar) > 1:
+        base = max(d["ref"] for d in delar)
+        f, b = klustra(delar, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
+    aws("rm", "--recursive", B + "kluster/")
+    for namn, data in alla_bin.items():
+        with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)
+        aws("cp", f"ut/kluster/{namn}.bin.gz", B + "kluster/" + namn + ".bin.gz", "--content-type", "application/octet-stream")
+    with open("ut/kluster/index.json", "w", encoding="utf-8") as fh: json.dump(index, fh, ensure_ascii=False)
+    aws("cp", "ut/kluster/index.json", B + "kluster/index.json", "--content-type", "application/json", "--cache-control", "no-store")
+    print("Kluster klara:", {k: [(x["nr"], x["k"]) for x in v["fonster"]] for k, v in index["set"].items()})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
