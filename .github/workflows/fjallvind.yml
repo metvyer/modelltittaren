@@ -1,0 +1,30 @@
+# Modelltittaren - FJÄLLVIND (2/12 Jakob): 2,5 km-data över fjällkedjan (ytfält varje timme, modellnivåer var 3:e
+# timme till +48 h) efter varje MEPS-körning 00/06/12/18Z -> R2 fjall/. Kollar var 30:e minut; gör inget om
+# senaste körningen redan är hämtad.
+name: Fjällvind
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: fjallvind
+  cancel-in-progress: false
+
+jobs:
+  fjallvind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fjällvind
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          python3 -m pip install -q numpy || python3 -m pip install -q --break-system-packages numpy
+          python3 verktyg/fjallvind.py
