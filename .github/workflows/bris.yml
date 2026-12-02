@@ -34,6 +34,8 @@ jobs:
           if [ "$MODELL" = "aifs" ] || [ "$MODELL" = "ifs" ]; then
             python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
             python3 verktyg/dyn_ens.py
+          elif [ "$MODELL" = "diag" ]; then
+            python3 -m pip install --quiet numpy; python3 verktyg/bris_diag.py; exit 0
           elif [ "$MODELL" = "kluster" ]; then
             python3 -m pip install --quiet numpy
           else
