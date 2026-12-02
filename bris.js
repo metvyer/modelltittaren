@@ -200,6 +200,11 @@ async function friVisa() {
     const fm = I.frimarken[BRI.ens]; if (!fm || fm.dtg !== BRI.dtg) { rub.textContent = "Frimärken finns bara för den körning som senast klustrades" + (fm ? " (" + BRIS_ENS[BRI.ens].namn + " " + brisDtgTxt(fm.dtg) + ")" : "") + "."; return; } }
   const G = I.rutnat, o = { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }, n = G.nx * G.ny, bok = "ABCDE", farg = ["#7c3aed", "#0891b2", "#d97706", "#16a34a", "#db2777"];
   const vbx = (o.x0 - o.s / 2) + " " + (KY - 1 - o.y1 - o.s / 2) + " " + (o.nx * o.s) + " " + (o.ny * o.s);
+  if (!$("frimKustDef")) { const k = $("kKust"), d = [...(k ? k.querySelectorAll("path") : [])];   // egen kopia med inline-stil (CSS #karta … når inte <use>-klonerna)
+    const ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"); sv.setAttribute("width", 0); sv.setAttribute("height", 0); sv.style.position = "absolute";
+    const g = document.createElementNS(ns, "g"); g.id = "frimKustDef";
+    for (const q of d) { const p = document.createElementNS(ns, "path"); p.setAttribute("d", q.getAttribute("d")); p.setAttribute("style", "fill:none;stroke:" + (q.classList.contains("ograns") ? "#cbd5e1" : "#94a3b8") + ";stroke-width:1px"); p.setAttribute("vector-effect", "non-scaling-stroke"); g.appendChild(p); }
+    const df = document.createElementNS(ns, "defs"); df.appendChild(g); sv.appendChild(df); document.body.appendChild(sv); }
   const lista = [];
   for (const m of mods) {
     const fm = I.frimarken[m]; if (!fm) continue; const i = fm.tider.indexOf(T);
@@ -218,7 +223,7 @@ async function friVisa() {
     const f = typeof qffJamna === "function" ? qffJamna(f0, o) : f0; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
     let p = ""; for (let v = Math.ceil(mn / steg) * steg; v <= mx; v += steg) { const dd = isoSegment(f, o, v); if (dd) p += "<path d='" + dd + "' fill='none' stroke='" + (v < 1000 ? "#b91c1c" : "#1e293b") + "' stroke-width='" + (v % 20 === 0 ? 1.6 : 0.9) + "' vector-effect='non-scaling-stroke'/>"; }
     const fa = x.j !== null && x.j !== undefined ? farg[x.j] : "#cbd5e1";
-    html += "<figure class='frim' style='border-color:" + fa + "'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><use href='#kKust' class='frimKust'/>" + p + "</svg><figcaption>" +
+    html += "<figure class='frim' style='border-color:" + fa + "'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><use href='#frimKustDef'/>" + p + "</svg><figcaption>" +
       (x.j !== null && x.j !== undefined ? "<b style='color:" + fa + "'>" + bok[x.j] + "</b> " : "") + kluNamn(x.m) + " " + x.q + (rep.has(x.m + x.q) ? " ★" : "") + " <span class='dim'>min " + Math.round(mn) + "</span></figcaption></figure>";
   }
   rut.innerHTML = html;
