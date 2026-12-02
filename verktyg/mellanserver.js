@@ -877,15 +877,15 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+_\d\.bin\.gz)|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+_\d\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[a-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
-      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/")   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
+      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/") || r2m[1].startsWith("fall/")   /* 2/12: sparade fall fylls på under dagen */   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
       let svar = idx ? null : await caches.default.match(ck);
       if (!svar) {
         const o = await env.R2.get(r2m[1]); if (!o) return new Response("Finns inte", { status: 404, headers: cors });
-        svar = new Response(o.body, { headers: { "Content-Type": /\.json$/.test(r2m[1]) ? "application/json" : "application/octet-stream", "Cache-Control": klim ? "public, max-age=3600" : idx ? "public, max-age=60" : "public, max-age=86400, immutable" } });
+        svar = new Response(o.body, { headers: { "Content-Type": /\.json$/.test(r2m[1]) ? "application/json" : /\.png$/.test(r2m[1]) ? "image/png" : /\.txt$/.test(r2m[1]) ? "text/plain; charset=utf-8" : "application/octet-stream", "Cache-Control": klim ? "public, max-age=3600" : idx ? "public, max-age=60" : "public, max-age=86400, immutable" } });
         if (!idx) ctx.waitUntil(caches.default.put(ck, svar.clone()));
       }
       const h = new Headers(svar.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v);

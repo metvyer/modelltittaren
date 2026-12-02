@@ -113,6 +113,9 @@ function brisHamtRad() {
   const ingen = BRI.ens === "bris" && !BRI.dtg;
   const vk = K && K.v ? K.v.klara.length : 0;
   $("brisHamtP").disabled = ingen || pk >= nt; $("brisHamtNb").disabled = ingen || nk >= nt - 1; $("brisHamtB").disabled = ingen || (pk >= nt && nk >= nt - 1); $("brisHamtV").disabled = ingen || vk >= nt;
+  // 2/12: knapparna visar själva vad som redan är hämtat (✓ = klart, x/y = delvis)
+  const lbl = (id, txt, k, n) => { $(id).textContent = txt + (K && k >= n ? " ✓" : K && k ? " " + k + "/" + n : ""); };
+  lbl("brisHamtP", "Hämta tryck", pk, nt); lbl("brisHamtNb", "Hämta nederbörd", nk, nt - 1); lbl("brisHamtV", "Hämta vind" + (BRI.ens === "ifs" ? " + byvind" : ""), vk, nt);
   let t = "";
   if (!BRI.dtg && BRI.ens !== "bris") t = brisPagar() ? "⏳ Beställt – senaste körningen hämtas (tar några minuter). Den dyker upp i listan Körning när de första tiderna är klara." : "Tryck Hämta tryck, Hämta nederbörd eller Hämta båda – den senaste kompletta " + BRIS_ENS[BRI.ens].namn + "-körningen hämtas (" + (BRI.ens === "ifs" ? "bara 00Z, kommer ofta först dagen efter" : "var 6:e timme") + "). Går fort: oftast några minuter.";
   else if (!BRI.dtg) t = "Ingen Bris-körning hittades.";
