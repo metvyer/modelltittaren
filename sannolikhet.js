@@ -39,6 +39,9 @@ const PPARAM = {
   // 5 underkylt regn, 6 graupel/iskorn, 7 hagel; ingen nederbörd = fyllnadsvärde). Fyra "ja/nej"-parametrar: 1 = medlemmen har
   // den typen den timmen, 0 = annan typ eller ingen nederbörd. Sannolikheten = andel medlemmar med typen någon gång i perioden.
   // Förhämtningen sparar koden en gång (ptyp_<t>) - kalla/ind säger hur den görs om till ja/nej här.
+  // ptKod = själva typkoden (för "Typkarta" = medlem 0 i Favoriter). Över flera timmar visas den högsta koden, dvs.
+  // underkylt/graupel går före snö, snö före snöblandat och regn.
+  ptKod:   { namn: "Nederbördstyp", var: "precipitation_type", kalla: "ptyp", enhet: "", konv: v => (isFinite(v) && v >= 0 && v < 20 ? Math.round(v) : NaN), villkor: "≥", agg: "max", std: 0, snabb: [0], bitar: 8, steg: 1, kat: ["duggregn", "regn", "snöblandat", "snö", "underkylt duggregn", "underkylt regn", "graupel/iskorn", "hagel"] },
   ptRegn:  { namn: "Nederbördstyp: regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [0, 1], enhet: "", konv: v => (isFinite(v) && [0, 1].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
   ptBland: { namn: "Nederbördstyp: snöblandat", var: "precipitation_type", kalla: "ptyp", ind: [2], enhet: "", konv: v => (isFinite(v) && Math.round(v) === 2 ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
   ptSno:   { namn: "Nederbördstyp: snö (även graupel)", var: "precipitation_type", kalla: "ptyp", ind: [3, 6], enhet: "", konv: v => (isFinite(v) && [3, 6].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
@@ -96,7 +99,7 @@ const PKLASS = [[5, "#fde68a"], [10, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"
 const VKLASS = {
   by:   [10, 15, 20, 25, 32, 35, 45, 50],
   nb:   [0.1, 0.5, 1, 5, 10, 20, 40],
-  ptRegn: [1], ptBland: [1], ptSno: [1], ptUnder: [1],
+  ptRegn: [1], ptBland: [1], ptSno: [1], ptUnder: [1], ptKod: [0, 1, 2, 3, 4, 5, 6, 7],
   sikt: [10000, 5000, 3000, 1500, 800, 300],
   bas:  [1500, 1000, 500, 300, 200, 100],
   t0: [5, 2, 0, -5, -10, -20],
@@ -161,7 +164,7 @@ function byForklaringVal(f, nar) {
   sel.addEventListener("change", () => { lagra("mt:bySkala", sel.value); bySkalaSatt(); if (nar) nar(); });
   f.append(sel);
 }
-const vfarg = v => { if (v === "bas") return basSkala().f; const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
+const vfarg = v => { if (v === "bas") return basSkala().f; if (v === "ptKod") return ["#86efac", "#16a34a", "#a855f7", "#2563eb", "#fb923c", "#dc2626", "#06b6d4", "#111827"]; /* 2/12: nederbördstypens färger */ const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
 const visaLage = () => ($("pVisa") && $("pVisa").value) || "sannolikhet";
 // NYTT 20/11 kvall: vilka medlemmar som raknas - alla 30, de 15 nya (0-14 = senaste korningen) eller de 15 gamla
 // (15-29 = korningen 3 h tidigare). Galler kartan, tipsrutan, meteogrammet och riskpanelen.
@@ -1342,6 +1345,7 @@ function ritaPForklaring() {
     if ($("pParam").value === "bas") { basForklaring(f, () => probVisa(), true); return; }
     const v = $("pParam").value, pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<";
     const ft = w => w.toLocaleString("sv-SE");
+    if (pa.kat) { K.forEach((g, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i]; sp.append(r, pa.kat[i]); f.append(sp); }); return; }
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
       r.className = "pruta"; r.style.background = vfarg(v)[i];
       sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + pa.enhet : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + pa.enhet); f.append(sp); });
@@ -1366,8 +1370,8 @@ function probTips(e) {
     const i = y * o.nx + x, n = o.ny * o.nx, med = [], mm = [];
     for (let m = 0; m < ENS_MEDL; m++) { if (!iUrval(m)) continue; const w = r.agg[m * n + i]; if (isFinite(w)) { med.push(w); mm.push(m); } }
     const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s), plats = "\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E (rutnät " + (o.s * 2.5).toLocaleString("sv-SE") + " km)";
-    if (!med.length) { visaKTips("Ingen medlem har värde här (t.ex. inget moln)" + plats, e.clientX + 14, e.clientY + 14); return; }
-    const rund = v => V.pa.enhet === "m" || V.pa.enhet === "ft" ? Math.round(v / 10) * 10 : v.toFixed(1);
+    if (!med.length) { visaKTips((V.pa.kat ? "Ingen nederbörd hos någon medlem" : "Ingen medlem har värde här (t.ex. inget moln)") + plats, e.clientX + 14, e.clientY + 14); return; }
+    const rund = v => V.pa.kat ? V.pa.kat[Math.round(v)] || String(v) : V.pa.enhet === "m" || V.pa.enhet === "ft" ? Math.round(v / 10) * 10 : v.toFixed(1);   // 2/12: kategori (nederbördstyp) som text
     const aggNamn = { max: "högsta", min: "lägsta", summa: "summa" }[V.pa.agg];
     const vRad = V.visa === "m0rang" && r.val ? "Medlem 0:s rang: " + (isFinite(r.val[i]) ? Math.round(r.val[i]) + " % (" + (r.val[i] < 40 ? "lägre än de flesta" : r.val[i] > 60 ? "högre än de flesta" : "mitt i") + ")" : "inget värde") + "\n"
       : V.visa !== "sannolikhet" && r.val ? visaNamn(V.visa) + ": " + (isFinite(r.val[i]) ? rund(r.val[i]) + " " + V.pa.enhet : "inget värde") + "\n" : "";
@@ -1775,8 +1779,8 @@ function favKnappar() {
     for (const [v, t] of [["ptRegn", "Regn"], ["ptBland", "Snöblandat"], ["ptSno", "Snö"], ["ptUnder", "Underkylt"]]) {
       const b = document.createElement("button"); b.className = "sek liten"; b.dataset.v = v; b.dataset.g = "1"; b.textContent = t;
       b.title = "Sannolikhet för " + PPARAM[v].namn.split(": ")[1] + " någon gång i perioden (MEPS nederbördstyp, andel medlemmar)"; b.addEventListener("click", () => favVal(v, 1)); pt.appendChild(b); }
-    const k = document.createElement("button"); k.className = "sek liten"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp timme för timme i Karta MBR0 (regn, snöblandat, snö, underkylt …)";
-    k.addEventListener("click", () => { if (typeof M0F !== "undefined") { M0F.v = "ptyp"; lagra("mt:m0Param", "ptyp"); } bytLage("m0"); if (typeof m0Uppdatera === "function") setTimeout(() => { M0F.v = "ptyp"; const s_ = $("m0Param"); if (s_) s_.value = "ptyp"; m0Uppdatera(); }, 300); });
+    const k = document.createElement("button"); k.className = "sek liten"; k.dataset.m0 = "ptKod"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp här i kartan (regn, snöblandat, snö, underkylt …). Över flera timmar visas den allvarligaste typen (underkylt före snö före regn).";
+    k.addEventListener("click", () => favM0("ptKod"));
     pt.appendChild(k); }
   for (const [v, id] of [["by", "favBy"], ["sikt", "favSikt"], ["bas", "favBas"], ["nb", "favNb"]]) {
     const box = $(id); if (!box) continue; box.textContent = "";

@@ -15,6 +15,9 @@ async def main():
             await pg.evaluate(f"document.querySelector('#favPtyp button[data-v={v}]').click()"); await pg.wait_for_timeout(12000)
             print(v, await pg.evaluate(st), await pg.evaluate("document.querySelector('#favPanel') && getComputedStyle(document.querySelector('#favPanel')).display"))
             await pg.screenshot(path=f"matprov/s69_{v}.png")
+        await pg.evaluate("document.querySelector('#favPtyp button[data-m0=ptKod]').click()"); await pg.wait_for_timeout(15000)
+        print("typkarta", await pg.evaluate(st), await pg.evaluate("$('pForkl') ? $('pForkl').innerText.slice(0, 200) : ''"))
+        await pg.screenshot(path="matprov/s69_typ.png")
         idx = await pg.evaluate("SVIDX && SVIDX.v"); print("SVIDX.v", idx)
         print("--- fel ---"); [print(f) for f in fel[:20]]
         await b.close()
