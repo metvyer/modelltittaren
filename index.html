@@ -72,7 +72,8 @@ svg text:not([fill]) { fill: var(--fg); }   /* egen fill (rod T, magenta obs ...
 .kartverktyg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 button.liten { padding: 2px 10px; min-width: 32px; }
 button.sek[aria-pressed="true"] { background: var(--acc); color: var(--accfg); }
-.kartpos { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; margin-left: auto; }
+.kartpos { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; margin-left: auto; flex: 1 0 100%; min-height: 15px; line-height: 15px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 2/12: egen rad med fast höjd - kartan hoppar inte när texten dyker upp vid hovring */
+.expLaddar { opacity: .45; transition: opacity .2s; }
 #karta { width: 100%; height: auto; aspect-ratio: 949 / 1069; display: block; border-radius: 4px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; }
 #karta.drar { cursor: grabbing; }
 #kHav { fill: var(--hav); }
@@ -3250,7 +3251,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bris.js?v=20261202-1135"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="ljus.js?v=20261201-2320"></script>
-<script src="exp.js?v=20261130-1415"></script>
+<script src="exp.js?v=20261202-1500"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>
 <script src="omr.js?v=20261123-1115"></script>

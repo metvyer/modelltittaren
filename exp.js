@@ -48,11 +48,11 @@ async function expAB() {
   const d = tolka(r.txt); if (!d.ap || !d.b) throw new Error("ap/b saknas");
   EXP.ab = { dtg: M0F.dtg, ap: d.ap, b: d.b }; return EXP.ab;
 }
-async function expVar(vn, rum, n) {
+async function expVar(vn, rum, n, sig) {
   const fraga = enc(vn + rum);
-  let res = await hamta(BAS + FIL(M0F.dtg) + ".dods?" + fraga, true, true), raa = null;
+  let res = await hamta(BAS + FIL(M0F.dtg) + ".dods?" + fraga, true, true, 0, sig), raa = null;
   if (res.st === 200 && res.buf && typeof lasDods === "function") raa = lasDods(res.buf, n);
-  if (!raa) { res = await hamta(BAS + FIL(M0F.dtg) + ".ascii?" + fraga); if (res.st !== 200) throw new Error("svar " + res.st); raa = tolka(res.txt)[vn]; }
+  if (!raa) { res = await hamta(BAS + FIL(M0F.dtg) + ".ascii?" + fraga, true, false, 0, sig); if (res.st !== 200) throw new Error("svar " + res.st); raa = tolka(res.txt)[vn]; }
   if (!raa || raa.length < n) throw new Error("oväntat svar"); return raa;
 }
 // tryck pa nivaerna och lagrens tjocklek (Pa) for en kolumn
@@ -63,15 +63,15 @@ function expTryck(ab, ps) {
   return { p, dp };
 }
 // graupel i rutan for timme t -> integrerad mangd och max per kolumn
-async function expHamta(t) {
+async function expHamta(t, sig = null) {
   const o = expOmrade(); if (!o) throw new Error("punkten ligger utanför MEPS");
   const nyckel = [M0F.dtg, t, o.y0, o.y1, o.x0, o.x1].join(":"); if (EXP.cache.has(nyckel)) return EXP.cache.get(nyckel);
   const ab = await expAB(), yx = "[" + o.y0 + ":" + o.y1 + "][" + o.x0 + ":" + o.x1 + "]", n = o.ny * o.nx;
   const rum = "[" + t + "][0:" + (EXP_NIV - 1) + "]" + yx, N = n * EXP_NIV;
   // graupel, temperatur, is, molnvatten och vertikalvind pa alla nivaer (5 x ca 1 MB for 150 km)
   const [q, T, qi, qc, W, ps] = await Promise.all([
-    expVar("mass_fraction_of_graupel_in_air_ml", rum, N), expVar("air_temperature_ml", rum, N), expVar("mass_fraction_of_cloud_ice_in_air_ml", rum, N),
-    expVar("mass_fraction_of_cloud_condensed_water_in_air_ml", rum, N), expVar("upward_air_velocity_ml", rum, N), expVar("surface_air_pressure", "[" + t + "][0]" + yx, n)]);
+    expVar("mass_fraction_of_graupel_in_air_ml", rum, N, sig), expVar("air_temperature_ml", rum, N, sig), expVar("mass_fraction_of_cloud_ice_in_air_ml", rum, N, sig),
+    expVar("mass_fraction_of_cloud_condensed_water_in_air_ml", rum, N, sig), expVar("upward_air_velocity_ml", rum, N, sig), expVar("surface_air_pressure", "[" + t + "][0]" + yx, n, sig)]);
   const F = {}; for (const k in EXP_FALT) F[k] = new Float32Array(n).fill(NaN);
   const mxP = new Float32Array(n);
   for (let i = 0; i < n; i++) {
@@ -125,10 +125,14 @@ function expRita() {
   EXP.o = EXP.data.o;
   for (const [id, v] of [["expSvg1", EXP.v1], ["expSvg2", EXP.v2]]) { const f = EXP_FALT[v] || EXP_FALT.vig; expKarta(id, EXP.data.F[v] || EXP.data.vig, f.K, f.enh, f.namn, f.F); }
   // ram pa stora kartan
-  const g = $("kExp"); if (g) { g.textContent = ""; const o = EXP.o; g.appendChild(el("rect", { x: o.x0 - 0.5, y: KY - 1 - o.y1 - 0.5, width: o.nx, height: o.ny, fill: "none", stroke: "#7c3aed", "stroke-width": 2, "stroke-dasharray": "6 3", "vector-effect": "non-scaling-stroke" })); }
+  expRam(false);
   // sammanfattning
   let mv = 0, mm = 0; for (let i = 0; i < EXP.data.vig.length; i++) { if (EXP.data.vig[i] > mv) mv = EXP.data.vig[i]; if (EXP.data.mx[i] > mm) mm = EXP.data.mx[i]; }
   $("expSam").textContent = "Störst i rutan: " + mv.toFixed(2).replace(".", ",") + " kg/m² integrerat, " + mm.toFixed(2).replace(".", ",") + " g/kg som max.";
+}
+function expRam(laddar) {   // rutan på stora kartan: streckad grå medan den hämtas, lila när den är klar
+  const g = $("kExp"), o = laddar ? expOmrade() : EXP.o; if (!g || !o) return; g.textContent = "";
+  g.appendChild(el("rect", { x: o.x0 - 0.5, y: KY - 1 - o.y1 - 0.5, width: o.nx, height: o.ny, fill: laddar ? "rgba(124,58,237,0.06)" : "none", stroke: laddar ? "#64748b" : "#7c3aed", "stroke-width": 2, "stroke-dasharray": laddar ? "3 3" : "6 3", "vector-effect": "non-scaling-stroke" }));
 }
 function expTidText(t) { if (!M0F.t0) return "+" + t; const d = new Date(M0F.t0 + t * 3600e3); return VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z (+" + t + ")"; }
 async function expUppdatera() {
@@ -139,13 +143,18 @@ async function expUppdatera() {
   $("expTid").textContent = expTidText(EXP.t); $("expReglage").max = M0F.nt - 1; $("expReglage").value = EXP.t;
   $("expKorn").textContent = M0F.dtg + " (MEPS medlem 0, 2,5 km, 65 modellnivåer)";
   const nr = ++EXP.hamtar, t0 = performance.now();
+  // 2/12 (Jakob): byte av punkt/tid avbryter den förra hämtningen (annars tävlar flera MB-hämtningar och allt blir segt),
+  // och den nya rutan ritas direkt på stora kartan medan de små kartorna tonas ner tills nya data finns.
+  if (EXP.avbryt) EXP.avbryt.abort(); EXP.avbryt = new AbortController(); const sig = EXP.avbryt.signal;
+  expRam(true); const ru = $("expRuta"); if (ru) ru.classList.add("expLaddar");
   expStatus("Hämtar graupel på alla nivåer …");
   try {
-    const d = await expHamta(EXP.t); if (nr !== EXP.hamtar) return;
+    const d = await expHamta(EXP.t, sig); if (nr !== EXP.hamtar) return;
+    if (ru) ru.classList.remove("expLaddar");
     EXP.data = d; expRita(); expStatus("Klart på " + ((performance.now() - t0) / 1000).toFixed(1) + " s (" + d.o.nx + " × " + d.o.ny + " rutor).");
     if (EXP.punkt) expProfil(EXP.punkt);
     if (EXP.t + 1 < M0F.nt) setTimeout(() => { if (nr === EXP.hamtar) expHamta(EXP.t + 1).catch(() => {}); }, 400);   // nasta timme i forvag
-  } catch (e) { if (nr === EXP.hamtar) expStatus("Kunde inte hämta (" + e.message + ")."); }
+  } catch (e) { if (nr === EXP.hamtar) { expStatus("Kunde inte hämta (" + e.message + ")."); if (ru) ru.classList.remove("expLaddar"); } }
 }
 
 // ---------------- kolumnens profil (klick i en liten karta) ----------------
