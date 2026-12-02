@@ -107,8 +107,9 @@ def klustra(delar, namn, base):
         for j in ordning:
             med = np.where(lab == j)[0]; rep = med[np.argmin(((Y[med] - c[j]) ** 2).sum(1))]
             per = {}
-            for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1
-            kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per})
+            vilka = {}
+            for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1; vilka.setdefault(vem[q][0], []).append(vem[q][1])
+            kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per, "vilka": vilka})
             repf = np.array(rader[rep]).reshape(len(giltiga), -1)
             fp = np.where(np.isfinite(repf), np.clip(np.round(repf * 10), 0, 65534), 65535).astype("<u2")
             nbs = [nb[q] for q in med if nb[q] is not None]
@@ -135,6 +136,24 @@ def main():
     if len(delar) > 1:
         base = max(d["ref"] for d in delar)
         f, b = klustra(delar, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
+    # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
+    # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
+    gammalt = {}
+    if not aws("cp", B + "kluster/index.json", "ut/kl_gammal.json").returncode:
+        try: gammalt = json.load(open("ut/kl_gammal.json", encoding="utf-8")).get("frimarken", {})
+        except Exception: gammalt = {}
+    index["frimarken"] = {}
+    for d in delar:
+        g = gammalt.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        for i, a in sorted(d["p"].items()):
+            if i not in finns:
+                fil = f"ut/kluster/s_{d['m']}_{i}.bin.gz"
+                with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
+                if aws("cp", fil, f"{B}{d['m']}/{d['dtg']}/s_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
+                nya += 1
+            finns.add(i)
+        index["frimarken"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
+        print(f"  frimärken {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
     aws("rm", "--recursive", B + "kluster/")
     for namn, data in alla_bin.items():
         with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)
