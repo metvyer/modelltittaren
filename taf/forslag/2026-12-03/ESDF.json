@@ -5,5 +5,28 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESDF 030500Z 0306/0315 30006KT 9999 FEW008 TEMPO 0306/0310 3000 BR BKN005 PROB30 TEMPO 0306/0309 0700 FG BKN002 PROB30 TEMPO 0313/0315 3000 BR BKN005",
- "motivering": "Fronten har passerat och högtrycket bygger på snabbt (Q1026 och stigande); Kallinge har haft NCD och 9999 sedan 0250Z efter nattens OVC011 och duggregn. Ensemblen är mycket pessimistisk med låga baser (P(bas<500 ft) 75–100 % hela dagen) och medianbaser nära marken, men samtidigt noll oktas lågmoln och medelsikt 3–5 km – det tolkar jag som dis/dimbankar i ett fuktigt skikt snarare än heltäckande stratus. Modellen ligger 1–2 grader för kallt mot METAR och SMHI (4,7/3,7 °C), vilket gör den för benägen att mätta luften. Satelliten visar ett stratusfält över Kalmarsund/Öland öster om flygplatsen, men med nordvästlig vind från land bör det röra sig bort snarare än mot Kallinge. Grundläget blir därför klart med FEW008, medan TEMPO BR och BKN005 fångar risken för dis och låg stratus i svag vind och liten daggpunktsdifferens kring gryningen; BKN005 och 3000 m valda som nedre gräns i sina AMD-intervall. Den rena dimrisken (P(sikt<800) ca 10 %) ligger som PROB30 med 0700 FG BKN002. Mot slutet av perioden, när solen går ned strax efter 14Z, ökar ensemblens dis- och lågmolnsrisk igen och den ligger som PROB30 TEMPO. Största osäkerheten är om stratusfältet i öster eller nybildad dimma i svackorna når flygplatsen."
+ "motivering": "Fronten har passerat och högtrycket bygger på snabbt (Q1026 och stigande); Kallinge har haft NCD och 9999 sedan 0250Z efter nattens OVC011 och duggregn. Ensemblen är mycket pessimistisk med låga baser (P(bas<500 ft) 75–100 % hela dagen) och medianbaser nära marken, men samtidigt noll oktas lågmoln och medelsikt 3–5 km – det tolkar jag som dis/dimbankar i ett fuktigt skikt snarare än heltäckande stratus. Modellen ligger 1–2 grader för kallt mot METAR och SMHI (4,7/3,7 °C), vilket gör den för benägen att mätta luften. Satelliten visar ett stratusfält över Kalmarsund/Öland öster om flygplatsen, men med nordvästlig vind från land bör det röra sig bort snarare än mot Kallinge. Grundläget blir därför klart med FEW008, medan TEMPO BR och BKN005 fångar risken för dis och låg stratus i svag vind och liten daggpunktsdifferens kring gryningen; BKN005 och 3000 m valda som nedre gräns i sina AMD-intervall. Den rena dimrisken (P(sikt<800) ca 10 %) ligger som PROB30 med 0700 FG BKN002. Mot slutet av perioden, när solen går ned strax efter 14Z, ökar ensemblens dis- och lågmolnsrisk igen och den ligger som PROB30 TEMPO. Största osäkerheten är om stratusfältet i öster eller nybildad dimma i svackorna når flygplatsen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Alla METAR inom TAF:en och inget AMD-behov – det blev CAVOK hela dagen med bara MIFG 0650Z. Förslaget var dock onödigt pessimistiskt: TEMPO 3000 BR BKN005 (utan PROB) i fyra timmar och två PROB30-grupper slog aldrig in. Modellens låga baser var ett känt kall-/fuktfel som syntes redan på morgonen, och stratusfältet i öster drev bort som motiveringen trodde – en PROB30 för disen hade räckt."
+ }
 }

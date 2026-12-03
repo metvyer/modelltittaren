@@ -5,5 +5,28 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESSA 030500Z 0306/0315 27008KT CAVOK PROB30 TEMPO 0306/0309 4000 BR BECMG 0309/0311 27010KT",
- "motivering": "Ensemblen är enig om klart väder med västlig vind 5–8 KT, som ökar till omkring 8–9 KT mitt på dagen med byar runt 15 KT, och ingen nederbörd. Arlanda har gått över till CAVOK sedan 0250Z efter frontpassagen och satelliten visar molnfritt i hela Mälardalen. Modellen ligger cirka 2 grader för kallt men vinden stämmer väl med observerade 280/07–08 KT. Grannrutorna ger 20–45 % för sikt under 5000 m i gryningen och den våta marken med liten daggpunktsdifferens gör att jag tar med PROB30 TEMPO 4000 BR till 09Z; vinden bör hålla undan dimma. 4000 är valt för att täcka intervallet 3000–4999 m. Vindökningen till 10 KT är med som BECMG för beskrivningens skull, den ligger långt under ändringskriterierna. Största osäkerheten är lokal dimbildning om vinden mojnar runt soluppgång."
+ "motivering": "Ensemblen är enig om klart väder med västlig vind 5–8 KT, som ökar till omkring 8–9 KT mitt på dagen med byar runt 15 KT, och ingen nederbörd. Arlanda har gått över till CAVOK sedan 0250Z efter frontpassagen och satelliten visar molnfritt i hela Mälardalen. Modellen ligger cirka 2 grader för kallt men vinden stämmer väl med observerade 280/07–08 KT. Grannrutorna ger 20–45 % för sikt under 5000 m i gryningen och den våta marken med liten daggpunktsdifferens gör att jag tar med PROB30 TEMPO 4000 BR till 09Z; vinden bör hålla undan dimma. 4000 är valt för att täcka intervallet 3000–4999 m. Vindökningen till 10 KT är med som BECMG för beskrivningens skull, den ligger långt under ändringskriterierna. Största osäkerheten är lokal dimbildning om vinden mojnar runt soluppgång.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Prick: CAVOK och 250–270/06–11 KT, med vindökningen till omkring 10 KT mitt på dagen som i BECMG-gruppen. Dis-garderingen i gryningen behövdes inte. Inget AMD-behov."
+ }
 }

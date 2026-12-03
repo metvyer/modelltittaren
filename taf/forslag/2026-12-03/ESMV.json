@@ -5,5 +5,181 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESMV 030500Z 0306/0315 24003KT 0300 FZFG SCT001 TEMPO 0306/0310 0100 FG VV001 BECMG 0310/0312 26004KT 9999 NSC TEMPO 0310/0315 1500 BR PROB30 TEMPO 0310/0315 0300 FG VV001",
- "motivering": "Hagshult fick strålningsdimma kort före 03Z i den klara, fuktiga luften efter gårdagens duggregn: 2500 m BCFG kl 0250 och därefter 0350 och 0250 m FZFG med M01/M01 och NCD. Satellitbilden visar spridda dimfläckar över Småland och SMHI:s station hade 1900 m kl 03Z, alltså troligen grund och lokal dimma. Ensemblen har fångat den: medianen ligger kring 150–250 m fram till 10–11Z och sannolikheten för sikt under 800 m är 40–45 %. Temperaturen ligger kring −1 °C och stiger till plusgrader först framåt 09–10Z, så jag startar med FZFG och 300 m (mitt i intervallet 150–350 m). Eftersom stationen rapporterar NCD i den grunda dimman skriver jag SCT001 i grundläget och lägger vertikal sikt 100 ft och 100 m i TEMPO, för att täcka att dimman tätnar. Med svag sol i december och västlig vind 3–4 knop räknar jag med att dimman löses upp eller lyfter mellan 10 och 12Z (ensemblens sannolikhet för dimma sjunker till 21–24 % vid 12–14Z) och att det blir 9999 NSC med TEMPO dis 1500 m. Dimman kan ligga kvar eller komma tillbaka mot skymningen efter 14Z, vilket ensemblen också visar, så den tas som PROB30 TEMPO 300 m med VV001 resten av perioden. Den största osäkerheten är just hur länge dimman ligger kvar; det är ungefär lika troligt att den håller i sig över middag som att den släpper före 11Z."
+ "motivering": "Hagshult fick strålningsdimma kort före 03Z i den klara, fuktiga luften efter gårdagens duggregn: 2500 m BCFG kl 0250 och därefter 0350 och 0250 m FZFG med M01/M01 och NCD. Satellitbilden visar spridda dimfläckar över Småland och SMHI:s station hade 1900 m kl 03Z, alltså troligen grund och lokal dimma. Ensemblen har fångat den: medianen ligger kring 150–250 m fram till 10–11Z och sannolikheten för sikt under 800 m är 40–45 %. Temperaturen ligger kring −1 °C och stiger till plusgrader först framåt 09–10Z, så jag startar med FZFG och 300 m (mitt i intervallet 150–350 m). Eftersom stationen rapporterar NCD i den grunda dimman skriver jag SCT001 i grundläget och lägger vertikal sikt 100 ft och 100 m i TEMPO, för att täcka att dimman tätnar. Med svag sol i december och västlig vind 3–4 knop räknar jag med att dimman löses upp eller lyfter mellan 10 och 12Z (ensemblens sannolikhet för dimma sjunker till 21–24 % vid 12–14Z) och att det blir 9999 NSC med TEMPO dis 1500 m. Dimman kan ligga kvar eller komma tillbaka mot skymningen efter 14Z, vilket ensemblen också visar, så den tas som PROB30 TEMPO 300 m med VV001 resten av perioden. Den största osäkerheten är just hur länge dimman ligger kvar; det är ungefär lika troligt att den håller i sig över middag som att den släpper före 11Z.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 8,
+   "amd": [
+    {
+     "metar": "METAR ESMV 030620Z AUTO 22003KT 2600 BR NCD M03/M03 Q1028",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030650Z AUTO 21004KT 170V230 9999 NCD M02/M02 Q1029",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030720Z AUTO VRB01KT 0400 FZFG VV003 M01/M01 Q1030",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030750Z AUTO VRB01KT 5000 BR OVC003/// M01/M01 Q1030",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030820Z AUTO VRB02KT 0700 BR OVC003/// M01/M01 Q1030",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030850Z AUTO VRB02KT 0250 FZFG OVC002/// M01/M01 Q1031",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030950Z AUTO VRB02KT 0450 FG SCT001/// BKN002/// 00/00 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031450Z AUTO 27005KT 240V300 9999 BKN006/// 03/03 Q1033",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 12,
+   "vind": 18,
+   "vader": 8,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 3,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 6,
+   "missar": [
+    {
+     "metar": "METAR ESMV 030620Z AUTO 22003KT 2600 BR NCD M03/M03 Q1028",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030650Z AUTO 21004KT 170V230 9999 NCD M02/M02 Q1029",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030720Z AUTO VRB01KT 0400 FZFG VV003 M01/M01 Q1030",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030750Z AUTO VRB01KT 5000 BR OVC003/// M01/M01 Q1030",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030820Z AUTO VRB02KT 0700 BR OVC003/// M01/M01 Q1030",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030850Z AUTO VRB02KT 0250 FZFG OVC002/// M01/M01 Q1031",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 030950Z AUTO VRB02KT 0450 FG SCT001/// BKN002/// 00/00 Q1031",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031050Z AUTO VRB01KT 9999 NCD 02/02 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031120Z AUTO 22003KT 9999 FEW001/// 02/02 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031150Z AUTO 22004KT 9999 NCD 03/03 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031220Z AUTO 22003KT 9999 NCD 03/03 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031250Z AUTO 24005KT 9999 NCD 04/04 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031320Z AUTO 22004KT 9999 NCD 04/03 Q1032",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031350Z AUTO 24006KT 9999 NCD 04/03 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031420Z AUTO 25004KT 220V290 9999 NCD 03/03 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 031450Z AUTO 27005KT 240V300 9999 BKN006/// 03/03 Q1033",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 67,
+   "vind_proc": 100,
+   "vader_proc": 44,
+   "amd_proc": 56,
+   "total_proc": 74
+  },
+  "kommentar": "Dimman var rätt fångad i stort (0250–0450 m FZFG/FG 07–10Z), men tidpunkter och tak träffade sämre: dimman glesnade 0620–0650Z innan den kom tillbaka, och AUTO-stationen rapporterade VV003/OVC002–003 och BKN002 som inte ryms i SCT001 eller VV001 (8 METAR med AMD-behov, mest tak). Väderpoängen drogs ned av att TEMPO 1500 BR och PROB30 FG efter 10Z aldrig behövdes – det blev 9999 NCD från 1050Z, alltså för pessimistiskt efter upplösningen. Ett tak på 200–300 ft (OVC002 i stället för VV001) i TEMPO och en tidigare start med 2000–3000 BR hade undvikit de flesta AMD."
+ }
 }

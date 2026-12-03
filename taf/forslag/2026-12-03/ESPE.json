@@ -5,5 +5,28 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESPE 030500Z 0306/0315 28004KT 9999 NSC PROB30 TEMPO 0306/0310 1500 BR",
- "motivering": "Vidsel ligger i torr, kall luft under klar himmel: −8 °C med daggpunkt −9 °C, svag vind och 9999 NCD i alla METAR under natten, och SMHI-stationen anger 50 km sikt. Ensemblen är helt enig om fortsatt klart väder med sikt över 10 km, västlig vind 3–5 KT med byar runt 10–15 KT mitt på dagen och inga låga moln eller nederbörd vid flygplatsen; grannrutorna visar bara enstaka medlemmar med moln. Modellen är 3–4 grader för varm jämfört med observationerna, vilket gör att den sannolikt underskattar risken för dis i den kalla, nästan mättade luften i gryningen. Därför finns PROB30 TEMPO 1500 BR till 10Z, med 1500 m som nedre gräns i intervallet 1500–2999 m. Vinden är för svag för att ge AMD-relevanta ändringar. Största osäkerheten är om det bildas isdis eller lokal frysande dimma kring gryningen; den risken bedömer jag som låg eftersom det har varit 9999 hela natten."
+ "motivering": "Vidsel ligger i torr, kall luft under klar himmel: −8 °C med daggpunkt −9 °C, svag vind och 9999 NCD i alla METAR under natten, och SMHI-stationen anger 50 km sikt. Ensemblen är helt enig om fortsatt klart väder med sikt över 10 km, västlig vind 3–5 KT med byar runt 10–15 KT mitt på dagen och inga låga moln eller nederbörd vid flygplatsen; grannrutorna visar bara enstaka medlemmar med moln. Modellen är 3–4 grader för varm jämfört med observationerna, vilket gör att den sannolikt underskattar risken för dis i den kalla, nästan mättade luften i gryningen. Därför finns PROB30 TEMPO 1500 BR till 10Z, med 1500 m som nedre gräns i intervallet 1500–2999 m. Vinden är för svag för att ge AMD-relevanta ändringar. Största osäkerheten är om det bildas isdis eller lokal frysande dimma kring gryningen; den risken bedömer jag som låg eftersom det har varit 9999 hela natten.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Prick: 9999 NCD med svag vind hela dagen, trots −9 °C och liten spridning i gryningen kom ingen dis. PROB30 TEMPO 1500 BR behövdes inte. Inget AMD-behov."
+ }
 }

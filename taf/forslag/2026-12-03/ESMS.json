@@ -5,5 +5,114 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESMS 030500Z 0306/0315 30009KT 8000 SCT006 TEMPO 0306/0315 3000 BR BKN005 PROB30 TEMPO 0306/0310 0600 FG BKN002",
- "motivering": "Bakom fronten blåser det nordväst 8–10 KT och trycket stiger snabbt, men luften under inversionen är fortfarande fuktig: Sturup har växlat mellan BKN005/OVC007 och SCT005 med 6–7 km sikt under natten, SMHI anger molnbas 180 m och Hörby helmulet på samma höjd, satelliten visar lösa stratusflak över Skåne och VViS Dörröd har 740 m sikt. Ensemblen är mycket pessimistisk med dimma eller stratus nära marken i över 90 % av medlemmarna 07–09Z och medelsikt några hundra meter, men den är 1,5–2 grader för kall och har för svag vind (4–5 KT mot observerade 9 KT), så den överdriver mättnaden. Jag har därför grundläget 8000 SCT006 och lägger det låga taket som TEMPO hela perioden med BKN005 och 3000 BR, nedre gränsen i intervallen 500–999 ft och 3000–4999 m, där de flesta flak som driver in hamnar. Dimma med tak runt 200 ft finns som PROB30 TEMPO under morgonen när ensemblens dimrisk är som störst; 0600 m och BKN002 är valda så nära det troliga utfallet som möjligt. Vinden hålls på 300/09, som stämmer bättre med METAR än modellens svagare vind. Största osäkerheten är om stratus sluter sig till ett sammanhängande täcke under inversionen (då blir det BKN005 länge) eller om flaken löses upp så att det blir mestadels klart under dagen."
+ "motivering": "Bakom fronten blåser det nordväst 8–10 KT och trycket stiger snabbt, men luften under inversionen är fortfarande fuktig: Sturup har växlat mellan BKN005/OVC007 och SCT005 med 6–7 km sikt under natten, SMHI anger molnbas 180 m och Hörby helmulet på samma höjd, satelliten visar lösa stratusflak över Skåne och VViS Dörröd har 740 m sikt. Ensemblen är mycket pessimistisk med dimma eller stratus nära marken i över 90 % av medlemmarna 07–09Z och medelsikt några hundra meter, men den är 1,5–2 grader för kall och har för svag vind (4–5 KT mot observerade 9 KT), så den överdriver mättnaden. Jag har därför grundläget 8000 SCT006 och lägger det låga taket som TEMPO hela perioden med BKN005 och 3000 BR, nedre gränsen i intervallen 500–999 ft och 3000–4999 m, där de flesta flak som driver in hamnar. Dimma med tak runt 200 ft finns som PROB30 TEMPO under morgonen när ensemblens dimrisk är som störst; 0600 m och BKN002 är valda så nära det troliga utfallet som möjligt. Vinden hålls på 300/09, som stämmer bättre med METAR än modellens svagare vind. Största osäkerheten är om stratus sluter sig till ett sammanhängande täcke under inversionen (då blir det BKN005 länge) eller om flaken löses upp så att det blir mestadels klart under dagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 7,
+   "amd": [
+    {
+     "metar": "METAR ESMS 030650Z 30008KT 0900 R17/P2000N R35/P2000N BR OVC002 03/03 Q1031",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 030750Z 31008KT 2200 BR OVC002 04/04 Q1032",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 030820Z 32007KT 2300 BR OVC002 05/04 Q1032",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031020Z 32007KT 4000 BR OVC003 05/04 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031050Z 31009KT 5000 BR OVC002 05/05 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031120Z 30009KT 7000 OVC004 05/05 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031150Z 30011KT 9000 BKN003 OVC006 05/05 Q1035",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 14,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 3,
+   "tak_optimistisk": 4,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESMS 030650Z 30008KT 0900 R17/P2000N R35/P2000N BR OVC002 03/03 Q1031",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 030750Z 31008KT 2200 BR OVC002 04/04 Q1032",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 030820Z 32007KT 2300 BR OVC002 05/04 Q1032",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031020Z 32007KT 4000 BR OVC003 05/04 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031050Z 31009KT 5000 BR OVC002 05/05 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031120Z 30009KT 7000 OVC004 05/05 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 031150Z 30011KT 9000 BKN003 OVC006 05/05 Q1035",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 61,
+   "total_proc": 90
+  },
+  "kommentar": "Här blev förslaget för optimistiskt: stratusen slöt sig till OVC002–003 med 650–2300 m i BR/FG 06–10Z och taket låg kvar under 500 ft till omkring 12Z. Vi litade för lite på ensemblen (dimma/stratus i >90 % av medlemmarna) och lade för mycket vikt vid kall-/vindbiasen; tak och sikt missades i 7 av 18 METAR, som alla hade krävt AMD. TEMPO-gruppen med 3000 BR BKN005 täckte inte OVC002 – med BKN002 och 1500 BR i TEMPO (nedre gränsen i intervallen) och PROB30-dimman som TEMPO i stället hade nästan alla AMD undvikits, och BKN003 i TEMPO även efter 10Z hade täckt eftermiddagens låga tak."
+ }
 }

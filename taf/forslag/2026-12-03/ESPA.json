@@ -5,5 +5,41 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESPA 030500Z 0306/0315 VRB03KT 9999 NSC TEMPO 0306/0310 1200 BR PROB40 TEMPO 0306/0310 0600 FZFG BECMG 0309/0311 27007KT",
- "motivering": "Under natten har det varit klart och nästan vindstilla, och sedan 0220Z har det bildats dimbankar vid Kallax: senaste METAR ger 0900 med 650 m minsta sikt, BR/FZFG, RVR 1200–2000 m och −3 °C med daggpunkt lika med temperaturen. Ensemblen har ingen dimma alls och ligger ungefär 1 grad för varmt, så den missar den lokala strålningsdimman; däremot visar den att vinden vrider till väst och ökar till 6–8 KT under förmiddagen. Solen går upp först runt 09Z och ger ingen uppvärmning att tala om, så dimman löses snarare upp av den ökande vinden. Jag har därför grundläget 9999 NSC, TEMPO 1200 BR och PROB40 TEMPO 0600 FZFG till 10Z. 0600 m ligger i samma AMD-intervall (600–799 m) som det observerade, och FZFG är med eftersom frysande dimma i sig kräver AMD. Vinden ökar enligt BECMG 0309/0311 till 270/07. Största osäkerheten är om dimman blir tätare och mer utbredd runt gryningen, med sikt under 600 m, eller om den ligger kvar längre än till 10Z om vinden ökar senare än modellen tror."
+ "motivering": "Under natten har det varit klart och nästan vindstilla, och sedan 0220Z har det bildats dimbankar vid Kallax: senaste METAR ger 0900 med 650 m minsta sikt, BR/FZFG, RVR 1200–2000 m och −3 °C med daggpunkt lika med temperaturen. Ensemblen har ingen dimma alls och ligger ungefär 1 grad för varmt, så den missar den lokala strålningsdimman; däremot visar den att vinden vrider till väst och ökar till 6–8 KT under förmiddagen. Solen går upp först runt 09Z och ger ingen uppvärmning att tala om, så dimman löses snarare upp av den ökande vinden. Jag har därför grundläget 9999 NSC, TEMPO 1200 BR och PROB40 TEMPO 0600 FZFG till 10Z. 0600 m ligger i samma AMD-intervall (600–799 m) som det observerade, och FZFG är med eftersom frysande dimma i sig kräver AMD. Vinden ökar enligt BECMG 0309/0311 till 270/07. Största osäkerheten är om dimman blir tätare och mer utbredd runt gryningen, med sikt under 600 m, eller om den ligger kvar längre än till 10Z om vinden ökar senare än modellen tror.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESPA 031020Z 00000KT 9999 BCFG NSC M04/M04 Q1012",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 031050Z 32001KT 9999 BCFG NSC M05/M05 Q1012",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 89,
+   "amd_proc": 100,
+   "total_proc": 97
+  },
+  "kommentar": "Rätt bild: den lokala dimman från natten var borta redan till 06Z och det blev CAVOK med svag vind som vred till väst på eftermiddagen, BECMG till 270/07 kom något sent (31008KT först 1350Z). Väderpoängen tappade två METAR med BCFG 10–11Z, som TAF:en inte nämner; i övrigt ingen miss och inget AMD-behov. TEMPO 1200 BR och PROB40 FZFG blev onödigt pessimistiska men ofarliga."
+ }
 }

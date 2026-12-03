@@ -5,5 +5,28 @@
  "utfardad": "030500Z",
  "korning": "20261203T00Z",
  "taf": "TAF ESGG 030500Z 0306/0315 27005KT CAVOK PROB30 TEMPO 0306/0310 3000 BR",
- "motivering": "Landvetter har haft CAVOK sedan gårdagskvällen efter att fronten med regn och låga moln dragit österut. Det är högtryck med stigande tryck och vind kring 270/5 knop, temperatur 4 °C och daggpunkt 3 °C. Ensemblen ger låg risk för nedsatt sikt vid själva fältet (7–10 % för under 800 m och 10–17 % för under 5000 m) men betydligt högre i grannrutorna, 40–60 %. Observationerna visar samma bild: flera VViS-stationer i dalgångarna runt Göteborg (Björlanda, Skulltorpsmotet) har 1900–2200 m och 100 % fuktighet, medan Landvetter på sin höjd hålls genomblandat av den svaga västvinden. Jag tar därför CAVOK som grundläge och lägger dis som PROB30 TEMPO under morgonen fram till 10Z, med 3000 m som nedre gräns för det troliga intervallet 3000–5000 m. Kortvarig dimma under 800 m bedömer jag som för osannolik (runt 10 %) för att tas med. Medlemmarna visar inga låga moln och satellitbilden är klar över hela Västsverige och havet, så inget moln-tak är prognostiserat. Vinden ligger stabilt kring 4–6 knop. Största osäkerheten är om dimman i dalarna söder och väster om fältet glider in strax efter soluppgången."
+ "motivering": "Landvetter har haft CAVOK sedan gårdagskvällen efter att fronten med regn och låga moln dragit österut. Det är högtryck med stigande tryck och vind kring 270/5 knop, temperatur 4 °C och daggpunkt 3 °C. Ensemblen ger låg risk för nedsatt sikt vid själva fältet (7–10 % för under 800 m och 10–17 % för under 5000 m) men betydligt högre i grannrutorna, 40–60 %. Observationerna visar samma bild: flera VViS-stationer i dalgångarna runt Göteborg (Björlanda, Skulltorpsmotet) har 1900–2200 m och 100 % fuktighet, medan Landvetter på sin höjd hålls genomblandat av den svaga västvinden. Jag tar därför CAVOK som grundläge och lägger dis som PROB30 TEMPO under morgonen fram till 10Z, med 3000 m som nedre gräns för det troliga intervallet 3000–5000 m. Kortvarig dimma under 800 m bedömer jag som för osannolik (runt 10 %) för att tas med. Medlemmarna visar inga låga moln och satellitbilden är klar över hela Västsverige och havet, så inget moln-tak är prognostiserat. Vinden ligger stabilt kring 4–6 knop. Största osäkerheten är om dimman i dalarna söder och väster om fältet glider in strax efter soluppgången.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Prick: CAVOK med svag sydvästlig–västlig vind, enstaka FEW011 på eftermiddagen. PROB30 TEMPO 3000 BR i gryningen behövdes inte. Inget AMD-behov."
+ }
 }
