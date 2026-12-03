@@ -112,7 +112,13 @@ function fjRitaLinje() {
     gg.appendChild(el("line", { x1: a[0], y1: KY - 1 - a[1], x2: b[0], y2: KY - 1 - b[1], stroke: "#7c3aed", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
     gg.appendChild(el("text", { x: a[0], y: KY - 1 - a[1], "font-size": vb.w / 60, "font-weight": 700, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 350, "paint-order": "stroke", "text-anchor": "middle", "dominant-baseline": "central" }, "A"));
     gg.appendChild(el("text", { x: b[0], y: KY - 1 - b[1], "font-size": vb.w / 60, "font-weight": 700, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 350, "paint-order": "stroke", "text-anchor": "middle", "dominant-baseline": "central" }, "B")); }
-  if (FJ.punkt) gg.appendChild(el("circle", { cx: FJ.punkt[0], cy: KY - 1 - FJ.punkt[1], r: vb.w / 220, fill: "#7c3aed", stroke: "#fff", "stroke-width": vb.w / 900 }));
+  const spx = vb.w / Math.max(1, $("karta").clientWidth);   // rutor per skärmpixel -> fast storlek på skärmen
+  if (FJ.punkt) { const px = FJ.punkt[0], py = KY - 1 - FJ.punkt[1], r = 7 * spx;   // 3/12: tydligare punkt (ring + "P")
+    gg.appendChild(el("circle", { cx: px, cy: py, r, fill: "#fff", stroke: "#7c3aed", "stroke-width": r * 0.35 }));
+    gg.appendChild(el("circle", { cx: px, cy: py, r: r * 0.35, fill: "#7c3aed" }));
+    gg.appendChild(el("text", { x: px + r * 1.3, y: py - r * 1.1, "font-size": 15 * spx, "font-weight": 700, fill: "#7c3aed", stroke: "#fff", "stroke-width": 3 * spx, "paint-order": "stroke" }, "P")); }
+  const hv = FJ.hover; if (hv) { const r = 6 * spx;   // 3/12: var musen är i tvärsnittet
+    gg.appendChild(el("circle", { class: "fjHover", cx: hv[0], cy: KY - 1 - hv[1], r, fill: "#f97316", stroke: "#fff", "stroke-width": r * 0.4 })); }
 }
 
 // ---------- panel ----------
@@ -190,9 +196,9 @@ async function fjPunkt() {
   const I = FJ.idx, n = R.nx * R.ny, lx = FJ.punkt[0] - R.x0, ly = FJ.punkt[1] - R.y0, off = FJ.ti * n, ref = fjRef();
   const ll = franRuta(FJ.punkt[0], FJ.punkt[1]), u = fjBil(Y.u, off, R, lx, ly), v = fjBil(Y.v, off, R, lx, ly), zs = fjBil(Y.zs, 0, R, lx, ly);
   const dd = fjRiktning(u, v, ll.lon);
-  let h = "<b>Punkt " + ll.lat.toFixed(2).replace(".", ",") + "° N, " + ll.lon.toFixed(2).replace(".", ",") + "° E</b> · modellterräng " + Math.round(zs) + " m<br>" + fjTidTxt(ref + I.ytTider[FJ.ti] * 3600e3) +
+  let h = "<div style='padding:6px 8px;border-left:4px solid #7c3aed;background:var(--panel)'><b>Punkt P " + ll.lat.toFixed(2).replace(".", ",") + "° N, " + ll.lon.toFixed(2).replace(".", ",") + "° E</b> · modellterräng " + Math.round(zs) + " m<br>" + fjTidTxt(ref + I.ytTider[FJ.ti] * 3600e3) +
     ": byvind <b>" + Math.round(fjBil(Y.by, off, R, lx, ly) * FJ_KT) + " kt</b>, medelvind " + p2(Math.round(dd / 10) * 10 % 360 || 360).padStart(3, "0") + "° " + Math.round(Math.hypot(u, v) * FJ_KT) + " kt, " +
-    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C, " + Math.round(fjBil(Y.msl, off, R, lx, ly)) + " hPa, moln " + Math.round(fjBil(Y.moln, off, R, lx, ly)) + "/8";
+    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C, " + Math.round(fjBil(Y.msl, off, R, lx, ly)) + " hPa, moln " + Math.round(fjBil(Y.moln, off, R, lx, ly)) + "/8</div>";
   $("fjPunktInfo").innerHTML = h + fjSerie(Y, R, lx, ly);
   const sv = $("fjSerieSvg"); if (sv) sv.addEventListener("click", ev => { const r = sv.getBoundingClientRect(), k = Math.round((ev.clientX - r.left) / r.width * 640 - 40) / ((640 - 50) / (I.ytTider.length - 1)); if (isFinite(k)) fjSattTid(Math.round(k)); });
   await fjSnitt();
@@ -204,7 +210,7 @@ function fjSerie(Y, R, lx, ly) {   // byvind och medelvind i punkten hela period
   const I = FJ.idx, n = R.nx * R.ny, nt = I.ytTider.length, W = 640, H = 130, m = { v: 40, h: 10, o: 8, n: 22 }, by = [], ff = [];
   for (let k = 0; k < nt; k++) { by.push(fjBil(Y.by, k * n, R, lx, ly) * FJ_KT); ff.push(Math.hypot(fjBil(Y.u, k * n, R, lx, ly), fjBil(Y.v, k * n, R, lx, ly)) * FJ_KT); }
   const top = Math.max(40, Math.ceil(Math.max(...by.filter(isFinite)) / 10) * 10), X = k => m.v + k * (W - m.v - m.h) / (nt - 1), Yy = v => H - m.n - v / top * (H - m.o - m.n), ref = fjRef();
-  let s = "<svg id='fjSerieSvg' viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:640px;display:block;cursor:pointer' role='img' aria-label='Byvind och medelvind i punkten'>";
+  let s = "<div style='font-weight:700;margin:8px 0 2px'>Byvind och medelvind i punkten P <span style='display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #7c3aed;background:#fff;vertical-align:-2px'></span> hela prognosen</div><svg id='fjSerieSvg' viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:640px;display:block;cursor:pointer' role='img' aria-label='Byvind och medelvind i punkten'>";
   for (let v = 0; v <= top; v += top > 60 ? 20 : 10) s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Yy(v) + "' y2='" + Yy(v) + "' stroke='#cbd5e1' stroke-width='0.6'/><text x='" + (m.v - 4) + "' y='" + (Yy(v) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + v + "</text>";
   I.ytTider.forEach((h, k) => { const d = new Date(ref + h * 3600e3); if (d.getUTCHours() % 6) return; s += "<line x1='" + X(k) + "' x2='" + X(k) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='" + (d.getUTCHours() ? "#e2e8f0" : "#94a3b8") + "' stroke-width='0.6'/><text x='" + X(k) + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + (d.getUTCHours() ? p2(d.getUTCHours()) + "Z" : VECKODAG[d.getUTCDay()] + " " + d.getUTCDate()) + "</text>"; });
   const lin = (a, f, b) => "<polyline points='" + a.map((v, k) => X(k).toFixed(1) + "," + Yy(isFinite(v) ? v : 0).toFixed(1)).join(" ") + "' fill='none' stroke='" + f + "' stroke-width='" + b + "'/>";
@@ -281,6 +287,15 @@ async function fjSnitt() {
   ruta.innerHTML = "<div style='font-weight:700;margin:6px 0 2px'>Tvärsnitt A–B " + fjTidTxt(ref + tt * 3600e3) + (tt !== h0 ? " <span class='dim' style='font-weight:400'>(närmaste tid med modellnivåer – kartan visar " + fjTidTxt(ref + h0 * 3600e3) + ")</span>" : "") + "</div>" + s +
     "<div class='dim' style='font-size:12px'>" + (FJ.komp === "komp" ? "Vind längs snittet A→B (kt; blått = mot A): " : "Vindstyrka (kt): ") + fl + " · svarta linjer = isentroper (potentiell temperatur, var 2 K) – där de ligger tätt är luften stabil, där de störtar nedåt sjunker luften · <span style='color:#1d4ed8'>streckat blått</span> = nedåtvind 2/4 m/s, <span style='color:#15803d'>grönt</span> = uppåtvind · <span style='color:#c026d3'>lila</span> = byvind 10 m längs linjen.</div>";
   ana.innerHTML = fjAnalys({ xs, zs, z, th, komp, w, by, ni, nk, ex, ey, R, a });
+  // 3/12: musen i snittet -> orange prick på linjen i kartan + lodlinje och värden i snittet
+  const sv = ruta.querySelector("svg"), lod = el("line", { y1: m.o, y2: H - m.n, stroke: "#f97316", "stroke-width": 1.5, visibility: "hidden" }), lt = el("text", { y: m.o + 12, "font-size": 10, fill: "#9a3412", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", visibility: "hidden" });
+  sv.appendChild(lod); sv.appendChild(lt);
+  sv.addEventListener("mousemove", ev => { const r = sv.getBoundingClientRect(), xv = (ev.clientX - r.left) / r.width * W, f = Math.max(0, Math.min(1, (xv - m.v) / (W - m.v - m.h))), i = Math.round(f * (ni - 1));
+    FJ.hover = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; fjRitaLinje();
+    const X0 = X(xs[i]); lod.setAttribute("x1", X0); lod.setAttribute("x2", X0); lod.setAttribute("visibility", "visible");
+    lt.setAttribute("x", X0 + (f > 0.7 ? -4 : 4)); lt.setAttribute("text-anchor", f > 0.7 ? "end" : "start"); lt.setAttribute("visibility", "visible");
+    lt.textContent = Math.round(xs[i]) + " km · terräng " + Math.round(zs[i]) + " m · byvind " + Math.round(by[i]) + " kt"; });
+  sv.addEventListener("mouseleave", () => { FJ.hover = null; fjRitaLinje(); lod.setAttribute("visibility", "hidden"); lt.setAttribute("visibility", "hidden"); });
 }
 
 // ---------- lägesanalys ----------
