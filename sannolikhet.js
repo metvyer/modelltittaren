@@ -716,7 +716,7 @@ async function svFas(o, sakn) {
   let idx = await svIndex();
   if (idx && idx.dtg !== o.dtg && (idx.korningar || []).includes(o.dtg)) idx = await svIndexKor(o.dtg);   // 23/11: aldre korning ur R2
   const KV = PPARAM[o.v].kalla || o.v, IND = PPARAM[o.v].ind;   // 2/12: nederbördstypen ligger i en gemensam fil (ptyp)
-  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || (o.s % svS(idx, KV) && !(idx.lang && o.s % idx.lang.s === 0))) return { antal: 0 };
+  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || o.s % svS(idx, KV)) return { antal: 0 };
   const S = svS(idx, KV), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
   const r = svRektangel(o.s, idx);
   // 20/11 kvall: som snabbfasen - overlappar omradet rutan bara delvis tas den delen harifran (andelen = tackt)
@@ -732,15 +732,15 @@ async function svFas(o, sakn) {
   for (const t of tider) {
     status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");
     // 3/12: förlängningen (+39..+60) ligger i egen upplösning (idx.lang.s, 10 km) - annan rutstorlek för de timmarna
-    const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St) continue;
+    const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St && St % o.s) continue;   // 10 km-timmar i 5 km-vy: varje värde fyller 2x2 rutor
     const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
     let d0 = await svFil(o.dtg, KV, t, idx.bas); if (!d0) continue;
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
     const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
     let arr = d;
-    if (kt > 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
-      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) arr[(m * ny + y) * nx + x] = d[(m * NYt + y * kt) * NXt + x * kt]; }
+    if (kt !== 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
+      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < ny; y++) { const yi = Math.min(NYt - 1, Math.floor(y * kt)); for (let x = 0; x < nx; x++) arr[(m * ny + y) * nx + x] = d[(m * NYt + yi) * NXt + Math.min(NXt - 1, Math.floor(x * kt))]; } }
     else arr = d.subarray(0, ENS_MEDL * NYt * NXt);
     lad.push([t, arr]);
   }
@@ -780,7 +780,7 @@ async function svAuto() {
     if (!P.dtg) return;
     // 1/12: Favoriter med Detalj - oversikten (forhamtad) far ocksa de nya timmarna, inte bara detaljrutan
     if (fav && P.detalj && P.detaljSpar) { const oO = medOversikt(berakna), idx0 = await svIndex();
-      if (oO && idx0 && idx0.v.includes(oO.v) && idx0.dtg === P.dtg) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
+      if (oO && idx0 && idx0.v.includes(PPARAM[oO.v].kalla || oO.v) && idx0.dtg === P.dtg) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
         if (sk.length) { const r = await medOversikt(() => svFas(oo, sk)); if (r && r.antal) { await probVisa(); ritaOmrade(); } } } }
     const o0 = berakna(); if (!o0) return;
     const o = { ...o0, dtg: P.dtg }, { lista } = periodTimmar(), nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1, lista.join(",")].join(":");
@@ -789,7 +789,7 @@ async function svAuto() {
     let ut = "";
     // 1) Sverigeoversikten (GitHub)
     const idx = await svIndex();
-    if (idx && idx.v.includes(o.v) && idx.dtg === P.dtg) { const r = await svFas(o, sakn);
+    if (idx && idx.v.includes(PPARAM[o.v].kalla || o.v) && idx.dtg === P.dtg) { const r = await svFas(o, sakn);   // 3/12: kalla (ptyp) för nederbördstyperna
       if (r.antal) { ut = "Hämtat från den förhämtade översikten (GitHub) – " + r.antal + " timmar, " + Math.round(r.kb || 0) + " kB"; sakn = saknadeTimmar(o, lista); } }
     // 2) 30/11 (Jakob "Kör"): omraden som andra redan hamtat (mellanserverns cache) - samma parameter, korning och
     //    upplosning, overlappar ditt omrade, under storleksgransen (snabbFas) - utan att fraga, inget fran met.no
@@ -1879,7 +1879,7 @@ async function favIn() {
   const nu = Math.max(0, Math.min(Math.max(...idx.tider), Math.round((Date.now() - dtgDatum(idx.dtg).getTime()) / 3600e3)));
   $("pFran").value = nu; $("pTill").value = nu; $("pSteg").value = "1";
   const [v, g] = (lasa("mt:favVal") || "by:27").split(":");
-  if (!idx.v.includes(v)) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
+  if (!PPARAM[v] || !idx.v.includes(PPARAM[v].kalla || v)) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
   ritaOmrade(); probVisa();
 }
 // ===================================================================
