@@ -655,6 +655,20 @@ export default {
     }
     // NYTT 24/11: EFFIS/GWIS-kartan (ECMWF FWI, hela Europa) - WMS via mellanservern for CORS, cache 6 h.
     // GET /effis?lager=ecmwf.fwi&tid=YYYY-MM-DD&bbox=s,w,n,e&w=&h=
+    // 3/12: GFZ Potsdam (Kp-ansvariga) - Hp30 senaste 2 dygnen och ensembleprognosen (median/max). GFZ saknar CORS -> via oss, cache 10 min.
+    if (url.pathname === "/gfz") {
+      const typ = url.searchParams.get("typ");
+      const nu = new Date(), st = new Date(nu.getTime() - 2 * 86400e3).toISOString().slice(0, 19) + "Z", sl = nu.toISOString().slice(0, 19) + "Z";
+      const u = typ === "hp30" ? "https://kp.gfz.de/app/json/?start=" + st + "&end=" + sl + "&index=Hp30" : typ === "prog" ? "https://isdc-data.gfz.de/geomagnetism/HpoForecast/v0102/output/Hpo/json/hpo_forecast_mean_Hp30.json"
+        : typ === "progkp" ? "https://isdc-data.gfz.de/geomagnetism/HpoForecast/v0102/output/Hpo/json/hpo_forecast_mean_Kp.json" : null;
+      if (!u) return new Response("typ = hp30, prog eller progkp", { status: 400, headers: cors });
+      const ck = new Request("https://gfz.cache/" + typ + "/" + Math.floor(Date.now() / 600e3));
+      let svar = await caches.default.match(ck);
+      if (!svar) { const r = await fetch(u, { headers: UA }); if (!r.ok) return new Response("GFZ " + r.status, { status: 502, headers: cors });
+        svar = new Response(await r.text(), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, svar.clone())); }
+      const hd = new Headers(svar.headers); for (const [k, x] of Object.entries(cors)) hd.set(k, x);
+      return new Response(svar.body, { headers: hd });
+    }
     if (url.pathname === "/effis") {
       const lager = url.searchParams.get("lager") || "ecmwf.fwi", tid = url.searchParams.get("tid") || "", bbox = url.searchParams.get("bbox") || "";
       if (!/^ecmwf\.(fwi|ffmc|dmc|dc|isi|bui|anomaly|ranking)$/.test(lager) || !/^\d{4}-\d{2}-\d{2}$/.test(tid) || !/^[-\d.]+(,[-\d.]+){3}$/.test(bbox))
