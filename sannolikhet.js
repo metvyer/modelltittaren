@@ -1962,6 +1962,7 @@ function bytLage(nytt) {
   if (typeof obvLage === "function") setTimeout(() => obvLage(nytt), 0);   // 30/11: Observationer
   if (typeof klimLage === "function") setTimeout(() => klimLage(nytt), 0);
   if (typeof fjallLage === "function") setTimeout(() => fjallLage(nytt), 0);   // 2/12: Fjällvind
+  if (typeof rymdLage === "function") setTimeout(() => rymdLage(nytt), 0);   // 3/12: Rymdväder
   if (typeof ljusLage === "function") setTimeout(() => ljusLage(nytt), 0);   // 1/12: Ljus   // 30/11: Klimat
   if (typeof fallLage === "function") setTimeout(() => fallLage(nytt), 0);   // 24/11: Spara vaderfall
   if (typeof m0Rita === "function") { if (nytt === "m0") setTimeout(m0In, 0); else $("kM0").textContent = ""; }
@@ -2094,5 +2095,5 @@ function bytLage(nytt) {
   try { await laddaIndex(); } catch (e) {}
   // 20/11 kvall: nya besokare (inget sparat val) borjar i Favoriter
   const forst = lasa("mt:lageVy");
-  if (forst === "p") bytLage("p"); else if (forst === "taf") bytLage("taf"); else if (forst === "m0") bytLage("m0"); else if (forst === "sat" || forst === "rad" || forst === "exp" || forst === "brand" || forst === "led" || forst === "fall" || forst === "obsv" || forst === "klim" || forst === "ljus" || forst === "fjall") bytLage(forst); else if (forst === "f" || !forst) bytLage("f");
+  if (forst === "p") bytLage("p"); else if (forst === "taf") bytLage("taf"); else if (forst === "m0") bytLage("m0"); else if (forst === "sat" || forst === "rad" || forst === "exp" || forst === "brand" || forst === "led" || forst === "fall" || forst === "obsv" || forst === "klim" || forst === "ljus" || forst === "fjall" || forst === "rymd") bytLage(forst); else if (forst === "f" || !forst) bytLage("f");
 })();
