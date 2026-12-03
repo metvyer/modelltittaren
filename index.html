@@ -828,13 +828,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div id="fjPunktInfo" style="font-size:13px"></div>
   <div id="fjSnitt"></div>
   <div id="fjAnalys" style="font-size:13px"></div>
-  <details style="margin-top:10px;font-size:13px"><summary><b>Så blåser det över fjällen – lägen och var det blåser mest</b></summary>
-    <p><b>Det som styr</b> är tre saker uppströms: hur hårt det blåser tvärs fjällkedjan (U), hur stabil luften är (N, syns som hur tätt isentroperna ligger) och hur höga fjällen är över terrängen uppströms (h). De vägs ihop i Froudetalet Fr = U/(N·h).</p>
-    <p><b>Överströmning (Fr &gt; ca 1,5, svag stabilitet):</b> luften går rakt över. Mest vind på topparna och lovartsidan, liten effekt i lä. Typiskt i kalluft med skurar bakom en kallfront.</p>
-    <p><b>Bergvågor och fallvind (Fr ca 0,5–1,5):</b> luften tvingas över och börjar svänga. Finns ett <b>stabilt skikt eller en inversion nära krönhöjd</b>, stabilare luft nedtill än upptill eller en <b>kritisk nivå</b> (där vinden vänder eller avtar till noll högre upp) kan vågen bryta och luften störta nerför läsidan – <b>fallvindsstorm</b>. Då är det hårdast på läsluttningen och de första massiven i lä, ofta mer än på själva krönet. 10–40 km ut studsar strömningen upp i ett hydrauliskt hopp med kraftig turbulens och rotorer; dalarna längre bort kan ha förvånansvärt svag vind. Isentroperna i snittet störtar nedåt i lä och reser sig brant vid hoppet.</p>
-    <p><b>Blockering (Fr &lt; ca 0,5, mycket stabil luft, t.ex. kalluftssjö):</b> luften nära marken orkar inte över och går runt. Vind kanaliseras genom pass och dalar i vindens riktning (kan bli mycket hårt i trånga pass), och längs lovartsidan bildas en barriärvind parallellt med fjällen. Läsidan har svag vind i dalarna – men vinden ovanför det kalla skiktet kan vara stark.</p>
-    <p><b>Modellens gränser:</b> 2,5 km upplösning ser inte pass och dalar smalare än ca 10 km, så kanalisering underskattas. Topparna är för låga (Kebnekaise ca 1500 m i modellen) och får för lite vind. Byvinden är framräknad ur vind och turbulens och osäker i brant terräng. Tvärsnitten bygger på en enda körning (medlem 0) – osäkerheten ser du i ensemblens byvind under Sannolikhet.</p>
-  </details>
+  <details id="fjLaraD" style="margin-top:10px;font-size:13px"><summary><b>Läs mer: skiktning, fallvind, hydrauliskt hopp och kritisk nivå</b></summary><div id="fjLara"></div></details>
 </div>
 <div id="vyRymd" hidden>
   <p class="karttips" style="margin-top:0">Rymdväder från NOAA:s rymdvädercenter, NASA:s solobservatorium SDO och FMI:s magnetometrar i norra Finland. Varje del har en utfällbar förklaring: vad man ser, vilka gränser som är intressanta och vad som påverkas. Fliken markeras med ⚠ när något passerar larmgränsen – även när du är på en annan flik.</p>
@@ -3310,7 +3304,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="obs.js?v=20261202-1110"></script>
 <script src="bris.js?v=20261203-1030"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
-<script src="fjallvind.js?v=20261203-1125"></script>
+<script src="fjallvind.js?v=20261203-1530"></script>
 <script src="rymd.js?v=20261203-1500"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>

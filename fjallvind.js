@@ -316,6 +316,12 @@ async function fjSnitt() {
   ruta.innerHTML = "<div style='font-weight:700;margin:6px 0 2px'>Tvärsnitt A–B " + fjTidTxt(ref + tt * 3600e3) + " <span style='font-weight:400'>– " + FJ.linjeTxt + "</span>" + (tt !== h0 ? " <span class='dim' style='font-weight:400'>(närmaste tid med modellnivåer – kartan visar " + fjTidTxt(ref + h0 * 3600e3) + ")</span>" : "") + "</div>" + s +
     "<div class='dim' style='font-size:12px'>" + (FJ.komp === "komp" ? "Vind längs snittet A→B (kt; blått = mot A): " : "Vindstyrka (kt): ") + fl + " · svarta linjer = isentroper (potentiell temperatur, var 2 K) – där de ligger tätt är luften stabil, där de störtar nedåt sjunker luften · <span style='color:#1d4ed8'>streckat blått</span> = nedåtvind 2/4 m/s, <span style='color:#15803d'>grönt</span> = uppåtvind · <span style='color:#c026d3'>lila</span> = byvind 10 m längs linjen.</div>";
   ana.innerHTML = fjAnalys({ xs, zs, z, th, komp, w, by, ni, nk, ex, ey, R, a });
+  { const sv0 = ruta.querySelector("svg"), A_ = FJ.ana;   // 3/12: stabilt skikt (gult band uppströms) och kritisk nivå (lila streck)
+    if (sv0 && A_ && A_.invZ && A_.invZ < zmax) { const xa = X(xs[Math.min(A_.ic, A_.iu)]), xb = X(xs[Math.max(A_.ic, A_.iu)]);
+      sv0.insertBefore(el("rect", { x: Math.min(xa, xb), y: Z(A_.invZ + 200), width: Math.abs(xb - xa) || 20, height: Z(A_.invZ - 200) - Z(A_.invZ + 200), fill: "#fde68a", opacity: 0.4 }), sv0.querySelector("g") ? sv0.querySelector("g").nextSibling : null);
+      sv0.appendChild(el("text", { x: Math.min(xa, xb) + 3, y: Z(A_.invZ + 200) - 3, "font-size": 9, fill: "#92400e" }, "stabilt skikt " + (A_.inv || 0).toFixed(0) + " K/km")); }
+    if (sv0 && A_ && A_.krit && A_.krit < zmax) { sv0.appendChild(el("line", { x1: m.v, x2: W - m.h, y1: Z(A_.krit), y2: Z(A_.krit), stroke: "#7c3aed", "stroke-width": 1.6, "stroke-dasharray": "8 4" }));
+      sv0.appendChild(el("text", { x: m.v + 4, y: Z(A_.krit) - 3, "font-size": 9, fill: "#7c3aed" }, "kritisk nivå ca " + Math.round(A_.krit / 100) * 100 + " m – vinden tvärs fjällen vänder")); } }
   // 3/12: musen i snittet -> orange prick på linjen i kartan + lodlinje och värden i snittet
   const sv = ruta.querySelector("svg"), lod = el("line", { y1: m.o, y2: H - m.n, stroke: "#f97316", "stroke-width": 1.5, visibility: "hidden" }), lt = el("text", { y: m.o + 12, "font-size": 10, fill: "#9a3412", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", visibility: "hidden" });
   sv.appendChild(lod); sv.appendChild(lt);
@@ -390,7 +396,102 @@ function fjAnalys(S) {
     "<li>Stabilt skikt nära krönhöjd: " + (stabNara ? "ja, " + f1(inv) + " K/km vid ca " + Math.round(invZ / 100) * 100 + " m" : "nej (störst " + f1(inv) + " K/km)") + ". Kritisk nivå: " + (krit !== null ? "ca " + Math.round(krit / 100) * 100 + " m" : "ingen under 6 km") + ".</li>" +
     "<li>Nedåtvind i lä (inom 40 km): " + (wmin < -0.5 ? f1(-wmin) + " m/s" : "obetydlig") + ". Högsta byvinden längs linjen: " + Math.round(by[ib]) + " kt, " + var_ + ".</li></ul>" +
     "<span class='dim' style='font-size:12px'>Läget bestäms först av vad modellen faktiskt gör (nedåtvind och byvindens läge), sedan av Froudetalet: Fr &lt; 0,5 blockering · 0,5–1,6 bergvågor/fallvind (fallvind om det finns ett stabilt skikt nära krönhöjd, stabilare luft nedtill än upptill eller en kritisk nivå) · &gt; 1,6 överströmning. Gränserna är grova tumregler; bedöm alltid snittet själv.</span></div>";
+
+  // 3/12: förutsättningar för fallvindsstorm - ingredienserna en och en (1 = finns, ½ = delvis)
+  const ingr = [
+    ["Stark vind tvärs fjällen på krönhöjd", Ucr >= 15 ? 1 : Ucr >= 10 ? 0.5 : 0, f1(Ucr) + " m/s (" + Math.round(Ucr * FJ_KT) + " kt) – kring 15 m/s eller mer behövs"],
+    ["Stabilt skikt / inversion nära krönhöjd", inv >= 8 ? 1 : inv >= 5 ? 0.5 : 0, "störst " + f1(inv) + " K/km" + (invZ ? " vid ca " + Math.round(invZ / 100) * 100 + " m" : "") + " (≥ 8 K/km räknas som tydligt)"],
+    ["Mindre stabilt ovanför, eller en kritisk nivå", (skarm || kritL) ? 1 : (N > 0 && No > 0 && N > 1.15 * No) ? 0.5 : 0, kritL ? "kritisk nivå ca " + Math.round(krit / 100) * 100 + " m" : "N nedtill " + (N > 0 ? f2(N * 100) : "–") + " mot " + (No > 0 ? f2(No * 100) : "–") + " ovanför (·10⁻² s⁻¹)"],
+    ["Froudetal nära 1 (övergång möjlig)", Fr >= 0.5 && Fr <= 1.6 ? 1 : (Fr >= 0.35 && Fr <= 2.2) ? 0.5 : 0, "Fr ≈ " + (isFinite(Fr) ? f2(Fr) : "∞")],
+    ["Modellen visar nedåtvind och hårdast i lä", iLa && nerLa ? 1 : (iLa || nerLa) ? 0.5 : 0, "nedåtvind " + f1(Math.max(0, -wmin)) + " m/s, byvindsmax " + var_]];
+  const poang = ingr.reduce((a, q) => a + q[1], 0), risk = poang >= 4 ? ["Hög", "#dc2626"] : poang >= 2.5 ? ["Måttlig", "#f97316"] : poang >= 1.5 ? ["Viss", "#eab308"] : ["Låg", "#16a34a"];
+  const prick = v => "<span style='display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:" + (v >= 1 ? "#16a34a" : v > 0 ? "#eab308" : "#cbd5e1") + "'></span>";
+  h += "<div style='margin-top:8px;padding:8px;border:2px solid " + risk[1] + ";border-radius:8px'><b>Förutsättningar för fallvindsstorm: <span style='color:" + risk[1] + "'>" + risk[0] + "</span></b> <span class='dim'>(" + String(poang).replace(".", ",") + " av 5)</span>" +
+    "<div style='height:8px;border-radius:4px;background:#e2e8f0;margin:6px 0'><div style='height:8px;border-radius:4px;width:" + (poang / 5 * 100) + "%;background:" + risk[1] + "'></div></div>" +
+    ingr.map(q => "<div style='font-size:13px;margin:2px 0'>" + prick(q[1]) + "<b>" + q[0] + "</b> <span class='dim'>– " + q[2] + "</span></div>").join("") +
+    "<div class='dim' style='font-size:12px;margin-top:4px'>Grön = finns, gul = delvis, grå = saknas. I tvärsnittet: <span style='background:#fde68a'>&nbsp;gult band&nbsp;</span> = det stabila skiktet uppströms, <span style='color:#7c3aed'>╌╌ lila</span> = kritisk nivå. <a href='#fjLaraD' onclick='fjLaraOppna()'>Läs mer om fallvind, skiktning och kritisk nivå</a></div></div>";
+  FJ.ana = { krit: kritL ? krit : null, invZ: inv >= 5 ? invZ : null, inv, ic, iu, sgn };
   return h;
+}
+
+
+// ---------- LÄROTEXT (3/12 Jakob "Kör"): skiktning, hydraulisk teori, fallvind och kritisk nivå ----------
+// Interaktiv figur: grundvattenteori (ett skikt under en inversion) över ett fjäll. Dimensionslöst: g = 1, uppströms djup 1,
+// hastighet Fr, fjällhöjd M (andel av skiktets tjocklek). Bernoulli + massa: q²/(2h²) + h + b = E. Kritisk fjällhöjd
+// Mc = 1 + Fr²/2 − 1,5·Fr^(2/3): över den blir flödet kritiskt på toppen, överkritiskt nedför läsidan och slutar i ett hydrauliskt hopp.
+function fjSkikt(Fr, M) {
+  const q = Fr, hc = Math.pow(q, 2 / 3), E0 = Fr * Fr / 2 + 1, Mc = E0 - 1.5 * hc, trans = M > Mc, E = trans ? 1.5 * hc + M : E0;
+  const b = x => Math.abs(x) < 1 ? M * Math.cos(Math.PI * x / 2) ** 2 : 0;
+  const rot = (bb, sup) => { const f = h => q * q / (2 * h * h) + h + bb - E; let lo = sup ? 1e-3 : hc, hi = sup ? hc : E - bb + 1; if (f(lo) * f(hi) > 0) return hc;
+    for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; } return (lo + hi) / 2; };
+  const xs = [], H = [], B = [];
+  let hopp = null;
+  for (let x = -3; x <= 4.001; x += 0.05) { const bb = b(x); let h;
+    if (!trans) h = rot(bb, Fr > 1);
+    else if (x <= 0) h = rot(bb, false);
+    else if (x < 1.7) h = rot(bb, true);
+    else { if (!hopp) { const h1 = H[H.length - 1], F1 = q / Math.pow(h1, 1.5); hopp = { x, h2: h1 / 2 * (Math.sqrt(1 + 8 * F1 * F1) - 1) }; } h = hopp.h2; }
+    xs.push(x); H.push(h); B.push(bb); }
+  return { xs, H, B, Mc, trans, q, hc, hopp };
+}
+function fjLaraFigur() {
+  const Fr = +$("fjLaraFr").value, M = +$("fjLaraM").value, S = fjSkikt(Fr, M), W = 680, Hh = 230;
+  const top = Math.max(...S.H.map((h, i) => h + S.B[i])) * 1.15, X = x => 20 + (x + 3) / 7 * (W - 40), Y = y => Hh - 20 - y / top * (Hh - 40);
+  const farg = r => r >= 2.5 ? "#dc2626" : r >= 1.6 ? "#f97316" : r >= 1.15 ? "#facc15" : r >= 0.85 ? "#93c5fd" : "#bfdbfe";
+  let s = "<svg viewBox='0 0 " + W + " " + Hh + "' style='width:100%;max-width:720px;display:block;background:#f8fafc;border-radius:8px' role='img' aria-label='Skikt över fjäll'>";
+  for (let i = 0; i < S.xs.length - 1; i++) { const r = (S.q / S.H[i]) / Fr; s += "<polygon points='" + [[S.xs[i], S.B[i]], [S.xs[i + 1], S.B[i + 1]], [S.xs[i + 1], S.B[i + 1] + S.H[i + 1]], [S.xs[i], S.B[i] + S.H[i]]].map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + "' fill='" + farg(r) + "' stroke='" + farg(r) + "' stroke-width='0.5'/>"; }
+  s += "<polyline points='" + S.xs.map((x, i) => X(x).toFixed(1) + "," + Y(S.B[i] + S.H[i]).toFixed(1)).join(" ") + "' fill='none' stroke='#1e3a8a' stroke-width='2.5'/>";
+  s += "<polygon points='" + X(-3) + "," + Y(0) + " " + S.xs.map((x, i) => X(x).toFixed(1) + "," + Y(S.B[i]).toFixed(1)).join(" ") + " " + X(4) + "," + Y(0) + "' fill='#78716c'/>";
+  if (S.hopp) for (const [dx, dy, r] of [[0.05, 0.3, 7], [0.25, 0.55, 5], [0.12, 0.8, 4], [0.35, 0.25, 4]]) s += "<circle cx='" + X(S.hopp.x + dx) + "' cy='" + Y(S.hopp.h2 * dy) + "' r='" + r + "' fill='none' stroke='#1e3a8a' stroke-width='1.2'/>";
+  for (const x of [-2.6, -1.4, 1.4, 2.8]) { const i = Math.round((x + 3) / 0.05), y = S.B[i] + S.H[i] * 0.45; s += "<line x1='" + X(x - 0.25) + "' y1='" + Y(y) + "' x2='" + X(x + 0.25) + "' y2='" + Y(y) + "' stroke='#0f172a' stroke-width='1.3' marker-end='url(#fjPil)'/>"; }
+  s += "<defs><marker id='fjPil' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='6' markerHeight='6' orient='auto'><path d='M2 1L8 5L2 9' fill='none' stroke='#0f172a' stroke-width='1.5'/></marker></defs>";
+  s += "<text x='26' y='16' font-size='11' fill='#1e3a8a'>━ inversion (skiktets överkant)</text><text x='" + (W - 24) + "' y='16' font-size='11' text-anchor='end' fill='#475569'>färg = vind jämfört med uppströms</text></svg>";
+  const ic = Math.round(3 / 0.05), uTopp = S.q / S.H[ic] / Fr, uMax = Math.max(...S.H.map((h, i) => S.xs[i] > 0 && S.xs[i] < 2 ? S.q / h / Fr : 0));
+  let typ;
+  if (S.trans) typ = "<b style='color:#dc2626'>Övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). Flödet blir kritiskt (Fr = 1) precis på toppen och fortsätter överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner – upp till " + uMax.toFixed(1).replace(".", ",") + " gånger vinden uppströms. Vid foten slår skiktet upp i ett hydrauliskt hopp med kraftig turbulens; bortom hoppet är vinden svag." + (Fr < 1 ? " Uppströms dämmer luften upp (skiktet blir tjockare) – en del blockeras." : "");
+  else if (Fr < 1) typ = "<b>Underkritiskt (Fr &lt; 1).</b> Skiktet tunnas över toppen och vinden är starkast just där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms). På läsidan tjocknar skiktet igen och vinden avtar – symmetriskt. Höj fjället eller sänk Fr tills det slår över.";
+  else typ = "<b>Överkritiskt (Fr &gt; 1).</b> Skiktet tjocknar över toppen och vinden är svagast där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms); den tar fart igen på läsidan. Luften har så mycket fart att den 'åker över' fjället.";
+  $("fjLaraFig").innerHTML = s + "<div style='font-size:13px;margin-top:4px'>" + typ + "</div>";
+}
+function fjLaraOppna() { const d = $("fjLaraD"); if (d) { d.open = true; fjLara(); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 50); } }
+function fjLara() {
+  const box = $("fjLara"); if (!box || box.dataset.klar) return; box.dataset.klar = "1";
+  box.innerHTML = `
+  <p><b>Vad styr?</b> Tre saker uppströms: hur hårt det blåser tvärs fjällen (<i>U</i>), hur stabil luften är (<i>N</i> – syns som hur tätt isentroperna ligger i tvärsnittet) och hur högt fjället reser sig över terrängen uppströms (<i>h</i>). De vägs ihop i <b>Froudetalet Fr = U/(N·h)</b>: vindens fart jämfört med hur fort en tyngdvåg kan gå i den stabila luften. Samma sak som när vatten rinner över en sten i en bäck – där lugnt, strömmande vatten kan slå över i forsande vatten och ett vattensprång.</p>
+  <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge:</p>
+  <div class="pkontroller">
+    <div class="falt"><label for="fjLaraFr">Froudetal uppströms: <span id="fjLaraFrV"></span></label><input id="fjLaraFr" type="range" min="0.2" max="2.2" step="0.02" value="0.6" style="width:200px"></div>
+    <div class="falt"><label for="fjLaraM">Fjällets höjd (andel av skiktet): <span id="fjLaraMV"></span></label><input id="fjLaraM" type="range" min="0.05" max="0.8" step="0.01" value="0.2" style="width:200px"></div>
+    <div class="falt"><label>Lägen</label><div class="rad"><button class="sek liten" data-l="0.5,0.2">Underkritiskt</button><button class="sek liten" data-l="1.6,0.25">Överkritiskt</button><button class="sek liten" data-l="0.6,0.45">Fallvind + hopp</button></div></div>
+  </div>
+  <div id="fjLaraFig"></div>
+  <p class="dim" style="font-size:12px">Figuren är ren grundvattenteori (ett skikt, ingen friktion) – en förenkling, men den fångar varför vinden kan bli starkast på läsluttningen och varför det tar tvärt slut i ett hopp. Kritisk fjällhöjd: Mc = 1 + Fr²/2 − 1,5·Fr<sup>2/3</sup>.</p>
+
+  <p><b>Varför stark inversion nära topphöjd?</b> Inversionen fungerar som "vattenytan" i bäcken: den håller ihop luften under sig som ett eget skikt. Ligger den strax ovanför krönen kan skiktet tvingas igenom passagen över fjället och störta nedför läsidan – fallvindsstorm. Ligger inversionen långt över topparna märks den knappt; ligger den långt under topparna blir luften i stället blockerad. Därför är <b>stark vind tvärs fjällen + inversion nära topphöjd + svagare stabilitet ovanför</b> det klassiska receptet för extremfallen.</p>
+
+  <p><b>Kritisk nivå</b> är höjden där vinden tvärs fjällen avtar till noll eller vänder. Bergvågorna som fjället sätter igång kan inte ta sig förbi en sådan nivå – deras energi stannar under den, vågen växer och bryter. Den kritiska nivån fungerar som ett lock: luften mellan locket och marken beter sig som skiktet i figuren ovan och kan störta nedför läsidan. Det är den andra vanliga förklaringen till fallvindsstormar (vågbrytning), vid sidan av inversionen. En kritisk nivå bildas t.ex. när vinden vrider kraftigt med höjden eller när en jetström ligger åt andra hållet. <b>Vi letar efter den</b> i den uppströms kolumnen i tvärsnittet: lägsta höjd över krönet (upp till 6 km) där vindkomponenten längs snittet vänder. Hittas den ritas en <span style="color:#7c3aed">lila streckad linje</span> i snittet. Även en nivå där vinden bara blir svag kan verka liknande, även om den inte vänder helt.</p>
+
+  <p><b>Så känner du igen lägena i tvärsnittet</b></p>
+  <ul>
+    <li><b>Stabilt skikt:</b> isentroperna (svarta linjer) ligger tätt uppströms nära krönhöjd – markerat med ett gult band. Glesa isentroper = lite stabilitet.</li>
+    <li><b>Fallvind:</b> isentroperna störtar nedför läsidan och följer terrängen, under dem ett stråk av stark vind (rött) och blå streckad nedåtvind. Byvindskurvan (lila) toppar på läsluttningen eller massiven närmast i lä.</li>
+    <li><b>Hydrauliskt hopp:</b> isentroperna reser sig brant en bit ut i lä, grön uppåtvind, och vinden vid marken faller ihop. Kraftig turbulens och rotorer där – farligt för flyg på låg höjd.</li>
+    <li><b>Kritisk nivå / vågbrytning:</b> lila streckad linje; ovanför krönet kan isentroperna välva över och bilda ett område med svag eller vänd vind (brytande våg).</li>
+    <li><b>Blockering:</b> isentroperna går inte över fjället utan buktar uppåt och dämmer upp på lovart; vinden nära marken är svag på båda sidor – men pass och dalar i vindriktningen kan få kanaliserad, hård vind.</li>
+    <li><b>Överströmning:</b> isentroperna följer terrängen jämnt utan stora vågor – mest vind på topparna och lovartsidan.</li>
+  </ul>
+
+  <p><b>Läsa vidare</b></p>
+  <ul>
+    <li><a href="https://www.atmos.uw.edu/academics/classes/2010Q1/536/2003AP_downslope.pdf" target="_blank" rel="noopener">Durran: Downslope Winds</a> – kort och tydlig översikt med hydraulisk teori, vågbrytning och kritisk nivå (University of Washington).</li>
+    <li><a href="https://www.atmos.washington.edu/academics/classes/2017Q1/536/downslope_winds.pdf" target="_blank" rel="noopener">Durran: Downslope winds (kursanteckningar)</a> – längre, med fallvindsstormen i Boulder 1982 som exempel.</li>
+    <li><a href="https://www.weather.gov/media/wrh/online_publications/TAs/ta9411.pdf" target="_blank" rel="noopener">NWS Western Region TA 94-11</a> – kort prognosfall med figurer över under- och överkritiskt flöde.</li>
+  </ul>
+  <p class="dim" style="font-size:12px"><b>Modellens gränser:</b> 2,5 km upplösning ser inte pass och dalar smalare än ca 10 km (kanalisering underskattas), topparna är för låga (Kebnekaise ca 1500 m i modellen) och byvinden är framräknad ur vind och turbulens. Tvärsnitten är en enda körning – osäkerheten syns i ensemblens byvind under Sannolikhet.</p>`;
+  const fr = $("fjLaraFr"), mm = $("fjLaraM"), upd = () => { $("fjLaraFrV").textContent = (+fr.value).toFixed(2).replace(".", ","); $("fjLaraMV").textContent = (+mm.value).toFixed(2).replace(".", ","); fjLaraFigur(); };
+  fr.addEventListener("input", upd); mm.addEventListener("input", upd);
+  box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const [a, c] = b.dataset.l.split(","); fr.value = a; mm.value = c; upd(); }));
+  upd();
 }
 
 // ---------- tips på kartan ----------
@@ -423,6 +524,7 @@ function fjallLage(nytt) {
   const kn = (id, f, nyck) => { const b = $(id); b.setAttribute("aria-pressed", String(FJ[f])); b.addEventListener("click", () => { FJ[f] = !FJ[f]; lagra(nyck, FJ[f] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(FJ[f])); fjLegend(); fjRitaKarta(); }); };
   kn("fjPilar", "pilar", "mt:fjPilar"); kn("fjIsobar", "isobar", "mt:fjIsobar");
   $("fjEgen").addEventListener("click", () => { FJ.rita = FJ.rita ? 0 : 1; $("fjEgen").setAttribute("aria-pressed", String(!!FJ.rita)); if (FJ.rita) fjStatus("Klicka där linjen ska börja (A), inom den valda rutan."); });
+  const ld = $("fjLaraD"); if (ld) ld.addEventListener("toggle", () => { if (ld.open) fjLara(); });
   const lt = $("fjLinjeTyp"); lt.value = FJ.linjeTyp; lt.addEventListener("change", () => { FJ.linjeTyp = lt.value; lagra("mt:fjLinje", FJ.linjeTyp); FJ.egen = false; if (FJ.punkt) fjSnitt(); });
   const ko = $("fjKomp"); ko.value = FJ.komp; ko.addEventListener("change", () => { FJ.komp = ko.value; lagra("mt:fjKomp", FJ.komp); fjSnitt(); });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!fjPa()) return; clearTimeout(FJ.mo); FJ.mo = setTimeout(fjRitaKarta, 120); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
