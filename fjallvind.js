@@ -453,7 +453,35 @@ function fjLaraFigur() {
   if (S.trans) typ = "<b style='color:#dc2626'>Övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). Flödet blir kritiskt (Fr = 1) precis på toppen och fortsätter överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner – upp till " + uMax.toFixed(1).replace(".", ",") + " gånger vinden uppströms. Vid foten slår skiktet upp i ett hydrauliskt hopp med kraftig turbulens; bortom hoppet är vinden svag." + (Fr < 1 ? " Uppströms dämmer luften upp: skiktet blir tjockare än den ostörda höjden (streckad linje), och uppdämningen breder ut sig uppströms som ett steg – en del av luften blockeras." : "");
   else if (Fr < 1) typ = "<b>Underkritiskt (Fr &lt; 1).</b> Skiktet tunnas över toppen och vinden är starkast just där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms). På läsidan tjocknar skiktet igen och vinden avtar – symmetriskt. Höj fjället eller sänk Fr tills det slår över.";
   else typ = "<b>Överkritiskt (Fr &gt; 1).</b> Skiktet tjocknar över toppen och vinden är svagast där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms); den tar fart igen på läsidan. Luften har så mycket fart att den 'åker över' fjället.";
+  // 3/12: lodlinje där man "följer luften" (reglaget Position)
+  const xp = +($("fjLaraX") ? $("fjLaraX").value : 0), ip = Math.max(0, Math.min(S.xs.length - 1, Math.round((xp + 3) / 0.05)));
+  s = s.replace("</svg>", "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='22' y2='" + (Hh - 20) + "' stroke='#7c3aed' stroke-width='2'/><circle cx='" + X(xp) + "' cy='" + Y(S.B[ip] + S.H[ip]) + "' r='5' fill='#7c3aed'/></svg>");
   $("fjLaraFig").innerHTML = s + "<div style='font-size:13px;margin-top:4px'>" + typ + "</div>";
+  fjLaraEnergi(S, Fr, ip);
+}
+// Specifika energikurvan E(h) = h + q²/(2h²) (q = Fr, uppströms djup 1). Lodlinje = energin som finns till flödet där man är,
+// punkt = skiktets tjocklek där. Spåret visar hela vägen över fjället: blått = underkritiskt (Fr < 1), rött = överkritiskt.
+function fjLaraEnergi(S, Fr, ip) {
+  const q = S.q, hc = S.hc, Emin = 1.5 * hc, Ef = h => h + q * q / (2 * h * h), W = 680, H = 300, m = { v: 50, h: 20, o: 16, n: 34 };
+  const hmax = Math.max(2.2, ...S.H) * 1.08, hmin = Math.max(0.05, Math.min(...S.H) * 0.6), Emax = Math.max(Ef(hmin), Ef(hmax), 2.5) * 1.02;
+  const X = e => m.v + e / Emax * (W - m.v - m.h), Y = h => H - m.n - h / hmax * (H - m.o - m.n);
+  let s = "<svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:720px;display:block;background:#f8fafc;border-radius:8px;margin-top:8px' role='img' aria-label='Specifika energikurvan'>";
+  s += "<rect x='" + m.v + "' y='" + m.o + "' width='" + (X(Emin) - m.v) + "' height='" + (H - m.o - m.n) + "' fill='#f1f5f9'/><text x='" + (m.v + 6) + "' y='" + (m.o + 14) + "' font-size='11' fill='#64748b'>ingen lösning – för lite energi</text>";
+  for (let e = 0.5; e < Emax; e += 0.5) s += "<line x1='" + X(e) + "' x2='" + X(e) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#e2e8f0'/><text x='" + X(e) + "' y='" + (H - m.n + 13) + "' font-size='10' text-anchor='middle' fill='#475569'>" + e.toFixed(1).replace(".", ",") + "</text>";
+  for (let h = 0.5; h < hmax; h += 0.5) s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Y(h) + "' y2='" + Y(h) + "' stroke='#e2e8f0'/><text x='" + (m.v - 5) + "' y='" + (Y(h) + 3) + "' font-size='10' text-anchor='end' fill='#475569'>" + h.toFixed(1).replace(".", ",") + "</text>";
+  s += "<line x1='" + X(0) + "' y1='" + Y(0) + "' x2='" + X(Math.min(Emax, hmax)) + "' y2='" + Y(Math.min(Emax, hmax)) + "' stroke='#94a3b8' stroke-dasharray='4 4'/>";
+  const kurva = (a, b, f) => { let p = []; for (let i = 0; i <= 80; i++) { const h = a + (b - a) * i / 80, e = Ef(h); if (e <= Emax) p.push(X(e).toFixed(1) + "," + Y(h).toFixed(1)); } return "<polyline points='" + p.join(" ") + "' fill='none' stroke='" + f + "' stroke-width='2.5'/>"; };
+  s += kurva(hmin, hc, "#dc2626") + kurva(hc, hmax, "#2563eb");
+  s += "<circle cx='" + X(Emin) + "' cy='" + Y(hc) + "' r='5' fill='#f59e0b'/><text x='" + (X(Emin) + 8) + "' y='" + (Y(hc) + 4) + "' font-size='11' fill='#b45309'>kritiskt, Fr = 1</text>";
+  // spåret över fjället
+  let sp = ""; for (let i = 0; i < S.H.length; i += 2) sp += (sp ? "L" : "M") + X(Ef(S.H[i])).toFixed(1) + " " + Y(S.H[i]).toFixed(1);
+  s += "<path d='" + sp + "' fill='none' stroke='#7c3aed' stroke-width='1.2' stroke-dasharray='3 3' opacity='0.7'/>";
+  const h = S.H[ip], e = Ef(h), Fl = q / Math.pow(h, 1.5);
+  s += "<line x1='" + X(e) + "' x2='" + X(e) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#7c3aed' stroke-width='1.5'/><circle cx='" + X(e) + "' cy='" + Y(h) + "' r='7' fill='#7c3aed' stroke='#fff' stroke-width='2'/>";
+  s += "<text x='" + (W - m.h - 4) + "' y='" + Y(hmax * 0.55) + "' font-size='11' text-anchor='end' fill='#2563eb'>━ underkritisk gren (djupt, långsamt)</text><text x='" + (W - m.h - 4) + "' y='" + (Y(hmax * 0.55) + 16) + "' font-size='11' text-anchor='end' fill='#dc2626'>━ överkritisk gren (grunt, snabbt)</text><text x='" + (W - m.h - 4) + "' y='" + (Y(hmax * 0.55) + 32) + "' font-size='11' text-anchor='end' fill='#7c3aed'>╌ vägen över fjället</text>";
+  s += "<text x='" + ((m.v + W - m.h) / 2) + "' y='" + (H - 6) + "' font-size='11' text-anchor='middle' fill='#475569'>energi som finns till flödet, E (lägesenergi + rörelseenergi)</text><text x='" + (m.v - 40) + "' y='" + (m.o - 4) + "' font-size='11' fill='#475569'>skiktets tjocklek h</text></svg>";
+  const x = S.xs[ip], var_ = x < -1 ? "uppströms" : x < -0.1 ? "på väg upp" : x <= 0.1 ? "på krönet" : x < 1 ? "nedför läsidan" : "i lä";
+  $("fjLaraE").innerHTML = s + "<div style='font-size:13px;margin-top:4px'><b>Där du följer luften (" + var_ + "):</b> tjocklek " + h.toFixed(2).replace(".", ",") + ", vind " + (q / h / Fr).toFixed(2).replace(".", ",") + " × uppströms, lokalt Froudetal " + Fl.toFixed(2).replace(".", ",") + " → " + (Fl > 1.02 ? "<b style='color:#dc2626'>överkritiskt</b>" : Fl < 0.98 ? "<b style='color:#2563eb'>underkritiskt</b>" : "<b style='color:#b45309'>kritiskt</b>") + ".</div>";
 }
 function fjLaraOppna() { const d = $("fjLaraD"); if (d) { d.open = true; fjLara(); setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 50); } }
 function fjLara() {
@@ -466,7 +494,10 @@ function fjLara() {
     <div class="falt"><label for="fjLaraM">Fjällets höjd (andel av skiktet): <span id="fjLaraMV"></span></label><input id="fjLaraM" type="range" min="0.05" max="0.8" step="0.01" value="0.2" style="width:200px"></div>
     <div class="falt"><label>Lägen</label><div class="rad"><button class="sek liten" data-l="0.5,0.2">Underkritiskt</button><button class="sek liten" data-l="1.6,0.25">Överkritiskt</button><button class="sek liten" data-l="0.6,0.45">Fallvind + hopp</button></div></div>
   </div>
+  <div class="pkontroller"><div class="falt"><label for="fjLaraX">Följ luften över fjället (lila linje) – eller för musen över figuren</label><input id="fjLaraX" type="range" min="-3" max="4" step="0.05" value="-2.8" style="width:420px;max-width:100%"></div></div>
   <div id="fjLaraFig"></div>
+  <p style="margin-top:10px"><b>Specifika energikurvan.</b> För en viss genomströmning (vind × tjocklek) och en viss energi finns <b>två möjliga lösningar</b>: ett djupt, långsamt skikt (blå gren, underkritiskt) och ett grunt, snabbt (röd gren, överkritiskt). De möts i kurvans spets – <b>det kritiska läget, Fr = 1</b>, där energin är så liten den kan bli. Till vänster om spetsen finns <b>ingen lösning</b>: energin räcker inte för att trycka igenom luften. När luften går upp över fjället går energi åt till lyftet, lodlinjen flyttar sig åt vänster och punkten glider mot spetsen. Når den spetsen precis på krönet kan flödet <b>byta gren</b> och fortsätta nedför läsidan på den snabba röda grenen – fallvinden. Skulle fjället kräva mer än så finns ingen lösning, och då dämmer luften upp framför fjället tills energin räcker. Hoppet i lä är vägen tillbaka från röd till blå gren (med energiförlust i turbulensen). Dra i reglaget och se var punkten är.</p>
+  <div id="fjLaraE"></div>
   <p class="dim" style="font-size:12px">Figuren är ren grundvattenteori (ett skikt, ingen friktion) – en förenkling, men den fångar varför vinden kan bli starkast på läsluttningen och varför det tar tvärt slut i ett hopp. Kritisk fjällhöjd: Mc = 1 + Fr²/2 − 1,5·Fr<sup>2/3</sup>.</p>
 
   <p><b>Varför stark inversion nära topphöjd?</b> Inversionen fungerar som "vattenytan" i bäcken: den håller ihop luften under sig som ett eget skikt. Ligger den strax ovanför krönen kan skiktet tvingas igenom passagen över fjället och störta nedför läsidan – fallvindsstorm. Ligger inversionen långt över topparna märks den knappt; ligger den långt under topparna blir luften i stället blockerad. Därför är <b>stark vind tvärs fjällen + inversion nära topphöjd + svagare stabilitet ovanför</b> det klassiska receptet för extremfallen.</p>
@@ -491,7 +522,8 @@ function fjLara() {
   </ul>
   <p class="dim" style="font-size:12px"><b>Modellens gränser:</b> 2,5 km upplösning ser inte pass och dalar smalare än ca 10 km (kanalisering underskattas), topparna är för låga (Kebnekaise ca 1500 m i modellen) och byvinden är framräknad ur vind och turbulens. Tvärsnitten är en enda körning – osäkerheten syns i ensemblens byvind under Sannolikhet.</p>`;
   const fr = $("fjLaraFr"), mm = $("fjLaraM"), upd = () => { $("fjLaraFrV").textContent = (+fr.value).toFixed(2).replace(".", ","); $("fjLaraMV").textContent = (+mm.value).toFixed(2).replace(".", ","); fjLaraFigur(); };
-  fr.addEventListener("input", upd); mm.addEventListener("input", upd);
+  fr.addEventListener("input", upd); mm.addEventListener("input", upd); $("fjLaraX").addEventListener("input", fjLaraFigur);
+  $("fjLaraFig").addEventListener("mousemove", ev => { const sv = $("fjLaraFig").querySelector("svg"); if (!sv) return; const r = sv.getBoundingClientRect(), xv = (ev.clientX - r.left) / r.width * 680; $("fjLaraX").value = Math.max(-3, Math.min(4, (xv - 20) / 640 * 7 - 3)); fjLaraFigur(); });
   box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const [a, c] = b.dataset.l.split(","); fr.value = a; mm.value = c; upd(); }));
   upd();
 }
