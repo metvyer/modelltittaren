@@ -440,7 +440,7 @@ function fjSkikt(Fr, M) {
 // fast (vid överkritiskt inflöde även djupet), utflöde fritt. Ändras reglagen fortsätter beräkningen från nuvarande läge:
 // uppdämningen vandrar uppströms, fallvind och hopp byggs upp, och i energidiagrammet lämnar punkten kurvan (lokal
 // genomströmning ≠ uppströms) och går tillbaka när flödet blivit stabilt. Tiden är dimensionslös och uppsnabbad.
-const FJS = { x0: -8, x1: 10, dx: 0.05, vx0: -6, vx1: 5, kor: false, paus: false, t: 0, spar: [] };
+const FJS = { x0: -8, x1: 10, dx: 0.05, vx0: -6, vx1: 5, kor: false, paus: false, fg: "fart", t: 0, spar: [] };
 function fjSimBerg(M) { const n = FJS.N; for (let i = 0; i < n; i++) { const x = FJS.x[i]; FJS.b[i] = Math.abs(x) < 1 ? M * Math.cos(Math.PI * x / 2) ** 2 : 0; } }
 function fjSimStart(Fr, M, ostort) {
   const n = Math.round((FJS.x1 - FJS.x0) / FJS.dx); FJS.N = n; FJS.x = new Float64Array(n); FJS.b = new Float64Array(n); FJS.h = new Float64Array(n); FJS.q = new Float64Array(n);
@@ -481,16 +481,21 @@ function fjSimLoop() {
 function fjSimKor() { if (FJS.paus) { fjLaraFigur(); return; } if (!FJS.kor) { FJS.kor = true; requestAnimationFrame(fjSimLoop); } }
 function fjLaraFigur() {
   if (!FJS.N) return;
-  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 680, Hh = 256, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
+  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 680, fg = FJS.fg, Hh = fg === "bada" ? 290 : 256, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
   let top = 0; for (let i = i0; i < i1; i++) top = Math.max(top, FJS.h[i] + FJS.b[i]); top = Math.max(1.6, top) * 1.12;
-  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (W - 40), Y = y => Hh - 46 - y / top * (Hh - 66);
+  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (W - 40), yG = fg === "bada" ? Hh - 80 : Hh - 46, Y = y => yG - y / top * (yG - 20);
   // 3/12: kontinuerlig färg efter farten högerut jämfört med ostört inflöde (hela kolumnen har samma fart i grundvattenteorin)
   const FS = [[0, [30, 64, 175]], [0.5, [59, 130, 246]], [0.85, [191, 219, 254]], [1, [241, 245, 249]], [1.3, [253, 224, 71]], [1.8, [249, 115, 22]], [2.5, [220, 38, 38]], [3.5, [126, 34, 206]]];
   const farg = r => { let k = 0; while (k < FS.length - 2 && r > FS[k + 1][0]) k++; const [a, ca] = FS[k], [b_, cb] = FS[k + 1], t = Math.max(0, Math.min(1, (r - a) / (b_ - a)));
     return "rgb(" + ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(",") + ")"; };
+  // lokalt Froudetal u/√h (g' = 1, ostört h = 1): blått underkritiskt, vitt kritiskt, rött överkritiskt – samma färger som grenarna i energikurvan
+  const FF = [[0, [30, 64, 175]], [0.5, [96, 165, 250]], [0.9, [219, 234, 254]], [1, [255, 255, 255]], [1.1, [254, 202, 202]], [1.6, [248, 113, 113]], [2.5, [220, 38, 38]], [4, [127, 29, 29]]];
+  const fargF = r => { let k = 0; while (k < FF.length - 2 && r > FF[k + 1][0]) k++; const [a, ca] = FF[k], [b_, cb] = FF[k + 1], t = Math.max(0, Math.min(1, (r - a) / (b_ - a)));
+    return "rgb(" + ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(",") + ")"; };
+  const frL = i => FJS.q[i] / FJS.h[i] / Math.sqrt(FJS.h[i]);
   let s = "<svg viewBox='0 0 " + W + " " + Hh + "' style='width:100%;max-width:720px;display:block;background:#f8fafc;border-radius:8px' role='img' aria-label='Skikt över fjäll'>";
-  for (let i = i0; i < i1; i += 1) { const j = Math.min(i + 1, i1), r = (FJS.q[i] / FJS.h[i]) / Fr;
-    s += "<polygon points='" + [[FJS.x[i], FJS.b[i]], [FJS.x[j], FJS.b[j]], [FJS.x[j], FJS.b[j] + FJS.h[j]], [FJS.x[i], FJS.b[i] + FJS.h[i]]].map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + "' fill='" + farg(r) + "' stroke='" + farg(r) + "' stroke-width='1.2'/>"; }
+  for (let i = i0; i < i1; i += 1) { const j = Math.min(i + 1, i1), c = fg === "fr" ? fargF(frL(i)) : farg((FJS.q[i] / FJS.h[i]) / Fr);
+    s += "<polygon points='" + [[FJS.x[i], FJS.b[i]], [FJS.x[j], FJS.b[j]], [FJS.x[j], FJS.b[j] + FJS.h[j]], [FJS.x[i], FJS.b[i] + FJS.h[i]]].map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + "' fill='" + c + "' stroke='" + c + "' stroke-width='1.2'/>"; }
   let lin = ""; for (let i = i0; i < i1; i++) lin += (lin ? " " : "") + X(FJS.x[i]).toFixed(1) + "," + Y(FJS.b[i] + FJS.h[i]).toFixed(1);
   s += "<polyline points='" + lin + "' fill='none' stroke='#1e3a8a' stroke-width='2.5'/>";
   s += "<line x1='" + X(FJS.vx0) + "' x2='" + X(FJS.vx1) + "' y1='" + Y(1) + "' y2='" + Y(1) + "' stroke='#1e3a8a' stroke-width='1' stroke-dasharray='5 4' opacity='0.6'/><text x='" + (X(FJS.vx0) + 4) + "' y='" + (Y(1) - 4) + "' font-size='10' fill='#1e3a8a'>ostörd höjd uppströms</text>";
@@ -505,9 +510,16 @@ function fjLaraFigur() {
   const stabil = !!FJS.stabil;
   s += "<text x='26' y='16' font-size='11' fill='#1e3a8a'>━ inversion (skiktets överkant)</text><text x='" + (W - 24) + "' y='16' font-size='11' text-anchor='end' fill='" + (stabil ? "#16a34a" : "#dc2626") + "'>" + (stabil ? "stabilt flöde – kurvan gäller" : "i omställning – genomströmningen varierar") + " · tid " + FJS.t.toFixed(1).replace(".", ",") + "</text>";
   const xp = +$("fjLaraX").value, ip = Math.max(0, Math.min(n - 1, Math.round((xp - FJS.x0) / FJS.dx)));
-  { const lx = W - 250, ly = Hh - 16; s += "<text x='" + (lx - 6) + "' y='" + (ly + 8) + "' font-size='10' text-anchor='end' fill='#475569'>fart högerut × ostört:</text>";
-    [0.25, 0.5, 0.85, 1, 1.3, 1.8, 2.5, 3.5].forEach((v, k) => { s += "<rect x='" + (lx + k * 28) + "' y='" + ly + "' width='28' height='10' fill='" + farg(v) + "' stroke='#cbd5e1' stroke-width='0.5'/><text x='" + (lx + k * 28 + 14) + "' y='" + (ly - 2) + "' font-size='9' text-anchor='middle' fill='#475569'>" + String(v).replace(".", ",") + "</text>"; }); }
-  s += "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='22' y2='" + (Hh - 46) + "' stroke='#7c3aed' stroke-width='2'/><circle cx='" + X(xp) + "' cy='" + Y(FJS.b[ip] + FJS.h[ip]) + "' r='5' fill='#7c3aed'/></svg>";
+  // båda: fart i luften + ett band under marken med lokalt Froudetal
+  if (fg === "bada") { const y0 = yG + 6;     for (let i = i0; i < i1; i++) { const c = fargF(frL(i)); s += "<rect x='" + X(FJS.x[i]).toFixed(1) + "' y='" + y0 + "' width='" + (X(FJS.x[i] + FJS.dx) - X(FJS.x[i]) + 0.6).toFixed(1) + "' height='12' fill='" + c + "'/>"; }
+    s += "<rect x='" + X(FJS.vx0) + "' y='" + y0 + "' width='" + (X(FJS.vx1) - X(FJS.vx0)) + "' height='12' fill='none' stroke='#94a3b8' stroke-width='0.6'/><text x='" + (X(FJS.vx0) + 4) + "' y='" + (y0 + 9) + "' font-size='9' fill='#1e293b'>Froudetal lokalt</text>"; }
+  const leg = (ly, txt, f, v) => { const lx = W - 250; s += "<text x='" + (lx - 6) + "' y='" + (ly + 8) + "' font-size='10' text-anchor='end' fill='#475569'>" + txt + "</text>";
+    v.forEach((w, k) => { s += "<rect x='" + (lx + k * 28) + "' y='" + ly + "' width='28' height='10' fill='" + f(w) + "' stroke='#cbd5e1' stroke-width='0.5'/><text x='" + (lx + k * 28 + 14) + "' y='" + (ly - 2) + "' font-size='9' text-anchor='middle' fill='#475569'>" + String(w).replace(".", ",") + "</text>"; }); };
+  const vF = [0.25, 0.5, 0.85, 1, 1.3, 1.8, 2.5, 3.5], vR = [0.25, 0.5, 0.9, 1, 1.1, 1.6, 2.5, 4];
+  if (fg === "fart") leg(Hh - 16, "fart högerut × ostört:", farg, vF);
+  else if (fg === "fr") leg(Hh - 16, "lokalt Froudetal:", fargF, vR);
+  else { leg(Hh - 44, "luften – fart högerut × ostört:", farg, vF); leg(Hh - 16, "bandet – lokalt Froudetal:", fargF, vR); }
+  s += "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='22' y2='" + (fg === "bada" ? yG + 18 : yG) + "' stroke='#7c3aed' stroke-width='2'/><circle cx='" + X(xp) + "' cy='" + Y(FJS.b[ip] + FJS.h[ip]) + "' r='5' fill='#7c3aed'/></svg>";
   const uMax = Math.max(...Array.from({ length: i1 - i0 }, (_, k) => FJS.q[i0 + k] / FJS.h[i0 + k] / Fr));
   let typ;
   if (S.trans) typ = "<b style='color:#dc2626'>Mot övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). När flödet har stabiliserats är det kritiskt (Fr = 1) på toppen och överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner, sedan ett hydrauliskt hopp med kraftig turbulens. Uppströms dämmer luften upp – skiktet blir tjockare än den ostörda höjden (streckad linje) och uppdämningen vandrar uppströms." ;
@@ -555,6 +567,7 @@ function fjLara() {
     <div class="falt"><label>Lägen</label><div class="rad"><button class="sek liten" data-l="0.5,0.1">Underkritiskt</button><button class="sek liten" data-l="1.6,0.15">Överkritiskt</button><button class="sek liten" data-l="0.6,0.45">Fallvind + hopp</button></div></div>
   </div>
   <div class="pkontroller"><div class="falt"><label for="fjLaraX">Följ luften över fjället (lila linje) – eller för musen över figuren</label><input id="fjLaraX" type="range" min="-6" max="5" step="0.05" value="0" style="width:420px;max-width:100%"></div>
+    <div class="falt"><label for="fjLaraFg">Färg</label><select id="fjLaraFg"><option value="fart">Fart högerut</option><option value="fr">Froudetal</option><option value="bada">Båda</option></select></div>
     <div class="falt"><label for="fjLaraTempo">Tempo</label><select id="fjLaraTempo"><option value="3">Långsamt</option><option value="8" selected>Normalt</option><option value="20">Snabbt</option></select></div>
     <div class="falt"><label>Utvecklingen</label><div class="rad"><button class="sek liten" id="fjLaraPaus" title="Frys/fortsätt utvecklingen" style="min-width:96px">⏸ Pausa</button><button class="sek liten" id="fjLaraSteg" title="Räkna en tidsenhet framåt och pausa">⏭ Ett steg</button><button class="sek liten" id="fjLaraStopp" title="Tillbaka till ostört flöde, pausat – tryck Starta när du vill">⏹ Stoppa</button><button class="sek liten" id="fjLaraOmstart" title="Ostört flöde (lika tjockt överallt) som plötsligt möter fjället">↺ Starta från ostört flöde</button></div></div></div>
   <div id="fjLaraFig"></div>
@@ -590,6 +603,7 @@ function fjLara() {
   $("fjLaraFig").addEventListener("mousemove", ev => { const sv = $("fjLaraFig").querySelector("svg"); if (!sv) return; const r = sv.getBoundingClientRect(), xv = (ev.clientX - r.left) / r.width * 680;
     $("fjLaraX").value = Math.max(FJS.vx0, Math.min(FJS.vx1, FJS.vx0 + (xv - 20) / 640 * (FJS.vx1 - FJS.vx0))); FJS.spar = []; if (!FJS.kor) fjLaraFigur(); });
   box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const [a, c] = b.dataset.l.split(","); fr.value = a; mm.value = c; upd(); }));
+  $("fjLaraFg").value = FJS.fg; $("fjLaraFg").addEventListener("change", e => { FJS.fg = e.target.value; fjLaraFigur(); });
   const pk = $("fjLaraPaus"), pausa = p => { FJS.paus = p; pk.textContent = p ? "▶ Starta" : "⏸ Pausa"; if (!p) fjSimKor(); };
   pk.addEventListener("click", () => pausa(!FJS.paus));
   $("fjLaraSteg").addEventListener("click", () => { pausa(true); const t1 = FJS.t + 1; while (FJS.t < t1) fjSimSteg(); fjLaraFigur(); });
