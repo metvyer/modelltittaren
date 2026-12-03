@@ -138,8 +138,8 @@ def main():
         if maxby is None: return None
         x0, y0, _ = rutans_lage(la, lo); h = False
         if maxby >= GRANS_KT or os.environ.get("ALLA_H"): h = hamta_h(dtg, rid, la, lo)
-        print(f"  {namn}: byvind max {maxby:.0f} kt, modellnivåer {'ja' if h else 'nej'} ({time.time() - t0:.0f} s, {F.STAT['byte'] / 1e6:.0f} MB hittills)", flush=True)
-        return {"id": rid, "namn": namn, "x0": x0, "y0": y0, "nx": W, "ny": H, "h": bool(h), "maxBy": round(maxby)}
+        print(f"  {namn}: byvind max {int(maxby)} kt, modellnivåer {'ja' if h else 'nej'} ({time.time() - t0:.0f} s, {F.STAT['byte'] / 1e6:.0f} MB hittills)", flush=True)
+        return {"id": rid, "namn": namn, "x0": x0, "y0": y0, "nx": W, "ny": H, "h": bool(h), "maxBy": int(maxby)}
     from concurrent.futures import ThreadPoolExecutor
     val = [r for r in RUTOR if not os.environ.get("BARA") or r[0] == os.environ["BARA"]]
     with ThreadPoolExecutor(3) as ex: rutor = [r for r in ex.map(lambda r: en_ruta(*r), val) if r]
