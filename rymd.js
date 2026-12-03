@@ -117,6 +117,7 @@ function rmRita() {
     h += RM_INFO("Kp och norrsken i Sverige", "Kp (0–9) mäter hur störd jordens magnetfält är globalt under 3 timmar. Ungefär var norrsken kan synas (mörkt och klart): <b>Kp 1–2</b> Kiruna–Abisko (ovalen i norr), <b>Kp 3–4</b> hela Norrbotten och Västerbotten, <b>Kp 5</b> (G1) Mellannorrland–Dalarna, <b>Kp 6</b> (G2) Uppland/Stockholm, <b>Kp 7+</b> (G3+) hela Sverige, ofta rakt ovanför i norr. Kp ≥ 5 = geomagnetisk storm. Lokalt i norr säger magnetometrarna mer än Kp (nedan)." +
       "<br><b>Påverkan i norr vid höga Kp:</b> sämre GNSS-noggrannhet och scintillation (särskilt i norrskensovalen), HF-radio störs, kompass/magnetiska mätningar avviker, inducerade strömmar i kraftnät och långa ledningar.");
   }
+  h += "<div class='ljRub'>Norrskensovalen just nu</div><div id='rmOval' class='dim'>Hämtar …</div>";
   // solvind
   if (D.vind && D.mag) { const t1 = nu, t0 = nu - 24 * 3600e3, st = 10 * 60e3;
     const v = rmMedel(D.vind.filter(a => a.active !== false || true).map(a => [rmT(a.time_tag), a.proton_speed]), st), n = rmMedel(D.vind.map(a => [rmT(a.time_tag), a.proton_density]), st);
@@ -165,7 +166,7 @@ function rmRita() {
   h += "<div class='dim' style='font-size:12px;margin-top:10px'>Källor: NOAA Space Weather Prediction Center (amerikanska statens data, fritt att använda), NASA/SDO, FMI (magnetometrar, CC BY 4.0). Hämtat " + rmKl(RM.tid) + ".</div>";
   box.innerHTML = h;
   box.querySelectorAll("[data-sdo]").forEach(b => b.addEventListener("click", () => { RM.sdo = b.dataset.sdo; lagra("mt:rmSdo", RM.sdo); rmRita(); }));
-  rmRitaMag();
+  rmRitaMag(); rmOval();
 }
 async function rmRitaMag() {
   const box = $("rmMag"); if (!box) return;
@@ -183,32 +184,29 @@ async function rmRitaMag() {
     "<div class='dim' style='font-size:12px'>ΔX = avvikelse från medianen senaste 12 timmarna (5-minutersvärden). Data: FMI, IMAGE-nätet.</div>";
 }
 
-// ---------- norrskensovalen på kartan ----------
-function rmRitaOval() {
-  const g = $("kRymd"); if (!g) return; g.textContent = "";
-  if (!rmPa() || !RM.oval || !RM.ovalData) return;
-  const O = RM.ovalData, f = p => p >= 70 ? "#dc2626" : p >= 50 ? "#f97316" : p >= 30 ? "#eab308" : p >= 10 ? "#22c55e" : null;
-  let d = {};
-  for (const [lo0, la, p] of O.coordinates) { const lon = lo0 > 180 ? lo0 - 360 : lo0; if (la < 50 || la > 82 || lon < -20 || lon > 50) continue; const c = f(p); if (!c) continue;
-    const pk = [[la - 0.5, lon - 0.5], [la - 0.5, lon + 0.5], [la + 0.5, lon + 0.5], [la + 0.5, lon - 0.5]].map(([a, b]) => { const r = rutaF(a, b); return r.fx.toFixed(1) + "," + (KY - 1 - r.fy).toFixed(1); });
-    d[c] = (d[c] || "") + "M" + pk.join("L") + "Z"; }
-  for (const [c, path] of Object.entries(d)) g.appendChild(el("path", { d: path, fill: c, opacity: 0.38, stroke: "none" }));
-  const tom = !Object.keys(d).length;
-  $("rmOvalInfo").textContent = "Norrskensovalen (NOAA OVATION, sannolikhet för norrsken om det är mörkt och klart): grön ≥ 10 %, gul ≥ 30 %, orange ≥ 50 %, röd ≥ 70 %. Gäller " + rmKl(rmT(O["Forecast Time"])) + "." +
-    (tom ? " Just nu inget över 10 % i kartans område (dagtid ligger ovalen långt norrut, och vid lugnt läge är den smal)." : "");
+// ---------- norrskensovalen (3/12 em: NOAA:s bild i panelen i stället för lager på Sverigekartan, som oftast låg söder om ovalen) ----------
+const RM_OMR = [["Norra Norrland/fjällen (66–70° N)", 66, 70, 14, 25], ["Södra Norrland (62–66° N)", 62, 66, 12, 21], ["Svealand (59–62° N)", 59, 62, 11, 19], ["Götaland (55–59° N)", 55, 59, 11, 19]];
+async function rmOval() {
+  const box = $("rmOval"); if (!box) return;
+  try { if (!RM.ovalData || Date.now() - RM.ovalTid > 10 * 60e3) { RM.ovalData = await rmJson("json/ovation_aurora_latest.json"); RM.ovalTid = Date.now(); } } catch (e) { box.textContent = "Norrskensovalen kunde inte hämtas: " + e.message; return; }
+  const O = RM.ovalData, mx = RM_OMR.map(([n, la0, la1, lo0, lo1]) => [n, Math.max(0, ...O.coordinates.filter(([lo, la]) => la >= la0 && la <= la1 && lo >= lo0 && lo <= lo1).map(q => q[2]))]);
+  const f = p => p >= 50 ? "#dc2626" : p >= 30 ? "#f97316" : p >= 10 ? "#16a34a" : "#64748b";
+  box.innerHTML = "<div style='display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start'><img src='" + RM_SWPC + "images/animations/ovation/north/latest.jpg?t=" + Math.floor(Date.now() / 300e3) + "' alt='NOAA norrskensprognos norra halvklotet' style='width:100%;max-width:420px;border-radius:8px'>" +
+    "<div style='min-width:220px;font-size:13px'><b>Högsta sannolikhet för norrsken</b> (om det är mörkt och klart), gäller " + rmKl(rmT(O["Forecast Time"])) + ":<table class='ljTab'><tbody>" +
+    mx.map(([n, p]) => "<tr><td>" + n + "</td><td style='color:" + f(p) + ";font-weight:700'>" + p + " %</td></tr>").join("") + "</tbody></table>" +
+    "<div class='dim' style='font-size:12px'>Bilden: NOAA OVATION, prognos ca 30–90 min framåt utifrån solvinden vid L1. Grönt = ovalen; ju gulare/rödare desto högre sannolikhet. Den skuggade delen är natt. Ovalen ligger normalt över nordligaste Skandinavien på kvällen–natten och flyttar söderut när aktiviteten ökar.</div></div></div>";
 }
-async function rmOval() { try { if (!RM.ovalData || Date.now() - RM.ovalTid > 10 * 60e3) { RM.ovalData = await rmJson("json/ovation_aurora_latest.json"); RM.ovalTid = Date.now(); } rmRitaOval(); } catch (e) { $("rmOvalInfo").textContent = "Norrskensovalen kunde inte hämtas: " + e.message; } }
 
 // ---------- flik ----------
 async function rmLas() {
   $("rmStatus").textContent = "Hämtar från NOAA …";
   const fel = await rmHamta(); $("rmStatus").textContent = (fel.length ? "Kunde inte hämta: " + fel.join(", ") + ". " : "") + "Uppdaterad " + rmKl(RM.tid) + ". Uppdateras själv var 5:e minut medan fliken är öppen.";
-  rmRita(); if (RM.oval) rmOval();
+  rmRita();
 }
 function rymdLage(nytt) {
   const pa = nytt === "rymd", v = $("vyRymd"); if (!v) return; v.hidden = !pa; $("flikRymd").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("rymd", pa);
   clearInterval(RM.iv);
-  if (!pa) { const g = $("kRymd"); if (g) g.textContent = ""; return; }
+  if (!pa) return;
   $("underrubrik").textContent = "Rymdväder · solen, solvinden, Kp, magnetometrar, norrsken och larm";
   rmLas(); RM.iv = setInterval(() => { if (rmPa()) rmLas(); }, 5 * 60e3);
 }
@@ -216,7 +214,5 @@ function rymdLage(nytt) {
   if (!$("flikRymd")) return;
   $("flikRymd").addEventListener("click", () => bytLage("rymd"));
   $("rmUppdatera").addEventListener("click", () => { RM.magTid = 0; RM.ovalTid = 0; rmLas(); });
-  const ov = $("rmOvalKn"); ov.setAttribute("aria-pressed", String(RM.oval));
-  ov.addEventListener("click", () => { RM.oval = !RM.oval; lagra("mt:rmOval", RM.oval ? "ja" : "nej"); ov.setAttribute("aria-pressed", String(RM.oval)); if (RM.oval) rmOval(); else { $("kRymd").textContent = ""; $("rmOvalInfo").textContent = ""; } });
   rmBakgrund(); setInterval(rmBakgrund, 15 * 60e3);
 })();

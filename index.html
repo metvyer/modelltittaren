@@ -174,6 +174,7 @@ body.led #kProb, body.led #kM0, body.led #kSiff, body.led #kOmr { display: none;
 body.obsv #kProb, body.obsv #kM0, body.obsv #kSiff, body.obsv #kOmr { display: none; }
 body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; }
 body.rymd .baraTH, body.rymd .baraP, body.rymd .ejTaf { display: none !important; } body.rymd #kProb, body.rymd #kM0, body.rymd #kSiff, body.rymd #kOmr { display: none; }
+body.rymd .kartpanel { display: none !important; } body.rymd .arbete { display: block !important; } body.rymd .arbete > section, body.rymd .arbete > div { max-width: none !important; width: auto !important; }
 #flikRymd.rmLarm { color: #b91c1c; font-weight: 700; } #flikRymd.rmLarm::after { content: " ⚠"; }
 .rmBanner { padding: 8px 10px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; margin: 6px 0; font-size: 13px; } .rmBanner.rmRod { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
 .rmKortRad { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .rmKort { display: flex; gap: 8px; align-items: center; border: 2px solid; border-radius: 8px; padding: 6px 10px 6px 6px; min-width: 190px; font-size: 13px; }
@@ -834,9 +835,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <p class="karttips" style="margin-top:0">Rymdväder från NOAA:s rymdvädercenter, NASA:s solobservatorium SDO och FMI:s magnetometrar i norra Finland. Varje del har en utfällbar förklaring: vad man ser, vilka gränser som är intressanta och vad som påverkas. Fliken markeras med ⚠ när något passerar larmgränsen – även när du är på en annan flik.</p>
   <div class="pkontroller">
     <button id="rmUppdatera">Uppdatera</button>
-    <div class="falt"><label>Kartan</label><div class="rad"><button class="sek liten" id="rmOvalKn" aria-pressed="true" title="NOAA OVATION: sannolikhet för norrsken (om det är mörkt och klart), uppdateras var 30:e minut">Norrskensovalen</button></div></div>
   </div>
-  <p class="karttips" id="rmOvalInfo" style="margin:2px 0"></p>
   <dl class="info"><dt>Status</dt><dd id="rmStatus">–</dd></dl>
   <div id="rmInnehall"></div>
 </div>
@@ -3305,7 +3304,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bris.js?v=20261203-1030"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261203-1530"></script>
-<script src="rymd.js?v=20261203-1500"></script>
+<script src="rymd.js?v=20261203-1640"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
