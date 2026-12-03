@@ -802,7 +802,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 </div>
 <!-- NYTT 30/11: Klimat (klimat.js) -->
 <div id="vyFjall" hidden>
-  <p class="karttips" style="margin-top:0">MEPS 2,5 km över fjällkedjan i nio rutor (Idre–Sälen till Treriksröset). Välj område och tryck <b>Hämta</b>. Klicka sedan i rutan: du får värden i punkten och ett tvärsnitt vinkelrätt mot fjällkedjan genom punkten – eller rita en egen linje. Datan görs efter varje MEPS-körning 00/06/12/18Z.</p>
+  <p class="karttips" style="margin-top:0">MEPS 2,5 km över fjällkedjan i nio rutor (Idre–Sälen till Treriksröset). Välj område och tryck <b>Hämta</b>. Klicka sedan i rutan: du får värden i punkten och ett tvärsnitt genom punkten – längs den allmänna vinden eller vinkelrätt mot fjällkedjan – eller rita en egen linje. Datan görs efter varje MEPS-körning 00/06/12/18Z.</p>
   <div class="pkontroller">
     <div class="falt"><label for="fjRutaVal">Område</label><select id="fjRutaVal"></select></div>
     <button id="fjHamta">Hämta</button>
@@ -812,7 +812,8 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="pkontroller">
     <div class="falt"><label for="fjLager">Karta</label><select id="fjLager"><option value="by">Byvind</option><option value="ff">Medelvind 10 m</option><option value="t">Temperatur 2 m</option><option value="moln">Total molnmängd</option></select></div>
     <div class="falt"><label>Ovanpå</label><div class="rad"><button class="sek liten" id="fjPilar" aria-pressed="true">Vindpilar</button><button class="sek liten" id="fjIsobar" aria-pressed="true">Isobarer</button></div></div>
-    <div class="falt"><label>Tvärsnitt</label><div class="rad"><button class="sek liten" id="fjEgen" aria-pressed="false" title="Klicka två gånger på kartan: A och B">Rita egen linje</button></div></div>
+    <div class="falt"><label for="fjLinjeTyp">Tvärsnitt genom punkten</label><select id="fjLinjeTyp"><option value="vind">Längs allmänna vinden</option><option value="kedja">Vinkelrätt mot fjällkedjan</option></select></div>
+    <div class="falt"><label>Egen</label><div class="rad"><button class="sek liten" id="fjEgen" aria-pressed="false" title="Klicka två gånger på kartan: A och B">Rita egen linje</button></div></div>
     <div class="falt"><label for="fjKomp">Snittet visar</label><select id="fjKomp"><option value="fart">Vindstyrka</option><option value="komp">Vind längs snittet (A→B)</option></select></div>
   </div>
   <div class="forklaring" id="fjLegend"></div>
@@ -3291,7 +3292,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="obs.js?v=20261202-1110"></script>
 <script src="bris.js?v=20261202-1135"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
-<script src="fjallvind.js?v=20261203-0950"></script>
+<script src="fjallvind.js?v=20261203-1010"></script>
 <script src="ljus.js?v=20261202-2230"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>

@@ -16,7 +16,7 @@ const FJ_SKALA = {
 };
 const FJ_SNITT_FARG = [[10, "#f8fafc"], [20, "#e0f2fe"], [30, "#bae6fd"], [40, "#fde68a"], [50, "#fdba74"], [60, "#fb923c"], [70, "#f87171"], [80, "#dc2626"], [90, "#991b1b"], [100, "#7e22ce"]];
 let FJ = { idx: null, ruta: lasa("mt:fjRuta") || "kebne", yt: new Map(), h: new Map(), ti: -1, lager: lasa("mt:fjLager") || "by", pilar: lasa("mt:fjPilar") !== "nej",
-  isobar: lasa("mt:fjIsobar") !== "nej", punkt: null, linje: null, egen: false, rita: 0, komp: lasa("mt:fjKomp") || "fart", laddar: false, nyck: "" };
+  isobar: lasa("mt:fjIsobar") !== "nej", punkt: null, linje: null, egen: false, rita: 0, komp: lasa("mt:fjKomp") || "fart", linjeTyp: lasa("mt:fjLinje") || "vind", linjeTxt: "", laddar: false, nyck: "" };
 const fjPa = () => typeof lage !== "undefined" && lage === "fjall";
 const fjRuta = id => FJ.idx && FJ.idx.rutor.find(r => r.id === id);
 const fjTidTxt = t => { const d = new Date(t); return VECKODAG[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + "Z"; };
@@ -183,10 +183,16 @@ function fjKartKlick(e) {
   if (R.id !== FJ.ruta || !FJ.yt.has(R.id)) { const pk = FJ.punkt; fjVaxlaRuta(R.id).then(() => { FJ.punkt = pk; fjStandardLinje(); fjPunkt(); }); return; }
   fjStandardLinje(); fjPunkt();
 }
-function fjStandardLinje() {   // vinkelrätt mot kedjan genom punkten, 200 km, kapad vid rutans kant
-  const R = fjRuta(FJ.ruta), [kx, ky] = fjKedja(R); let ex = ky, ey = -kx; if (ex < 0) { ex = -ex; ey = -ey; }   // A i väster, B i öster
+function fjStandardLinje(M) {   // genom punkten, 200 km, kapad vid rutans kant. 3/12: längs allmänna vinden (ca 850–600 hPa, rutans medel) eller tvärs kedjan
+  const R = fjRuta(FJ.ruta), I = FJ.idx, n = R.nx * R.ny; let ex, ey;
+  FJ.linjeTxt = "";
+  if (FJ.linjeTyp === "vind" && M) { let su = 0, sv = 0;
+    I.niv.forEach((_, k) => { const p = I.ap[k] + I.b[k] * 90000; if (p < 60000 || p > 85000) return; for (let i = 0; i < n; i += 3) { const u = M.u[k * n + i], v = M.v[k * n + i]; if (isFinite(u)) { su += u; sv += v; } } });
+    const l = Math.hypot(su, sv); if (l > 0) { ex = su / l; ey = sv / l;   // vinden blåser från A mot B
+      const ll = franRuta(R.x0 + R.nx / 2, R.y0 + R.ny / 2); FJ.linjeTxt = "längs allmänna vinden, från " + String(Math.round(fjRiktning(su, sv, ll.lon) / 10) * 10 % 360 || 360).padStart(3, "0") + "° (rutans medel 850–600 hPa)"; } }
+  if (ex === undefined) { const [kx, ky] = fjKedja(R); ex = ky; ey = -kx; if (ex < 0) { ex = -ex; ey = -ey; } FJ.linjeTxt = "vinkelrätt mot fjällkedjan"; }
   const halv = 40; let [px, py] = FJ.punkt, ta = halv, tb = halv;
-  const klipp = t => { const x = px + ex * t, y = py + ey * t; return fjInne(R, x, y); };
+  const klipp = t => fjInne(R, px + ex * t, py + ey * t);
   while (ta > 2 && !klipp(-ta)) ta -= 1; while (tb > 2 && !klipp(tb)) tb -= 1;
   FJ.linje = [[px - ex * ta, py - ey * ta], [px + ex * tb, py + ey * tb]];
 }
@@ -241,6 +247,7 @@ async function fjSnitt() {
   const h0 = I.ytTider[FJ.ti], tt = I.hTider.reduce((b, h) => Math.abs(h - h0) < Math.abs(b - h0) ? h : b, I.hTider[0]), tk = I.ytTider.indexOf(tt);
   ruta.innerHTML = "<div class='dim'>Hämtar modellnivåer för " + fjTidTxt(ref + tt * 3600e3) + " …</div>";
   let M; try { M = await fjH(FJ.ruta, tt); } catch (e) { ruta.innerHTML = "<div class='dim'>Kunde inte hämta modellnivåerna (" + e.message + ").</div>"; return; }
+  if (!FJ.egen && FJ.punkt) { fjStandardLinje(M); fjRitaLinje(); } else FJ.linjeTxt = "egen linje";
   const [a, b] = FJ.linje, L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 3) { ruta.innerHTML = "<div class='dim'>Linjen är för kort.</div>"; return; }
   const ex = (b[0] - a[0]) / L, ey = (b[1] - a[1]) / L, ni = Math.max(2, Math.round(L) + 1), nk = I.niv.length;
   const xs = [], zs = [], ps = [], by = [], pts = [];
@@ -284,7 +291,7 @@ async function fjSnitt() {
   s += "<text x='" + X(0) + "' y='" + (H - 4) + "' font-size='11' font-weight='700' fill='#7c3aed'>A</text><text x='" + X(xs[ni - 1]) + "' y='" + (H - 4) + "' font-size='11' font-weight='700' text-anchor='end' fill='#7c3aed'>B</text>";
   s += "<text x='" + (W / 2) + "' y='" + (H - 4) + "' font-size='10' text-anchor='middle' fill='#475569'>km från A</text><text x='" + (W - 6) + "' y='" + (m.o + 2) + "' font-size='9' text-anchor='end' fill='#c026d3' dominant-baseline='hanging'>byvind kt</text></svg>";
   const fl = FJ_SNITT_FARG.map(([g, c], i) => "<span style='display:inline-block;padding:0 4px;margin:0 1px 2px 0;border-radius:3px;font-size:11px;background:" + c + ";color:" + (i > 6 ? "#fff" : "#111") + "'>" + g + "</span>").join("");
-  ruta.innerHTML = "<div style='font-weight:700;margin:6px 0 2px'>Tvärsnitt A–B " + fjTidTxt(ref + tt * 3600e3) + (tt !== h0 ? " <span class='dim' style='font-weight:400'>(närmaste tid med modellnivåer – kartan visar " + fjTidTxt(ref + h0 * 3600e3) + ")</span>" : "") + "</div>" + s +
+  ruta.innerHTML = "<div style='font-weight:700;margin:6px 0 2px'>Tvärsnitt A–B " + fjTidTxt(ref + tt * 3600e3) + " <span style='font-weight:400'>– " + FJ.linjeTxt + "</span>" + (tt !== h0 ? " <span class='dim' style='font-weight:400'>(närmaste tid med modellnivåer – kartan visar " + fjTidTxt(ref + h0 * 3600e3) + ")</span>" : "") + "</div>" + s +
     "<div class='dim' style='font-size:12px'>" + (FJ.komp === "komp" ? "Vind längs snittet A→B (kt; blått = mot A): " : "Vindstyrka (kt): ") + fl + " · svarta linjer = isentroper (potentiell temperatur, var 2 K) – där de ligger tätt är luften stabil, där de störtar nedåt sjunker luften · <span style='color:#1d4ed8'>streckat blått</span> = nedåtvind 2/4 m/s, <span style='color:#15803d'>grönt</span> = uppåtvind · <span style='color:#c026d3'>lila</span> = byvind 10 m längs linjen.</div>";
   ana.innerHTML = fjAnalys({ xs, zs, z, th, komp, w, by, ni, nk, ex, ey, R, a });
   // 3/12: musen i snittet -> orange prick på linjen i kartan + lodlinje och värden i snittet
@@ -379,6 +386,7 @@ function fjallLage(nytt) {
   const kn = (id, f, nyck) => { const b = $(id); b.setAttribute("aria-pressed", String(FJ[f])); b.addEventListener("click", () => { FJ[f] = !FJ[f]; lagra(nyck, FJ[f] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(FJ[f])); fjLegend(); fjRitaKarta(); }); };
   kn("fjPilar", "pilar", "mt:fjPilar"); kn("fjIsobar", "isobar", "mt:fjIsobar");
   $("fjEgen").addEventListener("click", () => { FJ.rita = FJ.rita ? 0 : 1; $("fjEgen").setAttribute("aria-pressed", String(!!FJ.rita)); if (FJ.rita) fjStatus("Klicka där linjen ska börja (A), inom den valda rutan."); });
+  const lt = $("fjLinjeTyp"); lt.value = FJ.linjeTyp; lt.addEventListener("change", () => { FJ.linjeTyp = lt.value; lagra("mt:fjLinje", FJ.linjeTyp); FJ.egen = false; if (FJ.punkt) fjSnitt(); });
   const ko = $("fjKomp"); ko.value = FJ.komp; ko.addEventListener("change", () => { FJ.komp = ko.value; lagra("mt:fjKomp", FJ.komp); fjSnitt(); });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!fjPa()) return; clearTimeout(FJ.mo); FJ.mo = setTimeout(fjRitaKarta, 120); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
 })();
