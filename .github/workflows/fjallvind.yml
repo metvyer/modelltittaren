@@ -1,12 +1,21 @@
 # Modelltittaren - FJÄLLVIND (2/12 Jakob): 2,5 km-data över fjällkedjan (ytfält varje timme, modellnivåer var 3:e
 # timme till +48 h) efter varje MEPS-körning 00/06/12/18Z -> R2 fjall/. Kollar var 30:e minut; gör inget om
-# senaste körningen redan är hämtad.
+# senaste körningen redan är hämtad. 3/12: input ruta = beställda modellnivåer för en ruta (under byvindsgränsen).
 name: Fjällvind
 
 on:
   schedule:
     - cron: "13,43 * * * *"
   workflow_dispatch:
+    inputs:
+      ruta:
+        description: "Bara modellnivåer för en ruta (beställning från sidan), t.ex. kebne"
+        required: false
+        default: ""
+      tvinga:
+        description: "Hämta om senaste körningen även om den redan finns (ja)"
+        required: false
+        default: ""
 
 concurrency:
   group: fjallvind
@@ -23,6 +32,8 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
           AWS_DEFAULT_REGION: auto
+          BARA_H: ${{ inputs.ruta }}
+          TVINGA: ${{ inputs.tvinga }}
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
         run: |

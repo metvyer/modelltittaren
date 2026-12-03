@@ -143,6 +143,17 @@ let KLU = { pa: lasa("mt:klPa") === "ja", idx: null, set: KLU_SET[lasa("mt:klSet
 const kluNamn = m => ({ bris: "Bris", aifs: "AIFS", ifs: "IFS" })[m] || m;
 async function klLasIndex() {
   try { const r = await fetch(BRIS_MS + "r2/kluster/index.json?t=" + Math.floor(Date.now() / 15e3), { cache: "no-store", signal: AbortSignal.timeout(20000) }); KLU.idx = r.ok ? await r.json() : null; } catch (e) { KLU.idx = null; }
+  klOmKoll();
+}
+// 3/12 (Jakob): Räkna om visas bara när klustren saknas eller är äldre än senast hämtade körning för någon modell
+// (omräkningen görs annars automatiskt efter varje tryckhämtning - knappen behövs bara om den automatiska har missat)
+async function klOmKoll() {
+  const b = $("brisKlOm"); if (!b) return; let visa = !KLU.idx;
+  if (!visa) for (const m of ["bris", "aifs", "ifs"]) { try {
+    const r = await fetch(BRIS_MS + "r2/" + m + "/index.json?t=" + Math.floor(Date.now() / 60e3), { cache: "no-store", signal: AbortSignal.timeout(15000) }); if (!r.ok) continue;
+    const k = Object.keys((await r.json()).korningar || {}).sort(), senast = k[k.length - 1], kl = (KLU.idx.korningar || {})[m];
+    if (senast && (!kl || senast > kl)) { visa = true; break; } } catch (e) {} }
+  b.style.display = visa ? "" : "none"; if (visa) b.title = "Klustren är äldre än senast hämtade körning (eller saknas) – den automatiska omräkningen har troligen missat. Tryck för att räkna om.";
 }
 const klFonster = () => { const st = KLU.idx && KLU.idx.set[KLU.set]; return st ? st.fonster.find(f => f.nr === KLU.f) || null : null; };
 async function klBin(F) {

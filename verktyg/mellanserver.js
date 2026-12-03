@@ -742,6 +742,28 @@ export default {
       await loggaHamtning(env.DB, "github", (modell === "bris" ? "Bris " : "") + vad + " " + dtg + (svar ? " || " + svar : ""), r.status, 0, Date.now() - nu);
       return r.status === 204 ? J({ status: "bestalld", tid, dtg }) : J({ fel: "GitHub svarade " + r.status, svar }, 502);
     }
+    if (url.pathname === "/fjall/bestall") {
+      // 3/12: Fjällvind - modellnivåer (tvärsnitt) för en ruta under byvindsgränsen, på beställning från sidan
+      const ruta = (url.searchParams.get("ruta") || "").toLowerCase(), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+      if (!/^[a-z]{3,6}$/.test(ruta)) return J({ fel: "ruta saknas" }, 400);
+      if (!env.R2 || !env.DB || !env.GH_NYCKEL) return J({ fel: "inte konfigurerat" }, 503);
+      const io = await env.R2.get("fjall/index.json"); if (!io) return J({ fel: "ingen fjälldata än" }, 404);
+      const I = await io.json(), R = (I.rutor || []).find(r => r.id === ruta); if (!R) return J({ fel: "okänd ruta" }, 400);
+      if (R.h) return J({ status: "finns" });
+      await env.DB.prepare("CREATE TABLE IF NOT EXISTS fjall_bestall (ruta TEXT, dtg TEXT, tid TEXT, status INTEGER)").run();
+      const nu = Date.now(), nyss = await env.DB.prepare("SELECT tid FROM fjall_bestall WHERE ruta = ? AND dtg = ? AND tid > ? AND status = 204").bind(ruta, I.dtg, new Date(nu - 30 * 60e3).toISOString()).first();
+      if (nyss) return J({ status: "bestalld", tid: nyss.tid });
+      const dygn = await env.DB.prepare("SELECT COUNT(*) AS n FROM fjall_bestall WHERE tid > ? AND status = 204").bind(new Date(nu - 86400e3).toISOString()).first();
+      if (dygn && dygn.n >= 30) return J({ fel: "max 30 beställningar per dygn - försök senare" }, 429);
+      const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/fjallvind.yml/dispatches", { method: "POST",
+        headers: { "Authorization": "Bearer " + env.GH_NYCKEL, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...UA },
+        body: JSON.stringify({ ref: "main", inputs: { ruta } }) });
+      const tid = new Date().toISOString(), svar = r.status === 204 ? "" : (await r.text()).slice(0, 200);
+      await env.DB.prepare("INSERT INTO fjall_bestall (ruta, dtg, tid, status) VALUES (?, ?, ?, ?)").bind(ruta, I.dtg, tid, r.status).run();
+      await env.DB.prepare("DELETE FROM fjall_bestall WHERE tid < ?").bind(new Date(nu - 7 * 86400e3).toISOString()).run();
+      await loggaHamtning(env.DB, "github", "Fjällvind " + ruta + " " + I.dtg + (svar ? " || " + svar : ""), r.status, 0, Date.now() - nu);
+      return r.status === 204 ? J({ status: "bestalld", tid }) : J({ fel: "GitHub svarade " + r.status, svar }, 502);
+    }
     if (url.pathname === "/klimat/bestall") {
       // 30/11: flera stationer (komma) i EN beställning - SMHI-nummer eller ICAO (METAR från Iowa)
       const lista = [...new Set((url.searchParams.get("st") || "").toUpperCase().split(",").map(x => x.trim()).filter(x => /^(\d{1,7}|[A-Z]{4})$/.test(x)))].slice(0, 8), J = (o, s_) => new Response(JSON.stringify(o), { status: s_ || 200, headers: { ...cors, "Content-Type": "application/json" } });

@@ -12,6 +12,10 @@ const FJ_SKALA = {
   by: { namn: "Byvind", enhet: "kt", k: [[20, "#e0f2fe"], [30, "#93c5fd"], [40, "#60a5fa"], [50, "#fde047"], [60, "#fb923c"], [70, "#ef4444"], [80, "#b91c1c"], [90, "#7e22ce"], [100, "#3b0764"]] },
   ff: { namn: "Medelvind 10 m", enhet: "kt", k: [[10, "#e0f2fe"], [15, "#93c5fd"], [20, "#60a5fa"], [25, "#fde047"], [30, "#fb923c"], [40, "#ef4444"], [50, "#b91c1c"], [60, "#7e22ce"]] },
   t: { namn: "Temperatur 2 m", enhet: "°C", k: [[-40, "#3b0764"], [-30, "#6d28d9"], [-25, "#4338ca"], [-20, "#2563eb"], [-15, "#0ea5e9"], [-10, "#67e8f9"], [-5, "#a7f3d0"], [0, "#fef08a"], [5, "#fdba74"], [10, "#f87171"]] },
+  nb: { namn: "Nederbörd senaste timmen", enhet: "mm", k: [[0.1, "#dbeafe"], [0.5, "#93c5fd"], [1, "#3b82f6"], [2, "#1d4ed8"], [4, "#a21caf"], [8, "#e11d48"], [16, "#7f1d1d"]] },
+  nb3: { namn: "Nederbörd senaste 3 h", enhet: "mm", k: [[0.3, "#dbeafe"], [1, "#93c5fd"], [3, "#3b82f6"], [6, "#1d4ed8"], [12, "#a21caf"], [24, "#e11d48"], [48, "#7f1d1d"]] },
+  snofall: { namn: "Snöfall senaste timmen (mm vatten ≈ cm snö)", enhet: "mm", k: [[0.1, "#e0e7ff"], [0.5, "#a5b4fc"], [1, "#818cf8"], [2, "#6366f1"], [4, "#4338ca"], [8, "#312e81"]] },
+  snomark: { namn: "Snö på marken (vatteninnehåll)", enhet: "mm", k: [[1, "#f1f5f9"], [10, "#e0f2fe"], [30, "#bae6fd"], [60, "#7dd3fc"], [100, "#38bdf8"], [200, "#0284c7"], [400, "#075985"], [800, "#0c4a6e"]] },
   moln: { namn: "Total molnmängd", enhet: "/8", k: [[1, "#f1f5f9"], [3, "#cbd5e1"], [5, "#94a3b8"], [7, "#64748b"], [8, "#334155"]] }
 };
 const FJ_SNITT_FARG = [[10, "#f8fafc"], [20, "#e0f2fe"], [30, "#bae6fd"], [40, "#fde68a"], [50, "#fdba74"], [60, "#fb923c"], [70, "#f87171"], [80, "#dc2626"], [90, "#991b1b"], [100, "#7e22ce"]];
@@ -38,9 +42,12 @@ async function fjYt(id) {
   if (FJ.yt.has(id)) return FJ.yt.get(id);
   const I = FJ.idx, R = fjRuta(id), n = R.nx * R.ny, nt = I.ytTider.length, a = await fjGz(FJ_MS + I.dtg + "/y_" + id + ".bin.gz");
   const av = (off, len, s, f) => { const o = new Float32Array(len); for (let i = 0; i < len; i++) { const q = a[off + i]; o[i] = q === -32768 ? NaN : q / s + f; } return o; };
-  const ut = { zs: av(0, n, 1, 0) }, namn = ["by", "u", "v", "t", "msl", "ps", "moln"];
-  I.yt.forEach(([v, s, f], k) => { ut[namn[k]] = av(n + k * nt * n, nt * n, s, f); });
+  const NAMN = { wind_speed_of_gust: "by", x_wind_10m: "u", y_wind_10m: "v", air_temperature_2m: "t", air_pressure_at_sea_level: "msl", surface_air_pressure: "ps", cloud_area_fraction: "moln",
+    liquid_water_content_of_surface_snow: "snomark", precipitation_amount_acc: "nb", snowfall_amount_acc: "snofall" };
+  const ut = { zs: av(0, n, 1, 0) };
+  I.yt.forEach(([v, s, f], k) => { ut[NAMN[v] || v] = av(n + k * nt * n, nt * n, s, f); });
   for (let i = 0; i < ut.t.length; i++) { ut.t[i] -= 273.15; ut.msl[i] /= 100; ut.ps[i] /= 100; ut.moln[i] *= 8; }
+  if (ut.nb) { ut.nb3 = new Float32Array(nt * n); for (let k = 0; k < nt; k++) for (let i = 0; i < n; i++) { let q = 0; for (let j = Math.max(0, k - 2); j <= k; j++) q += ut.nb[j * n + i]; ut.nb3[k * n + i] = q; } }
   FJ.yt.set(id, ut); return ut;
 }
 // modellnivåer för en ruta och tid: { u, v, T, w } (Float32Array nk*n), nivå 0 = högst upp
@@ -101,7 +108,8 @@ function fjSlata(f, nx, ny, r) {
   return a;
 }
 function fjVarde(Y, i) {
-  switch (FJ.lager) { case "by": return Y.by[i] * FJ_KT; case "ff": return Math.hypot(Y.u[i], Y.v[i]) * FJ_KT; case "t": return Y.t[i]; case "moln": return Y.moln[i]; }
+  switch (FJ.lager) { case "by": return Y.by[i] * FJ_KT; case "ff": return Math.hypot(Y.u[i], Y.v[i]) * FJ_KT; case "t": return Y.t[i]; case "moln": return Y.moln[i]; case "nb": return Y.nb ? Y.nb[i] : NaN; case "nb3": return Y.nb3 ? Y.nb3[i] : NaN;
+    case "snofall": return Y.snofall ? Y.snofall[i] : NaN; case "snomark": return Y.snomark ? Y.snomark[i] : NaN; }
   return NaN;
 }
 function fjRitaLinje() {
@@ -141,7 +149,7 @@ async function fjLas(hamta) {
     const sel = $("fjRutaVal"); if (!sel.options.length) for (const R of FJ.idx.rutor) sel.add(new Option(R.namn, R.id));
     if (!fjRuta(FJ.ruta)) FJ.ruta = FJ.idx.rutor[0].id; sel.value = FJ.ruta; fjTider();
     if (hamta || FJ.yt.has(FJ.ruta)) { fjStatus("Hämtar " + fjRuta(FJ.ruta).namn + " …"); await fjYt(FJ.ruta); if (hamta) fjZooma(fjRuta(FJ.ruta)); }
-    fjStatus("MEPS " + FJ.idx.dtg + " (hämtad " + FJ.idx.skapad.slice(11) + "). " + (FJ.yt.has(FJ.ruta) ? fjRuta(FJ.ruta).namn + " laddad. Klicka i rutan för punkt och tvärsnitt." : "Välj område och tryck Hämta (ca 1 MB)."));
+    fjStatus("MEPS " + FJ.idx.dtg + " (hämtad " + FJ.idx.skapad.slice(11) + "). " + (FJ.yt.has(FJ.ruta) ? fjRuta(FJ.ruta).namn + " laddad (byvind högst " + fjRuta(FJ.ruta).maxBy + " kt" + (fjRuta(FJ.ruta).h === false ? ", under gränsen – tvärsnitt på beställning" : "") + "). Klicka i rutan för punkt och tvärsnitt." : "Välj område och tryck Hämta (ca 1 MB)."));
   } catch (e) { fjStatus("Fjällvind: " + e.message + " – datan görs efter varje MEPS-körning 00/06/12/18Z (klar ca 4 h efter)."); }
   FJ.laddar = false; fjLegend(); fjRitaKarta(); if (FJ.punkt) fjPunkt();
 }
@@ -204,7 +212,8 @@ async function fjPunkt() {
   const dd = fjRiktning(u, v, ll.lon);
   let h = "<div style='padding:6px 8px;border-left:4px solid #7c3aed;background:var(--panel)'><b>Punkt P " + ll.lat.toFixed(2).replace(".", ",") + "° N, " + ll.lon.toFixed(2).replace(".", ",") + "° E</b> · modellterräng " + Math.round(zs) + " m<br>" + fjTidTxt(ref + I.ytTider[FJ.ti] * 3600e3) +
     ": byvind <b>" + Math.round(fjBil(Y.by, off, R, lx, ly) * FJ_KT) + " kt</b>, medelvind " + p2(Math.round(dd / 10) * 10 % 360 || 360).padStart(3, "0") + "° " + Math.round(Math.hypot(u, v) * FJ_KT) + " kt, " +
-    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C, " + Math.round(fjBil(Y.msl, off, R, lx, ly)) + " hPa, moln " + Math.round(fjBil(Y.moln, off, R, lx, ly)) + "/8</div>";
+    fjBil(Y.t, off, R, lx, ly).toFixed(1).replace(".", ",") + " °C, " + Math.round(fjBil(Y.msl, off, R, lx, ly)) + " hPa, moln " + Math.round(fjBil(Y.moln, off, R, lx, ly)) + "/8" +
+    (Y.nb ? "<br>Nederbörd senaste timmen " + fjBil(Y.nb, off, R, lx, ly).toFixed(1).replace(".", ",") + " mm (varav snö " + fjBil(Y.snofall, off, R, lx, ly).toFixed(1).replace(".", ",") + "), senaste 3 h " + fjBil(Y.nb3, off, R, lx, ly).toFixed(1).replace(".", ",") + " mm · snö på marken " + Math.round(fjBil(Y.snomark, off, R, lx, ly)) + " mm vatten" : "") + "</div>";
   $("fjPunktInfo").innerHTML = h + fjSerie(Y, R, lx, ly);
   const sv = $("fjSerieSvg"); if (sv) sv.addEventListener("click", ev => { const r = sv.getBoundingClientRect(), k = Math.round((ev.clientX - r.left) / r.width * 640 - 40) / ((640 - 50) / (I.ytTider.length - 1)); if (isFinite(k)) fjSattTid(Math.round(k)); });
   await fjSnitt();
@@ -216,13 +225,22 @@ function fjSerie(Y, R, lx, ly) {   // byvind och medelvind i punkten hela period
   const I = FJ.idx, n = R.nx * R.ny, nt = I.ytTider.length, W = 640, H = 130, m = { v: 40, h: 10, o: 8, n: 22 }, by = [], ff = [];
   for (let k = 0; k < nt; k++) { by.push(fjBil(Y.by, k * n, R, lx, ly) * FJ_KT); ff.push(Math.hypot(fjBil(Y.u, k * n, R, lx, ly), fjBil(Y.v, k * n, R, lx, ly)) * FJ_KT); }
   const top = Math.max(40, Math.ceil(Math.max(...by.filter(isFinite)) / 10) * 10), X = k => m.v + k * (W - m.v - m.h) / (nt - 1), Yy = v => H - m.n - v / top * (H - m.o - m.n), ref = fjRef();
-  let s = "<div style='font-weight:700;margin:8px 0 2px'>Byvind och medelvind i punkten P <span style='display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #7c3aed;background:#fff;vertical-align:-2px'></span> hela prognosen</div><svg id='fjSerieSvg' viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:640px;display:block;cursor:pointer' role='img' aria-label='Byvind och medelvind i punkten'>";
+  let s = "<div style='font-weight:700;margin:8px 0 2px'>Vind och nederbörd i punkten P <span style='display:inline-block;width:11px;height:11px;border-radius:50%;border:3px solid #7c3aed;background:#fff;vertical-align:-2px'></span> hela prognosen</div><div id='fjSerieSvg' style='max-width:640px;cursor:pointer'><svg viewBox='0 0 " + W + " " + H + "' style='width:100%;display:block' role='img' aria-label='Byvind och medelvind i punkten'>";
   for (let v = 0; v <= top; v += top > 60 ? 20 : 10) s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Yy(v) + "' y2='" + Yy(v) + "' stroke='#cbd5e1' stroke-width='0.6'/><text x='" + (m.v - 4) + "' y='" + (Yy(v) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + v + "</text>";
   I.ytTider.forEach((h, k) => { const d = new Date(ref + h * 3600e3); if (d.getUTCHours() % 6) return; s += "<line x1='" + X(k) + "' x2='" + X(k) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='" + (d.getUTCHours() ? "#e2e8f0" : "#94a3b8") + "' stroke-width='0.6'/><text x='" + X(k) + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + (d.getUTCHours() ? p2(d.getUTCHours()) + "Z" : VECKODAG[d.getUTCDay()] + " " + d.getUTCDate()) + "</text>"; });
   const lin = (a, f, b) => "<polyline points='" + a.map((v, k) => X(k).toFixed(1) + "," + Yy(isFinite(v) ? v : 0).toFixed(1)).join(" ") + "' fill='none' stroke='" + f + "' stroke-width='" + b + "'/>";
   s += lin(ff, "#2563eb", 1.6) + lin(by, "#dc2626", 2) + "<line x1='" + X(FJ.ti) + "' x2='" + X(FJ.ti) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#7c3aed' stroke-width='1.5'/>";
   s += "<text x='" + (m.v + 4) + "' y='" + (m.o + 9) + "' font-size='10' fill='#dc2626'>byvind</text><text x='" + (m.v + 50) + "' y='" + (m.o + 9) + "' font-size='10' fill='#2563eb'>medelvind 10 m (kt)</text></svg>";
-  return s + "<div class='dim' style='font-size:12px'>Klicka i diagrammet för att byta tid.</div>";
+  if (Y.nb) {   // 3/12: nederbörd per timme (staplar), varav snö
+    const nb = [], sn = []; for (let k = 0; k < nt; k++) { nb.push(fjBil(Y.nb, k * n, R, lx, ly)); sn.push(fjBil(Y.snofall, k * n, R, lx, ly)); }
+    const H2 = 78, t2 = Math.max(2, Math.ceil(Math.max(...nb.filter(isFinite)))), Y2 = v => H2 - 16 - Math.min(t2, v) / t2 * (H2 - 24), bw = (W - m.v - m.h) / (nt - 1) * 0.8;
+    s += "<svg viewBox='0 0 " + W + " " + H2 + "' style='width:100%;display:block'><line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Y2(0) + "' y2='" + Y2(0) + "' stroke='#94a3b8' stroke-width='0.6'/>" +
+      "<text x='" + (m.v - 4) + "' y='" + (Y2(t2) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + t2 + "</text><text x='" + (m.v - 4) + "' y='" + (Y2(0) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>0</text>";
+    nb.forEach((v, k) => { if (!(v >= 0.05)) return; const x = X(k) - bw / 2; s += "<rect x='" + x.toFixed(1) + "' y='" + Y2(v).toFixed(1) + "' width='" + bw.toFixed(1) + "' height='" + (Y2(0) - Y2(v)).toFixed(1) + "' fill='#3b82f6'/>";
+      if (sn[k] >= 0.05) s += "<rect x='" + x.toFixed(1) + "' y='" + Y2(Math.min(v, sn[k])).toFixed(1) + "' width='" + bw.toFixed(1) + "' height='" + (Y2(0) - Y2(Math.min(v, sn[k]))).toFixed(1) + "' fill='#a5b4fc' stroke='#6366f1' stroke-width='0.5'/>"; });
+    s += "<line x1='" + X(FJ.ti) + "' x2='" + X(FJ.ti) + "' y1='4' y2='" + Y2(0) + "' stroke='#7c3aed' stroke-width='1.5'/><text x='" + (m.v + 4) + "' y='" + (H2 - 4) + "' font-size='10' fill='#1d4ed8'>nederbörd mm/h</text><text x='" + (m.v + 100) + "' y='" + (H2 - 4) + "' font-size='10' fill='#6366f1'>varav snö</text></svg>";
+  }
+  return s + "</div><div class='dim' style='font-size:12px'>Klicka i diagrammen för att byta tid.</div>";
 }
 
 // ---------- tvärsnitt ----------
@@ -245,6 +263,10 @@ async function fjSnitt() {
   const ruta = $("fjSnitt"), ana = $("fjAnalys"); if (!FJ.linje) { ruta.innerHTML = ""; ana.innerHTML = ""; return; }
   const I = FJ.idx, R = fjRuta(FJ.ruta), Y = FJ.yt.get(FJ.ruta), n = R.nx * R.ny, ref = fjRef();
   const h0 = I.ytTider[FJ.ti], tt = I.hTider.reduce((b, h) => Math.abs(h - h0) < Math.abs(b - h0) ? h : b, I.hTider[0]), tk = I.ytTider.indexOf(tt);
+  if (R.h === false) {   // 3/12: under byvindsgränsen - modellnivåer hämtas bara på beställning
+    ana.innerHTML = ""; ruta.innerHTML = "<div style='margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)'><b>Svag vind i hela perioden</b> – byvinden når högst " + R.maxBy + " kt i " + R.namn +
+      " (gräns " + (I.grans || 40) + " kt). Inga fallvinds- eller bergvågsfenomen att vänta, så modellnivåerna för tvärsnitt har inte hämtats.<br><button class='sek liten' id='fjBestall' style='margin-top:6px'>Hämta tvärsnittsdata ändå (ca 3–4 min)</button> <span id='fjBestallInfo' class='dim'></span></div>";
+    $("fjBestall").addEventListener("click", fjBestall); if (FJ.bestallt === FJ.ruta + I.dtg) $("fjBestallInfo").textContent = "Beställt – väntar …"; return; }
   ruta.innerHTML = "<div class='dim'>Hämtar modellnivåer för " + fjTidTxt(ref + tt * 3600e3) + " …</div>";
   let M; try { M = await fjH(FJ.ruta, tt); } catch (e) { ruta.innerHTML = "<div class='dim'>Kunde inte hämta modellnivåerna (" + e.message + ").</div>"; return; }
   if (!FJ.egen && FJ.punkt) { fjStandardLinje(M); fjRitaLinje(); } else FJ.linjeTxt = "egen linje";
@@ -303,6 +325,21 @@ async function fjSnitt() {
     lt.setAttribute("x", X0 + (f > 0.7 ? -4 : 4)); lt.setAttribute("text-anchor", f > 0.7 ? "end" : "start"); lt.setAttribute("visibility", "visible");
     lt.textContent = Math.round(xs[i]) + " km · terräng " + Math.round(zs[i]) + " m · byvind " + Math.round(by[i]) + " kt"; });
   sv.addEventListener("mouseleave", () => { FJ.hover = null; fjRitaLinje(); lod.setAttribute("visibility", "hidden"); lt.setAttribute("visibility", "hidden"); });
+}
+
+async function fjBestall() {
+  const info = $("fjBestallInfo"), id = FJ.ruta, dtg = FJ.idx.dtg; info.textContent = "Beställer …";
+  try { const r = await fetch("https://modelltittaren.metvyer.workers.dev/fjall/bestall?ruta=" + id, { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
+    if (j.fel) { info.textContent = "Kunde inte: " + j.fel; return; }
+    FJ.bestallt = id + dtg; info.textContent = j.status === "finns" ? "Finns redan – laddar …" : "Beställt – GitHub hämtar, klart om ca 3–4 min. Sidan kollar själv.";
+    const start = Date.now();
+    const koll = async () => { if (FJ.ruta !== id || !FJ.idx || FJ.idx.dtg !== dtg) return;
+      try { await fjIndex(); } catch (e) {}
+      const R = fjRuta(id); if (R && R.h) { FJ.bestallt = ""; if (fjPa()) fjSnitt(); return; }
+      if (Date.now() - start > 12 * 60e3) { const i2 = $("fjBestallInfo"); if (i2) i2.textContent = "Tar längre tid än väntat – prova att trycka Hämta om en stund."; return; }
+      setTimeout(koll, 30e3); };
+    setTimeout(koll, j.status === "finns" ? 0 : 60e3);
+  } catch (e) { info.textContent = "Kunde inte: " + e.message; }
 }
 
 // ---------- lägesanalys ----------

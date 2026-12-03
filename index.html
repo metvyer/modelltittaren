@@ -626,7 +626,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="forklaring"><span class="brisskala" id="brisSkala"></span></div>
     <!-- 2/12: kluster (scenarier) -->
     <div class="pkontroller">
-      <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button><button class="sek liten" id="brisFrimKnapp" title="Alla medlemmar som små kartor bredvid varandra (marktryck). I klusterläge sorterade och färgade efter kluster.">Frimärken</button><button class="sek liten" id="brisMetKnapp" title="Meteogram och vindros för punkten i Lat/Lon (överst). I klusterläge ett band per kluster. Vindrosen visas under meteogrammet (kräver Hämta vind).">Meteogram + vindros</button></div></div>
+      <div class="falt"><label>Kluster (troliga utvecklingar)</label><div class="rad"><button class="sek liten" id="brisKlPa" aria-pressed="false" title="Gruppera medlemmarna i 2–5 scenarier efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Kartan visar ett scenario i taget: den medlem som ligger närmast klustrets mitt.">Visa kluster</button><button class="sek liten" id="brisKlOm" style="display:none" title="Räkna om klustren med de körningar som finns sparade (görs annars automatiskt efter varje tryckhämtning)">Räkna om</button><button class="sek liten" id="brisFrimKnapp" title="Alla medlemmar som små kartor bredvid varandra (marktryck). I klusterläge sorterade och färgade efter kluster.">Frimärken</button><button class="sek liten" id="brisMetKnapp" title="Meteogram och vindros för punkten i Lat/Lon (överst). I klusterläge ett band per kluster. Vindrosen visas under meteogrammet (kräver Hämta vind).">Meteogram + vindros</button></div></div>
       <div id="brisKlVal" hidden style="display:contents">
         <div class="falt"><label for="brisKlVar">Klustra på</label><select id="brisKlVar" title="Marktryck över Skandinavien (alla tre modellerna) eller 500 hPa-höjd över ett större område, ca 15°V–40°O och 50–75°N (bara AIFS och IFS – Bris saknar 500 hPa)"><option value="p">Marktryck</option><option value="z">500 hPa (AIFS/IFS)</option></select></div>
         <div class="falt" hidden><label for="brisKlSet">Modeller</label><select id="brisKlSet"></select></div>
@@ -802,7 +802,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 </div>
 <!-- NYTT 30/11: Klimat (klimat.js) -->
 <div id="vyFjall" hidden>
-  <p class="karttips" style="margin-top:0">MEPS 2,5 km över fjällkedjan i nio rutor (Idre–Sälen till Treriksröset). Välj område och tryck <b>Hämta</b>. Klicka sedan i rutan: du får värden i punkten och ett tvärsnitt genom punkten – längs den allmänna vinden eller vinkelrätt mot fjällkedjan – eller rita en egen linje. Datan görs efter varje MEPS-körning 00/06/12/18Z.</p>
+  <p class="karttips" style="margin-top:0">MEPS 2,5 km över fjällkedjan i nio rutor (Idre–Sälen till Treriksröset). Välj område och tryck <b>Hämta</b>. Klicka sedan i rutan: du får värden i punkten och ett tvärsnitt genom punkten – längs den allmänna vinden eller vinkelrätt mot fjällkedjan – eller rita en egen linje. Datan görs efter varje MEPS-körning 00/06/12/18Z. Tvärsnitt hämtas automatiskt bara där byvinden når 40 kt – annars kan de beställas (ca 3–4 min).</p>
   <div class="pkontroller">
     <div class="falt"><label for="fjRutaVal">Område</label><select id="fjRutaVal"></select></div>
     <button id="fjHamta">Hämta</button>
@@ -810,7 +810,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="falt"><label>Stega</label><div class="rad"><button class="sek liten" id="fjM3">−3 h</button><button class="sek liten" id="fjM1">−1 h</button><button class="sek liten" id="fjP1">+1 h</button><button class="sek liten" id="fjP3">+3 h</button></div></div>
   </div>
   <div class="pkontroller">
-    <div class="falt"><label for="fjLager">Karta</label><select id="fjLager"><option value="by">Byvind</option><option value="ff">Medelvind 10 m</option><option value="t">Temperatur 2 m</option><option value="moln">Total molnmängd</option></select></div>
+    <div class="falt"><label for="fjLager">Karta</label><select id="fjLager"><option value="by">Byvind</option><option value="ff">Medelvind 10 m</option><option value="t">Temperatur 2 m</option><option value="nb">Nederbörd 1 h</option><option value="nb3">Nederbörd 3 h</option><option value="snofall">Snöfall 1 h</option><option value="snomark">Snö på marken</option><option value="moln">Total molnmängd</option></select></div>
     <div class="falt"><label>Ovanpå</label><div class="rad"><button class="sek liten" id="fjPilar" aria-pressed="true">Vindpilar</button><button class="sek liten" id="fjIsobar" aria-pressed="true">Isobarer</button></div></div>
     <div class="falt"><label for="fjLinjeTyp">Tvärsnitt genom punkten</label><select id="fjLinjeTyp"><option value="vind">Längs allmänna vinden</option><option value="kedja">Vinkelrätt mot fjällkedjan</option></select></div>
     <div class="falt"><label>Egen</label><div class="rad"><button class="sek liten" id="fjEgen" aria-pressed="false" title="Klicka två gånger på kartan: A och B">Rita egen linje</button></div></div>
@@ -3290,9 +3290,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261202-1110"></script>
-<script src="bris.js?v=20261202-1135"></script>
+<script src="bris.js?v=20261203-1030"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
-<script src="fjallvind.js?v=20261203-1010"></script>
+<script src="fjallvind.js?v=20261203-1045"></script>
 <script src="ljus.js?v=20261202-2230"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
