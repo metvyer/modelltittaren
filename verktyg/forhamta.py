@@ -434,7 +434,9 @@ SV_PARAM = {
     # 25/11 (Jakob): nederbord ARET OM (forut bara i vintergruppen) - 5 km, ackumulerad summa i 16 bitar (0,1 mm)
     "nb": {"var": "precipitation_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.1, "bitar": 16, "s": 2},
     # 2/12 (Jakob): MEPS nederbördstyp som kod 0-7 (255 = ingen nederbörd), 5 km. Sidan gör om till regn/snöblandat/snö/underkylt.
-    "ptyp": {"var": "precipitation_type", "konv": lambda v: v, "tabell": None, "steg": 1, "s": 2},
+    # 3/12: precipitation_type finns INTE i ensemblefilerna (lagged) - bara i det-filen -> bara medlem 0 (övriga 255).
+    #       Det fick hela förhämtningen att avbrytas (svar 400) från 2/12 kväll till 3/12 fm.
+    "ptyp": {"var": "precipitation_type", "konv": lambda v: v, "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
 }
 
 
@@ -572,6 +574,15 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas):
     b16 = pa.get("bitar") == 16; sakn = 65535 if b16 else 255; dt_ = np.dtype("<u2") if b16 else np.dtype(np.uint8)
     yx = f"[{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"
     koder = [np.full(ENS_MEDL * n, sakn, dtype=dt_) for _ in range(nt)]
+    if pa.get("bara_m0"):   # 3/12: bara medlem 0 ur det-filen
+        vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0]{yx}"), nt * n) if antal_tider(dtg) > T[-1] else None
+        if vals is not None:
+            kod = _koda_np(pa, vals)
+            for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
+        else: m0_saknas.add(v)
+        for k, t in enumerate(T):
+            with gzip.open(os.path.join(dirn, f"{v}_{t}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[k].tobytes())
+        return True
     vals = hamta_bin(BAS + ENS_FILN(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0][0:{ENS_NYA - 1}]{yx}"), nt * ENS_NYA * n)
     if vals is None: print(f"  {v} lång: misslyckades - avbryter"); return False
     kod = _koda_np(pa, vals)
@@ -649,6 +660,16 @@ def varv_ens(ut):
             nt = b - a + 1
             import numpy as np
             koder = [np.full(ENS_MEDL * n, sakn, dtype=dt_) for _ in range(nt)]
+            if pa.get("bara_m0"):   # 3/12: bara medlem 0 ur det-filen
+                vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{a}:1:{b}][0][{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"), nt * n) if antal_tider(dtg) > b else None
+                if vals is not None:
+                    kod = _koda_np(pa, vals)
+                    for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
+                else: m0_saknas.add(v)
+                for k in range(nt):
+                    with gzip.open(os.path.join(dirn, f"{v}_{a + k}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[k].tobytes())
+                print(f"  {v} +{a}..+{b} klart, bara medlem 0 ({time.time() - t0:.0f} s)", flush=True)
+                continue
             # medlem 0-14
             fr = enc(f"{pa['var']}[{a}:1:{b}][0][0:{ENS_NYA - 1}][{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]")
             vals = hamta_bin(BAS + ENS_FILN(dtg) + ".dods?" + fr, nt * ENS_NYA * n)
