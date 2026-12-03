@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax (Luleå)",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESPA 030500Z 0306/0315 VRB03KT 9999 NSC TEMPO 0306/0310 1200 BR PROB40 TEMPO 0306/0310 0600 FZFG BECMG 0309/0311 27007KT",
+ "motivering": "Under natten har det varit klart och nästan vindstilla, och sedan 0220Z har det bildats dimbankar vid Kallax: senaste METAR ger 0900 med 650 m minsta sikt, BR/FZFG, RVR 1200–2000 m och −3 °C med daggpunkt lika med temperaturen. Ensemblen har ingen dimma alls och ligger ungefär 1 grad för varmt, så den missar den lokala strålningsdimman; däremot visar den att vinden vrider till väst och ökar till 6–8 KT under förmiddagen. Solen går upp först runt 09Z och ger ingen uppvärmning att tala om, så dimman löses snarare upp av den ökande vinden. Jag har därför grundläget 9999 NSC, TEMPO 1200 BR och PROB40 TEMPO 0600 FZFG till 10Z. 0600 m ligger i samma AMD-intervall (600–799 m) som det observerade, och FZFG är med eftersom frysande dimma i sig kräver AMD. Vinden ökar enligt BECMG 0309/0311 till 270/07. Största osäkerheten är om dimman blir tätare och mer utbredd runt gryningen, med sikt under 600 m, eller om den ligger kvar längre än till 10Z om vinden ökar senare än modellen tror."
+}
