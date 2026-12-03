@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESIB 030500Z 0306/0315 23005KT CAVOK BECMG 0309/0311 25007KT PROB30 TEMPO 0306/0309 3000 BR",
+ "motivering": "Såtenäs ligger i den klara luften bakom gårdagens front, med stigande tryck (Q1026 och stigande) och svag sydvästlig vind. Natten har varit helt molnfri, NCD och 9999 i varje METAR, och satellitbilden visar inga låga moln eller dimfläckar runt Vänerns södra del; VViS-stationerna inom 25 km har 20 km sikt trots relativ fuktighet på 93–100 %. Ensemblen stämmer bra med observationerna: 0–3 % risk för sikt under 3000 m och ingen nederbörd, men 10–24 % risk för sikt under 5000 m kl 06–08 när det är som kallast, och grannrutorna har något högre risk. Jag tar därför CAVOK som grundläge och lägger dis som PROB30 TEMPO under morgonen. Där valde jag 3000 m, intervallets nedre gräns, så att både 3000 och 4500 m ryms utan AMD. Vinden vrider mot västsydväst och ökar något till kring 7 knop efter 09Z med byar runt 15 knop, men det ligger långt under ändringskriterierna. Ensemblen höjer dimrisken igen kring 15Z, men det ligger i periodens slut och är för osäkert för att tas med. Största osäkerheten är om disig luft eller låga moln från Vänern når fältet under morgonen, men inget i observationerna tyder på det nu."
+}

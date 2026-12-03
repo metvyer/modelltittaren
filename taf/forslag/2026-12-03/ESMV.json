@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESMV 030500Z 0306/0315 24003KT 0300 FZFG SCT001 TEMPO 0306/0310 0100 FG VV001 BECMG 0310/0312 26004KT 9999 NSC TEMPO 0310/0315 1500 BR PROB30 TEMPO 0310/0315 0300 FG VV001",
+ "motivering": "Hagshult fick strålningsdimma kort före 03Z i den klara, fuktiga luften efter gårdagens duggregn: 2500 m BCFG kl 0250 och därefter 0350 och 0250 m FZFG med M01/M01 och NCD. Satellitbilden visar spridda dimfläckar över Småland och SMHI:s station hade 1900 m kl 03Z, alltså troligen grund och lokal dimma. Ensemblen har fångat den: medianen ligger kring 150–250 m fram till 10–11Z och sannolikheten för sikt under 800 m är 40–45 %. Temperaturen ligger kring −1 °C och stiger till plusgrader först framåt 09–10Z, så jag startar med FZFG och 300 m (mitt i intervallet 150–350 m). Eftersom stationen rapporterar NCD i den grunda dimman skriver jag SCT001 i grundläget och lägger vertikal sikt 100 ft och 100 m i TEMPO, för att täcka att dimman tätnar. Med svag sol i december och västlig vind 3–4 knop räknar jag med att dimman löses upp eller lyfter mellan 10 och 12Z (ensemblens sannolikhet för dimma sjunker till 21–24 % vid 12–14Z) och att det blir 9999 NSC med TEMPO dis 1500 m. Dimman kan ligga kvar eller komma tillbaka mot skymningen efter 14Z, vilket ensemblen också visar, så den tas som PROB30 TEMPO 300 m med VV001 resten av perioden. Den största osäkerheten är just hur länge dimman ligger kvar; det är ungefär lika troligt att den håller i sig över middag som att den släpper före 11Z."
+}
