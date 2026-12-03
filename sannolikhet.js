@@ -35,17 +35,19 @@ const PPARAM = {
   medel: { namn: "Medelhöga moln", var: "medium_type_cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 5, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
   hog:   { namn: "Höga moln", var: "high_type_cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 5, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
   tot:   { namn: "Total molnmängd", var: "cloud_area_fraction", enhet: "/8", konv: oktas, villkor: "≥", agg: "max", std: 7, snabb: [1, 3, 5, 7, 8], bitar: 8, steg: 0.1 },
+  // 3/12: precipitation_type finns bara i det-filen (medlem 0), inte i ensemblefilerna -> dold i Sannolikhet
+  //       (hämtning därifrån gav 400); Favoriter använder den förhämtade medlem 0.
   // 2/12 (Jakob "Kör"): NEDERBÖRDSTYP ur MEPS precipitation_type (0 duggregn, 1 regn, 2 snöblandat, 3 snö, 4 underkylt duggregn,
   // 5 underkylt regn, 6 graupel/iskorn, 7 hagel; ingen nederbörd = fyllnadsvärde). Fyra "ja/nej"-parametrar: 1 = medlemmen har
   // den typen den timmen, 0 = annan typ eller ingen nederbörd. Sannolikheten = andel medlemmar med typen någon gång i perioden.
   // Förhämtningen sparar koden en gång (ptyp_<t>) - kalla/ind säger hur den görs om till ja/nej här.
   // ptKod = själva typkoden (för "Typkarta" = medlem 0 i Favoriter). Över flera timmar visas den högsta koden, dvs.
   // underkylt/graupel går före snö, snö före snöblandat och regn.
-  ptKod:   { namn: "Nederbördstyp", var: "precipitation_type", kalla: "ptyp", enhet: "", konv: v => (isFinite(v) && v >= 0 && v < 20 ? Math.round(v) : NaN), villkor: "≥", agg: "max", std: 0, snabb: [0], bitar: 8, steg: 1, kat: ["duggregn", "regn", "snöblandat", "snö", "underkylt duggregn", "underkylt regn", "graupel/iskorn", "hagel"] },
-  ptRegn:  { namn: "Nederbördstyp: regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [0, 1], enhet: "", konv: v => (isFinite(v) && [0, 1].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
-  ptBland: { namn: "Nederbördstyp: snöblandat", var: "precipitation_type", kalla: "ptyp", ind: [2], enhet: "", konv: v => (isFinite(v) && Math.round(v) === 2 ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
-  ptSno:   { namn: "Nederbördstyp: snö (även graupel)", var: "precipitation_type", kalla: "ptyp", ind: [3, 6], enhet: "", konv: v => (isFinite(v) && [3, 6].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
-  ptUnder: { namn: "Nederbördstyp: underkylt regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [4, 5], enhet: "", konv: v => (isFinite(v) && [4, 5].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptKod:   { gomd: true, namn: "Nederbördstyp", var: "precipitation_type", kalla: "ptyp", enhet: "", konv: v => (isFinite(v) && v >= 0 && v < 20 ? Math.round(v) : NaN), villkor: "≥", agg: "max", std: 0, snabb: [0], bitar: 8, steg: 1, kat: ["duggregn", "regn", "snöblandat", "snö", "underkylt duggregn", "underkylt regn", "graupel/iskorn", "hagel"] },
+  ptRegn:  { gomd: true, namn: "Nederbördstyp: regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [0, 1], enhet: "", konv: v => (isFinite(v) && [0, 1].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptBland: { gomd: true, namn: "Nederbördstyp: snöblandat", var: "precipitation_type", kalla: "ptyp", ind: [2], enhet: "", konv: v => (isFinite(v) && Math.round(v) === 2 ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptSno:   { gomd: true, namn: "Nederbördstyp: snö (även graupel)", var: "precipitation_type", kalla: "ptyp", ind: [3, 6], enhet: "", konv: v => (isFinite(v) && [3, 6].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
+  ptUnder: { gomd: true, namn: "Nederbördstyp: underkylt regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [4, 5], enhet: "", konv: v => (isFinite(v) && [4, 5].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
   dimma: { namn: "Dimma (modellens dimandel)", var: "fog_area_fraction", enhet: "%", konv: v => Math.min(100, (v > 1.5 ? v : v * 100)), villkor: "≥", agg: "max", std: 50, snabb: [10, 30, 50, 70, 90], bitar: 8, steg: 1 },
   // 20/11 kvall (test P): 0-gradersnivan finns BARA for medlem 0 i ensemblefilen - sidan visar da medlem 0 automatiskt
   noll:  { namn: "0-gradersnivå", var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
@@ -1797,8 +1799,9 @@ function favKnappar() {
   // 2/12: nederbördstyp - fyra knappar (sannolikhet för typen någon gång i perioden) + MEPS-typkartan i Karta MBR0
   const pt = $("favPtyp"); if (pt) { pt.textContent = "";
     for (const [v, t] of [["ptRegn", "Regn"], ["ptBland", "Snöblandat"], ["ptSno", "Snö"], ["ptUnder", "Underkylt"]]) {
-      const b = document.createElement("button"); b.className = "sek liten"; b.dataset.v = v; b.dataset.g = "1"; b.textContent = t;
-      b.title = "Sannolikhet för " + PPARAM[v].namn.split(": ")[1] + " någon gång i perioden (MEPS nederbördstyp, andel medlemmar)"; b.addEventListener("click", () => favVal(v, 1)); pt.appendChild(b); }
+      // 3/12: nederbördstypen finns bara för medlem 0 (det-körningen) -> knapparna visar MBR0, ingen sannolikhet
+      const b = document.createElement("button"); b.className = "sek liten"; b.dataset.m0 = v; b.textContent = t + " MBR0";
+      b.title = "Medlem 0 (MBR0): var det blir " + PPARAM[v].namn.split(": ")[1] + " någon gång i perioden. MEPS nederbördstyp finns bara i det-körningen, inte för ensemblens övriga medlemmar – därför ingen sannolikhet."; b.addEventListener("click", () => favM0(v)); pt.appendChild(b); }
     const k = document.createElement("button"); k.className = "sek liten"; k.dataset.m0 = "ptKod"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp här i kartan (regn, snöblandat, snö, underkylt …). Över flera timmar visas den allvarligaste typen (underkylt före snö före regn).";
     k.addEventListener("click", () => favM0("ptKod"));
     pt.appendChild(k); }
@@ -1971,7 +1974,7 @@ function bytLage(nytt) {
 }
 (async function startaP() {
   const sel = $("pParam");
-  for (const k in PPARAM) if (!PPARAM[k].dold) sel.add(new Option(PPARAM[k].namn, k));
+  for (const k in PPARAM) if (!PPARAM[k].dold) { const o = new Option(PPARAM[k].namn, k); if (PPARAM[k].gomd) o.hidden = true; sel.add(o); }   // 3/12: gomd = finns men syns inte i listan (Favoriter använder den)
   sel.value = lasa("mt:pParam") || "by"; if (!sel.value) sel.value = "by";
   // Visa: sannolikhet / medel / hogsta / lagsta / enskild medlem
   const vs = $("pVisa");
