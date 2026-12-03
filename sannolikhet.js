@@ -513,10 +513,15 @@ function periodTimmar() {
   let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
   if (P.listaOverride) return { a, b, fran: a, lista: P.listaOverride, dt: +$("pDt").value };   // 21/11: kombinationer (kombo.js)
   const pa = PPARAM[$("pParam").value], dt = +$("pDt").value;
-  const fran = pa.agg === "summa" && a > 0 ? a - 1 : a;   // nederbord: summan = ack(b) - ack(a-1)
+  // 3/12: i Favoriter finns +39..+60 bara var 3:e timme (förhämtad förlängning i 10 km)
+  const favNu = (() => { try { return fav; } catch (e) { return false; } })();
+  const L = favNu && SVIDX && SVIDX.lang ? Math.min(...SVIDX.lang.tider) - 3 : Infinity, ok3 = t => t <= L || t % 3 === 0;
+  let fran = pa.agg === "summa" && a > 0 ? a - 1 : a;   // nederbord: summan = ack(b) - ack(a-1)
+  if (pa.agg === "summa" && !ok3(fran)) fran = Math.max(0, fran - (fran % 3));   // efter +36: närmaste 3-timmarstid före
+  if (pa.agg === "summa" && !ok3(b)) b = b - (b % 3);
   let lista;
   if (pa.agg === "summa") lista = fran < b ? [fran, b] : [b];
-  else { lista = []; for (let t = a; t <= b; t++) if (t % dt === 0) lista.push(t); if (!lista.length) lista = [a]; }
+  else { lista = []; for (let t = a; t <= b; t++) if (t % dt === 0 && ok3(t)) lista.push(t); if (!lista.length) lista = [a]; }
   return { a, b, fran, lista, dt };
 }
 // NYTT 19/11 kvall - FASTA BLOCK (delad cache i mellanservern):
@@ -709,7 +714,7 @@ async function svFas(o, sakn) {
   let idx = await svIndex();
   if (idx && idx.dtg !== o.dtg && (idx.korningar || []).includes(o.dtg)) idx = await svIndexKor(o.dtg);   // 23/11: aldre korning ur R2
   const KV = PPARAM[o.v].kalla || o.v, IND = PPARAM[o.v].ind;   // 2/12: nederbördstypen ligger i en gemensam fil (ptyp)
-  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || o.s % svS(idx, KV)) return { antal: 0 };
+  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || (o.s % svS(idx, KV) && !(idx.lang && o.s % idx.lang.s === 0))) return { antal: 0 };
   const S = svS(idx, KV), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
   const r = svRektangel(o.s, idx);
   // 20/11 kvall: som snabbfasen - overlappar omradet rutan bara delvis tas den delen harifran (andelen = tackt)
@@ -724,14 +729,17 @@ async function svFas(o, sakn) {
   let antal = 0, kb = 0; const lad = [];
   for (const t of tider) {
     status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");
+    // 3/12: förlängningen (+39..+60) ligger i egen upplösning (idx.lang.s, 10 km) - annan rutstorlek för de timmarna
+    const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St) continue;
+    const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
     let d0 = await svFil(o.dtg, KV, t, idx.bas); if (!d0) continue;
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
-    const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NY * NX) continue;
+    const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
     let arr = d;
-    if (k > 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
-      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) arr[(m * ny + y) * nx + x] = d[(m * NY + y * k) * NX + x * k]; }
-    else arr = d.subarray(0, ENS_MEDL * NY * NX);
+    if (kt > 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
+      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) arr[(m * ny + y) * nx + x] = d[(m * NYt + y * kt) * NXt + x * kt]; }
+    else arr = d.subarray(0, ENS_MEDL * NYt * NXt);
     lad.push([t, arr]);
   }
   // 25/11 kvall (Jakob: "MBR0 sikt/molnbas - inga varden i fargskalan"): medlem 0 saknar sikt/molnbas i ensemblefilen,
@@ -1113,8 +1121,13 @@ function tidslinjeTimme(ev) {
   const el = $("tidslinje"), r = el.getBoundingClientRect();
   return Math.max(0, Math.min(ENS_TIDER - 1, Math.floor((ev.clientX - r.left) / r.width * ENS_TIDER)));
 }
+// 3/12: i Favoriter finns timmarna efter +36 bara var 3:e timme (förlängningen) - snäpp dit
+function favSnapp(t, r) {
+  if (!fav || !SVIDX || !SVIDX.lang) return t; const L = Math.min(...SVIDX.lang.tider) - 3; if (t <= L || t % 3 === 0) return t;
+  return r > 0 ? t + (3 - t % 3) : r < 0 ? t - t % 3 : Math.round(t / 3) * 3;
+}
 function tidslinjeSatt(a, b, klar) {
-  if (b < a) [a, b] = [b, a]; if (+$("pFran").value === a && +$("pTill").value === b && !klar) return;
+  if (b < a) [a, b] = [b, a]; a = favSnapp(a, 0); b = favSnapp(b, 0); if (+$("pFran").value === a && +$("pTill").value === b && !klar) return;
   $("pFran").value = a; $("pTill").value = b;
   if (klar) { probVisa(); autoHamta(); } else { ritaTidslinje(); }
 }
@@ -1853,7 +1866,7 @@ async function favIn() {
   const sk = $("favSkylt");
   if (!idx || !idx.dtg) { sk.textContent = "Den förhämtade översikten finns inte just nu – använd fliken Sannolikhet."; return; }
   const kl = idx.skapad ? new Date(idx.skapad) : null;
-  sk.innerHTML = "<b>Förhämtat – laddas direkt, inget hämtas från met.no.</b> Byvind, sikt, molnbas" + ((idx.v || []).includes("nb") ? " och nederbörd" : "") + " ur MEPS-ensemblen (30 medlemmar), 5 km" + ((idx.v || []).includes("sno") ? ", vinterfälten (snöfall 5 km, yt-/2 m-temperatur och fukt 10 km)" : "") + ", +0 till +" + Math.max(...idx.tider) +
+  sk.innerHTML = "<b>Förhämtat – laddas direkt, inget hämtas från met.no.</b> Byvind, sikt, molnbas" + ((idx.v || []).includes("nb") ? " och nederbörd" : "") + " ur MEPS-ensemblen (30 medlemmar), 5 km" + ((idx.v || []).includes("sno") ? ", vinterfälten (snöfall 5 km, yt-/2 m-temperatur och fukt 10 km)" : "") + ", +0 till +" + Math.max(...idx.tider) + (idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " var 3:e timme i 10 km)" : "") +
     " h, för Sverige, Östersjön, Finland och Baltikum. Körning " + idx.dtg + (kl && !isNaN(kl) ? " (klar " + kl.getUTCHours().toString().padStart(2, "0") + ":" + kl.getUTCMinutes().toString().padStart(2, "0") + "Z)" : "") +
     ". Välj en tröskel nedan eller skriv en egen i rutan ”egen” (Enter). Klicka på kartan för meteogram i en punkt.";
   $("pStorlek").value = "sv"; $("pUppl").value = String(idx.s); $("pVisa").value = "sannolikhet"; $("pDt").value = "1";
@@ -2027,7 +2040,7 @@ function bytLage(nytt) {
   // En enda timme (Fran = Till) flyttas en timme i taget och forblir en enda timme.
   // Steg: "per" = periodens langd, annars valt antal timmar.
   const flytta = r => { const a = Math.min(+$("pFran").value, +$("pTill").value), L = Math.abs(+$("pTill").value - +$("pFran").value),
-    sv = $("pSteg").value, steg = sv === "per" ? Math.max(1, L) : +sv, na = a + r * steg;
+    sv = $("pSteg").value, steg = sv === "per" ? Math.max(1, L) : +sv, na = favSnapp(a + r * steg, r);
     if (na < 0 || na + L > ENS_TIDER - 1) return; $("pFran").value = na; $("pTill").value = na + L; probVisa(); autoHamta(); };
   $("pAuto").checked = lasa("mt:pAuto") !== "nej";
   $("pAuto").addEventListener("change", () => lagra("mt:pAuto", $("pAuto").checked ? "ja" : "nej"));

@@ -407,6 +407,9 @@ ENS_FILN = lambda dtg: "meps_lagged_6_h_subset_2_5km_" + dtg + ".ncml"
 SV = {"y0": 0, "y1": 856, "x0": 280, "x1": 800, "s": 2}   # 20/11 sen kvall: x0 280 (ca 80 km vasterut, Skagen/Skagerrak)
 SV_TIDER = list(range(0, 37))
 SV_BLOCK = [(0, 12), (13, 25), (26, 36)]
+# 3/12 (Jakob "Kör"): FÖRLÄNGNING +39..+60 var 3:e timme i 10 km (s = 4) för alla parametrar - ca 5 % mer data.
+# Favoriter visar 10 km, så de timmarna går att använda direkt; Detalj (5 km) slutar vid +36.
+SV_LANG = {"tider": list(range(39, 61, 3)), "s": 4}
 ENS_MEDL, ENS_NYA = 30, 15
 KT = 3600 / 1852
 FOT = 3.28084
@@ -522,7 +525,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
     import gzip
     import numpy as np
     nt_det = antal_tider(dtg)
-    if nt_det <= max(SV_TIDER): print(f"Sverige: {dtg} finns, medlem 0 saknas fortfarande (det-filen {nt_det} tider)"); return 0
+    if nt_det <= max(SV_TIDER + (SV_LANG["tider"] if gammal.get("lang") else [])): print(f"Sverige: {dtg} finns, medlem 0 saknas fortfarande (det-filen {nt_det} tider)"); return 0
     y0, y1, x0, x1 = SV["y0"], SV["y1"], SV["x0"], SV["x1"]; dirn = os.path.join(endir, dtg); kvar = []; t0 = time.time()
     for v in gammal["m0_saknas"]:
         pa = params.get(v)
@@ -539,6 +542,18 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
                 with gzip.open(fn, "rb") as f: arr = np.frombuffer(f.read(), dtype=dt_).copy()
                 arr[:n] = kod[k * n:(k + 1) * n]
                 with gzip.open(fn, "wb", compresslevel=6) as f: f.write(arr.tobytes())
+        if ok and gammal.get("lang"):   # 3/12: förlängningen +39..+60 (10 km)
+            T = SV_LANG["tider"]; sl = SV_LANG["s"]; nyl, nxl = (y1 - y0) // sl + 1, (x1 - x0) // sl + 1; nl = nyl * nxl
+            vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0][{y0}:{sl}:{y1}][{x0}:{sl}:{x1}]"), len(T) * nl)
+            if vals is None: ok = False
+            else:
+                kod = _koda_np(pa, vals)
+                for k, t in enumerate(T):
+                    fn = os.path.join(dirn, f"{v}_{t}.bin.gz")
+                    if not os.path.exists(fn): continue
+                    with gzip.open(fn, "rb") as f: arr = np.frombuffer(f.read(), dtype=dt_).copy()
+                    arr[:nl] = kod[k * nl:(k + 1) * nl]
+                    with gzip.open(fn, "wb", compresslevel=6) as f: f.write(arr.tobytes())
         if not ok: kvar.append(v)
         print(f"  medlem 0 {v}: {'ifylld' if ok else 'misslyckades'} ({time.time() - t0:.0f} s)", flush=True)
     gammal["m0_saknas"] = kvar
@@ -546,6 +561,43 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
     print(f"Sverige: {dtg} medlem 0 ifylld i efterhand ({STAT['anrop']} anrop)")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
     return 0
+
+
+def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas):
+    """3/12: +39..+60 var 3:e timme i 10 km för en parameter. Medlem 15-29 ur förra körningens filer vid t+3 om de finns."""
+    import gzip
+    import numpy as np
+    y0, y1, x0, x1, s_ = SV["y0"], SV["y1"], SV["x0"], SV["x1"], SV_LANG["s"]; T = SV_LANG["tider"]
+    ny, nx = (y1 - y0) // s_ + 1, (x1 - x0) // s_ + 1; n = ny * nx; nt = len(T)
+    b16 = pa.get("bitar") == 16; sakn = 65535 if b16 else 255; dt_ = np.dtype("<u2") if b16 else np.dtype(np.uint8)
+    yx = f"[{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"
+    koder = [np.full(ENS_MEDL * n, sakn, dtype=dt_) for _ in range(nt)]
+    vals = hamta_bin(BAS + ENS_FILN(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0][0:{ENS_NYA - 1}]{yx}"), nt * ENS_NYA * n)
+    if vals is None: print(f"  {v} lång: misslyckades - avbryter"); return False
+    kod = _koda_np(pa, vals)
+    for k in range(nt): koder[k][:ENS_NYA * n] = kod[k * ENS_NYA * n:(k + 1) * ENS_NYA * n]
+    saknas = []
+    for k, t in enumerate(T):
+        gf = os.path.join(endir, forra, f"{v}_{t + 3}.bin.gz") if forra else None
+        if gf and os.path.exists(gf):
+            with gzip.open(gf, "rb") as f: g = f.read()
+            if len(g) >= ENS_MEDL * n * dt_.itemsize: koders = np.frombuffer(g, dtype=dt_, count=ENS_NYA * n); koder[k][ENS_NYA * n:] = koders; continue
+        saknas.append(k)
+    if saknas:
+        ka, kb = saknas[0], saknas[-1]
+        vals = hamta_bin(BAS + ENS_FILN(dtg) + ".dods?" + enc(f"{pa['var']}[{T[ka]}:3:{T[kb]}][0][{ENS_NYA}:{ENS_MEDL - 1}]{yx}"), (kb - ka + 1) * ENS_NYA * n)
+        if vals is None: print(f"  {v} lång medl 15-29: misslyckades - avbryter"); return False
+        kod = _koda_np(pa, vals)
+        for kk in range(kb - ka + 1): koder[ka + kk][ENS_NYA * n:] = kod[kk * ENS_NYA * n:(kk + 1) * ENS_NYA * n]
+    if v in ("sikt", "bas") and all((ko[:n] == sakn).all() for ko in koder):
+        vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0]{yx}"), nt * n) if antal_tider(dtg) > T[-1] else None
+        if vals is not None:
+            kod = _koda_np(pa, vals)
+            for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
+        else: m0_saknas.add(v)
+    for k, t in enumerate(T):
+        with gzip.open(os.path.join(dirn, f"{v}_{t}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[k].tobytes())
+    return True
 
 
 def varv_ens(ut):
@@ -560,9 +612,20 @@ def varv_ens(ut):
     if not dtg: print("Sverige: ingen komplett ensemblekorning hittad."); return 0
     vinter = vintersasong(dtg)
     params = dict(SV_PARAM); params.update(SV_VINTER if vinter else {})
-    if gammal.get("dtg") == dtg and gammal.get("klar") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and gammal.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")}:
+    if gammal.get("dtg") == dtg and gammal.get("klar") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and gammal.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")} and gammal.get("lang") == SV_LANG:
         if gammal.get("m0_saknas"): return sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params)   # 30/11
         print(f"Sverige: {dtg} finns redan."); return 0
+    # 3/12: körningen finns men utan förlängningen -> bara +39..+60 läggs till (inte hela körningen om)
+    if gammal.get("dtg") == dtg and gammal.get("klar") and not gammal.get("lang") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and os.path.isdir(os.path.join(endir, dtg)):
+        t0 = time.time(); STAT["anrop"] = 0; STAT["byte"] = 0; m0 = set(gammal.get("m0_saknas", []))
+        for v, pa in params.items():
+            if not sv_lang(v, pa, dtg, os.path.join(endir, dtg), endir, None, m0): return 1
+            print(f"  {v} förlängning klar ({time.time() - t0:.0f} s)", flush=True)
+        gammal["tider"] = SV_TIDER + SV_LANG["tider"]; gammal["lang"] = SV_LANG; gammal["m0_saknas"] = sorted(m0)
+        with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
+        print(f"Sverige: {dtg} förlängd till +{SV_LANG['tider'][-1]} ({time.time() - t0:.0f} s, {STAT['byte'] / 1e6:.0f} MB fran thredds)")
+        with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
+        return 0
     t0 = time.time(); STAT["anrop"] = 0; STAT["byte"] = 0
     y0, y1, x0, x1, s_ = SV["y0"], SV["y1"], SV["x0"], SV["x1"], SV["s"]
     ny, nx = (y1 - y0) // s_ + 1, (x1 - x0) // s_ + 1; n = ny * nx
@@ -620,12 +683,15 @@ def varv_ens(ut):
             for k in range(nt):
                 with gzip.open(os.path.join(dirn, f"{v}_{a + k}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[k].tobytes())
             print(f"  {v} +{a}..+{b} klart ({time.time() - t0:.0f} s)", flush=True)
+        # 3/12: förlängningen +39..+60 (var 3:e timme, 10 km)
+        if not sv_lang(v, pa, dtg, dirn, endir, forra if gammal.get("lang") == SV_LANG else None, m0_saknas): return 1
+        print(f"  {v} +{SV_LANG['tider'][0]}..+{SV_LANG['tider'][-1]} (10 km) klart ({time.time() - t0:.0f} s)", flush=True)
     # bara senaste korningen ligger kvar
     for d in os.listdir(endir):
         if d != dtg and os.path.isdir(os.path.join(endir, d)):
             import shutil; shutil.rmtree(os.path.join(endir, d))
     s_ = SV["s"]
-    idx = {"dtg": dtg, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER, "v": list(params),
+    idx = {"dtg": dtg, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
            "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vinter, "m0_saknas": sorted(m0_saknas),
            "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
