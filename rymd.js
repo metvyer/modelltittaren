@@ -31,6 +31,9 @@ async function rmHamta() {
     vind: "json/rtsw/rtsw_wind_1m.json", mag: "json/rtsw/rtsw_mag_1m.json", xray: "json/goes/primary/xrays-1-day.json", prot: "json/goes/primary/integral-protons-1-day.json",
     elek: "json/goes/primary/integral-electrons-1-day.json", larm: "products/alerts.json", icao: "json/icao-space-weather-advisories.json" };
   const svar = await Promise.all(Object.entries(jobb).map(([k, s]) => rmJson(s).then(v => [k, v]).catch(e => [k, null, e.message])));
+  const MSV = "https://modelltittaren.metvyer.workers.dev/", d0 = new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10), d1 = new Date(Date.now() + 86400e3).toISOString().slice(0, 10);
+  const extra = [["hp30", MSV + "gfz?typ=hp30"], ["hpprog", MSV + "gfz?typ=prog"], ["cme", "https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME?startDate=" + d0 + "&endDate=" + d1], ["enlil", RM_SWPC + "json/enlil_time_series.json"]];
+  svar.push(...await Promise.all(extra.map(([k, u]) => fetch(u, { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(v => [k, v]).catch(e => [k, null, e.message]))));
   const fel = []; for (const [k, v, e] of svar) { if (v) RM.data[k] = v; else fel.push(k + " (" + e + ")"); }
   RM.tid = Date.now(); return fel;
 }
@@ -45,6 +48,15 @@ async function rmMagnetometer() {
   return ut;
 }
 
+
+// CME:er från DONKI som Enlil-modellen räknar med träffar jorden: [{start, fart, typ, ank, snudd, kp, lank}]
+function rmCmeLista() {
+  const ut = []; for (const c of (RM.data.cme || [])) { const a = (c.cmeAnalyses || []).find(x => x.isMostAccurate) || (c.cmeAnalyses || [])[0]; if (!a) continue;
+    const en = (a.enlilList || []).filter(e => e.estimatedShockArrivalTime).pop(); if (!en) continue;
+    const kp = [en.kp_90, en.kp_135, en.kp_180].filter(v => v != null);
+    ut.push({ id: c.activityID, start: rmT(c.startTime), fart: a.speed, typ: a.type, ank: rmT(en.estimatedShockArrivalTime), snudd: !!en.isEarthGB, kp: kp.length ? [Math.min(...kp), Math.max(...kp)] : null, lank: c.link || a.link }); }
+  return ut.sort((x, y) => y.start - x.start);
+}
 // ---------- larm ----------
 function rmLarmKoll() {
   const L = [], D = RM.data, sk = D.skalor;
@@ -52,6 +64,8 @@ function rmLarmKoll() {
     if (g >= 1) L.push("geomagnetisk storm G" + g + " pågår"); if (rr >= 2) L.push("radiostörning R" + rr + " (kraftig flare)"); if (s >= 1) L.push("strålningsstorm S" + s + " (protoner)"); }
   if (D.kp) { const nu = Date.now(); const fram = D.kp.filter(k => k.observed === "predicted" && rmT(k.time_tag) - nu < 24 * 3600e3 && rmT(k.time_tag) > nu - 3 * 3600e3);
     const mx = Math.max(0, ...fram.map(k => k.kp)); if (mx >= 6) L.push("Kp " + mx.toFixed(1).replace(".", ",") + " väntas inom ett dygn"); }
+  const cm = rmCmeLista().filter(c => c.ank > Date.now() - 6 * 3600e3 && c.ank < Date.now() + 3 * 86400e3 && !c.snudd);
+  if (cm.length) L.push("CME väntas nå jorden " + cm.map(c => rmDag(c.ank) + " " + rmKl(c.ank)).join(", ") + " (NASA/DONKI)");
   RM.larm = L;
   const f = $("flikRymd"); if (f) { f.classList.toggle("rmLarm", L.length > 0); f.title = L.length ? "RYMDVÄDER – " + L.join(", ") : "Rymdväder: solen, solvinden, Kp, norrsken och larm"; }
   return L;
@@ -117,6 +131,13 @@ function rmRita() {
     h += RM_INFO("Kp och norrsken i Sverige", "Kp (0–9) mäter hur störd jordens magnetfält är globalt under 3 timmar. Ungefär var norrsken kan synas (mörkt och klart): <b>Kp 1–2</b> Kiruna–Abisko (ovalen i norr), <b>Kp 3–4</b> hela Norrbotten och Västerbotten, <b>Kp 5</b> (G1) Mellannorrland–Dalarna, <b>Kp 6</b> (G2) Uppland/Stockholm, <b>Kp 7+</b> (G3+) hela Sverige, ofta rakt ovanför i norr. Kp ≥ 5 = geomagnetisk storm. Lokalt i norr säger magnetometrarna mer än Kp (nedan)." +
       "<br><b>Påverkan i norr vid höga Kp:</b> sämre GNSS-noggrannhet och scintillation (särskilt i norrskensovalen), HF-radio störs, kompass/magnetiska mätningar avviker, inducerade strömmar i kraftnät och långa ledningar.");
   }
+  if (D.hp30 && D.hp30.datetime) { const obs = D.hp30.datetime.map((t, i) => [Date.parse(t) + 15 * 60e3, D.hp30.Hp30[i]]), pm = D.hpprog ? Object.entries(D.hpprog.MEDIAN).map(([t, v]) => [Date.parse(t + "Z") + 15 * 60e3, v]) : [], px = D.hpprog ? Object.entries(D.hpprog.MAX).map(([t, v]) => [Date.parse(t + "Z") + 15 * 60e3, v]) : [];
+    const t0 = nu - 2 * 86400e3, t1 = Math.max(nu + 3600e3, ...pm.map(q => q[0])), top = Math.max(6, Math.ceil(Math.max(...obs.map(q => q[1]), ...px.map(q => q[1])) + 1));
+    h += "<div class='ljRub'>Hp30 – geomagnetisk aktivitet var 30:e minut (GFZ Potsdam)</div>" + rmDiagram({ t0, t1, ymin: 0, ymax: top, steg: 1, enhet: "Hp30", namn: "Hp30", nu, hojd: 170,
+      serier: [{ p: obs, farg: "#16a34a", namn: "uppmätt", bredd: 2 }, { p: pm, farg: "#2563eb", namn: "prognos median" }, { p: px, farg: "#dc2626", namn: "prognos max (ensemble)" }], granser: [[5, "storm-nivå", "#f97316"]] }) +
+      "<div class='dim' style='font-size:12px'>Senaste: Hp30 " + obs[obs.length - 1][1].toFixed(2).replace(".", ",") + " (" + rmKl(obs[obs.length - 1][0] - 15 * 60e3) + "–" + rmKl(obs[obs.length - 1][0] + 15 * 60e3) + ").</div>";
+    h += RM_INFO("Vad är Hp30?", "Hp30 är GFZ:s Kp-liknande index men per halvtimme (Kp är per tre timmar). Samma skala – 5 motsvarar stormnivå – men det fångar korta substormar som Kp jämnar ut, och det kommer snabbare. GFZ i Potsdam beräknar också det officiella Kp. Prognosen är en ensemble av flera solvindsmodeller: blå = median, röd = högsta medlemmen. Stor skillnad mellan dem = osäkert läge.");
+  }
   h += "<div class='ljRub'>Norrskensovalen just nu</div><div id='rmOval' class='dim'>Hämtar …</div>";
   // solvind
   if (D.vind && D.mag) { const t1 = nu, t0 = nu - 24 * 3600e3, st = 10 * 60e3;
@@ -130,6 +151,16 @@ function rmRita() {
     h += rmDiagram({ t0, t1, ymin: -30, ymax: 30, steg: 10, enhet: "nT", namn: "Magnetfältet", serier: [{ p: bt, farg: "#94a3b8", namn: "Bt (styrka)" }, { p: bz, farg: "#dc2626", namn: "Bz (nord–syd)", bredd: 1.8 }], granser: [[-10, "Bz −10: storm möjlig", "#dc2626"]], hojd: 170 });
     h += rmDiagram({ t0, t1, ymin: 0, ymax: Math.max(20, Math.ceil(Math.max(...n.map(q => q[1])) / 10) * 10), steg: 10, enhet: "protoner/cm³", namn: "Täthet", serier: [{ p: n, farg: "#0891b2", namn: "täthet" }], granser: [[20, "hög", "#dc2626"]], hojd: 130 });
     h += RM_INFO("Hur läser man solvinden?", "<b>Bz</b> är det viktigaste: när solvindens magnetfält pekar söderut (negativt Bz) kopplar det ihop med jordens fält och energi strömmar in – då blir det norrsken och storm. Kortvarigt negativt Bz betyder lite; <b>Bz under −10 nT i flera timmar</b> ger ofta G1–G2, under −20 nT kraftiga stormar. <b>Hastigheten</b>: normalt 300–450 km/s, 500–700 km/s i snabba strömmar från koronahål, över 700–800 km/s vid kraftiga CME:er. Hög hastighet förstärker effekten av negativt Bz. <b>Tätheten</b> stiger kraftigt (> 20) när en chockfront från en CME passerar – ofta följd av stark Bt och kraftigt varierande Bz. <b>Bt</b> = fältets totala styrka (normalt 3–8 nT, CME 20–50 nT). Mätningarna är från DSCOVR/ACE vid L1 – det som syns nu når jorden inom ungefär en timme.");
+  }
+  // CME:er på väg (NASA DONKI) och Enlil
+  { const cm = rmCmeLista().filter(c => c.ank > nu - 2 * 86400e3);
+    h += "<div class='ljRub'>CME:er mot jorden (NASA DONKI, Enlil-modellen)</div>" + (cm.length ? "<table class='ljTab'><tbody><tr><td><b>Utbrott</b></td><td>Fart</td><td>Beräknad ankomst</td><td>Träff</td><td>Kp enligt modellen</td></tr>" +
+      cm.map(c => "<tr><td>" + rmDag(c.start) + " " + rmKl(c.start) + "</td><td>" + Math.round(c.fart) + " km/s</td><td" + (c.ank > nu && !c.snudd ? " style='color:#dc2626;font-weight:700'" : "") + ">" + rmDag(c.ank) + " " + rmKl(c.ank) + (c.ank < nu ? " <span class='dim'>(passerat)</span>" : "") + "</td><td>" + (c.snudd ? "snuddar" : "direkt") +
+        "</td><td>" + (c.kp ? c.kp[0] + (c.kp[1] !== c.kp[0] ? "–" + c.kp[1] : "") : "–") + (c.lank ? " <a href='" + c.lank + "' target='_blank' rel='noopener'>DONKI</a>" : "") + "</td></tr>").join("") + "</tbody></table>" : "<div class='dim'>Ingen CME med beräknad ankomst till jorden senaste veckan.</div>");
+    if (D.enlil && D.enlil.length) { const E_ = D.enlil.map(q => [rmT(q.time_tag), q.v_r, q.earth_particles_per_cm3]), t0 = nu - 12 * 3600e3, t1 = Math.max(...E_.map(q => q[0]));
+      h += rmDiagram({ t0, t1, ymin: 200, ymax: Math.max(800, Math.ceil(Math.max(...E_.map(q => q[1])) / 100) * 100), steg: 100, enhet: "km/s", namn: "Enlil", nu, hojd: 150, serier: [{ p: E_.map(q => [q[0], q[1]]), farg: "#ea580c", namn: "solvindens fart (Enlil)" }], granser: [[500, "förhöjd", "#eab308"], [700, "hög", "#dc2626"]] }) +
+        rmDiagram({ t0, t1, ymin: 0, ymax: Math.max(20, Math.ceil(Math.max(...E_.map(q => q[2])) / 10) * 10), steg: 10, enhet: "/cm³", namn: "Enlil täthet", nu, hojd: 120, serier: [{ p: E_.map(q => [q[0], q[2]]), farg: "#0891b2", namn: "täthet (Enlil)" }] }); }
+    h += RM_INFO("CME, DONKI och Enlil", "En koronamassutkastning (CME) är ett moln av plasma och magnetfält som slungas ut från solen, ofta i samband med en flare eller ett filament som lyfter. Snabba CME:er (> 1 000 km/s) når jorden på 1–2 dygn, långsamma på 3–4. När chockfronten slår till syns det i solvinden (hopp i fart, täthet och Bt) och ofta som en plötslig störning i magnetometrarna; stormens styrka avgörs sedan av Bz i molnet – det kan ingen förutse innan det når L1. <b>DONKI</b> är NASA:s katalog där deras analytiker mäter upp varje CME och kör modellen <b>Enlil</b> som räknar fram ankomsttid (osäkerhet typiskt ±7–10 timmar) och om den träffar direkt eller bara snuddar. Kurvorna är NOAA:s Enlil-körning för jorden: en tydlig puckel i fart och täthet = väntad ankomst. Räkna med att det är modellerat, inte uppmätt.");
   }
   // röntgen + protoner + elektroner
   if (D.xray) { const t1 = nu, t0 = nu - 24 * 3600e3, lang = D.xray.filter(a => a.energy === "0.1-0.8nm").map(a => [rmT(a.time_tag), a.flux]), kort = D.xray.filter(a => a.energy === "0.05-0.4nm").map(a => [rmT(a.time_tag), a.flux]);
@@ -163,7 +194,13 @@ function rmRita() {
   // ICAO
   if (D.icao) h += "<div class='ljRub'>ICAO rymdvädersmeddelanden till luftfarten</div>" + (D.icao.length ? D.icao.slice(0, 5).map(a => "<pre class='rmPre'>" + JSON.stringify(a, null, 1).replace(/</g, "&lt;").slice(0, 1500) + "</pre>").join("") : "<div class='dim'>Inga aktiva meddelanden.</div>") +
     RM_INFO("Om ICAO-meddelandena", "Rymdvädercentren (bl.a. PECASUS, där FMI ingår) ger meddelanden till luftfarten om HF-kommunikation, GNSS-navigering och strålning på flyghöjd (MOD = måttlig, SEV = svår), med område och tid. De är det som gäller operativt för flyg.");
-  h += "<div class='dim' style='font-size:12px;margin-top:10px'>Källor: NOAA Space Weather Prediction Center (amerikanska statens data, fritt att använda), NASA/SDO, FMI (magnetometrar, CC BY 4.0). Hämtat " + rmKl(RM.tid) + ".</div>";
+  h += "<div class='ljRub'>Fler rymdvädertjänster</div><ul style='font-size:13px;margin:4px 0;padding-left:18px'>" +
+    "<li><a href='https://weather.metoffice.gov.uk/specialist-forecasts/space-weather' target='_blank' rel='noopener'>Met Office (MOSWOC)</a> – brittiska rymdväderprognosen, skriven av meteorolog, Kp tre dygn framåt.</li>" +
+    "<li><a href='https://swe.ssa.esa.int/' target='_blank' rel='noopener'>ESA Space Weather Service Network</a> – europeiska nätverket (bl.a. IRF Kiruna, BGS, DTU), många produkter kräver inloggning.</li>" +
+    "<li><a href='https://www2.irf.se/maggraphs/' target='_blank' rel='noopener'>IRF Kiruna – magnetogram och norrskenskamera</a></li>" +
+    "<li><a href='https://rwc-finland.fmi.fi/index.php/space-weather-in-finland/' target='_blank' rel='noopener'>FMI (ISES-centrum Finland) – norrskenssannolikhet och prognos för magnetisk aktivitet nästa timme</a></li>" +
+    "<li><a href='https://kp.gfz.de/en/' target='_blank' rel='noopener'>GFZ Potsdam – Kp och Hp30</a> · <a href='https://www.swpc.noaa.gov/' target='_blank' rel='noopener'>NOAA SWPC</a> · <a href='https://ccmc.gsfc.nasa.gov/tools/DONKI/' target='_blank' rel='noopener'>NASA DONKI</a></li></ul>";
+  h += "<div class='dim' style='font-size:12px;margin-top:10px'>Källor: NOAA Space Weather Prediction Center (amerikanska statens data, fritt att använda), NASA/SDO, NASA CCMC DONKI, GFZ Potsdam (Hp30), FMI (magnetometrar, CC BY 4.0). Hämtat " + rmKl(RM.tid) + ".</div>";
   box.innerHTML = h;
   box.querySelectorAll("[data-sdo]").forEach(b => b.addEventListener("click", () => { RM.sdo = b.dataset.sdo; lagra("mt:rmSdo", RM.sdo); rmRita(); }));
   rmRitaMag(); rmOval();
