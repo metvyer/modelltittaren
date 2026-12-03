@@ -77,7 +77,7 @@ function fjRitaKarta() {
   for (let y = 0; y < R.ny; y++) for (let x = 0; x < R.nx; x++) { const i = y * R.nx + x, v = fjVarde(Y, off + i), f = fjFarg(sk, v); if (!f) continue;
     const c = fjHex(f), q = ((R.ny - 1 - y) * R.nx + x) * 4; px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; px[q + 3] = 200; }
   cx.putImageData(img, 0, 0);
-  g.appendChild(el("image", { href: cv.toDataURL(), x: R.x0 - 0.5, y: KY - 1 - (R.y0 + R.ny - 1) - 0.5, width: R.nx, height: R.ny, preserveAspectRatio: "none", style: "image-rendering:pixelated" }));
+  g.appendChild(el("image", { href: typeof skarpaRutor === "function" ? skarpaRutor(cv) : cv.toDataURL(),   /* 3/12: förstorad utan utjämning - skarpa 2,5 km-rutor även i inzoomad karta */ x: R.x0 - 0.5, y: KY - 1 - (R.y0 + R.ny - 1) - 0.5, width: R.nx, height: R.ny, preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
   const o = { x0: R.x0, y0: R.y0, s: 1, nx: R.nx, ny: R.ny };
   if (FJ.isobar && typeof isoSegment === "function") {
     const f = fjSlata(Y.msl.subarray(off, off + n), R.nx, R.ny, 4); let lo = Infinity, hi = -Infinity; for (const v of f) if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
