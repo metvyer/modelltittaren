@@ -1,5 +1,4 @@
 {
- "2026-12-02T22Z": [],
  "2026-12-03T00Z": [
   {
    "fran": "2026-12-03T00Z",
@@ -35,5 +34,46 @@
  "2026-12-03T06Z": [],
  "2026-12-03T08Z": [],
  "2026-12-03T10Z": [],
- "2026-12-03T12Z": []
+ "2026-12-03T12Z": [
+  {
+   "fran": "2026-12-03T12Z",
+   "till": "2026-12-03T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.3,
+     25.3
+    ],
+    [
+     62.7,
+     25.3
+    ],
+    [
+     62.9,
+     27.0
+    ],
+    [
+     62.6,
+     29.8
+    ],
+    [
+     61.6,
+     29.8
+    ],
+    [
+     60.9,
+     28.6
+    ],
+    [
+     60.9,
+     27.6
+    ],
+    [
+     61.3,
+     26.6
+    ]
+   ],
+   "motivering": "Mellersta/sydöstra Finland: ihållande stratus i NV-vind – Jyväskylä OVC007, Mikkeli BKN008, Lappeenranta OVC007, Savonlinna OVC007, Joensuu OVC005 sedan 09Z; under mörkergränsen 1200 ft från ca 14Z"
+  }
+ ]
 }
