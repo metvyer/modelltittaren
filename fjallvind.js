@@ -428,7 +428,8 @@ function fjSkikt(Fr, M) {
   let hopp = null;
   for (let x = -3; x <= 4.001; x += 0.05) { const bb = b(x); let h;
     if (!trans) h = rot(bb, Fr > 1);
-    else if (x <= 0) h = rot(bb, false);
+    else if (x <= 0) { h = rot(bb, false);   // 3/12: uppdämningen syns som ett "steg" (bore) som vandrar uppströms - långt bort är det ostört djup 1
+      if (Fr < 1 && x < -1.9) { const f = Math.min(1, Math.max(0, (x + 2.5) / 0.6)), g = f * f * (3 - 2 * f); h = 1 + (h - 1) * g; } }
     else if (x < 1.7) h = rot(bb, true);
     else { if (!hopp) { const h1 = H[H.length - 1], F1 = q / Math.pow(h1, 1.5); hopp = { x, h2: h1 / 2 * (Math.sqrt(1 + 8 * F1 * F1) - 1) }; } h = hopp.h2; }
     xs.push(x); H.push(h); B.push(bb); }
@@ -441,6 +442,7 @@ function fjLaraFigur() {
   let s = "<svg viewBox='0 0 " + W + " " + Hh + "' style='width:100%;max-width:720px;display:block;background:#f8fafc;border-radius:8px' role='img' aria-label='Skikt över fjäll'>";
   for (let i = 0; i < S.xs.length - 1; i++) { const r = (S.q / S.H[i]) / Fr; s += "<polygon points='" + [[S.xs[i], S.B[i]], [S.xs[i + 1], S.B[i + 1]], [S.xs[i + 1], S.B[i + 1] + S.H[i + 1]], [S.xs[i], S.B[i] + S.H[i]]].map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + "' fill='" + farg(r) + "' stroke='" + farg(r) + "' stroke-width='0.5'/>"; }
   s += "<polyline points='" + S.xs.map((x, i) => X(x).toFixed(1) + "," + Y(S.B[i] + S.H[i]).toFixed(1)).join(" ") + "' fill='none' stroke='#1e3a8a' stroke-width='2.5'/>";
+  s += "<line x1='" + X(-3) + "' x2='" + X(4) + "' y1='" + Y(1) + "' y2='" + Y(1) + "' stroke='#1e3a8a' stroke-width='1' stroke-dasharray='5 4' opacity='0.6'/><text x='" + (X(-3) + 4) + "' y='" + (Y(1) - 4) + "' font-size='10' fill='#1e3a8a'>ostörd höjd uppströms</text>";
   s += "<polygon points='" + X(-3) + "," + Y(0) + " " + S.xs.map((x, i) => X(x).toFixed(1) + "," + Y(S.B[i]).toFixed(1)).join(" ") + " " + X(4) + "," + Y(0) + "' fill='#78716c'/>";
   if (S.hopp) for (const [dx, dy, r] of [[0.05, 0.3, 7], [0.25, 0.55, 5], [0.12, 0.8, 4], [0.35, 0.25, 4]]) s += "<circle cx='" + X(S.hopp.x + dx) + "' cy='" + Y(S.hopp.h2 * dy) + "' r='" + r + "' fill='none' stroke='#1e3a8a' stroke-width='1.2'/>";
   for (const x of [-2.6, -1.4, 1.4, 2.8]) { const i = Math.round((x + 3) / 0.05), y = S.B[i] + S.H[i] * 0.45; s += "<line x1='" + X(x - 0.25) + "' y1='" + Y(y) + "' x2='" + X(x + 0.25) + "' y2='" + Y(y) + "' stroke='#0f172a' stroke-width='1.3' marker-end='url(#fjPil)'/>"; }
@@ -448,7 +450,7 @@ function fjLaraFigur() {
   s += "<text x='26' y='16' font-size='11' fill='#1e3a8a'>━ inversion (skiktets överkant)</text><text x='" + (W - 24) + "' y='16' font-size='11' text-anchor='end' fill='#475569'>färg = vind jämfört med uppströms</text></svg>";
   const ic = Math.round(3 / 0.05), uTopp = S.q / S.H[ic] / Fr, uMax = Math.max(...S.H.map((h, i) => S.xs[i] > 0 && S.xs[i] < 2 ? S.q / h / Fr : 0));
   let typ;
-  if (S.trans) typ = "<b style='color:#dc2626'>Övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). Flödet blir kritiskt (Fr = 1) precis på toppen och fortsätter överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner – upp till " + uMax.toFixed(1).replace(".", ",") + " gånger vinden uppströms. Vid foten slår skiktet upp i ett hydrauliskt hopp med kraftig turbulens; bortom hoppet är vinden svag." + (Fr < 1 ? " Uppströms dämmer luften upp (skiktet blir tjockare) – en del blockeras." : "");
+  if (S.trans) typ = "<b style='color:#dc2626'>Övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). Flödet blir kritiskt (Fr = 1) precis på toppen och fortsätter överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner – upp till " + uMax.toFixed(1).replace(".", ",") + " gånger vinden uppströms. Vid foten slår skiktet upp i ett hydrauliskt hopp med kraftig turbulens; bortom hoppet är vinden svag." + (Fr < 1 ? " Uppströms dämmer luften upp: skiktet blir tjockare än den ostörda höjden (streckad linje), och uppdämningen breder ut sig uppströms som ett steg – en del av luften blockeras." : "");
   else if (Fr < 1) typ = "<b>Underkritiskt (Fr &lt; 1).</b> Skiktet tunnas över toppen och vinden är starkast just där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms). På läsidan tjocknar skiktet igen och vinden avtar – symmetriskt. Höj fjället eller sänk Fr tills det slår över.";
   else typ = "<b>Överkritiskt (Fr &gt; 1).</b> Skiktet tjocknar över toppen och vinden är svagast där (" + uTopp.toFixed(2).replace(".", ",") + " gånger uppströms); den tar fart igen på läsidan. Luften har så mycket fart att den 'åker över' fjället.";
   $("fjLaraFig").innerHTML = s + "<div style='font-size:13px;margin-top:4px'>" + typ + "</div>";
