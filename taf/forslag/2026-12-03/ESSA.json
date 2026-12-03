@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESSA 030500Z 0306/0315 27008KT CAVOK PROB30 TEMPO 0306/0309 4000 BR BECMG 0309/0311 27010KT",
+ "motivering": "Ensemblen är enig om klart väder med västlig vind 5–8 KT, som ökar till omkring 8–9 KT mitt på dagen med byar runt 15 KT, och ingen nederbörd. Arlanda har gått över till CAVOK sedan 0250Z efter frontpassagen och satelliten visar molnfritt i hela Mälardalen. Modellen ligger cirka 2 grader för kallt men vinden stämmer väl med observerade 280/07–08 KT. Grannrutorna ger 20–45 % för sikt under 5000 m i gryningen och den våta marken med liten daggpunktsdifferens gör att jag tar med PROB30 TEMPO 4000 BR till 09Z; vinden bör hålla undan dimma. 4000 är valt för att täcka intervallet 3000–4999 m. Vindökningen till 10 KT är med som BECMG för beskrivningens skull, den ligger långt under ändringskriterierna. Största osäkerheten är lokal dimbildning om vinden mojnar runt soluppgång."
+}

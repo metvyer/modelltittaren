@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESCM 030500Z 0306/0315 28009KT CAVOK PROB30 TEMPO 0306/0309 4000 BR",
+ "motivering": "Ensemblen ger klart väder hela perioden med västlig vind 4–7 KT och ingen nederbörd; de låga molnbaserna i underlaget (39 ft utan molnmängd) bedömer jag som en artefakt eftersom totala molnmängden är noll. Fronten har passerat och satelliten visar molnfritt över hela Uppland, och METAR har gett NCD sedan 0150Z. Modellen är omkring 2–3 grader för kall och vinden något för svag jämfört med observerade 290/08–10 KT, så jag har lagt vinden på 28009KT. Marken är fuktig efter nattens regn och duggregn och daggpunktsdifferensen är bara cirka 1 grad, vilket ger en viss risk för dis i gryningen; ensemblen har 7–10 % för sikt under 5000 m kring 06–07Z. Eftersom vinden håller i sig runt 8–10 KT tror jag inte på dimma, och jag lägger därför bara PROB30 TEMPO 4000 BR fram till 09Z. Taktiskt täcker 4000 hela intervallet 3000–4999 m, så måttligt dis klarar sig utan AMD. Största osäkerheten är om vinden mojnar lokalt före soluppgång så att sikten går under 3000 m."
+}

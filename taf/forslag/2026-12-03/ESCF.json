@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESCF 030500Z 0306/0315 26008KT CAVOK PROB30 TEMPO 0306/0309 BKN010 BECMG 0309/0311 26011KT",
+ "motivering": "Ensemblen ger klart väder hela perioden och vind från 250–270 grader som ökar från 8 till omkring 9–10 KT under dagen med byar upp mot 17–20 KT. Observationerna stämmer: NCD sedan 0250Z, 25008KT och satelliten visar molnfritt kring Linköping. Under natten har det dock kommit och gått stratusflak med baser runt 1000–1200 ft (OVC010 0150Z, SCT012 0220Z), som modellen inte alls har med. Jag lägger därför PROB30 TEMPO BKN010 under morgontimmarna; 1000 ft är valt taktiskt så att baser 1000–1400 ft ryms i samma intervall. Vindökningen mot middag skrivs som BECMG 26011KT, vilket bara är en liten ändring och inte påverkar AMD. Gustarna når inte kriteriet eftersom medelvinden stannar under 15 KT. Största osäkerheten är om de låga molnflaken återkommer efter soluppgång, men med torrare luft västerifrån bör de lösas upp."
+}

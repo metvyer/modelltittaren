@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-03",
+ "utfardad": "030500Z",
+ "korning": "20261203T00Z",
+ "taf": "TAF ESSV 030500Z 0306/0315 29013KT 9999 BKN015 TEMPO 0306/0308 BKN010 BECMG 0307/0309 SCT020 PROB30 TEMPO 0309/0313 BKN015 BECMG 0312/0314 29010KT",
+ "motivering": "Ensemblen har kvar låga moln vid 06–07Z (bas 560–900 ft) och klarnar sedan upp från omkring 08Z med nordvästlig vind 12–13 KT som avtar till cirka 9–10 KT på eftermiddagen. Just nu ligger Visby under ett stratusskikt med varierande bas, OVC013–029 de senaste timmarna och OVC015 senast, och satelliten visar ett lågmolnsfält över Gotland vars västra kant ligger nära ön. Modellen har lite för låga baser jämfört med observationerna, så jag lägger grundläget på BKN015 med TEMPO BKN010 de första timmarna; 1500 respektive 1000 ft är taktiskt valda så att baser 1000–2900 ft täcks utan AMD. Med nordvästlig vind och torrare luft från fastlandet bör molnen lösas upp eller driva österut, och jag skriver BECMG 0307/0309 SCT020. Över ett varmare hav (cirka 7 grader) kan det bildas nya stratocumulus, därför PROB30 TEMPO BKN015 fram till 13Z. Vinden ligger under 15 KT så byar ger inget AMD. Största osäkerheten är när molnkanten passerar – drar uppklarningen ut över 09Z krävs AMD för tak."
+}
