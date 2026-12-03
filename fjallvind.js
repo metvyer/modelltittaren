@@ -265,7 +265,7 @@ async function fjSnitt() {
   const h0 = I.ytTider[FJ.ti], tt = I.hTider.reduce((b, h) => Math.abs(h - h0) < Math.abs(b - h0) ? h : b, I.hTider[0]), tk = I.ytTider.indexOf(tt);
   if (R.h === false) {   // 3/12: under byvindsgränsen - modellnivåer hämtas bara på beställning
     ana.innerHTML = ""; ruta.innerHTML = "<div style='margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)'><b>Svag vind i hela perioden</b> – byvinden når högst " + R.maxBy + " kt i " + R.namn +
-      " (gräns " + (I.grans || 40) + " kt). Inga fallvinds- eller bergvågsfenomen att vänta, så modellnivåerna för tvärsnitt har inte hämtats.<br><button class='sek liten' id='fjBestall' style='margin-top:6px'>Hämta tvärsnittsdata ändå (ca 3–4 min)</button> <span id='fjBestallInfo' class='dim'></span></div>";
+      " (gräns " + (I.grans || 40) + " kt). Inga fallvinds- eller bergvågsfenomen att vänta, så modellnivåerna för tvärsnitt har inte hämtats.<br><button class='sek liten' id='fjBestall' style='margin-top:6px'>Hämta tvärsnittsdata ändå (ca 5–7 min)</button> <span id='fjBestallInfo' class='dim'></span></div>";
     $("fjBestall").addEventListener("click", fjBestall); if (FJ.bestallt === FJ.ruta + I.dtg) $("fjBestallInfo").textContent = "Beställt – väntar …"; return; }
   ruta.innerHTML = "<div class='dim'>Hämtar modellnivåer för " + fjTidTxt(ref + tt * 3600e3) + " …</div>";
   let M; try { M = await fjH(FJ.ruta, tt); } catch (e) { ruta.innerHTML = "<div class='dim'>Kunde inte hämta modellnivåerna (" + e.message + ").</div>"; return; }
@@ -331,7 +331,7 @@ async function fjBestall() {
   const info = $("fjBestallInfo"), id = FJ.ruta, dtg = FJ.idx.dtg; info.textContent = "Beställer …";
   try { const r = await fetch("https://modelltittaren.metvyer.workers.dev/fjall/bestall?ruta=" + id, { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
     if (j.fel) { info.textContent = "Kunde inte: " + j.fel; return; }
-    FJ.bestallt = id + dtg; info.textContent = j.status === "finns" ? "Finns redan – laddar …" : "Beställt – GitHub hämtar, klart om ca 3–4 min. Sidan kollar själv.";
+    FJ.bestallt = id + dtg; info.textContent = j.status === "finns" ? "Finns redan – laddar …" : "Beställt – GitHub hämtar, klart om ca 5–7 min. Sidan kollar själv.";
     const start = Date.now();
     const koll = async () => { if (FJ.ruta !== id || !FJ.idx || FJ.idx.dtg !== dtg) return;
       try { await fjIndex(); } catch (e) {}
