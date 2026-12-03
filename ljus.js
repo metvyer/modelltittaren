@@ -15,7 +15,7 @@ const LJ_S = 12;   // kartans rutnät: var 12:e MEPS-ruta (30 km)
 // 1/12 kväll (Jakob): NASA Black Marble (VIIRS, ljus från marken, 2016) som informationslager att tända - var
 // ljuskällorna finns, ingen lux-beräkning. GIBS WMS (samma tjänst som polära satellitbilder), svart görs genomskinligt.
 const LJ_BM = ["VIIRS_Black_Marble", "VIIRS_CityLights_2012"];
-let LJ = { terr: lasa("mt:ljusTerr") !== "nej", bm: lasa("mt:ljusBM") === "ja", t: Math.round(Date.now() / 600e3) * 600e3, punkt: null, hojd: +(lasa("mt:ljusHojd") || 0) || 0, moln: lasa("mt:ljusMoln") === "ja", sno: lasa("mt:ljusSno") !== "nej",
+let LJ = { stral: lasa("mt:ljusStral") === "ja", stralSerie: new Map(), terr: lasa("mt:ljusTerr") !== "nej", bm: lasa("mt:ljusBM") === "ja", t: Math.round(Date.now() / 600e3) * 600e3, punkt: null, hojd: +(lasa("mt:ljusHojd") || 0) || 0, moln: lasa("mt:ljusMoln") === "ja", sno: lasa("mt:ljusSno") !== "nej",
   korning: null, falt: new Map(), serie: new Map(), ll: null, nyckel: "" };
 const ljPa = () => typeof lage !== "undefined" && lage === "ljus";
 const LJ_RAD = Math.PI / 180;
@@ -246,6 +246,7 @@ async function ljPunkt() {
   $("ljTabell").innerHTML = h;
   ljKurva(obs, molnVid, hz);
   ljHorisontBild(obs, hz, d0, sh, mh);
+  ljStralning(lat, lon, obs);
 }
 function ljKurva(obs, molnVid, hz) {
   const A = Astronomy, W = 620, H = 200, m = { v: 44, h: 8, o: 10, n: 24 }, t0 = LJ.t - 12 * 3600e3, t1 = LJ.t + 12 * 3600e3, lg0 = -4, lg1 = 5;
@@ -306,6 +307,82 @@ function ljHorisontBild(obs, hz, d0, sh, mh) {
 }
 
 // ---------- flik och kontroller ----------
+
+// ---------- STRÅLNING (3/12 Jakob "Kör") ----------
+// Solinstrålning mot vågrät yta över UTC-dygnet. Teoretisk vid klar himmel (Haurwitz: 1098·sin h·e^(−0,059/sin h) W/m²)
+// för valt datum och jämförelsedatumen 21/3, 21/6, 21/9, 21/12 - ingen hänsyn till moln eller bergsskugga.
+// Med knappen Strålning (MEPS, senaste körningen, punkten): global strålning (kortvåg ner), netto kortvåg + netto långvåg
+// = nettostrålning, och samma netto vid klar himmel. Timmedel ur ackumulerade fält (J/m² -> W/m²), ritas mitt i timmen.
+// Nollgenomgångar för nettot interpoleras mellan timmedlen (ca ±15 min).
+const LJ_STRAL_V = ["integral_of_surface_downwelling_shortwave_flux_in_air_wrt_time", "integral_of_surface_net_downward_shortwave_flux_wrt_time",
+  "integral_of_surface_net_downward_longwave_flux_wrt_time", "integral_of_surface_net_downward_shortwave_flux_wrt_time_assuming_clear_sky",
+  "integral_of_surface_net_downward_longwave_flux_wrt_time_assuming_clear_sky"];
+const ljHaurwitz = h => { const s = Math.sin(h * LJ_RAD); return s > 0.01 ? 1098 * s * Math.exp(-0.059 / s) : 0; };
+async function ljStralSerie(lat, lon) {
+  const K = await ljKorning(); if (!K) throw new Error("ingen MEPS-körning hittad");
+  const r = typeof ruta === "function" ? ruta(lat, lon) : null; if (!r) throw new Error("punkten ligger utanför MEPS");
+  const k = K.dtg + ":" + r.iy + ":" + r.ix; if (LJ.stralSerie.has(k)) return LJ.stralSerie.get(k);
+  const rum = "[0:1:" + (K.nt - 1) + "][0][" + r.iy + "][" + r.ix + "]";
+  const [SWd, SWn, LWn, SWnk, LWnk] = await Promise.all(LJ_STRAL_V.map((v, i) => ljHamtaVar(K.dtg, v + rum, K.nt).catch(e => { if (i < 3) throw e; return null; })));
+  const tim = a => { if (!a) return null; const o = []; for (let i = 1; i < a.length; i++) o.push((a[i] - a[i - 1]) / 3600); return o; };
+  const ut = { t0: K.t0, dtg: K.dtg, sw: tim(SWd), nsw: tim(SWn), nlw: tim(LWn), nswk: tim(SWnk), nlwk: tim(LWnk) };   // index i = timmen t0+i .. t0+i+1
+  ut.net = ut.nsw.map((v, i) => v + ut.nlw[i]); ut.netk = ut.nswk && ut.nlwk ? ut.nswk.map((v, i) => v + ut.nlwk[i]) : null;
+  LJ.stralSerie.set(k, ut); if (LJ.stralSerie.size > 10) LJ.stralSerie.delete(LJ.stralSerie.keys().next().value); return ut;
+}
+// nollgenomgångar i en serie [[t, v], ...] -> [{t, upp}] (upp = blir positiv)
+function ljNoll(p) { const ut = []; for (let i = 1; i < p.length; i++) { const [ta, a] = p[i - 1], [tb, b] = p[i]; if (!isFinite(a) || !isFinite(b)) continue;
+  if (((a < 0 && b >= 0) || (a >= 0 && b < 0)) && Math.max(Math.abs(a), Math.abs(b)) >= 5) ut.push({ t: ta + (tb - ta) * (-a) / (b - a), upp: b >= 0 }); } return ut; }   // < 5 W/m² runt noll = brus
+async function ljStralning(lat, lon, obs) {
+  const box = $("ljStral"); if (!box) return; const A = Astronomy, d0 = Math.floor(LJ.t / 86400e3) * 86400e3, ar = new Date(LJ.t).getUTCFullYear();
+  const W = 680, H = 300, m = { v: 46, h: 12, o: 14, n: 30 };
+  let S = null, fel = "";
+  if (LJ.stral) { box.innerHTML = "<div class='dim'>Hämtar strålning ur MEPS …</div>"; try { S = await ljStralSerie(lat, lon); } catch (e) { fel = e.message; } }
+  // teoretiska kurvor (var 10:e minut)
+  const teori = dag => { const p = []; for (let t = dag; t <= dag + 86400e3; t += 600e3) { const d = new Date(t), e = A.Equator(A.Body.Sun, d, obs, true, true), h = A.Horizon(d, obs, e.ra, e.dec, "normal"); p.push([(t - dag) / 3600e3, ljHaurwitz(h.altitude)]); } return p; };
+  const jmf = [[Date.UTC(ar, 2, 21), "21/3 · 21/9"], [Date.UTC(ar, 5, 21), "21/6"], [Date.UTC(ar, 8, 21), ""], [Date.UTC(ar, 11, 21), "21/12"]];
+  const valdT = teori(d0), jmfT = jmf.map(([d, n]) => [teori(d), n]);
+  // modellens dygn: upp till tre UTC-dygn från vald dag (eller från körningens start om vald dag ligger före)
+  const FARG = ["#dc2626", "#2563eb", "#16a34a"], dagar = [];
+  if (S) { const start = Math.max(d0, Math.floor(S.t0 / 86400e3) * 86400e3);
+    for (let k = 0; k < 3; k++) { const dag = start + k * 86400e3, sw = [], net = [], netk = [];
+      S.sw.forEach((v, i) => { const tm = S.t0 + (i + 0.5) * 3600e3; if (tm < dag || tm > dag + 86400e3) return; const x = (tm - dag) / 3600e3; sw.push([x, v]); net.push([x, S.net[i]]); if (S.netk) netk.push([x, S.netk[i]]); });
+      if (sw.length >= 3) dagar.push({ dag, sw, net, netk, farg: FARG[k] }); } }
+  // skala: "dag" = modellen och valt datum fyller diagrammet (jämförelsekurvorna klipps), "ar" = alla jämförelsedatum syns hela
+  const helAr = LJ.stralSkala === "ar" || !dagar.length;
+  let ymax = Math.max(...valdT.map(p => p[1]), ...(helAr ? jmfT.flatMap(([p]) => p.map(q => q[1])) : []), ...dagar.flatMap(d => d.sw.map(q => q[1])), 100) * (helAr ? 1 : 1.15);
+  ymax = Math.ceil(ymax / 100) * 100; let ymin = Math.min(0, ...dagar.flatMap(d => d.net.map(q => q[1]))); ymin = Math.floor(ymin / 50) * 50;
+  const X = x => m.v + x / 24 * (W - m.v - m.h), Y = v => H - m.n - (v - ymin) / (ymax - ymin) * (H - m.o - m.n);
+  const lin = (p, f, b, dash) => p.length > 1 ? "<polyline points='" + p.map(([x, v]) => X(x).toFixed(1) + "," + Y(v).toFixed(1)).join(" ") + "' fill='none' stroke='" + f + "' stroke-width='" + b + "'" + (dash ? " stroke-dasharray='" + dash + "'" : "") + "/>" : "";
+  let s = "<svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:720px;display:block' role='img' aria-label='Solinstrålning över dygnet'><defs><clipPath id='ljStrKlipp'><rect x='" + m.v + "' y='" + m.o + "' width='" + (W - m.v - m.h) + "' height='" + (H - m.o - m.n) + "'/></clipPath></defs>";
+  const steg = ymax - ymin > 600 ? 200 : 100;
+  for (let v = Math.ceil(ymin / steg) * steg; v <= ymax; v += steg) s += "<line x1='" + m.v + "' x2='" + (W - m.h) + "' y1='" + Y(v) + "' y2='" + Y(v) + "' stroke='" + (v ? "#e2e8f0" : "#475569") + "' stroke-width='" + (v ? 0.7 : 1.2) + "'/><text x='" + (m.v - 4) + "' y='" + (Y(v) + 3) + "' font-size='9' text-anchor='end' fill='#475569'>" + v + "</text>";
+  for (let h = 0; h <= 24; h += 3) s += "<line x1='" + X(h) + "' x2='" + X(h) + "' y1='" + m.o + "' y2='" + (H - m.n) + "' stroke='#f1f5f9' stroke-width='0.7'/><text x='" + X(h) + "' y='" + (H - m.n + 12) + "' font-size='9' text-anchor='middle' fill='#475569'>" + p2(h) + "Z</text>";
+  s += "<g clip-path='url(#ljStrKlipp)'>";
+  for (const [p, n] of jmfT) { s += lin(p, "#94a3b8", 1); const mx = p.reduce((b, q) => q[1] > b[1] ? q : b, [0, 0]); if (n && mx[1] > 5 && mx[1] < ymax * 0.97) s += "<text x='" + X(mx[0]) + "' y='" + (Y(mx[1]) - 3) + "' font-size='9' text-anchor='middle' fill='#64748b'>" + n + "</text>"; }
+  s += "</g>" + lin(valdT, "#0f172a", 1.6, "2 3");
+  for (const d of dagar) { s += lin(d.sw, d.farg, 2) + lin(d.net, d.farg, 1.6, "6 3");
+    for (const z of ljNoll(d.net)) s += "<circle cx='" + X(z.t) + "' cy='" + Y(0) + "' r='4' fill='" + (z.upp ? "#fff" : d.farg) + "' stroke='" + d.farg + "' stroke-width='1.6'/>"; }
+  s += "<text x='" + (m.v + 4) + "' y='" + (m.o + 8) + "' font-size='10' fill='#475569'>W/m²</text><text x='" + (W / 2) + "' y='" + (H - 4) + "' font-size='10' text-anchor='middle' fill='#475569'>UTC-dygnet</text></svg>";
+  // text
+  const kl = t => { const h = Math.floor(t), mi = Math.round((t - h) * 60); return p2(mi === 60 ? h + 1 : h) + ":" + p2(mi === 60 ? 0 : mi) + "Z"; };
+  const nollTxt = p => { const z = ljNoll(p); if (!z.length) return p.every(q => q[1] < 0) ? "negativ hela dygnet" : "positiv hela dygnet";
+    return z.map(q => (q.upp ? "blir positiv " : "blir negativ ") + kl(q.t)).join(", "); };
+  const dTxt = t => { const d = new Date(t); return VECKODAG[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+  const mj = p => { let e = 0; for (let i = 1; i < p.length; i++) e += (p[i][1] + p[i - 1][1]) / 2 * (p[i][0] - p[i - 1][0]) * 3600; return (e / 1e6).toFixed(1).replace(".", ","); };
+  let t = "<div class='ljRub'>Solinstrålning mot vågrät yta" + (dagar.length ? " <button class='sek liten' id='ljStrSkala' style='margin-left:8px'>" + (helAr ? "Skala: hela året" : "Skala: dygnen") + "</button>" : "") + "</div>" + s + "<div class='dim' style='font-size:12px'>";
+  t += "<span style='color:#0f172a'>┄</span> teoretisk vid klar himmel för valt datum " + dTxt(d0) + " (" + mj(valdT) + " MJ/m² per dygn) · <span style='color:#94a3b8'>━</span> samma för 21/3, 21/6, 21/9 och 21/12. Ingen hänsyn till moln, dis eller bergsskugga.";
+  if (dagar.length) t += "<br>MEPS " + S.dtg + ": heldragen = global strålning (solinstrålning med moln), streckad = nettostrålning (netto kortvåg + netto långvåg). Ringar = nettot blir positivt, fyllda = blir negativt.";
+  t += "</div>";
+  if (dagar.length) { t += "<table class='ljTab'><tbody>" + dagar.map(d => { const a = d.sw[0][0] - 0.5, b = d.sw[d.sw.length - 1][0] + 0.5, del = a > 0.6 || b < 23.4;
+    return "<tr><td><span style='color:" + d.farg + "'>━</span> " + dTxt(d.dag) + (del ? " <span class='dim'>(" + p2(Math.round(a)) + "–" + p2(Math.round(b)) + "Z)</span>" : "") + "</td><td>" + (del ? "<span class='dim'>delvis dygn – ingen dygnssumma</span>" : "global <b>" + mj(d.sw) + " MJ/m²</b>, netto " + mj(d.net) + " MJ/m²") + "</td><td>nettot " + nollTxt(d.net) +
+      (d.netk && d.netk.length ? "<span class='dim'> · klar himmel: " + nollTxt(d.netk) + "</span>" : "") + "</td></tr>"; }).join("") + "</tbody></table>";
+    t += "<div class='dim' style='font-size:12px'>Nettostrålningen är kortvåg in minus reflekterad (snö reflekterar mycket) plus långvåg in från moln och luft minus utstrålning från marken. När den blir negativ på eftermiddagen tar avkylningen över. Timmedel – tiderna är ungefärliga (±15 min).</div>"; }
+  else if (LJ.stral) t += "<div class='dim'>" + (fel ? "Strålningen kunde inte hämtas: " + fel : "Vald dag ligger utanför senaste MEPS-körningen (ca 2,5 dygn framåt) – bara teoretiska kurvor.") + "</div>";
+  else t += "<div class='dim' style='font-size:12px'>Tryck <b>Strålning</b> för modellens instrålning med moln och nettostrålningen de närmaste dygnen.</div>";
+  box.innerHTML = t;
+  const sk = $("ljStrSkala"); if (sk) sk.addEventListener("click", () => { LJ.stralSkala = helAr ? "dag" : "ar"; ljStralning(lat, lon, obs); });
+}
+
 function ljusLage(nytt) {
   const pa = nytt === "ljus", v = $("vyLjus"); if (!v) return; v.hidden = !pa; $("flikLjus").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("ljus", pa);
   const kt = $("kartTidLjus"); if (kt) kt.hidden = !pa;
@@ -327,7 +404,7 @@ function ljKartKlick(e) { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.
   $("ljDatum").addEventListener("change", las); $("ljKl").addEventListener("change", las);
   const kn = (id, falt, nyckel) => { const b = $(id); b.setAttribute("aria-pressed", String(LJ[falt]));
     b.addEventListener("click", () => { LJ[falt] = !LJ[falt]; lagra(nyckel, LJ[falt] ? "ja" : "nej"); b.setAttribute("aria-pressed", String(LJ[falt])); ljRitaKarta(); ljPunkt(); }); };
-  kn("ljMoln", "moln", "mt:ljusMoln"); kn("ljSno", "sno", "mt:ljusSno"); kn("ljTerr", "terr", "mt:ljusTerr");
+  kn("ljMoln", "moln", "mt:ljusMoln"); kn("ljStralKn", "stral", "mt:ljusStral"); kn("ljSno", "sno", "mt:ljusSno"); kn("ljTerr", "terr", "mt:ljusTerr");
   const bm = $("ljBM"); bm.setAttribute("aria-pressed", String(LJ.bm));
   bm.addEventListener("click", () => { LJ.bm = !LJ.bm; lagra("mt:ljusBM", LJ.bm ? "ja" : "nej"); bm.setAttribute("aria-pressed", String(LJ.bm)); LJ.bmNyck = ""; if (!LJ.bm) $("ljBMInfo").textContent = ""; ljBlackMarble(); });
   const hj = $("ljHojd"); hj.value = LJ.hojd || ""; hj.addEventListener("change", () => { LJ.hojd = Math.max(0, Math.min(9000, +hj.value.replace(",", ".") || 0)); lagra("mt:ljusHojd", String(LJ.hojd)); ljPunkt(); });
