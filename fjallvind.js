@@ -481,9 +481,11 @@ function fjSimLoop() {
 function fjSimKor() { if (FJS.paus) { fjLaraFigur(); return; } if (!FJS.kor) { FJS.kor = true; requestAnimationFrame(fjSimLoop); } }
 function fjLaraFigur() {
   if (!FJS.N) return;
-  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 680, fg = FJS.fg, Hh = fg === "bada" ? 290 : 256, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
-  let top = 0; for (let i = i0; i < i1; i++) top = Math.max(top, FJS.h[i] + FJS.b[i]); top = Math.max(1.6, top) * 1.12;
-  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (W - 40), yG = fg === "bada" ? Hh - 80 : Hh - 46, Y = y => yG - y / top * (yG - 20);
+  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 800, PW = 680, fg = FJS.fg, Hh = fg === "bada" ? 290 : 256, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
+  // energinivå (g′ = 1): överkantens höjd + fart²/2 – samma för alla luftdelar i en kolumn
+  const eN = i => FJS.b[i] + FJS.h[i] + 0.5 * Math.pow(FJS.q[i] / FJS.h[i], 2);
+  let top = 0; for (let i = i0; i < i1; i++) top = Math.max(top, FJS.h[i] + FJS.b[i], eN(i)); top = Math.max(1.6, top) * 1.1;
+  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (PW - 40), yG = fg === "bada" ? Hh - 80 : Hh - 46, Y = y => yG - y / top * (yG - 20);
   // 3/12: kontinuerlig färg efter farten högerut jämfört med ostört inflöde (hela kolumnen har samma fart i grundvattenteorin)
   const FS = [[0, [30, 64, 175]], [0.5, [59, 130, 246]], [0.85, [191, 219, 254]], [1, [241, 245, 249]], [1.3, [253, 224, 71]], [1.8, [249, 115, 22]], [2.5, [220, 38, 38]], [3.5, [126, 34, 206]]];
   const farg = r => { let k = 0; while (k < FS.length - 2 && r > FS[k + 1][0]) k++; const [a, ca] = FS[k], [b_, cb] = FS[k + 1], t = Math.max(0, Math.min(1, (r - a) / (b_ - a)));
@@ -493,12 +495,15 @@ function fjLaraFigur() {
   const fargF = r => { let k = 0; while (k < FF.length - 2 && r > FF[k + 1][0]) k++; const [a, ca] = FF[k], [b_, cb] = FF[k + 1], t = Math.max(0, Math.min(1, (r - a) / (b_ - a)));
     return "rgb(" + ca.map((v, j) => Math.round(v + (cb[j] - v) * t)).join(",") + ")"; };
   const frL = i => FJS.q[i] / FJS.h[i] / Math.sqrt(FJS.h[i]);
-  let s = "<svg viewBox='0 0 " + W + " " + Hh + "' style='width:100%;max-width:720px;display:block;background:#f8fafc;border-radius:8px' role='img' aria-label='Skikt över fjäll'>";
+  let s = "<svg viewBox='0 0 " + W + " " + Hh + "' style='width:100%;max-width:820px;display:block;background:#f8fafc;border-radius:8px' role='img' aria-label='Skikt över fjäll'>";
   for (let i = i0; i < i1; i += 1) { const j = Math.min(i + 1, i1), c = fg === "fr" ? fargF(frL(i)) : farg((FJS.q[i] / FJS.h[i]) / Fr);
     s += "<polygon points='" + [[FJS.x[i], FJS.b[i]], [FJS.x[j], FJS.b[j]], [FJS.x[j], FJS.b[j] + FJS.h[j]], [FJS.x[i], FJS.b[i] + FJS.h[i]]].map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ") + "' fill='" + c + "' stroke='" + c + "' stroke-width='1.2'/>"; }
   let lin = ""; for (let i = i0; i < i1; i++) lin += (lin ? " " : "") + X(FJS.x[i]).toFixed(1) + "," + Y(FJS.b[i] + FJS.h[i]).toFixed(1);
   s += "<polyline points='" + lin + "' fill='none' stroke='#1e3a8a' stroke-width='2.5'/>";
   s += "<line x1='" + X(FJS.vx0) + "' x2='" + X(FJS.vx1) + "' y1='" + Y(1) + "' y2='" + Y(1) + "' stroke='#1e3a8a' stroke-width='1' stroke-dasharray='5 4' opacity='0.6'/><text x='" + (X(FJS.vx0) + 4) + "' y='" + (Y(1) - 4) + "' font-size='10' fill='#1e3a8a'>ostörd höjd uppströms</text>";
+  // 2/ energilinjen: vågrät där flödet är stabilt och energin bevaras, faller i hoppet (turbulens)
+  { let el = ""; for (let i = i0; i < i1; i++) el += (el ? " " : "") + X(FJS.x[i]).toFixed(1) + "," + Y(eN(i)).toFixed(1);
+    s += "<polyline points='" + el + "' fill='none' stroke='#ea580c' stroke-width='1.6' stroke-dasharray='7 4'/><text x='" + (X(FJS.vx0) + 4) + "' y='" + (Y(eN(i0)) - 4) + "' font-size='10' fill='#ea580c'>energilinje = överkant + fart²/2g′</text>"; }
   let bg = ""; for (let i = i0; i < i1; i++) bg += " " + X(FJS.x[i]).toFixed(1) + "," + Y(FJS.b[i]).toFixed(1);
   s += "<polygon points='" + X(FJS.vx0) + "," + Y(0) + bg + " " + X(FJS.vx1) + "," + Y(0) + "' fill='#78716c'/>";
   // stabilt? största avvikelse i genomströmning inom visat område
@@ -513,13 +518,20 @@ function fjLaraFigur() {
   // båda: fart i luften + ett band under marken med lokalt Froudetal
   if (fg === "bada") { const y0 = yG + 6;     for (let i = i0; i < i1; i++) { const c = fargF(frL(i)); s += "<rect x='" + X(FJS.x[i]).toFixed(1) + "' y='" + y0 + "' width='" + (X(FJS.x[i] + FJS.dx) - X(FJS.x[i]) + 0.6).toFixed(1) + "' height='12' fill='" + c + "'/>"; }
     s += "<rect x='" + X(FJS.vx0) + "' y='" + y0 + "' width='" + (X(FJS.vx1) - X(FJS.vx0)) + "' height='12' fill='none' stroke='#94a3b8' stroke-width='0.6'/><text x='" + (X(FJS.vx0) + 4) + "' y='" + (y0 + 9) + "' font-size='9' fill='#1e293b'>Froudetal lokalt</text>"; }
-  const leg = (ly, txt, f, v) => { const lx = W - 250; s += "<text x='" + (lx - 6) + "' y='" + (ly + 8) + "' font-size='10' text-anchor='end' fill='#475569'>" + txt + "</text>";
+  const leg = (ly, txt, f, v) => { const lx = PW - 250; s += "<text x='" + (lx - 6) + "' y='" + (ly + 8) + "' font-size='10' text-anchor='end' fill='#475569'>" + txt + "</text>";
     v.forEach((w, k) => { s += "<rect x='" + (lx + k * 28) + "' y='" + ly + "' width='28' height='10' fill='" + f(w) + "' stroke='#cbd5e1' stroke-width='0.5'/><text x='" + (lx + k * 28 + 14) + "' y='" + (ly - 2) + "' font-size='9' text-anchor='middle' fill='#475569'>" + String(w).replace(".", ",") + "</text>"; }); };
   const vF = [0.25, 0.5, 0.85, 1, 1.3, 1.8, 2.5, 3.5], vR = [0.25, 0.5, 0.9, 1, 1.1, 1.6, 2.5, 4];
   if (fg === "fart") leg(Hh - 16, "fart högerut × ostört:", farg, vF);
   else if (fg === "fr") leg(Hh - 16, "lokalt Froudetal:", fargF, vR);
   else { leg(Hh - 44, "luften – fart högerut × ostört:", farg, vF); leg(Hh - 16, "bandet – lokalt Froudetal:", fargF, vR); }
-  s += "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='22' y2='" + (fg === "bada" ? yG + 18 : yG) + "' stroke='#7c3aed' stroke-width='2'/><circle cx='" + X(xp) + "' cy='" + Y(FJS.b[ip] + FJS.h[ip]) + "' r='5' fill='#7c3aed'/></svg>";
+    // stapel: energin vid den lila linjen uppdelad i lägesenergi (överkantens höjd) och rörelseenergi (fart²/2g′)
+  { const bx = PW + 18, bw = 34, eta = FJS.b[ip] + FJS.h[ip], ek = eN(ip) - eta, e0 = eN(i0);
+    s += "<line x1='" + (PW + 4) + "' x2='" + (PW + 4) + "' y1='24' y2='" + yG + "' stroke='#e2e8f0'/>";
+    s += "<rect x='" + bx + "' y='" + Y(eta) + "' width='" + bw + "' height='" + (Y(0) - Y(eta)) + "' fill='#60a5fa'/><rect x='" + bx + "' y='" + Y(eta + ek) + "' width='" + bw + "' height='" + (Y(eta) - Y(eta + ek)) + "' fill='#fb923c'/>";
+    s += "<line x1='" + (bx - 6) + "' x2='" + (bx + bw + 6) + "' y1='" + Y(e0) + "' y2='" + Y(e0) + "' stroke='#ea580c' stroke-dasharray='4 3'/><text x='" + (bx + bw + 8) + "' y='" + (Y(e0) - 2) + "' font-size='9' fill='#ea580c'>energi</text><text x='" + (bx + bw + 8) + "' y='" + (Y(e0) + 8) + "' font-size='9' fill='#ea580c'>till vänster</text>";
+    s += "<text x='" + (bx + bw / 2) + "' y='" + Math.min(Y(eta) - 3 > Y(eta + ek) + 9 ? (Y(eta) + Y(eta + ek)) / 2 + 3 : -99, 9999) + "' font-size='9' text-anchor='middle' fill='#7c2d12'>rörelse</text><text x='" + (bx + bw / 2) + "' y='" + ((Y(eta) + Y(0)) / 2 + 3) + "' font-size='9' text-anchor='middle' fill='#1e3a8a'>läge</text>";
+    s += "<text x='" + (bx + bw / 2) + "' y='" + (yG + 12) + "' font-size='9' text-anchor='middle' fill='#7c3aed'>vid lila</text><text x='" + (bx + bw / 2) + "' y='" + (yG + 22) + "' font-size='9' text-anchor='middle' fill='#7c3aed'>linjen</text>"; }
+s += "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='22' y2='" + (fg === "bada" ? yG + 18 : yG) + "' stroke='#7c3aed' stroke-width='2'/><circle cx='" + X(xp) + "' cy='" + Y(FJS.b[ip] + FJS.h[ip]) + "' r='5' fill='#7c3aed'/></svg>";
   const uMax = Math.max(...Array.from({ length: i1 - i0 }, (_, k) => FJS.q[i0 + k] / FJS.h[i0 + k] / Fr));
   let typ;
   if (S.trans) typ = "<b style='color:#dc2626'>Mot övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). När flödet har stabiliserats är det kritiskt (Fr = 1) på toppen och överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner, sedan ett hydrauliskt hopp med kraftig turbulens. Uppströms dämmer luften upp – skiktet blir tjockare än den ostörda höjden (streckad linje) och uppdämningen vandrar uppströms." ;
@@ -562,6 +574,11 @@ function fjLara() {
   <p><b>Vad styr?</b> Tre saker uppströms: hur hårt det blåser tvärs fjällen (<i>U</i>), hur stabil luften är (<i>N</i> – syns som hur tätt isentroperna ligger i tvärsnittet) och hur högt fjället reser sig över terrängen uppströms (<i>h</i>). De vägs ihop i <b>Froudetalet Fr = U/(N·h)</b>: vindens fart jämfört med hur fort en tyngdvåg kan gå i den stabila luften. Samma sak som när vatten rinner över en sten i en bäck – där lugnt, strömmande vatten kan slå över i forsande vatten och ett vattensprång.</p>
   <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge:</p>
   <p class="dim" style="font-size:13px"><b>Så tänker modellen i figuren:</b> luften ses som ett stort antal <b>lodräta kolumner</b> som färdas högerut. Varje kolumn <b>står kvar upprätt</b> hela vägen – den lutar inte och vrids inte. Inne i en kolumn går luften <b>lika fort på alla höjder</b>, från marken upp till inversionen. Det enda som ändras när kolumnen passerar fjället är <b>hur tjock den är</b> och <b>hur fort den rör sig högerut</b>. Därför räcker en färg per kolumn. Det hänger ihop: lika mycket luft ska passera varje punkt, så när kolumnen pressas ihop till ett tunnt skikt måste den gå fortare (tjocklek × fart = genomströmning). I verkligheten bromsar friktionen nära marken och vinden ändras med höjden – därför ser de riktiga tvärsnitten ovan mer komplicerade ut. Figuren visar mekanismen, inte hela verkligheten.</p>
+  <p class="dim" style="font-size:13px"><b>Varifrån kommer energin?</b> När flödet har stabiliserats gäller för varje luftdel: <b>fart²/2 + g′ · (överkantens höjd) = konstant</b>. Det är <i>överkantens</i> höjd som räknas, inte luftdelens egen – en luftdel långt ner har låg lägesenergi men högt tryck av luften ovanför, och summan blir densamma i hela kolumnen. (Det är därför hela kolumnen går lika fort.) Fjället lyfter kolumnens botten, och då finns två vägar:</p>
+  <ul class="dim" style="font-size:13px;margin-top:0">
+  <li><b>Underkritiskt – lägesenergin betalar.</b> Kolumnen tunnas och går fortare över krönet. Den rörelseenergin måste tas från lägesenergin, så <b>överkanten sjunker</b> – och eftersom botten samtidigt lyfts blir kolumnen tunnare med mer än fjällets höjd. Låg överkanten kvar på samma höjd skulle farten inte kunna ändras – men tunnare kolumn kräver högre fart. Det går inte ihop, så det fallet finns inte.</li>
+  <li><b>Överkritiskt – farten betalar.</b> Kolumnen bromsas, rörelseenergi blir lägesenergi och <b>överkanten stiger</b>; kolumnen tjocknar trots att botten lyfts.</li></ul>
+  <p class="dim" style="font-size:13px">I figuren syns det som avståndet mellan skiktets överkant och den <span style="color:#ea580c">orange streckade energilinjen</span> – det avståndet är rörelseenergin. Energilinjen ligger <b>vågrät</b> när flödet är stabilt, och <b>faller i hoppet</b> där energi försvinner i turbulens. Stapeln till höger delar upp energin vid den lila linjen i läge och rörelse. <b>Luft i luft:</b> för vatten under luft är g′ ≈ g. För ett kallt luftskikt under varmare luft är det bara densitetsskillnaden som kostar: g′ = g·Δθ/θ, ungefär 0,2 m/s² för en inversion på 5 K – runt 50 gånger mindre. Samma fysik, men det krävs mycket större sänkning av överkanten för samma fartökning: 10 → 15 m/s kräver ca 6 m för en vattenyta men ca 350 m för en sådan inversion. Därför dyker inversionen så kraftigt i lä. Det som skiljer luft från vatten är att luften ovanför också är skiktad och kan bära vågor – där tar bergsvågor och kritisk nivå vid.</p>
   <div class="pkontroller">
     <div class="falt"><label for="fjLaraFr">Froudetal uppströms: <span id="fjLaraFrV"></span></label><input id="fjLaraFr" type="range" min="0.2" max="2.2" step="0.02" value="0.5" style="width:200px"></div>
     <div class="falt"><label for="fjLaraM">Fjällets höjd (andel av skiktet): <span id="fjLaraMV"></span></label><input id="fjLaraM" type="range" min="0.02" max="0.8" step="0.01" value="0.1" style="width:200px"></div>
@@ -601,11 +618,12 @@ function fjLara() {
   // reglagen ändrar flödet medan det räknas - ingen omstart, så omställningen syns
   const upd = () => { etik(); FJS.stabil = false; FJS.ref = null; FJS.Fr = +fr.value; if (FJS.M !== +mm.value) { FJS.M = +mm.value; fjSimBerg(FJS.M); } FJS.spar = []; FJS.t = 0; fjSimKor(); };
   fr.addEventListener("input", upd); mm.addEventListener("input", upd); $("fjLaraX").addEventListener("input", () => { FJS.spar = []; fjLaraFigur(); });
-  $("fjLaraFig").addEventListener("mousemove", ev => { const sv = $("fjLaraFig").querySelector("svg"); if (!sv) return; const r = sv.getBoundingClientRect(), xv = (ev.clientX - r.left) / r.width * 680;
+  $("fjLaraFig").addEventListener("mousemove", ev => { const sv = $("fjLaraFig").querySelector("svg"); if (!sv) return; const r = sv.getBoundingClientRect(), xv = (ev.clientX - r.left) / r.width * 800; if (xv > 670) return;
     $("fjLaraX").value = Math.max(FJS.vx0, Math.min(FJS.vx1, FJS.vx0 + (xv - 20) / 640 * (FJS.vx1 - FJS.vx0))); FJS.spar = []; if (!FJS.kor) fjLaraFigur(); });
-  box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const [a, c] = b.dataset.l.split(","); fr.value = a; mm.value = c; upd(); }));
   $("fjLaraFg").value = FJS.fg; $("fjLaraFg").addEventListener("change", e => { FJS.fg = e.target.value; fjLaraFigur(); });
   const pk = $("fjLaraPaus"), pausa = p => { FJS.paus = p; pk.textContent = p ? "▶ Starta" : "⏸ Pausa"; if (!p) fjSimKor(); };
+  // lägena startar från ostört flöde – annars kan flödet fastna i förra lägets gren (hysteres)
+  box.querySelectorAll("[data-l]").forEach(b => b.addEventListener("click", () => { const [a, c] = b.dataset.l.split(","); fr.value = a; mm.value = c; etik(); fjSimStart(+a, +c, true); FJS.stabil = false; FJS.ref = null; pausa(false); }));
   pk.addEventListener("click", () => pausa(!FJS.paus));
   $("fjLaraSteg").addEventListener("click", () => { pausa(true); const t1 = FJS.t + 1; while (FJS.t < t1) fjSimSteg(); fjLaraFigur(); });
   $("fjLaraStopp").addEventListener("click", () => { pausa(true); etik(); fjSimStart(+fr.value, +mm.value, true); FJS.stabil = false; FJS.ref = null; fjLaraFigur(); });
