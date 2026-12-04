@@ -1,5 +1,5 @@
-# Modelltittaren - HAVSYTETEMPERATUR (4/12 Jakob). OSI SAF "Northern High Latitude L3 Sea and Sea Ice Surface
-# Temperature" (OSI-203-a, Metop/AVHRR, 5 km, två per dygn) ur EUMETSAT Data Store (EO:EUM:DAT:0067), lagd om till
+# Modelltittaren - HAVSYTETEMPERATUR (4/12 Jakob). OSI SAF "Global Metop Sea Surface Temperature" (OSI-201-b,
+# Metop/AVHRR, 0,05°, två per dygn) ur EUMETSAT Data Store (EO:EUM:DAT:METOP:GLB-SST-NC), Nordeuropa utklippt, lagd om till
 # MEPS-rutnätet (varannan punkt = 5 km). Sparas i R2 sst/<tid>.bin.gz (uint16, (T - 250 K) * 100, 0 = saknas/moln/land)
 # + sst/index.json. Källa: "EUMETSAT OSI SAF" (CC BY 4.0). Inloggning som satellit.py (EUMDAC_USER/EUMDAC_PW).
 import datetime as dt
@@ -17,7 +17,7 @@ import numpy as np
 E = "https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B = "s3://modelltittaren-data/"
 MS = "https://modelltittaren.metvyer.workers.dev/r2/"
 UT = "ut_sst"; RA = "ra_sst"
-SAMLING = "EO:EUM:DAT:0067"
+SAMLING = "EO:EUM:DAT:METOP:GLB-SST-NC"   # OSI-201-b Global L3C AVHRR SST 0,05° (NHL-produkten finns inte i Data Store v2)
 BEHALL = 14   # en vecka (två per dygn)
 LCC = "+proj=lcc +lat_0=63.3 +lon_0=15 +lat_1=63.3 +lat_2=63.3 +R=6371000 +units=m +no_defs"
 X0, Y0, DX, NX, NY, S = -1060084.0, -1332517.9, 2500.0, 949, 1069, 2
@@ -60,7 +60,9 @@ def las(fil):
             while f.ndim > 2: f = f[0]
             a[f > 0.15] = np.nan   # över is är det isytans temperatur - visas inte som hav
     la = np.asarray(d.variables["lat"][:], dtype=np.float64); lo = np.asarray(d.variables["lon"][:], dtype=np.float64)
-    if la.ndim == 1: lo, la = np.meshgrid(lo, la)
+    if la.ndim == 1:   # globalt lat/lon-rutnät - klipp ut Nordeuropa innan omläggningen
+        iy = np.where((la >= 48) & (la <= 76))[0]; ix = np.where((lo >= -20) & (lo <= 45))[0]
+        a = a[iy[0]:iy[-1] + 1, ix[0]:ix[-1] + 1]; lo, la = np.meshgrid(lo[ix[0]:ix[-1] + 1], la[iy[0]:iy[-1] + 1])
     t = None
     if "time" in d.variables:
         import cftime
@@ -105,7 +107,7 @@ def main():
         tider = sorted(set(gammal.get("tider", []) + [tid]))[-BEHALL:]
         for t in set(gammal.get("tider", [])) - set(tider): aws("rm", B + f"sst/{t}.bin.gz")
         idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "skala": "(T - 250 K) * 100, 0 = saknas",
-               "kalla": "EUMETSAT OSI SAF (OSI-203-a, Metop/AVHRR)", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
+               "kalla": "EUMETSAT OSI SAF (OSI-201-b, Metop/AVHRR)", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
         status = 0
     except Exception:
         logg(traceback.format_exc()[-1500:])

@@ -1,4 +1,4 @@
-# Modelltittaren - HAVSYTETEMPERATUR (4/12). OSI SAF NHL SST (OSI-203-a) ur EUMETSAT Data Store -> MEPS-rutnät -> R2 sst/.
+# Modelltittaren - HAVSYTETEMPERATUR (4/12). OSI SAF Global L3C SST (OSI-201-b) ur EUMETSAT Data Store -> MEPS-rutnät -> R2 sst/.
 # Två gånger per dygn (produkten kommer kring 00 och 12 UTC + bearbetning), för hand och vid ändring av skriptet.
 name: Havstemp
 

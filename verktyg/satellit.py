@@ -78,7 +78,13 @@ def hamta_filer(p):
         m = re.search(r"_(\d{4})\.nc$", e)
         if not m or int(m.group(1)) not in vill: continue
         mal = os.path.join(RA, os.path.basename(e)); t0 = time.time()
-        with p.open(entry=e) as f, open(mal, "wb") as g: shutil.copyfileobj(f, g)
+        for forsok in range(4):   # nedladdningen avbryts ibland - försök igen, och kontrollera att filen går att öppna
+            try:
+                with p.open(entry=e) as f, open(mal, "wb") as g: shutil.copyfileobj(f, g)
+                import netCDF4; netCDF4.Dataset(mal).close(); break
+            except Exception as ex:
+                logg(f"  remsa {int(m.group(1))}: försök {forsok + 1} misslyckades ({str(ex)[:80]})"); time.sleep(10 * (forsok + 1))
+        else: raise RuntimeError(f"remsa {int(m.group(1))} gick inte att hämta")
         logg(f"  remsa {int(m.group(1))}: {os.path.getsize(mal) / 1e6:.1f} MB på {time.time() - t0:.0f} s")
         ut.append(mal)
     return ut
