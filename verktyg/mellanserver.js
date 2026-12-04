@@ -213,11 +213,52 @@ const obsNyckel = d => "obs/" + d.getUTCFullYear() + "/" + String(d.getUTCMonth(
 // METAR (AWC json) -> kompakt: id, namn, lat, lon, tid, raw, T, Td, vind (grader, kt, by kt), sikt (m ur raw), väder, moln [[täckning, bas ft]]
 function obsMetar(m) {
   const raw = m.rawOb || "", sm = raw.match(/\s(\d{4})(?:NDV)?\s/), cav = /\sCAVOK\b/.test(raw);
-  return { id: m.icaoId, n: m.name || "", lat: m.lat, lon: m.lon, h: isFinite(m.elev) ? m.elev : undefined, t: (m.obsTime || 0) * 1000, raw,   // 1/12: h = flygplatsens höjd (m) T: m.temp, Td: m.dewp,
+  return { id: m.icaoId, n: m.name || "", lat: m.lat, lon: m.lon, h: isFinite(m.elev) ? m.elev : undefined, t: (m.obsTime || 0) * 1000, raw, T: m.temp, Td: m.dewp,   // 1/12: h = flygplatsens höjd (m); 4/12: T/Td hade hamnat i kommentaren
     dd: m.wdir === "VRB" ? null : m.wdir, ff: m.wspd, fx: m.wgst || null, vis: cav ? 9999 : sm ? +sm[1] : null, wx: m.wxString || "",
     cl: cav ? [] : (m.clouds || []).map(c => [c.cover, c.base]) , vv: /\sVV(\d{3})/.test(raw) ? +raw.match(/\sVV(\d{3})/)[1] * 100 : null };
 }
-async function obsHamta() {
+// 4/12 (Jakob "Kör"): synop även från Finland (FMI öppna WFS) och Danmark (DMI metObs, ingen nyckel sedan 2/12 2025), samma timme
+// som SMHI. Läggs i samma lista "st" med SMHI:s parameternummer (v) och k = källa, id med prefix (fi/dk) så de inte krockar.
+// Molnmängd som % (som SMHI 16), väderkod som wawa + 100 (som SMHI:s automatstationer). Fel hos FMI/DMI stoppar inte SMHI.
+const FMI_WFS = "https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::multipointcoverage&bbox=19,59,32,71";
+const FMI_PAR = ["t2m", "td", "ws_10min", "wd_10min", "wg_10min", "vis", "n_man", "p_sea", "r_1h", "wawa", "clhb"];
+const FMI_TILL = [1, 39, 4, 3, 21, 12, 16, 9, 7, 13, 36];
+async function obsFmi(H) {
+  const ut = []; const iso = new Date(H).toISOString().replace(".000", "");
+  try { const r = await fetch(FMI_WFS + "&starttime=" + iso + "&endtime=" + iso + "&parameters=" + FMI_PAR.join(","), { headers: UA }); if (!r.ok) return ut;
+    const s = await r.text(), namn = {}, pos = {};
+    for (const m of s.matchAll(/fmisid">(\d+)<\/gml:identifier>\s*<gml:name[^>]*>([^<]+)<\/gml:name>/g)) namn["n" + m[1]] = m[2];
+    for (const m of s.matchAll(/<gml:Point gml:id="point-(\d+)"[^>]*>\s*(?:<gml:name>[^<]*<\/gml:name>\s*)?<gml:pos>([-\d.]+) ([-\d.]+)/g)) pos[(+m[2]).toFixed(4) + " " + (+m[3]).toFixed(4)] = m[1];
+    const P = /<gmlcov:positions>([\s\S]*?)<\/gmlcov:positions>/.exec(s), V = /<gml:doubleOrNilReasonTupleList>([\s\S]*?)<\/gml:doubleOrNilReasonTupleList>/.exec(s);
+    if (!P || !V) return ut;
+    const pl = P[1].trim().split(/\n/), vl = V[1].trim().split(/\n/);
+    for (let i = 0; i < pl.length && i < vl.length; i++) { const p = pl[i].trim().split(/\s+/), v = vl[i].trim().split(/\s+/).map(Number), id = pos[(+p[0]).toFixed(4) + " " + (+p[1]).toFixed(4)];
+      const o = { id: "fi" + (id || i), n: namn["n" + id] || "FMI", lat: +p[0], lon: +p[1], k: "FMI", v: {} };
+      FMI_TILL.forEach((k, j) => { const x = v[j]; if (!isFinite(x)) return; o.v[k] = k === 16 ? (x > 8 ? 112.5 : x * 12.5) : k === 13 ? x + 100 : k === 7 && x < 0 ? 0 : x; });
+      if (Object.keys(o.v).length) ut.push(o); } } catch (e) {}
+  return ut;
+}
+const DMI_API = "https://opendataapi.dmi.dk/v2/metObs/collections/";
+const DMI_TILL = { temp_dry: 1, temp_dew: 39, wind_dir: 3, wind_speed: 4, wind_gust_always_past1h: 21, visibility: 12, weather: 13, cloud_cover: 16, cloud_height: 36, pressure_at_sea: 9, precip_past1h: 7 };
+async function obsDmi(H, env) {
+  const ut = [];
+  try {
+    // stationsnamn/höjd: R2 (obs/dmi_stationer.json), förnyas var 7:e dag
+    let nam = null; const ko = env && env.R2 ? await env.R2.get("obs/dmi_stationer.json") : null;
+    if (ko && Date.now() - ko.uploaded.getTime() < 7 * 864e5) nam = await ko.json();
+    if (!nam) { const r = await fetch(DMI_API + "station/items?status=Active&bbox=-8,53,16,63&limit=5000", { headers: UA }); nam = {};
+      if (r.ok) for (const f of (await r.json()).features || []) { const q = f.properties; if (!q.validTo || Date.parse(q.validTo) > Date.now()) nam[q.stationId] = [q.name, q.stationHeight]; }
+      if (env && env.R2 && Object.keys(nam).length) await env.R2.put("obs/dmi_stationer.json", JSON.stringify(nam)); }
+    const r = await fetch(DMI_API + "observation/items?datetime=" + new Date(H).toISOString().replace(".000", "") + "&bbox=-8,53,16,63&limit=20000", { headers: UA }); if (!r.ok) return ut;
+    const st = {};
+    for (const f of (await r.json()).features || []) { const q = f.properties, k = DMI_TILL[q.parameterId]; if (!k || q.value === null || !isFinite(q.value)) continue;
+      const o = st[q.stationId] || (st[q.stationId] = { id: "dk" + q.stationId, n: (nam[q.stationId] || [])[0] || "DMI " + q.stationId, h: (nam[q.stationId] || [])[1], lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], k: "DMI", v: {} });
+      o.v[k] = +q.value; }
+    for (const o of Object.values(st)) if (o.v[1] !== undefined || o.v[4] !== undefined || o.v[12] !== undefined) ut.push(o);
+  } catch (e) {}
+  return ut;
+}
+async function obsHamta(env) {
   const st = {}, t0 = Date.now(); let tid = 0;
   await Promise.all(OBS_PARAM.map(async p => {
     try { const r = await fetch(SMHI_OBS + "/parameter/" + p + "/station-set/all/period/latest-hour/data.json", { headers: UA }); if (!r.ok) return;
@@ -231,14 +272,17 @@ async function obsHamta() {
   try { const r = await fetch(AWC + "metar?bbox=" + OBS_METAR_BBOX + "&format=json&hours=2", { headers: UA }); const j = r.ok ? await r.json() : [];
     const senast = {}; for (const m of Array.isArray(j) ? j : []) if (!senast[m.icaoId] || m.obsTime > senast[m.icaoId].obsTime) senast[m.icaoId] = m;
     metar = Object.values(senast).map(obsMetar); } catch (e) {}
-  return { t: tid, hamtad: Date.now(), ms: Date.now() - t0, kalla: "SMHI öppna data (CC BY 4.0), METAR via aviationweather.gov", st: Object.values(st), metar };
+  // 4/12: FMI och DMI för samma timme som SMHI (eller senaste hela timmen om SMHI inte svarat)
+  const H = tid ? Math.floor(tid / 3600e3) * 3600e3 : Math.floor((Date.now() - 20 * 60e3) / 3600e3) * 3600e3;
+  const [fi, dk] = await Promise.all([obsFmi(H), obsDmi(H, env)]);
+  return { t: tid, hamtad: Date.now(), ms: Date.now() - t0, kalla: "SMHI öppna data (CC BY 4.0), FMI öppna data (CC BY 4.0), DMI frie data, METAR via aviationweather.gov", st: Object.values(st).concat(fi, dk), metar, fi: fi.length, dk: dk.length };
 }
 // cron var 5:e minut: mellan :40 och :59 sparas senaste timmen till R2 (om den inte redan finns och SMHI har den) - FOR ALLTID
 async function obsSamla(env) {
   if (!env.R2) return "ingen R2"; const nu = new Date(); if (nu.getUTCMinutes() < 40) return "vantar till :40";
   const d = new Date(Date.UTC(nu.getUTCFullYear(), nu.getUTCMonth(), nu.getUTCDate(), nu.getUTCHours())), nyck = obsNyckel(d);
   if (await env.R2.head(nyck)) return "fanns " + nyck;
-  const o = await obsHamta(); if (o.t < d.getTime()) return "SMHI har inte " + d.toISOString() + " an (senast " + new Date(o.t).toISOString() + ")";
+  const o = await obsHamta(env); if (o.t < d.getTime()) return "SMHI har inte " + d.toISOString() + " an (senast " + new Date(o.t).toISOString() + ")";
   const gz = await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
   await env.R2.put(nyck, gz, { httpMetadata: { contentType: "application/json", contentEncoding: "gzip" } });
   return "sparad " + nyck + " " + gz.byteLength + " B, " + o.st.length + " st + " + o.metar.length + " METAR";
@@ -805,7 +849,7 @@ export default {
       try {
         if (url.pathname === "/obs") {
           const ck = new Request("https://obs.cache/v1/senaste"); let sv = await caches.default.match(ck);
-          if (!sv) { const d = await obsHamta(); sv = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
+          if (!sv) { const d = await obsHamta(env); sv = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
           return jsonSvar(await sv.text());
         }
         if (url.pathname === "/obs/st") {

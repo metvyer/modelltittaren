@@ -46,13 +46,13 @@ function obvLandsdel(lat, lon) {
   return lat < gs ? "gl" : lat < sn ? "sv" : "no"; }
 function obvIOmr(s) {
   const o = OBV.omr; if (o === "bild") return true;
-  const se = s.typ === "s" || s.typ === "v" || (s.typ === "m" && /^ES/.test(s.id)); if (!se) return false;
+  const se = (s.typ === "s" && !(s.kalla && s.kalla !== "SMHI")) || s.typ === "v" || (s.typ === "m" && /^ES/.test(s.id)); if (!se) return false;
   return o === "se" || obvLandsdel(s.lat, s.lon) === o; }
 function obvStationer(d, smhi = OBV.smhi, metar = OBV.metar) {   // 4/12: källor kan väljas (obslager.js)
   const ut = [];
   if (smhi) for (const s of d.st || []) { const v = s.v, lag = [];
     for (const [b, n] of [[28, 29], [30, 31], [32, 33]]) if (fin(v[b]) && fin(v[n]) && v[n] > 0) lag.push([OBV_OKTA[Math.min(9, v[n])], v[b] * OBV_FT]);
-    ut.push({ typ: "s", id: s.id, n: s.n, lat: s.lat, lon: s.lon, h: s.h, T: v[1], Td: v[39], dd: v[3], ff: fin(v[4]) ? v[4] * OBV_KT : NaN, fx: fin(v[21]) ? v[21] * OBV_KT : NaN,
+    ut.push({ typ: "s", kalla: s.k || "SMHI", id: s.id, n: s.n, lat: s.lat, lon: s.lon, h: s.h, T: v[1], Td: v[39], dd: v[3], ff: fin(v[4]) ? v[4] * OBV_KT : NaN, fx: fin(v[21]) ? v[21] * OBV_KT : NaN,
       vis: v[12], wx: obvWx(v[13]), wxk: v[13], N: fin(v[16]) ? Math.round(v[16] / 12.5) : NaN, bas: fin(v[36]) ? v[36] * OBV_FT : NaN, bas15: fin(v[37]) ? v[37] * OBV_FT : NaN, lag,
       p: v[9], rr: v[7], rr15: v[14] || [], q: s.q || [] }); }
   if (metar) for (let m of d.metar || []) { if (!fin(m.lat)) continue;
@@ -215,9 +215,11 @@ function obvPlott(g, s, x, y, px, F, valdSt) {
   const r = 4.2 * px;
   if (F.vind && fin(s.dd) && fin(s.ff)) { const gb = el("g", { transform: "translate(" + x + " " + y + ") scale(" + (px * 1.15) + ")" }); vindflagga(gb, 0, 0, s.dd, s.ff, "#111"); g.appendChild(gb);
     if (F.by && fin(s.fx) && (s.fx >= s.ff + 10 || s.fx >= 25)) txt(x, y - 24 * px, "G" + Math.round(s.fx), "#7c2d12", "middle", 700); }   // 30/11: by ≥ medel + 10 kt ELLER ≥ 25 kt
-  g.appendChild(el(s.typ === "m" ? "rect" : "circle", s.typ === "m" ? { x: x - r - 1.5 * px, y: y - r - 1.5 * px, width: 2 * r + 3 * px, height: 2 * r + 3 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }
+  if (F.ram === false) { g.appendChild(el("circle", { cx: x, cy: y, r: 1.8 * px, fill: "#334155" })); }
+  else g.appendChild(el(s.typ === "m" ? "rect" : "circle", s.typ === "m" ? { x: x - r - 1.5 * px, y: y - r - 1.5 * px, width: 2 * r + 3 * px, height: 2 * r + 3 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }
     : { cx: x, cy: y, r: r + 0.8 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }));
-  if (!F.N) g.appendChild(el("circle", { cx: x, cy: y, r: 1.4 * px, fill: "#111" }));
+  if (F.ram === false) {}
+  else if (!F.N) g.appendChild(el("circle", { cx: x, cy: y, r: 1.4 * px, fill: "#111" }));
   else if (fin(s.N)) { const n = Math.min(8, s.N);
     if (s.N > 8) { g.appendChild(el("line", { x1: x - r * 0.7, y1: y - r * 0.7, x2: x + r * 0.7, y2: y + r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); g.appendChild(el("line", { x1: x - r * 0.7, y1: y + r * 0.7, x2: x + r * 0.7, y2: y - r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); }
     else if (n >= 8) g.appendChild(el("circle", { cx: x, cy: y, r, fill: "#111" }));
@@ -246,7 +248,7 @@ function obvForkl() {
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = SMHI, fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa; tredje läget ritar isobarer var 2:a hPa ur observationerna). ] efter symbolen = senaste timmen (RE).");
+  if (v === "plot") f.append("Rund = synop (SMHI, FMI Finland, DMI Danmark), fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa; tredje läget ritar isobarer var 2:a hPa ur observationerna). ] efter symbolen = senaste timmen (RE).");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
@@ -275,7 +277,7 @@ function obvNarmast(e, maxPx) {
   for (const o of OBV.ritade) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; b = o.s; } } return b;
 }
 function obvText(s) {
-  const r = [(s.typ === "m" ? "METAR " + s.id : "SMHI") + " · " + s.n];
+  const r = [(s.typ === "m" ? "METAR " + s.id : s.kalla === "FMI" ? "FMI (Finland)" : s.kalla === "DMI" ? "DMI (Danmark)" : "SMHI") + " · " + s.n];
   if (s.raw) r.push(s.raw);
   else { const lagT = (s.lag || []).map(l => l[0] + String(Math.round(l[1] / 100)).padStart(3, "0")).join(" ");
     r.push("T " + obvTal(s.T, 1) + " / Td " + obvTal(s.Td, 1) + " °C · vind " + (fin(s.dd) ? Math.round(s.dd) + "°/" : "") + obvTal(s.ff) + (fin(s.fx) ? " by " + obvTal(s.fx) : "") + " kt");
@@ -287,6 +289,7 @@ function obvText(s) {
 async function obvVisaStation(s, tyst) {
   OBV.val = { id: s.id, typ: s.typ }; const box = $("obvStation"); box.hidden = false; $("obvStNamn").textContent = (s.typ === "m" ? s.id + " " : "") + s.n; $("obvStText").textContent = obvText(s);
   if (!tyst) obvRita();
+  if (s.kalla && s.kalla !== "SMHI") { $("obvSerieSvg").textContent = ""; $("obvSerieInfo").textContent = "Tidsserie finns bara för SMHI och METAR – " + s.kalla + " visas timme för timme."; return; }   // 4/12
   const nyck = s.typ + s.id; if (OBV.serie && OBV.serie.nyck === nyck && Date.now() - OBV.serie.t < 300e3) { obvRitaSerie(); return; }
   $("obvSerieSvg").textContent = ""; $("obvSerieInfo").textContent = "Hämtar senaste dygnet …";
   try { const r = await fetch(s.typ === "m" ? OBV_URL + "/metar?id=" + s.id : OBV_URL + "/st?id=" + s.id); const j = await r.json();

@@ -6,6 +6,8 @@
 // Krockar: varje fält har en fast plats runt stationen (obvPlott), och stationer gallras så att plottarna inte överlappar -
 // rutan per station blir större ju fler fält som är tända. METAR först, sedan stationer med flest värden. Zooma in = fler.
 // Hovra nära en station (även en bortgallrad) = alla värden.
+// Stationen: med molnmängd = molncirkel (rund = synop, fyrkant = METAR), annars bara en liten prick (källan står i hovringen).
+// Synop: SMHI, FMI (Finland) och DMI (Danmark) via mellanservern från 4/12.
 // Tid: står kartan i nu eller framtid visas senaste observationerna (etikett med tid). Står kartan bakåt i tiden visas
 // timmen kartan står på ur arkivet (/obs/arkiv, sparas varje timme sedan 30/11). METAR: den senaste som gjorts SENAST
 // vid den timmen (ur samma och föregående arkivtimme) - aldrig en som kommit efter.
@@ -67,7 +69,7 @@ async function oblUppdatera() {
 function oblRita() {
   const g = $("kObvL"); if (!g) return; g.textContent = ""; OBL.ritade = [];
   if (!oblSyns()) return;
-  const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), F = oblFalt();
+  const svg = $("karta"), px = vb.w / Math.max(1, svg.clientWidth), F = { ...oblFalt() }; F.ram = !!F.N;   // 4/12 (Jakob): ring/fyrkant bara när molnmängden ritas, annars en liten prick
   // etikett uppe till höger i kartan
   if (OBL.etikett) { const e = el("text", { x: vb.x + vb.w - 6 * px, y: vb.y + 14 * px, "font-size": 11 * px, "text-anchor": "end", fill: OBL.data ? "#0f172a" : "#b45309", "font-weight": 700,
       stroke: "#fff", "stroke-width": 3 * px, "paint-order": "stroke" }); e.textContent = OBL.etikett; g.appendChild(e); }
