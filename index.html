@@ -1609,8 +1609,8 @@ function laggIn(txt, a, b, etikett) {
       for (let t = 0; t < n && a + t < M.nt; t++) for (let k = 0; k < nr; k++) { const x = v[t * nr + k]; if (x === undefined || !isFinite(x)) continue; arr[(a + t) * NIV + r1 + k] = x; har[(a + t) * NIV + r1 + k] = 1; }
       continue;
     }
-    if (typ === "u" || typ === "v" || typ === "U") {   // vind: var VIND_DT:e timme ("U" = varje timme, bara skew-T), modellnivaer var VIND_DK:e
-      const dt = typ === "U" ? 1 : VIND_DT, steg = typ === "v" ? 1 : VIND_DK, nn = Math.floor((r2 - r1) / steg) + 1, n3 = Math.floor((b - a) / dt) + 1;
+    if (typ === "u" || typ === "v" || typ === "U" || typ === "A") {   // 4/12: "A" = varje modellnivå varje timme (hodografen) · vind: var VIND_DT:e timme ("U" = varje timme, bara skew-T), modellnivaer var VIND_DK:e
+      const dt = typ === "U" || typ === "A" ? 1 : VIND_DT, steg = typ === "v" || typ === "A" ? 1 : VIND_DK, nn = Math.floor((r2 - r1) / steg) + 1, n3 = Math.floor((b - a) / dt) + 1;
       const [xn, yn, br, X, Y, H] = typ !== "v" ? ["x_wind_ml", "y_wind_ml", NIV, M.wx, M.wy, M.wHar] : ["x_wind_pl", "y_wind_pl", NTRYCK, M.px, M.py, M.pwHar];
       const vx = d[xn], vy = d[yn]; if (!vx || !vy) continue;
       for (let t = 0; t < n3 && a + t * dt < M.nt; t++) for (let k = 0; k < nn; k++) {
@@ -2484,7 +2484,7 @@ function skewKW(t) { return Math.max(0, skewK(t, VATTEN_P) - 1); }
 function skewBehov(t, timvind) {
   const k1 = skewK1(t), kw = skewKW(t); let tq = false, w = false, lw = false, gr = false;
   for (let k = k1; k < NIV; k++) if (!M.tqHar[t * NIV + k]) { tq = true; break; }
-  for (let k = NIV - 1; k >= k1; k -= VIND_DK) if (!M.wHar[t * NIV + k]) { w = true; break; }
+  for (let k = NIV - 1; k >= k1; k -= visaHodo ? 1 : VIND_DK) if (!M.wHar[t * NIV + k]) { w = true; break; }   // 4/12: hodografen vill ha alla nivåer
   if (visaVatten) for (let k = kw; k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; break; }
   if (visaGraupel) for (let k = kw; k < NIV; k++) if (!M.grHar[t * NIV + k]) { gr = true; break; }
   return { k1, kw, tq, w, lw, gr, s: !M.ytaOK[t], nagot: tq || w || lw || gr || !M.ytaOK[t] };
@@ -2496,7 +2496,8 @@ function skewDelar(a, b) {
   const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [];
   if (s) { YTA.forEach(n => v.push(n + tt + "[0]" + yx)); e.push("s"); }
   if (tq) { ["air_temperature_ml", "specific_humidity_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("T" + k1 + "-" + (NIV - 1)); }
-  if (w) { let ks = k1; const rest = (NIV - 1 - ks) % VIND_DK; if (rest) ks += rest;
+  if (w && visaHodo) { ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("A" + k1 + "-" + (NIV - 1)); }   // 4/12: alla nivåer (en punkt - lite data)
+  else if (w) { let ks = k1; const rest = (NIV - 1 - ks) % VIND_DK; if (rest) ks += rest;
     ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + ks + ":" + VIND_DK + ":" + (NIV - 1) + "]" + yx)); e.push("U" + ks + "-" + (NIV - 1)); }
   if (lw) { v.push("mass_fraction_of_cloud_condensed_water_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("W" + kw + "-" + (NIV - 1)); }
   if (gr) { v.push("mass_fraction_of_graupel_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("R" + kw + "-" + (NIV - 1)); }
@@ -2773,10 +2774,12 @@ function ritaHodograf(svg, t, X1, Y0, c, capeV, skewMark) {
   }
   // storlek: dra i nedre vänstra hörnet (ankaret är övre högra hörnet)
   const hörn = el("path", { d: "M" + (x0 + 1) + " " + (y0 + S + 33) + "l0 -14l14 14Z", fill: c("--dim"), opacity: 0.55, style: "cursor:nesw-resize" });
-  hörn.appendChild(el("title", {}, "Dra för att ändra storleken"));
+  hörn.appendChild(el("title", {}, "Dra för att ändra storleken (dubbelklick = standardstorlek)"));
+  hörn.addEventListener("dblclick", ev => { ev.stopPropagation(); hodoS = 176; lagra("mt:hodoS", "176"); ritaSkewT(); });
   hörn.addEventListener("pointerdown", ev => { ev.stopPropagation(); ev.preventDefault();
-    const hoger = x0 + S, topp = y0, M_ = svg.getScreenCTM().inverse(); let ram = 0;
-    const flytta = e => { const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(M_), ny = Math.round(Math.max(120, Math.min(420, Math.max(hoger - pt.x, pt.y - topp - 34))));
+    const M_ = svg.getScreenCTM().inverse(), st = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(M_), S0 = S; let ram = 0;
+    // 4/12: storleken följer draget snett (vänster/ner = större, höger/upp = mindre) räknat från där man tog tag
+    const flytta = e => { const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(M_), ny = Math.round(Math.max(120, Math.min(420, S0 + ((st.x - pt.x) + (pt.y - st.y)) / 2)));
       if (ny === hodoS) return; hodoS = ny; if (!ram) ram = requestAnimationFrame(() => { ram = 0; ritaSkewT(); }); };
     const slapp = () => { window.removeEventListener("pointermove", flytta); window.removeEventListener("pointerup", slapp); lagra("mt:hodoS", String(hodoS)); };
     window.addEventListener("pointermove", flytta); window.addEventListener("pointerup", slapp); });
@@ -3454,7 +3457,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
         if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); });
     }
     $("skewHodo").setAttribute("aria-pressed", String(visaHodo));
-    $("skewHodo").addEventListener("click", e => { visaHodo = !visaHodo; lagra("mt:visaHodo", visaHodo ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaHodo)); ritaSkewT(); });
+    $("skewHodo").addEventListener("click", e => { visaHodo = !visaHodo; lagra("mt:visaHodo", visaHodo ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaHodo)); if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); else ritaSkewT(); });   // 4/12: hämtar vinden på alla nivåer
     $("skewLyft").setAttribute("aria-pressed", String(visaLyft));
     $("skewLyft").addEventListener("click", e => { visaLyft = !visaLyft; lagra("mt:visaLyft", visaLyft ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaLyft)); ritaSkewT(); });
     $("skewKarta").addEventListener("click", () => document.querySelector(".kartpanel").scrollIntoView({ behavior: "smooth", block: "start" }));
