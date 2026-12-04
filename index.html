@@ -342,7 +342,8 @@ body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt { display: none !important; 
 .srrad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .srtal { display: inline-flex; align-items: center; gap: 2px; } .srtal input { width: 72px; text-align: right; } .srtal button { padding: 2px 6px; min-width: 0; }
 .srtal input::-webkit-outer-spin-button, .srtal input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .srtal input { -moz-appearance: textfield; appearance: textfield; }
-.srex { font-size: 12px; } .lank { background: none; border: none; padding: 0; color: var(--accent, #1d4ed8); text-decoration: underline; cursor: pointer; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.srex { font-size: 12px; }
+.srhjalp { font-size: 13px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; margin: 8px 0; } .srhjalp summary { cursor: pointer; } .srhjalp ul { margin: 4px 0 8px 18px; padding: 0; } .srhjalp li { margin: 2px 0; } .srhjalp code { font-size: 12px; background: #f1f5f9; padding: 0 3px; border-radius: 3px; } .lank { background: none; border: none; padding: 0; color: var(--accent, #1d4ed8); text-decoration: underline; cursor: pointer; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
 .srformel { width: 100%; box-sizing: border-box; resize: none; overflow: hidden; line-height: 1.4; padding: 4px 6px; font-family: ui-monospace, Menlo, monospace; } .srformel.felruta { border-color: #dc2626; background: #fef2f2; }
 .srfel { color: #dc2626; font-size: 12px; } .srstat { font-size: 12px; }
 .pkontroller { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
@@ -753,6 +754,36 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
       <button class="sek liten" id="srTanjAlla" title="Alla tre färgerna: från/till efter bildens 2- och 98-percentil">Tänj ut alla</button></div>
     <div class="pkontroller" id="srFarger"></div>
     <div class="pkontroller"><div class="falt"><label for="srNamn">Spara som mitt recept</label><div class="rad"><input type="text" id="srNamn" placeholder="namn" style="width:160px"><button class="sek liten" id="srSpara">Spara</button><button class="sek liten" id="srTaBort" hidden>Ta bort detta recept</button></div></div></div>
+    <details class="srhjalp"><summary><b>Så leker du med kanalerna – hur man tänker och hur formelrutan fungerar</b></summary>
+      <p><b>Grundidén.</b> En RGB-bild är tre gråskalebilder lagda i rött, grönt och blått. Varje färg får ett eget värde per punkt (formeln), som skalas om till 0–255. Där alla tre är höga blir det vitt, där alla är låga svart, och blandningarna ger färgerna. Ett recept är alltså bara: <i>vad</i> ska styra rött, grönt och blått – och <i>inom vilka gränser</i>.</p>
+      <p><b>Vad kanalerna ser.</b></p>
+      <ul>
+        <li><b>vis04, vis05, vis06</b> (blått, grönt, rött ljus) och <b>vis08, vis09</b> (nära-IR): reflekterat solljus i %. Moln och snö ljusa, hav mörkt. vis08 är ljust över växtlighet. Bara dag.</li>
+        <li><b>nir13</b> (1,38 µm): vattenångan ovanför slukar ljuset – bara höga moln (tunn cirrus) syns. <b>nir16, nir22</b>: is och snö <i>absorberar</i> här och blir mörka, vattenmoln är ljusa – skiljer is från vatten.</li>
+        <li><b>ir38</b> (3,8 µm): både värmestrålning och, på dagen, reflekterat solljus. <b>r38</b> = bara solljusdelen (räknad åt dig) – små droppar reflekterar mycket, is och stora droppar lite.</li>
+        <li><b>wv63, wv73</b>: vattenånga i övre/mellersta troposfären. Kallt (lågt värde) = fuktigt och högt, varmt = torrt (nedsjunkande luft). Ser inte marken.</li>
+        <li><b>ir87, ir97, ir105, ir123, ir133</b>: värmestrålning i K. ir105 är "fönstret" – nästan molntoppens eller markens temperatur. ir97 påverkas av ozon, ir133 av koldioxid (lägre, kallare skikt syns sämre).</li>
+      </ul>
+      <p><b>Tänk i skillnader.</b> En kanal ensam visar mest temperatur eller ljushet. Det intressanta syns i <i>skillnaden</i> mellan två kanaler som påverkas olika av samma sak:</p>
+      <ul>
+        <li><code>ir105 - ir38</code> (natt): vattendroppar strålar sämre i 3,8 µm → positivt över dimma och stratus, nära noll över klar mark och is-moln.</li>
+        <li><code>ir123 - ir105</code>: negativt för tunn cirrus och stoft/aska (de "ser" olika i 12 och 10,5 µm), nära noll för tjocka moln.</li>
+        <li><code>ir105 - ir87</code>: is-moln och vattenmoln, stoft och SO₂ skiljer sig.</li>
+        <li><code>wv63 - wv73</code>: fukten i olika höjder – torra intrång och jetströmmar.</li>
+        <li><code>nir16 - vis06</code> (dag): negativt för is och snö, positivt för vattenmoln.</li>
+      </ul>
+      <p><b>Formelrutan.</b> Skriv med kanalnamnen, tal och <code>+ - * / ^ ( )</code>. Jämförelser <code>&lt; &gt; &lt;= &gt;= ==</code> ger 1 eller 0. Funktioner: <code>sqrt</code>, <code>log</code> (10-log), <code>ln</code>, <code>exp</code>, <code>abs</code>, <code>min(a, b)</code>, <code>max(a, b)</code>, <code>pow(a, b)</code>, <code>if(villkor, då, annars)</code>, <code>clamp(v, lo, hi)</code>. Decimaltecken punkt eller komma. Formeln räknas för varje punkt; under rutan ser du min, medel, max och 2–98 %-intervallet – det säger vilka från/till som är rimliga. Fel visas i rött direkt.</p>
+      <p><b>Från, till och gamma.</b> Värdet <i>från</i> blir svart (0) och <i>till</i> full färg (255); allt däremellan linjärt. Byter du plats (från &gt; till) vänds skalan – vanligt för IR så att kalla moln blir ljusa. Gamma böjer kurvan: över 1 lyfter de mörka tonerna (mer detalj i det mörka), under 1 de ljusa. <b>Tänj ut</b> sätter från/till så att 2 % av punkterna hamnar under och 2 % över – bra första steg med en ny formel.</p>
+      <p><b>Knep.</b></p>
+      <ul>
+        <li><b>Maska:</b> <code>if(ir105 &lt; 250, 0, vis08)</code> – svart där det är kalla molntoppar, annars synligt ljus.</li>
+        <li><b>Väga ihop:</b> <code>(ir123 - ir105) + 0.5 * (ir105 - ir87)</code> – två signaler i samma färg.</li>
+        <li><b>Kvot i stället för skillnad</b> tar bort belysningen: <code>(vis08 - vis06) / max(vis08 + vis06, 1)</code> blir samma över växtlighet oavsett solhöjd.</li>
+        <li><b>Samma formel i alla tre färgerna</b> ger en gråskalebild – bra för att förstå en enda signal innan du bygger färg.</li>
+        <li><b>Börja från ett recept</b> (t.ex. Nattmikrofysik), ändra en färg i taget och se vad som händer. Spara det som blir bra under <i>Mina recept</i>.</li>
+        <li><b>Dag och natt:</b> vis/nir/r38 finns bara där solen står över horisonten (i december bara söder om ca 60–62°N mitt på dagen). Ren IR fungerar dygnet runt.</li>
+      </ul>
+    </details>
     <p class="dim" style="font-size:13px" id="srReceptTxt"></p>
     <p class="dim" style="font-size:12px" id="srStatus"></p>
     <p class="dim" style="font-size:12px">Timbilder (hel timme, drygt 1 h gamla, hämtas varje timme, senaste dygnet sparas) från MTG FCI Level 1c, alla 16 kanaler omlagda till MEPS-rutnätet (5 km). Synliga kanaler = reflektans i % korrigerad för solhöjden. Varje färg räknas som <i>värde = ((formel − från) / (till − från))<sup>1/gamma</sup></i>, begränsat till 0–1 (från &gt; till = vänd skala). Formeln kan vara en kanal, en skillnad eller ett eget uttryck med kanalnamnen (vis04 … ir133, r38 = solljusdelen av 3,8 µm), tal, + − * / ^, ( ), &lt; &gt; och sqrt, log, ln, exp, abs, min, max, pow, if(villkor, då, annars), clamp(v, lo, hi) – t.ex. <code>(ir123 − ir105) + 0.5*(ir105 − ir87)</code>. Ändra värdena med ▲▼ (Shift = ×10), piltangenterna, mushjulet eller skriv in dem. <b>Tänj ut</b> sätter från/till efter bildens 2- och 98-percentil. Egna recept sparas i webbläsaren. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
