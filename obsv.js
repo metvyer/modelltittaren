@@ -53,7 +53,7 @@ function obvStationer(d, smhi = OBV.smhi, metar = OBV.metar) {   // 4/12: källo
   if (smhi) for (const s of d.st || []) { const v = s.v, lag = [];
     for (const [b, n] of [[28, 29], [30, 31], [32, 33]]) if (fin(v[b]) && fin(v[n]) && v[n] > 0) lag.push([OBV_OKTA[Math.min(9, v[n])], v[b] * OBV_FT]);
     ut.push({ typ: "s", kalla: s.k || "SMHI", id: s.id, n: s.n, lat: s.lat, lon: s.lon, h: s.h, T: v[1], Td: v[39], dd: v[3], ff: fin(v[4]) ? v[4] * OBV_KT : NaN, fx: fin(v[21]) ? v[21] * OBV_KT : NaN,
-      vis: v[12], wx: obvWx(v[13]), wxk: v[13], N: fin(v[16]) ? Math.round(v[16] / 12.5) : NaN, bas: fin(v[36]) ? v[36] * OBV_FT : NaN, bas15: fin(v[37]) ? v[37] * OBV_FT : NaN, lag,
+      vis: v[12], wx: s.w || obvWx(v[13]), wxk: v[13], N: fin(v[16]) ? Math.round(v[16] / 12.5) : NaN, bas: fin(v[36]) ? v[36] * OBV_FT : NaN, bas15: fin(v[37]) ? v[37] * OBV_FT : NaN, lag,
       p: v[9], rr: v[7], rr15: v[14] || [], q: s.q || [] }); }
   if (metar) for (let m of d.metar || []) { if (!fin(m.lat)) continue;
     if (!fin(m.T) && m.raw) { const tt = / (M?\d\d)\/(M?\d\d)? /.exec(m.raw), tal = x => x ? (x[0] === "M" ? -1 : 1) * +x.replace("M", "") : NaN;   // 4/12: mellanservern skickar inte T/Td för METAR - läs ur texten
@@ -256,7 +256,7 @@ function obvForkl() {
   if (v === "spr") ["< 1 °C", "1–2", "2–3", "3–5", "5–10", "≥ 10"].forEach((t, i) => rad(OBV_SKALA.spr[i][1], t));
   if (v === "rr") ["0,05–0,5 mm", "0,5–1", "1–2", "2–5", "≥ 5"].forEach((t, i) => rad(OBV_SKALA.rr[i + 1][1], t));
   if (v === "wx") [["#16a34a", "regn/duggregn"], ["#2563eb", "snö"], ["#dc2626", "underkylt"], ["#a21caf", "åska/hagel"], ["#eab308", "dimma/dis"], ["#6b7280", "övrigt"]].forEach(x => rad(x[0], x[1]));
-  if (v === "plot") f.append("Rund = synop (SMHI, FMI Finland, DMI Danmark), fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa; tredje läget ritar isobarer var 2:a hPa ur observationerna). ] efter symbolen = senaste timmen (RE).");
+  if (v === "plot") f.append("Rund = synop (SMHI, FMI Finland, DMI Danmark, Estland, IMGW Polen, DWD Tyskland/Baltikum, LHMT Litauen), fyrkant = METAR. T röd (uppe vänster), Td grön, molnbas i hft (nere höger, blå under 1000 ft, röd under 400 ft), sikt i km + vädersymbol + väder under, tryck uppe höger (knappen Tryck; SMHI QFF, METAR QNH, tre sista siffrorna i tiondels hPa; tredje läget ritar isobarer var 2:a hPa ur observationerna). ] efter symbolen = senaste timmen (RE).");
 }
 let obvTimer = 0; const obvRitaSnart = () => { clearTimeout(obvTimer); obvTimer = setTimeout(obvRita, 60); };
 
@@ -284,8 +284,10 @@ function obvNarmast(e, maxPx) {
   if (!OBV.ritade) return null; const p = kartPunkt(e), px = vb.w / Math.max(1, $("karta").clientWidth); let b = null, bd = (maxPx || 16) * px;
   for (const o of OBV.ritade) { const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < bd) { bd = d; b = o.s; } } return b;
 }
+// 4/12: synopkällor utanför Sverige (mellanservern + GitHub-jobbet synop_ext.py)
+const OBV_KALLNAMN = { SMHI: "SMHI", FMI: "FMI (Finland)", DMI: "DMI (Danmark)", EE: "Keskkonnaagentuur (Estland)", IMGW: "IMGW (Polen)", DWD: "DWD-synop (Tyskland/Baltikum)", LHMT: "LHMT (Litauen)" };
 function obvText(s) {
-  const r = [(s.typ === "m" ? "METAR " + s.id : s.kalla === "FMI" ? "FMI (Finland)" : s.kalla === "DMI" ? "DMI (Danmark)" : "SMHI") + " · " + s.n];
+  const r = [(s.typ === "m" ? "METAR " + s.id : OBV_KALLNAMN[s.kalla] || s.kalla || "SMHI") + " · " + s.n];
   if (s.raw) r.push(s.raw);
   else { const lagT = (s.lag || []).map(l => l[0] + String(Math.round(l[1] / 100)).padStart(3, "0")).join(" ");
     r.push("T " + obvTal(s.T, 1) + " / Td " + obvTal(s.Td, 1) + " °C · vind " + (fin(s.dd) ? Math.round(s.dd) + "°/" : "") + obvTal(s.ff) + (fin(s.fx) ? " by " + obvTal(s.fx) : "") + " kt");

@@ -1,0 +1,33 @@
+# Modelltittaren - SYNOP UTANFÖR NORDEN (4/12). DWD Open Data (Tyskland, Polen, Baltikum) och LHMT (Litauen) -> R2 obs/ext/.
+# Varje timme strax efter att DWD lagt ut timmen (ca :43), för hand och vid ändring av skriptet.
+name: Synop
+
+on:
+  schedule:
+    - cron: "52 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["verktyg/synop_ext.py", "verktyg/synop_stationer.json", ".github/workflows/synop.yml"]
+
+concurrency:
+  group: synop
+  cancel-in-progress: false
+
+jobs:
+  synop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Synop
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: python verktyg/synop_ext.py

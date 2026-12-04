@@ -258,6 +258,50 @@ async function obsDmi(H, env) {
   } catch (e) {}
   return ut;
 }
+// 4/12 (Jakob "Kör 1 och 2 och 3"): Estland (Keskkonnaagentuur, en XML med ca 150 stationer, 10 min efter hel timme) och Polen
+// (IMGW, ett JSON-anrop, ca 60 synopstationer; bara T, fukt, vind, tryck, nederbörd - koordinater ur R2 obs/synop_stationer.json).
+// Daggpunkt ur T och relativ fukt (Magnus) där den saknas.
+const EE_XML = "https://www.ilmateenistus.ee/ilma_andmed/xml/observations.php", IMGW = "https://danepubliczne.imgw.pl/api/data/synop";
+const tdUr = (T, RH) => { if (!isFinite(T) || !isFinite(RH) || RH <= 0) return undefined; const a = Math.log(RH / 100) + 17.62 * T / (243.12 + T); return Math.round(243.12 * a / (17.62 - a) * 10) / 10; };
+const EE_WX = [[/thunder/i, "TS"], [/glaze|freezing rain/i, "FZRA"], [/hail/i, "GR"], [/heavy snow/i, "+SN"], [/light snow shower/i, "-SHSN"], [/snow shower/i, "SHSN"], [/light snow/i, "-SN"], [/snowfall|snow/i, "SN"],
+  [/sleet/i, "RASN"], [/heavy shower|heavy rain/i, "+RA"], [/light shower/i, "-SHRA"], [/shower/i, "SHRA"], [/light rain/i, "-RA"], [/rain/i, "RA"], [/drizzle/i, "DZ"], [/fog/i, "FG"], [/mist/i, "BR"], [/haze/i, "HZ"], [/blowing snow|drifting/i, "BLSN"]];
+async function obsEe() {
+  const ut = [];
+  try { const r = await fetch(EE_XML, { headers: UA }); if (!r.ok) return ut; const s = await r.text();
+    for (const m of s.matchAll(/<station>([\s\S]*?)<\/station>/g)) { const b = m[1], f = n => { const x = new RegExp("<" + n + ">([^<]*)</" + n + ">").exec(b); return x ? x[1].trim() : ""; }, nr = n => { const x = f(n); return x === "" ? undefined : +x; };
+      const lat = nr("latitude"), lon = nr("longitude"); if (!isFinite(lat) || !isFinite(lon)) continue;
+      const v = {}, T = nr("airtemperature"), RH = nr("relativehumidity"), vis = nr("visibility");
+      if (isFinite(T)) v[1] = T; const td = tdUr(T, RH); if (td !== undefined) v[39] = td;
+      for (const [n, k] of [["winddirection", 3], ["windspeed", 4], ["windspeedmax", 21], ["airpressure", 9], ["precipitations", 7]]) { const x = nr(n); if (isFinite(x)) v[k] = x; }
+      if (isFinite(vis)) v[12] = vis * 1000;
+      if (!Object.keys(v).length) continue;
+      const fen = f("phenomenon"), w = (EE_WX.find(q => q[0].test(fen)) || [])[1];
+      ut.push({ id: "ee" + f("name").replace(/[^A-Za-z0-9]/g, "").slice(0, 20), n: f("name"), lat, lon, k: "EE", wmo: f("wmocode") || undefined, v, w }); } } catch (e) {}
+  return ut;
+}
+async function obsImgw(env) {
+  const ut = [];
+  try { const [r, ko] = await Promise.all([fetch(IMGW, { headers: UA }), env && env.R2 ? env.R2.get("obs/synop_stationer.json") : null]); if (!r.ok || !ko) return ut;
+    const tab = await ko.json();
+    for (const x of await r.json()) { const p = tab[x.id_stacji]; if (!p) continue; const n = k => x[k] === null || x[k] === "" || x[k] === undefined ? undefined : +x[k];
+      const v = {}, T = n("temperatura"); if (isFinite(T)) v[1] = T; const td = tdUr(T, n("wilgotnosc_wzgledna")); if (td !== undefined) v[39] = td;
+      for (const [q, k] of [["kierunek_wiatru", 3], ["predkosc_wiatru", 4], ["cisnienie", 9], ["suma_opadu", 7]]) { const y = n(q); if (isFinite(y)) v[k] = y; }
+      ut.push({ id: "pl" + x.id_stacji, n: x.stacja, lat: p[1], lon: p[2], h: p[3], k: "IMGW", wmo: x.id_stacji, v }); } } catch (e) {}
+  return ut;
+}
+// Stationer från GitHub-jobbet (DWD: Tyskland, Polen, Baltikum; LHMT: Litauen) läggs till när sidan frågar - R2 obs/ext/<timme>.json.
+// Dubbletter bort: samma WMO-nummer eller inom ca 3 km från en station som redan finns. IMGW-stationer som DWD också har tas bort
+// (DWD har sikt och moln). Tyst om filen saknas.
+async function obsExt(env, d) {
+  if (!env || !env.R2 || !d || !d.t) return d;
+  try { const t = new Date(Math.floor(d.t / 3600e3) * 3600e3), nyck = t.getUTCFullYear() + String(t.getUTCMonth() + 1).padStart(2, "0") + String(t.getUTCDate()).padStart(2, "0") + String(t.getUTCHours()).padStart(2, "0");
+    const o = await env.R2.get("obs/ext/" + nyck + ".json"); if (!o) return d; const e = await o.json();
+    const bas = (d.st || []).filter(s => s.k !== "IMGW"), wmo = new Set(bas.map(s => s.wmo).filter(Boolean)), nara = (a, L) => L.some(b => Math.abs(a.lat - b.lat) < 0.03 && Math.abs(a.lon - b.lon) < 0.05);
+    const ny = []; for (const s of e.st || []) { const w = s.k === "DWD" ? s.id.slice(2) : null; if ((w && wmo.has(w)) || nara(s, bas) || nara(s, ny)) continue; if (w) s.wmo = w; ny.push(s); }
+    const dwdW = new Set(ny.map(s => s.wmo).filter(Boolean)), imgw = (d.st || []).filter(s => s.k === "IMGW" && !dwdW.has(s.wmo));
+    return { ...d, st: bas.concat(imgw, ny), ext: ny.length, kalla: d.kalla + ", DWD Open Data, LHMT" };
+  } catch (e) { return d; }
+}
 async function obsHamta(env) {
   const st = {}, t0 = Date.now(); let tid = 0;
   await Promise.all(OBS_PARAM.map(async p => {
@@ -274,8 +318,8 @@ async function obsHamta(env) {
     metar = Object.values(senast).map(obsMetar); } catch (e) {}
   // 4/12: FMI och DMI för samma timme som SMHI (eller senaste hela timmen om SMHI inte svarat)
   const H = tid ? Math.floor(tid / 3600e3) * 3600e3 : Math.floor((Date.now() - 20 * 60e3) / 3600e3) * 3600e3;
-  const [fi, dk] = await Promise.all([obsFmi(H), obsDmi(H, env)]);
-  return { t: tid, hamtad: Date.now(), ms: Date.now() - t0, kalla: "SMHI öppna data (CC BY 4.0), FMI öppna data (CC BY 4.0), DMI frie data, METAR via aviationweather.gov", st: Object.values(st).concat(fi, dk), metar, fi: fi.length, dk: dk.length };
+  const [fi, dk, ee, pl] = await Promise.all([obsFmi(H), obsDmi(H, env), obsEe(), obsImgw(env)]);
+  return { t: tid, hamtad: Date.now(), ms: Date.now() - t0, kalla: "SMHI öppna data (CC BY 4.0), FMI öppna data (CC BY 4.0), DMI frie data, Keskkonnaagentuur, IMGW-PIB, METAR via aviationweather.gov", st: Object.values(st).concat(fi, dk, ee, pl), metar, fi: fi.length, dk: dk.length, ee: ee.length, pl: pl.length };
 }
 // cron var 5:e minut: mellan :40 och :59 sparas senaste timmen till R2 (om den inte redan finns och SMHI har den) - FOR ALLTID
 async function obsSamla(env) {
@@ -849,7 +893,7 @@ export default {
       try {
         if (url.pathname === "/obs") {
           const ck = new Request("https://obs.cache/v1/senaste"); let sv = await caches.default.match(ck);
-          if (!sv) { const d = await obsHamta(env); sv = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
+          if (!sv) { const d = await obsExt(env, await obsHamta(env)); sv = new Response(JSON.stringify(d), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } }); ctx.waitUntil(caches.default.put(ck, sv.clone())); }
           return jsonSvar(await sv.text());
         }
         if (url.pathname === "/obs/st") {
@@ -874,7 +918,8 @@ export default {
           const o = await env.R2.get("obs/" + t.slice(0, 4) + "/" + t.slice(4, 6) + "/" + t.slice(6, 8) + "/" + t.slice(8, 10) + ".json.gz");
           if (!o) return new Response("{}", { status: 404, headers: { ...cors, "Content-Type": "application/json" } });
           const txt = await new Response(o.body.pipeThrough(new DecompressionStream("gzip"))).text();
-          return jsonSvar(txt, { "Cache-Control": "public, max-age=86400" });
+          let d; try { d = await obsExt(env, JSON.parse(txt)); } catch (e) { return jsonSvar(txt, { "Cache-Control": "public, max-age=3600" }); }   // 4/12: + DWD/LHMT ur GitHub-jobbet
+          return jsonSvar(JSON.stringify(d), { "Cache-Control": "public, max-age=" + (Date.now() - d.t > 30 * 3600e3 ? 86400 : 1800) });
         }
         if (url.pathname === "/obs/arkivlista") {
           if (!env.R2) return jsonSvar("[]");
