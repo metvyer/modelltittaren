@@ -4,7 +4,7 @@
 # om dem till MEPS-rutnätet (Lambert, varannan punkt = 5 km). Varje kanal sparas för sig som ljustemperatur
 # (uint16, (T - 150 K) * 100, 0 = saknas, gzip) i R2 sat/<tid>/<kanal>.bin.gz + sat/index.json. Sidan blandar RGB själv.
 # Nycklar: GitHub-hemligheterna EUMETSAT_KEY och EUMETSAT_SECRET (aldrig i koden).
-# Källa att ange: "Innehåller modifierad EUMETSAT Meteosat-data <år>".
+# Källa att ange: "Innehåller modifierad EUMETSAT Meteosat-data <år>". Kontot måste ha godkänt licensen "Meteosat > 1 hr latency" (annars 403).
 import datetime as dt
 import gzip
 import json
