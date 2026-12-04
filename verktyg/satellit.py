@@ -30,7 +30,7 @@ KANALER = [("vis04", "vis_04"), ("vis05", "vis_05"), ("vis06", "vis_06"), ("vis0
 SOL = {"vis04", "vis05", "vis06", "vis08", "vis09", "nir13", "nir16", "nir22"}
 REMSOR = os.environ.get("REMSOR", "34-40")   # vilka remsor (1-40, söder -> norr) som behövs för MEPS-området
 BEHALL = 24   # antal scener som ligger kvar i index
-FORDROJ = int(os.environ.get("FORDROJ", "65"))   # minuter efter scenens slut innan den räknas som > 1 h
+FORDROJ = int(os.environ.get("FORDROJ", "150"))   # minuter efter scenens slut innan den räknas som > 1 h
 
 # MEPS-rutnätet (samma som forhamta.LCC), varannan punkt
 LCC = "+proj=lcc +lat_0=63.3 +lon_0=15 +lat_1=63.3 +lat_2=63.3 +R=6371000 +units=m +no_defs"
@@ -54,8 +54,8 @@ def hitta_scen(ds):
     """Senaste scen som börjar på hel timme (Core). Letar bakåt upp till 4 h."""
     coll = ds.get_collection(SAMLING)
     nu = dt.datetime.utcnow()
-    prods = list(coll.search(dtstart=nu - dt.timedelta(hours=4), dtend=nu))
-    logg(f"{len(prods)} scener senaste 4 h")
+    prods = list(coll.search(dtstart=nu - dt.timedelta(hours=6), dtend=nu))
+    logg(f"{len(prods)} scener senaste 6 h")
     hel = []
     for p in prods:
         t = p.sensing_start
