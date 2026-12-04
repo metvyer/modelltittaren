@@ -78,7 +78,7 @@ function srRecept(id) {
 }
 function srEtiketter() { for (let c = 0; c < 3; c++) { const e = /^(vis|nir)/.test($("srU" + c).value) ? " %" : " K"; $("srMinV" + c).textContent = $("srMin" + c).value + e; $("srMaxV" + c).textContent = $("srMax" + c).value + e; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
 async function srSlaPa(pa) {
-  SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa;
+  SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa; document.body.classList.toggle("srpa", pa);   // döljer EUMETView-bilden under
   if (!pa) { const g = $("kSatRGB"); if (g) g.textContent = ""; return; }
   if (!SR.idx) await srLasIndex();
   await srLasScen();

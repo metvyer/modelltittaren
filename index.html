@@ -337,6 +337,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 @media (max-width: 860px) { body.p .arbete, body.m0 .arbete { grid-template-columns: minmax(0, 1fr); } }
 #vyP[hidden], #vyTH[hidden] { display: none; }
 body:not(.sat) #srRad, body:not(.sat) #srPanel { display: none !important; }
+body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt { display: none !important; }
 .srfarg { display: flex; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pkontroller { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .pkontroller .rad { display: flex; gap: 6px; align-items: center; }
@@ -3324,8 +3325,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1300"></script>
 <script src="rymd.js?v=20261203-1700"></script>
-<script src="satrgb.js?v=20261204-1340"></script>
-<script src="hav.js?v=20261204-1400"></script>
+<script src="satrgb.js?v=20261204-1430"></script>
+<script src="hav.js?v=20261204-1420"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
