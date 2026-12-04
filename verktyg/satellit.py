@@ -25,6 +25,7 @@ SAMLING = "EO:EUM:DAT:0662"   # FCI L1c FDHSI full disk (2 km IR, 1 km VIS)
 KANALER = [("ir38", "ir_38"), ("ir105", "ir_105"), ("ir123", "ir_123")]   # (filnamn, satpy-namn)
 REMSOR = os.environ.get("REMSOR", "34-40")   # vilka remsor (1-40, söder -> norr) som behövs för MEPS-området
 BEHALL = 24   # antal scener som ligger kvar i index
+FORDROJ = int(os.environ.get("FORDROJ", "65"))   # minuter efter scenens slut innan den räknas som > 1 h
 
 # MEPS-rutnätet (samma som forhamta.LCC), varannan punkt
 LCC = "+proj=lcc +lat_0=63.3 +lon_0=15 +lat_1=63.3 +lat_2=63.3 +R=6371000 +units=m +no_defs"
@@ -53,7 +54,9 @@ def hitta_scen(ds):
     hel = []
     for p in prods:
         t = p.sensing_start
-        if t.minute < 10:   # första upprepningen i timmen (startar ca hh:00)
+        slut = getattr(p, "sensing_end", None) or t + dt.timedelta(minutes=10)
+        # första upprepningen i timmen (startar ca hh:00), och minst 1 h gammal - färskare kräver licensen "< 1 hr latency" (403)
+        if t.minute < 10 and nu - slut > dt.timedelta(minutes=FORDROJ):
             hel.append((t, p))
     hel.sort(key=lambda x: x[0])
     return hel
