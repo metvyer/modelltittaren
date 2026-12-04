@@ -13,7 +13,7 @@
     { k: "geo", namn: "🗺 Geodata", el: [omr("geoKnapp")], knapp: "geoKnapp" },
     { k: "kam", namn: "📷 Kameror", el: ["kamKnapp"], knapp: "kamKnapp" },
     { k: "vvis", namn: "🛣 Vägväder", el: ["vvisKnapp", "vvisPar", "vvisH"], knapp: "vvisKnapp" },
-    { k: "obl", namn: "🌡 Observationer", el: ["oblKnapp", "oblKonf", "oblKalla", "oblEgen"], knapp: "oblKnapp" },   // 4/12 (obslager.js)
+    { k: "obl", namn: "🌡 Observationer", el: ["oblKnapp", "oblKonf", "oblKalla", "oblStorlek", "oblEgen"], knapp: "oblKnapp" },   // 4/12 (obslager.js)
     { k: "konrad", namn: "⚡ KONRAD3D", el: ["konradKnapp"], knapp: "konradKnapp" },
     { k: "qff", namn: "〰 Isobarer", el: ["qffKnapp", "qffSteg"], knapp: "qffKnapp" },
     { k: "terr", namn: "▲ Terräng", el: ["terrLage"], sel: "terrLage" }

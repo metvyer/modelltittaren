@@ -21,8 +21,8 @@ const OBL_KONF = {
 const OBL_FALT = [["T", "T"], ["Td", "Td"], ["spr", "T−Td"], ["vind", "Vind"], ["by", "By"], ["N", "Molnmängd"], ["vis", "Sikt"], ["wx", "Väder"], ["bas", "Molnbas"], ["p", "Tryck"], ["rr", "Nederbörd"]];
 let OBL = (() => { let o = {}; try { o = JSON.parse(lasa("mt:obl") || "{}"); } catch (e) {}
   return { pa: o.pa === true, konf: OBL_KONF[o.konf] ? o.konf : "full", kalla: ["bada", "smhi", "metar"].includes(o.kalla) ? o.kalla : "bada",
-    egen: Array.isArray(o.egen) ? o.egen : ["T", "vind", "vis", "bas"], senaste: null, senT: 0, arkiv: new Map(), ritade: [], data: null, etikett: "", tim: 0 }; })();
-const oblSpara = () => lagra("mt:obl", JSON.stringify({ pa: OBL.pa, konf: OBL.konf, kalla: OBL.kalla, egen: OBL.egen }));
+    egen: Array.isArray(o.egen) ? o.egen : ["T", "vind", "vis", "bas"], storlek: [0.7, 1, 1.3].includes(o.storlek) ? o.storlek : 1, senaste: null, senT: 0, arkiv: new Map(), ritade: [], data: null, etikett: "", tim: 0 }; })();
+const oblSpara = () => lagra("mt:obl", JSON.stringify({ pa: OBL.pa, konf: OBL.konf, kalla: OBL.kalla, egen: OBL.egen, storlek: OBL.storlek }));
 const oblFalt = () => { if (OBL.konf !== "egen") return OBL_KONF[OBL.konf].F; const F = {}; for (const k of OBL.egen) F[k] = k === "wx" ? "bada" : 1; return F; };
 const oblSyns = () => OBL.pa && typeof lage !== "undefined" && lage !== "obsv";
 const oblNyckel = t => { const d = new Date(t); return d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCDate()) + p2(d.getUTCHours()); };
@@ -82,9 +82,10 @@ function oblRita() {
   // plottens utbredning (skärmpixlar) efter tända fält -> gallring utan överlapp
   const vindR = F.vind ? 28 : 0, txtV = F.T || F.Td ? 36 : 0, txtH = F.p || F.bas || F.rr || F.spr ? 38 : 0, rad = F.vis || F.wx;
   const V = Math.max(8, txtV, vindR), Hh = Math.max(8, txtH, vindR), U = Math.max(8, F.by ? 30 : 0, vindR, F.T || F.p || (F.spr && !F.p) ? 15 : 0), N_ = Math.max(8, rad ? 26 : 0, vindR, F.Td || F.bas ? 15 : 0, F.spr && F.p && F.rr ? 31 : 0);
-  const DX = (V + Hh) * px, DY = (U + N_) * px, vald = [];
+  const enda = !F.ram && !F.vind && ["T", "Td", "spr", "vis", "wx", "bas", "p", "rr"].filter(k => F[k]).length === 1;   // ett fält mitt på stationen
+  const ps = px * OBL.storlek, DX = (enda ? 28 : V + Hh) * ps, DY = (enda ? 14 : U + N_) * ps, vald = [];   // 4/12: Storlek (liten/normal/stor) skalar plotten och gallringsrutan   // 4/12: Storlek (liten/normal/stor) skalar plotten och gallringsrutan
   for (const o of syns) { if (vald.some(q => Math.abs(q.x - o.x) < DX && Math.abs(q.y - o.y) < DY)) continue; vald.push(o); }
-  for (const { s, x, y } of vald) obvPlott(g, s, x, y, px, F, false);
+  for (const { s, x, y } of vald) obvPlott(g, s, x, y, ps, F, false);
   OBL.ritade = vald;
 }
 const oblRitaSnart = () => { clearTimeout(OBL.tim); OBL.tim = setTimeout(oblUppdatera, 250); };
@@ -98,15 +99,17 @@ function oblTips(e) {
   visaKTips(obvText(b) + (hr ? "\n" + hr : "") + "\n" + OBL.etikett, e.clientX + 14, e.clientY + 14); return true;
 }
 (function oblInit() {
-  const b = $("oblKnapp"), k = $("oblKonf"), q = $("oblKalla"), eg = $("oblEgen"); if (!b || !k) return;
+  const b = $("oblKnapp"), k = $("oblKonf"), q = $("oblKalla"), eg = $("oblEgen"), sz = $("oblStorlek"); if (!b || !k) return;
+  sz.value = String(OBL.storlek);
   for (const [id, x] of Object.entries(OBL_KONF)) k.add(new Option(x.namn, id)); k.value = OBL.konf; q.value = OBL.kalla;
   for (const [id, t] of OBL_FALT) { const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.checked = OBL.egen.includes(id);
     c.addEventListener("change", () => { OBL.egen = OBL_FALT.map(f => f[0]).filter(f => eg.querySelector("input[data-f='" + f + "']").checked); oblSpara(); oblRita(); });
     c.dataset.f = id; l.append(c, " " + t); eg.appendChild(l); }
-  const visa = () => { b.setAttribute("aria-pressed", String(OBL.pa)); b.hidden = lage === "obsv"; k.hidden = q.hidden = !OBL.pa || b.hidden; eg.hidden = k.hidden || OBL.konf !== "egen"; };
+  const visa = () => { b.setAttribute("aria-pressed", String(OBL.pa)); b.hidden = lage === "obsv"; k.hidden = q.hidden = sz.hidden = !OBL.pa || b.hidden; eg.hidden = k.hidden || OBL.konf !== "egen"; };
   b.addEventListener("click", () => { OBL.pa = !OBL.pa; oblSpara(); visa(); if (OBL.pa) oblHamtaSenaste(true).then(oblUppdatera); else oblUppdatera(); });
   k.addEventListener("change", () => { OBL.konf = k.value; oblSpara(); visa(); oblRita(); });
   q.addEventListener("change", () => { OBL.kalla = q.value; oblSpara(); oblRita(); });
+  sz.addEventListener("change", () => { OBL.storlek = +sz.value; oblSpara(); oblRita(); });
   visa();
   const svg = $("karta"); if (svg) new MutationObserver(() => { clearTimeout(OBL.zt); OBL.zt = setTimeout(oblRita, 200); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
   // flikbyte och kartans tid (samma tidsrutor som qff.js lyssnar på)

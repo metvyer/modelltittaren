@@ -212,6 +212,14 @@ function obvPlott(g, s, x, y, px, F, valdSt) {
   const fs = 10.5 * px, txt = (x, y, t, farg, anchor, vikt_) => { if (!t) return; const e = el("text", { x, y, "font-size": fs, "text-anchor": anchor || "start", fill: farg, "font-weight": vikt_ || 600, stroke: "#fff", "stroke-width": 2.6 * px, "paint-order": "stroke" }); e.textContent = t; g.appendChild(e); return e; };
   // stationsplott: molncirkel i mitten, hulling, T (uppe vanster), Td (nere vanster), vader (mitten vanster), sikt (under),
   // molnbas + mangd (nere hoger), tryck (uppe hoger), nederbord (under hoger). METAR = fyrkant runt cirkeln.
+  // 4/12 (Jakob): bara ETT fält och ingen vind/molncirkel -> värdet skrivs mitt på stationen, ingen prick
+  const enda = ["T", "Td", "spr", "vis", "wx", "bas", "p", "rr"].filter(k => F[k]);
+  if (F.ram === false && !F.vind && enda.length === 1) { const k = enda[0];
+    if (k === "wx") { if (s.wx) { if (F.wx !== "text") obvWxSym(g, x, y, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, "#1d4ed8")); else txt(x, y + 3.5 * px, s.wx, "#1d4ed8", "middle"); } return; }
+    const t = k === "T" || k === "Td" ? obvTal(s[k], 1) : k === "spr" ? (fin(s.T) && fin(s.Td) ? obvTal(s.T - s.Td, 1) : "") : k === "vis" ? obvKm(s.vis) : k === "p" ? (fin(s.p) ? String(Math.round(s.p * 10) % 1000).padStart(3, "0") : "")
+      : k === "rr" ? (s.rr > 0 ? obvTal(s.rr, 1) : "") : obvVarde(s, "bas");
+    const f = k === "T" ? (s.T < 0 ? "#2563eb" : "#dc2626") : k === "Td" ? "#15803d" : k === "vis" ? (s.vis < 1500 ? "#dc2626" : s.vis < 5000 ? "#c2410c" : "#111") : k === "bas" ? (s.bas < 400 ? "#dc2626" : s.bas < 1000 ? "#1d4ed8" : "#334155") : k === "rr" ? "#15803d" : "#334155";
+    txt(x, y + 3.5 * px, t, f, "middle"); return; }
   const r = 4.2 * px;
   if (F.vind && fin(s.dd) && fin(s.ff)) { const gb = el("g", { transform: "translate(" + x + " " + y + ") scale(" + (px * 1.15) + ")" }); vindflagga(gb, 0, 0, s.dd, s.ff, "#111"); g.appendChild(gb);
     if (F.by && fin(s.fx) && (s.fx >= s.ff + 10 || s.fx >= 25)) txt(x, y - 24 * px, "G" + Math.round(s.fx), "#7c2d12", "middle", 700); }   // 30/11: by ≥ medel + 10 kt ELLER ≥ 25 kt
