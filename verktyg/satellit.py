@@ -85,6 +85,8 @@ def hamta_filer(p):
 
 
 def till_meps(filer):
+    import dask
+    dask.config.set(scheduler="synchronous")   # netCDF4/HDF5 tål inte flera trådar ("NetCDF: HDF error")
     from satpy import Scene
     from pyresample.geometry import AreaDefinition
     ext = (X0 - DX * S / 2, Y0 - DX * S / 2, X0 + DX * S * (NX2 - 1) + DX * S / 2, Y0 + DX * S * (NY2 - 1) + DX * S / 2)
