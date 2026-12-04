@@ -1,12 +1,8 @@
 {
- "2026-12-04T00Z": [],
- "2026-12-04T02Z": [],
- "2026-12-04T04Z": [],
  "2026-12-04T06Z": [],
  "2026-12-04T10Z": [],
  "2026-12-04T12Z": [],
  "2026-12-04T14Z": [],
- "2026-12-04T18Z": [],
  "2026-12-04T16Z": [
   {
    "fran": "2026-12-04T16Z",
@@ -57,5 +53,7 @@
    "motivering": "Låga stratus över södra Götaland i mörker: ESMS OVC003 BR, ESMX BKN003, ESMT OVC003, ESGJ BKN005, ESDF BKN005, ESTL OVC006, ESMV OVC008, EKCH OVC005; ostkusten (ESMQ, ESSV) klar"
   }
  ],
+ "2026-12-04T18Z": [],
+ "2026-12-04T20Z": [],
  "2026-12-05T00Z": []
 }
