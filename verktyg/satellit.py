@@ -142,7 +142,9 @@ def ladda_upp(tid, data, gammal):
         with gzip.open(os.path.join(UT, tid, namn + ".bin.gz"), "wb", compresslevel=6) as f: f.write(u.astype("<u2").tobytes())
     r = aws("cp", "--recursive", os.path.join(UT, tid), B + f"sat/{tid}/", "--content-type", "application/octet-stream")
     if r.returncode: logg(r.stderr); return False
-    tider = sorted(set(gammal.get("tider", []) + [tid]))[-BEHALL:]
+    # scenerna som faktiskt ligger i R2 (index.json via mellanservern kan vara cachad och gammal)
+    ls = aws("ls", B + "sat/"); finns = re.findall(r"PRE (\d{8}T\d{4}Z)/", ls.stdout or "")
+    tider = sorted(set(gammal.get("tider", []) + finns + [tid]))[-BEHALL:]
     for t in set(gammal.get("tider", [])) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")
     idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": list(data.keys()), "sol": sorted(SOL & set(data.keys())), "skala": "IR: (T - 150 K) * 100; sol: (R % + 50) * 100; 0 = saknas",
            "kalla": "Innehåller modifierad EUMETSAT Meteosat-data", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
