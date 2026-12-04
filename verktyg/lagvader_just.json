@@ -1,46 +1,4 @@
 {
- "2026-12-03T16Z": [
-  {
-   "fran": "2026-12-03T16Z",
-   "till": "2026-12-03T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.3,
-     25.3
-    ],
-    [
-     62.7,
-     25.3
-    ],
-    [
-     62.9,
-     27.0
-    ],
-    [
-     62.6,
-     29.8
-    ],
-    [
-     61.6,
-     29.8
-    ],
-    [
-     60.9,
-     28.6
-    ],
-    [
-     60.9,
-     27.6
-    ],
-    [
-     61.3,
-     26.6
-    ]
-   ],
-   "motivering": "Mellersta/sydöstra Finland: stratusen ligger kvar i NV-vind – Kuusamo OVC002 FZDZ, Kajaani OVC004, Jyväskylä OVC008, Kuopio OVC009, Lappeenranta OVC010 kl 1550Z (modellen svag i söder); under mörkergränsen 1200 ft"
-  }
- ],
  "2026-12-03T18Z": [],
  "2026-12-03T20Z": [],
  "2026-12-03T22Z": [],
