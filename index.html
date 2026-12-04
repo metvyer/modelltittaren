@@ -2449,7 +2449,8 @@ const SKEW_PTOPP = 200, SKEW_PBOTT = 1058;   // hPa (FL-10 = 1050 hPa syns, for 
 const SKEW_BIT = 6, VATTEN_P = 400, VATTEN_MAX = 0.5, GRAUPEL_MAX = 0.5;   // hPa; staplarnas fulla langd i g/kg
 const VATTEN_FARG = "#0284c7", UNDERKYLT_FARG = "#c026d3", GRAUPEL_FARG = "#b45309";
 let baraSkew = lasa("mt:baraSkew") === "ja", visaVatten = lasa("mt:skewVatten") === "ja", visaGraupel = lasa("mt:skewGraupel") === "ja";
-let visaHodo = lasa("mt:visaHodo") === "ja";   // 4/12: hodograf uppe till höger i skew-T
+let visaHodo = lasa("mt:visaHodo") === "ja";
+let hodoS = Math.max(120, Math.min(420, +lasa("mt:hodoS") || 176));   // 4/12: hodografens storlek (dra i nedre vänstra hörnet)   // 4/12: hodograf uppe till höger i skew-T
 let visaLyft = lasa("mt:visaLyft") === "ja";   // NYTT 19/11 kvall: lyftkurva/CAPE/isbildning i skew-T (av som standard)
 let SKZ = { z: 1, pB: 0, TL: 0, M: null, geo: null };   // zoomlage i skew-T (pB = 0 -> utgangslage)
 const SKZ_MAX = 8;
@@ -2704,10 +2705,11 @@ function ritaSkewT() {
 // Returnerar en funktion som markerar höjden z (m över mark) - kopplad till hovringen i skew-T.
 function ritaHodograf(svg, t, X1, Y0, c) {
   const P = vindPunkter(t).filter(p => p.z <= 10500).map(p => { const r = p.dir * Math.PI / 180; return { z: p.z, u: -p.kt * Math.sin(r), v: -p.kt * Math.cos(r) }; });
-  const S = 176, x0 = X1 - S - 6, y0 = Y0 + 6, cx = x0 + S / 2, cy = y0 + S / 2 - 8;
+  const S = hodoS, x0 = X1 - S - 6, y0 = Y0 + 6, cx = x0 + S / 2, cy = y0 + S / 2 - 8;
   const g = el("g", {}); svg.appendChild(g);
   g.appendChild(el("rect", { x: x0, y: y0, width: S, height: S + 34, rx: 6, fill: c("--panel") || "#fff", "fill-opacity": 0.93, stroke: c("--line"), "stroke-width": 1 }));
   g.appendChild(el("text", { x: x0 + 6, y: y0 + 12, "font-size": 9.5, "font-weight": 700, fill: c("--fg") }, "Hodograf (kt)"));
+  g.appendChild(el("text", { x: x0 + S - 6, y: y0 + 12, "font-size": 8, "text-anchor": "end", fill: c("--dim") }, "⇙ dra i hörnet"));
   if (P.length < 3) { g.appendChild(el("text", { x: cx, y: cy, "font-size": 10, "text-anchor": "middle", fill: c("--dim") }, "vind saknas – hämtas …")); return null; }
   // vind vid höjd z (linjärt)
   const vid = z => { if (z <= P[0].z) return P[0]; for (let i = 1; i < P.length; i++) if (P[i].z >= z) { const a = P[i - 1], b = P[i], f = (z - a.z) / (b.z - a.z || 1); return { z, u: a.u + (b.u - a.u) * f, v: a.v + (b.v - a.v) * f }; } return null; };
@@ -2747,7 +2749,17 @@ function ritaHodograf(svg, t, X1, Y0, c) {
   g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 10, "font-size": 8.6, fill: c("--fg") }, "Skjuvn. 0–1 km " + fm(sk1) + " kt · 0–6 km " + fm(sk6) + " kt"));
   g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 21, "font-size": 8.6, fill: c("--fg") }, "SRH 0–1 " + fm(h1) + " · 0–3 km " + fm(h3) + " m²/s²"));
   if (rm) { const dr = (Math.atan2(-rm.u, -rm.v) * 180 / Math.PI + 360) % 360;
-    g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt")); }
+    g.appendChild(el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt")); }
+  // storlek: dra i nedre vänstra hörnet (ankaret är övre högra hörnet)
+  const hörn = el("path", { d: "M" + (x0 + 1) + " " + (y0 + S + 33) + "l0 -14l14 14Z", fill: c("--dim"), opacity: 0.55, style: "cursor:nesw-resize" });
+  hörn.appendChild(el("title", {}, "Dra för att ändra storleken"));
+  hörn.addEventListener("pointerdown", ev => { ev.stopPropagation(); ev.preventDefault();
+    const hoger = x0 + S, topp = y0, M_ = svg.getScreenCTM().inverse(); let ram = 0;
+    const flytta = e => { const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(M_), ny = Math.round(Math.max(120, Math.min(420, Math.max(hoger - pt.x, pt.y - topp - 34))));
+      if (ny === hodoS) return; hodoS = ny; if (!ram) ram = requestAnimationFrame(() => { ram = 0; ritaSkewT(); }); };
+    const slapp = () => { window.removeEventListener("pointermove", flytta); window.removeEventListener("pointerup", slapp); lagra("mt:hodoS", String(hodoS)); };
+    window.addEventListener("pointermove", flytta); window.addEventListener("pointerup", slapp); });
+  g.appendChild(hörn);
   // höjdmarkering vid hovring
   const mark = el("circle", { r: 5, fill: "none", stroke: c("--fg"), "stroke-width": 2, visibility: "hidden" }); gi.appendChild(mark);
   return z => { const w = isFinite(z) ? vid(Math.max(0, z)) : null; if (!w) { mark.setAttribute("visibility", "hidden"); return; } mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible"); };
