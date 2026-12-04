@@ -1,0 +1,144 @@
+# Modelltittaren - SATELLIT, egen RGB ur rådata (4/12 Jakob, prov).
+# Hämtar senaste timscenen (hel timme = "Core"-data, fri under CC BY 4.0) från MTG FCI Level 1c (EUMETSAT Data Store,
+# samling EO:EUM:DAT:0662), bara de remsor (chunks) som täcker MEPS-området, läser tre IR-kanaler med satpy och lägger
+# om dem till MEPS-rutnätet (Lambert, varannan punkt = 5 km). Varje kanal sparas för sig som ljustemperatur
+# (uint16, (T - 150 K) * 100, 0 = saknas, gzip) i R2 sat/<tid>/<kanal>.bin.gz + sat/index.json. Sidan blandar RGB själv.
+# Nycklar: GitHub-hemligheterna EUMETSAT_KEY och EUMETSAT_SECRET (aldrig i koden).
+# Källa att ange: "Innehåller modifierad EUMETSAT Meteosat-data <år>".
+import datetime as dt
+import gzip
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+
+import numpy as np
+
+E = "https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B = "s3://modelltittaren-data/"
+MS = "https://modelltittaren.metvyer.workers.dev/r2/"
+UT = "ut_sat"; RA = "ra_sat"
+SAMLING = "EO:EUM:DAT:0662"   # FCI L1c FDHSI full disk (2 km IR, 1 km VIS)
+KANALER = [("ir38", "ir_38"), ("ir105", "ir_105"), ("ir123", "ir_123")]   # (filnamn, satpy-namn)
+REMSOR = os.environ.get("REMSOR", "34-40")   # vilka remsor (1-40, söder -> norr) som behövs för MEPS-området
+BEHALL = 24   # antal scener som ligger kvar i index
+
+# MEPS-rutnätet (samma som forhamta.LCC), varannan punkt
+LCC = "+proj=lcc +lat_0=63.3 +lon_0=15 +lat_1=63.3 +lat_2=63.3 +R=6371000 +units=m +no_defs"
+X0, Y0, DX, NX, NY, S = -1060084.0, -1332517.9, 2500.0, 949, 1069, 2
+NX2, NY2 = (NX - 1) // S + 1, (NY - 1) // S + 1
+
+LOGG = []
+def logg(*a):
+    t = " ".join(str(x) for x in a); print(t, flush=True); LOGG.append(t)
+
+
+def aws(*a):
+    return subprocess.run(["aws", "s3", *a, "--endpoint-url", E, "--only-show-errors"], capture_output=True, text=True)
+
+
+def remsor():
+    a, b = (int(x) for x in REMSOR.split("-")); return set(range(a, b + 1))
+
+
+def hitta_scen(ds):
+    """Senaste scen som börjar på hel timme (Core). Letar bakåt upp till 4 h."""
+    coll = ds.get_collection(SAMLING)
+    nu = dt.datetime.utcnow()
+    prods = list(coll.search(dtstart=nu - dt.timedelta(hours=4), dtend=nu))
+    logg(f"{len(prods)} scener senaste 4 h")
+    hel = []
+    for p in prods:
+        t = p.sensing_start
+        if t.minute < 10:   # första upprepningen i timmen (startar ca hh:00)
+            hel.append((t, p))
+    hel.sort(key=lambda x: x[0])
+    return hel
+
+
+def hamta_filer(p):
+    """Laddar ner BODY-remsorna i REMSOR ur produkten. Returnerar filnamnen."""
+    vill = remsor(); ut = []
+    ent = list(p.entries)
+    logg(f"{len(ent)} filer i produkten, t.ex. {ent[:2]}")
+    os.makedirs(RA, exist_ok=True)
+    for e in ent:
+        if "BODY" not in e or not e.endswith(".nc"): continue
+        m = re.search(r"_(\d{4})\.nc$", e)
+        if not m or int(m.group(1)) not in vill: continue
+        mal = os.path.join(RA, os.path.basename(e)); t0 = time.time()
+        with p.open(entry=e) as f, open(mal, "wb") as g: shutil.copyfileobj(f, g)
+        logg(f"  remsa {int(m.group(1))}: {os.path.getsize(mal) / 1e6:.1f} MB på {time.time() - t0:.0f} s")
+        ut.append(mal)
+    return ut
+
+
+def till_meps(filer):
+    from satpy import Scene
+    from pyresample.geometry import AreaDefinition
+    ext = (X0 - DX * S / 2, Y0 - DX * S / 2, X0 + DX * S * (NX2 - 1) + DX * S / 2, Y0 + DX * S * (NY2 - 1) + DX * S / 2)
+    area = AreaDefinition("meps5", "MEPS 5 km", "meps5", LCC, NX2, NY2, ext)
+    scn = Scene(filenames=filer, reader="fci_l1c_nc")
+    scn.load([s for _, s in KANALER])
+    ny = scn.resample(area, resampler="nearest", radius_of_influence=12000)
+    ut = {}
+    for namn, s in KANALER:
+        a = np.asarray(ny[s].values, dtype=np.float64)[::-1, :]   # rad 0 = söder (som övriga filer)
+        ok = np.isfinite(a)
+        logg(f"  {s}: {ok.mean() * 100:.0f} % täckt, {np.nanmin(a):.1f}–{np.nanmax(a):.1f} K" if ok.any() else f"  {s}: tom")
+        u = np.zeros(a.shape, dtype=np.uint16); u[ok] = np.clip(np.round((a[ok] - 150) * 100), 1, 65535)
+        ut[namn] = u
+    return ut
+
+
+def ladda_upp(tid, data, gammal):
+    os.makedirs(os.path.join(UT, tid), exist_ok=True)
+    for namn, u in data.items():
+        with gzip.open(os.path.join(UT, tid, namn + ".bin.gz"), "wb", compresslevel=6) as f: f.write(u.astype("<u2").tobytes())
+    r = aws("cp", "--recursive", os.path.join(UT, tid), B + f"sat/{tid}/", "--content-type", "application/octet-stream")
+    if r.returncode: logg(r.stderr); return False
+    tider = sorted(set(gammal.get("tider", []) + [tid]))[-BEHALL:]
+    for t in set(gammal.get("tider", [])) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")
+    idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": [k for k, _ in KANALER], "skala": "(T - 150 K) * 100, 0 = saknas",
+           "kalla": "Innehåller modifierad EUMETSAT Meteosat-data", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
+    return idx
+
+
+def main():
+    import urllib.request
+    try:
+        with urllib.request.urlopen(MS + "sat/index.json?x=" + str(time.time()), timeout=30) as r: gammal = json.loads(r.read() or b"{}")
+    except Exception: gammal = {}
+    idx = dict(gammal); status = 1
+    try:
+        import eumdac
+        nyc, hem = os.environ.get("EUMETSAT_KEY", ""), os.environ.get("EUMETSAT_SECRET", "")
+        if not nyc or not hem: logg("Saknar EUMETSAT_KEY/EUMETSAT_SECRET"); return 1
+        ds = eumdac.DataStore(eumdac.AccessToken((nyc, hem)))
+        hel = hitta_scen(ds)
+        if not hel: logg("Ingen timscen hittad"); return 1
+        t, p = hel[-1]; tid = t.strftime("%Y%m%dT%H%MZ")
+        logg(f"Scen {tid} ({p})")
+        if tid in gammal.get("tider", []) and not os.environ.get("TVINGA"): logg("Redan hämtad"); return 0
+        t0 = time.time(); filer = hamta_filer(p)
+        logg(f"{len(filer)} remsor, {sum(os.path.getsize(f) for f in filer) / 1e6:.0f} MB på {time.time() - t0:.0f} s")
+        if not filer: return 1
+        t0 = time.time(); data = till_meps(filer); logg(f"Omläggning {time.time() - t0:.0f} s")
+        ny = ladda_upp(tid, data, gammal)
+        if not ny: return 1
+        idx = ny; status = 0
+    except Exception:
+        logg(traceback.format_exc()[-1500:])
+    finally:
+        idx["logg"] = LOGG[-40:]; idx["status"] = status
+        os.makedirs(UT, exist_ok=True)
+        json.dump(idx, open(os.path.join(UT, "index.json"), "w"), ensure_ascii=False)
+        aws("cp", os.path.join(UT, "index.json"), B + "sat/index.json", "--content-type", "application/json")
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main())

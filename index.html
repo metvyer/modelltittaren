@@ -336,6 +336,8 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .tidsforkl i { display: inline-block; width: 12px; height: 10px; margin-right: 4px; vertical-align: -1px; border-radius: 2px; }
 @media (max-width: 860px) { body.p .arbete, body.m0 .arbete { grid-template-columns: minmax(0, 1fr); } }
 #vyP[hidden], #vyTH[hidden] { display: none; }
+body:not(.sat) #srRad, body:not(.sat) #srPanel { display: none !important; }
+.srfarg { display: flex; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pkontroller { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .pkontroller .rad { display: flex; gap: 6px; align-items: center; }
 .enhet { color: var(--dim); font-size: 13px; }
@@ -567,7 +569,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kObs"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kObs"></g><g id="kSatRGB" style="pointer-events:none"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -734,6 +736,18 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <button class="sek liten" id="obsNu" title="Hoppa till senaste bilden">Senaste</button>
   </div>
   <div class="m0forkl" id="obsForkl"></div>
+  <!-- 4/12: egen RGB ur MTG-rådata (satrgb.js) – prov -->
+  <div class="pkontroller" id="srRad"><button class="sek liten" id="srPa" aria-pressed="false" title="Egen RGB ur MTG FCI-rådata (tre IR-kanaler, timbilder) – blanda färgerna själv med spakar">Egen RGB (rådata) – prov</button></div>
+  <div id="srPanel" hidden>
+    <div class="pkontroller"><div class="falt"><label for="srRecept">Recept</label><select id="srRecept"></select></div>
+      <div class="falt"><label for="srTid">Scen</label><select id="srTid"></select></div>
+      <div class="falt"><label for="srOpac">Täckning</label><input type="range" id="srOpac" min="20" max="100" step="5" value="85" style="width:90px"></div>
+      <button class="sek liten" id="srUppd">Leta nya scener</button></div>
+    <div class="pkontroller" id="srFarger"></div>
+    <p class="dim" style="font-size:13px" id="srReceptTxt"></p>
+    <p class="dim" style="font-size:12px" id="srStatus"></p>
+    <p class="dim" style="font-size:12px">Timbilder (hel timme) från MTG FCI Level 1c, tre IR-kanaler omlagda till MEPS-rutnätet (5 km). Varje färg är en kanal eller en skillnad mellan två, inom intervallet på spakarna (från &gt; till = vänd skala) och med gamma. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
+  </div>
   <dl class="info"><dt>Status</dt><dd id="obsStatus">–</dd></dl>
   <!-- 1/12: polära satelliters passager över vald punkt (polar.js) -->
   <div class="polpanel" id="polPanel" hidden><b>Polära passager över <span id="polVar"></span></b> <span class="dim">(NOAA-20, NOAA-21, Suomi NPP: VIIRS · Aqua: MODIS – senaste 12 h och nästa 36 h, punkten inom bildsvepet. Klick = banan och svepet på kartan.)</span>
@@ -3305,6 +3319,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1300"></script>
 <script src="rymd.js?v=20261203-1700"></script>
+<script src="satrgb.js?v=20261204-1320"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
