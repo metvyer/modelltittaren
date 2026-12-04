@@ -6,6 +6,9 @@ name: Lågväder
 on:
   schedule:
     - cron: "41 1-23/2 * * *"   # 2/12 kväll: varannan timme, klar före nästa jämna timme
+  push:
+    branches: [main]
+    paths: ["verktyg/lagvader.py"]   # 4/12: kör direkt när beräkningen ändras
   workflow_dispatch:
 
 concurrency:

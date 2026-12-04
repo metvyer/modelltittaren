@@ -190,6 +190,42 @@ def period_falt(tim, n_medl=ENS):
     return p, (medl & (dag > 0)).sum(axis=0) / n, (medl & (mork > 0)).sum(axis=0) / n
 
 
+# 4/12 (Jakob "Kör"): fler lager per ruta till hovringen - VARFÖR beräkningen landade som den gjorde.
+EXTRA_LAGER = ["siktAndel", "basAndel", "siktMed", "basMed", "sikt10", "sikt90", "bas10", "bas90", "timmar"] + [f"h{k}" for k in range(7)]
+def _kod_m(a, steg):   # meter/fot -> uint8 i steg (0 = 0, 254 = tak), 255 = saknas/inga moln
+    u = np.full(a.shape, 255, np.uint8); ok = np.isfinite(a); u[ok] = np.clip(np.round(a[ok] / steg), 0, 254).astype(np.uint8); return u
+def extra_falt(tim, falt):
+    """Per ruta: andel medlemmar (med lågväder) där sikten resp. molnbasen ger lågvädret, median och 10/90-percentil av
+    medlemmarnas lägsta sikt/molnbas i perioden, medianantal lågvädertimmar och andel medlemmar med lågväder per timme."""
+    if not tim: return None
+    lag = np.stack([l for _, l, _ in tim])                       # [timme, medlem, y, x]
+    sikt = np.stack([falt[t][0] for t, _, _ in tim]); bas = np.stack([falt[t][1] for t, _, _ in tim])
+    antal = lag.sum(axis=0); medl = antal >= min(MIN_TIMMAR, len(tim)); n = np.maximum(medl.sum(axis=0), 1)
+    # vilket villkor slog till: jämför mot den timmens gräns (lag = sikt<vg | bas<bg) - sikt/bas som ensamt låga
+    # räknas via "lägsta i perioden under ungefär gränsen" -> enklare: andel medlemmar vars lägsta sikt resp. bas är lägst
+    # relativt gränsen. Vi använder i stället direkt: medlemmen har någon lågvädertimme där sikten (resp. basen) är låg.
+    with np.errstate(invalid="ignore"):
+        msikt = np.nanmin(np.where(np.isfinite(sikt), sikt, np.inf), axis=0); msikt[np.isinf(msikt)] = np.nan
+        mbas = np.nanmin(np.where(np.isfinite(bas), bas, np.inf), axis=0); mbas[np.isinf(mbas)] = np.nan
+    return {"lag": lag, "sikt": sikt, "bas": bas, "medl": medl, "n": n, "antal": antal, "msikt": msikt, "mbas": mbas}
+def extra_lager(E_, vg_t, bg_t):
+    """vg_t/bg_t: gränserna per timme [timme, y, x] -> lista med uint8-lager i EXTRA_LAGER-ordning."""
+    lag, sikt, bas, medl, n, antal = E_["lag"], E_["sikt"], E_["bas"], E_["medl"], E_["n"], E_["antal"]
+    with np.errstate(invalid="ignore"):
+        s_lag = (lag & (sikt < vg_t[:, None])).any(axis=0); b_lag = (lag & (bas < bg_t[:, None])).any(axis=0)
+    sA = np.round(100 * (s_lag & medl).sum(axis=0) / n).astype(np.uint8); bA = np.round(100 * (b_lag & medl).sum(axis=0) / n).astype(np.uint8)
+    ingen = medl.sum(axis=0) == 0; sA[ingen] = 255; bA[ingen] = 255
+    pc = lambda a, q: np.nanpercentile(a, q, axis=0) if np.isfinite(a).any() else np.full(a.shape[1:], np.nan)
+    with np.errstate(invalid="ignore"), __import__("warnings").catch_warnings():
+        __import__("warnings").simplefilter("ignore")
+        ms, mb = E_["msikt"], E_["mbas"]
+        ut = [sA, bA, _kod_m(pc(ms, 50), 50), _kod_m(pc(mb, 50), 50), _kod_m(pc(ms, 10), 50), _kod_m(pc(ms, 90), 50), _kod_m(pc(mb, 10), 50), _kod_m(pc(mb, 90), 50)]
+        tm = np.where(medl, antal, np.nan).astype(float); tmed = np.nanmedian(tm, axis=0)
+    ut.append(np.where(np.isfinite(tmed), np.round(tmed), 255).astype(np.uint8))
+    for k in range(7): ut.append(np.round(100 * lag[k].mean(axis=0)).astype(np.uint8) if k < lag.shape[0] else np.full(medl.shape[1:], 255, np.uint8))
+    return ut
+
+
 def i_polygon(lat, lon, poly):
     """Vilka rutor (lat/lon-matriser) ligger i polygonen [[lat, lon], ...] (strålmetoden)."""
     inne = np.zeros(lat.shape, bool); n = len(poly)
@@ -319,6 +355,14 @@ def main():
         tim = timmar_lag([t for t in range(t0, t1 + 1) if t >= 0], falt, lat, lon, hav, ref)
         pr, dagA, morkA = period_falt(tim)
         if pr is None: continue
+        try:   # 4/12: extra lager till hovringen (gränserna per timme som i timmar_lag)
+            Ex = extra_falt(tim, falt); vg_t = []; bg_t = []
+            for t_, _, m_ in tim:
+                vg_t.append(np.where(hav, GRANS["hav"][0], np.where(m_, GRANS["mork"][0], GRANS["dag"][0])))
+                bg_t.append(np.where(hav, GRANS["hav"][1], np.where(m_, GRANS["mork"][1], GRANS["dag"][1])))
+            extra = extra_lager(Ex, np.stack(vg_t), np.stack(bg_t)); timlista = [int(t_) for t_, _, _ in tim][:7]
+        except Exception as ex_:
+            print("  extra lager:", ex_, flush=True); extra = None; timlista = []
         pr = utjamna(pr); rattat = []
         # automatisk rättning mot observationerna - bara första perioden (observationerna gäller nu).
         # Mjuk analys (Cressman-likt): varje säker station drar sannolikheten mot 1 (lågväder) eller 0 med en vikt som
@@ -375,8 +419,11 @@ def main():
                 etiketter.append({"ix": int(xs[k_]), "iy": int(ys[k_]), "text": f"{(ref + timedelta(hours=ta)):%H}–{(ref + timedelta(hours=tb)):%H}Z", "rutor": len(celler)})
                 if len(etiketter) >= MAX_EGEN_TID: break
         namn = f"{dtg}_{p:%d%H}.bin.gz"
-        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in [hel, flagg]))
-        index["perioder"].append({"fran": p.strftime("%Y-%m-%dT%HZ"), "till": slut.strftime("%Y-%m-%dT%HZ"), "fil": namn, "version": 2,
+        lager_ut = [hel, flagg] + (extra or [])
+        with gzip.open(os.path.join(UT, namn), "wb", compresslevel=6) as f: f.write(b"".join(x.tobytes() for x in lager_ut))
+        index["perioder"].append({"fran": p.strftime("%Y-%m-%dT%HZ"), "till": slut.strftime("%Y-%m-%dT%HZ"), "fil": namn, "version": 3 if extra else 2,
+                                  "lager": ["sannolikhet", "flaggor"] + (EXTRA_LAGER if extra else []), "timmar": [(ref + timedelta(hours=t_)).strftime("%H") for t_ in timlista],
+                                  "kod": "siktMed/sikt10/sikt90: steg 50 m, basMed/bas10/bas90: steg 50 ft, 255 = saknas/inga moln; andelar i %, 255 = ingen medlem; timmar = medianantal; h0..h6 = % medlemmar per timme",
                                   "andel": round(float(mask.mean()) * 100, 1), "linjer": [], "etiketter": etiketter,
                                   "rattatObs": rattat, "just": mot})
         print(f"  {p:%d %H}-{slut:%H}Z: {mask.sum()} rutor, egna tider {[e["text"] for e in etiketter]}, obs-rättat {len(rattat)}, manuellt {len(mot)}", flush=True)
