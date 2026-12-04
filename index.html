@@ -738,7 +738,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   </div>
   <div class="m0forkl" id="obsForkl"></div>
   <!-- 4/12: egen RGB ur MTG-rådata (satrgb.js) – prov -->
-  <div class="pkontroller" id="srRad"><button class="sek liten" id="srPa" aria-pressed="false" title="Egen RGB ur MTG FCI-rådata (tre IR-kanaler, timbilder) – blanda färgerna själv med spakar">Egen RGB (rådata) – prov</button></div>
+  <div class="pkontroller" id="srRad"><button class="sek liten" id="srPa" aria-pressed="false" title="Egen RGB ur MTG FCI-rådata (alla 16 kanaler, timbilder) – blanda färgerna själv med spakar">Egen RGB (rådata) – prov</button></div>
   <div id="srPanel" hidden>
     <div class="pkontroller"><div class="falt"><label for="srRecept">Recept</label><select id="srRecept"></select></div>
       <div class="falt"><label for="srTid">Scen</label><select id="srTid"></select></div>
@@ -747,7 +747,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="pkontroller" id="srFarger"></div>
     <p class="dim" style="font-size:13px" id="srReceptTxt"></p>
     <p class="dim" style="font-size:12px" id="srStatus"></p>
-    <p class="dim" style="font-size:12px">Timbilder (hel timme) från MTG FCI Level 1c, tre IR-kanaler omlagda till MEPS-rutnätet (5 km). Varje färg är en kanal eller en skillnad mellan två, inom intervallet på spakarna (från &gt; till = vänd skala) och med gamma. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
+    <p class="dim" style="font-size:12px">Timbilder (hel timme, drygt 1 h gamla, hämtas varje timme, senaste dygnet sparas) från MTG FCI Level 1c, alla 16 kanaler omlagda till MEPS-rutnätet (5 km). Synliga kanaler = reflektans i % korrigerad för solhöjden. Varje färg är en kanal eller en skillnad mellan två, inom intervallet på spakarna (från &gt; till = vänd skala) och med gamma. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
   </div>
   <dl class="info"><dt>Status</dt><dd id="obsStatus">–</dd></dl>
   <!-- 1/12: polära satelliters passager över vald punkt (polar.js) -->

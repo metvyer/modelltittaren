@@ -1,9 +1,11 @@
 # Modelltittaren - SATELLIT, egen RGB ur rådata (4/12, prov). Hämtar senaste timscen från MTG FCI (EUMETSAT Data Store),
-# tre IR-kanaler över MEPS-området -> R2 sat/. Startas för hand (Actions -> Satellit -> Run workflow) och vid ändring
+# alla 16 kanaler över MEPS-området -> R2 sat/. Varje timme, för hand (Actions -> Satellit -> Run workflow) och vid ändring
 # av skriptet. Nycklar: hemligheterna EUMETSAT_KEY och EUMETSAT_SECRET.
 name: Satellit
 
 on:
+  schedule:
+    - cron: "25 * * * *"   # varje timme: senaste timscen som är äldre än 1 h
   workflow_dispatch:
     inputs:
       remsor:
@@ -45,5 +47,5 @@ jobs:
           AWS_REQUEST_CHECKSUM_CALCULATION: when_required
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           REMSOR: ${{ inputs.remsor || '34-40' }}
-          TVINGA: ${{ inputs.tvinga || 'ja' }}
+          TVINGA: ${{ github.event_name == 'push' && 'ja' || inputs.tvinga }}
         run: python verktyg/satellit.py
