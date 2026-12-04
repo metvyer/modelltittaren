@@ -1,0 +1,43 @@
+# Modelltittaren - HAVSYTETEMPERATUR (4/12). OSI SAF NHL SST (OSI-203-a) ur EUMETSAT Data Store -> MEPS-rutnät -> R2 sst/.
+# Två gånger per dygn (produkten kommer kring 00 och 12 UTC + bearbetning), för hand och vid ändring av skriptet.
+name: Havstemp
+
+on:
+  schedule:
+    - cron: "37 5,17 * * *"
+  workflow_dispatch:
+    inputs:
+      tvinga:
+        description: "Hämta om även om senaste redan finns (ja)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["verktyg/havstemp.py", ".github/workflows/havstemp.yml"]
+
+concurrency:
+  group: havstemp
+  cancel-in-progress: false
+
+jobs:
+  havstemp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Paket
+        run: python -m pip install -q eumdac pyresample netCDF4 cftime numpy
+      - name: Havstemp
+        env:
+          EUMDAC_USER: ${{ secrets.EUMDAC_USER }}
+          EUMDAC_PW: ${{ secrets.EUMDAC_PW }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          TVINGA: ${{ inputs.tvinga }}
+        run: python verktyg/havstemp.py
