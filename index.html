@@ -70,6 +70,22 @@ svg text:not([fill]) { fill: var(--fg); }   /* egen fill (rod T, magenta obs ...
 @media (max-width: 860px) { .arbete { grid-template-columns: minmax(0, 1fr); } .kartpanel { max-width: 480px; } }
 .kartpanel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: grid; gap: 6px; min-width: 0; }
 .kartverktyg { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kmvalj { position: relative; display: inline-block; }
+.kmpanel { position: absolute; z-index: 40; top: 100%; left: 0; margin-top: 4px; min-width: 250px; max-width: 88vw; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 4px; }
+.kmrad { display: flex; align-items: flex-start; gap: 6px; justify-content: space-between; }
+.kminne { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+.kmpanel .omrmeny { position: static; width: auto; margin-top: 4px; box-shadow: none; }
+.kmpanel .omrvalj { display: block; }
+.kmpin { margin-top: 3px; background: none; border: 1px solid transparent; border-radius: 4px; cursor: pointer; opacity: .35; padding: 1px 4px; font-size: 13px; }
+.kmpin[aria-pressed="true"] { opacity: 1; border-color: var(--line); background: #fef3c7; }
+.kmpin:hover { opacity: .8; }
+.kmnal, .kmnalad, .kmetiketter { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kmetikett { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); background: #eef2ff; cursor: pointer; }
+.kmetikett b { margin-left: 4px; color: #64748b; }
+.kmetikett:hover b { color: #dc2626; }
+.kmbryt { flex-basis: 100%; height: 0; }
+.kmpanel[hidden], .kmrad[hidden] { display: none !important; }
+.kmetikett { color: var(--text, #0f172a); }
 button.liten { padding: 2px 10px; min-width: 32px; }
 button.sek[aria-pressed="true"] { background: var(--acc); color: var(--accfg); }
 .kartpos { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; margin-left: auto; flex: 1 0 100%; min-height: 15px; line-height: 15px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 2/12: egen rad med fast höjd - kartan hoppar inte när texten dyker upp vid hovring */
@@ -3366,6 +3382,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261203-1700"></script>
 <script src="satrgb.js?v=20261204-1455"></script>
 <script src="hav.js?v=20261204-1440"></script>
+<script src="kartmeny.js?v=20261204-1510"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
