@@ -72,8 +72,8 @@ function havHamtaBrand() {
   const slut = new Date(Math.floor(Date.now() / 600e3) * 600e3 - 1200e3), start = new Date(slut - 86400e3), iso = d => d.toISOString().slice(0, 19) + "Z";
   const u = HAV_FRP + "SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=FRP&STYLES=&CRS=EPSG:4326&BBOX=" + [b.s, b.w, b.n, b.e].map(v => v.toFixed(3)).join(",") +
     "&WIDTH=" + W + "&HEIGHT=" + H + "&FORMAT=image/png&TRANSPARENT=true&TIME=" + iso(start) + "/" + iso(slut);
-  const im = new Image(); im.crossOrigin = "anonymous";
-  im.onload = () => { const c = obsVrid(im, { typ: "ll", ...b }, vy); if (c) { HAV.brandBild = { href: c.toDataURL(), vy }; havRita(); } };
+  const im = new Image(); im.crossOrigin = "anonymous"; const st = $("havStatus"); if (!HAV.brandBild) st.textContent = "Hämtar brandpunkter (tar ofta 10–30 s) …";
+  im.onload = () => { const c = obsVrid(im, { typ: "ll", ...b }, vy); if (st.textContent.startsWith("Hämtar brand")) st.textContent = ""; if (c) { HAV.brandBild = { href: c.toDataURL(), vy }; havRita(); } };
   im.onerror = () => { $("havStatus").textContent = "Brandlagret kunde inte hämtas."; };
   im.src = u;
 }
@@ -95,7 +95,7 @@ function havForkl() {
   if (HAV.sst && HAV.sstTid) { const t = HAV.sstTid; h += "<div><b>Havsytetemperatur</b> " + t.slice(6, 8) + "/" + t.slice(4, 6) + " " + t.slice(9, 11) + ":" + t.slice(11, 13) + "Z: ";
     for (const c of [0, 4, 8, 12, 16, 20]) { const k = havSstFarg(c); h += "<span style='display:inline-block;width:12px;height:10px;background:rgb(" + k.join(",") + ");margin:0 3px 0 8px'></span>" + c + "°"; }
     h += " <span class='dim'>· moln och is = tomt · EUMETSAT OSI SAF (Metop/AVHRR)</span></div>"; }
-  if (HAV.brand) h += "<div><b>Bränder</b> senaste 24 h <span class='dim'>· MTG FCI Fire Radiative Power (LSA SAF, demonstration) – färg efter strålningseffekt</span></div>";
+  if (HAV.brand) h += "<div><b>Bränder</b> senaste 24 h <span class='dim'>· MTG FCI Fire Radiative Power i MW (LSA SAF, demonstration). Täcker hela jordskivan – zooma ut mot Europa/Afrika; i Norden är det sällan något vintertid.</span></div>";
   f.innerHTML = h;
 }
 async function havKnapp(vad) {
