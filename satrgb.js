@@ -4,16 +4,37 @@
 // Källa: "Innehåller modifierad EUMETSAT Meteosat-data <år>" (timbilder = Core-data, CC BY 4.0).
 const SR_MS = "https://modelltittaren.metvyer.workers.dev/r2/sat/";
 const SR = { idx: null, tid: null, data: new Map(), pa: false, opac: 0.85, f: null };
-const SR_UTTR = { ir105: "IR 10,5", ir123: "IR 12,3", ir38: "IR 3,8", "ir123-ir105": "IR 12,3 − IR 10,5", "ir105-ir38": "IR 10,5 − IR 3,8", "ir38-ir105": "IR 3,8 − IR 10,5" };
-// recept: [uttryck, min, max, gamma] per färg. min > max = inverterad skala.
+// kanalernas namn (FCI) - motsvarande SEVIRI-namn i receptboken: IR3.9 = ir38, IR8.7 = ir87, IR9.7 = ir97, IR10.8 = ir105,
+// IR12.0 = ir123, WV6.2 = wv63, WV7.3 = wv73, VIS0.6 = vis06, VIS0.8 = vis08, NIR1.6 = nir16
+const SR_KN = { vis04: "VIS 0,44", vis05: "VIS 0,51", vis06: "VIS 0,64", vis08: "VIS 0,86", vis09: "VIS 0,91", nir13: "NIR 1,38", nir16: "NIR 1,61", nir22: "NIR 2,25",
+  ir38: "IR 3,8", wv63: "WV 6,3", wv73: "WV 7,3", ir87: "IR 8,7", ir97: "IR 9,7", ir105: "IR 10,5", ir123: "IR 12,3", ir133: "IR 13,3" };
+// recept ur EUMETSAT:s receptbok (RGB_recipes.pdf): [uttryck, min, max, gamma] per färg; min > max = inverterad skala.
+// Natt = bara IR. Dag = synliga kanaler (reflektans i %, korrigerad för solhöjden).
 const SR_RECEPT = {
-  natt: { namn: "Nattmikrofysik – dimma och låga moln (EUMETSAT)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 10, 1], ["ir105", 243, 293, 1]],
-    txt: "Natt: <b>dimma och låga moln</b> blir ljust gröngula/vattenblå, tunna höga moln mörkblå, tjocka höga moln röda/bruna, klar mark rosa–grå. Kalla moln och snö kan likna dimma – jämför med IR 10,5." },
+  natt: { namn: "Nattmikrofysik – mellersta breddgrader", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 10, 1], ["ir105", 243, 293, 1]],
+    txt: "Natt: <b>dimma och låga moln</b> ljust gröngula/vattenblå, tunna höga moln mörkblå, tjocka höga moln röda/bruna, klar mark rosa–grå. Receptboken: vid kalla vintersituationer på höga breddgrader är 24-timmars mikrofysik ofta bättre." },
+  nattT: { namn: "Nattmikrofysik – tropikerna", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 5, 1], ["ir105", 273, 300, 1]], txt: "Tropikversionen (varmare låga moln)." },
+  mik24: { namn: "24-timmars mikrofysik", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 6, 1.2], ["ir105", 248, 303, 1]], txt: "Dygnet runt (bara IR). Låga moln och dimma ljust gröngrå, höga tjocka moln röda, tunn cirrus mörkblå/svart. Bra vid kyla på höga breddgrader." },
+  airm: { namn: "Airmass – mellersta breddgrader", f: [["wv63-wv73", -25, 0, 1], ["ir97-ir105", -40, 5, 1], ["wv63", 243, 208, 1]], txt: "Luftmassor och jetströmmar: varm, fuktig tropisk luft grön, kall polar luft lila/blå, torr nedsjunkande stratosfärisk luft (PV-anomalier) röd/orange." },
+  airmT: { namn: "Airmass – tropikerna", f: [["wv63-ir105", -25, 5, 1], ["ir97-ir105", -30, 25, 1], ["wv63", 243, 190, 1]], txt: "Tropikversionen." },
+  dust: { namn: "Dust (stoft)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 15, 2.5], ["ir105", 261, 289, 1]], txt: "Stoft magenta/rosa, tjocka höga moln röda/bruna, låga moln ljust lila." },
+  ash: { namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
+  storm: { namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 60, 0.5], ["nir16-vis06", -75, 25, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
+  stormT: { namn: "Severe Storms – tropikerna (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 75, 0.33], ["nir16-vis06", -75, 25, 1]], txt: "Tropikversionen." },
+  natur: { namn: "Natural Colours (dag)", f: [["nir16", 0, 100, 1], ["vis08", 0, 100, 1], ["vis06", 0, 100, 1]], txt: "Dag: vattenmoln vita, ismoln och snö cyan, vegetation grön, öken/mark brun." },
+  moln: { namn: "Clouds (dag)", f: [["vis06", 0, 100, 1], ["vis08", 0, 100, 1], ["ir105", 323, 203, 1]], txt: "Dag: höga moln vita/blåvita, låga moln gula." },
+  fas: { namn: "Cloud Phase (dag)", f: [["nir16", 0, 50, 1], ["nir22", 0, 50, 1], ["vis06", 0, 100, 1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
+  typ: { namn: "Cloud Type (dag)", f: [["nir13", 0, 10, 1.5], ["vis06", 0, 80, 0.75], ["nir16", 0, 80, 1]], txt: "Dag: tunn cirrus röd/rosa (1,38 µm ser bara höga moln)." },
+  brand: { namn: "Fire Temperature", f: [["ir38", 273, 333, 0.4], ["nir22", 0, 100, 1], ["nir16", 0, 75, 1]], txt: "Bränder röda–gula–vita efter hur heta de är." },
+  sann: { namn: "Sanna färger (dag, utan Rayleighkorrektion)", f: [["vis06", 0, 110, 1.8], ["vis05", 0, 110, 1.8], ["vis04", 0, 110, 1.8]], txt: "Ungefärliga sanna färger. Receptboken använder Rayleighkorrektion och en styckvis linjär sträckning – här ersatt med gamma, så bilden blir lite disig och blåaktig." },
   ir: { namn: "IR 10,5 – gråskala (kallt = vitt)", f: [["ir105", 300, 200, 1], ["ir105", 300, 200, 1], ["ir105", 300, 200, 1]], txt: "Ljustemperaturen i 10,5 µm: kalla molntoppar vita, varm mark mörk." },
-  dim: { namn: "IR 10,5 − IR 3,8 – dimkanalen (natt)", f: [["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1]], txt: "Natt: vattenmoln (dimma, stratus) syns ljusa eftersom de strålar sämre i 3,8 µm. Fungerar inte i dagsljus (solljus i 3,8 µm)." }
+  dim: { namn: "IR 10,5 − IR 3,8 – dimkanalen (natt)", f: [["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1]], txt: "Natt: vattenmoln (dimma, stratus) ljusa. Fungerar inte i dagsljus." }
 };
+// uttryck i listorna: alla kanaler + skillnaderna som recepten använder
+const SR_UTTR = (() => { const o = {}; for (const [k, v] of Object.entries(SR_KN)) o[k] = v;
+  for (const R of Object.values(SR_RECEPT)) for (const [u] of R.f) if (u.includes("-")) { const [a, b] = u.split("-"); o[u] = SR_KN[a] + " − " + SR_KN[b]; } return o; })();
 const srPa = () => document.body.classList.contains("sat");
-const srT = (k, i) => { const a = SR.data.get(SR.tid + ":" + k); if (!a) return NaN; const v = a[i]; return v ? v / 100 + 150 : NaN; };
+const srT = (k, i) => { const a = SR.data.get(SR.tid + ":" + k); if (!a) return NaN; const v = a[i]; return v ? v / 100 + (SR.idx.sol && SR.idx.sol.includes(k) ? -50 : 150) : NaN; };
 function srVarde(u, i) { const m = u.split("-"); return m.length === 2 ? srT(m[0], i) - srT(m[1], i) : srT(u, i); }
 
 async function srLasIndex() {
@@ -26,19 +47,21 @@ async function srLasIndex() {
 }
 async function srLasScen() {
   if (!SR.idx || !SR.tid) return;
-  const st = $("srStatus"); st.textContent = "Hämtar kanalerna …";
+  const st = $("srStatus"); st.textContent = "Hämtar kanalerna …"; SR.laddar = true;
   try {
-    for (const k of SR.idx.kanaler) { const n = SR.tid + ":" + k; if (SR.data.has(n)) continue;
+    const beh = new Set(); for (let c = 0; c < 3; c++) for (const k of $("srU" + c).value.split("-")) beh.add(k);
+    for (const k of beh) { if (!SR.idx.kanaler.includes(k)) throw new Error(SR_KN[k] + " finns inte i scenen"); const n = SR.tid + ":" + k; if (SR.data.has(n)) continue;
       const r = await fetch(SR_MS + "" + SR.tid + "/" + k + ".bin.gz"); if (!r.ok) throw new Error(k + " " + r.status);
       const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); SR.data.set(n, new Uint16Array(b)); }
     st.textContent = "Scen " + $("srTid").selectedOptions[0].textContent + " · " + SR.idx.kalla + " " + SR.tid.slice(0, 4) + ".";
-  } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; }
-  srRita();
+  } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; SR.laddar = false; SR.fel = SR.tid + srFarger().map(f => f[0]).join(); return; }
+  SR.laddar = false; srRita();
 }
 function srFarger() { return [0, 1, 2].map(c => [$("srU" + c).value, +$("srMin" + c).value, +$("srMax" + c).value, +$("srG" + c).value]); }
 function srRita() {
   const g = $("kSatRGB"); if (!g) return; g.textContent = "";
-  if (!SR.pa || !srPa() || !SR.idx || !SR.tid || !SR.data.has(SR.tid + ":" + SR.idx.kanaler[0])) return;
+  if (!SR.pa || !srPa() || !SR.idx || !SR.tid) return;
+  for (let c = 0; c < 3; c++) for (const k of $("srU" + c).value.split("-")) if (!SR.data.has(SR.tid + ":" + k)) { if (!SR.laddar && SR.fel !== SR.tid + srFarger().map(f => f[0]).join()) srLasScen(); return; }
   const nx = SR.idx.nx, ny = SR.idx.ny, s = SR.idx.s, F = srFarger();
   const cv = document.createElement("canvas"); cv.width = nx; cv.height = ny; const cx = cv.getContext("2d"), img = cx.createImageData(nx, ny), px = img.data;
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const i = y * nx + x, q = ((ny - 1 - y) * nx + x) * 4; let ok = true;
@@ -53,7 +76,7 @@ function srRecept(id) {
   R.f.forEach(([u, a, b, ga], c) => { $("srU" + c).value = u; $("srMin" + c).value = a; $("srMax" + c).value = b; $("srG" + c).value = ga; });
   $("srReceptTxt").innerHTML = R.txt; srEtiketter(); srRita();
 }
-function srEtiketter() { for (let c = 0; c < 3; c++) { $("srMinV" + c).textContent = $("srMin" + c).value; $("srMaxV" + c).textContent = $("srMax" + c).value; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
+function srEtiketter() { for (let c = 0; c < 3; c++) { const e = /^(vis|nir)/.test($("srU" + c).value) ? " %" : " K"; $("srMinV" + c).textContent = $("srMin" + c).value + e; $("srMaxV" + c).textContent = $("srMax" + c).value + e; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
 async function srSlaPa(pa) {
   SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa;
   if (!pa) { const g = $("kSatRGB"); if (g) g.textContent = ""; return; }
@@ -65,8 +88,8 @@ async function srSlaPa(pa) {
   const fs = ["Röd", "Grön", "Blå"], fc = ["#dc2626", "#16a34a", "#2563eb"];
   let h = "";
   for (let c = 0; c < 3; c++) h += "<div class='falt srfarg'><label style='color:" + fc[c] + "'><b>" + fs[c] + "</b></label><select id='srU" + c + "'>" + Object.entries(SR_UTTR).map(([k, v]) => "<option value='" + k + "'>" + v + "</option>").join("") + "</select>" +
-    "<span class='dim'>från <b id='srMinV" + c + "'></b> K</span><input type='range' id='srMin" + c + "' min='-20' max='320' step='0.5' style='width:110px'>" +
-    "<span class='dim'>till <b id='srMaxV" + c + "'></b> K</span><input type='range' id='srMax" + c + "' min='-20' max='320' step='0.5' style='width:110px'>" +
+    "<span class='dim'>från <b id='srMinV" + c + "'></b></span><input type='range' id='srMin" + c + "' min='-100' max='340' step='0.5' style='width:110px'>" +
+    "<span class='dim'>till <b id='srMaxV" + c + "'></b></span><input type='range' id='srMax" + c + "' min='-100' max='340' step='0.5' style='width:110px'>" +
     "<span class='dim'>gamma <b id='srGV" + c + "'></b></span><input type='range' id='srG" + c + "' min='0.3' max='3' step='0.1' style='width:70px'></div>";
   $("srFarger").innerHTML = h;
   const rv = $("srRecept"); for (const [k, R] of Object.entries(SR_RECEPT)) { const o = document.createElement("option"); o.value = k; o.textContent = R.namn; rv.appendChild(o); }

@@ -1,6 +1,6 @@
-# Modelltittaren - SATELLIT, egen RGB ur rådata (4/12 Jakob, prov).
+# Modelltittaren - SATELLIT, egen RGB ur rådata (4/12 Jakob, prov). Alla 16 kanaler.
 # Hämtar senaste timscenen (hel timme = "Core"-data, fri under CC BY 4.0) från MTG FCI Level 1c (EUMETSAT Data Store,
-# samling EO:EUM:DAT:0662), bara de remsor (chunks) som täcker MEPS-området, läser tre IR-kanaler med satpy och lägger
+# samling EO:EUM:DAT:0662), bara de remsor (chunks) som täcker MEPS-området, läser kanalerna med satpy och lägger
 # om dem till MEPS-rutnätet (Lambert, varannan punkt = 5 km). Varje kanal sparas för sig som ljustemperatur
 # (uint16, (T - 150 K) * 100, 0 = saknas, gzip) i R2 sat/<tid>/<kanal>.bin.gz + sat/index.json. Sidan blandar RGB själv.
 # Nycklar: GitHub-hemligheterna EUMETSAT_KEY och EUMETSAT_SECRET (aldrig i koden).
@@ -22,7 +22,12 @@ E = "https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B = "s3
 MS = "https://modelltittaren.metvyer.workers.dev/r2/"
 UT = "ut_sat"; RA = "ra_sat"
 SAMLING = "EO:EUM:DAT:0662"   # FCI L1c FDHSI full disk (2 km IR, 1 km VIS)
-KANALER = [("ir38", "ir_38"), ("ir105", "ir_105"), ("ir123", "ir_123")]   # (filnamn, satpy-namn)
+# alla 16 FCI-kanaler (filnamn, satpy-namn). Synliga/NIR = reflektans i % (korrigerad för solhöjden, zenit tak 80°),
+# IR = ljustemperatur i K. Remsorna innehåller alla kanaler - fler kanaler kostar ingen extra nedladdning.
+KANALER = [("vis04", "vis_04"), ("vis05", "vis_05"), ("vis06", "vis_06"), ("vis08", "vis_08"), ("vis09", "vis_09"), ("nir13", "nir_13"),
+           ("nir16", "nir_16"), ("nir22", "nir_22"), ("ir38", "ir_38"), ("wv63", "wv_63"), ("wv73", "wv_73"), ("ir87", "ir_87"),
+           ("ir97", "ir_97"), ("ir105", "ir_105"), ("ir123", "ir_123"), ("ir133", "ir_133")]
+SOL = {"vis04", "vis05", "vis06", "vis08", "vis09", "nir13", "nir16", "nir22"}
 REMSOR = os.environ.get("REMSOR", "34-40")   # vilka remsor (1-40, söder -> norr) som behövs för MEPS-området
 BEHALL = 24   # antal scener som ligger kvar i index
 FORDROJ = int(os.environ.get("FORDROJ", "65"))   # minuter efter scenens slut innan den räknas som > 1 h
@@ -87,12 +92,22 @@ def till_meps(filer):
     scn = Scene(filenames=filer, reader="fci_l1c_nc")
     scn.load([s for _, s in KANALER])
     ny = scn.resample(area, resampler="nearest", radius_of_influence=12000)
+    # solzenit per punkt (för reflektanserna)
+    from pyorbital.astronomy import cos_zen
+    lon, lat = area.get_lonlats()
+    t = scn[KANALER[0][1]].attrs.get("start_time")
+    cz = np.maximum(cos_zen(t, lon, lat), np.cos(np.radians(80)))
     ut = {}
     for namn, s in KANALER:
-        a = np.asarray(ny[s].values, dtype=np.float64)[::-1, :]   # rad 0 = söder (som övriga filer)
-        ok = np.isfinite(a)
-        logg(f"  {s}: {ok.mean() * 100:.0f} % täckt, {np.nanmin(a):.1f}–{np.nanmax(a):.1f} K" if ok.any() else f"  {s}: tom")
-        u = np.zeros(a.shape, dtype=np.uint16); u[ok] = np.clip(np.round((a[ok] - 150) * 100), 1, 65535)
+        try: a = np.asarray(ny[s].values, dtype=np.float64)
+        except KeyError: logg(f"  {s}: saknas"); continue
+        if namn in SOL: a = a / cz
+        a = a[::-1, :]   # rad 0 = söder (som övriga filer)
+        ok = np.isfinite(a); enh = "%" if namn in SOL else "K"
+        logg(f"  {s}: {ok.mean() * 100:.0f} % täckt, {np.nanmin(a):.1f}–{np.nanmax(a):.1f} {enh}" if ok.any() else f"  {s}: tom")
+        u = np.zeros(a.shape, dtype=np.uint16)
+        # IR: (T - 150 K) * 100   ·   synligt: (R + 50 %) * 100  (0 = saknas)
+        u[ok] = np.clip(np.round(((a[ok] + 50) if namn in SOL else (a[ok] - 150)) * 100), 1, 65535)
         ut[namn] = u
     return ut
 
@@ -105,7 +120,7 @@ def ladda_upp(tid, data, gammal):
     if r.returncode: logg(r.stderr); return False
     tider = sorted(set(gammal.get("tider", []) + [tid]))[-BEHALL:]
     for t in set(gammal.get("tider", [])) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")
-    idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": [k for k, _ in KANALER], "skala": "(T - 150 K) * 100, 0 = saknas",
+    idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": list(data.keys()), "sol": sorted(SOL & set(data.keys())), "skala": "IR: (T - 150 K) * 100; sol: (R % + 50) * 100; 0 = saknas",
            "kalla": "Innehåller modifierad EUMETSAT Meteosat-data", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
     return idx
 
