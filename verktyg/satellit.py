@@ -120,7 +120,7 @@ def till_meps(filer):
     # 4/12: reflekterad del av 3,8 µm (för Day Microphysics och Snow) - pyspectral drar bort den termiska delen
     # med hjälp av 10,5 µm (och 13,3 µm för CO2-korrektion). Bara där solen står över horisonten.
     try:
-        from pyspectral.near_infrared_reflectance import Reflectance
+        from pyspectral.near_infrared_reflectance import Calculator as Reflectance
         sunz = np.degrees(np.arccos(np.clip(cos_zen(t, lon, lat), -1, 1)))
         pf = str(scn["ir_38"].attrs.get("platform_name", "MTG-I1")); pf = "Meteosat-12" if "MTG" in pf.upper() or "12" in pf else pf
         rf = Reflectance(pf, "fci", "ir_38")
