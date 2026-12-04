@@ -44,7 +44,7 @@ async function lagRita() {
   const I = LAG.idx, P = I.perioder[LAG.p]; if (!P) return;
   let u; try { u = await lagFil(P.fil); LAG.u = u; } catch (e) { $("lagStatus").textContent = "Kunde inte hämta kartan (" + e.message + ")."; return; }
   if (!lagAktiv()) return;
-  const G = I.rutnat, n = G.ny * G.nx, v2 = P.version === 2;
+  const G = I.rutnat, n = G.ny * G.nx, v2 = P.version >= 2;   // 4/12: version 3 = samma layout + extralager
   // version 2 (2/12 kväll): [sannolikhet, flaggor (bit0 lågväder i dagertimmar, bit1 i mörkertimmar, bit2 hav), tidslinjer ...]
   const prob = u.subarray(0, n), fl = v2 ? u.subarray(n, 2 * n) : u.subarray(3 * n, 4 * n);
   const o = { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y1 };
@@ -66,7 +66,9 @@ async function lagRita() {
     g.appendChild(el("text", { x: fx, y: KY - 1 - fy, "font-size": h * 0.68, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: "#111827" }, e.text)); }
   // observationer
   if (LAG.obs) { const r_ = vb.w / 170;
-    for (const ob of I.obs) { const r = rutaF(ob.lat, ob.lon);
+    // 4/12: synop på samma flygplats som en METAR (t.ex. Arlanda) ritas inte - METAR:en räcker
+    const met = I.obs.filter(o => o.kalla === "METAR"), nara = o => met.some(m => Math.abs(m.lat - o.lat) < 0.05 && Math.abs(m.lon - o.lon) < 0.1);
+    for (const ob of I.obs) { if (ob.kalla !== "METAR" && nara(ob)) continue; const r = rutaF(ob.lat, ob.lon);
       const c = el("circle", { cx: r.fx, cy: KY - 1 - r.fy, r: ob.kalla === "METAR" ? r_ * 1.25 : r_, fill: ob.stammer === true ? "#16a34a" : ob.stammer === false ? "#dc2626" : "#94a3b8", stroke: ob.obsLag ? "#111" : "#fff", "stroke-width": r_ * 0.35 });
       const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
       t.textContent = ob.id + " (" + ob.kalla + ")\nsikt " + (ob.sikt == null ? "–" : Math.round(ob.sikt) + " m") + ", molntak " + (ob.tak == null ? (ob.harTak === false ? "mäts inte" : "inget BKN+") : Math.round(ob.tak) + " ft") +
