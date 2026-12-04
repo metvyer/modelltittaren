@@ -24,7 +24,7 @@
 
   // --- bygg ---
   const mk = (tag, attr, html) => { const e = document.createElement(tag); for (const k in attr) e.setAttribute(k, attr[k]); if (html !== undefined) e.innerHTML = html; return e; };
-  const lagerVal = mk("span", { class: "kmvalj" }), lagerKn = mk("button", { class: "sek liten", id: "kmLager", "aria-expanded": "false", title: "Lager på kartan – kryssa i, 📌 = nåla fast som egen knapp" }, "Lager ▾");
+  const lagerVal = mk("span", { class: "kmvalj" }), lagerKn = mk("button", { class: "sek liten", id: "kmLager", "aria-expanded": "false", title: "Lager på kartan – kryssa i, 📌 = nåla fast som egen knapp. Zooma med mushjulet, hela området = tangenten 0" }, "Lager ▾");
   const lagerPan = mk("div", { class: "kmpanel", id: "kmLagerPanel", hidden: "" });
   lagerVal.append(lagerKn, lagerPan);
   const verkVal = mk("span", { class: "kmvalj" }), verkKn = mk("button", { class: "sek liten", id: "kmVerktyg", "aria-expanded": "false", title: "Rita, mät, bildspel" }, "Verktyg ▾");
@@ -92,5 +92,7 @@
   document.addEventListener("keydown", e => { if (e.key === "Escape") { oppna(lagerKn, lagerPan, false); oppna(verkKn, verkPan, false); } });
 
   placera(); uppdatera();
+  // 4/12: + − Hela är dolda (mushjul/nyp). Hela = tangenten 0 eller Home när man inte skriver i en ruta.
+  document.addEventListener("keydown", e => { if ((e.key === "0" || e.key === "Home") && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "") && nod("zHem")) { e.preventDefault(); nod("zHem").click(); } });
   setTimeout(uppdatera, 1500);   // lager som slås på vid start (sparade val) hinner sätta aria-pressed
 })();
