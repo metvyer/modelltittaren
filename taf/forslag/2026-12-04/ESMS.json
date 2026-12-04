@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-04",
+ "utfardad": "040500Z",
+ "korning": "20261204T00Z",
+ "taf": "TAF ESMS 040500Z 0406/0415 30008KT 1500 BR OVC002 TEMPO 0406/0415 0300 FG VV001 PROB30 TEMPO 0406/0415 0400 FG VV002 PROB30 TEMPO 0411/0415 3000 BR BKN005",
+ "motivering": "Det har varit dimma hela natten (sikt 150–700 m, VV002) i nordvästlig vind 7–10 KT med T=Td 4 grader, och senaste METAR visar en lättnad till 2500 m BR VV003. Ensemblen håller fast vid dimma eller mycket låg stratus hela dagen (sannolikhet för bas under 200 ft 65–77 %, sikt under 800 m 55–60 %), och grannstationerna Falsterbo och Hörby har moln på 90–130 m med sikt 4–7 km. Jag tror på ett läge som pendlar mellan mycket låg stratus med dis och dimma, med decembersolen för svag för att bränna bort det. Grundläget 1500 BR OVC002 är valt taktiskt: 1500 är nedre gränsen för intervallet 1500–2999 m och OVC002 täcker hela 200–499 ft, vilket fångar dagens senaste observation. TEMPO 0300 FG VV001 täcker den täta dimman (150–349 m, tak 100–199 ft) som var vanligast i natt, och PROB30 0400 FG VV002 täcker mellanläget 350–599 m. Mot eftermiddagen ger en del medlemmar något högre bas och bättre sikt, därför PROB30 TEMPO 3000 BR BKN005. Största osäkerheten är exakt siktnivå i dimman – den växlar snabbt mellan AMD-intervallen, och värden runt 600–1400 m är inte täckta."
+}

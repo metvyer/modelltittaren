@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-04",
+ "utfardad": "040500Z",
+ "korning": "20261204T00Z",
+ "taf": "TAF ESDF 040500Z 0406/0415 31007KT 9999 OVC010 TEMPO 0406/0412 BKN008 PROB30 TEMPO 0412/0415 BKN015",
+ "motivering": "Ett stratustäcke i nordvästlig vind har legat kvar hela natten med OVC009–011, och SMHI Ronneby-Bredåkra, Karlskrona och Hanö mäter samstämmigt molnbas 330–360 m (ca 1100 ft). Ensemblen har ett liknande stratusläge men lägger basen för lågt (median 550–650 ft mot uppmätt ca 1000 ft), så jag har justerat upp den och skrivit OVC010 – intervallets nedre gräns, eftersom det troliga utfallet 1000–1400 ft då inte kräver någon AMD. Nätternas enstaka observationer kring 900 ft och ensemblens 20–25 % för bas under 500 ft fångas med TEMPO BKN008 under förmiddagen. Mot eftermiddagen minskar ensemblens låga molnmängd tydligt (ca 4–6 oktas kl 12–14), därför PROB30 TEMPO BKN015 för att täcka att taket lyfter eller spricker upp. Ensemblens sannolikheter för nedsatt sikt (dimma 10–25 % i början) bedömer jag som överdrivna: daggpunktsdifferensen är 2 grader under molntäcket och VViS-stationerna visar 20 km överallt. Vinden är svag nordvästlig 5–9 KT enligt METAR, något mer än modellen. Största osäkerheten är om stratusbasen sjunker under 1000 ft på förmiddagen."
+}
