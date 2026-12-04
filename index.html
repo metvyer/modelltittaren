@@ -2681,7 +2681,23 @@ function ritaSkewT() {
     if (!isFinite(p) || p < pTopp) continue; const y = yP(p); if (Math.abs(y - senY) < 11) continue; senY = y;
     vindflagga(gV, X1 + 40, y, vp.dir, vp.kt, c("--fg")); }
   // 4/12: hodograf
-  let hodoMark = null; if (visaHodo) hodoMark = ritaHodograf(svg, t, X1, Y0, c, capeV);
+  let hodoMark = null;
+  if (visaHodo) {
+    // 4/12: markering i skew-T när man pekar i hodografen - linje på samma höjd + prickar på T och Td
+    const gM = el("g", { visibility: "hidden", "pointer-events": "none" }); svg.appendChild(gM);
+    const mL = el("line", { x1: X0, x2: X1, stroke: "#7c3aed", "stroke-width": 1.4, "stroke-dasharray": "5 3" }), mT = el("circle", { r: 4, fill: "#7c3aed" }), mD = el("circle", { r: 4, fill: "none", stroke: "#7c3aed", "stroke-width": 2 });
+    gM.append(mL, mT, mD);
+    const skewMark = zm => { if (!isFinite(zm) || !z) { gM.setAttribute("visibility", "hidden"); return; }
+      let bk = -1, bd = 1e9; for (let k = NIV - 1; k >= k1; k--) { const d = Math.abs(z[k] - zm); if (d < bd) { bd = d; bk = k; } }
+      if (bk < 0) { gM.setAttribute("visibility", "hidden"); return; }
+      const p = pk(bk), y = yP(p); if (p < pTopp || p > pBott) { gM.setAttribute("visibility", "hidden"); return; }
+      mL.setAttribute("y1", y); mL.setAttribute("y2", y);
+      const tc = M.tqHar[t * NIV + bk] ? M.ta[t * NIV + bk] - 273.15 : NaN, td = tdK(bk);
+      mT.setAttribute("visibility", isFinite(tc) ? "visible" : "hidden"); if (isFinite(tc)) { mT.setAttribute("cx", xT(tc, p)); mT.setAttribute("cy", y); }
+      mD.setAttribute("visibility", isFinite(td) ? "visible" : "hidden"); if (isFinite(td)) { mD.setAttribute("cx", xT(td, p)); mD.setAttribute("cy", y); }
+      gM.setAttribute("visibility", "visible"); };
+    hodoMark = ritaHodograf(svg, t, X1, Y0, c, capeV, skewMark);
+  }
   // hovring: narmaste niva
   svg.onpointermove = ev => {
     const r = svg.getBoundingClientRect(), y = (ev.clientY - r.top) * SK.H / r.height; let bk = -1, bd = 1e9;
@@ -2704,7 +2720,7 @@ function ritaSkewT() {
 // 6-10 blå). Skjuvning 0-1 och 0-6 km, Bunkers stormrörelse (ID-metoden: medelvind 0-6 km ± 7,5 m/s vinkelrätt mot
 // skjuvningen mellan 0-0,5 och 5,5-6 km) och stormrelativ helicitet 0-1 och 0-3 km mot högerrörlig storm.
 // Returnerar en funktion som markerar höjden z (m över mark) - kopplad till hovringen i skew-T.
-function ritaHodograf(svg, t, X1, Y0, c, capeV) {
+function ritaHodograf(svg, t, X1, Y0, c, capeV, skewMark) {
   const P = vindPunkter(t).filter(p => p.z <= 10500).map(p => { const r = p.dir * Math.PI / 180; return { z: p.z, u: -p.kt * Math.sin(r), v: -p.kt * Math.cos(r) }; });
   const S = hodoS, x0 = X1 - S - 6, y0 = Y0 + 6, cx = x0 + S / 2, cy = y0 + S / 2 - 8;
   const g = el("g", {}); svg.appendChild(g);
@@ -2754,8 +2770,7 @@ function ritaHodograf(svg, t, X1, Y0, c, capeV) {
   g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 21, "font-size": 8.6, fill: c("--fg") }, "SRH 0–1 " + fm(h1) + " · 0–3 km " + fm(h3) + " m²/s²"));
   if (relevant) { const dr = (Math.atan2(-rm.u, -rm.v) * 180 / Math.PI + 360) % 360;
     g.appendChild(el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt"));
-  } else if (rm) { const t_ = el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8, fill: c("--dim") }, "Bunkers visas vid skjuvn. 0–6 ≥ 35 kt, SRH 0–3 ≥ 100, CAPE ≥ 100");
-    t_.appendChild(el("title", {}, "Stormrörelse enligt Bunkers gäller roterande stormar (superceller). Den visas bara när vindprofilen och CAPE (lyft från marken) tyder på att sådana är möjliga.")); g.appendChild(t_); }
+  }
   // storlek: dra i nedre vänstra hörnet (ankaret är övre högra hörnet)
   const hörn = el("path", { d: "M" + (x0 + 1) + " " + (y0 + S + 33) + "l0 -14l14 14Z", fill: c("--dim"), opacity: 0.55, style: "cursor:nesw-resize" });
   hörn.appendChild(el("title", {}, "Dra för att ändra storleken"));
@@ -2771,13 +2786,13 @@ function ritaHodograf(svg, t, X1, Y0, c, capeV) {
   // 4/12: hodografen ligger överst - pekar man i den visas vinden för närmaste höjd (inte skew-T:ts nivå) och den panorerar inte
   g.addEventListener("pointerdown", ev => ev.stopPropagation());
   g.addEventListener("wheel", ev => ev.stopPropagation());
-  g.addEventListener("pointerleave", () => { mark.setAttribute("visibility", "hidden"); $("skewInfo").textContent = ""; });
+  g.addEventListener("pointerleave", () => { mark.setAttribute("visibility", "hidden"); $("skewInfo").textContent = ""; if (skewMark) skewMark(NaN); });
   g.addEventListener("pointermove", ev => { ev.stopPropagation();
     const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); let bi = -1, bd = 1e9;
     for (let i = 0; i < P.length; i++) { const d = Math.hypot(X(P[i].u) - pt.x, Y(P[i].v) - pt.y); if (d < bd) { bd = d; bi = i; } }
-    if (bi < 0 || bd > 14) { mark.setAttribute("visibility", "hidden"); $("skewInfo").textContent = "Hodograf: peka på kurvan"; return; }
+    if (bi < 0 || bd > 14) { mark.setAttribute("visibility", "hidden"); if (skewMark) skewMark(NaN); $("skewInfo").textContent = "Hodograf: peka på kurvan"; return; }
     const w = P[bi], kt = Math.hypot(w.u, w.v), fr = (Math.atan2(-w.u, -w.v) * 180 / Math.PI + 360) % 360;
-    mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible");
+    mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible"); if (skewMark) skewMark(w.z);
     $("skewInfo").textContent = "Hodograf: " + (w.z / 1000).toFixed(1).replace(".", ",") + " km över mark (" + Math.round(w.z * FOT / 10) * 10 + " ft) · vind " + p3(Math.round(fr / 10) * 10 % 360) + "° " + Math.round(kt) + " kt"; });
   return z => { const w = isFinite(z) ? vid(Math.max(0, z)) : null; if (!w) { mark.setAttribute("visibility", "hidden"); return; } mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible"); };
 }
