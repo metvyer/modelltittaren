@@ -291,7 +291,7 @@ function obvText(s) {
   if (s.raw) r.push(s.raw);
   else { const lagT = (s.lag || []).map(l => l[0] + String(Math.round(l[1] / 100)).padStart(3, "0")).join(" ");
     r.push("T " + obvTal(s.T, 1) + " / Td " + obvTal(s.Td, 1) + " °C · vind " + (fin(s.dd) ? Math.round(s.dd) + "°/" : "") + obvTal(s.ff) + (fin(s.fx) ? " by " + obvTal(s.fx) : "") + " kt");
-    r.push("Sikt " + (fin(s.vis) ? Math.round(s.vis) + " m" : "–") + (s.wx ? " · " + s.wx + " (kod " + s.wxk + ")" : "") + " · moln " + (fin(s.N) ? s.N + "/8" : "–") + (lagT ? " " + lagT : "") +
+    r.push("Sikt " + (fin(s.vis) ? Math.round(s.vis) + " m" : "–") + (s.wx ? " · " + s.wx + (fin(s.wxk) ? " (kod " + s.wxk + ")" : "") : "") + " · moln " + (fin(s.N) ? s.N + "/8" : "–") + (lagT ? " " + lagT : "") +
       (fin(s.bas) ? " · lägsta bas " + Math.round(s.bas) + " ft" : "") + (fin(s.bas15) ? " (min 15 min " + Math.round(s.bas15) + ")" : ""));
     r.push((fin(s.p) ? (s.typ === "m" ? "QNH " : "QFF ") + obvTal(s.p, 1) + " hPa · " : "") + "nederbörd 1 h " + (fin(s.rr) ? obvTal(s.rr, 1) + " mm" : "–") + (s.rr15 && s.rr15.length ? " (kvart: " + s.rr15.map(x => obvTal(x[1], 1)).join(" / ") + ")" : "") + (s.q && s.q.length ? " · okontrollerat: " + s.q.length + " värden" : "")); }
   return r.join("\n");
