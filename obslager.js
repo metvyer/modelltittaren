@@ -105,7 +105,8 @@ function oblTips(e) {
   for (const [id, t] of OBL_FALT) { const l = document.createElement("label"), c = document.createElement("input"); c.type = "checkbox"; c.checked = OBL.egen.includes(id);
     c.addEventListener("change", () => { OBL.egen = OBL_FALT.map(f => f[0]).filter(f => eg.querySelector("input[data-f='" + f + "']").checked); oblSpara(); oblRita(); });
     c.dataset.f = id; l.append(c, " " + t); eg.appendChild(l); }
-  const visa = () => { b.setAttribute("aria-pressed", String(OBL.pa)); b.hidden = lage === "obsv"; k.hidden = q.hidden = sz.hidden = !OBL.pa || b.hidden; eg.hidden = k.hidden || OBL.konf !== "egen"; };
+  const kallRad = () => { const e = $("obsKalla"); if (e) e.hidden = !(OBL.pa || lage === "obsv"); };   // 4/12: källor och licenser när observationer visas
+  const visa = () => { kallRad(); b.setAttribute("aria-pressed", String(OBL.pa)); b.hidden = lage === "obsv"; k.hidden = q.hidden = sz.hidden = !OBL.pa || b.hidden; eg.hidden = k.hidden || OBL.konf !== "egen"; };
   b.addEventListener("click", () => { OBL.pa = !OBL.pa; oblSpara(); visa(); if (OBL.pa) oblHamtaSenaste(true).then(oblUppdatera); else oblUppdatera(); });
   k.addEventListener("change", () => { OBL.konf = k.value; oblSpara(); visa(); oblRita(); });
   q.addEventListener("change", () => { OBL.kalla = q.value; oblSpara(); oblRita(); });
