@@ -3,7 +3,7 @@
 # samling EO:EUM:DAT:0662), bara de remsor (chunks) som täcker MEPS-området, läser kanalerna med satpy och lägger
 # om dem till MEPS-rutnätet (Lambert, varannan punkt = 5 km). Varje kanal sparas för sig som ljustemperatur
 # (uint16, (T - 150 K) * 100, 0 = saknas, gzip) i R2 sat/<tid>/<kanal>.bin.gz + sat/index.json. Sidan blandar RGB själv.
-# Nycklar: GitHub-hemligheterna EUMETSAT_KEY och EUMETSAT_SECRET (aldrig i koden).
+# Inloggning: GitHub-hemligheterna EUMDAC_USER och EUMDAC_PW (OAuth2, API v2) - reserv EUMETSAT_KEY/SECRET (v1). Aldrig i koden.
 # Källa att ange: "Innehåller modifierad EUMETSAT Meteosat-data <år>". Kontot måste ha godkänt licensen "Meteosat > 1 hr latency" (annars 403).
 import datetime as dt
 import gzip
@@ -133,9 +133,18 @@ def main():
     idx = dict(gammal); status = 1
     try:
         import eumdac
-        nyc, hem = os.environ.get("EUMETSAT_KEY", ""), os.environ.get("EUMETSAT_SECRET", "")
-        if not nyc or not hem: logg("Saknar EUMETSAT_KEY/EUMETSAT_SECRET"); return 1
-        ds = eumdac.DataStore(eumdac.AccessToken((nyc, hem)))
+        # 4/12: Data Store API v2 använder OAuth2 med användarnamn + lösenord (EUMDAC_USER/EUMDAC_PW). De gamla
+        # API-nycklarna (v1) räcker för sökning men nedladdningen ger 403 - används bara om v2-uppgifterna saknas.
+        anv, lo = os.environ.get("EUMDAC_USER", ""), os.environ.get("EUMDAC_PW", "")
+        if anv and lo:
+            from eumdac.token import OAuth2Token
+            from eumdac.auth import Creds
+            tok = OAuth2Token().set_credentials(Creds(user=anv, pw=lo)); str(tok); logg(f"eumdac {eumdac.__version__ if hasattr(eumdac, '__version__') else ''}: OAuth2 (v2)")
+        else:
+            nyc, hem = os.environ.get("EUMETSAT_KEY", ""), os.environ.get("EUMETSAT_SECRET", "")
+            if not nyc or not hem: logg("Saknar inloggning (EUMDAC_USER/EUMDAC_PW eller EUMETSAT_KEY/EUMETSAT_SECRET)"); return 1
+            tok = eumdac.AccessToken((nyc, hem)); logg("API-nyckel (v1)")
+        ds = eumdac.DataStore(tok)
         hel = hitta_scen(ds)
         if not hel: logg("Ingen timscen hittad"); return 1
         t, p = hel[-1]; tid = t.strftime("%Y%m%dT%H%MZ")
