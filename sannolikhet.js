@@ -802,7 +802,16 @@ async function svAuto() {
       if (!sf.antal) { $("pStatus").textContent = st0; $("pStatus").className = kl0; }   // inget i cachen -> lämna statusraden som den var
       if (sf.antal) { ut += (ut ? " + " : "Hämtat ") + "ur mellanserverns cache (andra har redan hämtat det) – " + sf.antal + " områden, " + (sf.kb / 1024).toFixed(1) + " MB"; sakn = saknadeTimmar(o, lista); }
     }
-    if (ut) { await probVisa(); ritaOmrade(); status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
+    if (ut) { await probVisa(); ritaOmrade();
+      // 4/12 (Jakob): i Favoriter finns ingen Hämta fält-knapp - säg vilka timmar som saknas och varför, med länk till Sannolikhet
+      if (fav && sakn.length && P.detalj) { status(ut + ". Detaljrutan (2,5 km) saknar " + sakn.map(t => "+" + t).join(", ") + " – tryck Detalj och klicka på kartan igen för att hämta de timmarna.", ""); }
+      else if (fav && sakn.length) { const fin_ = idx && idx.tider ? idx.tider : [], mx = fin_.length ? Math.max(...fin_) : 36, sena = sakn.filter(t => t > mx), glapp = sakn.filter(t => t <= mx && !fin_.includes(t));
+        const tx = (L) => L.map(t => "+" + t).join(", ");
+        status(ut + ". Saknas i den förhämtade översikten: " + (glapp.length ? tx(glapp) + (idx && idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " finns bara var 3:e timme: " + tx(idx.lang.tider.slice(0, 4)) + " …)" : "") : "") + (sena.length ? (glapp.length ? "; " : "") + tx(sena) + " (förhämtat finns till +" + mx + ")" : "") +
+          (!glapp.length && !sena.length ? tx(sakn) + " (förhämtas fortfarande – fylls i av sig själv)" : "") + ". ", "");
+        if (glapp.length || sena.length) { const l = document.createElement("a"); l.href = "#"; l.textContent = "Hämta i fliken Sannolikhet"; l.addEventListener("click", ev => { ev.preventDefault(); bytLage("p"); }); $("pStatus").appendChild(l); }
+        else setTimeout(() => { svAutoSenast = ""; SVT = 0; svAuto(); }, 120e3); }
+      else status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
   } catch (e) {} finally { svAutoPagar = false; }
 }
 // ===================================================================
