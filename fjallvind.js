@@ -449,28 +449,49 @@ function fjSimStart(Fr, M, ostort) {
   for (let i = 0; i < n; i++) { FJS.h[i] = Math.max(0.05, 1 - (ostort ? 0 : 0)); FJS.q[i] = Fr; }
   if (!ostort) { for (let k = 0; k < 6000; k++) fjSimSteg(); FJS.t = 0; }   // starta i jämvikt
 }
-function fjSimSteg() {
-  const n = FJS.N, h = FJS.h, q = FJS.q, b = FJS.b, dx = FJS.dx, Fr = FJS.Fr;
-  let smax = 1e-6; for (let i = 0; i < n; i++) { const u = q[i] / h[i]; smax = Math.max(smax, Math.abs(u) + Math.sqrt(h[i])); }
-  const dt = 0.45 * dx / smax, F0 = new Float64Array(n + 1), F1 = new Float64Array(n + 1), SL = new Float64Array(n + 1), SR = new Float64Array(n + 1);
-  const hll = (hl, ql, hr, qr, k) => { const ul = hl > 1e-6 ? ql / hl : 0, ur = hr > 1e-6 ? qr / hr : 0, cl = Math.sqrt(hl), cr = Math.sqrt(hr);
-    const sl = Math.min(ul - cl, ur - cr), sr = Math.max(ul + cl, ur + cr), fl0 = hl * ul, fl1 = hl * ul * ul + hl * hl / 2, fr0 = hr * ur, fr1 = hr * ur * ur + hr * hr / 2;
-    if (sl >= 0) { F0[k] = fl0; F1[k] = fl1; } else if (sr <= 0) { F0[k] = fr0; F1[k] = fr1; }
-    else { F0[k] = (sr * fl0 - sl * fr0 + sl * sr * (hr - hl)) / (sr - sl); F1[k] = (sr * fl1 - sl * fr1 + sl * sr * (hr * ur - hl * ul)) / (sr - sl); } };
-  // gränser: inflöde (cell -1) och utflöde (cell n)
-  const sub = Fr < 1, hin = sub ? h[0] : 1, qin = Fr;
+// Andra ordningen: MUSCL-rekonstruktion (begränsade lutningar i h, yta η = h + b och fart u) + Audusse hydrostatisk rekonstruktion
+// med cellkällterm (brunnsbalanserad: sjö i vila förblir i vila), tidsstegning med SSP-Runge–Kutta 2 (Heun). g′ = 1.
+function fjSimL(h, q, dh, dq) {
+  const n = FJS.N, b = FJS.b, Fr = FJS.Fr, G = 2, m = n + 2 * G;
+  // utökade fält med två spökceller i varje ände: inflöde vänster (fast genomströmning), fritt utflöde höger
+  const H = new Float64Array(m), E = new Float64Array(m), U = new Float64Array(m);
+  const hin = Fr < 1 ? h[0] : 1;
+  for (let j = 0; j < m; j++) { const i = j - G;
+    let hh, qq, bb;
+    if (i < 0) { hh = hin; qq = Fr; bb = b[0]; } else if (i >= n) { hh = h[n - 1]; qq = q[n - 1]; bb = b[n - 1]; } else { hh = h[i]; qq = q[i]; bb = b[i]; }
+    H[j] = hh; E[j] = hh + bb; U[j] = qq / Math.max(hh, 1e-6); }
+  const lim = (a_, c) => { const t = 1.3; if (a_ * c <= 0) return 0; const s_ = Math.sign(a_); return s_ * Math.min(t * Math.abs(a_), t * Math.abs(c), 0.5 * Math.abs(a_ + c)); };
+  // kantvärden per cell: L = vänsterkant (i−½+), R = högerkant (i+½−)
+  const hL = new Float64Array(m), hR = new Float64Array(m), eL = new Float64Array(m), eR = new Float64Array(m), uL = new Float64Array(m), uR = new Float64Array(m);
+  for (let j = 1; j < m - 1; j++) {
+    const sh = lim(H[j] - H[j - 1], H[j + 1] - H[j]), se = lim(E[j] - E[j - 1], E[j + 1] - E[j]), su = lim(U[j] - U[j - 1], U[j + 1] - U[j]);
+    hL[j] = Math.max(1e-6, H[j] - sh / 2); hR[j] = Math.max(1e-6, H[j] + sh / 2); eL[j] = E[j] - se / 2; eR[j] = E[j] + se / 2; uL[j] = U[j] - su / 2; uR[j] = U[j] + su / 2;
+  }
+  hL[0] = hR[0] = H[0]; eL[0] = eR[0] = E[0]; uL[0] = uR[0] = U[0]; hL[m - 1] = hR[m - 1] = H[m - 1]; eL[m - 1] = eR[m - 1] = E[m - 1]; uL[m - 1] = uR[m - 1] = U[m - 1];
+  const F0 = new Float64Array(n + 1), F1 = new Float64Array(n + 1), SL = new Float64Array(n + 1), SR = new Float64Array(n + 1);
+  let smax = 1e-6;
   for (let k = 0; k <= n; k++) {
-    const iL = k - 1, iR = k;
-    const hl = iL < 0 ? hin : h[iL], ql = iL < 0 ? qin : q[iL], bl = iL < 0 ? b[0] : b[iL];
-    const hr = iR >= n ? h[n - 1] : h[iR], qr = iR >= n ? q[n - 1] : q[iR], br = iR >= n ? b[n - 1] : b[iR];
+    const jl = k - 1 + G, jr = k + G;   // gränsen mellan cell jl (dess högerkant) och cell jr (dess vänsterkant)
+    const hl = hR[jl], bl = eR[jl] - hR[jl], ul = uR[jl], hr = hL[jr], br = eL[jr] - hL[jr], ur = uL[jr];
     const bm = Math.max(bl, br), hls = Math.max(0, hl + bl - bm), hrs = Math.max(0, hr + br - bm);
-    hll(hls, hl > 1e-6 ? ql / hl * hls : 0, hrs, hr > 1e-6 ? qr / hr * hrs : 0, k);
-    SL[k] = (hl * hl - hls * hls) / 2; SR[k] = (hr * hr - hrs * hrs) / 2;   // brunnsbalanserande källtermer
+    const cl = Math.sqrt(hls), cr = Math.sqrt(hrs), sl = Math.min(ul - cl, ur - cr), sr = Math.max(ul + cl, ur + cr);
+    smax = Math.max(smax, Math.abs(sl), Math.abs(sr));
+    const fl0 = hls * ul, fl1 = hls * ul * ul + hls * hls / 2, fr0 = hrs * ur, fr1 = hrs * ur * ur + hrs * hrs / 2;
+    if (sl >= 0) { F0[k] = fl0; F1[k] = fl1; } else if (sr <= 0) { F0[k] = fr0; F1[k] = fr1; }
+    else { F0[k] = (sr * fl0 - sl * fr0 + sl * sr * (hrs - hls)) / (sr - sl); F1[k] = (sr * fl1 - sl * fr1 + sl * sr * (hrs * ur - hls * ul)) / (sr - sl); }
+    SL[k] = (hl * hl - hls * hls) / 2; SR[k] = (hr * hr - hrs * hrs) / 2;
   }
-  for (let i = 0; i < n; i++) {
-    h[i] = Math.max(1e-4, h[i] - dt / dx * (F0[i + 1] - F0[i]));
-    q[i] = q[i] - dt / dx * ((F1[i + 1] + SL[i + 1]) - (F1[i] + SR[i]));
-  }
+  for (let i = 0; i < n; i++) { const j = i + G, bLi = eL[j] - hL[j], bRi = eR[j] - hR[j], sc = (hL[j] + hR[j]) / 2 * (bLi - bRi);
+    dh[i] = -(F0[i + 1] - F0[i]) / FJS.dx; dq[i] = -((F1[i + 1] + SL[i + 1]) - (F1[i] + SR[i]) - sc) / FJS.dx; }
+  return smax;
+}
+function fjSimSteg() {
+  const n = FJS.N, h = FJS.h, q = FJS.q, dh = new Float64Array(n), dq = new Float64Array(n);
+  const smax = fjSimL(h, q, dh, dq), dt = 0.4 * FJS.dx / smax;
+  const h1 = new Float64Array(n), q1 = new Float64Array(n);
+  for (let i = 0; i < n; i++) { h1[i] = Math.max(1e-4, h[i] + dt * dh[i]); q1[i] = q[i] + dt * dq[i]; }
+  fjSimL(h1, q1, dh, dq);
+  for (let i = 0; i < n; i++) { h[i] = Math.max(1e-4, 0.5 * (h[i] + h1[i] + dt * dh[i])); q[i] = 0.5 * (q[i] + q1[i] + dt * dq[i]); }
   FJS.t += dt;
 }
 function fjSimLoop() {
@@ -481,11 +502,11 @@ function fjSimLoop() {
 function fjSimKor() { if (FJS.paus) { fjLaraFigur(); return; } if (!FJS.kor) { FJS.kor = true; requestAnimationFrame(fjSimLoop); } }
 function fjLaraFigur() {
   if (!FJS.N) return;
-  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 800, PW = 680, fg = FJS.fg, Hh = fg === "bada" ? 290 : 256, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
+  const Fr = FJS.Fr, M = FJS.M, S = fjSkikt(Fr, M), W = 800, PW = 680, fg = FJS.fg, Hh = fg === "bada" ? 310 : 276, n = FJS.N, i0 = Math.round((FJS.vx0 - FJS.x0) / FJS.dx), i1 = Math.round((FJS.vx1 - FJS.x0) / FJS.dx);
   // energinivå (g′ = 1): överkantens höjd + fart²/2 – samma för alla luftdelar i en kolumn
   const eN = i => FJS.b[i] + FJS.h[i] + 0.5 * Math.pow(FJS.q[i] / FJS.h[i], 2);
   let top = 0; for (let i = i0; i < i1; i++) top = Math.max(top, FJS.h[i] + FJS.b[i], eN(i)); top = Math.max(1.6, top) * 1.1;
-  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (PW - 40), yG = fg === "bada" ? Hh - 80 : Hh - 46, Y = y => yG - y / top * (yG - 20);
+  const X = x => 20 + (x - FJS.vx0) / (FJS.vx1 - FJS.vx0) * (PW - 40), yG = fg === "bada" ? Hh - 80 : Hh - 46, Y = y => yG - y / top * (yG - 44);
   // 3/12: kontinuerlig färg efter farten högerut jämfört med ostört inflöde (hela kolumnen har samma fart i grundvattenteorin)
   const FS = [[0, [30, 64, 175]], [0.5, [59, 130, 246]], [0.85, [191, 219, 254]], [1, [241, 245, 249]], [1.3, [253, 224, 71]], [1.8, [249, 115, 22]], [2.5, [220, 38, 38]], [3.5, [126, 34, 206]]];
   const farg = r => { let k = 0; while (k < FS.length - 2 && r > FS[k + 1][0]) k++; const [a, ca] = FS[k], [b_, cb] = FS[k + 1], t = Math.max(0, Math.min(1, (r - a) / (b_ - a)));
@@ -579,7 +600,7 @@ function fjLara() {
   const box = $("fjLara"); if (!box || box.dataset.klar) return; box.dataset.klar = "1";
   box.innerHTML = `
   <p><b>Vad styr?</b> Tre saker uppströms: hur hårt det blåser tvärs fjällen (<i>U</i>), hur stabil luften är (<i>N</i> – syns som hur tätt isentroperna ligger i tvärsnittet) och hur högt fjället reser sig över terrängen uppströms (<i>h</i>). De vägs ihop i <b>Froudetalet Fr = U/(N·h)</b>: vindens fart jämfört med hur fort en tyngdvåg kan gå i den stabila luften. <b>Utan stabilitet inget lågt Froudetal:</b> är luften omblandad (neutral) blir N = 0 och Fr går mot oändligheten – då finns ingen tyngdvåg som kan hålla emot och luften strömmar fritt över. Det är stabiliteten som gör det möjligt för Fr att bli lågt, så att luften kan dämmas upp, blockeras eller slå över i fallvind. Samma sak som när vatten rinner över en sten i en bäck – där lugnt, strömmande vatten kan slå över i forsande vatten och ett vattensprång.</p>
-  <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge:</p>
+  <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge. <b>Tänk dig figuren som vatten i en kanal</b> – den kalla luften under inversionen beter sig likadant, bara med svagare tyngdkraft (g′).</p>
   <p class="dim" style="font-size:13px"><b>Så tänker modellen i figuren:</b> luften ses som ett stort antal <b>lodräta kolumner</b> som färdas högerut. Varje kolumn <b>står kvar upprätt</b> hela vägen – den lutar inte och vrids inte. Inne i en kolumn går luften <b>lika fort på alla höjder</b>, från marken upp till inversionen. Det enda som ändras när kolumnen passerar fjället är <b>hur tjock den är</b> och <b>hur fort den rör sig högerut</b>. Därför räcker en färg per kolumn. Det hänger ihop: lika mycket luft ska passera varje punkt, så när kolumnen pressas ihop till ett tunnt skikt måste den gå fortare (tjocklek × fart = genomströmning). I verkligheten bromsar friktionen nära marken och vinden ändras med höjden – därför ser de riktiga tvärsnitten ovan mer komplicerade ut. Figuren visar mekanismen, inte hela verkligheten. Formlerna, energikurvan och den vågräta energilinjen beskriver dessutom ett <b>idealiserat stabilt flöde</b>; under omställningen (röd text i figuren) gäller de bara ungefär.</p>
   <p class="dim" style="font-size:13px"><b>Varifrån kommer energin?</b> Allt nedan gäller det <b>idealiserade fallet med stabilt flöde</b> – när omställningen är över och flödet ser likadant ut från minut till minut (grön text i figuren). Då är <b>den totala energin densamma i hela flödet</b>, uppströms, över krönet och nedströms (fram till ett hopp). För varje luftdel gäller: <b>fart²/2 + g′ · (takets höjd) = konstant</b>, där taket är skiktets överkant. Det är <i>takets</i> höjd som räknas, inte luftdelens egen. En luftdel nära marken har låg lägesenergi men mycket luft ovanför sig – högt tryck. Lyfts den av fjället samtidigt som kolumnen tunnas, minskar trycket ovanför den lika mycket som lägesenergin ökar. Lägesenergi och tryck byter med varandra, och summan blir densamma i hela kolumnen – därför går hela kolumnen lika fort, och därför är det bara taket som avgör. När luften ska över fjället måste energi gå över från en form till en annan, och det finns två fall:</p>
   <ul class="dim" style="font-size:13px;margin-top:0">
