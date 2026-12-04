@@ -1,6 +1,4 @@
 {
- "2026-12-04T06Z": [],
- "2026-12-04T10Z": [],
  "2026-12-04T12Z": [],
  "2026-12-04T14Z": [],
  "2026-12-04T16Z": [
@@ -56,5 +54,43 @@
  "2026-12-04T18Z": [],
  "2026-12-04T20Z": [],
  "2026-12-04T22Z": [],
- "2026-12-05T00Z": []
+ "2026-12-05T00Z": [],
+ "2026-12-05T06Z": [
+  {
+   "fran": "2026-12-05T06Z",
+   "till": "2026-12-05T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.45,
+     14.4
+    ],
+    [
+     59.45,
+     16.2
+    ],
+    [
+     59.1,
+     17.4
+    ],
+    [
+     58.75,
+     17.3
+    ],
+    [
+     58.45,
+     16.6
+    ],
+    [
+     58.45,
+     15.2
+    ],
+    [
+     58.75,
+     14.3
+    ]
+   ],
+   "motivering": "Ihållande stratus i högtrycket (1033–1039 hPa) över Närke/Sörmland/norra Östergötland som modellen löser upp för snabbt: 00Z Kolmården, Kettstaka, Gårdsjö, Kilsbergen 230 ft, Floda 300 ft/650 m, ESKN FG BKN001, ESSA OVC003; rgb_fog visar sammanhängande lågt molnfält"
+  }
+ ]
 }
