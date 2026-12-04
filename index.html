@@ -182,7 +182,7 @@ body.formbar .kartram:hover::before, body.obs .kartram:hover::before { color: #f
   body.obs.egenForm .kartram { max-width: calc(100vw - 380px); } }
 @media (max-width: 860px) { body.formbar .kartram::before { display: none; } }
 body.exp .baraTH, body.exp .baraP, body.exp .ejTaf { display: none !important; }
-body.exp #kProb, body.exp #kM0, body.exp #kSiff, body.exp #kOmr { display: none; } body:not(.exp) #kExp { display: none; }
+body.exp #kProb, body.exp #kM0, body.exp #kSiff, body.exp #kOmr { display: none; } body.exp.explag #kMark { display: none; } body:not(.exp) #kExp { display: none; }
 body.obsv .baraTH, body.obsv .baraP, body.obsv .ejTaf, body.led .baraTH, body.led .baraP, body.led .ejTaf, body.fall .baraTH, body.fall .baraP, body.fall .ejTaf { display: none !important; }
 body.fall #kProb, body.fall #kM0, body.fall #kSiff, body.fall #kOmr { display: none; }
 /* 2/12: sparade fall - bildspelet får hela bredden, kartan behövs inte */
@@ -3332,7 +3332,8 @@ function kartTips(e) {
   if (!mk && lage === "ljus" && e.pointerType !== "touch" && typeof ljTips === "function" && ljTips(e)) return;   /* 1/12: Ljus */
   if (!mk && lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
-  if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;   /* 28/11: ledskiktskartan (led.js) */
+  if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;
+  if (!mk && lage === "exp" && e.pointerType !== "touch" && typeof lagTips === "function" && lagTips(e)) return;   /* 4/12: Lågväder (lagvader.js) */   /* 28/11: ledskiktskartan (led.js) */
   if (!mk && lage === "p" && e.pointerType !== "touch" && typeof brisPa === "function" && brisPa() && brisTips(e)) return;   /* 1/12 kväll: Bris */
   if (!mk && lage === "p" && e.pointerType !== "touch") { probTips(e); return; }
   if (!mk && lage === "m0" && e.pointerType !== "touch" && !friPunkt && m0Tips(e)) return;
@@ -3489,17 +3490,17 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261202-1110"></script>
+<script src="obs.js?v=20261204-1820"></script>
 <script src="bris.js?v=20261203-1030"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261203-1700"></script>
 <script src="satrgb.js?v=20261204-1455"></script>
 <script src="hav.js?v=20261204-1440"></script>
-<script src="kartmeny.js?v=20261204-1740"></script>
+<script src="kartmeny.js?v=20261204-1820"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
-<script src="lagvader.js?v=20261202-2240"></script>
+<script src="lagvader.js?v=20261204-1820"></script>
 <script src="extra.js?v=20261122-2140"></script>
 <script src="varn.js?v=20261122-0940"></script>
 <script src="omr.js?v=20261123-1115"></script>

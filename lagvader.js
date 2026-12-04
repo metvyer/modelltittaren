@@ -42,7 +42,7 @@ async function lagRita() {
   const g = $("kLag"); if (!g) return; g.textContent = "";
   if (!lagAktiv() || !LAG.idx) return;
   const I = LAG.idx, P = I.perioder[LAG.p]; if (!P) return;
-  let u; try { u = await lagFil(P.fil); } catch (e) { $("lagStatus").textContent = "Kunde inte hämta kartan (" + e.message + ")."; return; }
+  let u; try { u = await lagFil(P.fil); LAG.u = u; } catch (e) { $("lagStatus").textContent = "Kunde inte hämta kartan (" + e.message + ")."; return; }
   if (!lagAktiv()) return;
   const G = I.rutnat, n = G.ny * G.nx, v2 = P.version === 2;
   // version 2 (2/12 kväll): [sannolikhet, flaggor (bit0 lågväder i dagertimmar, bit1 i mörkertimmar, bit2 hav), tidslinjer ...]
@@ -73,6 +73,44 @@ async function lagRita() {
         "\nobservation: " + (ob.obsLag ? "lågväder" : "inte lågväder") + (ob.mork ? " (mörkergränser)" : " (dagergränser)") + "\nmodellen samma timme: " + ob.modProc + " % av medlemmarna" + (ob.stammer === null ? "\nmolnbasen mäts inte – kan inte avgöras" : "") + (ob.rad ? "\n" + ob.rad : "");
       c.appendChild(t); g.appendChild(c); } }
 }
+// 4/12 (Jakob "Kör"): hovring per ruta - det beräkningen kom fram till och (version 3) varför.
+LAG.u = null;
+function lagTips(e) {
+  if (!lagAktiv() || !LAG.idx || !LAG.u) return false;
+  const I = LAG.idx, P = I.perioder[LAG.p], G = I.rutnat; if (!P) return false;
+  const p = kartPunkt(e), x = Math.round((p.x - G.x0) / G.s), y = Math.round((KY - 1 - p.y - G.y0) / G.s);
+  if (x < 0 || y < 0 || x >= G.nx || y >= G.ny) return false;
+  const n = G.ny * G.nx, q = y * G.nx + x, u = LAG.u, L = P.lager || ["sannolikhet", "flaggor"], lag = k => { const j = L.indexOf(k); return j < 0 ? null : u[j * n + q]; };
+  const pr = u[q], fl = u[n + q], hav = fl & 4, dag = fl & 1, mork = fl & 2;
+  const rad = [];
+  const medl = Math.round(pr * 30 / 100);
+  rad.push("<b>" + pr + " %</b> av medlemmarna (" + medl + "/30) har lågväder minst 2 h i perioden" + (pr >= 50 ? " · <b>inom markerat område</b>" : ""));
+  // gränser här: hav, annars efter solhöjden mitt i perioden
+  let morkMitt = false; try { const mitt = new Date((Date.parse(P.fran.replace(/T(\d\d)Z$/, "T$1:00:00Z")) + Date.parse(P.till.replace(/T(\d\d)Z$/, "T$1:00:00Z"))) / 2);
+    const ll = franRuta(G.x0 + x * G.s, G.y0 + y * G.s); if (ll && typeof polSol === "function") morkMitt = polSol(mitt.getTime(), ll.lat, ll.lon) < -6; } catch (e_) {}
+  const gr = I.granser || { dag: [2000, 400], mork: [5000, 1200], hav: [300, 100] };
+  rad.push("Gränser här: " + (hav ? "hav → sikt &lt; " + gr.hav[0] + " m eller molnbas &lt; " + gr.hav[1] + " ft" : "dager → sikt &lt; " + gr.dag[0] + " m / molnbas &lt; " + gr.dag[1] + " ft · mörker → &lt; " + gr.mork[0] + " m / &lt; " + gr.mork[1] + " ft" + (morkMitt ? " (mörkt mitt i perioden)" : "")));
+  if (pr >= 1 && (dag || mork)) rad.push("Lågvädret främst i " + (dag && mork ? "både dager- och mörkertimmarna" : dag ? "dagertimmarna" : "mörkertimmarna"));
+  // version 3: varför
+  const sA = lag("siktAndel"), bA = lag("basAndel");
+  if (sA != null && sA !== 255) rad.push("Det som slår till (av medlemmarna med lågväder): <b>sikt " + sA + " %</b> · <b>molnbas " + bA + " %</b>");
+  const m = (v, st, e_) => v == null || v === 255 ? "–" : v >= 254 ? "≥ " + (254 * st) + " " + e_ : v * st + " " + e_;
+  if (lag("siktMed") != null) {
+    rad.push("Lägsta sikt i perioden, median: <b>" + m(lag("siktMed"), 50, "m") + "</b> (10–90 %: " + m(lag("sikt10"), 50, "m") + " – " + m(lag("sikt90"), 50, "m") + ")");
+    rad.push("Lägsta molnbas i perioden, median: <b>" + m(lag("basMed"), 50, "ft") + "</b> (10–90 %: " + m(lag("bas10"), 50, "ft") + " – " + m(lag("bas90"), 50, "ft") + ")");
+    const tm = lag("timmar"); if (tm != null && tm !== 255) rad.push("Lågvädertimmar (median bland dem med lågväder): <b>" + tm + " av " + ((P.timmar || []).length || "?") + " h</b>");
+    // per timme: liten stapelrad
+    const T = P.timmar || []; if (T.length) { let st = "<div style='display:flex;gap:2px;align-items:flex-end;height:34px;margin-top:4px'>";
+      T.forEach((h, k) => { const v = lag("h" + k); if (v == null || v === 255) return; st += "<div style='display:flex;flex-direction:column;align-items:center;font-size:10px'><div style='width:18px;height:" + Math.max(1, Math.round(v * 0.24)) + "px;background:" + (v >= 50 ? "#7c3aed" : "#c4b5fd") + "' title='" + v + " %'></div>" + h + "</div>"; });
+      rad.push("Andel medlemmar med lågväder per timme (Z):" + st + "</div>"); }
+  } else rad.push("<span class='dim'>Mer detaljer (sikt/molnbas, timmar) kommer med nästa beräkning.</span>");
+  // närmaste observation
+  if (LAG.obs && I.obs && I.obs.length) { let b = null, bd = 1e9; const ll = franRuta(G.x0 + x * G.s, G.y0 + y * G.s);
+    if (ll) { for (const o of I.obs) { const d = 111.2 * Math.hypot(o.lat - ll.lat, (o.lon - ll.lon) * Math.cos(ll.lat * Math.PI / 180)); if (d < bd) { bd = d; b = o; } }
+      if (b && bd < 60) rad.push("Närmaste observation " + b.id + " (" + Math.round(bd) + " km): " + (b.obsLag ? "lågväder" : "inte lågväder") + (b.stammer === true ? " – stämmer" : b.stammer === false ? " – stämmer inte" : "")); } }
+  visaKTips(rad.join("<br>"), e.clientX + 14, e.clientY + 14, true); const kt = $("kTips"); kt.style.maxWidth = "420px"; kt.dataset.bred = "1";
+  return true;
+}
 (function lagInit() {
   if (!$("lagPerioder")) return;
   const ob = $("lagObs"); ob.setAttribute("aria-pressed", String(LAG.obs));
@@ -80,4 +118,5 @@ async function lagRita() {
   $("lagUppdatera").addEventListener("click", () => { LAG.bin.clear(); lagLas(); });
   setInterval(() => { if (lagAktiv() && !LAG.laddar) lagLas(); }, 15 * 60e3);
 })();
-function lagLage() { const g = $("kLag"); if (!lagAktiv()) { if (g) g.textContent = ""; return; } if (!LAG.idx) lagLas(); else { lagPanel(); lagRita(); } }
+function lagLage() { const g = $("kLag"); document.body.classList.toggle("explag", lagAktiv());   // 4/12: flygplatsmarkeringarna döljs i Lågväder
+  if (!lagAktiv()) { if (g) g.textContent = ""; return; } if (!LAG.idx) lagLas(); else { lagPanel(); lagRita(); } }
