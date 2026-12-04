@@ -5,5 +5,161 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESIB 040500Z 0406/0415 19005KT 0300 FG VV002 TEMPO 0406/0409 0800 BR BKN003 TEMPO 0409/0412 0150 FG VV001 PROB30 TEMPO 0412/0415 0800 BR BKN003",
- "motivering": "Ensemblen är mycket säker på dimma hela dagen (P(sikt<800 m) 80–100 %, molnbas i markhöjd) under det kraftiga högtrycket kring 1035 hPa med svag sydlig vind. Observationerna visar att dimman just håller på att bildas: ESIB gick från 9999 kl 0250 till 3100 m med partier ned mot 600 m kl 0350, ESGT har 300 m FG och VViS Dönstorp 310 m, medan Lavad och Gunnarstorp fortfarande har god sikt. Jag lägger därför grundläget på 300 m FG VV002 (intervallet 150–349 m) men med en inledande TEMPO 800 m BR för att täcka fasen när dimman fortfarande är fläckvis. Under förmiddagen, när dimman mognat, finns risk för tätare dimma under 150 m med vertikalsikt 100 ft, vilket ensemblens median (cirka 100 m) pekar på – det ligger som TEMPO 0409/0412. December-solen orkar knappast lösa upp dimman, och ensemblen ger fortfarande över 95 % dimma på eftermiddagen, så upplättnaden till 800 m BR och BKN003 ligger bara som PROB30 efter 12Z. Största osäkerheten är om dimman verkligen blir heltäckande över Såtenäs eller förblir fläckvis vid Vänern – då kan sikten tidvis bli betydligt bättre än prognosen."
+ "motivering": "Ensemblen är mycket säker på dimma hela dagen (P(sikt<800 m) 80–100 %, molnbas i markhöjd) under det kraftiga högtrycket kring 1035 hPa med svag sydlig vind. Observationerna visar att dimman just håller på att bildas: ESIB gick från 9999 kl 0250 till 3100 m med partier ned mot 600 m kl 0350, ESGT har 300 m FG och VViS Dönstorp 310 m, medan Lavad och Gunnarstorp fortfarande har god sikt. Jag lägger därför grundläget på 300 m FG VV002 (intervallet 150–349 m) men med en inledande TEMPO 800 m BR för att täcka fasen när dimman fortfarande är fläckvis. Under förmiddagen, när dimman mognat, finns risk för tätare dimma under 150 m med vertikalsikt 100 ft, vilket ensemblens median (cirka 100 m) pekar på – det ligger som TEMPO 0409/0412. December-solen orkar knappast lösa upp dimman, och ensemblen ger fortfarande över 95 % dimma på eftermiddagen, så upplättnaden till 800 m BR och BKN003 ligger bara som PROB30 efter 12Z. Största osäkerheten är om dimman verkligen blir heltäckande över Såtenäs eller förblir fläckvis vid Vänern – då kan sikten tidvis bli betydligt bättre än prognosen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 10,
+   "amd": [
+    {
+     "metar": "METAR ESIB 040620Z 20006KT 0600 R01/1200N R19/1000U BCFG NSC 01/01 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040650Z COR 19006KT 0600 R01/1300N R19/1000N BCFG FEW001 01/01 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040720Z 20006KT 0400 FG VV001 00/00 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040750Z 17002KT 0400 BCFG FEW001 M00/M00 Q1036",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040820Z 17004KT 0350 R01/0400N R19/0375N BCFG SCT001 01/01 Q1036",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041250Z 21008KT 1500 R01/1900N R19/0750V1600U BR OVC002 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041320Z 22008KT 9999 BKN003 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041350Z 21008KT 9999 BKN003 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041420Z 21007KT 9999 BKN004 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041450Z 21008KT 9999 BKN005 05/05 Q1036",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 13,
+   "tak": 12,
+   "vind": 18,
+   "vader": 14,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 5,
+   "tak_optimistisk": 1,
+   "tak_pessimistisk": 5,
+   "missar": [
+    {
+     "metar": "METAR ESIB 040620Z 20006KT 0600 R01/1200N R19/1000U BCFG NSC 01/01 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040650Z COR 19006KT 0600 R01/1300N R19/1000N BCFG FEW001 01/01 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040720Z 20006KT 0400 FG VV001 00/00 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040750Z 17002KT 0400 BCFG FEW001 M00/M00 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 040820Z 17004KT 0350 R01/0400N R19/0375N BCFG SCT001 01/01 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041250Z 21008KT 1500 R01/1900N R19/0750V1600U BR OVC002 05/05 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041320Z 22008KT 9999 BKN003 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041350Z 21008KT 9999 BKN003 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041420Z 21007KT 9999 BKN004 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 041450Z 21008KT 9999 BKN005 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 72,
+   "tak_proc": 67,
+   "vind_proc": 100,
+   "vader_proc": 78,
+   "amd_proc": 44,
+   "total_proc": 79
+  },
+  "kommentar": "Dimman var rätt i stort men fasningen blev fel: 06–08Z låg den fläckvis (BCFG, 350–600 m, NSC/FEW001) vilket varken grundläget VV002 eller TEMPO 0800 BKN003 fångade för tak/sikt, och den tätare dimman under 150 m som TEMPO 09–12Z gardrade för uteblev (300 m hela förmiddagen). Efter 1250Z lättade dimman snabbt till 9999 BKN003–005, medan förslaget bara hade PROB30 TEMPO 0800 BR – för pessimistiskt på eftermiddagen. Tio METAR hade krävt AMD; en TEMPO 0406/0409 0600 BCFG och en BECMG 0412/0414 9999 BKN004 hade undvikit de flesta."
+ }
 }

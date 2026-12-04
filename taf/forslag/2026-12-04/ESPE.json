@@ -5,5 +5,28 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESPE 040500Z 0406/0415 VRB02KT 9999 FEW050 BECMG 0408/0410 24008KT SCT050 BKN100 PROB30 TEMPO 0406/0409 0500 FG VV002 PROB30 TEMPO 0406/0410 3000 -SN BKN012",
- "motivering": "Vidsel har haft klart och nästan stiltje i natt med -5 till -10 grader och T=Td. Ensemblen har dimma eller mycket låg stratus kl 06–07 (alla medlemmar), men det stämmer inte med observationerna som visar NCD och 9999, så jag tonar ned det till PROB30 TEMPO 0500 FG VV002 under morgontimmarna när fuktig luft kan kondensera i inversionen. Radarn visar ett nordsydligt nederbördsband väster om flygplatsen, VViS Riddarhällan 26 km bort rapporterar snö och Arvidsjaur har moln på ca 1500 ft, därför PROB30 TEMPO 3000 -SN BKN012 fram till 10Z. Därefter ger modellen kraftig varmluftsadvektion med sydvästlig vind 8–10 KT och by kring 20 KT, men jag tror att den kalla luften i dalen håller emot och skriver 24008KT; både stiltje och 15 KT ryms då utan AMD, och byarna har ingen betydelse så länge medelvinden är under 15 KT. Grannrutorna har fortfarande 30–60 % för låga moln under förmiddagen, vilket tyder på risk för stratus när mild fuktig luft glider över snötäckt mark – det är största osäkerheten i prognosen."
+ "motivering": "Vidsel har haft klart och nästan stiltje i natt med -5 till -10 grader och T=Td. Ensemblen har dimma eller mycket låg stratus kl 06–07 (alla medlemmar), men det stämmer inte med observationerna som visar NCD och 9999, så jag tonar ned det till PROB30 TEMPO 0500 FG VV002 under morgontimmarna när fuktig luft kan kondensera i inversionen. Radarn visar ett nordsydligt nederbördsband väster om flygplatsen, VViS Riddarhällan 26 km bort rapporterar snö och Arvidsjaur har moln på ca 1500 ft, därför PROB30 TEMPO 3000 -SN BKN012 fram till 10Z. Därefter ger modellen kraftig varmluftsadvektion med sydvästlig vind 8–10 KT och by kring 20 KT, men jag tror att den kalla luften i dalen håller emot och skriver 24008KT; både stiltje och 15 KT ryms då utan AMD, och byarna har ingen betydelse så länge medelvinden är under 15 KT. Grannrutorna har fortfarande 30–60 % för låga moln under förmiddagen, vilket tyder på risk för stratus när mild fuktig luft glider över snötäckt mark – det är största osäkerheten i prognosen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Stämde väl: god sikt, inga låga moln och vinden blev västlig 7–10 KT från 09Z som i BECMG-gruppen. Garderingarna för dimma och snöbyar på morgonen behövdes inte, men kostade inget i poäng. Ingen AMD hade krävts."
+ }
 }

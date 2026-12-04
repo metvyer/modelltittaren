@@ -5,5 +5,28 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESSA 040500Z 0406/0415 26007KT CAVOK",
- "motivering": "Arlanda ligger i ett stabilt högtrycksläge med västlig vind 6–8 KT och CAVOK hela natten enligt METAR. Ensemblen är mycket enig: ingen sannolikhet för låga moln eller nedsatt sikt på flygplatsen, medelvind kring 5 KT från 260–270° och by ca 10 KT, samt medelhöga/höga moln (över 5000 ft) som glesnar under dagen. Modellen ligger något lågt i vind jämfört med observationerna (7 KT mot ca 5 KT), så jag har behållit observerade 26007KT – skillnaden har ändå ingen betydelse för ändringskriterierna. Temperaturen ligger runt 0 °C med daggpunkt kring −2 °C, och VViS-stationerna runt flygplatsen visar 16–20 km sikt utan nederbörd, så risken för dimma bedömer jag som liten. Satelliten visar bara tunna medelhöga moln över området och radarn är tom. Ingen ändringsgrupp behövs; det enda osäkerhetsmomentet är grannrutornas ökade sannolikhet för dis (ca 30–50 %) kl 14–15Z, men den egna rutan visar 0 % och jag följer den."
+ "motivering": "Arlanda ligger i ett stabilt högtrycksläge med västlig vind 6–8 KT och CAVOK hela natten enligt METAR. Ensemblen är mycket enig: ingen sannolikhet för låga moln eller nedsatt sikt på flygplatsen, medelvind kring 5 KT från 260–270° och by ca 10 KT, samt medelhöga/höga moln (över 5000 ft) som glesnar under dagen. Modellen ligger något lågt i vind jämfört med observationerna (7 KT mot ca 5 KT), så jag har behållit observerade 26007KT – skillnaden har ändå ingen betydelse för ändringskriterierna. Temperaturen ligger runt 0 °C med daggpunkt kring −2 °C, och VViS-stationerna runt flygplatsen visar 16–20 km sikt utan nederbörd, så risken för dimma bedömer jag som liten. Satelliten visar bara tunna medelhöga moln över området och radarn är tom. Ingen ändringsgrupp behövs; det enda osäkerhetsmomentet är grannrutornas ökade sannolikhet för dis (ca 30–50 %) kl 14–15Z, men den egna rutan visar 0 % och jag följer den.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Helt rätt: CAVOK och västlig vind 4–7 KT hela perioden, ingen dis på eftermiddagen. Ingen AMD hade krävts."
+ }
 }

@@ -5,5 +5,28 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESCF 040500Z 0406/0415 24006KT 9999 SCT004 PROB40 TEMPO 0406/0415 1500 BR BKN003 PROB30 TEMPO 0406/0412 0300 FG VV001",
- "motivering": "Här är skillnaden mellan modell och observationer stor. Ensemblen ger låg stratus eller dimma redan från 06Z (78–100 % för molnbas under 200–500 ft och 20–50 % för sikt under 800 m, mest kring 10–12Z), och från 10Z täcker låga moln hela himlen i medianen. Just nu är det däremot 9999 NCD på Malmen med temperatur och daggpunkt båda 3 °C, och VViS-stationerna runt Linköping har 20 km sikt. Luften är alltså mättad, och i samma svaga sydvästliga flöde finns dimma på ESGT och ESGP och stratus kring 200–900 ft på ESGJ och ESMX – en tydlig risk även här. Jag bedömer att modellen ligger för tidigt och för fuktigt, eftersom den har dimma kl 06Z när det fortfarande är klart två timmar innan. Därför ligger grundläget kvar på god sikt, med SCT004 för att täcka strimmor av låga moln utan att det kräver AMD. Risken för stratus och dis lägger jag som PROB40 TEMPO hela perioden med 1500 m och BKN003, valt så att troliga utfall på 1500–2900 m och 300–400 ft hamnar i samma AMD-intervall. Den lägsta nivån, dimma kring 300 m med VV001, lägger jag som PROB30 fram till 12Z, då risken bör vara störst kring och strax efter soluppgången. Största osäkerheten är om stratusen alls bildas eller advekteras in; gör den det i december blir den troligen kvar resten av perioden."
+ "motivering": "Här är skillnaden mellan modell och observationer stor. Ensemblen ger låg stratus eller dimma redan från 06Z (78–100 % för molnbas under 200–500 ft och 20–50 % för sikt under 800 m, mest kring 10–12Z), och från 10Z täcker låga moln hela himlen i medianen. Just nu är det däremot 9999 NCD på Malmen med temperatur och daggpunkt båda 3 °C, och VViS-stationerna runt Linköping har 20 km sikt. Luften är alltså mättad, och i samma svaga sydvästliga flöde finns dimma på ESGT och ESGP och stratus kring 200–900 ft på ESGJ och ESMX – en tydlig risk även här. Jag bedömer att modellen ligger för tidigt och för fuktigt, eftersom den har dimma kl 06Z när det fortfarande är klart två timmar innan. Därför ligger grundläget kvar på god sikt, med SCT004 för att täcka strimmor av låga moln utan att det kräver AMD. Risken för stratus och dis lägger jag som PROB40 TEMPO hela perioden med 1500 m och BKN003, valt så att troliga utfall på 1500–2900 m och 300–400 ft hamnar i samma AMD-intervall. Den lägsta nivån, dimma kring 300 m med VV001, lägger jag som PROB30 fram till 12Z, då risken bör vara störst kring och strax efter soluppgången. Största osäkerheten är om stratusen alls bildas eller advekteras in; gör den det i december blir den troligen kvar resten av perioden.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Helt rätt: dimman som TEMPO-grupperna gardrade för uteblev (bara MIFG kring 07Z) och det var CAVOK med svag sydvästlig vind hela dagen. PROB-grupperna för BR/FG var en rimlig gardering mot mätta förhållanden men behövdes aldrig. Ingen AMD hade krävts."
+ }
 }

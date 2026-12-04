@@ -5,5 +5,28 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESMV 040500Z 0406/0415 23005KT 9999 OVC008 PROB30 TEMPO 0406/0410 3000 BR BKN004 TEMPO 0411/0415 BKN010",
- "motivering": "Hagshult har legat under ett stabilt stratustäcke OVC007–009 med god sikt hela natten, och SMHI-stationen anger molnbas omkring 300 m; Växjö har samma läge (OVC007–010). Ensemblen är här för pessimistisk: den ger molnbas på 100–200 ft och sikt runt 400–1100 m på förmiddagen, vilket inte stämmer mot observationerna, och vinden i modellen är mer västlig än de observerade 230 grader. Jag litar därför på persistensen och skriver OVC008 med 9999, vilket täcker hela intervallet 500–999 ft. Eftersom det finns dimma i närheten (Tomtabacken 300 m med låg molnbas) och ensemblen tydligt drar mot sänkt bas lägger jag en PROB30 TEMPO för BR 3000 m och BKN004 under morgonen – sikten skriven på 3000 m för att täcka 3000–4999 m. Under eftermiddagen kan lite blandning lyfta basen till 1000–1400 ft, vilket ligger som TEMPO BKN010 på intervallets nedre gräns. Största osäkerheten är om stratusbasen sjunker under 500 ft under morgontimmarna innan den eventuella dagsuppvärmningen ger effekt."
+ "motivering": "Hagshult har legat under ett stabilt stratustäcke OVC007–009 med god sikt hela natten, och SMHI-stationen anger molnbas omkring 300 m; Växjö har samma läge (OVC007–010). Ensemblen är här för pessimistisk: den ger molnbas på 100–200 ft och sikt runt 400–1100 m på förmiddagen, vilket inte stämmer mot observationerna, och vinden i modellen är mer västlig än de observerade 230 grader. Jag litar därför på persistensen och skriver OVC008 med 9999, vilket täcker hela intervallet 500–999 ft. Eftersom det finns dimma i närheten (Tomtabacken 300 m med låg molnbas) och ensemblen tydligt drar mot sänkt bas lägger jag en PROB30 TEMPO för BR 3000 m och BKN004 under morgonen – sikten skriven på 3000 m för att täcka 3000–4999 m. Under eftermiddagen kan lite blandning lyfta basen till 1000–1400 ft, vilket ligger som TEMPO BKN010 på intervallets nedre gräns. Största osäkerheten är om stratusbasen sjunker under 500 ft under morgontimmarna innan den eventuella dagsuppvärmningen ger effekt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Bra: stratus OVC004–006 hela dagen låg i samma klass som grundläget OVC008 (500–999 ft), och svag sydvästlig vind och 9999 stämde. PROB30 TEMPO för BR/BKN004 täckte de lägsta observationerna. Ingen AMD hade krävts."
+ }
 }

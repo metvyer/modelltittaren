@@ -5,5 +5,28 @@
  "utfardad": "040500Z",
  "korning": "20261204T00Z",
  "taf": "TAF ESCM 040500Z 0406/0415 24005KT 9999 SCT100",
- "motivering": "Kraftigt högtryck (ca 1031–1034 hPa) med svag sydvästlig–västlig vind ligger kvar över Uppland hela perioden. Ensemblen ger ingen sannolikhet alls för molnbas under 3000 ft eller sikt under 5000 m på flygplatsen, och endast medelhöga moln kring 6000–8000 ft som avtar under dagen. Det stämmer väl med observationerna: METAR visar 9999 med omväxlande NCD och BKN100–120 (AUTO), och SMHI-stationer runt Uppsala har molnbaser kring 2300–3700 m och god sikt. Jag har valt en enkel TAF utan ändringsgrupper eftersom inget i underlaget pekar mot ett AMD-kriterium; de medelhöga molnen skrivs som SCT100 och påverkar inte ändringskriterierna. Vinden har jag lagt något åt sydväst (240°) i linje med de senaste METAR, där modellen har lite mer västlig riktning – skillnaden ligger långt under 60°/10 KT. Största osäkerheten är dis mot slutet av perioden när temperaturen sjunker mot 0 °C: grannrutorna visar 40–45 % risk för sikt under 5000 m kl 14–15Z, men den egna rutan ligger på 0–3 % och daggpunktsdifferensen är 1–2 grader, så jag tar inte med det."
+ "motivering": "Kraftigt högtryck (ca 1031–1034 hPa) med svag sydvästlig–västlig vind ligger kvar över Uppland hela perioden. Ensemblen ger ingen sannolikhet alls för molnbas under 3000 ft eller sikt under 5000 m på flygplatsen, och endast medelhöga moln kring 6000–8000 ft som avtar under dagen. Det stämmer väl med observationerna: METAR visar 9999 med omväxlande NCD och BKN100–120 (AUTO), och SMHI-stationer runt Uppsala har molnbaser kring 2300–3700 m och god sikt. Jag har valt en enkel TAF utan ändringsgrupper eftersom inget i underlaget pekar mot ett AMD-kriterium; de medelhöga molnen skrivs som SCT100 och påverkar inte ändringskriterierna. Vinden har jag lagt något åt sydväst (240°) i linje med de senaste METAR, där modellen har lite mer västlig riktning – skillnaden ligger långt under 60°/10 KT. Största osäkerheten är dis mot slutet av perioden när temperaturen sjunker mot 0 °C: grannrutorna visar 40–45 % risk för sikt under 5000 m kl 14–15Z, men den egna rutan ligger på 0–3 % och daggpunktsdifferensen är 1–2 grader, så jag tar inte med det.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Klart och svag sydvästlig vind hela dagen precis som i förslaget; de medelhöga moln som automatstationen rapporterade (BKN094) ligger långt över alla gränser. Ingen AMD hade krävts."
+ }
 }
