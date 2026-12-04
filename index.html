@@ -157,7 +157,8 @@ body:not(.p) .baraP { display: none; }
 /* NYTT 21/11: TAF-fliken */
 body.taf .baraTH, body.taf .baraP, body.taf .ejTaf { display: none !important; }
 body.taf .arbete { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1.2fr); }
-body.taf #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
+/* 4/12: TAF-kartan som de andra - egen form via hörnet (formbar), panelen lika hög som kartan */
+body.taf .kartpanel { align-self: start; }
 body:not(.taf) #kTaf { display: none; }
 body.taf #kProb, body.taf #kM0, body.taf #kSiff, body.taf #kOmr { display: none; }
 /* 21/11 kvall: satellit- och radarflikarna */
@@ -460,8 +461,9 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 #pMeteoSvg { user-select: none; -webkit-user-select: none; }
 #pMeteoForkl { font-size: 11.5px; margin-top: 4px; }
 .metartext { margin-top: -4px; color: var(--fg); }
-.taf { margin: 6px 2px 8px; padding: 6px 10px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #c000c0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; }
-.taf[hidden] { display: none; }
+/* 4/12: pre.taf - inte body.taf (TAF-fliken fick annars radbrytningar = vita fält, typsnitt och färg) */
+pre.taf { margin: 6px 2px 8px; padding: 6px 10px; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; color: #c000c0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; white-space: pre-wrap; }
+pre.taf[hidden] { display: none; }
 .forlopptext { font-size: 13px; font-variant-numeric: tabular-nums; }
 .forlopptext .dim { color: var(--dim); }
   /* 1/12 kväll: väntestapel i satellit/radar-status */
