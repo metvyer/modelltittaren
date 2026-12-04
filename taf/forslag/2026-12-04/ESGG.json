@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-04",
+ "utfardad": "040500Z",
+ "korning": "20261204T00Z",
+ "taf": "TAF ESGG 040500Z 0406/0415 22005KT 0200 FG VV002 TEMPO 0406/0415 0400 FG VV003 PROB40 TEMPO 0412/0415 0800 BR BKN003",
+ "motivering": "Landvetter har haft dimma sedan i går eftermiddag med sikt 150–350 m och vertikalsikt 200–400 ft, och SMHI:s station vid flygplatsen visar 200 m och molnbas 30 m. Ensemblen stämmer bra med läget: median under 250 m sikt hela förmiddagen och P(molnbas<500 ft) runt 70–80 %, medan Göteborg A och Säve nere vid kusten har bättre sikt – det är alltså ett höjdberoende moln/dimlager som ligger på Landvetter. Grundläget blir 200 m FG VV002, vilket täcker det troliga intervallet 150–349 m och tak 200–499 ft. Eftersom sikten under natten pendlat upp mot 350–400 m lägger jag en TEMPO 400 m FG VV003 hela perioden, så att variationerna inom 350–599 m inte kräver ändring. Först efter 12Z sjunker ensemblens dimsannolikhet något (P(sikt<800 m) till 35–40 % kl 14–15Z), så en upplättnad till dis 800 m med BKN003 ligger som PROB40 TEMPO – skrivet på 800 m för att täcka hela 800–1499 m-intervallet. Största osäkerheten är eftermiddagen: med svag sol i december och 1036 hPa är det mycket möjligt att dimman ligger kvar hela dagen, men det kan också bli en snabbare upplättning till låga moln kring 300–500 ft."
+}

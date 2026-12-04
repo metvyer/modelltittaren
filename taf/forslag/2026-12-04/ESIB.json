@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-04",
+ "utfardad": "040500Z",
+ "korning": "20261204T00Z",
+ "taf": "TAF ESIB 040500Z 0406/0415 19005KT 0300 FG VV002 TEMPO 0406/0409 0800 BR BKN003 TEMPO 0409/0412 0150 FG VV001 PROB30 TEMPO 0412/0415 0800 BR BKN003",
+ "motivering": "Ensemblen är mycket säker på dimma hela dagen (P(sikt<800 m) 80–100 %, molnbas i markhöjd) under det kraftiga högtrycket kring 1035 hPa med svag sydlig vind. Observationerna visar att dimman just håller på att bildas: ESIB gick från 9999 kl 0250 till 3100 m med partier ned mot 600 m kl 0350, ESGT har 300 m FG och VViS Dönstorp 310 m, medan Lavad och Gunnarstorp fortfarande har god sikt. Jag lägger därför grundläget på 300 m FG VV002 (intervallet 150–349 m) men med en inledande TEMPO 800 m BR för att täcka fasen när dimman fortfarande är fläckvis. Under förmiddagen, när dimman mognat, finns risk för tätare dimma under 150 m med vertikalsikt 100 ft, vilket ensemblens median (cirka 100 m) pekar på – det ligger som TEMPO 0409/0412. December-solen orkar knappast lösa upp dimman, och ensemblen ger fortfarande över 95 % dimma på eftermiddagen, så upplättnaden till 800 m BR och BKN003 ligger bara som PROB30 efter 12Z. Största osäkerheten är om dimman verkligen blir heltäckande över Såtenäs eller förblir fläckvis vid Vänern – då kan sikten tidvis bli betydligt bättre än prognosen."
+}
