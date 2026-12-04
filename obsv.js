@@ -48,14 +48,16 @@ function obvIOmr(s) {
   const o = OBV.omr; if (o === "bild") return true;
   const se = s.typ === "s" || s.typ === "v" || (s.typ === "m" && /^ES/.test(s.id)); if (!se) return false;
   return o === "se" || obvLandsdel(s.lat, s.lon) === o; }
-function obvStationer(d) {
+function obvStationer(d, smhi = OBV.smhi, metar = OBV.metar) {   // 4/12: källor kan väljas (obslager.js)
   const ut = [];
-  if (OBV.smhi) for (const s of d.st || []) { const v = s.v, lag = [];
+  if (smhi) for (const s of d.st || []) { const v = s.v, lag = [];
     for (const [b, n] of [[28, 29], [30, 31], [32, 33]]) if (fin(v[b]) && fin(v[n]) && v[n] > 0) lag.push([OBV_OKTA[Math.min(9, v[n])], v[b] * OBV_FT]);
     ut.push({ typ: "s", id: s.id, n: s.n, lat: s.lat, lon: s.lon, h: s.h, T: v[1], Td: v[39], dd: v[3], ff: fin(v[4]) ? v[4] * OBV_KT : NaN, fx: fin(v[21]) ? v[21] * OBV_KT : NaN,
       vis: v[12], wx: obvWx(v[13]), wxk: v[13], N: fin(v[16]) ? Math.round(v[16] / 12.5) : NaN, bas: fin(v[36]) ? v[36] * OBV_FT : NaN, bas15: fin(v[37]) ? v[37] * OBV_FT : NaN, lag,
       p: v[9], rr: v[7], rr15: v[14] || [], q: s.q || [] }); }
-  if (OBV.metar) for (const m of d.metar || []) { if (!fin(m.lat)) continue; const lag = (m.cl || []).filter(c => c[0] && c[0] !== "CLR" && c[0] !== "SKC" && c[0] !== "NSC" && c[0] !== "NCD" && fin(c[1]));
+  if (metar) for (let m of d.metar || []) { if (!fin(m.lat)) continue;
+    if (!fin(m.T) && m.raw) { const tt = / (M?\d\d)\/(M?\d\d)? /.exec(m.raw), tal = x => x ? (x[0] === "M" ? -1 : 1) * +x.replace("M", "") : NaN;   // 4/12: mellanservern skickar inte T/Td för METAR - läs ur texten
+      if (tt) m = { ...m, T: tal(tt[1]), Td: tal(tt[2]) }; } const lag = (m.cl || []).filter(c => c[0] && c[0] !== "CLR" && c[0] !== "SKC" && c[0] !== "NSC" && c[0] !== "NCD" && fin(c[1]));
     const okt = { FEW: 2, SCT: 4, BKN: 6, OVC: 8 }, N = m.vv ? 9 : lag.reduce((a, c) => Math.max(a, okt[c[0]] || 0), 0);
     ut.push({ typ: "m", id: m.id, n: m.n, lat: m.lat, lon: m.lon, h: m.h, T: m.T, Td: m.Td, dd: m.dd, ff: m.ff, fx: m.fx || NaN, vis: m.vis, wx: m.wx, N: (m.cl || []).length || m.vv ? N : NaN,
       bas: m.vv ? m.vv : lag.length ? Math.min(...lag.map(c => c[1])) : (m.cl || []).length ? Infinity : NaN, lag: lag.map(c => [c[0], c[1]]), vv: m.vv, p: obvQnh(m.raw), rr: NaN, raw: m.raw, t: m.t }); }
@@ -197,33 +199,43 @@ function obvRita() {
       if (v === "wx" && s.wx) { if (OBV.wxVis !== "text") obvWxSym(g, x + 13 * px, y, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, "#111"));
         if (OBV.wxVis !== "symbol") txt(x + (OBV.wxVis === "text" ? 7 : 21) * px, y + 3.5 * px, s.wx, "#111", "start", 600); continue; }
       txt(x + 7 * px, y + 3.5 * px, obvVarde(s, v), "#111", "start", 600); continue; }
-    // stationsplott: molncirkel i mitten, hulling, T (uppe vanster), Td (nere vanster), vader (mitten vanster), sikt (under),
-    // molnbas + mangd (nere hoger), tryck (uppe hoger), nederbord (under hoger). METAR = fyrkant runt cirkeln.
-    const r = 4.2 * px;
-    if (fin(s.dd) && fin(s.ff)) { const gb = el("g", { transform: "translate(" + x + " " + y + ") scale(" + (px * 1.15) + ")" }); vindflagga(gb, 0, 0, s.dd, s.ff, "#111"); g.appendChild(gb);
-      if (fin(s.fx) && (s.fx >= s.ff + 10 || s.fx >= 25)) txt(x, y - 24 * px, "G" + Math.round(s.fx), "#7c2d12", "middle", 700); }   // 30/11: by ≥ medel + 10 kt ELLER ≥ 25 kt
-    g.appendChild(el(s.typ === "m" ? "rect" : "circle", s.typ === "m" ? { x: x - r - 1.5 * px, y: y - r - 1.5 * px, width: 2 * r + 3 * px, height: 2 * r + 3 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }
-      : { cx: x, cy: y, r: r + 0.8 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }));
-    if (fin(s.N)) { const n = Math.min(8, s.N);
-      if (s.N > 8) { g.appendChild(el("line", { x1: x - r * 0.7, y1: y - r * 0.7, x2: x + r * 0.7, y2: y + r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); g.appendChild(el("line", { x1: x - r * 0.7, y1: y + r * 0.7, x2: x + r * 0.7, y2: y - r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); }
-      else if (n >= 8) g.appendChild(el("circle", { cx: x, cy: y, r, fill: "#111" }));
-      else if (n > 0) { const a = n / 8 * 2 * Math.PI; g.appendChild(el("path", { d: "M" + x + " " + y + "L" + x + " " + (y - r) + "A" + r + " " + r + " 0 " + (a > Math.PI ? 1 : 0) + " 1 " + (x + r * Math.sin(a)) + " " + (y - r * Math.cos(a)) + "Z", fill: "#111" })); } }
-    else g.appendChild(el("text", { x, y: y + 3 * px, "font-size": 7 * px, "text-anchor": "middle", fill: "#555" }, "?"));
-    if (valdSt) g.appendChild(el("circle", { cx: x, cy: y, r: 13 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2 * px }));
-    txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), s.T < 0 ? "#2563eb" : "#dc2626", "end");   // 30/11: blå under 0 °C
-    txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
-    const visT = obvKm(s.vis), wxT = OBV.wxVis === "symbol" ? "" : s.wx;   // 30/11: sikt i km utan enhet; väder som text/symbol/båda
-    const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, wxT].filter(Boolean).join(" "), wxF, "middle");
-    // 30/11: vadersymbol framfor raden (sikt + vader)
-    if (s.wx && OBV.wxVis !== "text") { let b = 0; try { if (radT) b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - (radT ? 8 : 0) * px, y + 18.5 * px, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, wxF)); }
-    const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
-    txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
-    if (OBV.tryck && fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
-    if (s.rr > 0) txt(x + 9 * px, y + 3.5 * px, obvTal(s.rr, 1) + "mm", "#15803d", "start");
+    obvPlott(g, s, x, y, px, { T: 1, Td: 1, vind: 1, by: 1, N: 1, vis: 1, wx: OBV.wxVis, bas: 1, p: OBV.tryck > 0, rr: 1 }, valdSt);
   }
   obvForkl(); obvStatRita();
   if (OBV.tryck === 2 && OBV_ISO.f) { const f = $("obvForkl"), sp = document.createElement("span"); sp.style.display = "block"; sp.style.color = "#6b7280";
     sp.textContent = "Isobarer var 2:a hPa ur " + OBV_ISO.n + " stationer (SMHI QFF under 400 m, METAR QNH utanför Sverige)" + (OBV_ISO.bort.length ? "; avvikande, ej med: " + OBV_ISO.bort.join(", ") : "") + "."; f.appendChild(sp); }
+}
+// 4/12: stationsplotten som egen funktion - används både här och av observationslagret (obslager.js).
+// F = vilka fält: T, Td, spr, vind, by, N (molncirkel), vis, wx ("bada"/"symbol"/"text"/falskt), bas, p, rr. Varje fält har en
+// fast plats runt stationen, så fälten krockar aldrig med varandra.
+function obvPlott(g, s, x, y, px, F, valdSt) {
+  const fs = 10.5 * px, txt = (x, y, t, farg, anchor, vikt_) => { if (!t) return; const e = el("text", { x, y, "font-size": fs, "text-anchor": anchor || "start", fill: farg, "font-weight": vikt_ || 600, stroke: "#fff", "stroke-width": 2.6 * px, "paint-order": "stroke" }); e.textContent = t; g.appendChild(e); return e; };
+  // stationsplott: molncirkel i mitten, hulling, T (uppe vanster), Td (nere vanster), vader (mitten vanster), sikt (under),
+  // molnbas + mangd (nere hoger), tryck (uppe hoger), nederbord (under hoger). METAR = fyrkant runt cirkeln.
+  const r = 4.2 * px;
+  if (F.vind && fin(s.dd) && fin(s.ff)) { const gb = el("g", { transform: "translate(" + x + " " + y + ") scale(" + (px * 1.15) + ")" }); vindflagga(gb, 0, 0, s.dd, s.ff, "#111"); g.appendChild(gb);
+    if (F.by && fin(s.fx) && (s.fx >= s.ff + 10 || s.fx >= 25)) txt(x, y - 24 * px, "G" + Math.round(s.fx), "#7c2d12", "middle", 700); }   // 30/11: by ≥ medel + 10 kt ELLER ≥ 25 kt
+  g.appendChild(el(s.typ === "m" ? "rect" : "circle", s.typ === "m" ? { x: x - r - 1.5 * px, y: y - r - 1.5 * px, width: 2 * r + 3 * px, height: 2 * r + 3 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }
+    : { cx: x, cy: y, r: r + 0.8 * px, fill: "#fff", stroke: "#111", "stroke-width": 0.9 * px }));
+  if (!F.N) g.appendChild(el("circle", { cx: x, cy: y, r: 1.4 * px, fill: "#111" }));
+  else if (fin(s.N)) { const n = Math.min(8, s.N);
+    if (s.N > 8) { g.appendChild(el("line", { x1: x - r * 0.7, y1: y - r * 0.7, x2: x + r * 0.7, y2: y + r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); g.appendChild(el("line", { x1: x - r * 0.7, y1: y + r * 0.7, x2: x + r * 0.7, y2: y - r * 0.7, stroke: "#111", "stroke-width": 1.1 * px })); }
+    else if (n >= 8) g.appendChild(el("circle", { cx: x, cy: y, r, fill: "#111" }));
+    else if (n > 0) { const a = n / 8 * 2 * Math.PI; g.appendChild(el("path", { d: "M" + x + " " + y + "L" + x + " " + (y - r) + "A" + r + " " + r + " 0 " + (a > Math.PI ? 1 : 0) + " 1 " + (x + r * Math.sin(a)) + " " + (y - r * Math.cos(a)) + "Z", fill: "#111" })); } }
+  else g.appendChild(el("text", { x, y: y + 3 * px, "font-size": 7 * px, "text-anchor": "middle", fill: "#555" }, "?"));
+  if (valdSt) g.appendChild(el("circle", { cx: x, cy: y, r: 13 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2 * px }));
+  if (F.T) txt(x - 9 * px, y - 4 * px, obvTal(s.T, 1), s.T < 0 ? "#2563eb" : "#dc2626", "end");   // 30/11: blå under 0 °C
+  if (F.Td) txt(x - 9 * px, y + 12 * px, obvTal(s.Td, 1), "#15803d", "end");
+  const visT = F.vis ? obvKm(s.vis) : "", wxT = !F.wx || F.wx === "symbol" ? "" : s.wx;   // 30/11: sikt i km utan enhet; väder som text/symbol/båda
+  const wxF = /FZ|TS|GR|\+/.test(s.wx) ? "#dc2626" : s.wx ? "#1d4ed8" : "#111", radT = txt(x, y + 22 * px, [visT, wxT].filter(Boolean).join(" "), wxF, "middle");
+  // 30/11: vadersymbol framfor raden (sikt + vader)
+  if (F.wx && s.wx && F.wx !== "text") { let b = 0; try { if (radT) b = radT.getComputedTextLength(); } catch (e) {} obvWxSym(g, x - b / 2 - (radT ? 8 : 0) * px, y + 18.5 * px, px * 1.3, s.wx, obvSymFarg(s.wx, s.T, wxF)); }
+  const basT = s.vv ? "VV" + String(Math.round(s.vv / 100)).padStart(3, "0") : s.lag && s.lag.length ? s.lag[0][0] + String(Math.round(s.lag[0][1] / 100)).padStart(3, "0") : fin(s.bas) && s.bas !== Infinity ? String(Math.round(s.bas / 100)).padStart(3, "0") : "";
+  if (F.bas) txt(x + 9 * px, y + 12 * px, basT, fin(s.bas) && s.bas < 400 ? "#dc2626" : fin(s.bas) && s.bas < 1000 ? "#1d4ed8" : "#334155");
+  if (F.p && fin(s.p)) txt(x + 9 * px, y - 4 * px, String(Math.round(s.p * 10) % 1000).padStart(3, "0"), "#475569");
+  if (F.rr && s.rr > 0) txt(x + 9 * px, y + 3.5 * px, obvTal(s.rr, 1) + "mm", "#15803d", "start");
+  if (F.spr && fin(s.T) && fin(s.Td)) { const d = s.T - s.Td, ys = !F.p ? y - 4 * px : !F.rr ? y + 3.5 * px : y + 28 * px;
+    txt(x + 9 * px, ys, "Δ" + obvTal(d, 1), d < 1 ? "#a21caf" : d < 3 ? "#c2410c" : "#475569"); }
 }
 function obvForkl() {
   const f = $("obvForkl"); if (!f) return; f.textContent = ""; const v = OBV.visa;
