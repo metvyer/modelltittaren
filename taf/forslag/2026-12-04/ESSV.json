@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-04",
+ "utfardad": "040500Z",
+ "korning": "20261204T00Z",
+ "taf": "TAF ESSV 040500Z 0406/0415 29010KT CAVOK",
+ "motivering": "Visby ligger i ett högtrycksläge med nordvästlig–västlig vind kring 10 KT, CAVOK/NCD och temperatur 5 °C med daggpunkt 3 °C enligt METAR. Ensemblen visar ingen nederbörd, sikt omkring 8–10 km i modellens mening och inga låga moln (låga moln 0 oktas), medan höga moln glesnar under förmiddagen. Modellen underskattar vinden: den ger 6–7 KT medan flygplatsen och Fårösund observerar 9–14 KT, så jag har lagt medelvinden på 10 KT. En avtagande vind mot eftermiddagen är trolig men ligger inom 10 KT-gränsen, och därför skriver jag ingen ändringsgrupp. Enstaka ensemblemedlemmar visar mycket låg molnbas kl 12–15Z, men det är få medlemmar, och samtidigt visar de 0 oktas låga moln, så jag tolkar det som brus. Största osäkerheten är dis i grannrutorna mot 15Z (upp till 60 % för sikt under 5000 m) när det börjar mörkna, men med 8–10 KT vind och 2 graders daggpunktsdifferens tar jag inte med det."
+}
