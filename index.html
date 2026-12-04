@@ -2781,8 +2781,9 @@ function ritaHodograf(svg, t, X1, Y0, c, capeV, skewMark) {
     // 4/12: storleken följer draget snett (vänster/ner = större, höger/upp = mindre) räknat från där man tog tag
     const flytta = e => { const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(M_), ny = Math.round(Math.max(120, Math.min(420, S0 + ((st.x - pt.x) + (pt.y - st.y)) / 2)));
       if (ny === hodoS) return; hodoS = ny; if (!ram) ram = requestAnimationFrame(() => { ram = 0; ritaSkewT(); }); };
-    const slapp = () => { window.removeEventListener("pointermove", flytta); window.removeEventListener("pointerup", slapp); lagra("mt:hodoS", String(hodoS)); };
-    window.addEventListener("pointermove", flytta); window.addEventListener("pointerup", slapp); });
+    // capture: annars stoppar hodografens egen hovring (stopPropagation) draget när pekaren går in i rutan (= gick inte att krympa)
+    const slapp = () => { window.removeEventListener("pointermove", flytta, true); window.removeEventListener("pointerup", slapp, true); lagra("mt:hodoS", String(hodoS)); };
+    window.addEventListener("pointermove", flytta, true); window.addEventListener("pointerup", slapp, true); });
   g.appendChild(hörn);
   // höjdmarkering vid hovring
   const mark = el("circle", { r: 5, fill: "none", stroke: c("--fg"), "stroke-width": 2, visibility: "hidden" }); gi.appendChild(mark);
