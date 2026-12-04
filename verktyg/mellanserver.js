@@ -261,7 +261,7 @@ async function obsDmi(H, env) {
 // 4/12 (Jakob "Kör 1 och 2 och 3"): Estland (Keskkonnaagentuur, en XML med ca 150 stationer, 10 min efter hel timme) och Polen
 // (IMGW, ett JSON-anrop, ca 60 synopstationer; bara T, fukt, vind, tryck, nederbörd - koordinater ur R2 obs/synop_stationer.json).
 // Daggpunkt ur T och relativ fukt (Magnus) där den saknas.
-const EE_XML = "https://www.ilmateenistus.ee/ilma_andmed/xml/observations.php", IMGW = "https://danepubliczne.imgw.pl/api/data/synop";
+const EE_XML = "https://www.ilmateenistus.ee/ilma_andmed/xml/observations.php", IMGW_SYNOP = "https://danepubliczne.imgw.pl/api/data/synop";
 const tdUr = (T, RH) => { if (!isFinite(T) || !isFinite(RH) || RH <= 0) return undefined; const a = Math.log(RH / 100) + 17.62 * T / (243.12 + T); return Math.round(243.12 * a / (17.62 - a) * 10) / 10; };
 const EE_WX = [[/thunder/i, "TS"], [/glaze|freezing rain/i, "FZRA"], [/hail/i, "GR"], [/heavy snow/i, "+SN"], [/light snow shower/i, "-SHSN"], [/snow shower/i, "SHSN"], [/light snow/i, "-SN"], [/snowfall|snow/i, "SN"],
   [/sleet/i, "RASN"], [/heavy shower|heavy rain/i, "+RA"], [/light shower/i, "-SHRA"], [/shower/i, "SHRA"], [/light rain/i, "-RA"], [/rain/i, "RA"], [/drizzle/i, "DZ"], [/fog/i, "FG"], [/mist/i, "BR"], [/haze/i, "HZ"], [/blowing snow|drifting/i, "BLSN"]];
@@ -281,7 +281,7 @@ async function obsEe() {
 }
 async function obsImgw(env) {
   const ut = [];
-  try { const [r, ko] = await Promise.all([fetch(IMGW, { headers: UA }), env && env.R2 ? env.R2.get("obs/synop_stationer.json") : null]); if (!r.ok || !ko) return ut;
+  try { const [r, ko] = await Promise.all([fetch(IMGW_SYNOP, { headers: UA }), env && env.R2 ? env.R2.get("obs/synop_stationer.json") : null]); if (!r.ok || !ko) return ut;
     const tab = await ko.json();
     for (const x of await r.json()) { const p = tab[x.id_stacji]; if (!p) continue; const n = k => x[k] === null || x[k] === "" || x[k] === undefined ? undefined : +x[k];
       const v = {}, T = n("temperatura"); if (isFinite(T)) v[1] = T; const td = tdUr(T, n("wilgotnosc_wzgledna")); if (td !== undefined) v[39] = td;
