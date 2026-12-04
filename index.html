@@ -2605,8 +2605,8 @@ function ritaSkewT() {
   // Paket fran marken med 2 m-temperatur och -daggpunkt: torradiabatiskt till LCL (Bolton), sedan fuktadiabatiskt
   // (pseudoadiabat). CAPE/CIN med virtuell temperatur over modellnivaerna: CAPE = Rd * sum((Tvp - Tve) * dln p).
   // Rott = positiv yta ovanfor LFC, blatt = CIN under LFC. Isbildningsindex (>= TRC) som roda staplar till hoger.
-  let lyftText = "";
-  if (visaLyft && pT.length && isFinite(t2) && isFinite(td2)) {
+  let lyftText = "", capeV = NaN;   // 4/12: CAPE till hodografen (bara när Lyft/CAPE är på)
+  if ((visaLyft || visaHodo) && pT.length && isFinite(t2) && isFinite(td2)) {   // 4/12: räknas även för hodografen (Bunkers), ritas bara med Lyft/CAPE
     const p0 = ps / 100, T0 = t2 + 273.15, D0 = td2 + 273.15;
     const TL = 1 / (1 / (D0 - 56) + Math.log(T0 / D0) / 800) + 56, pL = p0 * (TL / T0) ** (1 / 0.2857);
     const e0 = 6.112 * Math.exp(17.67 * td2 / (td2 + 243.5)), q0 = 0.622 * e0 / (p0 - 0.378 * e0);
@@ -2618,7 +2618,7 @@ function ritaSkewT() {
         const dT = (287.05 * T + 2.501e6 * rs) / (1004 + 2.501e6 * 2.501e6 * rs * 0.622 / (287.05 * T * T)) / p; T -= dT; }
     }
     const parcVid = p => { const i = Math.min(parc.length - 1, Math.max(0, Math.round(p0 - p))); return parc[i]; };
-    linje(parc.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "7 3" });
+    if (visaLyft) linje(parc.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "7 3" });
     // CAPE/CIN over modellnivaerna
     const lev = []; for (let k = NIV - 1; k >= k1; k--) if (M.tqHar[t * NIV + k]) { const p = pk(k); if (p > p0) continue;
       const [, Tp, qp] = parcVid(p), Te = M.ta[t * NIV + k], qe = M.qv[t * NIV + k] || 0; lev.push({ p, Tp, Te, b: Tp * (1 + 0.61 * qp) - Te * (1 + 0.61 * qe) }); }
@@ -2630,14 +2630,15 @@ function ritaSkewT() {
       let fyll = null;
       if (lfc !== null && b.p <= lfc && m > 0) { cape += m; el_ = b.p; fyll = "#ef4444"; }
       else if (lfc !== null && a.p > lfc && m < 0) { cin += m; fyll = "#3b82f6"; }
-      if (fyll) k_("path", { d: "M" + xT(a.Tp - 273.15, a.p) + " " + yP(a.p) + "L" + xT(b.Tp - 273.15, b.p) + " " + yP(b.p) + "L" + xT(b.Te - 273.15, b.p) + " " + yP(b.p) + "L" + xT(a.Te - 273.15, a.p) + " " + yP(a.p) + "Z", fill: fyll, opacity: 0.22, stroke: "none" });
+      if (fyll && visaLyft) k_("path", { d: "M" + xT(a.Tp - 273.15, a.p) + " " + yP(a.p) + "L" + xT(b.Tp - 273.15, b.p) + " " + yP(b.p) + "L" + xT(b.Te - 273.15, b.p) + " " + yP(b.p) + "L" + xT(a.Te - 273.15, a.p) + " " + yP(a.p) + "Z", fill: fyll, opacity: 0.22, stroke: "none" });
     }
+    capeV = lfc !== null ? cape : 0;
     const flAv = p => "FL" + p3(Math.max(0, Math.round((1 - (p / 1013.25) ** 0.190263) * 145366.45 / 100)));
-    const markera = (p, txt) => { if (p > pBott || p < pTopp) return; const y = yP(p); g("line", { x1: X1 - 60, x2: X1, y1: y, y2: y, stroke: "#ea580c", "stroke-width": 1.5 }); g("text", { x: X1 - 62, y: y + 3.5, "font-size": 10, "font-weight": 700, "text-anchor": "end", fill: "#c2410c" }, txt); };
+    const markera = (p, txt) => { if (!visaLyft || p > pBott || p < pTopp) return; const y = yP(p); g("line", { x1: X1 - 60, x2: X1, y1: y, y2: y, stroke: "#ea580c", "stroke-width": 1.5 }); g("text", { x: X1 - 62, y: y + 3.5, "font-size": 10, "font-weight": 700, "text-anchor": "end", fill: "#c2410c" }, txt); };
     markera(pL, "LCL " + flAv(pL)); if (lfc) markera(lfc, "LFC " + flAv(lfc)); if (el_ && cape > 1) markera(el_, "EL " + flAv(el_));
-    lyftText = "Lyft från marken: LCL " + flAv(pL) + " (" + Math.round(pL) + " hPa)" + (lfc ? ", LFC " + flAv(lfc) : ", ingen LFC") + (el_ && cape > 1 ? ", EL " + flAv(el_) : "") + (lfc !== null ? " · CAPE " + Math.round(cape) + " J/kg · CIN " + Math.round(cin) + " J/kg" : " · CAPE 0 J/kg (paketet blir aldrig varmare än omgivningen)");
+    if (visaLyft) lyftText = "Lyft från marken: LCL " + flAv(pL) + " (" + Math.round(pL) + " hPa)" + (lfc ? ", LFC " + flAv(lfc) : ", ingen LFC") + (el_ && cape > 1 ? ", EL " + flAv(el_) : "") + (lfc !== null ? " · CAPE " + Math.round(cape) + " J/kg · CIN " + Math.round(cin) + " J/kg" : " · CAPE 0 J/kg (paketet blir aldrig varmare än omgivningen)");
     // isbildningsindex (10 hojder over marken) som roda staplar vid hogerkanten
-    const zz = hojder(t, 0);
+    const zz = visaLyft ? hojder(t, 0) : null;
     if (zz) for (let j = 0; j < NIS; j++) { if (!M.iceHar[t * NIS + j]) continue; const v = M.ice[t * NIS + j]; if (!(v >= IS[0])) continue;
       const pAv = h => { for (let k = NIV - 1; k > 0; k--) if (h >= (k === NIV - 1 ? 0 : zz[k]) && h <= zz[k - 1]) return pk(k); return NaN; };
       const h0 = j ? (M.h5[j - 1] + M.h5[j]) / 2 : M.h5[j] / 2, h1 = j + 1 < NIS ? (M.h5[j] + M.h5[j + 1]) / 2 : M.h5[j] + 375, pa = pAv(h0), pb = pAv(h1);
@@ -2680,7 +2681,7 @@ function ritaSkewT() {
     if (!isFinite(p) || p < pTopp) continue; const y = yP(p); if (Math.abs(y - senY) < 11) continue; senY = y;
     vindflagga(gV, X1 + 40, y, vp.dir, vp.kt, c("--fg")); }
   // 4/12: hodograf
-  let hodoMark = null; if (visaHodo) hodoMark = ritaHodograf(svg, t, X1, Y0, c);
+  let hodoMark = null; if (visaHodo) hodoMark = ritaHodograf(svg, t, X1, Y0, c, capeV);
   // hovring: narmaste niva
   svg.onpointermove = ev => {
     const r = svg.getBoundingClientRect(), y = (ev.clientY - r.top) * SK.H / r.height; let bk = -1, bd = 1e9;
@@ -2703,13 +2704,12 @@ function ritaSkewT() {
 // 6-10 blå). Skjuvning 0-1 och 0-6 km, Bunkers stormrörelse (ID-metoden: medelvind 0-6 km ± 7,5 m/s vinkelrätt mot
 // skjuvningen mellan 0-0,5 och 5,5-6 km) och stormrelativ helicitet 0-1 och 0-3 km mot högerrörlig storm.
 // Returnerar en funktion som markerar höjden z (m över mark) - kopplad till hovringen i skew-T.
-function ritaHodograf(svg, t, X1, Y0, c) {
+function ritaHodograf(svg, t, X1, Y0, c, capeV) {
   const P = vindPunkter(t).filter(p => p.z <= 10500).map(p => { const r = p.dir * Math.PI / 180; return { z: p.z, u: -p.kt * Math.sin(r), v: -p.kt * Math.cos(r) }; });
   const S = hodoS, x0 = X1 - S - 6, y0 = Y0 + 6, cx = x0 + S / 2, cy = y0 + S / 2 - 8;
   const g = el("g", {}); svg.appendChild(g);
   g.appendChild(el("rect", { x: x0, y: y0, width: S, height: S + 34, rx: 6, fill: c("--panel") || "#fff", "fill-opacity": 0.93, stroke: c("--line"), "stroke-width": 1 }));
   g.appendChild(el("text", { x: x0 + 6, y: y0 + 12, "font-size": 9.5, "font-weight": 700, fill: c("--fg") }, "Hodograf (kt)"));
-  g.appendChild(el("text", { x: x0 + S - 6, y: y0 + 12, "font-size": 8, "text-anchor": "end", fill: c("--dim") }, "⇙ dra i hörnet"));
   if (P.length < 3) { g.appendChild(el("text", { x: cx, y: cy, "font-size": 10, "text-anchor": "middle", fill: c("--dim") }, "vind saknas – hämtas …")); return null; }
   // vind vid höjd z (linjärt)
   const vid = z => { if (z <= P[0].z) return P[0]; for (let i = 1; i < P.length; i++) if (P[i].z >= z) { const a = P[i - 1], b = P[i], f = (z - a.z) / (b.z - a.z || 1); return { z, u: a.u + (b.u - a.u) * f, v: a.v + (b.v - a.v) * f }; } return null; };
@@ -2737,19 +2737,25 @@ function ritaHodograf(svg, t, X1, Y0, c) {
   const sk6 = (() => { const a = vid(0), b = vid(6000); return a && b ? Math.hypot(b.u - a.u, b.v - a.v) : NaN; })();
   const mv = medel(0, 6000), lo = medel(0, 500), hi = medel(5500, 6000);
   let rm = null, lm = null;
+  // 4/12: Bunkers bara när det kan vara relevant (supercellsmiljö): skjuvning 0-6 km >= 35 kt och SRH 0-3 km >= 100 m²/s²
+  // och CAPE >= 100 J/kg (lyft från marken, räknas i ritaSkewT även när Lyft/CAPE inte visas).
   if (mv && lo && hi) { const su = hi.u - lo.u, sv = hi.v - lo.v, L = Math.hypot(su, sv) || 1, D = 7.5 / KTM;
     rm = { u: mv.u + D * sv / L, v: mv.v - D * su / L }; lm = { u: mv.u - D * sv / L, v: mv.v + D * su / L };
-    for (const [m, f, n] of [[rm, "#7c3aed", "H"], [lm, "#0891b2", "V"]]) {
-      gi.appendChild(el("circle", { cx: X(m.u), cy: Y(m.v), r: 3.6, fill: "none", stroke: f, "stroke-width": 1.8 }));
-      gi.appendChild(el("text", { x: X(m.u) + 5, y: Y(m.v) + 3, "font-size": 8.5, "font-weight": 700, fill: f }, n)); }
-    gi.appendChild(el("circle", { cx: X(mv.u), cy: Y(mv.v), r: 2, fill: c("--dim") })); }
+  }
   const srh = top => { if (!rm) return NaN; let h = 0, f = vid(0);
     for (let z = 100; z <= top; z += 100) { const s = vid(z); if (!s || !f) break; h += ((s.u - rm.u) * (f.v - rm.v) - (f.u - rm.u) * (s.v - rm.v)) * KTM * KTM; f = s; } return h; };
   const h1 = srh(1000), h3 = srh(3000), fm = v => isFinite(v) ? Math.round(v) : "–";
+  const relevant = rm && sk6 >= 35 && h3 >= 100 && !(isFinite(capeV) && capeV < 100);
+  if (relevant) { for (const [m, f, n] of [[rm, "#7c3aed", "H"], [lm, "#0891b2", "V"]]) {
+      gi.appendChild(el("circle", { cx: X(m.u), cy: Y(m.v), r: 3.6, fill: "none", stroke: f, "stroke-width": 1.8 }));
+      gi.appendChild(el("text", { x: X(m.u) + 5, y: Y(m.v) + 3, "font-size": 8.5, "font-weight": 700, fill: f }, n)); }
+    gi.appendChild(el("circle", { cx: X(mv.u), cy: Y(mv.v), r: 2, fill: c("--dim") })); }
   g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 10, "font-size": 8.6, fill: c("--fg") }, "Skjuvn. 0–1 km " + fm(sk1) + " kt · 0–6 km " + fm(sk6) + " kt"));
   g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 21, "font-size": 8.6, fill: c("--fg") }, "SRH 0–1 " + fm(h1) + " · 0–3 km " + fm(h3) + " m²/s²"));
-  if (rm) { const dr = (Math.atan2(-rm.u, -rm.v) * 180 / Math.PI + 360) % 360;
-    g.appendChild(el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt")); }
+  if (relevant) { const dr = (Math.atan2(-rm.u, -rm.v) * 180 / Math.PI + 360) % 360;
+    g.appendChild(el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt"));
+  } else if (rm) { const t_ = el("text", { x: x0 + 18, y: y0 + S + 31, "font-size": 8, fill: c("--dim") }, "Bunkers visas vid skjuvn. 0–6 ≥ 35 kt, SRH 0–3 ≥ 100, CAPE ≥ 100");
+    t_.appendChild(el("title", {}, "Stormrörelse enligt Bunkers gäller roterande stormar (superceller). Den visas bara när vindprofilen och CAPE (lyft från marken) tyder på att sådana är möjliga.")); g.appendChild(t_); }
   // storlek: dra i nedre vänstra hörnet (ankaret är övre högra hörnet)
   const hörn = el("path", { d: "M" + (x0 + 1) + " " + (y0 + S + 33) + "l0 -14l14 14Z", fill: c("--dim"), opacity: 0.55, style: "cursor:nesw-resize" });
   hörn.appendChild(el("title", {}, "Dra för att ändra storleken"));
@@ -2762,6 +2768,17 @@ function ritaHodograf(svg, t, X1, Y0, c) {
   g.appendChild(hörn);
   // höjdmarkering vid hovring
   const mark = el("circle", { r: 5, fill: "none", stroke: c("--fg"), "stroke-width": 2, visibility: "hidden" }); gi.appendChild(mark);
+  // 4/12: hodografen ligger överst - pekar man i den visas vinden för närmaste höjd (inte skew-T:ts nivå) och den panorerar inte
+  g.addEventListener("pointerdown", ev => ev.stopPropagation());
+  g.addEventListener("wheel", ev => ev.stopPropagation());
+  g.addEventListener("pointerleave", () => { mark.setAttribute("visibility", "hidden"); $("skewInfo").textContent = ""; });
+  g.addEventListener("pointermove", ev => { ev.stopPropagation();
+    const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse()); let bi = -1, bd = 1e9;
+    for (let i = 0; i < P.length; i++) { const d = Math.hypot(X(P[i].u) - pt.x, Y(P[i].v) - pt.y); if (d < bd) { bd = d; bi = i; } }
+    if (bi < 0 || bd > 14) { mark.setAttribute("visibility", "hidden"); $("skewInfo").textContent = "Hodograf: peka på kurvan"; return; }
+    const w = P[bi], kt = Math.hypot(w.u, w.v), fr = (Math.atan2(-w.u, -w.v) * 180 / Math.PI + 360) % 360;
+    mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible");
+    $("skewInfo").textContent = "Hodograf: " + (w.z / 1000).toFixed(1).replace(".", ",") + " km över mark (" + Math.round(w.z * FOT / 10) * 10 + " ft) · vind " + p3(Math.round(fr / 10) * 10 % 360) + "° " + Math.round(kt) + " kt"; });
   return z => { const w = isFinite(z) ? vid(Math.max(0, z)) : null; if (!w) { mark.setAttribute("visibility", "hidden"); return; } mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible"); };
 }
 // ===================================================================
