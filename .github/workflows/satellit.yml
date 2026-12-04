@@ -34,7 +34,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Paket
-        run: python -m pip install -q eumdac satpy pyresample pyorbital netCDF4 h5netcdf dask xarray pyproj
+        run: python -m pip install -q eumdac satpy pyresample pyorbital pyspectral netCDF4 h5netcdf dask xarray pyproj
       - name: Satellit
         env:
           EUMDAC_USER: ${{ secrets.EUMDAC_USER }}

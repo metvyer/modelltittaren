@@ -7,7 +7,7 @@ const SR = { idx: null, tid: null, data: new Map(), pa: false, opac: 0.85, f: nu
 // kanalernas namn (FCI) - motsvarande SEVIRI-namn i receptboken: IR3.9 = ir38, IR8.7 = ir87, IR9.7 = ir97, IR10.8 = ir105,
 // IR12.0 = ir123, WV6.2 = wv63, WV7.3 = wv73, VIS0.6 = vis06, VIS0.8 = vis08, NIR1.6 = nir16
 const SR_KN = { vis04: "VIS 0,44", vis05: "VIS 0,51", vis06: "VIS 0,64", vis08: "VIS 0,86", vis09: "VIS 0,91", nir13: "NIR 1,38", nir16: "NIR 1,61", nir22: "NIR 2,25",
-  ir38: "IR 3,8", wv63: "WV 6,3", wv73: "WV 7,3", ir87: "IR 8,7", ir97: "IR 9,7", ir105: "IR 10,5", ir123: "IR 12,3", ir133: "IR 13,3" };
+  ir38: "IR 3,8", r38: "IR 3,8 refl", wv63: "WV 6,3", wv73: "WV 7,3", ir87: "IR 8,7", ir97: "IR 9,7", ir105: "IR 10,5", ir123: "IR 12,3", ir133: "IR 13,3" };
 // recept ur EUMETSAT:s receptbok (RGB_recipes.pdf): [uttryck, min, max, gamma] per färg; min > max = inverterad skala.
 // Natt = bara IR. Dag = synliga kanaler (reflektans i %, korrigerad för solhöjden).
 const SR_RECEPT = {
@@ -21,6 +21,8 @@ const SR_RECEPT = {
   ash: { namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
   storm: { namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 60, 0.5], ["nir16-vis06", -75, 25, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
   stormT: { namn: "Severe Storms – tropikerna (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 75, 0.33], ["nir16-vis06", -75, 25, 1]], txt: "Tropikversionen." },
+  dagmik: { namn: "Day Microphysics (dag)", f: [["vis08", 0, 100, 1], ["r38", 0, 60, 2.5], ["ir105", 203, 323, 1]], txt: "Dag: molnens mikrofysik. Vattenmoln med små droppar (dimma, stratus) ljust rosa/vita, stora droppar rosa, ismoln röda; snö röd/orange, mark grön/blå. IR 3,8 refl = solljusets del av 3,8 µm (den termiska delen bortdragen)." },
+  sno: { namn: "Snow (dag)", f: [["vis08", 0, 100, 1.7], ["nir16", 0, 70, 1.7], ["r38", 0, 30, 1.7]], txt: "Dag: snö och is röda/orange (snö reflekterar dåligt i 1,6 och 3,8 µm), vattenmoln vita/ljusblå, ismoln orange/röda, mark grön/brun. Bäst när solen står högt." },
   natur: { namn: "Natural Colours (dag)", f: [["nir16", 0, 100, 1], ["vis08", 0, 100, 1], ["vis06", 0, 100, 1]], txt: "Dag: vattenmoln vita, ismoln och snö cyan, vegetation grön, öken/mark brun." },
   moln: { namn: "Clouds (dag)", f: [["vis06", 0, 100, 1], ["vis08", 0, 100, 1], ["ir105", 323, 203, 1]], txt: "Dag: höga moln vita/blåvita, låga moln gula." },
   fas: { namn: "Cloud Phase (dag)", f: [["nir16", 0, 50, 1], ["nir22", 0, 50, 1], ["vis06", 0, 100, 1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
@@ -76,7 +78,7 @@ function srRecept(id) {
   R.f.forEach(([u, a, b, ga], c) => { $("srU" + c).value = u; $("srMin" + c).value = a; $("srMax" + c).value = b; $("srG" + c).value = ga; });
   $("srReceptTxt").innerHTML = R.txt; srEtiketter(); srRita();
 }
-function srEtiketter() { for (let c = 0; c < 3; c++) { const e = /^(vis|nir)/.test($("srU" + c).value) ? " %" : " K"; $("srMinV" + c).textContent = $("srMin" + c).value + e; $("srMaxV" + c).textContent = $("srMax" + c).value + e; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
+function srEtiketter() { for (let c = 0; c < 3; c++) { const e = /^(vis|nir|r38)/.test($("srU" + c).value) ? " %" : " K"; $("srMinV" + c).textContent = $("srMin" + c).value + e; $("srMaxV" + c).textContent = $("srMax" + c).value + e; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
 async function srSlaPa(pa) {
   SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa; document.body.classList.toggle("srpa", pa);   // döljer EUMETView-bilden under
   if (!pa) { const g = $("kSatRGB"); if (g) g.textContent = ""; return; }

@@ -27,7 +27,7 @@ SAMLING = "EO:EUM:DAT:0662"   # FCI L1c FDHSI full disk (2 km IR, 1 km VIS)
 KANALER = [("vis04", "vis_04"), ("vis05", "vis_05"), ("vis06", "vis_06"), ("vis08", "vis_08"), ("vis09", "vis_09"), ("nir13", "nir_13"),
            ("nir16", "nir_16"), ("nir22", "nir_22"), ("ir38", "ir_38"), ("wv63", "wv_63"), ("wv73", "wv_73"), ("ir87", "ir_87"),
            ("ir97", "ir_97"), ("ir105", "ir_105"), ("ir123", "ir_123"), ("ir133", "ir_133")]
-SOL = {"vis04", "vis05", "vis06", "vis08", "vis09", "nir13", "nir16", "nir22"}
+SOL = {"vis04", "vis05", "vis06", "vis08", "vis09", "nir13", "nir16", "nir22", "r38"}   # r38 = solkomponenten i 3,8 µm (reflektans)
 REMSOR = os.environ.get("REMSOR", "34-40")   # vilka remsor (1-40, söder -> norr) som behövs för MEPS-området
 BEHALL = 24   # antal scener som ligger kvar i index
 FORDROJ = int(os.environ.get("FORDROJ", "65"))   # minuter efter scenens slut innan den räknas som > 1 h
@@ -117,6 +117,22 @@ def till_meps(filer):
         # IR: (T - 150 K) * 100   ·   synligt: (R + 50 %) * 100  (0 = saknas)
         u[ok] = np.clip(np.round(((a[ok] + 50) if namn in SOL else (a[ok] - 150)) * 100), 1, 65535)
         ut[namn] = u
+    # 4/12: reflekterad del av 3,8 µm (för Day Microphysics och Snow) - pyspectral drar bort den termiska delen
+    # med hjälp av 10,5 µm (och 13,3 µm för CO2-korrektion). Bara där solen står över horisonten.
+    try:
+        from pyspectral.near_infrared_reflectance import Reflectance
+        sunz = np.degrees(np.arccos(np.clip(cos_zen(t, lon, lat), -1, 1)))
+        pf = str(scn["ir_38"].attrs.get("platform_name", "MTG-I1")); pf = "Meteosat-12" if "MTG" in pf.upper() or "12" in pf else pf
+        rf = Reflectance(pf, "fci", "ir_38")
+        r = rf.reflectance_from_tbs(sunz, np.asarray(ny["ir_38"].values, float), np.asarray(ny["ir_105"].values, float),
+                                    tb_ir_co2=np.asarray(ny["ir_133"].values, float))
+        r = np.ma.filled(np.ma.asarray(r).astype(float), np.nan) * 100
+        r[sunz > 85] = np.nan
+        r = r[::-1, :]; ok = np.isfinite(r)
+        logg(f"  r38 ({pf}): {ok.mean() * 100:.0f} % täckt" + (f", {np.nanmin(r):.1f}–{np.nanmax(r):.1f} %" if ok.any() else ""))
+        u = np.zeros(r.shape, dtype=np.uint16); u[ok] = np.clip(np.round((r[ok] + 50) * 100), 1, 65535); ut["r38"] = u
+    except Exception as ex:
+        logg(f"  r38 misslyckades: {str(ex)[:200]}")
     return ut
 
 
