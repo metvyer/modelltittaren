@@ -36,8 +36,54 @@ const SR_RECEPT = {
 const SR_UTTR = (() => { const o = {}; for (const [k, v] of Object.entries(SR_KN)) o[k] = v;
   for (const R of Object.values(SR_RECEPT)) for (const [u] of R.f) if (u.includes("-")) { const [a, b] = u.split("-"); o[u] = SR_KN[a] + " − " + SR_KN[b]; } return o; })();
 const srPa = () => document.body.classList.contains("sat");
-const srT = (k, i) => { const a = SR.data.get(SR.tid + ":" + k); if (!a) return NaN; const v = a[i]; return v ? v / 100 + (SR.idx.sol && SR.idx.sol.includes(k) ? -50 : 150) : NaN; };
-function srVarde(u, i) { const m = u.split("-"); return m.length === 2 ? srT(m[0], i) - srT(m[1], i) : srT(u, i); }
+// ---------------- formler ----------------
+// Liten egen räknare: tal, kanalnamn, + − * / ^, jämförelser, parenteser och några funktioner. Ingen eval - en formel
+// kan bara räkna. "a-b" i recepten är också formler.
+const SR_FN = { sqrt: [1, Math.sqrt], log: [1, Math.log10], ln: [1, Math.log], exp: [1, Math.exp], abs: [1, Math.abs], min: [2, Math.min], max: [2, Math.max],
+  pow: [2, Math.pow], if: [3, (a, b, c) => (a ? b : c)], clamp: [3, (v, a, b) => Math.min(b, Math.max(a, v))] };
+function srTolka(txt) {
+  const tok = []; const re = /\s*(?:(\d+(?:[.,]\d+)?(?:e[+-]?\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|==|[-+*/^(),<>−×]))/y; let m, p = 0;
+  txt = String(txt).trim(); while (p < txt.length) { re.lastIndex = p; m = re.exec(txt); if (!m || m[0].length === 0) throw new Error("okänt tecken vid “" + txt.slice(p, p + 6) + "”");
+    p = re.lastIndex; if (m[1]) tok.push({ t: "n", v: parseFloat(m[1].replace(",", ".")) }); else if (m[2]) tok.push({ t: "id", v: m[2].toLowerCase() }); else tok.push({ t: "op", v: m[3] === "−" ? "-" : m[3] === "×" ? "*" : m[3] }); }
+  let k = 0; const titt = () => tok[k], ta = v => { if (!tok[k] || tok[k].v !== v) throw new Error("väntade “" + v + "”"); k++; };
+  const kan = new Set();
+  function prim() { const t = tok[k++]; if (!t) throw new Error("formeln tar slut");
+    if (t.t === "n") return { n: t.v };
+    if (t.t === "op" && t.v === "(") { const e = jmf(); ta(")"); return e; }
+    if (t.t === "op" && t.v === "-") return { op: "neg", a: pot() };
+    if (t.t === "op" && t.v === "+") return pot();
+    if (t.t === "id") { if (SR_FN[t.v]) { ta("("); const arg = [jmf()]; while (titt() && titt().v === ",") { k++; arg.push(jmf()); } ta(")");
+        if (arg.length !== SR_FN[t.v][0]) throw new Error(t.v + " vill ha " + SR_FN[t.v][0] + " värden"); return { fn: t.v, arg }; }
+      if (!SR_KN[t.v]) throw new Error("okänd kanal “" + t.v + "”"); kan.add(t.v); return { k: t.v }; }
+    throw new Error("oväntat “" + t.v + "”"); }
+  function pot() { const a = prim(); if (titt() && titt().v === "^") { k++; return { op: "^", a, b: pot() }; } return a; }
+  function mul() { let a = pot(); while (titt() && (titt().v === "*" || titt().v === "/")) { const o = tok[k++].v; a = { op: o, a, b: pot() }; } return a; }
+  function add() { let a = mul(); while (titt() && (titt().v === "+" || titt().v === "-")) { const o = tok[k++].v; a = { op: o, a, b: mul() }; } return a; }
+  function jmf() { let a = add(); while (titt() && ["<", ">", "<=", ">=", "=="].includes(titt().v)) { const o = tok[k++].v; a = { op: o, a, b: add() }; } return a; }
+  const ast = jmf(); if (k < tok.length) throw new Error("oväntat “" + tok[k].v + "”");
+  return { ast, kan: [...kan] };
+}
+// räknar formeln för hela bilden -> Float32Array (NaN = saknas)
+function srRakna(F, n) {
+  const K = {}; for (const k of F.kan) K[k] = srKanal(k);
+  const ut = new Float32Array(n);
+  const ev = (e, i) => { if (e.n !== undefined) return e.n; if (e.k) return K[e.k][i];
+    if (e.fn) { const f = SR_FN[e.fn][1]; return f(...e.arg.map(a => ev(a, i))); }
+    if (e.op === "neg") return -ev(e.a, i);
+    const a = ev(e.a, i), b = ev(e.b, i);
+    switch (e.op) { case "+": return a + b; case "-": return a - b; case "*": return a * b; case "/": return a / b; case "^": return Math.pow(a, b);
+      case "<": return a < b ? 1 : 0; case ">": return a > b ? 1 : 0; case "<=": return a <= b ? 1 : 0; case ">=": return a >= b ? 1 : 0; case "==": return a === b ? 1 : 0; } return NaN; };
+  for (let i = 0; i < n; i++) ut[i] = ev(F.ast, i);
+  return ut;
+}
+// kanalen avkodad till K eller % (Float32, NaN = saknas), sparas per scen
+function srKanal(k) {
+  const n = SR.tid + ":" + k; if (SR.f32.has(n)) return SR.f32.get(n);
+  const a = SR.data.get(n), sol = SR.idx.sol && SR.idx.sol.includes(k), off = sol ? -50 : 150, f = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) f[i] = a[i] ? a[i] / 100 + off : NaN;
+  SR.f32.set(n, f); return f;
+}
+SR.f32 = new Map(); SR.varden = [null, null, null]; SR.formel = ["", "", ""];
 
 async function srLasIndex() {
   try { const r = await fetch(SR_MS + "index.json?x=" + Date.now()); SR.idx = r.ok ? await r.json() : null; } catch (e) { SR.idx = null; }
@@ -47,61 +93,110 @@ async function srLasIndex() {
   if (!t.length) { $("srStatus").textContent = "Ingen satellitscen hämtad än." + (SR.idx && SR.idx.logg ? " Senaste körning: " + SR.idx.logg.slice(-3).join(" · ") : ""); return; }
   SR.tid = t[t.length - 1]; v.value = SR.tid;
 }
+// formlerna i rutorna -> tolkade (eller fel)
+function srFormler() { return [0, 1, 2].map(c => { try { const F = srTolka($("srF" + c).value); $("srF" + c).classList.remove("felruta"); $("srFel" + c).textContent = ""; return F; }
+  catch (e) { $("srF" + c).classList.add("felruta"); $("srFel" + c).textContent = e.message; return null; } }); }
 async function srLasScen() {
   if (!SR.idx || !SR.tid) return;
-  const st = $("srStatus"); st.textContent = "Hämtar kanalerna …"; SR.laddar = true;
+  const st = $("srStatus"), FF = srFormler(); if (FF.some(f => !f)) return;
+  const beh = new Set(); FF.forEach(F => F.kan.forEach(k => beh.add(k)));
+  const saknas = [...beh].filter(k => !SR.data.has(SR.tid + ":" + k)); if (!saknas.length) return true;
+  st.textContent = "Hämtar " + saknas.map(k => SR_KN[k]).join(", ") + " …"; SR.laddar = true;
   try {
-    const beh = new Set(); for (let c = 0; c < 3; c++) for (const k of $("srU" + c).value.split("-")) beh.add(k);
-    for (const k of beh) { if (!SR.idx.kanaler.includes(k)) throw new Error(SR_KN[k] + " finns inte i scenen"); const n = SR.tid + ":" + k; if (SR.data.has(n)) continue;
-      const r = await fetch(SR_MS + "" + SR.tid + "/" + k + ".bin.gz"); if (!r.ok) throw new Error(k + " " + r.status);
-      const b = await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); SR.data.set(n, new Uint16Array(b)); }
+    for (const k of saknas) { if (!SR.idx.kanaler.includes(k)) throw new Error(SR_KN[k] + " finns inte i scenen");
+      const r = await fetch(SR_MS + SR.tid + "/" + k + ".bin.gz"); if (!r.ok) throw new Error(k + " " + r.status);
+      SR.data.set(SR.tid + ":" + k, new Uint16Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())); }
     st.textContent = "Scen " + $("srTid").selectedOptions[0].textContent + " · " + SR.idx.kalla + " " + SR.tid.slice(0, 4) + ".";
-  } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; SR.laddar = false; SR.fel = SR.tid + srFarger().map(f => f[0]).join(); return; }
-  SR.laddar = false; srRita();
+  } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; SR.laddar = false; return false; }
+  SR.laddar = false; return true;
 }
-function srFarger() { return [0, 1, 2].map(c => [$("srU" + c).value, +$("srMin" + c).value, +$("srMax" + c).value, +$("srG" + c).value]); }
+// formel ändrad / ny scen -> räkna om värdena för den färgen
+async function srOmrakna(c) {
+  if (!SR.pa || !SR.idx || !SR.tid) return;
+  if (!(await srLasScen())) return;
+  const FF = srFormler(), n = SR.idx.nx * SR.idx.ny;
+  for (let k = 0; k < 3; k++) { if (c !== undefined && c !== k) continue; const F = FF[k]; if (!F) { SR.varden[k] = null; continue; }
+    const nyck = SR.tid + "|" + $("srF" + k).value; if (SR.formel[k] === nyck && SR.varden[k]) continue;
+    SR.varden[k] = srRakna(F, n); SR.formel[k] = nyck; srStatistik(k); }
+  srRita();
+}
+function srPercentil(a, p) { const v = []; for (let i = 0; i < a.length; i += 3) if (isFinite(a[i])) v.push(a[i]); if (!v.length) return NaN; v.sort((x, y) => x - y); return v[Math.min(v.length - 1, Math.floor(p * v.length))]; }
+function srStatistik(c) { const a = SR.varden[c], e = $("srStat" + c); if (!a) { e.textContent = ""; return; }
+  let lo = Infinity, hi = -Infinity, s = 0, n = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (!isFinite(v)) continue; lo = Math.min(lo, v); hi = Math.max(hi, v); s += v; n++; }
+  const f = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(".", ",");
+  e.textContent = n ? "i bilden: min " + f(lo) + " · medel " + f(s / n) + " · max " + f(hi) + " · 2–98 %: " + f(srPercentil(a, 0.02)) + " – " + f(srPercentil(a, 0.98)) + srEnhet(c) : "inga värden"; }
+function srEnhet(c) { try { const k = srTolka($("srF" + c).value).kan; if (!k.length) return ""; const sol = k.map(x => /^(vis|nir|r38)/.test(x)); return sol.every(x => x) ? " %" : sol.every(x => !x) ? " K" : ""; } catch (e) { return ""; } }
+function srTanj(c) { const a = SR.varden[c]; if (!a) return; const lo = srPercentil(a, 0.02), hi = srPercentil(a, 0.98); if (!isFinite(lo) || !isFinite(hi) || lo === hi) return;
+  const inv = +$("srMin" + c).value > +$("srMax" + c).value, r = v => Math.round(v * 100) / 100;
+  $("srMin" + c).value = r(inv ? hi : lo); $("srMax" + c).value = r(inv ? lo : hi); srRita(); }
 function srRita() {
   const g = $("kSatRGB"); if (!g) return; g.textContent = "";
   if (!SR.pa || !srPa() || !SR.idx || !SR.tid) return;
-  for (let c = 0; c < 3; c++) for (const k of $("srU" + c).value.split("-")) if (!SR.data.has(SR.tid + ":" + k)) { if (!SR.laddar && SR.fel !== SR.tid + srFarger().map(f => f[0]).join()) srLasScen(); return; }
-  const nx = SR.idx.nx, ny = SR.idx.ny, s = SR.idx.s, F = srFarger();
-  const cv = document.createElement("canvas"); cv.width = nx; cv.height = ny; const cx = cv.getContext("2d"), img = cx.createImageData(nx, ny), px = img.data;
+  if (SR.varden.some(v => !v)) return;
+  const nx = SR.idx.nx, ny = SR.idx.ny, s = SR.idx.s, P = [0, 1, 2].map(c => [+$("srMin" + c).value, +$("srMax" + c).value, Math.max(0.05, +$("srG" + c).value)]);
+  const cv = document.createElement("canvas"); cv.width = nx; cv.height = ny; const cx = cv.getContext("2d"), img = cx.createImageData(nx, ny), px = img.data, al = Math.round(255 * SR.opac);
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const i = y * nx + x, q = ((ny - 1 - y) * nx + x) * 4; let ok = true;
-    for (let c = 0; c < 3; c++) { const [u, a, b, ga] = F[c], v = srVarde(u, i); if (!isFinite(v)) { ok = false; break; }
+    for (let c = 0; c < 3; c++) { const [a, b, ga] = P[c], v = SR.varden[c][i]; if (!isFinite(v)) { ok = false; break; }
       const t = Math.max(0, Math.min(1, (v - a) / (b - a))); px[q + c] = Math.round(255 * Math.pow(t, 1 / ga)); }
-    px[q + 3] = ok ? Math.round(255 * SR.opac) : 0; }
+    px[q + 3] = ok ? al : 0; }
   cx.putImageData(img, 0, 0);
   g.appendChild(el("image", { href: typeof skarpaRutor === "function" ? skarpaRutor(cv) : cv.toDataURL(), x: -s / 2, y: KY - 1 - s * (ny - 1) - s / 2, width: nx * s, height: ny * s, preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
 }
-function srRecept(id) {
-  const R = SR_RECEPT[id]; if (!R) return;
-  R.f.forEach(([u, a, b, ga], c) => { $("srU" + c).value = u; $("srMin" + c).value = a; $("srMax" + c).value = b; $("srG" + c).value = ga; });
-  $("srReceptTxt").innerHTML = R.txt; srEtiketter(); srRita();
+// ---------------- recept ----------------
+const srMina = () => { try { return JSON.parse(lasa("mt:srMina") || "{}"); } catch (e) { return {}; } };
+function srFyllRecept(val) {
+  const rv = $("srRecept"); rv.textContent = "";
+  const g1 = document.createElement("optgroup"); g1.label = "EUMETSAT:s recept";
+  for (const [k, R] of Object.entries(SR_RECEPT)) { const o = document.createElement("option"); o.value = k; o.textContent = R.namn; g1.appendChild(o); } rv.appendChild(g1);
+  const M = srMina(); if (Object.keys(M).length) { const g2 = document.createElement("optgroup"); g2.label = "Mina recept";
+    for (const k of Object.keys(M).sort()) { const o = document.createElement("option"); o.value = "mitt:" + k; o.textContent = k; g2.appendChild(o); } rv.appendChild(g2); }
+  if (val) rv.value = val; $("srTaBort").hidden = !String(rv.value).startsWith("mitt:");
 }
-function srEtiketter() { for (let c = 0; c < 3; c++) { const e = /^(vis|nir|r38)/.test($("srU" + c).value) ? " %" : " K"; $("srMinV" + c).textContent = $("srMin" + c).value + e; $("srMaxV" + c).textContent = $("srMax" + c).value + e; $("srGV" + c).textContent = (+$("srG" + c).value).toFixed(1).replace(".", ","); } }
+function srSattFarg(c, u, a, b, ga) { $("srF" + c).value = u; $("srU" + c).value = SR_UTTR[u] ? u : "egen"; $("srMin" + c).value = a; $("srMax" + c).value = b; $("srG" + c).value = ga; }
+function srRecept(id) {
+  const R = id.startsWith("mitt:") ? srMina()[id.slice(5)] : SR_RECEPT[id]; if (!R) return;
+  R.f.forEach(([u, a, b, ga], c) => srSattFarg(c, u, a, b, ga));
+  $("srReceptTxt").innerHTML = R.txt || ""; $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); srOmrakna();
+}
+function srEtiketter() { for (let c = 0; c < 3; c++) { const e = srEnhet(c); $("srE1" + c).textContent = e; $("srE2" + c).textContent = e; } }
 async function srSlaPa(pa) {
   SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa; document.body.classList.toggle("srpa", pa);   // döljer EUMETView-bilden under
   if (!pa) { const g = $("kSatRGB"); if (g) g.textContent = ""; return; }
   if (!SR.idx) await srLasIndex();
-  await srLasScen();
+  SR.formel = ["", "", ""]; await srOmrakna();
 }
 (function srInit() {
   if (!$("srPa")) return;
   const fs = ["Röd", "Grön", "Blå"], fc = ["#dc2626", "#16a34a", "#2563eb"];
+  const tal = (id, steg, titel) => "<span class='srtal'><button class='sek liten' data-tal='" + id + "' data-steg='-" + steg + "' title='Minska (Shift = ×10)' aria-label='Minska'>▼</button><input type='number' id='" + id + "' step='" + steg + "' title='" + titel + " – skriv, pilar ↑↓ eller mushjulet'><button class='sek liten' data-tal='" + id + "' data-steg='" + steg + "' title='Öka (Shift = ×10)' aria-label='Öka'>▲</button></span>";
   let h = "";
-  for (let c = 0; c < 3; c++) h += "<div class='falt srfarg'><label style='color:" + fc[c] + "'><b>" + fs[c] + "</b></label><select id='srU" + c + "'>" + Object.entries(SR_UTTR).map(([k, v]) => "<option value='" + k + "'>" + v + "</option>").join("") + "</select>" +
-    "<span class='dim'>från <b id='srMinV" + c + "'></b></span><input type='range' id='srMin" + c + "' min='-100' max='340' step='0.5' style='width:110px'>" +
-    "<span class='dim'>till <b id='srMaxV" + c + "'></b></span><input type='range' id='srMax" + c + "' min='-100' max='340' step='0.5' style='width:110px'>" +
-    "<span class='dim'>gamma <b id='srGV" + c + "'></b></span><input type='range' id='srG" + c + "' min='0.3' max='3' step='0.1' style='width:70px'></div>";
+  for (let c = 0; c < 3; c++) h += "<div class='srfarg'><div class='srrad'><label style='color:" + fc[c] + ";min-width:3em'><b>" + fs[c] + "</b></label><select id='srU" + c + "'>" + Object.entries(SR_UTTR).map(([k, v]) => "<option value='" + k + "'>" + v + "</option>").join("") + "<option value='egen'>Egen formel …</option></select>" +
+    "<input type='text' id='srF" + c + "' class='srformel' spellcheck='false' title='Formel: kanalnamn (vis04 … ir133, r38), tal, + − * / ^, ( ), &lt; &gt;, sqrt, log, ln, exp, abs, min, max, pow, if(villkor, då, annars), clamp(v, lo, hi)'><span class='srfel' id='srFel" + c + "'></span></div>" +
+    "<div class='srrad'><span class='dim'>från</span>" + tal("srMin" + c, 0.5, "Från (blir 0)") + "<span class='dim' id='srE1" + c + "'></span><span class='dim'>till</span>" + tal("srMax" + c, 0.5, "Till (blir 255)") + "<span class='dim' id='srE2" + c + "'></span>" +
+    "<span class='dim'>gamma</span>" + tal("srG" + c, 0.1, "Gamma (över 1 = ljusare mörka toner)") + "<button class='sek liten' data-tanj='" + c + "' title='Från/till efter bildens 2- och 98-percentil'>Tänj ut</button></div>" +
+    "<div class='dim srstat' id='srStat" + c + "'></div></div>";
   $("srFarger").innerHTML = h;
-  const rv = $("srRecept"); for (const [k, R] of Object.entries(SR_RECEPT)) { const o = document.createElement("option"); o.value = k; o.textContent = R.namn; rv.appendChild(o); }
-  rv.addEventListener("change", () => srRecept(rv.value));
-  for (let c = 0; c < 3; c++) for (const id of ["srU", "srMin", "srMax", "srG"]) $(id + c).addEventListener("input", () => { srEtiketter(); srRita(); });
+  srFyllRecept("natt");
+  $("srRecept").addEventListener("change", e => srRecept(e.target.value));
+  for (let c = 0; c < 3; c++) {
+    $("srU" + c).addEventListener("change", e => { if (e.target.value === "egen") { $("srF" + c).focus(); return; } $("srF" + c).value = e.target.value; srEtiketter(); srOmrakna(c); });
+    let t = 0; $("srF" + c).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { const v = $("srF" + c).value.trim(); $("srU" + c).value = SR_UTTR[v] ? v : "egen"; srEtiketter(); srOmrakna(c); }, 500); });
+    for (const id of ["srMin", "srMax", "srG"]) { const i = $(id + c); i.addEventListener("input", () => srRita());
+      i.addEventListener("wheel", e => { e.preventDefault(); const st = +i.step * (e.shiftKey ? 10 : 1); i.value = Math.round((+i.value + (e.deltaY < 0 ? st : -st)) * 100) / 100; srRita(); }, { passive: false }); }
+  }
+  $("srFarger").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tal) { const i = $(b.dataset.tal); i.value = Math.round((+i.value + +b.dataset.steg * (e.shiftKey ? 10 : 1)) * 100) / 100; srRita(); }
+    if (b.dataset.tanj !== undefined) srTanj(+b.dataset.tanj); });
+  $("srTanjAlla").addEventListener("click", () => { for (let c = 0; c < 3; c++) srTanj(c); });
+  $("srSpara").addEventListener("click", () => { const namn = ($("srNamn").value || "").trim(); if (!namn) { $("srNamn").focus(); return; }
+    const M = srMina(); M[namn] = { namn, f: [0, 1, 2].map(c => [$("srF" + c).value.trim(), +$("srMin" + c).value, +$("srMax" + c).value, +$("srG" + c).value]), txt: "Mitt recept." };
+    lagra("mt:srMina", JSON.stringify(M)); srFyllRecept("mitt:" + namn); $("srReceptTxt").textContent = "Sparat som “" + namn + "” (i den här webbläsaren)."; });
+  $("srTaBort").addEventListener("click", () => { const v = $("srRecept").value; if (!v.startsWith("mitt:")) return; const M = srMina(); delete M[v.slice(5)]; lagra("mt:srMina", JSON.stringify(M)); srFyllRecept("natt"); srRecept("natt"); });
   $("srOpac").addEventListener("input", e => { SR.opac = +e.target.value / 100; srRita(); });
-  $("srTid").addEventListener("change", e => { SR.tid = e.target.value; srLasScen(); });
+  $("srTid").addEventListener("change", e => { SR.tid = e.target.value; srOmrakna(); });
   $("srPa").addEventListener("click", () => srSlaPa(!SR.pa));
-  $("srUppd").addEventListener("click", async () => { await srLasIndex(); srLasScen(); });
+  $("srUppd").addEventListener("click", async () => { await srLasIndex(); srOmrakna(); });
   srRecept("natt");
-  // rensa när man lämnar Satellit-fliken, rita om när man kommer tillbaka / zoomar
+  // rensa när man lämnar Satellit-fliken, rita om när man kommer tillbaka
   new MutationObserver(() => { if (!srPa()) { const g = $("kSatRGB"); if (g) g.textContent = ""; } else if (SR.pa) srRita(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 })();

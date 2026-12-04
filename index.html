@@ -338,7 +338,11 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 #vyP[hidden], #vyTH[hidden] { display: none; }
 body:not(.sat) #srRad, body:not(.sat) #srPanel { display: none !important; }
 body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt { display: none !important; }
-.srfarg { display: flex; flex-direction: row; align-items: center; gap: 6px; flex-wrap: wrap; }
+.srfarg { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.srrad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.srtal { display: inline-flex; align-items: center; gap: 2px; } .srtal input { width: 72px; text-align: right; } .srtal button { padding: 2px 6px; min-width: 0; }
+.srformel { flex: 1 1 220px; min-width: 180px; font-family: ui-monospace, Menlo, monospace; } .srformel.felruta { border-color: #dc2626; background: #fef2f2; }
+.srfel { color: #dc2626; font-size: 12px; } .srstat { font-size: 12px; }
 .pkontroller { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .pkontroller .rad { display: flex; gap: 6px; align-items: center; }
 .enhet { color: var(--dim); font-size: 13px; }
@@ -743,11 +747,13 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <div class="pkontroller"><div class="falt"><label for="srRecept">Recept</label><select id="srRecept"></select></div>
       <div class="falt"><label for="srTid">Scen</label><select id="srTid"></select></div>
       <div class="falt"><label for="srOpac">Täckning</label><input type="range" id="srOpac" min="20" max="100" step="5" value="85" style="width:90px"></div>
-      <button class="sek liten" id="srUppd">Leta nya scener</button></div>
+      <button class="sek liten" id="srUppd">Leta nya scener</button>
+      <button class="sek liten" id="srTanjAlla" title="Alla tre färgerna: från/till efter bildens 2- och 98-percentil">Tänj ut alla</button></div>
     <div class="pkontroller" id="srFarger"></div>
+    <div class="pkontroller"><div class="falt"><label for="srNamn">Spara som mitt recept</label><div class="rad"><input type="text" id="srNamn" placeholder="namn" style="width:160px"><button class="sek liten" id="srSpara">Spara</button><button class="sek liten" id="srTaBort" hidden>Ta bort detta recept</button></div></div></div>
     <p class="dim" style="font-size:13px" id="srReceptTxt"></p>
     <p class="dim" style="font-size:12px" id="srStatus"></p>
-    <p class="dim" style="font-size:12px">Timbilder (hel timme, drygt 1 h gamla, hämtas varje timme, senaste dygnet sparas) från MTG FCI Level 1c, alla 16 kanaler omlagda till MEPS-rutnätet (5 km). Synliga kanaler = reflektans i % korrigerad för solhöjden. Varje färg är en kanal eller en skillnad mellan två, inom intervallet på spakarna (från &gt; till = vänd skala) och med gamma. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
+    <p class="dim" style="font-size:12px">Timbilder (hel timme, drygt 1 h gamla, hämtas varje timme, senaste dygnet sparas) från MTG FCI Level 1c, alla 16 kanaler omlagda till MEPS-rutnätet (5 km). Synliga kanaler = reflektans i % korrigerad för solhöjden. Varje färg räknas som <i>värde = ((formel − från) / (till − från))<sup>1/gamma</sup></i>, begränsat till 0–1 (från &gt; till = vänd skala). Formeln kan vara en kanal, en skillnad eller ett eget uttryck med kanalnamnen (vis04 … ir133, r38 = solljusdelen av 3,8 µm), tal, + − * / ^, ( ), &lt; &gt; och sqrt, log, ln, exp, abs, min, max, pow, if(villkor, då, annars), clamp(v, lo, hi) – t.ex. <code>(ir123 − ir105) + 0.5*(ir105 − ir87)</code>. Ändra värdena med ▲▼ (Shift = ×10), piltangenterna, mushjulet eller skriv in dem. <b>Tänj ut</b> sätter från/till efter bildens 2- och 98-percentil. Egna recept sparas i webbläsaren. Innehåller modifierad EUMETSAT Meteosat-data (CC BY 4.0).</p>
   </div>
   <dl class="info"><dt>Status</dt><dd id="obsStatus">–</dd></dl>
   <!-- 1/12: polära satelliters passager över vald punkt (polar.js) -->
@@ -3325,7 +3331,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261203-1700"></script>
-<script src="satrgb.js?v=20261204-1415"></script>
+<script src="satrgb.js?v=20261204-1440"></script>
 <script src="hav.js?v=20261204-1440"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
