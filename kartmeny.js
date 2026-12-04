@@ -75,6 +75,7 @@
       const c = mk("button", { class: "kmetikett", title: "Stäng av " + namn.replace(/^[^\wÅÄÖåäö]+\s*/, "") }, namn + " <b>×</b>");
       c.addEventListener("click", () => { av(L); setTimeout(uppdatera, 50); }); etik.append(c); }
     lagerKn.textContent = n ? "Lager (" + n + ") ▾" : "Lager ▾";
+    if (nod("siffror")) nod("siffror").hidden = typeof lage !== "undefined" && lage === "th";   // 4/12: kartan i Tid-höjd är bara för att välja punkt
   }
   const obs = new MutationObserver(() => uppdatera());
   for (const L of LAGER) if (L.knapp) obs.observe(nod(L.knapp), { attributes: true, attributeFilter: ["aria-pressed"] });

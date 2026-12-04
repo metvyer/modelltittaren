@@ -544,7 +544,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
   <div class="falt"><label for="punkt">Punkt</label><select id="punkt"></select></div>
   <div class="falt"><label for="lat">Lat</label><input id="lat" class="koord" inputmode="decimal"></div>
   <div class="falt"><label for="lon">Lon</label><input id="lon" class="koord" inputmode="decimal"></div>
-  <div class="falt"><label for="klistra">Klistra in "lat, lon"</label><input id="klistra" placeholder="59.65, 17.92" style="width:140px"></div>
+  <div class="falt" hidden><label for="klistra">Klistra in "lat, lon"</label><input id="klistra" placeholder="59.65, 17.92" style="width:140px"></div>
   <div class="falt baraTH"><label for="topp">Topp</label><select id="topp"><option value="450">FL450</option><option value="250">FL250</option><option value="200">FL200</option><option value="150">FL150</option><option value="90">FL90</option><option value="30">FL30</option></select></div>
   <div class="falt baraTH"><label for="korning">Körning</label><select id="korning"></select></div>
   <button class="sek baraTH" id="baraSkew" aria-pressed="false" title="Hämta bara det skew-T behöver (temperatur, fukt och vind på alla modellnivåer + markvärden) i 6-timmarsbitar. Ett tryck på Hämta = ett dygn (+0 till +23 först, sedan nästa). Tid-höjd-diagrammet blir då nästan tomt.">Bara skew-T</button>
@@ -1070,6 +1070,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
     <button class="sek liten" id="skewHela" title="Hela diagrammet (eller dubbelklicka)">Hela</button>
     <button class="sek liten" id="skewVatten" aria-pressed="false" title="Flytande molnvatten (g/kg) som stapel till höger. Lila = underkylt (T under 0 °C) – isbildningsrisk. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Molnvatten</button>
     <button class="sek liten" id="skewGraupel" aria-pressed="false" title="Graupel (trindsnö/snöhagel, g/kg) som egen stapel till höger. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Graupel</button>
+    <button class="sek liten" id="skewHodo" aria-pressed="false" title="Hodograf uppe till höger: vindvektorns spets per modellnivå 0–10 km (färg efter höjd), skjuvning 0–1/0–6 km, Bunkers stormrörelse och stormrelativ helicitet (SRH). Peka i skew-T så markeras höjden.">Hodograf</button>
     <button class="sek liten" id="skewLyft" aria-pressed="false" title="Lyftkurva från marken (2 m-värden), LCL, LFC, EL, CAPE och CIN – och isbildningsindex som röda staplar till höger">Lyft/CAPE</button>
     <span id="skewInfo" class="dim"></span>
     <button class="sek liten" id="skewStang" title="Stäng skew-T">✕</button>
@@ -2448,6 +2449,7 @@ const SKEW_PTOPP = 200, SKEW_PBOTT = 1058;   // hPa (FL-10 = 1050 hPa syns, for 
 const SKEW_BIT = 6, VATTEN_P = 400, VATTEN_MAX = 0.5, GRAUPEL_MAX = 0.5;   // hPa; staplarnas fulla langd i g/kg
 const VATTEN_FARG = "#0284c7", UNDERKYLT_FARG = "#c026d3", GRAUPEL_FARG = "#b45309";
 let baraSkew = lasa("mt:baraSkew") === "ja", visaVatten = lasa("mt:skewVatten") === "ja", visaGraupel = lasa("mt:skewGraupel") === "ja";
+let visaHodo = lasa("mt:visaHodo") === "ja";   // 4/12: hodograf uppe till höger i skew-T
 let visaLyft = lasa("mt:visaLyft") === "ja";   // NYTT 19/11 kvall: lyftkurva/CAPE/isbildning i skew-T (av som standard)
 let SKZ = { z: 1, pB: 0, TL: 0, M: null, geo: null };   // zoomlage i skew-T (pB = 0 -> utgangslage)
 const SKZ_MAX = 8;
@@ -2676,6 +2678,8 @@ function ritaSkewT() {
     for (let k = NIV - 1; k > 0; k--) if (vp.z >= (k === NIV - 1 ? 0 : z[k]) && vp.z <= z[k - 1]) { p = pk(k); break; }
     if (!isFinite(p) || p < pTopp) continue; const y = yP(p); if (Math.abs(y - senY) < 11) continue; senY = y;
     vindflagga(gV, X1 + 40, y, vp.dir, vp.kt, c("--fg")); }
+  // 4/12: hodograf
+  let hodoMark = null; if (visaHodo) hodoMark = ritaHodograf(svg, t, X1, Y0, c);
   // hovring: narmaste niva
   svg.onpointermove = ev => {
     const r = svg.getBoundingClientRect(), y = (ev.clientY - r.top) * SK.H / r.height; let bk = -1, bd = 1e9;
@@ -2683,12 +2687,70 @@ function ritaSkewT() {
     if (bk < 0 || bd > 12) { $("skewInfo").textContent = ""; return; }
     const p = pk(bk), fl = Math.max(0, Math.round((1 - (p / 1013.25) ** 0.190263) * 145366.45 / 100));
     const tc = M.tqHar[t * NIV + bk] ? (M.ta[t * NIV + bk] - 273.15).toFixed(1) : "–", td = tdK(bk);
+    if (hodoMark) hodoMark(z ? z[bk] : NaN);
     $("skewInfo").textContent = "Nivå " + bk + ": " + Math.round(p) + " hPa, FL" + p3(fl) + (z ? ", " + Math.round(z[bk] * FOT / 10) * 10 + " ft över mark" : "") + " · T " + tc + " · Td " + (isFinite(td) ? td.toFixed(1) : "–") + " °C" +
       (M.clHar[t * NIV + bk] ? " · moln " + Math.round(M.cl[t * NIV + bk]) + " %" : "") +
       (visaVatten && M.lwHar[t * NIV + bk] ? " · vatten " + (M.lw[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" + (M.lw[t * NIV + bk] > 1e-6 && M.ta[t * NIV + bk] < 273.15 ? " (underkylt)" : "") : "") +
       (visaGraupel && M.grHar[t * NIV + bk] ? " · graupel " + (M.gr[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" : "");
   };
-  svg.onpointerleave = () => { $("skewInfo").textContent = ""; };
+  svg.onpointerleave = () => { $("skewInfo").textContent = ""; if (hodoMark) hodoMark(NaN); };
+}
+// ===================================================================
+//  HODOGRAF (4/12) - ruta uppe till höger i skew-T
+// ===================================================================
+// Vindvektorns spets (u österut, v norrut, kt) per modellnivå 0-10 km, färg efter höjd (0-1 röd, 1-3 orange, 3-6 grön,
+// 6-10 blå). Skjuvning 0-1 och 0-6 km, Bunkers stormrörelse (ID-metoden: medelvind 0-6 km ± 7,5 m/s vinkelrätt mot
+// skjuvningen mellan 0-0,5 och 5,5-6 km) och stormrelativ helicitet 0-1 och 0-3 km mot högerrörlig storm.
+// Returnerar en funktion som markerar höjden z (m över mark) - kopplad till hovringen i skew-T.
+function ritaHodograf(svg, t, X1, Y0, c) {
+  const P = vindPunkter(t).filter(p => p.z <= 10500).map(p => { const r = p.dir * Math.PI / 180; return { z: p.z, u: -p.kt * Math.sin(r), v: -p.kt * Math.cos(r) }; });
+  const S = 176, x0 = X1 - S - 6, y0 = Y0 + 6, cx = x0 + S / 2, cy = y0 + S / 2 - 8;
+  const g = el("g", {}); svg.appendChild(g);
+  g.appendChild(el("rect", { x: x0, y: y0, width: S, height: S + 34, rx: 6, fill: c("--panel") || "#fff", "fill-opacity": 0.93, stroke: c("--line"), "stroke-width": 1 }));
+  g.appendChild(el("text", { x: x0 + 6, y: y0 + 12, "font-size": 9.5, "font-weight": 700, fill: c("--fg") }, "Hodograf (kt)"));
+  if (P.length < 3) { g.appendChild(el("text", { x: cx, y: cy, "font-size": 10, "text-anchor": "middle", fill: c("--dim") }, "vind saknas – hämtas …")); return null; }
+  // vind vid höjd z (linjärt)
+  const vid = z => { if (z <= P[0].z) return P[0]; for (let i = 1; i < P.length; i++) if (P[i].z >= z) { const a = P[i - 1], b = P[i], f = (z - a.z) / (b.z - a.z || 1); return { z, u: a.u + (b.u - a.u) * f, v: a.v + (b.v - a.v) * f }; } return null; };
+  const medel = (za, zb) => { let su = 0, sv = 0, n = 0; for (let z = za; z <= zb + 1; z += 100) { const w = vid(z); if (!w) continue; su += w.u; sv += w.v; n++; } return n ? { u: su / n, v: sv / n } : null; };
+  // skala: ringar var 10:e kt, ytterring efter största värdet (minst 30 kt)
+  let mx = 0; for (const p of P) mx = Math.max(mx, Math.abs(p.u), Math.abs(p.v)); const R = Math.max(30, Math.ceil(mx / 10) * 10), sk = (S / 2 - 12) / R;
+  const X = u => cx + u * sk, Y = v => cy - v * sk;
+  const klipp = el("clipPath", { id: "hodoKlipp" }); klipp.appendChild(el("rect", { x: x0 + 2, y: y0 + 14, width: S - 4, height: S - 16 })); const defs = svg.querySelector("defs"); if (defs) defs.appendChild(klipp);
+  const gi = el("g", { "clip-path": "url(#hodoKlipp)" }); g.appendChild(gi);
+  const ringSteg = R > 60 ? 20 : 10;
+  for (let r = ringSteg; r <= R; r += ringSteg) { gi.appendChild(el("circle", { cx, cy, r: r * sk, fill: "none", stroke: c("--grid"), "stroke-width": 0.7 }));
+    gi.appendChild(el("text", { x: cx + r * sk * 0.707 + 1, y: cy - r * sk * 0.707 - 1, "font-size": 7.5, fill: c("--dim") }, r)); }
+  gi.appendChild(el("line", { x1: x0, x2: x0 + S, y1: cy, y2: cy, stroke: c("--grid"), "stroke-width": 0.8 }));
+  gi.appendChild(el("line", { x1: cx, x2: cx, y1: y0 + 14, y2: y0 + S, stroke: c("--grid"), "stroke-width": 0.8 }));
+  // kurvan, färg efter höjd
+  const F = [[1000, "#dc2626"], [3000, "#ea580c"], [6000, "#16a34a"], [11000, "#2563eb"]], fz = z => (F.find(f => z <= f[0]) || F[3])[1];
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i];
+    gi.appendChild(el("line", { x1: X(a.u), y1: Y(a.v), x2: X(b.u), y2: Y(b.v), stroke: fz((a.z + b.z) / 2), "stroke-width": 2.2, "stroke-linecap": "round" })); }
+  for (const zk of [1000, 3000, 6000, 9000]) { const w = vid(zk); if (!w) continue;
+    gi.appendChild(el("circle", { cx: X(w.u), cy: Y(w.v), r: 2.4, fill: c("--fg") }));
+    gi.appendChild(el("text", { x: X(w.u) + 4, y: Y(w.v) - 3, "font-size": 8, "font-weight": 700, fill: c("--fg") }, zk / 1000)); }
+  // Bunkers och helicitet (m/s)
+  const KTM = 1 / 1.943844, txt = [];
+  const sk1 = (() => { const a = vid(0), b = vid(1000); return a && b ? Math.hypot(b.u - a.u, b.v - a.v) : NaN; })();
+  const sk6 = (() => { const a = vid(0), b = vid(6000); return a && b ? Math.hypot(b.u - a.u, b.v - a.v) : NaN; })();
+  const mv = medel(0, 6000), lo = medel(0, 500), hi = medel(5500, 6000);
+  let rm = null, lm = null;
+  if (mv && lo && hi) { const su = hi.u - lo.u, sv = hi.v - lo.v, L = Math.hypot(su, sv) || 1, D = 7.5 / KTM;
+    rm = { u: mv.u + D * sv / L, v: mv.v - D * su / L }; lm = { u: mv.u - D * sv / L, v: mv.v + D * su / L };
+    for (const [m, f, n] of [[rm, "#7c3aed", "H"], [lm, "#0891b2", "V"]]) {
+      gi.appendChild(el("circle", { cx: X(m.u), cy: Y(m.v), r: 3.6, fill: "none", stroke: f, "stroke-width": 1.8 }));
+      gi.appendChild(el("text", { x: X(m.u) + 5, y: Y(m.v) + 3, "font-size": 8.5, "font-weight": 700, fill: f }, n)); }
+    gi.appendChild(el("circle", { cx: X(mv.u), cy: Y(mv.v), r: 2, fill: c("--dim") })); }
+  const srh = top => { if (!rm) return NaN; let h = 0, f = vid(0);
+    for (let z = 100; z <= top; z += 100) { const s = vid(z); if (!s || !f) break; h += ((s.u - rm.u) * (f.v - rm.v) - (f.u - rm.u) * (s.v - rm.v)) * KTM * KTM; f = s; } return h; };
+  const h1 = srh(1000), h3 = srh(3000), fm = v => isFinite(v) ? Math.round(v) : "–";
+  g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 10, "font-size": 8.6, fill: c("--fg") }, "Skjuvn. 0–1 km " + fm(sk1) + " kt · 0–6 km " + fm(sk6) + " kt"));
+  g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 21, "font-size": 8.6, fill: c("--fg") }, "SRH 0–1 " + fm(h1) + " · 0–3 km " + fm(h3) + " m²/s²"));
+  if (rm) { const dr = (Math.atan2(-rm.u, -rm.v) * 180 / Math.PI + 360) % 360;
+    g.appendChild(el("text", { x: x0 + 6, y: y0 + S + 31, "font-size": 8.6, fill: "#7c3aed" }, "Storm H (Bunkers) " + p3(Math.round(dr / 10) * 10 % 360) + "° " + Math.round(Math.hypot(rm.u, rm.v)) + " kt")); }
+  // höjdmarkering vid hovring
+  const mark = el("circle", { r: 5, fill: "none", stroke: c("--fg"), "stroke-width": 2, visibility: "hidden" }); gi.appendChild(mark);
+  return z => { const w = isFinite(z) ? vid(Math.max(0, z)) : null; if (!w) { mark.setAttribute("visibility", "hidden"); return; } mark.setAttribute("cx", X(w.u)); mark.setAttribute("cy", Y(w.v)); mark.setAttribute("visibility", "visible"); };
 }
 // ===================================================================
 //  VINDFLAGGOR (vindlage)
@@ -3347,6 +3409,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
         if (id === "skewVatten") visaVatten = pa; else visaGraupel = pa; lagra(nyck, pa ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(pa));
         if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); });
     }
+    $("skewHodo").setAttribute("aria-pressed", String(visaHodo));
+    $("skewHodo").addEventListener("click", e => { visaHodo = !visaHodo; lagra("mt:visaHodo", visaHodo ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaHodo)); ritaSkewT(); });
     $("skewLyft").setAttribute("aria-pressed", String(visaLyft));
     $("skewLyft").addEventListener("click", e => { visaLyft = !visaLyft; lagra("mt:visaLyft", visaLyft ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaLyft)); ritaSkewT(); });
     $("skewKarta").addEventListener("click", () => document.querySelector(".kartpanel").scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -3382,7 +3446,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261203-1700"></script>
 <script src="satrgb.js?v=20261204-1455"></script>
 <script src="hav.js?v=20261204-1440"></script>
-<script src="kartmeny.js?v=20261204-1506"></script>
+<script src="kartmeny.js?v=20261204-1515"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261202-2240"></script>
