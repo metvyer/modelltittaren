@@ -341,7 +341,9 @@ body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt { display: none !important; 
 .srfarg { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .srrad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .srtal { display: inline-flex; align-items: center; gap: 2px; } .srtal input { width: 72px; text-align: right; } .srtal button { padding: 2px 6px; min-width: 0; }
-.srformel { flex: 1 1 220px; min-width: 180px; font-family: ui-monospace, Menlo, monospace; } .srformel.felruta { border-color: #dc2626; background: #fef2f2; }
+.srtal input::-webkit-outer-spin-button, .srtal input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; } .srtal input { -moz-appearance: textfield; appearance: textfield; }
+.srex { font-size: 12px; } .lank { background: none; border: none; padding: 0; color: var(--accent, #1d4ed8); text-decoration: underline; cursor: pointer; font: inherit; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+.srformel { width: 100%; box-sizing: border-box; resize: none; overflow: hidden; line-height: 1.4; padding: 4px 6px; font-family: ui-monospace, Menlo, monospace; } .srformel.felruta { border-color: #dc2626; background: #fef2f2; }
 .srfel { color: #dc2626; font-size: 12px; } .srstat { font-size: 12px; }
 .pkontroller { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
 .pkontroller .rad { display: flex; gap: 6px; align-items: center; }
@@ -3331,7 +3333,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261203-1700"></script>
-<script src="satrgb.js?v=20261204-1440"></script>
+<script src="satrgb.js?v=20261204-1455"></script>
 <script src="hav.js?v=20261204-1440"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>

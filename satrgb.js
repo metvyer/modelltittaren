@@ -125,7 +125,8 @@ function srStatistik(c) { const a = SR.varden[c], e = $("srStat" + c); if (!a) {
   let lo = Infinity, hi = -Infinity, s = 0, n = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (!isFinite(v)) continue; lo = Math.min(lo, v); hi = Math.max(hi, v); s += v; n++; }
   const f = v => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(".", ",");
   e.textContent = n ? "i bilden: min " + f(lo) + " · medel " + f(s / n) + " · max " + f(hi) + " · 2–98 %: " + f(srPercentil(a, 0.02)) + " – " + f(srPercentil(a, 0.98)) + srEnhet(c) : "inga värden"; }
-function srEnhet(c) { try { const k = srTolka($("srF" + c).value).kan; if (!k.length) return ""; const sol = k.map(x => /^(vis|nir|r38)/.test(x)); return sol.every(x => x) ? " %" : sol.every(x => !x) ? " K" : ""; } catch (e) { return ""; } }
+function srEnhet(c) { if (!SR_UTTR[$("srF" + c).value.trim()]) return "";   // egen formel: enheten okänd
+  try { const k = srTolka($("srF" + c).value).kan; if (!k.length) return ""; const sol = k.map(x => /^(vis|nir|r38)/.test(x)); return sol.every(x => x) ? " %" : sol.every(x => !x) ? " K" : ""; } catch (e) { return ""; } }
 function srTanj(c) { const a = SR.varden[c]; if (!a) return; const lo = srPercentil(a, 0.02), hi = srPercentil(a, 0.98); if (!isFinite(lo) || !isFinite(hi) || lo === hi) return;
   const inv = +$("srMin" + c).value > +$("srMax" + c).value, r = v => Math.round(v * 100) / 100;
   $("srMin" + c).value = r(inv ? hi : lo); $("srMax" + c).value = r(inv ? lo : hi); srRita(); }
@@ -156,7 +157,7 @@ function srSattFarg(c, u, a, b, ga) { $("srF" + c).value = u; $("srU" + c).value
 function srRecept(id) {
   const R = id.startsWith("mitt:") ? srMina()[id.slice(5)] : SR_RECEPT[id]; if (!R) return;
   R.f.forEach(([u, a, b, ga], c) => srSattFarg(c, u, a, b, ga));
-  $("srReceptTxt").innerHTML = R.txt || ""; $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); srOmrakna();
+  $("srReceptTxt").innerHTML = R.txt || ""; $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
 }
 function srEtiketter() { for (let c = 0; c < 3; c++) { const e = srEnhet(c); $("srE1" + c).textContent = e; $("srE2" + c).textContent = e; } }
 async function srSlaPa(pa) {
@@ -171,7 +172,9 @@ async function srSlaPa(pa) {
   const tal = (id, steg, titel) => "<span class='srtal'><button class='sek liten' data-tal='" + id + "' data-steg='-" + steg + "' title='Minska (Shift = ×10)' aria-label='Minska'>▼</button><input type='number' id='" + id + "' step='" + steg + "' title='" + titel + " – skriv, pilar ↑↓ eller mushjulet'><button class='sek liten' data-tal='" + id + "' data-steg='" + steg + "' title='Öka (Shift = ×10)' aria-label='Öka'>▲</button></span>";
   let h = "";
   for (let c = 0; c < 3; c++) h += "<div class='srfarg'><div class='srrad'><label style='color:" + fc[c] + ";min-width:3em'><b>" + fs[c] + "</b></label><select id='srU" + c + "'>" + Object.entries(SR_UTTR).map(([k, v]) => "<option value='" + k + "'>" + v + "</option>").join("") + "<option value='egen'>Egen formel …</option></select>" +
-    "<input type='text' id='srF" + c + "' class='srformel' spellcheck='false' title='Formel: kanalnamn (vis04 … ir133, r38), tal, + − * / ^, ( ), &lt; &gt;, sqrt, log, ln, exp, abs, min, max, pow, if(villkor, då, annars), clamp(v, lo, hi)'><span class='srfel' id='srFel" + c + "'></span></div>" +
+    "</div><textarea id='srF" + c + "' class='srformel' rows='1' spellcheck='false' placeholder='t.ex. ir105 - ir38' title='Formel: kanalnamn (vis04 … ir133, r38), tal, + − * / ^, ( ), &lt; &gt;, sqrt, log, ln, exp, abs, min, max, pow, if(villkor, då, annars), clamp(v, lo, hi)'></textarea>" +
+    "<div class='srrad srex'><span class='dim'>Exempel:</span><button class='lank' data-ex='" + c + "' data-f='ir105 - ir38'>enkel: ir105 - ir38</button><span class='dim'>(dimma/låga moln, natt)</span>" +
+    "<button class='lank' data-ex='" + c + "' data-f='(vis08 - vis06) / max(vis08 + vis06, 1)'>avancerad: (vis08 - vis06) / max(vis08 + vis06, 1)</button><span class='dim'>(vegetationsindex, dag)</span><span class='srfel' id='srFel" + c + "'></span></div>" +
     "<div class='srrad'><span class='dim'>från</span>" + tal("srMin" + c, 0.5, "Från (blir 0)") + "<span class='dim' id='srE1" + c + "'></span><span class='dim'>till</span>" + tal("srMax" + c, 0.5, "Till (blir 255)") + "<span class='dim' id='srE2" + c + "'></span>" +
     "<span class='dim'>gamma</span>" + tal("srG" + c, 0.1, "Gamma (över 1 = ljusare mörka toner)") + "<button class='sek liten' data-tanj='" + c + "' title='Från/till efter bildens 2- och 98-percentil'>Tänj ut</button></div>" +
     "<div class='dim srstat' id='srStat" + c + "'></div></div>";
@@ -180,13 +183,17 @@ async function srSlaPa(pa) {
   $("srRecept").addEventListener("change", e => srRecept(e.target.value));
   for (let c = 0; c < 3; c++) {
     $("srU" + c).addEventListener("change", e => { if (e.target.value === "egen") { $("srF" + c).focus(); return; } $("srF" + c).value = e.target.value; srEtiketter(); srOmrakna(c); });
+    const ta = $("srF" + c), vaxa = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+    ta.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+    ta.addEventListener("input", vaxa); ta.addEventListener("focus", vaxa); SR.vaxa = SR.vaxa || []; SR.vaxa[c] = vaxa;
     let t = 0; $("srF" + c).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { const v = $("srF" + c).value.trim(); $("srU" + c).value = SR_UTTR[v] ? v : "egen"; srEtiketter(); srOmrakna(c); }, 500); });
     for (const id of ["srMin", "srMax", "srG"]) { const i = $(id + c); i.addEventListener("input", () => srRita());
       i.addEventListener("wheel", e => { e.preventDefault(); const st = +i.step * (e.shiftKey ? 10 : 1); i.value = Math.round((+i.value + (e.deltaY < 0 ? st : -st)) * 100) / 100; srRita(); }, { passive: false }); }
   }
   $("srFarger").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tal) { const i = $(b.dataset.tal); i.value = Math.round((+i.value + +b.dataset.steg * (e.shiftKey ? 10 : 1)) * 100) / 100; srRita(); }
-    if (b.dataset.tanj !== undefined) srTanj(+b.dataset.tanj); });
+    if (b.dataset.tanj !== undefined) srTanj(+b.dataset.tanj);
+    if (b.dataset.ex !== undefined) { const c = +b.dataset.ex; $("srF" + c).value = b.dataset.f; $("srU" + c).value = SR_UTTR[b.dataset.f] ? b.dataset.f : "egen"; if (SR.vaxa) SR.vaxa[c](); srEtiketter(); srOmrakna(c).then(() => srTanj(c)); } });
   $("srTanjAlla").addEventListener("click", () => { for (let c = 0; c < 3; c++) srTanj(c); });
   $("srSpara").addEventListener("click", () => { const namn = ($("srNamn").value || "").trim(); if (!namn) { $("srNamn").focus(); return; }
     const M = srMina(); M[namn] = { namn, f: [0, 1, 2].map(c => [$("srF" + c).value.trim(), +$("srMin" + c).value, +$("srMax" + c).value, +$("srG" + c).value]), txt: "Mitt recept." };
