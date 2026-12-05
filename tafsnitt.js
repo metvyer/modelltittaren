@@ -35,7 +35,7 @@ function tsDet(tok) {
   const d = { moln: [], wx: [] }; let m;
   for (const t of tok) {
     if (t === "CAVOK") { d.cavok = true; d.sikt = 9999; d.moln = []; d.nsc = true; }
-    else if ((m = t.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/))) { const f = m[4] === "MPS" ? 1.943844 : 1; d.vind = { txt: m[1] + "/" + tsP2(Math.round(+m[2] * f)) + (m[3] ? "G" + Math.round(+m[3] * f) : "") + "kt" }; }
+    else if ((m = t.match(/^(\d{3}|VRB)(\d{2,3})(?:G(\d{2,3}))?(KT|MPS)$/))) { const f = m[4] === "MPS" ? 1.943844 : 1; d.vind = { txt: m[1] + "/" + tsP2(Math.round(+m[2] * f)) + (m[3] ? "(" + Math.round(+m[3] * f) + ")" : "") + "kt" }; }
     else if (/^\d{4}$/.test(t)) d.sikt = +t;
     else if ((m = t.match(/^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$/))) d.moln.push({ n: m[1], h: +m[2] * 100, typ: m[3] || "" });
     else if ((m = t.match(/^VV(\d{3}|\/\/\/)$/))) d.vv = m[1] === "///" ? 0 : +m[1] * 100;
@@ -69,7 +69,9 @@ function tsTolka(raw) {
     } else if (!/^(TX|TN)/.test(t)) akt.tok.push(t);
   }
   let f = 0;
-  for (const x of g) { x.d = tsDet(x.tok); delete x.tok; if (x.typ === "TEMPO" || x.typ === "PROB") x.farg = TS_FARG[f++ % TS_FARG.length]; else x.farg = "#111"; }
+  // 5/12 (exemplen Ronneby/Såtenäs): varje ändringsgrupp (BECMG, FM, TEMPO, PROB) har sin färg, huvudläget mörkt
+  for (const x of g) { x.d = tsDet(x.tok); delete x.tok; x.farg = x.typ === "BAS" ? "#1b2440" : TS_FARG[f++ % TS_FARG.length];
+    x.bokst = x.typ === "BECMG" ? "B" : x.typ === "FM" ? "FM" : x.typ === "PROB" ? "P" : x.prob ? "TP" : "T"; }
   ut.grupper = g.filter(x => isFinite(x.fran) && isFinite(x.till));
   return ut;
 }
@@ -155,31 +157,34 @@ function tsCbPath(x0, x1, yb, yt) {   // CB: torn med städ (städet hålls inom
   return "M" + x0 + "," + yb + " L" + x1 + "," + yb + " Q" + (x1 + 4) + "," + (yb + yt) / 2 + " " + (m + w * 0.3) + "," + (yt + 14) + " L" + (m + sw * 0.75) + "," + (yt + 4) + " L" + (m + sw * 0.6) + "," + yt +
     " L" + (m - sw * 0.6) + "," + yt + " L" + (m - sw * 0.75) + "," + (yt + 4) + " L" + (m - w * 0.3) + "," + (yt + 14) + " Q" + (x0 - 4) + "," + (yb + yt) / 2 + " " + x0 + "," + yb + " Z";
 }
-function tsIsSym(g, x, y, gr, farg) {   // isbildning: båge med ben, 1-3 inre streck efter grad; gr 0 = spår (inom parentes)
-  const p = tsEl("path", { d: "M" + (x - 6) + "," + (y + 5) + " L" + (x - 6) + "," + (y - 1) + " A6,6 0 0 1 " + (x + 6) + "," + (y - 1) + " L" + (x + 6) + "," + (y + 5), fill: "none", stroke: farg, "stroke-width": 1.6 }); g.append(p);
-  for (let k = 0; k < Math.max(1, gr); k++) { const xx = x + (k - (Math.max(1, gr) - 1) / 2) * 3.2; g.append(tsEl("line", { x1: xx, y1: y - 4, x2: xx, y2: y + 5, stroke: farg, "stroke-width": 1.4 })); }
-  if (gr === 0) { tsText(g, x - 10, y + 4, "(", { f: farg, fs: 13, w: 400 }); tsText(g, x + 10, y + 4, ")", { f: farg, fs: 13, w: 400 }); }
+function tsIsSym(g, x, y, gr, farg) {   // isbildning: Ψ (som i exemplen); gr 0 = spår (inom parentes), 3 = måttlig/svår (dubbel)
+  const ett = xx => { g.append(tsEl("path", { d: "M" + (xx - 7) + "," + (y - 6) + " Q" + (xx - 7) + "," + (y + 3) + " " + xx + "," + (y + 3) + " Q" + (xx + 7) + "," + (y + 3) + " " + (xx + 7) + "," + (y - 6) +
+      " M" + xx + "," + (y - 8) + " L" + xx + "," + (y + 9), fill: "none", stroke: farg, "stroke-width": 1.8, "stroke-linecap": "round" })); };
+  if (gr >= 3) { ett(x - 8); ett(x + 8); } else ett(x);
+  if (gr === 0) { tsText(g, x - 11, y + 4, "(", { f: farg, fs: 13, w: 400 }); tsText(g, x + 11, y + 4, ")", { f: farg, fs: 13, w: 400 }); }
 }
 function tsBlixt(g, x, y, farg) { g.append(tsEl("path", { d: "M" + (x + 2) + "," + (y - 8) + " L" + (x - 3) + "," + y + " L" + (x + 1) + "," + y + " L" + (x - 2) + "," + (y + 8) + " L" + (x + 4) + "," + (y - 2) + " L" + x + "," + (y - 2) + " Z", fill: farg })); }
 // väder som spridda symboler mellan marken och ytop
+const TS_GRON = "#1f8a3a";   // nederbörd i grönt som i exemplen (gruppens färg sitter på text, sikt och moln)
 function tsVader(par, wx, x0, x1, ytop, farg, fro) {
   const r = tsSlump(fro);
   for (const w of wx) {
     const ints = w[0] === "-" ? 0.55 : w[0] === "+" ? 1.6 : 1, k = w.replace(/^[-+]/, "");
     const g = tsObj(par, "vader", w);
-    if (/FG|BR/.test(k)) { const n = Math.max(1, Math.round((x1 - x0) / 34)); for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * (x1 - x0) / n;
-        for (let j = 0; j < (k.includes("FG") ? 3 : 2); j++) g.append(tsEl("line", { x1: x - 8, x2: x + 8, y1: TS_Y1 - 6 - j * 4, y2: TS_Y1 - 6 - j * 4, stroke: farg, "stroke-width": 1.4 })); }
+    if (/FG|BR/.test(k)) { const w = x1 - x0, xs = w < 140 ? [x0 + w * 0.8] : [x0 + w * 0.2, x0 + w * 0.8];
+      for (const x of xs) for (let j = 0; j < (k.includes("FG") ? 3 : 2); j++) g.append(tsEl("line", { x1: x - 9, x2: x + 9, y1: TS_Y1 - 10 - j * 5, y2: TS_Y1 - 10 - j * 5, stroke: farg, "stroke-width": 2.2 }));
       if (k.startsWith("FZ")) tsText(g, (x0 + x1) / 2, TS_Y1 - 20, "FZFG", { f: farg, fs: 9 }); continue; }
     if (/TS/.test(k)) { const n = Math.max(1, Math.round((x1 - x0) / 60)); for (let i = 0; i < n; i++) tsBlixt(g, x0 + (i + 0.5) * (x1 - x0) / n, Math.min(TS_Y1 - 30, ytop + 18), farg); }
     const typer = []; if (/SN|SG/.test(k)) typer.push("sn"); if (/RA/.test(k)) typer.push("ra"); if (/DZ/.test(k)) typer.push("dz"); if (/GR|GS|PL/.test(k)) typer.push("gr");
     if (!typer.length) continue;
-    const fz = /FZ/.test(k), sh = /SH/.test(k), yt = Math.min(TS_Y1 - 12, ytop + 4), n = Math.round((x1 - x0) * (TS_Y1 - yt) / 900 * ints);
+    const fz = /FZ/.test(k), sh = /SH/.test(k), yt = Math.min(TS_Y1 - 12, ytop + 4), n = Math.round((x1 - x0) * (TS_Y1 - yt) / 700 * ints);
     for (let i = 0; i < Math.max(2, Math.min(80, n)); i++) {
       const x = x0 + 4 + r() * (x1 - x0 - 8), y = yt + 6 + r() * (TS_Y1 - yt - 10), ty = typer[i % typer.length];
-      if (ty === "sn") tsText(g, x, y + 4, "✱", { f: farg, fs: 10, w: 400 });
-      else if (ty === "ra") g.append(tsEl("circle", { cx: x, cy: y, r: 1.9, fill: farg }));
-      else if (ty === "dz") tsText(g, x, y + 3, ",", { f: farg, fs: 12, w: 700 });
-      else g.append(tsEl("path", { d: "M" + x + "," + (y - 3) + " L" + (x + 3) + "," + (y + 2) + " L" + (x - 3) + "," + (y + 2) + " Z", fill: farg }));
+      const fz_ = fz ? "#c0392b" : TS_GRON;
+      if (ty === "sn") tsText(g, x, y + 4, "✱", { f: "#111", fs: 10, w: 400 });
+      else if (ty === "ra") g.append(tsEl("line", { x1: x + 2.5, y1: y - 5, x2: x - 2.5, y2: y + 5, stroke: fz_, "stroke-width": 1.4, "stroke-linecap": "round" }));
+      else if (ty === "dz") tsText(g, x, y + 3, ",", { f: fz_, fs: 14, w: 700 });
+      else g.append(tsEl("path", { d: "M" + x + "," + (y - 3) + " L" + (x + 3) + "," + (y + 2) + " L" + (x - 3) + "," + (y + 2) + " Z", fill: "#111" }));
     }
     const etk = (fz ? "FZ" : "") + (sh ? "SH" : "");
     if (etk) tsText(g, (x0 + x1) / 2, yt + 2, (sh ? "▽ " : "") + w, { f: fz ? "#c0392b" : farg, fs: 9 });
@@ -235,12 +240,13 @@ function tsRita() {
       for (const l of L) { if (l.c < 25 || l.ft1 < gr) continue; const y0 = tsY(Math.max(l.ft0, gr)), y1 = tsY(l.ft1); if (y0 - y1 < 0.5) continue;
         gm.append(tsEl("rect", { x: xa, y: y1, width: xb - xa + 0.5, height: y0 - y1, fill: l.ft > 20000 ? "#f2f6fb" : "#ffffff", opacity: (0.25 + 0.6 * Math.min(1, l.c / 100)).toFixed(2) })); } }
     // 0°-nivån
-    const pts = []; let under = false;
+    const pts = [], nollH = []; let under = false;
     for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const z = tsNoll(i); if (!isFinite(z)) continue; if (z < 0) under = true;
-      pts.push([Math.max(TS_X0, Math.min(TS_X1, tsX(t))), z < 0 ? TS_Y1 - 1.5 : tsY(z)]); }
+      pts.push([Math.max(TS_X0, Math.min(TS_X1, tsX(t))), z < 0 ? TS_Y1 - 1.5 : tsY(z)]); nollH.push(z); }
     if (pts.length > 1) { const g0 = tsObj(obj, "noll", "0°-nivån (modellen)" + (under ? " - under eller vid marken där linjen ligger nere" : ""));
       g0.append(tsEl("polyline", { points: pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
-      const p0 = pts[0]; g0.append(tsEl("rect", { x: p0[0] + 4, y: p0[1] - 16, width: 22, height: 13, fill: "#fff", stroke: "#111", "stroke-width": 0.8 })); tsText(g0, p0[0] + 15, p0[1] - 6, "0°", { fs: 10 }); }
+      const z0 = nollH[0], et = "0°/" + (z0 < 0 ? "000" : String(Math.round(z0 / 100)).padStart(3, "0")), p0 = pts[0];
+      g0.append(tsEl("rect", { x: p0[0] + 4, y: p0[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, p0[0] + 26, p0[1] - 6, et, { fs: 10.5 }); }
     // isbildning: var 3:e timme, största indexet
     for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0 || !M.iceHar) continue;
       let mx = 0, hs = []; for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) { mx = Math.max(mx, v); hs.push(M.h5[j] * 3.28084); } }
@@ -254,7 +260,7 @@ function tsRita() {
     let qmin = Infinity, q0 = NaN, q1 = NaN;
     for (let t = T.fran; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const q = tsQnh(i); if (!isFinite(q)) continue; if (!isFinite(q0)) q0 = q; q1 = q; qmin = Math.min(qmin, q); }
     if (isFinite(qmin)) { const gq = tsObj(obj, "qnh", "QNH ur modellen: lägsta under perioden och ändring"); const d = q1 - q0;
-      tsText(gq, TS_X0 + 4, RY.qnh, "QNH:" + Math.floor(qmin) + (Math.abs(d) >= 1 ? "  " + (d < 0 ? "↓" : "↑") + Math.round(Math.abs(d)) : ""), { a: "start", fs: 10 }); }
+      tsText(gq, TS_X0 + 4, RY.qnh, "QNH: " + Math.floor(qmin) + (Math.abs(d) >= 1 ? " " + (d < 0 ? "↘" : "↗") + Math.round(Math.abs(d)) : ""), { a: "start", fs: 10 }); }
   }
   // --- TAF-objekt: huvudförloppet ---
   let nr = 1;
@@ -276,20 +282,36 @@ function tsRita() {
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
       g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, stroke: tempo ? farg : "none", "stroke-dasharray": "3 2" }));
       tsText(g, (x0 + x1) / 2, y - 4, "(VV/" + String(d.vv / 100).padStart(3, "0") + ")", { f: farg, fs: 10.5 }); }
+    if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet"), hb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : 1600;
+      tsText(g, x1 - 6, Math.max(TS_Y0 + 12, tsY(hb) - (d.moln.length ? 26 : 8)), s.prob + "%", { a: "end", fs: 11, f: farg, w: 700 }); }
+    if (!d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
+      tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
     const lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : d.vv !== undefined ? d.vv : 5000;
     if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729);
   };
-  seg.forEach((s, k) => { const x0 = tsX(s.fran), x1 = tsX(s.till); molnRita(s, s.d, "#111", x0, x1, false, k ? (s.g.typ === "FM" ? "FM" : "BECMG") : "Huvudläge"); });
+  seg.forEach((s, k) => { const x0 = tsX(s.fran), x1 = tsX(s.till); molnRita(s, s.d, k ? s.g.farg : T.grupper[0].farg, x0, x1, false, k ? (s.g.typ === "FM" ? "FM" : "BECMG") : "Huvudläge"); });
   extra.forEach(g => { const x0 = tsX(g.fran), x1 = tsX(g.till), titel = (g.typ === "PROB" ? "PROB" + g.prob : (g.prob ? "PROB" + g.prob + " " : "") + "TEMPO");
     molnRita(g, g.d, g.farg, x0, x1, true, titel);
     // ram runt gruppens period i dess färg
     const gr = tsObj(obj, "period", titel + " " + new Date(g.fran).getUTCHours() + "-" + new Date(g.till).getUTCHours() + "Z"); gr.append(tsEl("rect", { x: x0 + 0.5, y: TS_Y0 + 2, width: Math.max(2, x1 - x0 - 1), height: TS_Y1 - TS_Y0 - 4, fill: "none", stroke: g.farg, "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.8 })); });
   // sikt (km): huvudläget nere i bilden, TEMPO/PROB inom parentes en rad upp
-  seg.forEach(s => { if (s.d.sikt === undefined) return; const g = tsObj(obj, "sikt", "Sikt (km)"); tsText(g, (tsX(s.fran) + tsX(s.till)) / 2, TS_Y1 - 8, tsSiktTxt(s.d.sikt), { fs: 17, w: 700 }); });
-  extra.forEach((x, k) => { if (x.d.sikt === undefined) return; const g = tsObj(obj, "sikt", "Sikt (km) i gruppen"); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, TS_Y1 - 30 - (k % 2) * 18, "(" + tsSiktTxt(x.d.sikt) + ")", { fs: 15, w: 700, f: x.farg }); });
+  // 9999 (och CAVOK): sikten ur modellen i punkten - intervall 10-90 % av timmarna, aldrig under 10 km (>10 utan modell)
+  const sikt9999 = (fr, ti) => { if (!mOK) return ">10"; const v = [];
+    for (let t = Math.ceil(fr / 3600e3) * 3600e3; t < ti; t += 3600e3) { const i = tsMi(t); if (i >= 0 && M.ytaOK[i]) { const x = M.yta[6][i]; if (isFinite(x)) v.push(x / 1000); } }
+    if (!v.length) return ">10"; v.sort((a, b) => a - b); const rund = x => x < 20 ? Math.round(x) : Math.round(x / 5) * 5;
+    const lo = Math.max(10, rund(v[Math.floor(v.length * 0.1)])), hi = Math.max(lo, rund(v[Math.min(v.length - 1, Math.floor(v.length * 0.9))])); return lo === hi ? String(lo) : lo + "-" + hi; };
+  const siktT = (d, fr, ti) => d.sikt >= 9999 ? sikt9999(fr, ti) : tsSiktTxt(d.sikt);
+  seg.forEach((s, k) => { if (s.d.sikt === undefined) return; const g = tsObj(obj, "sikt", "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : "")); tsText(g, (tsX(s.fran) + tsX(s.till)) / 2, TS_Y1 - 8, siktT(s.d, s.fran, s.till), { fs: 17, w: 700, f: k ? s.g.farg : T.grupper[0].farg }); });
+  extra.forEach((x, k) => { if (x.d.sikt === undefined) return; const g = tsObj(obj, "sikt", "Sikt (km) i gruppen"); let yv = TS_Y1 - 30 - (k % 2) * 18; const lb = (x.d.moln || []).filter(m => m.h !== undefined).map(m => m.h).sort((p, q) => p - q)[0]; if (lb !== undefined && tsY(lb) + 11 > yv - 16) yv = Math.max(TS_Y0 + 16, tsY(lb) - 8); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, yv, "(" + siktT(x.d, x.fran, x.till) + ")", { fs: 15, w: 700, f: x.farg }); });
   // T-markeringar på tidsraden (start/slut för TEMPO/PROB i färg, BECMG svart)
   const gT = tsObj(obj, "tmark", "Gruppernas start och slut");
-  for (const g of T.grupper.slice(1)) for (const t of g.typ === "FM" ? [g.fran] : [g.fran, g.till]) { if (t <= T.fran || t >= T.till) continue; tsText(gT, tsX(t), RY.tid - 9, "T", { f: g.farg, fs: 9.5, w: 700 }); }
+  // B = BECMG, T = TEMPO, P = PROB, TP = PROB TEMPO, FM - i gruppens färg på tidsraden som i exemplen ("15B … B17P … P18Z"):
+  // gruppens start till höger om timmen, slutet till vänster
+  const hog = {}, vanst = {};
+  for (const g of T.grupper.slice(1)) { if (g.fran > T.fran && g.fran < T.till) (hog[g.fran] = hog[g.fran] || []).push(g); if (g.typ !== "FM" && g.till > T.fran && g.till < T.till) (vanst[g.till] = vanst[g.till] || []).push(g); }
+  const etk = t => { const h = new Date(+t).getUTCHours(); return h % dt === 0 ? 8 : 1; };
+  for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "start" }); x += g.bokst.length * 7.5 + 1; } }
+  for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "end" }); x -= g.bokst.length * 7.5 + 1; } }
   // vind: huvudläget vid start och varje ändring, TEMPO/PROB inom parentes
   seg.forEach((s, k) => { if (!s.d.vind || (k && seg[k - 1].d.vind && seg[k - 1].d.vind.txt === s.d.vind.txt)) return; const g = tsObj(obj, "vind", "Vind (TAF)"); tsText(g, Math.max(TS_X0 + 28, tsX(s.fran) + 30), RY.vind, s.d.vind.txt, { fs: 10 }); });
   extra.forEach(x => { if (!x.d.vind) return; const g = tsObj(obj, "vind", "Vind i gruppen"); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, RY.vind, "(" + x.d.vind.txt + ")", { fs: 10, f: x.farg }); });
@@ -297,11 +319,11 @@ function tsRita() {
   { const g = tsObj(obj, "eng", "Engine ice - dubbelklicka för att skriva"); tsText(g, TS_X0 + 4, RY.eng, "–", { a: "start", fs: 10 }); }
   if (isFinite(lat)) { const dagar = [], st = 5 * 60e3; let upp = null;
     const d0_ = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate());
-    for (let dd = d0_; dd < T.till; dd += 864e5) { let a = null, b = null, f = polSol(dd, lat, lon) > -0.833;
-      for (let t = dd + st; t <= dd + 864e5; t += st) { const n = polSol(t, lat, lon) > -0.833; if (n && !f) a = t; if (!n && f) b = t; f = n; }
+    for (let dd = d0_; dd < T.till; dd += 864e5) { let a = null, b = null, f = polSol(dd, lat, lon) > -6;
+      for (let t = dd + st; t <= dd + 864e5; t += st) { const n = polSol(t, lat, lon) > -6; if (n && !f) a = t; if (!n && f) b = t; f = n; }
       const fmt = t => t ? tsP2(new Date(t).getUTCHours()) + ":" + tsP2(new Date(t).getUTCMinutes()) : "–";
-      dagar.push(a || b ? fmt(a) + "–" + fmt(b) + "Z" : (polSol(dd + 432e5, lat, lon) > 0 ? "midnattssol" : "polarnatt")); }
-    const g = tsObj(obj, "dag", "Dagsljus (soluppgång–solnedgång, UTC)"); tsText(g, TS_X0 + 4, RY.dag, dagar.join("  /  "), { a: "start", fs: 10 }); }
+      dagar.push(a || b ? fmt(a) + "–" + fmt(b) + "Z" : (polSol(dd + 432e5, lat, lon) > 0 ? "ljust hela dygnet" : "mörkt hela dygnet")); }
+    const g = tsObj(obj, "dag", "Dagsljus: solen över -6° (civil skymning), UTC"); tsText(g, TS_X0 + 4, RY.dag, "(-6°): " + [...new Set(dagar)].join("  /  "), { a: "start", fs: 10 }); }
   TS.ritad = true; tsKopplaRedigering();
 }
 
