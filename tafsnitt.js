@@ -169,6 +169,19 @@ function tsMolnPath(x0, x1, yb, yt, fro) {
     d += " Q" + ((xa + xb) / 2).toFixed(1) + "," + top.toFixed(1) + " " + xb.toFixed(1) + "," + (yt + h * (0.25 + r() * 0.2)).toFixed(1); }
   return d + " Z";
 }
+// 5/12: schematiskt modellmoln med bas och topp som följer modellen timme för timme (pts = [{x, yb, yt}] i x-ordning)
+function tsMolnPathVar(pts, fro) {
+  const r = tsSlump(fro), ip = (x, k) => { if (x <= pts[0].x) return pts[0][k]; for (let i = 1; i < pts.length; i++) if (x <= pts[i].x) { const a = pts[i - 1], b = pts[i]; return a[k] + (b[k] - a[k]) * (x - a.x) / Math.max(1e-6, b.x - a.x); } return pts[pts.length - 1][k]; };
+  const x0 = pts[0].x, x1 = pts[pts.length - 1].x, w = x1 - x0, hm = Math.max(6, pts.reduce((m, p) => m + p.yb - p.yt, 0) / pts.length);
+  const n = Math.max(1, Math.round(w / Math.max(12, Math.min(26, hm * 1.4))));
+  let d = "M" + x0.toFixed(1) + "," + pts[0].yb.toFixed(1);
+  for (const p of pts) d += " L" + p.x.toFixed(1) + "," + p.yb.toFixed(1);
+  const hT = x => Math.max(6, ip(x, "yb") - ip(x, "yt"));
+  d += " L" + x1.toFixed(1) + "," + (ip(x1, "yt") + hT(x1) * 0.3).toFixed(1);
+  for (let k = n; k > 0; k--) { const xa = x0 + w * k / n, xb = x0 + w * (k - 1) / n, xm = (xa + xb) / 2, h = hT(xm), top = ip(xm, "yt") - Math.min(6, h * 0.25) * (0.4 + r() * 0.8);
+    d += " Q" + xm.toFixed(1) + "," + top.toFixed(1) + " " + xb.toFixed(1) + "," + (ip(xb, "yt") + Math.min(h * 0.45, 4 + h * (0.15 + r() * 0.15))).toFixed(1); }
+  return d + " Z";
+}
 function tsCbPath(x0, x1, yb, yt) {   // CB: torn med städ (städet hålls inom diagrammet)
   const w = x1 - x0, m = (x0 + x1) / 2, sw = Math.min(Math.max(w, 40), (Math.min(m - TS_X0, TS_X1 - m) - 2) / 0.75 * 1, Math.max(w, 40));
   return "M" + x0 + "," + yb + " L" + x1 + "," + yb + " Q" + (x1 + 4) + "," + (yb + yt) / 2 + " " + (m + w * 0.3) + "," + (yt + 14) + " L" + (m + sw * 0.75) + "," + (yt + 4) + " L" + (m + sw * 0.6) + "," + yt +
@@ -249,12 +262,25 @@ function tsRita() {
 
   // --- modellobjekt ---
   if (mOK) {
-    const gm = tsObj(obj, "modellmoln", "Moln ur modellen (MEPS medlem 0) ovanför högsta TAF-bas"); gm.setAttribute("filter", "url(#tsMjuk)");
-    const defs = tsEl("defs"); defs.innerHTML = '<filter id="tsMjuk" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.6"/></filter>'; svg.prepend(defs);
-    for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t < T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const L = tsMoln(i); if (!L) continue;
-      const xa = Math.max(TS_X0, tsX(t - 1800e3)), xb = Math.min(TS_X1, tsX(t + 1800e3)), gr = tafTopp(t) + 800;
-      for (const l of L) { if (l.c < 25 || l.ft1 < gr) continue; const y0 = tsY(Math.max(l.ft0, gr)), y1 = tsY(l.ft1); if (y0 - y1 < 0.5) continue;
-        gm.append(tsEl("rect", { x: xa, y: y1, width: xb - xa + 0.5, height: y0 - y1, fill: l.ft > 20000 ? "#f2f6fb" : "#ffffff", opacity: (0.25 + 0.6 * Math.min(1, l.c / 100)).toFixed(2) })); } }
+    // 5/12 (Jakob): schematiska moln i stället för suddiga fält. Per timme: skikt = sammanhängande nivåer med minst 40 %
+    // molnmängd ovanför högsta TAF-bas (+800 ft). Skikt som överlappar timmen före kopplas ihop till ett moln vars bas
+    // och topp följer modellen. Ljusare och tunnare kant än TAF:ens moln.
+    const gm = tsObj(obj, "modellmoln", "Moln ur modellen (MEPS medlem 0) ovanför högsta TAF-bas - schematiskt");
+    const oppna = [], klara = [];
+    for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), gr = tafTopp(Math.min(t, T.till - 1)) + 800; let sk = [];
+      const L = i >= 0 ? tsMoln(i) : null;
+      if (L) { let cur = null; for (const l of L) { if (l.c >= 40) { if (!cur) cur = { b: l.ft0, t: l.ft1 }; else cur.t = l.ft1; } else if (cur) { sk.push(cur); cur = null; } } if (cur) sk.push(cur); }
+      sk = sk.map(k => ({ b: Math.max(k.b, gr), t: Math.min(k.t, 31000) })).filter(k => k.t - k.b >= 200 && tsY(k.b) - tsY(k.t) >= 4);
+      const fortsatt = new Set();
+      for (const k of sk) { const o = oppna.find(o => !fortsatt.has(o) && o.sist === t - 3600e3 && k.b < o.p[o.p.length - 1].t && k.t > o.p[o.p.length - 1].b);
+        if (o) { o.p.push({ tid: t, ...k }); o.sist = t; fortsatt.add(o); } else { const n = { p: [{ tid: t, ...k }], sist: t }; oppna.push(n); fortsatt.add(n); } }
+      for (let j = oppna.length - 1; j >= 0; j--) if (!fortsatt.has(oppna[j])) klara.push(...oppna.splice(j, 1)); }
+    klara.push(...oppna);
+    klara.forEach((o, nr_) => { const P = o.p, pts = P.map(p => ({ x: Math.max(TS_X0, Math.min(TS_X1, tsX(p.tid))), yb: tsY(p.b), yt: tsY(p.t) }));
+      const xa = Math.max(TS_X0, tsX(P[0].tid - 1800e3)), xb = Math.min(TS_X1, tsX(P[P.length - 1].tid + 1800e3));
+      pts.unshift({ x: xa, yb: pts[0].yb, yt: pts[0].yt }); pts.push({ x: xb, yb: pts[pts.length - 1].yb, yt: pts[pts.length - 1].yt });
+      const ren = pts.filter((p, k) => k === 0 || p.x > pts[k - 1].x + 0.5); if (ren.length < 2 || ren[ren.length - 1].x - ren[0].x < 6) return;
+      gm.append(tsEl("path", { d: tsMolnPathVar(ren, 104729 * (nr_ + 1)), fill: "#ffffff", "fill-opacity": 0.72, stroke: "#9aa7b5", "stroke-width": 0.7 })); });
     // 0°-nivån
     const pts = [], nollH = []; let under = false;
     for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const z = tsNoll(i); if (!isFinite(z)) continue; if (z < 0) under = true;
@@ -325,9 +351,9 @@ function tsRita() {
   // gruppens start till höger om timmen, slutet till vänster
   const hog = {}, vanst = {};
   for (const g of T.grupper.slice(1)) { if (g.fran > T.fran && g.fran < T.till) (hog[g.fran] = hog[g.fran] || []).push(g); if (g.typ !== "FM" && g.till > T.fran && g.till < T.till) (vanst[g.till] = vanst[g.till] || []).push(g); }
-  const etk = t => tidTxt(+t).replace("z", "").length * 3 + 2.5;   // halva tidssiffrans bredd + luft
-  for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "start" }); x += g.bokst.length * 7.5 + 1; } }
-  for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "end" }); x -= g.bokst.length * 7.5 + 1; } }
+  const etk = t => tidTxt(+t).replace("z", "").length * 2.9 + 0.8;   // halva tidssiffrans bredd - bokstäverna direkt intill ("T21BP")
+  for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "start" }); x += g.bokst.length * 7.2; } }
+  for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "end" }); x -= g.bokst.length * 7.2; } }
   // vind: huvudläget vid start och varje ändring, TEMPO/PROB inom parentes
   seg.forEach((s, k) => { if (!s.d.vind || (k && seg[k - 1].d.vind && seg[k - 1].d.vind.txt === s.d.vind.txt)) return; const g = tsObj(obj, "vind", "Vind (TAF)"); tsText(g, Math.max(TS_X0 + 28, tsX(s.fran) + 30), RY.vind, s.d.vind.txt, { fs: 10 }); });
   extra.forEach(x => { if (!x.d.vind) return; const g = tsObj(obj, "vind", "Vind i gruppen"); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, RY.vind, "(" + x.d.vind.txt + ")", { fs: 10, f: x.farg }); });
