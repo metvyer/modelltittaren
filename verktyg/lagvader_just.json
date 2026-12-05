@@ -1,135 +1,4 @@
 {
- "2026-12-05T06Z": [
-  {
-   "fran": "2026-12-05T06Z",
-   "till": "2026-12-05T12Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     58.1,
-     12.3
-    ],
-    [
-     58.1,
-     13.6
-    ],
-    [
-     57.0,
-     14.1
-    ],
-    [
-     56.2,
-     14.2
-    ],
-    [
-     55.7,
-     14.4
-    ],
-    [
-     55.3,
-     13.6
-    ],
-    [
-     55.3,
-     12.9
-    ],
-    [
-     56.0,
-     12.5
-    ],
-    [
-     57.0,
-     12.35
-    ]
-   ],
-   "motivering": "Modellens stråk Västergötland–Halland–Skåne har molnbas 50–100 ft men obs 05Z visar tak 600–1500 ft, inte lågväder i dagsljus: Landvetter 886 ft, Rångedala 623, Halmstad 1476, Ljungby 1214, Hästveda och Sturup 1279, Såtenäs/Hällum 1476"
-  },
-  {
-   "fran": "2026-12-05T06Z",
-   "till": "2026-12-05T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.9,
-     18.1
-    ],
-    [
-     57.45,
-     18.0
-    ],
-    [
-     57.95,
-     18.6
-    ],
-    [
-     58.05,
-     19.35
-    ],
-    [
-     57.7,
-     19.2
-    ],
-    [
-     57.2,
-     18.85
-    ],
-    [
-     56.9,
-     18.45
-    ]
-   ],
-   "motivering": "Dimma/stratus på Gotland som modellen släpper för tidigt: ESSV FG 450 m OVC002, Visby 400 m, Fårösund 1100 m 360 ft, Gotska Sandön 230 ft"
-  },
-  {
-   "fran": "2026-12-05T06Z",
-   "till": "2026-12-05T12Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     59.65,
-     12.5
-    ],
-    [
-     59.65,
-     16.3
-    ],
-    [
-     59.2,
-     16.9
-    ],
-    [
-     58.5,
-     16.9
-    ],
-    [
-     57.6,
-     16.8
-    ],
-    [
-     56.8,
-     16.6
-    ],
-    [
-     56.8,
-     15.0
-    ],
-    [
-     57.6,
-     14.7
-    ],
-    [
-     58.6,
-     13.2
-    ],
-    [
-     59.2,
-     12.4
-    ]
-   ],
-   "motivering": "I dagsljus är molnbasen 650–1300 ft från Värmland/Närke över Östergötland till östra Småland (07Z: Karlstad ESOK OVC006, Kilsbergen 690 ft, Örebro 1280, Eskilstuna 1180, Gårdsjö 790, Kolmården 1080, Malexander 890, Målilla 1080, Kosta 690) och ensemblen har själv <10–30 % lågväder efter 06Z"
-  }
- ],
- "2026-12-05T08Z": [],
  "2026-12-05T12Z": [
   {
    "fran": "2026-12-05T12Z",
@@ -474,36 +343,7 @@
    "motivering": "Gotland: OVC 890–1000 ft (ESSV OVC010, Visby 890, Hoburg och Fårösund 950) = lågväder i mörkret; modellen bara 0–50 %"
   }
  ],
- "2026-12-06T00Z": [
-  {
-   "fran": "2026-12-06T00Z",
-   "till": "2026-12-06T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     63.5,
-     19.4
-    ],
-    [
-     64.1,
-     19.4
-    ],
-    [
-     64.15,
-     20.4
-    ],
-    [
-     63.95,
-     21.0
-    ],
-    [
-     63.55,
-     20.8
-    ]
-   ],
-   "motivering": "Strålningsdimma/låg stratus väntas ligga kvar eller återbildas runt Umeå i svag vind under natten (Umåker 790 m, Holmön 200 ft 21:50Z); modellen 0 %"
-  }
- ],
+ "2026-12-06T00Z": [],
  "2026-12-05T22Z": [
   {
    "fran": "2026-12-05T22Z",
@@ -533,5 +373,6 @@
    ],
    "motivering": "Dimfläckar kvar runt Umeå i svag vind och kyla som modellen saknar (0–3 %): Umåker 790 m, Holmön 1500 m 200 ft 21:50Z; själva flygplatsen har klarnat (ESNU 9999 BKN068), så området hålls litet"
   }
- ]
+ ],
+ "2026-12-06T06Z": []
 }
