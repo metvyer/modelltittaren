@@ -1,7 +1,4 @@
 {
- "2026-12-05T00Z": [],
- "2026-12-05T02Z": [],
- "2026-12-05T04Z": [],
  "2026-12-05T06Z": [
   {
    "fran": "2026-12-05T06Z",
@@ -354,35 +351,39 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     63.95,
-     14.3
+     64.2,
+     18.2
     ],
     [
-     63.95,
-     15.6
+     64.2,
+     20.0
     ],
     [
-     63.4,
-     16.5
+     64.0,
+     21.0
     ],
     [
-     62.45,
-     16.6
+     63.55,
+     21.0
     ],
     [
-     62.35,
-     16.0
+     63.2,
+     19.6
     ],
     [
-     62.9,
-     15.6
+     63.15,
+     18.4
     ],
     [
-     63.0,
-     14.3
+     63.5,
+     16.8
+    ],
+    [
+     63.85,
+     16.8
     ]
    ],
-   "motivering": "Dimma/stratus i Jämtlands kalluftssjö som modellen bara delvis har: Östersund 200 m, Hunge 310 m, Krångede 1100 m 230 ft 15:50Z – svag vind, bör ligga kvar i kvällsmörkret"
+   "motivering": "Dimma/låg stratus i kylan i Västerbotten–Ångermanland som modellen saknar (0–13 %): ESNU OVC002, Umeå 200 ft, Umåker 1100 m, Fredrika 350 m, Hemling 970 m, Örnsköldsvik 400 m, Junsele 1600 m, Holmön 790 ft 17–18Z"
   },
   {
    "fran": "2026-12-05T18Z",
@@ -418,43 +419,7 @@
      18.45
     ]
    ],
-   "motivering": "Gotland: OVC 890–1000 ft 15:50Z (ESSV, Visby, Hoburg, Fårösund) bör ligga kvar i mörkret; modellen bara 20–40 %"
-  },
-  {
-   "fran": "2026-12-05T18Z",
-   "till": "2026-12-06T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.1,
-     19.6
-    ],
-    [
-     64.1,
-     21.0
-    ],
-    [
-     63.6,
-     21.0
-    ],
-    [
-     63.2,
-     19.6
-    ],
-    [
-     63.15,
-     18.4
-    ],
-    [
-     63.55,
-     18.2
-    ],
-    [
-     63.85,
-     18.9
-    ]
-   ],
-   "motivering": "Västerbottens/Ångermanlands kust: ESNU FG 150 m VV002 15:50Z, Holmön 690 ft, Järnäsklubb 820 ft, Hemling 1900 m, Junsele 500 m i svag vind och kyla; modellen 0–25 %"
+   "motivering": "Gotland: molntak 980–1080 ft 17Z (Visby 1080, Hoburg 1020, Fårösund 980, Gotska Sandön 1080, ESSV BKN013) = lågväder i mörkret; modellen 20–35 % per timme"
   }
  ],
  "2026-12-05T16Z": [
@@ -585,6 +550,48 @@
     ]
    ],
    "motivering": "Gotland: OVC 890–1000 ft (ESSV OVC010, Visby 890, Hoburg och Fårösund 950) = lågväder i mörkret; modellen bara 0–50 %"
+  }
+ ],
+ "2026-12-06T00Z": [
+  {
+   "fran": "2026-12-06T00Z",
+   "till": "2026-12-06T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.2,
+     18.2
+    ],
+    [
+     64.2,
+     20.0
+    ],
+    [
+     64.0,
+     21.0
+    ],
+    [
+     63.55,
+     21.0
+    ],
+    [
+     63.2,
+     19.6
+    ],
+    [
+     63.15,
+     18.4
+    ],
+    [
+     63.5,
+     16.8
+    ],
+    [
+     63.85,
+     16.8
+    ]
+   ],
+   "motivering": "Dimma/låg stratus i Västerbotten–Ångermanland 18Z (ESNU OVC002, Umeå 200 ft, Fredrika 350 m, Hemling 970 m, Örnsköldsvik 400 m) i svag vind och kyla bör ligga kvar i natt; modellen 0–10 %"
   }
  ]
 }
