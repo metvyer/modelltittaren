@@ -56,6 +56,7 @@
  "2026-12-04T22Z": [],
  "2026-12-05T00Z": [],
  "2026-12-05T02Z": [],
+ "2026-12-05T04Z": [],
  "2026-12-05T06Z": [
   {
    "fran": "2026-12-05T06Z",
@@ -91,7 +92,7 @@
      14.3
     ]
    ],
-   "motivering": "Ihållande stratus i högtrycket (1033–1039 hPa) över Närke/Sörmland/norra Östergötland som modellen löser upp för snabbt: 00Z Kolmården, Kettstaka, Gårdsjö, Kilsbergen 230 ft, Floda 300 ft/650 m, ESKN FG BKN001, ESSA OVC003; rgb_fog visar sammanhängande lågt molnfält"
+   "motivering": "Ihållande stratus i högtrycket över Närke/Sörmland/norra Östergötland, behålls: 03Z Kilsbergen, Kloten, Kolmården 230 ft, Eskilstuna 300 ft, ESKN OVC002, ESSA FG 300 m, Floda 390 ft"
   }
  ]
 }
