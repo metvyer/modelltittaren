@@ -9,7 +9,7 @@
     ["Prognos", ["flikF", "flikTH", "flikP", "flikM0", "flikFjall", "flikLed"]],
     ["Nu och observationer", ["flikRad", "flikSat", "flikObsv", "flikTAF"]],
     ["Särskilt", ["flikBrand", "flikRymd", "flikLjus", "flikKlim"]],
-    ["Labb", ["flikExp", "flikFall"]]
+    ["Labb", ["flikExp", "flikTS", "flikFall"]]
   ];
   const STANDARD = ["flikF", "flikTH", "flikP", "flikM0", "flikRad", "flikSat", "flikObsv", "flikTAF"];
   const alla = GRUPPER.flatMap(g => g[1]).filter(id => $(id));
