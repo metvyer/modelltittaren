@@ -1101,7 +1101,10 @@ function ritaKartTid() {
   if (!isFinite(a) || !P.dtg) { e.textContent = ""; return; }
   const v = $("pParam").value, pa = PPARAM[v], visa = visaLage(), d = t => new Date(dtgDatum(P.dtg).getTime() + t * 3600e3);
   const da = d(a), db = d(b), samma = da.getUTCDate() === db.getUTCDate();
-  const huvud = a === b ? tidText(a) : tidText(a) + " – " + (samma ? p2(db.getUTCHours()) + "Z" : tidText(b));
+  let huvud = a === b ? tidText(a) : tidText(a) + " – " + (samma ? p2(db.getUTCHours()) + "Z" : tidText(b));
+  // 5/12 (Jakob): summa = ackumulerat från periodens START (timmen före Från) till slutet - skriv så (06–06, inte 07–06)
+  if (pa.agg === "summa" && !P.listaOverride) { const pt = periodTimmar(), L = pt.lista; if (L.length > 1) { const s0 = d(L[0]), s1 = d(L[L.length - 1]);
+    huvud = tidText(L[0]) + " – " + (s0.getUTCDate() === s1.getUTCDate() ? p2(s1.getUTCHours()) + "Z" : tidText(L[L.length - 1])); } }
   const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
   const vadK = K ? K.namn + ": " + K.text(komboA(), komboB()) : vad;
@@ -1147,6 +1150,7 @@ function ritaTidslinje() {
   const tv = $("tidsVald");
   if (tv) { tv.textContent = ""; if (P.dtg) { const sp = document.createElement("span"); sp.style.left = ((a + b + 1) / 2 / ENS_TIDER * 100) + "%";
     sp.textContent = a === b ? tidText(a) : tidText(a) + " – " + p2(new Date(dtgDatum(P.dtg).getTime() + b * 3600e3).getUTCHours()) + "Z";
+    { const pa_ = PPARAM[$("pParam").value]; if (pa_ && pa_.agg === "summa" && !P.listaOverride) { const L = periodTimmar().lista; if (L.length > 1) sp.textContent = tidText(L[0]) + " – " + p2(new Date(dtgDatum(P.dtg).getTime() + L[L.length - 1] * 3600e3).getUTCHours()) + "Z"; } }
     tv.appendChild(sp); requestAnimationFrame(() => { const r = sp.getBoundingClientRect(), R = tv.getBoundingClientRect(); if (r.left < R.left) sp.style.transform = "translateX(" + (-50 + (R.left - r.left) / r.width * 100) + "%)"; else if (r.right > R.right) sp.style.transform = "translateX(" + (-50 - (r.right - R.right) / r.width * 100) + "%)"; }); } }
   const har = new Set();
   if (o && P.dtg) for (const e of P.index) if (innehaller(e, { ...o, dtg: P.dtg })) e.tider.forEach(t => har.add(t));
@@ -1212,8 +1216,10 @@ async function probVisa() {
   const rensa = () => { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; };
   if (lage !== "p" || !P.dtg) { rensa(); if (lage === "p") svAuto(); return; }
   if (typeof komboAktiv === "function" && komboAktiv()) return komboVisa(g, rensa);   // 21/11: kombinerad sannolikhet
-  const v = $("pParam").value, pa = PPARAM[v], { a, b, fran, lista, dt } = periodTimmar(), trosk = parseFloat($("pTrosk").value.replace(",", "."));
-  if (!isFinite(trosk)) { rensa(); return; }
+  const v = $("pParam").value, pa = PPARAM[v], { a, b, fran, lista, dt } = periodTimmar();
+  // 5/12 (Jakob): tom ruta (man håller på att skriva ett nytt värde) släckte kartan - använd senaste giltiga värdet tills ett tal står där
+  let trosk = parseFloat($("pTrosk").value.replace(",", "."));
+  if (isFinite(trosk)) P.sistaTrosk = { v, t: trosk }; else if (P.sistaTrosk && P.sistaTrosk.v === v) trosk = P.sistaTrosk.t; else { rensa(); return; }
   const kand = P.index.filter(e => e.dtg === P.dtg && e.v === v).sort((x, y) => y.s - x.s);
   const vis = []; let pmax = 0;
   for (const e of kand) { const r = await beraknaOmrade(e, pa, a, b, fran, trosk, lista); if (r) vis.push(r); }
