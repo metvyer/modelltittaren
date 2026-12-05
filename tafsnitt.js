@@ -198,13 +198,9 @@ function tsRita() {
   svg.setAttribute("viewBox", "0 0 " + TS_W + " " + TS_H);
   const lat = TS.plats ? TS.plats.lat : NaN, lon = TS.plats ? TS.plats.lon : NaN, mOK = TS.modell && TS.mOK;
   const bas = tsEl("g", { id: "tsBas" }); svg.append(bas);
-  // bakgrund: dag / skymning / natt (dova toner så att svart text syns)
+  // bakgrund: en enda ljusblå ton (5/12: Jakob - ingen skillnad dager/mörker längre, dagsljuset står på egen rad)
   bas.append(tsEl("rect", { x: 0, y: 0, width: TS_W, height: TS_H, fill: "#ffffff" }));
-  const steg = 10 * 60e3;
-  for (let t = T.fran; t < T.till; t += steg) {
-    const h = isFinite(lat) ? polSol(t + steg / 2, lat, lon) : 30, f = h > 0 ? "#cfe2f6" : h > -6 ? "#b9cfe8" : h > -12 ? "#a7bfdc" : "#98b2d2";
-    bas.append(tsEl("rect", { x: tsX(t), y: TS_Y0, width: tsX(t + steg) - tsX(t) + 0.4, height: TS_Y1 - TS_Y0, fill: f }));
-  }
+  bas.append(tsEl("rect", { x: TS_X0, y: TS_Y0, width: TS_X1 - TS_X0, height: TS_Y1 - TS_Y0, fill: "#cfe2f6" }));
   // höjdlinjer och axlar
   for (let i = 0; i < TS_NIV.length; i++) { const y = tsY(TS_NIV[i]);
     if (i) bas.append(tsEl("line", { x1: TS_X0, x2: TS_X1, y1: y, y2: y, stroke: "#ffffff", "stroke-width": 0.7, opacity: 0.8 }));
@@ -220,11 +216,14 @@ function tsRita() {
   const RY = { tid: TS_Y1 + 15, vind: TS_Y1 + 32, qnh: TS_Y1 + 49, dag: TS_Y1 + 66 };
   for (const [k, t] of [["vind", "Wind"], ["qnh", "QNH"], ["dag", "Daylight"]]) tsText(bas, TS_X0 - 6, RY[k], t, { a: "end", fs: 9.5, w: 400, f: "#334" });
   for (const k of ["vind", "qnh", "dag"]) bas.append(tsEl("line", { x1: 8, x2: TS_W - 8, y1: RY[k] + 5, y2: RY[k] + 5, stroke: "#d5dce4", "stroke-width": 0.6 }));
-  // timmar på tidsraden
-  const tim = (T.till - T.fran) / 3600e3, dt = tim <= 12 ? 1 : tim <= 24 ? 3 : 6;
-  for (let t = Math.ceil(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const h = new Date(t).getUTCHours(), x = tsX(t);
-    bas.append(tsEl("line", { x1: x, x2: x, y1: TS_Y1, y2: TS_Y1 + 4, stroke: "#1f3b63" }));
-    if (h % dt === 0) tsText(bas, x, RY.tid, tsP2(h) + (t === T.till ? "z" : ""), { fs: 10 }); }
+  // tidsraden: streck varje timme, men siffror bara vid start, slut och tider där en grupp börjar eller slutar (5/12)
+  for (let t = Math.ceil(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const x = tsX(t);
+    bas.append(tsEl("line", { x1: x, x2: x, y1: TS_Y1, y2: TS_Y1 + 4, stroke: "#1f3b63" })); }
+  const tider = new Set([T.fran, T.till]);
+  for (const g of T.grupper.slice(1)) for (const t of [g.fran, g.till]) if (t > T.fran && t < T.till) tider.add(t);
+  const tidTxt = t => { const d = new Date(t); return tsP2(d.getUTCHours()) + (d.getUTCMinutes() ? tsP2(d.getUTCMinutes()) : "") + (t === T.till ? "z" : ""); };
+  for (const t of tider) { const x = tsX(t); bas.append(tsEl("line", { x1: x, x2: x, y1: TS_Y1, y2: TS_Y1 + 6, stroke: "#1f3b63", "stroke-width": 1.4 }));
+    tsText(bas, x, RY.tid, tidTxt(t), { fs: 10 }); }
 
   const obj = tsEl("g", { id: "tsObj" }); svg.append(obj);
   const seg = tsHuvud(T), extra = T.grupper.filter(g => g.typ === "TEMPO" || g.typ === "PROB");
@@ -309,7 +308,7 @@ function tsRita() {
   // gruppens start till höger om timmen, slutet till vänster
   const hog = {}, vanst = {};
   for (const g of T.grupper.slice(1)) { if (g.fran > T.fran && g.fran < T.till) (hog[g.fran] = hog[g.fran] || []).push(g); if (g.typ !== "FM" && g.till > T.fran && g.till < T.till) (vanst[g.till] = vanst[g.till] || []).push(g); }
-  const etk = t => { const h = new Date(+t).getUTCHours(); return h % dt === 0 ? 8 : 1; };
+  const etk = t => tidTxt(+t).replace("z", "").length * 3 + 2.5;   // halva tidssiffrans bredd + luft
   for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "start" }); x += g.bokst.length * 7.5 + 1; } }
   for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "end" }); x -= g.bokst.length * 7.5 + 1; } }
   // vind: huvudläget vid start och varje ändring, TEMPO/PROB inom parentes
