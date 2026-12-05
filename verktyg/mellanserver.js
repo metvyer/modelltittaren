@@ -612,6 +612,19 @@ export default {
       return new Response(null, { status: 204, headers: cors });
     }
 
+    // NYTT 5/12: FLIKRAKNARE (for att se vilka flikar som anvands i mobilen). POST /flik-oppning?f=start|flikXX&e=mobil|platta|dator&a=app|webb
+    // f=start = sidan oppnad; flikXX = fliken anvand (en gang per besok och flik). En rad per dag, flik, enhet och app/webb (antal) -
+    // inget om vem, ingen IP, ingen plats.
+    if (url.pathname === "/flik-oppning") {
+      const f = url.searchParams.get("f") || "", e = url.searchParams.get("e") || "", a = url.searchParams.get("a") || "";
+      if (!ok || req.method !== "POST" || !/^(start|flik[A-Za-z0-9]{1,8})$/.test(f) || !/^(mobil|platta|dator)$/.test(e) || !/^(app|webb)$/.test(a) || !env.DB) return new Response(null, { status: 204, headers: cors });
+      try {
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS flik_oppningar (datum TEXT, flik TEXT, enhet TEXT, app TEXT, n INTEGER, PRIMARY KEY (datum, flik, enhet, app))").run();
+        await env.DB.prepare("INSERT INTO flik_oppningar (datum, flik, enhet, app, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(datum, flik, enhet, app) DO UPDATE SET n = n + 1").bind(idag(), f, e, a).run();
+      } catch (x) {}
+      return new Response(null, { status: 204, headers: cors });
+    }
+
     // NYTT 24/11 kvall: IDELADAN. POST /ide {text, namn?, flik?} fran sidan (bara tillatna sidor) -> sparas i D1 (tabell ideer).
     // Spam: hogst 2000 tecken, 5 per timme och avsandare (IP lagras bara som kort hash) och 100 per dygn totalt.
     // GET /ide med X-Mt-Nyckel = STAT_NYCKEL -> de senaste 300 (las pa statistiksidan). Ingen e-post nagonstans.
@@ -1031,6 +1044,7 @@ export default {
         try { ut.ghTrafik = (await env.DB.prepare("SELECT datum, kb, rapporter FROM gh_trafik WHERE datum >= date('now', '-62 day') ORDER BY datum DESC").all()).results; } catch (e) { ut.ghTrafik = []; }
         try { const r = await env.DB.prepare("SELECT 1").run(); ut.d1Byte = r.meta && r.meta.size_after; } catch (e) {}
         try { ut.thOppning = (await env.DB.prepare("SELECT kor, kalla, timme, vy, SUM(n) n FROM th_oppningar WHERE datum >= date('now', '-31 day') GROUP BY kor, kalla, timme, vy").all()).results; } catch (e) { ut.thOppning = []; }
+        try { ut.flikar = (await env.DB.prepare("SELECT flik, enhet, app, SUM(n) n FROM flik_oppningar WHERE datum >= date('now', '-31 day') GROUP BY flik, enhet, app").all()).results; } catch (e) { ut.flikar = []; }   // 5/12
         if (giltig) { ut.detaljer = true; ut.senaste = (await env.DB.prepare("SELECT tid, typ, vad, status, byte, ms FROM senaste ORDER BY id DESC LIMIT 200").all()).results; }
       }
       if (req.headers.get("X-Mt-Nyckel") && !giltig) ut.felnyckel = true;
