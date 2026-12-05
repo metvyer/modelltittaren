@@ -266,6 +266,23 @@ body.obs #kProb, body.obs #kM0, body.obs #kSiff, body.obs #kOmr, body.obs .vagva
 .ritrad[hidden] { display: none; }
 body.kombo .ejKombo { display: none; }
 .flikar .delaknapp { margin-left: auto; color: var(--acc); }
+/* 5/12: flikmenyn (flikmeny.js) - bara fästa flikar i raden, resten i Mer ▾ */
+.flikar { flex-wrap: wrap; align-items: flex-end; }
+.flikar button.fl-dold { display: none; }
+.flikar button.fl-tillf { border-bottom-style: dashed; }
+.flmer { position: relative; display: inline-flex; }
+.flikar .flmerknapp { color: var(--dim); }
+.flpanel { position: absolute; z-index: 60; top: 100%; left: 0; margin-top: 2px; min-width: 230px; max-width: 88vw; max-height: 75vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.2); display: flex; flex-direction: column; gap: 1px; }
+.flpanel[hidden] { display: none !important; }
+.flrub { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--dim); padding: 6px 6px 2px; }
+.flrad { display: flex; align-items: center; gap: 4px; }
+.flikar .flpanel button { border: 0; border-radius: 6px; padding: 5px 8px; font-weight: 600; background: transparent; }
+.flikar .flpanel .flga { flex: 1; text-align: left; color: var(--fg, inherit); }
+.flikar .flpanel .flga:hover, .flikar .flpanel .flnal:hover { background: rgba(127,127,127,.15); }
+.flikar .flpanel .flga.aktiv { color: var(--acc); }
+.flikar .flpanel .flnal { opacity: .35; filter: grayscale(1); }
+.flikar .flpanel .flnal[aria-pressed="true"] { opacity: 1; filter: none; }
+.flikar .flpanel .flater { margin-top: 6px; font-size: 12px; color: var(--dim); text-align: left; }
 .flikar .delaknapp[aria-pressed="true"] { color: #dc2626; }
 .delarad { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin: 6px 0 8px; padding: 6px 10px; border: 1px solid var(--acc); border-radius: 6px; font-size: 13px; }
 /* 21/11: som tittare syns raden hela tiden (fast overst) - gron = foljer, orange = pausad */
@@ -3576,7 +3593,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261124-0700"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261201-1250"></script><script src="obsv.js?v=20261204-2100"></script><script src="obslager.js?v=20261204-2125"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261201-1250"></script><script src="obsv.js?v=20261204-2100"></script><script src="obslager.js?v=20261204-2125"></script><script src="flikmeny.js?v=20261205-1150"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>
