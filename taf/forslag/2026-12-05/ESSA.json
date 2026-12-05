@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESSA 050500Z 0506/0515 25008KT 0400 FZFG VV002 TEMPO 0506/0510 0200 FZFG VV001 BECMG 0510/0512 5000 BR OVC003 TEMPO 0510/0515 1500 BR BKN001 PROB40 0513/0515 BKN006",
+ "motivering": "Arlanda ligger under högtrycket (1032 hPa) med svag sydvästlig vind och har sedan midnatt haft underkyld dimma, sikt 300–550 m och VV002 vid temperatur strax under noll. Ensemblen har dimman kvar till 08–09Z (sikt under 800 m med 30–65 % sannolikhet) och lyfter sedan till låg stratus 300–500 ft med sikt över 5 km från 10–11Z, och mot 500–1000 ft framåt 13–15Z. Modellen är omkring 1 °C för varm jämfört med METAR och SMHI-stationen (−0,5 °C), och dimfältet syns sammanhängande över östra Svealand på satelliten, så jag har fördröjt upplösningen ett par timmar till BECMG 10–12Z. Grundläget 0400 ligger i samma intervall (350–599 m) som de flesta senaste observationerna, och TEMPO 0200 VV001 täcker de tätaste perioderna (som 0300 vid 02Z). Efter upplösningen skriver jag 5000 BR OVC003 – 5000 m täcker allt från 5 km och uppåt, och OVC003 hela intervallet 200–499 ft. TEMPO 1500 BKN001 tar hand om att dimma/mycket låg stratus kan ligga kvar eller komma tillbaka, och PROB40 BKN006 sent på eftermiddagen täcker modellens lyft mot 500–1000 ft. Största osäkerheten är om dimman alls släpper i decembersolen; ett kvarliggande FZFG efter 12Z skulle kräva AMD."
+}

@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESSV 050500Z 0506/0515 28007KT 0500 FG OVC002 TEMPO 0506/0509 0200 FG VV001 BECMG 0509/0511 5000 BR OVC003 TEMPO 0509/0513 1000 BR BKN001 PROB40 0512/0515 BKN006",
+ "motivering": "Visby fick dimma strax efter midnatt när stratusen sjönk, och sikten har sedan legat mellan 150 och 450 m med OVC001–002 och temperatur/daggpunkt 2/2 °C. Dimman är utbredd över hela Gotland: VViS visar 300–600 m och Fårösund 735 m. Ensemblen är här klart för optimistisk – den ger median 1600 m redan 06Z och sikt över 5 km från 08Z – så jag fördröjer upplösningen med ett par timmar och lägger grundläget på 0500 FG OVC002 (samma intervall, 350–599 m, som de senaste observationerna) med TEMPO 0200 VV001 för de tätaste perioderna. Med västlig vind från det varmare havet bör dimman lyfta till låg stratus under förmiddagen; BECMG 09–11Z till 5000 BR OVC003, där OVC003 täcker 200–499 ft och 5000 all sikt över 5 km. TEMPO 1000 BR BKN001 till 13Z täcker att dimbankar ligger kvar. Ensemblen lyfter basen till 700–1000 ft efter 12Z, vilket jag tar som PROB40 BKN006 (intervallet 500–999 ft). Största osäkerheten är tidpunkten för upplösningen – ligger dimman kvar efter 11Z blir det AMD."
+}

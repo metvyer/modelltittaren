@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESCM 050500Z 0506/0515 23007KT 2000 BR OVC001 TEMPO 0506/0510 0500 FZFG VV001 BECMG 0510/0512 5000 BR BKN003 TEMPO 0510/0515 1500 BR BKN001 PROB40 0513/0515 BKN006",
+ "motivering": "Uppsala har haft stratus på 100 ft (OVC001) sedan midnatt med växlande sikt, 1300–5000 m i dis de senaste timmarna och temperatur kring 0 °C. Ensemblen ger här tät dimma (median 250–400 m) 06–08Z, men den har hittills varit för pessimistisk med sikten på Uppsala, medan Arlanda 35 km bort ligger i FZFG 400 m och VViS runt staden visar 1200–1900 m. Jag lägger därför grundläget på 2000 BR OVC001 och tar dimman som TEMPO 0500 FZFG VV001 fram till 10Z. Ensemblen lyfter molnbasen till 300–450 ft 10–12Z och till 600–800 ft 13–14Z; som på Arlanda bedömer jag modellen något för snabb eftersom den är varmare än observationerna, och lägger BECMG 10–12Z till 5000 BR BKN003, där 5000 täcker all sikt över 5 km och BKN003 intervallet 200–499 ft. TEMPO 1500 BKN001 under eftermiddagen behåller möjligheten att det låga molntäcket inte lyfter, och PROB40 BKN006 täcker ett lyft till 500–1000 ft mot slutet. Största osäkerheten är sikten tidigt – den har pendlat mellan tre AMD-intervall den senaste timmen."
+}
