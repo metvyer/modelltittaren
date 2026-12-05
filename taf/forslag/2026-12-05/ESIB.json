@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESIB 050500Z 0506/0515 22010KT 9999 OVC014 TEMPO 0506/0515 BKN015 PROB30 TEMPO 0510/0515 BKN008",
+ "motivering": "Högtrycksläge (1035 hPa) med fuktig sydvästlig luft och ett heltäckande stratocumulustäcke över Västergötland; Såtenäs har legat stilla på OVC014–015 och 9999 sedan i går kväll, Trollhättan OVC015 och SMHI:s station på flygplatsen visar molnbas 450 m. Ensemblen har median runt 800–1300 ft och P(bas<1000 ft) 20–45 %, men den ligger nu några hundra fot för lågt jämfört med observationerna, så jag lägger mig närmare METAR. Eftersom basen pendlar precis kring 1500 ft-gränsen skriver jag OVC014 som grundläge (intervallet 1000–1499 ft) och TEMPO BKN015 hela perioden, så att både 1400 och 1500–1600 ft täcks utan ändring. Ensemblen sänker basen något på eftermiddagen när temperaturen sjunker (P(bas<1000) närmare 50 %), därför PROB30 TEMPO BKN008 efter 10Z för intervallet 500–999 ft. Sikten är god, ingen nederbörd på radar och ensemblen ger låg dimrisk med den friska vinden. Vinden ökar till runt 10 kt med byar mot 20 kt på eftermiddagen, men medelvinden stannar under 15 kt så byarna påverkar inte ändringskriterierna. Största osäkerheten är om basen sjunker under 1000 ft på eftermiddagen eller om täcket i stället lättar upp ovanför 1500 ft."
+}

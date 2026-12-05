@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESMV 050500Z 0506/0515 25005KT 9999 OVC010 TEMPO 0506/0515 BKN008 PROB30 TEMPO 0506/0511 BKN004",
+ "motivering": "Hagshult ligger under ett stängt stratustäcke med OVC011–013 och 9999 sedan i går kväll, men basen har sjunkit från 1300 till 1100 ft de senaste timmarna och grannarna har lägre moln: Jönköping OVC008, Växjö OVC010 och Tomtabacken 140 m. Ensemblen ger median 450–650 ft och P(bas<1000 ft) 40–60 %, vilket är något för lågt mot observationerna nu (modellen har även en tydlig lågmolnsbias vid Landvetter), men tendensen nedåt finns. Jag skriver grundläget OVC010 – nedre gränsen i intervallet 1000–1499 ft – och TEMPO BKN008 hela perioden för att täcka en sänkning till 500–999 ft, som jag bedömer som ungefär lika trolig. Ensemblens grannrutor ger 35–50 % för bas under 500 ft på förmiddagen och Kalmar och Östergötland österut har haft riktigt låg stratus, så PROB30 TEMPO BKN004 till 11Z. Sikten har varit 9999 hela natten och dimrisken är låg enligt ensemblen, så jag tar inte med dis. Vinden är svag västsydvästlig. Största osäkerheten är om basen stabiliserar sig kring 1000 ft eller fortsätter ned under 1000 ft större delen av dagen."
+}
