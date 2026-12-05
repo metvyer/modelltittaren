@@ -152,7 +152,9 @@ async function m0Korning() {
   if (vald) { const n = await antalTider(vald); if (n) k = { dtg: vald, nt: n }; }
   if (!k) k = await sokKorning();
   if (!k) { m0Status("Hittade ingen komplett körning."); return false; }
-  if (k.dtg !== M0F.dtg) { M0F.dtg = k.dtg; M0F.nt = k.nt; M0F.t0 = dtgDatum(k.dtg).getTime(); M0F.data = M0F.data2 = null; M0F.nyckel = M0F.nyckel2 = ""; }
+  if (k.dtg !== M0F.dtg) { const gT0 = M0F.t0, gT = M0F.t;
+    M0F.dtg = k.dtg; M0F.nt = k.nt; M0F.t0 = dtgDatum(k.dtg).getTime(); M0F.data = M0F.data2 = null; M0F.nyckel = M0F.nyckel2 = ""; M0F.tryck = null;
+    if (gT0 && gT !== null) M0F.t = Math.max(0, Math.min(M0F.nt - 1, Math.round((gT0 + gT * 3600e3 - M0F.t0) / 3600e3))); }   // 5/12: samma giltiga tid vid körningsbyte
   M0F.koll = Date.now();
   if (!M0F.tryck) { try { const r = await hamta(BAS + FIL(M0F.dtg) + ".ascii?pressure"); if (r.st === 200) { const d = tolka(r.txt); M0F.tryck = d.pressure || null; } } catch (e) {} }
   if (M0F.t === null) M0F.t = Math.max(0, Math.min(M0F.nt - 1, Math.round((Date.now() - M0F.t0) / 3600e3)));
@@ -257,19 +259,26 @@ async function m0Uppdatera() {
   $("m0Param").value = M0F.v; $("m0Linjer").value = M0F.v2;
   if (!await m0Korning()) return;
   M0F.t = Math.max(0, Math.min(M0F.nt - 1, M0F.t)); $("m0Tid").textContent = m0TidText(M0F.t); m0KartTid(); $("m0Reglage").max = M0F.nt - 1; $("m0Reglage").value = M0F.t;
-  $("m0Korn").textContent = M0F.dtg + " (MEPS medlem 0, det-körningen)";
+  $("m0Korn").textContent = reservText("m0", M0F.dtg) + M0F.dtg + " (MEPS medlem 0, det-körningen)";
   m0Forklaring();
   const t = M0F.t, hamtnr = ++M0F.hamtar;
   m0Status("Hämtar " + M0P[M0F.v].namn.toLowerCase() + (M0F.v2 && M0F.v2 !== "=" ? " och " + M0P[M0F.v2].namn.toLowerCase() : "") + " …");
   try {
-    const a = await m0Falt(M0F.v, t); if (hamtnr !== M0F.hamtar) return;
+    const a = await m0Falt(M0F.v, t); if (hamtnr !== M0F.hamtar) return; M0F.okDtg = M0F.dtg;
     M0F.data = a.d; M0F.o = a.o; M0F.nyckel = a.nyckel; m0Rita();
     if (M0F.v2 === "=") { M0F.data2 = M0F.data; M0F.nyckel2 = M0F.nyckel; }
     else if (M0F.v2) { const b = await m0Falt(M0F.v2, t); if (hamtnr !== M0F.hamtar) return; M0F.data2 = b.d; M0F.nyckel2 = b.nyckel; } else M0F.data2 = null;
     m0Rita(); m0Status("");
     // nasta timme i forvag (sa att stegning gar fort)
     if (t + 1 < M0F.nt) setTimeout(() => { if (hamtnr === M0F.hamtar) { m0Falt(M0F.v, t + 1).catch(() => {}); if (M0F.v2 && M0F.v2 !== "=") m0Falt(M0F.v2, t + 1).catch(() => {}); } }, 300);
-  } catch (e) { if (hamtnr === M0F.hamtar) m0Status("Kunde inte hämta (" + e.message + ")."); }
+  } catch (e) { if (hamtnr !== M0F.hamtar) return;
+    // 5/12: reservkörning - senaste valt och inget fält har kommit från den här körningen -> närmast äldre
+    const sen = !$("korning") || $("korning").value === "senaste";
+    if (sen && M0F.okDtg !== M0F.dtg && M0F.dtg && !arTrasig(M0F.dtg)) { const d = M0F.dtg;
+      reservNotera("m0", d, () => { if (lage === "m0") { M0F.koll = 0; m0Uppdatera(); } });
+      try { if (lasa("mt:senast") === d) localStorage.removeItem("mt:senast"); } catch (e2) {}
+      m0Status("Körningen " + kortDtg(d) + " svarar inte (" + e.message + ") – tar närmast äldre …"); M0F.koll = 0; setTimeout(m0Uppdatera, 0); return; }
+    m0Status("Kunde inte hämta (" + e.message + ")."); }
 }
 // 1/12: molnbas över havet (MSL) = bas + modellens markhöjd (terrang.js), om valt i förklaringen
 function m0Visdata() {

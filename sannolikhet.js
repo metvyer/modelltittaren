@@ -428,14 +428,15 @@ async function sokEnsKorning() {
   let kontakt = false;
   for (let i = 0; i <= 6; i++) {
     const dtg = dtgText(new Date(d.getTime() - i * 3 * 3600e3));
-    if (P.senast && dtgDatum(dtg) <= dtgDatum(P.senast)) return P.senast;
+    if (arTrasig(dtg, "ens")) continue;   // 5/12: svarar inte just nu -> närmast äldre
+    if (P.senast && !arTrasig(P.senast, "ens") && dtgDatum(dtg) <= dtgDatum(P.senast)) return P.senast;
     status("Letar senaste ensemblekörning " + dtg + " …");
-    if (await ensFinns(dtg)) { P.ny = !!P.senast; P.senast = dtg; lagra("mt:ensSenast", dtg); nyKorningInfo(); return dtg; }
+    if (await ensFinns(dtg)) { P.ny = !!P.senast && dtgDatum(dtg) > dtgDatum(P.senast); P.senast = dtg; lagra("mt:ensSenast", dtg); nyKorningInfo(); return dtg; }
     if (P.svar.st !== 0) kontakt = true;
     else if (!kontakt && i >= 1) break;   // tva forsok utan nagon kontakt alls -> servern nas inte, sluta leta
   }
   if (!P.senast && !kontakt) throw new Error(varforEj(""));
-  return P.senast;
+  return arTrasig(P.senast, "ens") ? null : P.senast;
 }
 // Finns korningen komplett pa servern? Svaret sparas under besoket.
 const ENS_KOLL_S = 12;
@@ -858,9 +859,10 @@ async function probHamta(auto, utanSnabb) {
   const o0 = berakna(); if (!o0) { status("Klicka på kartan eller ange lat/lon för områdets mitt.", "fel"); return; }
   P.fragar = false; P.upptagen = true; stoppad = false; $("pHamta").disabled = true; $("pStopp").disabled = false;
   const t0 = performance.now(); let kb = 0; const tider = []; let cacheTraff = 0, anrop = 0;
+  let resDtg = null, reservIgen = false;   // 5/12: reservkörning
   try {
     if (!await aktivKorning()) throw new Error("Hittade ingen komplett ensemblekörning de senaste 18 timmarna. Senaste försöket: " + varforEj(""));
-    const o = { ...o0, dtg: P.dtg }; ritaOmrade(); if (!auto) zoomaTillOmrade(o);
+    const o = { ...o0, dtg: P.dtg }; ritaOmrade(); if (!auto) zoomaTillOmrade(o); resDtg = P.dtg;
     const pa = PPARAM[o.v], lista = hamtLista(auto); let sakn = saknadeTimmar(o, lista);
     // snappat hamtomrade
     const snapp = (a, b, max) => { const g = ENS_SNAPP * o.s, maxA = Math.floor(max / o.s) * o.s;
@@ -991,17 +993,24 @@ async function probHamta(auto, utanSnabb) {
       await probVisa();
     }
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
-    status(tider.length ? "Klart: " + tot + " s, " + anrop + " anrop (" + tider.join(", ") + " s), " + (kb / 1024).toFixed(1) + " MB " + (ensFormat === "bin" ? "binärt" : "text") + "." +
+    status(reservText("p", P.dtg) + (tider.length ? "Klart: " + tot + " s, " + anrop + " anrop (" + tider.join(", ") + " s), " + (kb / 1024).toFixed(1) + " MB " + (ensFormat === "bin" ? "binärt" : "text") + "." +
       (cacheTraff ? " " + cacheTraff + " av " + anrop + " anrop fanns redan i mellanserverns cache (någon annan hade hämtat samma)." : "") +
       (ateranvant ? " För " + ateranvant + " timmar togs medlem 15–29 från körningen " + dtgF + " (redan sparad)." : "") +
-      (detM0 ? " Medlem 0:s " + pa.namn.split(",")[0].toLowerCase() + " togs ur det-filen (saknas i ensemblefilen)." : "") : "Klart: allt fanns redan sparat (" + tot + " s).");
+      (detM0 ? " Medlem 0:s " + pa.namn.split(",")[0].toLowerCase() + " togs ur det-filen (saknas i ensemblefilen)." : "") : "Klart: allt fanns redan sparat (" + tot + " s)."));
   } catch (err) {
+    // 5/12: senaste valt och inget kom alls från körningen (fel eller tidsgräns) -> närmast äldre ensemblekörning direkt
+    if (resDtg && $("pKorningVal").value === "senaste" && !stoppad && err.message !== "stoppad" && kb === 0 && cacheTraff === 0 && !arTrasig(resDtg, "ens")) {
+      reservNotera("p", resDtg, () => { if (lage === "p" && !P.upptagen && $("pKorningVal").value === "senaste") probHamta(true); });
+      status("Ensemblekörningen " + kortDtg(resDtg) + " svarar inte (" + err.message + ") – tar närmast äldre …", ""); reservIgen = true;
+    } else {
     status(stoppad || err.message === "stoppad" ? "Stoppad – det som hunnit hämtas visas." : err.message, stoppad ? "" : "fel");
     if (!stoppad) P.fragar = true;   // felmeddelandet ska synas tills nagot andras
+    }
   } finally {
     P.upptagen = false; P.autoVantar = false; $("pHamta").disabled = false; $("pStopp").disabled = true; $("pForlopp").hidden = true; ritaOmrade(); await probVisa();
     setTimeout(async () => { await hamtaRegister(true); ritaOmrade(); }, 4000);   // det nyss hamtade blir gront
     if (P.autoIgen) { P.autoIgen = false; autoHamta(); }
+    if (reservIgen) setTimeout(() => probHamta(auto, utanSnabb), 0);
   }
 }
 // Laser forsta arrayen i ett DAP2-binarsvar (.dods): DDS-text, "Data:\n", sedan XDR:
