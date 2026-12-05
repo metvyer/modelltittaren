@@ -61,38 +61,83 @@
   {
    "fran": "2026-12-05T06Z",
    "till": "2026-12-05T12Z",
-   "typ": "lagg_till",
+   "typ": "ta_bort",
    "polygon": [
     [
-     59.45,
+     58.1,
+     12.3
+    ],
+    [
+     58.1,
+     13.6
+    ],
+    [
+     57.0,
+     14.1
+    ],
+    [
+     56.2,
+     14.2
+    ],
+    [
+     55.7,
      14.4
     ],
     [
-     59.45,
-     16.2
+     55.3,
+     13.6
     ],
     [
-     59.1,
-     17.4
+     55.3,
+     12.9
     ],
     [
-     58.75,
-     17.3
+     56.0,
+     12.5
     ],
     [
-     58.45,
-     16.6
-    ],
-    [
-     58.45,
-     15.2
-    ],
-    [
-     58.75,
-     14.3
+     57.0,
+     12.35
     ]
    ],
-   "motivering": "Ihållande stratus i högtrycket över Närke/Sörmland/norra Östergötland, behålls: 03Z Kilsbergen, Kloten, Kolmården 230 ft, Eskilstuna 300 ft, ESKN OVC002, ESSA FG 300 m, Floda 390 ft"
+   "motivering": "Modellens stråk Västergötland–Halland–Skåne har molnbas 50–100 ft men obs 05Z visar tak 600–1500 ft, inte lågväder i dagsljus: Landvetter 886 ft, Rångedala 623, Halmstad 1476, Ljungby 1214, Hästveda och Sturup 1279, Såtenäs/Hällum 1476"
+  },
+  {
+   "fran": "2026-12-05T06Z",
+   "till": "2026-12-05T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.9,
+     18.1
+    ],
+    [
+     57.45,
+     18.0
+    ],
+    [
+     57.95,
+     18.6
+    ],
+    [
+     58.05,
+     19.35
+    ],
+    [
+     57.7,
+     19.2
+    ],
+    [
+     57.2,
+     18.85
+    ],
+    [
+     56.9,
+     18.45
+    ]
+   ],
+   "motivering": "Dimma/stratus på Gotland som modellen släpper för tidigt: ESSV FG 450 m OVC002, Visby 400 m, Fårösund 1100 m 360 ft, Gotska Sandön 230 ft"
   }
- ]
+ ],
+ "2026-12-05T12Z": []
 }
