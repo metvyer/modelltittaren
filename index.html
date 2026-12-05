@@ -3590,9 +3590,12 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   const sett = new Set();
   const skicka = f => { if (sett.has(f) || (typeof VAG_LAGE !== "undefined" && VAG_LAGE === "av")) return; sett.add(f);
     try { navigator.sendBeacon("https://modelltittaren.metvyer.workers.dev/flik-oppning?f=" + f + "&e=" + enhet + "&a=" + app); } catch (e) {} };
-  addEventListener("load", () => { skicka("start"); const a = document.querySelector('.flikar [role=tab][aria-selected="true"]'); if (a && a.id) skicka(a.id); });
+  addEventListener("load", () => skicka("start"));
+  // Flik raknas nar den blir vald (klick, startflik som sidan sjalv valjer, Sandning) - inte HTML:ens forval
   const rad = document.querySelector(".flikar");
-  if (rad) rad.addEventListener("click", ev => { const b = ev.target.closest('[role=tab]'); if (b && /^flik[A-Za-z0-9]{1,8}$/.test(b.id)) skicka(b.id); });
+  if (rad) new MutationObserver(lista => { for (const m of lista) { const b = m.target;
+      if (b.getAttribute("aria-selected") === "true" && /^flik[A-Za-z0-9]{1,8}$/.test(b.id)) skicka(b.id); } })
+    .observe(rad, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
 })();
 // NYTT 5/12: service worker for snabbstart (se sw.js; stangs av dar med SW_PA = false)
 if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
