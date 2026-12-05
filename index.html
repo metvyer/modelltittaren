@@ -161,7 +161,7 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 #favPanel .favEns[hidden], #favLinjeRad[hidden] { display: none; }
 #favPanel .favEns button.favChip, #favPtyp button { font-size: 12px; padding: 2px 8px; min-height: 28px; }
 #favPanel input.favEgenVald { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
-.favpanel .favskylt { font-size: 13px; margin-bottom: 6px; }
+.favpanel .favskylt { font-size: 12px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); color: var(--dim); }
 .favpanel .favrad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
 .favpanel .favrad b { min-width: 5.5em; font-size: 13px; }
 .favpanel button[aria-pressed="true"] { background: var(--acc); color: #fff; border-color: var(--acc); }
@@ -584,7 +584,7 @@ pre.taf[hidden] { display: none; }
 <div class="nykorning" id="nyKorning" hidden role="status"></div>
 <div class="delarad delafragafast" id="delaFragaFast" hidden role="alert"></div>
 <div class="delarad" id="delaRad" hidden role="status"></div>
-<div class="kontroller ejTaf">
+<div class="kontroller ejTaf ejFav">
   <div class="falt"><label for="punkt">Punkt</label><select id="punkt"></select></div>
   <div class="falt"><label for="lat">Lat</label><input id="lat" class="koord" inputmode="decimal"></div>
   <div class="falt"><label for="lon">Lon</label><input id="lon" class="koord" inputmode="decimal"></div>
@@ -666,7 +666,6 @@ pre.taf[hidden] { display: none; }
 <section class="hoger">
 <div id="vyP" hidden>
   <div class="favpanel" id="favPanel">
-    <div class="favskylt" id="favSkylt">Förhämtat …</div>
     <div class="favrad"><b>Byvind ≥</b><span id="favBy"></span></div>
     <div class="favrad"><b>Sikt &lt;</b><span id="favSikt"></span></div>
     <div class="favrad"><b>Molnbas &lt;</b><span id="favBas"></span></div>
@@ -678,6 +677,8 @@ pre.taf[hidden] { display: none; }
     <div class="favrad" title="Kombinerad sannolikhet (per medlem och timme). Förhämtat i 10 km 15 okt–31 mars (laddas direkt). Utanför säsongen, i Detalj här eller längre än +36 h hämtas fälten från met.no."><b>Vinter</b><span id="favVinter"></span></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
+    <!-- 5/12 kväll (Jakob): förklaringen längst ner, så att knapparna ligger nära kartan i mobilen -->
+    <div class="favskylt" id="favSkylt">Förhämtat …</div>
   </div>
   <div class="pkontroller">
     <div class="falt ejFav" id="pModellFalt"><label for="pModell">Modell</label><select id="pModell" title="MEPS: sannolikheter för byvind, sikt, molnbas m.m. (2,5 km, 30 medlemmar, +0–61 h). Bris: MET Norways AI-ensemble – marktryck, 50 medlemmar, var 6:e timme i 10 dygn."><option value="meps">MEPS</option><option value="bris">Bris / AIFS / IFS – tryck och nederbörd 10–15 dygn</option></select></div>
