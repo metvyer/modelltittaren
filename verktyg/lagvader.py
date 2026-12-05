@@ -389,6 +389,9 @@ def main():
         for j in just:
             if j["_t"] <= p or j["_f"] >= slut or not j.get("polygon"): continue
             inne = i_polygon(lat, lon, j["polygon"])
+            # 5/12: "lägg till" gäller bara land - motiveringen bygger på landstationer och havet har egna (hårdare)
+            # gränser, annars blev det en havsfärgad ring runt t.ex. Gotland
+            if j.get("typ") != "ta_bort": inne = inne & ~hav
             if j.get("typ") == "ta_bort": pr = np.where(inne, 0.0, pr)
             else:
                 pr = np.where(inne, np.maximum(pr, 0.8), pr)

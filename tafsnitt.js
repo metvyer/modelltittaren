@@ -8,11 +8,11 @@
 //   - modellobjekt (MEPS medlem 0 i punkten, samma data som Tid-höjd): moln ovanför högsta TAF-bas, molntoppar,
 //     0°-nivån, isbildning (met.no:s isbildningsindex), vind på höjd. TAF:en vinner nedanför högsta TAF-bas.
 // Redigering: alla objekt kan dras, dubbelklick på en text skriver om den, "Lägg till" ger fria symboler, Delete tar bort.
-// Export: PNG, och PowerPoint (.pptx, mallens storlek 660 x 420 pt) där bakgrunden är en bild, varje objekt en egen bild
+// Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
 // Steg 2 (senare): dra i TAF-objekt -> TAF-strängen ändras. Steg 3: modellförslag till TAF.
 const TS = { raw: "", T: null, plats: null, modell: true, vald: null, ritad: false };
-const TS_W = 660, TS_H = 420, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
+const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
 const TS_KM = ["", "0,06", "0,15", "0,3", "0,5", "1", "3", "5", "10"];
@@ -217,9 +217,9 @@ function tsRita() {
   tsText(bas, 14, 38, (T.amd ? "TAF AMD " : "TAF ") + T.icao + (T.utgTxt ? " " + T.utgTxt : "") + " · " + tsP2(d0.getUTCDate()) + tsP2(d0.getUTCHours()) + "/" + tsP2(new Date(T.till).getUTCDate()) + tsP2(new Date(T.till).getUTCHours()) + (mOK ? " · modell MEPS " + M.dtg.slice(9) : ""), { a: "start", fs: 10, w: 400, f: "#334" });
   tsText(bas, TS_W - 14, 22, d0.getUTCFullYear() + "-" + tsP2(d0.getUTCMonth() + 1) + "-" + tsP2(d0.getUTCDate()), { a: "end", fs: 13, w: 700, f: "#1f3b63" });
   // rader under
-  const RY = { tid: TS_Y1 + 15, vind: TS_Y1 + 32, qnh: TS_Y1 + 49, eng: TS_Y1 + 66, dag: TS_Y1 + 83 };
-  for (const [k, t] of [["vind", "Wind"], ["qnh", "QNH"], ["eng", "Engine ice"], ["dag", "Daylight"]]) tsText(bas, TS_X0 - 6, RY[k], t, { a: "end", fs: 9.5, w: 400, f: "#334" });
-  for (const k of ["vind", "qnh", "eng", "dag"]) bas.append(tsEl("line", { x1: 8, x2: TS_W - 8, y1: RY[k] + 5, y2: RY[k] + 5, stroke: "#d5dce4", "stroke-width": 0.6 }));
+  const RY = { tid: TS_Y1 + 15, vind: TS_Y1 + 32, qnh: TS_Y1 + 49, dag: TS_Y1 + 66 };
+  for (const [k, t] of [["vind", "Wind"], ["qnh", "QNH"], ["dag", "Daylight"]]) tsText(bas, TS_X0 - 6, RY[k], t, { a: "end", fs: 9.5, w: 400, f: "#334" });
+  for (const k of ["vind", "qnh", "dag"]) bas.append(tsEl("line", { x1: 8, x2: TS_W - 8, y1: RY[k] + 5, y2: RY[k] + 5, stroke: "#d5dce4", "stroke-width": 0.6 }));
   // timmar på tidsraden
   const tim = (T.till - T.fran) / 3600e3, dt = tim <= 12 ? 1 : tim <= 24 ? 3 : 6;
   for (let t = Math.ceil(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const h = new Date(t).getUTCHours(), x = tsX(t);
@@ -315,8 +315,8 @@ function tsRita() {
   // vind: huvudläget vid start och varje ändring, TEMPO/PROB inom parentes
   seg.forEach((s, k) => { if (!s.d.vind || (k && seg[k - 1].d.vind && seg[k - 1].d.vind.txt === s.d.vind.txt)) return; const g = tsObj(obj, "vind", "Vind (TAF)"); tsText(g, Math.max(TS_X0 + 28, tsX(s.fran) + 30), RY.vind, s.d.vind.txt, { fs: 10 }); });
   extra.forEach(x => { if (!x.d.vind) return; const g = tsObj(obj, "vind", "Vind i gruppen"); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, RY.vind, "(" + x.d.vind.txt + ")", { fs: 10, f: x.farg }); });
-  // Engine ice (skrivs för hand) och dagsljus
-  { const g = tsObj(obj, "eng", "Engine ice - dubbelklicka för att skriva"); tsText(g, TS_X0 + 4, RY.eng, "–", { a: "start", fs: 10 }); }
+  // dagsljus
+  /* 5/12: Engine ice borttagen tills vidare (Jakob) */
   if (isFinite(lat)) { const dagar = [], st = 5 * 60e3; let upp = null;
     const d0_ = Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth(), d0.getUTCDate());
     for (let dd = d0_; dd < T.till; dd += 864e5) { let a = null, b = null, f = polSol(dd, lat, lon) > -6;
