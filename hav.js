@@ -1,4 +1,4 @@
-// Modelltittaren - HAV OCH BRAND (4/12): tre lager i fliken Observationer, var för sig av/på.
+// Modelltittaren - HAV OCH BRAND (4/12): tre lager i fliken Obs, var för sig av/på.
 //  • Havsis: SMHI:s dagliga iskarta (isanalytiker SMHI/FMI, Skagerrak–Bottenviken + Vänern, Mälaren) via SMHI:s WFS
 //    (GeoJSON, CORS öppet) - polygoner färgade efter koncentration (WMO-färger), fastis grå. Hovra = detaljer.
 //  • Havstemp: OSI SAF NHL SST (Metop/AVHRR, 5 km, två per dygn) - verktyg/havstemp.py -> R2 sst/.

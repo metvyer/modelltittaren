@@ -1,7 +1,7 @@
 // qff.js - NYTT 23/11 kvall: ISOBARER (marktryck QFF, MEPS medlem 0) ovanpa kartan i alla flikar, knappen "〰 Isobarer".
 // Data: forhamtat i GitHub Actions till R2 (forhamta.py qff): HELA MEPS-omradet i 10 km, +0..+66, de 4 senaste korningarna,
 // via mellanservern /r2/qff/... Utanfor det (eller om R2 inte svarar) hamtas timmen direkt ur senaste korningen (~250 kB).
-// Tid: Karta MBR0 = kartans tid, Sannolikhet/Favoriter = vald timme (ingenting vid en period), ovriga flikar = narmaste hela timme nu.
+// Tid: MBR0 = kartans tid, Sannolikhet/Favoriter = vald timme (ingenting vid en period), ovriga flikar = narmaste hela timme nu.
 // Faltet jamnas ut latt (3x3 tva ganger) - 2,5 km-trycket ar brusigt over fjallen. Linjer var 2, 5 eller 10 hPa (5 forvalt),
 // centra = lokala hogsta/lagsta varden inom ca 300 km (inte vid kanten): bara trycket, blatt = hog, rott = lag.
 const QFF_R2 = "https://modelltittaren.metvyer.workers.dev/r2/qff/";

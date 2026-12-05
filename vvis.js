@@ -12,7 +12,7 @@
 //    nederbord (regn gront, sno blatt, underkylt rott) + MEPS yttemp (air_temperature_0m) i narmaste 2,5 km-ruta:
 //    senaste korningen (orange streckad, aven framat) och aldsta korningen i mepslatest (~1 dygn gammal, svagare).
 //    Hamtas forst nar musen stannat 0,3 s pa en station; cache 5 min per station.
-//  - "VViS − modell" (Karta MBR0): rutorna fargas efter obs minus medlem 0 for det falt som visas (yttemp, temp 2 m,
+//  - "VViS − modell" (MBR0): rutorna fargas efter obs minus medlem 0 for det falt som visas (yttemp, temp 2 m,
 //    daggpunkt eller yttemp − daggpunkt) om kartans tid ligger inom 1 h fran matningen. Inga extra hamtningar.
 // Data ar CC0 (Trafikverket). Namn fran Trafikverket visas alltid escapade.
 const VVIS_URL = "https://modelltittaren.metvyer.workers.dev/vvis";
@@ -25,9 +25,9 @@ const VV_PAR = {
   ty: { namn: "Vägtemp", enh: "°" }, tl: { namn: "Lufttemp", enh: "°" }, td: { namn: "Daggpunkt", enh: "°" },
   dy: { namn: "Vägtemp − daggpunkt", enh: "°" }, s: { namn: "Sikt", enh: " m" }, v: { namn: "Vind", enh: " m/s" },
   vb: { namn: "Byvind (max 30 min)", enh: " m/s" }, nb: { namn: "Nederbördstyp", enh: "" },
-  jmf: { namn: "VViS − modell (Karta MBR0)", enh: "°" },
+  jmf: { namn: "VViS − modell (MBR0)", enh: "°" },
 };
-// VViS-parameter for faltet som visas i Karta MBR0 (bara de som gar att jamfora)
+// VViS-parameter for faltet som visas i MBR0 (bara de som gar att jamfora)
 const VV_JMF = { t0: ["ty", "vägtemp mot modellens yttemp"], t2: ["tl", "lufttemp mot temp 2 m"], td: ["td", "daggpunkt mot daggpunkt 2 m"], spread: ["dy", "vägtemp − daggpunkt mot yttemp − daggpunkt"] };
 const vvMin = t => { const d = new Date(t); return isNaN(d) ? null : (Date.now() - d) / 60e3; };
 function vvHalka(s) {
@@ -57,11 +57,11 @@ function vvDiffFarg(d) {   // obs - modell: blatt = verkligheten kallare, rott =
   return a < 2 ? "#fecaca" : a < 4 ? "#f87171" : "#b91c1c";
 }
 function vvVarde(s, p) { return p === "dy" ? (s.ty != null && s.td != null ? +(s.ty - s.td).toFixed(1) : null) : s[p]; }
-// ---- jamforelse mot Karta MBR0 ----
+// ---- jamforelse mot MBR0 ----
 function vvJmfLage() {   // -> {ok, p (VViS-falt), v (MBR0-falt), text} eller {ok:false, varfor}
-  if (typeof lage === "undefined" || lage !== "m0" || typeof M0F === "undefined") return { ok: false, varfor: "Fungerar i fliken Karta MBR0." };
+  if (typeof lage === "undefined" || lage !== "m0" || typeof M0F === "undefined") return { ok: false, varfor: "Fungerar i fliken MBR0." };
   const j = VV_JMF[M0F.v];
-  if (!j) return { ok: false, varfor: "Välj Yttemperatur 0 m, Temperatur 2 m, Daggpunkt 2 m eller Yttemp minus daggpunkt i Karta MBR0." };
+  if (!j) return { ok: false, varfor: "Välj Yttemperatur 0 m, Temperatur 2 m, Daggpunkt 2 m eller Yttemp minus daggpunkt i MBR0." };
   if (!M0F.data || !M0F.o || M0F.t === null) return { ok: false, varfor: "Modellfältet är inte hämtat än." };
   const kt = M0F.t0 + M0F.t * 3600e3, nu = VV.lista.reduce((m, s) => s.t > m ? s.t : m, ""), dt = nu ? Math.abs(new Date(nu) - kt) / 3600e3 : 99;
   if (dt > 1) return { ok: false, varfor: "Kartans tid ligger " + Math.round(dt) + " h från mätningarna – stega till nu (±1 h)." };

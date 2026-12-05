@@ -1,4 +1,4 @@
-// bris.js - 1/12 kvall: BRIS (MET Norways AI-ensemble) i fliken Sannolikhet, valet "Modell". Global BRI (BR = Brandrisk).
+// bris.js - 1/12 kvall: BRIS (MET Norways AI-ensemble) i fliken Ensemble, valet "Modell". Global BRI (BR = Brandrisk).
 // 50 medlemmar, 6 h-steg till ca +258 h. Marktryck: medel som isobarer, spridning (std mellan medlemmarna) som färg.
 // Nederbörd 6 h: sannolikhet över en gräns eller medel, som färg.
 // PÅ BESTÄLLNING (Jakob 1/12 21:19): inget hämtas förrän någon trycker Hämta tryck / nederbörd / båda. Mellanservern

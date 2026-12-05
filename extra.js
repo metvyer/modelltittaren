@@ -1,7 +1,7 @@
 // ===================================================================
 //  ANDRA MODELLER I METEOGRAMMET (NYTT 21/11 kvall)
 // ===================================================================
-// Knapparna AIFS, MET Nordic och Nowcast ovanfor meteogrammet (fliken Sannolikhet) lagger andra kallor
+// Knapparna AIFS, MET Nordic och Nowcast ovanfor meteogrammet (fliken Ensemble) lagger andra kallor
 // ovanpa MEPS-ensemblen for samma punkt. Webblasaren hamtar sjalv (CORS *), bara for den valda punkten.
 //  AIFS      ECMWF:s AI-modell, ensemble 51 medlemmar (Open-Meteo, gratis for icke-kommersiellt bruk).
 //            Ritas som gront band 10-90 % + gron streckad median.

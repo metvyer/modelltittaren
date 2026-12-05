@@ -1,5 +1,5 @@
 // ===================================================================
-//  OBSERVATIONER (NYTT 30/11, Jakob "Kör (synop)") - fliken Observationer
+//  OBSERVATIONER (NYTT 30/11, Jakob "Kör (synop)") - fliken Obs
 // ===================================================================
 // Kallor direkt fran instituten via mellanservern (/obs): SMHI oppna data (CC BY 4.0), senaste timmen for alla stationer
 // (temperatur, daggpunkt, vind, by, sikt, vader, molnmangd, molnlager, molnbas, tryck, nederbord), och METAR for Norden

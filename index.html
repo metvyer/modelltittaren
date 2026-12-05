@@ -540,7 +540,7 @@ pre.taf[hidden] { display: none; }
 </head>
 <body>
 <div class="testrad" role="note">TESTSIDA – under utveckling, inte för operativt bruk</div>
-<h1>Modelltittaren <small id="underrubrik">Tid-höjd · AROME 2,5 km (MEPS medlem 0)</small> <span class="rubknappar"><button class="sek liten" id="omKnapp" hidden title="Vad finns på sidan?">ℹ Om sidan</button></span></h1>
+<h1>Modelltittaren <small id="underrubrik">Profil · tid-höjd-snitt och skew-T, AROME 2,5 km (MEPS medlem 0)</small> <span class="rubknappar"><button class="sek liten" id="omKnapp" hidden title="Vad finns på sidan?">ℹ Om sidan</button></span></h1>
 <!-- Testskylt: vid start och vid flikbyte, hogst var 30:e minut (24/11) -->
 <!-- 27/11 (Jakob): EN ruta - samma text vid start och nar den kommer igen (vid flikbyte, hogst var 30:e minut) och via "Om sidan".
      Ideladan borttagen. -->
@@ -563,9 +563,9 @@ pre.taf[hidden] { display: none; }
     <p>Här kan du titta på MEPS – både ensemblen och medlem 000 (det-körningen) – i 2,5 km, och en hel del annat.</p>
     <ul>
       <li><b>★ Favoriter</b> – det bästa samlat och lättåtkomligt, förhämtat så att det laddas direkt.</li>
-      <li><b>Punktprognos (tid-höjd)</b> – moln, vind och temperatur över en punkt timme för timme. Klicka i diagrammet så öppnas ett skew-T under.</li>
-      <li><b>Sannolikhet</b> – chansen för byvind, sikt, molnbas m.m. ur ensemblen, och var medlem 000 hamnar jämfört med de andra.</li>
-      <li><b>Karta MBR0</b> – kartfält ur medlem 000 timme för timme.</li>
+      <li><b>Profil</b> – tid-höjd-snitt med moln, vind och temperatur över en punkt timme för timme, och skew-T (klicka i diagrammet).</li>
+      <li><b>Ensemble</b> – sannolikheten för byvind, sikt, molnbas m.m. ur ensemblen, och var medlem 000 hamnar jämfört med de andra.</li>
+      <li><b>MBR0</b> – kartfält ur medlem 000 (det-körningen) timme för timme.</li><li><b>Obs</b> – observationer: SMHI:s stationer, grannländernas synop och METAR.</li>
       <li><b>Satellit och radar</b> – MTG-bilder och radar, met.no med prognos två timmar framåt.</li>
       <li><b>Experiment, Ledskikt och Brandrisk</b> – graupel i kolumnen, radiovågornas brytning och SMHI:s/EFFIS brandriskprognos.</li>
       <li><b>📡 Sändning</b> – visa det du ser för andra, eller följ någon annan. Mottagarna ser din muspekare, det du ritar och skriver, och de fält du väljer.</li>
@@ -578,7 +578,7 @@ pre.taf[hidden] { display: none; }
   </div>
 </div>
 <div class="flikar" role="tablist" aria-label="Vy">
-  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true">Tid-höjd</button><button role="tab" id="flikP" aria-selected="false">Sannolikhet (ensemble)</button><button role="tab" id="flikM0" aria-selected="false" title="Kartfält ur medlem 0 (det-körningen): ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">Karta MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: udda saker att undersöka – först graupel i hela kolumnen (MEPS medlem 0, 2,5 km)">Experiment</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Observationer</button><button role="tab" id="flikFjall" aria-selected="false" title="Fjällvind: MEPS 2,5 km över fjällkedjan – byvind, vind, temperatur och tryck, tvärsnitt med isentroper och lägesanalys (fallvind, blockering, överströmning)">Fjällvind</button><button role="tab" id="flikRymd" aria-selected="false" title="Rymdväder: solen, solvinden, Kp, norrsken och larm">Rymdväder</button><button role="tab" id="flikLjus" aria-selected="false" title="Sol, måne, skymning och uppskattad belysning på marken">Ljus</button><button role="tab" id="flikKlim" aria-selected="false" title="Klimat: statistik ur SMHI:s stationsobservationer (hela historiken) – t.ex. hur låg molnbasen brukar bli vid den här vinden och årstiden">Klimat</button><button role="tab" id="flikTS" aria-selected="false" title="TAF-snitt (Labb): klistra in eller hämta en TAF - den ritas som tid-höjd-bild i stil med PP-mallen, modellen fyller skikt, 0°, isbildning och vind. Dra och skriv om i bilden, spara som PNG eller PowerPoint.">TAF-snitt</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm">TAF</button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button>
+  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true" title="Profil: tid-höjd-snitt och skew-T i en punkt (MEPS medlem 0)">Profil</button><button role="tab" id="flikP" aria-selected="false" title="Ensemble: sannolikheter ur MEPS-ensemblen (30 medlemmar) – byvind, sikt, molnbas, nederbörd m.m.">Ensemble</button><button role="tab" id="flikM0" aria-selected="false" title="MBR0: kartfält ur medlem 0 (det-körningen) – ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: udda saker att undersöka – först graupel i hela kolumnen (MEPS medlem 0, 2,5 km)">Experiment</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Obs</button><button role="tab" id="flikFjall" aria-selected="false" title="Fjällvind: MEPS 2,5 km över fjällkedjan – byvind, vind, temperatur och tryck, tvärsnitt med isentroper och lägesanalys (fallvind, blockering, överströmning)">Fjällvind</button><button role="tab" id="flikRymd" aria-selected="false" title="Rymdväder: solen, solvinden, Kp, norrsken och larm">Rymdväder</button><button role="tab" id="flikLjus" aria-selected="false" title="Sol, måne, skymning och uppskattad belysning på marken">Ljus</button><button role="tab" id="flikKlim" aria-selected="false" title="Klimat: statistik ur SMHI:s stationsobservationer (hela historiken) – t.ex. hur låg molnbasen brukar bli vid den här vinden och årstiden">Klimat</button><button role="tab" id="flikTS" aria-selected="false" title="TAF-snitt (Labb): klistra in eller hämta en TAF - den ritas som tid-höjd-bild i stil med PP-mallen, modellen fyller skikt, 0°, isbildning och vind. Dra och skriv om i bilden, spara som PNG eller PowerPoint.">TAF-snitt</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm">TAF</button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button>
 </div>
 
 <div class="nykorning" id="nyKorning" hidden role="status"></div>
@@ -614,7 +614,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="siffror" aria-pressed="false" title="Värdena som siffror på kartan: av → på (ovanpå färgerna) → bara siffror. Inzoomat syns varje punkt, längre ut blockens högsta (lägsta för sikt/molnbas) värde.">Siffror: av</button>
     <button class="sek liten baraP" id="visaIso" aria-pressed="false" title="Isolinjer: 30 % och 70 % (sannolikhet), eller 32/45 kt och tröskeln (värdeläge)">Isolinjer</button>
     <button class="sek liten" id="kamKnapp" aria-pressed="false" title="Webbkameror (Windy.com) i kartutsnittet. Hovra = bild, klick = kamerans sida.">📷 Kameror</button>
-    <button class="sek liten" id="vvisKnapp" aria-pressed="false" title="Vägväder från Trafikverkets VViS-stationer (vägtemp, luft, daggpunkt, vind, sikt, nederbördstyp, halkrisk). Observationer – gäller nu, inte kartans prognostid.">🛣 Vägväder</button><select id="vvisPar" class="liten" hidden title="Vad stationerna färgas efter. Halkrisk: röd = is/snö rapporterad eller underkylt regn, orange = vägtemp < +0,5 och vägtemp ≤ daggpunkt eller fukt/nederbörd (nu eller inom 3 h), gul = vägtemp ≤ +1 och nära daggpunkten, grön = ingen tydlig risk. VViS − modell: jämför med fältet i Karta MBR0."></select><select id="vvisH" class="liten" hidden title="Hur långt bakåt diagrammet i hovringsrutan visar (stationens mätningar). Modellens yttemp finns bara ca 1 dygn bakåt."><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select>
+    <button class="sek liten" id="vvisKnapp" aria-pressed="false" title="Vägväder från Trafikverkets VViS-stationer (vägtemp, luft, daggpunkt, vind, sikt, nederbördstyp, halkrisk). Observationer – gäller nu, inte kartans prognostid.">🛣 Vägväder</button><select id="vvisPar" class="liten" hidden title="Vad stationerna färgas efter. Halkrisk: röd = is/snö rapporterad eller underkylt regn, orange = vägtemp < +0,5 och vägtemp ≤ daggpunkt eller fukt/nederbörd (nu eller inom 3 h), gul = vägtemp ≤ +1 och nära daggpunkten, grön = ingen tydlig risk. VViS − modell: jämför med fältet i MBR0."></select><select id="vvisH" class="liten" hidden title="Hur långt bakåt diagrammet i hovringsrutan visar (stationens mätningar). Modellens yttemp finns bara ca 1 dygn bakåt."><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select>
     <button class="sek liten" id="konradKnapp" aria-pressed="false">⚡ KONRAD3D</button>
     <select id="terrLage" class="liten" title="Modellterräng – MEPS-modellens egen, utjämnade terräng i 2,5 km-rutor (inte den verkliga): skuggad relief och höjdkurvor ovanpå fälten, eller höjden i färg under fälten. Modellhöjden visas också efter koordinaten när du pekar i kartan."></select>
     <button class="sek liten" id="qffKnapp" aria-pressed="false" title="Isobarer (marktryck QFF, MEPS medlem 0) ovanpå kartan.">〰 Isobarer</button><select id="qffSteg" class="liten" hidden title="Avstånd mellan isobarerna"><option value="2">2 hPa</option><option value="5">5 hPa</option><option value="10">10 hPa</option></select>
@@ -1050,7 +1050,7 @@ pre.taf[hidden] { display: none; }
   <div class="tsRad">
     <label>Flygplats <input id="tsIcao" list="tsIcaoLista" maxlength="4" size="6" placeholder="ESCF" autocomplete="off"></label><datalist id="tsIcaoLista"></datalist>
     <button class="sek" id="tsHamta" title="Hämtar gällande TAF (aviationweather.gov)">Hämta TAF</button>
-    <label title="MEPS medlem 0 i punkten (samma data som Tid-höjd) fyller det TAF:en inte säger: moln ovanför högsta TAF-bas, molntoppar, 0°-nivån, isbildning, vind på höjd och QNH"><input type="checkbox" id="tsModell" checked> Fyll från modellen</label>
+    <label title="MEPS medlem 0 i punkten (samma data som Profil) fyller det TAF:en inte säger: moln ovanför högsta TAF-bas, molntoppar, 0°-nivån, isbildning, vind på höjd och QNH"><input type="checkbox" id="tsModell" checked> Fyll från modellen</label>
   </div>
   <textarea id="tsTaf" rows="5" spellcheck="false" placeholder="Klistra in en TAF, t.ex.&#10;TAF ESCF 050500Z 0506/0606 04010KT 9999 BKN015&#10;TEMPO 0506/0512 2000 -SN BKN005&#10;BECMG 0512/0514 08010KT"></textarea>
   <div class="tsRad"><button id="tsRita">Rita</button>
@@ -1610,7 +1610,7 @@ function korningsLista() {
 // ===================================================================
 //  5/12 (Jakob "Kör"): RESERVKÖRNING. När "senaste" är vald och den nyaste körningen inte svarar (fel eller tidsgräns innan
 //  något alls kommit) markeras den som "svarar inte" i 5 minuter och fliken tar närmast äldre körning direkt. Efter 5 min
-//  provas den nya igen (om man står kvar i fliken och inget annat pågår). Gäller Tid-höjd, Karta MBR0 och Sannolikhet.
+//  provas den nya igen (om man står kvar i fliken och inget annat pågår). Gäller Tid-höjd, MBR0 och Sannolikhet.
 //  Bara när "senaste" är vald - en vald körning hålls. Halvtrasiga körningar (en del kom) byter inte (ingen blandning).
 // ===================================================================
 const TRASIG = {}, TRASIG_MS = 5 * 60e3, RESERV = {};
@@ -1630,7 +1630,7 @@ function reservText(flik, vis) {
   if (!r) return "";
   return "⚠ Körningen " + kortDtg(r.ny) + " svarar inte än – visar " + kortDtg(vis) + ". Provar " + kortDtg(r.ny) + " igen om " + Math.max(1, Math.ceil((r.t + TRASIG_MS - Date.now()) / 60e3)) + " min. ";
 }
-// Körningslistan (Tid-höjd och Karta MBR0): ✓ komplett, ⏳ skrivs fortfarande, – finns inte, ⚠ svarar inte. Kollas när
+// Körningslistan (Tid-höjd och MBR0): ✓ komplett, ⏳ skrivs fortfarande, – finns inte, ⚠ svarar inte. Kollas när
 // listan öppnas (högst var 5:e minut) - ett litet anrop per körning (bara tidsaxeln).
 const KSTAT = {}; let kstatT = 0;
 function korningStatusRita() {
@@ -3082,7 +3082,7 @@ function gomTips() { $("tips").hidden = true; const r = $("tipsRam"); if (r) r.r
 // ===================================================================
 let F = null, tick = null, upptagen = false, koad = false;
 // 22/11: timglas pa fliken Tid-hojd medan en punkt hamtas (hamtningen fortsatter aven i andra flikar)
-function flikTimglas(pa) { const f = $("flikTH"); if (!f) return; f.textContent = "Tid-höjd" + (pa ? " ⏳" : ""); f.title = pa ? "Hämtar en punkt – fortsätter även om du byter flik" : ""; }
+function flikTimglas(pa) { const f = $("flikTH"); if (!f) return; f.textContent = "Profil" + (pa ? " ⏳" : ""); f.title = pa ? "Hämtar en punkt – fortsätter även om du byter flik" : "Profil: tid-höjd-snitt och skew-T i en punkt (MEPS medlem 0)"; }
 const bitTidNyckel = () => baraSkew ? "mt:bitTid:skew" + (visaVatten ? "w" : "") + (visaGraupel ? "r" : "") : "mt:bitTid:" + $("topp").value + (vindLage ? "v" : "");
 function forvantadBitTid() { const v = +lasa(bitTidNyckel()); return v > 0 ? v : baraSkew ? 25 + (visaVatten ? 8 : 0) + (visaGraupel ? 8 : 0) : (+$("topp").value <= 30 ? 28 : 42); }
 function noteraBitTid(s) { const k = bitTidNyckel(), v = +lasa(k); lagra(k, String(v > 0 ? v * 0.6 + s * 0.4 : s)); }
@@ -3586,7 +3586,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
     // NYTT 20/11: Bara skew-T, Molnvatten, Graupel
     $("baraSkew").setAttribute("aria-pressed", String(baraSkew));
     $("baraSkew").addEventListener("click", e => { baraSkew = !baraSkew; lagra("mt:baraSkew", baraSkew ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(baraSkew));
-      status(baraSkew ? "Bara skew-T: Hämta (eller klick på kartan) hämtar temperatur, fukt och vind för skew-T, ett dygn i taget." : "Tid-höjd: Hämta hämtar hela diagrammet igen."); });
+      status(baraSkew ? "Bara skew-T: Hämta (eller klick på kartan) hämtar temperatur, fukt och vind för skew-T, ett dygn i taget." : "Profil: Hämta hämtar hela tid-höjd-diagrammet igen."); });
     for (const [id, nyck] of [["skewVatten", "mt:skewVatten"], ["skewGraupel", "mt:skewGraupel"]]) {
       $(id).setAttribute("aria-pressed", String(id === "skewVatten" ? visaVatten : visaGraupel));
       $(id).addEventListener("click", e => { const pa = e.currentTarget.getAttribute("aria-pressed") !== "true";
@@ -3616,34 +3616,34 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261205-2300"></script>
+<script src="sannolikhet.js?v=20261205-2310"></script>
 <script src="kombo.js?v=20261201-1200"></script>
-<script src="m0karta.js?v=20261205-1420"></script>
+<script src="m0karta.js?v=20261205-2310"></script>
 <script src="taf.js?v=20261201-1545"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261205-2300"></script>
-<script src="bris.js?v=20261203-1030"></script>
+<script src="obs.js?v=20261205-2310"></script>
+<script src="bris.js?v=20261205-2310"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261203-1700"></script>
 <script src="satrgb.js?v=20261204-1455"></script>
-<script src="hav.js?v=20261204-1440"></script>
+<script src="hav.js?v=20261205-2310"></script>
 <script src="kartmeny.js?v=20261204-2030"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261204-1905"></script>
-<script src="extra.js?v=20261122-2140"></script>
+<script src="extra.js?v=20261205-2310"></script>
 <script src="varn.js?v=20261122-0940"></script>
 <script src="omr.js?v=20261123-1115"></script>
 <script src="kam.js?v=20261123-1400"></script>
-<script src="vvis.js?v=20261123-1850"></script>
-<script src="qff.js?v=20261130-1125"></script>
-<script src="bildspel.js?v=20261124-0700"></script>
+<script src="vvis.js?v=20261205-2310"></script>
+<script src="qff.js?v=20261205-2310"></script>
+<script src="bildspel.js?v=20261205-2310"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261201-1250"></script><script src="obsv.js?v=20261204-2100"></script><script src="obslager.js?v=20261204-2125"></script><script src="tafsnitt.js?v=20261205-1915"></script><script src="flikmeny.js?v=20261205-2200"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261205-2310"></script><script src="tafsnitt.js?v=20261205-2310"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

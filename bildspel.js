@@ -1,7 +1,7 @@
 // bildspel.js - NYTT 24/11 (Jakob): FORBEREDDA BILDER / BILDSPEL. Spara vyer i forvag (flik, tid, zoom, ritade linjer,
 // matning, anteckning) och bladdra fram dem - t.ex. under en sandning, da mottagarna far dem i realtid som vanligt.
 // Varje bild sparas som en vy (vyFanga i dela.js), inte som skarmbild: skarp, gar att zooma, och med "senaste korning"
-// byts datat ut mot nyaste korningen men samma GILTIGA TID (Sannolikhet/Favoriter och Karta MBR0).
+// byts datat ut mot nyaste korningen men samma GILTIGA TID (Sannolikhet/Favoriter och MBR0).
 // "Frys korning" = exakt som nar bilden sparades (sa lange met.no har kvar korningen, ca 1 dygn i mepslatest).
 // Lagring: i webblasaren (mt:bildspel). Sander du (ar agare av en sandning) sparas bildspelet ocksa med sandningen
 // i mellanservern (/dela/bilder) och foljer med agarlanken till andra datorer.

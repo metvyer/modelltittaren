@@ -139,7 +139,7 @@ function basForklaring(f, nar, msl) {   // msl = visa valet över mark/över hav
   f.append(sel);
   // 1/12 (Jakob): molnbas över marken (modellens) eller över havet (MSL = bas + modellens markhöjd, terrang.js)
   if (msl && typeof basMsl !== "undefined") {
-    const m = document.createElement("select"); m.title = "Molnbas över modellens mark (AGL) eller över havet (MSL = bas + modellens markhöjd). Gäller värdelägena och Karta MBR0, inte sannolikheten."; m.style.marginLeft = "6px";
+    const m = document.createElement("select"); m.title = "Molnbas över modellens mark (AGL) eller över havet (MSL = bas + modellens markhöjd). Gäller värdelägena och MBR0, inte sannolikheten."; m.style.marginLeft = "6px";
     m.add(new Option("över marken", "nej")); m.add(new Option("över havet (MSL)", "ja")); m.value = basMsl ? "ja" : "nej";
     m.addEventListener("change", async () => { basMsl = m.value === "ja"; lagra("mt:basMsl", m.value); if (basMsl) await terrLadda(); if (nar) nar(); });
     f.append(m);
@@ -815,7 +815,7 @@ async function svAuto() {
         const tx = (L) => L.map(t => "+" + t).join(", ");
         status(ut + ". Saknas i den förhämtade översikten: " + (glapp.length ? tx(glapp) + (idx && idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " finns bara var 3:e timme: " + tx(idx.lang.tider.slice(0, 4)) + " …)" : "") : "") + (sena.length ? (glapp.length ? "; " : "") + tx(sena) + " (förhämtat finns till +" + mx + ")" : "") +
           (!glapp.length && !sena.length ? tx(sakn) + " (förhämtas fortfarande – fylls i av sig själv)" : "") + ". ", "");
-        if (glapp.length || sena.length) { const l = document.createElement("a"); l.href = "#"; l.textContent = "Hämta i fliken Sannolikhet"; l.addEventListener("click", ev => { ev.preventDefault(); bytLage("p"); }); $("pStatus").appendChild(l); }
+        if (glapp.length || sena.length) { const l = document.createElement("a"); l.href = "#"; l.textContent = "Hämta i fliken Ensemble"; l.addEventListener("click", ev => { ev.preventDefault(); bytLage("p"); }); $("pStatus").appendChild(l); }
         else setTimeout(() => { svAutoSenast = ""; SVT = 0; svAuto(); }, 120e3); }
       else status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
   } catch (e) {} finally { svAutoPagar = false; }
@@ -1338,7 +1338,7 @@ async function probVisa() {
   // oversikten - kartan visade bara detaljrutan. Nu laddas den forhamtade oversikten aven da (svAuto gor inget om den saknas).
   if ((vis.length && !aktuell) || (fav && P.detalj && vis.length && !vis.some(r => r.o.s >= 2))) svAuto();   // 1/12: + oversikten saknas i detaljlaget
   if (!vis.length) { svAuto();
-    if (fav) { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; status(b > mx ? "Förhämtat finns till +" + mx + " h – välj en tidigare period (eller använd fliken Sannolikhet)." : "Laddar från den förhämtade översikten …", ""); return; }
+    if (fav) { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; status(b > mx ? "Förhämtat finns till +" + mx + " h – välj en tidigare period (eller använd fliken Ensemble)." : "Laddar från den förhämtade översikten …", ""); return; }
     if (!P.upptagen && !P.fragar) status(kand.length ? "Perioden är inte hämtad – tryck Hämta fält." : "Inget hämtat för " + pa.namn.split(",")[0].toLowerCase() + " i den här körningen – tryck Hämta fält.", ""); return; }
   const utan = [...new Set(vis.flatMap(r => r.utan || []))].sort((x, y) => x - y);
   if (P.m0Auto) setTimeout(() => { const e = $("pStatus"); if (e && !/bara medlem 0/.test(e.textContent)) e.textContent += " Parametern har bara värden för medlem 0 – visar medlem 0."; }, 0);
@@ -1842,9 +1842,9 @@ function favVinter(k) {
   if (!P.detalj && +$("pUppl").value < 4) { $("pUppl").value = "4"; $("pUppl").dispatchEvent(new Event("change")); }
   if (P.detalj) favDetaljAv();   // 25/11: ny favorit avslutar detaljlaget
   komboVal(k); favMarkera();
-  // 23/11: i Favoriter galler samma grans som ovriga favoriter (forhamtat till +36) - langre fram: fliken Sannolikhet
+  // 23/11: i Favoriter galler samma grans som ovriga favoriter (forhamtat till +36) - langre fram: fliken Ensemble
   { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
-    if (b > mx) { status((KOMBO[k] ? KOMBO[k].namn : k) + ": Favoriter går till +" + mx + " h – välj en tidigare period (längre fram: fliken Sannolikhet).", "fel"); P.fragar = true; return; } }
+    if (b > mx) { status((KOMBO[k] ? KOMBO[k].namn : k) + ": Favoriter går till +" + mx + " h – välj en tidigare period (längre fram: fliken Ensemble).", "fel"); P.fragar = true; return; } }
   // 23/11: vinterfalten forhamtas 15/10-31/3 - utanfor sasongen hamtas de fran met.no (och det sags)
   if (!P.detalj && SVIDX && SVIDX.dtg && KOMBO[k] && !KOMBO[k].delar.every(p => (SVIDX.v || []).includes(p)))
     $("favDetaljInfo").textContent = "Vinterfälten förhämtas bara 15 okt–31 mars – nu hämtas de från met.no (tar en stund).";
@@ -1864,7 +1864,7 @@ function favKnappar() {
   const vb_ = $("favVinter"); vb_.textContent = "";
   for (const [k, n] of FAV_VINTER) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.k = k; b.textContent = n;
     setTimeout(() => { if (typeof KOMBO !== "undefined" && KOMBO[k]) b.title = KOMBO[k].text(KOMBO[k].A ? KOMBO[k].A.std : 0, KOMBO[k].B.std) + " – förhämtat 15 okt–31 mars (10 km), annars från met.no när du trycker"; }, 0); b.addEventListener("click", () => favVinter(k)); vb_.appendChild(b); }
-  // 2/12: nederbördstyp - fyra knappar (sannolikhet för typen någon gång i perioden) + MEPS-typkartan i Karta MBR0
+  // 2/12: nederbördstyp - fyra knappar (sannolikhet för typen någon gång i perioden) + MEPS-typkartan i MBR0
   const pt = $("favPtyp"); if (pt) { pt.textContent = "";
     for (const [v, t] of [["ptRegn", "Regn"], ["ptBland", "Snöblandat"], ["ptSno", "Snö"], ["ptUnder", "Underkylt"]]) {
       // 3/12: nederbördstypen finns bara för medlem 0 (det-körningen) -> knapparna visar MBR0, ingen sannolikhet
@@ -1942,7 +1942,7 @@ async function favIn() {
   favSpar = {}; for (const id of FAV_FALT) favSpar[id] = $(id).value;
   const idx = await svIndex();
   const sk = $("favSkylt");
-  if (!idx || !idx.dtg) { sk.textContent = "Den förhämtade översikten finns inte just nu – använd fliken Sannolikhet."; return; }
+  if (!idx || !idx.dtg) { sk.textContent = "Den förhämtade översikten finns inte just nu – använd fliken Ensemble."; return; }
   const kl = idx.skapad ? new Date(idx.skapad) : null;
   sk.innerHTML = "<b>Förhämtat – laddas direkt, inget hämtas från met.no.</b> Byvind, sikt, molnbas" + ((idx.v || []).includes("nb") ? " och nederbörd" : "") + " ur MEPS-ensemblen (30 medlemmar), 5 km" + ((idx.v || []).includes("sno") ? ", vinterfälten (snöfall 5 km, yt-/2 m-temperatur och fukt 10 km)" : "") + ", +0 till +" + Math.max(...idx.tider) + (idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " var 3:e timme i 10 km)" : "") +
     " h, för Sverige, Östersjön, Finland och Baltikum. Körning " + idx.dtg + (kl && !isNaN(kl) ? " (klar " + kl.getUTCHours().toString().padStart(2, "0") + ":" + kl.getUTCMinutes().toString().padStart(2, "0") + "Z)" : "") +
@@ -2027,7 +2027,7 @@ function bytLage(nytt) {
   $("flikTH").setAttribute("aria-selected", String(nytt === "th")); $("flikP").setAttribute("aria-selected", String(nytt === "p" && !fav)); $("flikF").setAttribute("aria-selected", String(fav));
   $("flikTAF").setAttribute("aria-selected", String(nytt === "taf")); $("flikSat").setAttribute("aria-selected", String(nytt === "sat")); $("flikRad").setAttribute("aria-selected", String(nytt === "rad")); $("vyObs").hidden = nytt !== "sat" && nytt !== "rad"; $("flikM0").setAttribute("aria-selected", String(nytt === "m0"));
   $("vyTH").hidden = nytt !== "th"; $("vyP").hidden = nytt !== "p"; $("vyTAF").hidden = nytt !== "taf"; $("vyM0").hidden = nytt !== "m0";
-  $("underrubrik").textContent = nytt === "exp" ? "Experiment · graupel i hela kolumnen (MEPS medlem 0, 2,5 km)" : nytt === "sat" ? "Satellit · MTG (EUMETSAT), var 10:e minut" : nytt === "rad" ? "Radar · SMHI eller met.no, var 5:e minut (met.no med prognos)" : nytt === "m0" ? "Karta MBR0 · AROME 2,5 km (MEPS medlem 0 = SMHI:s MEPS MBR000), fält i färg + linjer" : nytt === "taf" ? "TAF-bevakning · grön/gul/röd per timme, METAR och larm" : fav ? "Favoriter · förhämtad ensemble, laddas direkt" : nytt === "p" ? "Sannolikhet · MEPS-ensemblen 2,5 km (30 medlemmar)" : "Tid-höjd · AROME 2,5 km (MEPS medlem 0)";
+  $("underrubrik").textContent = nytt === "exp" ? "Experiment · graupel i hela kolumnen (MEPS medlem 0, 2,5 km)" : nytt === "sat" ? "Satellit · MTG (EUMETSAT), var 10:e minut" : nytt === "rad" ? "Radar · SMHI eller met.no, var 5:e minut (met.no med prognos)" : nytt === "m0" ? "MBR0 · kartfält ur AROME 2,5 km (MEPS medlem 0 = SMHI:s MEPS MBR000), fält i färg + linjer" : nytt === "taf" ? "TAF-bevakning · grön/gul/röd per timme, METAR och larm" : fav ? "Favoriter · förhämtad ensemble, laddas direkt" : nytt === "p" ? "Ensemble · sannolikhet ur MEPS-ensemblen 2,5 km (30 medlemmar)" : "Profil · tid-höjd-snitt och skew-T, AROME 2,5 km (MEPS medlem 0)";
   if (nytt === "taf" && typeof tafIn === "function") setTimeout(tafIn, 0);
   if (typeof obsLage === "function") setTimeout(() => obsLage(nytt), 0);   // 21/11 kvall
   if (typeof expLage === "function") setTimeout(() => expLage(nytt), 0);   // 22/11: Experiment

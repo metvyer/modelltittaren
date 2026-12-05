@@ -5,7 +5,7 @@
 //   - höjdskalan som i mallen: lika avstånd mellan mark, 200, 500, 1000, 1600, 3300 ft, FL100, FL160, FL330
 //   - TAF-objekt: moln (mängd/bas, "B/005"), VV, sikt i km (9999 -> ">10"), väder (snö, regn, dugg, skurar, åska, dimma),
 //     färg per TEMPO/PROB-grupp (svart = huvudförloppet), T-markeringar på tidsraden, vind och QNH under
-//   - modellobjekt (MEPS medlem 0 i punkten, samma data som Tid-höjd): moln ovanför högsta TAF-bas, molntoppar,
+//   - modellobjekt (MEPS medlem 0 i punkten, samma data som Profil): moln ovanför högsta TAF-bas, molntoppar,
 //     0°-nivån, isbildning (met.no:s isbildningsindex), vind på höjd. TAF:en vinner nedanför högsta TAF-bas.
 // Redigering: alla objekt kan dras, dubbelklick på en text skriver om den, "Lägg till" ger fria symboler, Delete tar bort.
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
@@ -135,7 +135,7 @@ async function tsModell(lat, lon) {
   const sel = $("punkt"), i = PUNKTER.findIndex(p => Math.abs(p[2] - lat) < 0.01 && Math.abs(p[3] - lon) < 0.01);
   if (i >= 0) sel.value = String(i); else { sel.value = "egen"; $("lat").value = lat.toFixed(4); $("lon").value = lon.toFixed(4); }
   if (i >= 0 && typeof sattPunkt === "function") sattPunkt();
-  tsStatus("Hämtar modelldata (MEPS medlem 0) för punkten – samma som Tid-höjd …");
+  tsStatus("Hämtar modelldata (MEPS medlem 0) för punkten – samma som Profil …");
   for (let k = 0; k < 60 && typeof upptagen !== "undefined" && upptagen; k++) await new Promise(r_ => setTimeout(r_, 1000));
   try { await hamtaAllt(); } catch (e) {}
   TS.mT = Date.now(); return har();
@@ -560,7 +560,7 @@ async function tsKor() {
     const ok = await tsModell(TS.plats.lat, TS.plats.lon);
     if (ok && TS.T === T) { TS.mOK = true; const tack = [...Array(Math.round((T.till - T.fran) / 3600e3))].map((_, h) => tsMi(T.fran + h * 3600e3)).filter(i => i >= 0).length;
       tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar). Dra i objekten, dubbelklicka på texter för att skriva om."); }
-    else tsStatus("Ritat efter TAF:en. Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Tid-höjd." : "okänd position för " + T.icao + "."));
+    else tsStatus("Ritat efter TAF:en. Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + "."));
   } else tsStatus("Ritat efter TAF:en" + (TS.modell ? " (okänd position för " + T.icao + " – ingen modell)" : "") + ". Dra i objekten, dubbelklicka på texter för att skriva om.");
 }
 function tsLage(nytt) {

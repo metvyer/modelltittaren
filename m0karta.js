@@ -10,7 +10,7 @@
 
 const PAL_SEK = ["#dbeafe", "#93c5fd", "#fde68a", "#fbbf24", "#f97316", "#dc2626", "#9f1239", "#581c87"];
 const PAL_TEMP = ["#312e81", "#1d4ed8", "#3b82f6", "#93c5fd", "#e0f2fe", "#fef3c7", "#fdba74", "#f97316", "#dc2626", "#7f1d1d"];
-// 2/12: nederbördstyp (MEPS precipitation_type) - samma färger i Karta MBR0, Favoriter och Sannolikhet
+// 2/12: nederbördstyp (MEPS precipitation_type) - samma färger i MBR0, Favoriter och Sannolikhet
 const PTYP_NAMN = ["duggregn", "regn", "snöblandat", "snö", "underkylt duggregn", "underkylt regn", "graupel/iskorn", "hagel"];
 const PTYP_FARG = ["#86efac", "#16a34a", "#a855f7", "#2563eb", "#fb923c", "#dc2626", "#06b6d4", "#111827"];
 const PAL_MOLN = ["#f1f5f9", "#cbd5e1", "#94a3b8", "#64748b", "#475569", "#334155"];

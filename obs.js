@@ -433,7 +433,7 @@ function obsFyllForkl() {
 })();
 
 // ===================================================================
-//  LEGEND I KARTAN (NYTT 21/11 kvall) - fliken Sannolikhet och Karta m0
+//  LEGEND I KARTAN (NYTT 21/11 kvall) - fliken Ensemble och Karta m0
 // ===================================================================
 // Fargrutorna fran forklaringen under kartan (pForkl / m0Forkl) visas aven inne i kartan, staende vid
 // vansterkanten, hogsta vardet overst. Fast i kartramen - foljer inte med nar man zoomar eller flyttar.

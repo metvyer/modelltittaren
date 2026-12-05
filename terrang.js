@@ -4,7 +4,7 @@
 //  aldrig från met.no. surface_geopotential / 9,80665 = meter; land_area_fraction i procent.
 //  1) skuggad relief ovanpå fälten (svag)   2) höjdkurvor   3) höjd i färg (under fälten)
 //  4) modellhöjd i kartans koordinatruta     5) modell mot verklig höjd (stationer, flygplatser, punktprognos)
-//  6) molnbas över havet (MSL) som val i värdelägena (Sannolikhet/Favoriter) och Karta MBR0
+//  6) molnbas över havet (MSL) som val i värdelägena (Sannolikhet/Favoriter) och MBR0
 // ===================================================================
 const TERR = { h: null, l: null, nx: 949, ny: 1069, lofte: null, relief: null, farg: null, kurvor: null };
 const TERR_LAGEN = [["av", "⛰ Modellterräng: av"], ["relief", "⛰ Modellterräng: relief"], ["kurvor", "⛰ Modellterräng: höjdkurvor"], ["relkur", "⛰ Modellterräng: relief + kurvor"], ["farg", "⛰ Modellterräng: höjd i färg"]];

@@ -1,7 +1,7 @@
 // ===================================================================
 //  OBSERVATIONSLAGRET (4/12, Jakob "Kör") - "🌡 Observationer" i Lager ▾ på kartorna i alla flikar utom Observationer
 // ===================================================================
-// Samma data och stationsplott som fliken Observationer (obsv.js: obvStationer, obvPlott, obvText), men som lager ovanpå
+// Samma data och stationsplott som fliken Obs (obsv.js: obvStationer, obvPlott, obvText), men som lager ovanpå
 // kartan i de andra flikarna. Konfigurationer: Full, Flyg, Temperatur, Vind, Egen (kryssa i fälten själv).
 // Krockar: varje fält har en fast plats runt stationen (obvPlott), och stationer gallras så att plottarna inte överlappar -
 // rutan per station blir större ju fler fält som är tända. METAR först, sedan stationer med flest värden. Zooma in = fler.
