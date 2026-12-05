@@ -460,6 +460,13 @@ function kartLegend() {
       if (sv) { const k = sv.cloneNode(true); k.setAttribute("width", 20); k.style.margin = "0"; d.append(k); }
       d.append(sp.textContent.replace(/^Linjer:\s*/, "").trim()); L.appendChild(d); }
   }
+  // 5/12 (Jakob): [Byt skala] längst ner när parametern har valbara färgskalor (molnbas, byvind) - stegar till nästa
+  // skala via samma val som under kartan (så att allt annat - sparande, omritning - sker som vanligt)
+  const sv = kalla ? kalla.querySelector("select.skalaVal") : null;
+  if (sv && sv.options.length > 1) { const nasta = sv.options[(sv.selectedIndex + 1) % sv.options.length], k = document.createElement("button");
+    k.className = "legSkala"; k.type = "button"; k.textContent = "Byt skala ▸"; k.title = "Nu: " + sv.options[sv.selectedIndex].text + "\nNästa: " + nasta.text;
+    k.addEventListener("click", e => { e.stopPropagation(); sv.value = nasta.value; sv.dispatchEvent(new Event("change")); });
+    L.appendChild(k); }
   L.hidden = false;
   // 22/11: strax under rutan med tid och parameter (uppe till vanster), annars overst
   const kt = lage === "m0" ? $("kartTidM0") : $("kartTid"), synlig = kt && kt.textContent && getComputedStyle(kt).display !== "none";

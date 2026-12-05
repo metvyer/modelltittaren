@@ -133,7 +133,7 @@ const basEtiketter = () => { const { gr } = basSkala(); return gr.map((g, i) => 
 function basForklaring(f, nar, msl) {   // msl = visa valet över mark/över havet (1/12)
   const sk = basSkala(), et = basEtiketter(), rub = document.createElement("span"); rub.textContent = "Molnbas (hft):"; rub.style.fontWeight = "700"; f.append(rub);
   sk.f.forEach((c, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = c; sp.append(r, et[i]); f.append(sp); });
-  const sel = document.createElement("select"); sel.title = "Välj färgskala för molnbas (gäller alla flikar)"; sel.style.marginLeft = "6px";
+  const sel = document.createElement("select"); sel.className = "skalaVal"; sel.title = "Välj färgskala för molnbas (gäller alla flikar)"; sel.style.marginLeft = "6px";
   for (const [k, s] of Object.entries(BAS_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = basSkalaNamn();
   sel.addEventListener("change", () => { lagra("mt:basSkala", sel.value); if (typeof m0BasSkala === "function") m0BasSkala(); if (nar) nar(); });
   f.append(sel);
@@ -161,7 +161,7 @@ const bySkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:bySk
 function bySkalaSatt() { const s = BY_SKALOR[bySkalaNamn()]; VKLASS.by = s.gr; VPAL.by = s.f; }
 bySkalaSatt();
 function byForklaringVal(f, nar) {
-  const sel = document.createElement("select"); sel.title = "Välj färgskala för byvind (gäller Sannolikhet och Favoriter)"; sel.style.marginLeft = "6px";
+  const sel = document.createElement("select"); sel.className = "skalaVal"; sel.title = "Välj färgskala för byvind (gäller Sannolikhet och Favoriter)"; sel.style.marginLeft = "6px";
   for (const [k, s] of Object.entries(BY_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = bySkalaNamn();
   sel.addEventListener("change", () => { lagra("mt:bySkala", sel.value); bySkalaSatt(); if (nar) nar(); });
   f.append(sel);
