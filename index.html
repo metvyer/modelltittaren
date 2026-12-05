@@ -340,6 +340,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .tidslinje span.per { box-shadow: inset 0 5px 0 var(--fg), inset 0 -5px 0 var(--fg); background-color: color-mix(in srgb, var(--fg) 25%, transparent); }
 .tidslinje span.har.per { background: var(--acc); }
 .tidsvald { position: relative; height: 18px; }
+.sumrad { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 4px 0 0 46px; font-size: 13px; } .sumrad[hidden] { display: none; } .sumrad button[aria-pressed="true"] { background: var(--acc); color: var(--accfg); border-color: var(--acc); } .sumsep { color: var(--dim); margin: 0 2px; }
 .tidsvald span { position: absolute; bottom: 1px; transform: translateX(-50%); white-space: nowrap; font-size: 12.5px; font-weight: 700; color: var(--fg); background: var(--panel); padding: 0 4px; border: 1px solid var(--fg); border-radius: 4px; line-height: 15px; }
 .kartram { position: relative; }
 /* 21/11 kvall: prognosskylt + rod ram (radar met.no) och legend i kartan (sannolikhet, Karta m0) - fasta, foljer inte zoom */
@@ -644,6 +645,10 @@ pre.taf[hidden] { display: none; }
     <div class="tidsmitt"><div class="tidsvald" id="tidsVald"></div><div class="tidslinje" id="tidslinje" title="Klicka på en timme för att flytta perioden dit"></div><div class="tidsetiketter" id="tidsEtiketter"></div></div>
     <button class="sek" id="tFram" title="Framåt (högerpil)">▶</button>
   </div>
+  <div class="baraP sumrad" id="sumRad" hidden title="Nederbörd och snö räknas ur den ackumulerade mängden: en summa över hur många timmar som helst kräver bara två fält (början och slutet) – lika snabbt som en timme.">Summa:
+    <button class="sek liten" data-h="1">1 h</button><button class="sek liten" data-h="3">3 h</button><button class="sek liten" data-h="6">6 h</button><button class="sek liten" data-h="12">12 h</button><button class="sek liten" data-h="24">24 h</button>
+    <span class="sumsep">·</span><button class="sek liten" data-h="dygn" title="Klimatdygnet 06–06 UTC (som SMHI:s dygnsnederbörd). Tryck igen = nästa dygn. ◀ ▶ stegar ett dygn i taget.">Dygn 06–06</button><button class="sek liten" data-h="nu" title="Summan börjar nu och slutar där perioden slutar">Från nu</button>
+    <span class="dim xst" id="sumInfo"></span></div>
   <div class="baraP pkontroller troskrad" id="troskRad"></div>
   <div class="baraP tidsforkl"><span><i style="background:var(--acc)"></i>hämtad för området</span><span><i style="background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--grid) 60%, transparent) 0 3px, transparent 3px 6px);border:1px solid var(--line)"></i>ej hämtad</span><span><i style="box-shadow:inset 0 3px 0 var(--fg),inset 0 -3px 0 var(--fg)"></i>vald period</span><span>← → stegar</span></div>
   <div class="kartforklaring baraTH">
@@ -766,6 +771,7 @@ pre.taf[hidden] { display: none; }
 <div id="vyM0" hidden>
   <div class="pkontroller">
     <div class="falt"><label for="m0Param">Fält i färg</label><select id="m0Param"></select></div>
+    <div class="falt" id="m0AckFalt" hidden><label for="m0Ack">Nederbörd</label><div class="rad"><select id="m0Ack" title="Ackumulerat: summan över de senaste N timmarna fram till vald tid. Bara två fält hämtas (början och slutet), så 24 h går lika fort som 1 h."><option value="1">per timme</option><option value="3">summa 3 h</option><option value="6">summa 6 h</option><option value="12">summa 12 h</option><option value="24">summa 24 h</option></select> <span class="dim xst" id="m0AckInfo"></span></div></div>
     <div class="falt"><label for="m0Linjer">Linjer ovanpå</label><select id="m0Linjer"></select></div>
   </div>
   <div class="m0isorad" id="m0IsoRad" hidden><span class="dim">Linjer:</span> <span class="chips" id="m0IsoChips" title="Tänd eller släck varje linje"></span>
@@ -3593,9 +3599,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261205-1310"></script>
+<script src="sannolikhet.js?v=20261205-1420"></script>
 <script src="kombo.js?v=20261201-1200"></script>
-<script src="m0karta.js?v=20261205-0930"></script>
+<script src="m0karta.js?v=20261205-1420"></script>
 <script src="taf.js?v=20261201-1545"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>

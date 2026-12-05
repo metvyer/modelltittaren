@@ -1107,8 +1107,40 @@ function ritaKartTid() {
   const vadK = K ? K.namn + ": " + K.text(komboA(), komboB()) : vad;
   e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
 }
+// 5/12 (Jakob "Kör"): SUMMA-SNABBVAL för nederbörd och snö (agg "summa") under tidslinjen. En summa = ack(slut) - ack(start),
+// så 24 h kostar lika lite som 1 h. Fönstret slutar vid periodens slut (Till); ◀ ▶ flyttar hela fönstret (Steg 1 h).
+// Dygn 06–06 = klimatdygnet (nästa dygn vid nytt tryck, Steg = periodens längd). Från nu = summan börjar nu.
+function sumRita() {
+  const r = $("sumRad"); if (!r) return; const pa = PPARAM[$("pParam").value];
+  r.hidden = !(lage === "p" && pa && pa.agg === "summa" && P.dtg && !(typeof komboAktiv === "function" && komboAktiv()));
+  if (r.hidden) return;
+  let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a]; const L = b - a + 1, bas = dtgDatum(P.dtg).getTime();
+  const slut = new Date(bas + b * 3600e3), dygn = L === 24 && slut.getUTCHours() === 6;
+  for (const k of r.querySelectorAll("button")) k.setAttribute("aria-pressed", String(k.dataset.h === "dygn" ? dygn : k.dataset.h === "nu" ? false : +k.dataset.h === L && !dygn));
+  // det som faktiskt räknas (efter +36 i Favoriter bara var 3:e timme - start/slut flyttas dit)
+  const pt = periodTimmar(), b2 = pt.lista[pt.lista.length - 1], fr = pt.lista.length > 1 ? pt.lista[0] : a - 1;
+  const st = new Date(bas + fr * 3600e3), sl = new Date(bas + b2 * 3600e3), f = d => VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z";
+  $("sumInfo").textContent = L > 1 ? "summa " + f(st) + " – " + f(sl) + " (" + (b2 - fr) + " h)" : "";
+}
+function sumVal(h) {
+  let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
+  const bas = dtgDatum(P.dtg).getTime(), nu = Math.max(0, Math.round((Date.now() - bas) / 3600e3)), max = fav && SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : ENS_TIDER - 1;
+  if (h === "dygn") {   // dygnet som perioden börjar i (eller nästa dygn om ett dygn redan är valt)
+    const tim = s => new Date(bas + s * 3600e3).getUTCHours(), arDygn = b - a + 1 === 24 && tim(b) === 6;
+    let s;
+    if (arDygn) s = b;
+    else { s = a - 1; while (s > 0 && tim(s) !== 6) s--; if (tim(s) !== 6) { s = Math.max(0, a - 1); while (tim(s) !== 6) s++; } }
+    if (s + 24 > max) { $("sumInfo").textContent = "nästa dygn går utanför " + (fav ? "det förhämtade (+" + max + " h)" : "körningen"); return; }
+    a = s + 1; b = s + 24; $("pSteg").value = "per";
+  } else if (h === "nu") { a = Math.min(nu + 1, max); if (b < a) b = Math.min(max, a + 5); }
+  else { const L = +h; if (a === b && L > 1) b = Math.min(max, a + L - 1); a = Math.max(L > 1 ? 1 : 0, b - L + 1); if (L > 1 && b - a + 1 < L) b = Math.min(max, a + L - 1); if ($("pSteg").value === "per") $("pSteg").value = "1"; }
+  // efter +36 i Favoriter: slut och start (a-1) på 3-timmarstider, så att längden blir den valda
+  if (fav && SVIDX && SVIDX.lang) { const G = Math.min(...SVIDX.lang.tider) - 3; if (b > G && b % 3) b -= b % 3; if (a - 1 > G && (a - 1) % 3) a -= (a - 1) % 3; }
+  if (b < a) b = a;
+  $("pFran").value = a; $("pTill").value = b; probVisa(); autoHamta();
+}
 function ritaTidslinje() {
-  ritaKartTid();
+  ritaKartTid(); sumRita();
   const el = $("tidslinje"), et = $("tidsEtiketter"); if (!el) return;
   const o = berakna(); let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
   // vald tid/period skriven ovanfor markeringen
@@ -2068,13 +2100,19 @@ function bytLage(nytt) {
   // En enda timme (Fran = Till) flyttas en timme i taget och forblir en enda timme.
   // Steg: "per" = periodens langd, annars valt antal timmar.
   const flytta = r => { const a = Math.min(+$("pFran").value, +$("pTill").value), L = Math.abs(+$("pTill").value - +$("pFran").value),
-    sv = $("pSteg").value, steg = sv === "per" ? Math.max(1, L) : +sv, na = favSnapp(a + r * steg, r);
+    sv = $("pSteg").value, steg = sv === "per" ? Math.max(1, L) : +sv;
+    // 5/12: summa (nederbörd/snö) efter +36 i Favoriter - flytta slutet till nästa 3-timmarstid och behåll längden
+    if (PPARAM[$("pParam").value].agg === "summa" && fav && SVIDX && SVIDX.lang && L > 0) { const G = Math.min(...SVIDX.lang.tider) - 3; let nb = a + L + r * steg;
+      if (nb > G && nb % 3) nb = r > 0 ? nb + 3 - nb % 3 : nb - nb % 3; let nf = nb - L; if (nf - 1 > G && (nf - 1) % 3) nf -= (nf - 1) % 3;
+      if (nf < 0 || nb > ENS_TIDER - 1) return; $("pFran").value = nf; $("pTill").value = nb; probVisa(); autoHamta(); return; }
+    const na = favSnapp(a + r * steg, r);
     if (na < 0 || na + L > ENS_TIDER - 1) return; $("pFran").value = na; $("pTill").value = na + L; probVisa(); autoHamta(); };
   $("pAuto").checked = lasa("mt:pAuto") !== "nej";
   $("pAuto").addEventListener("change", () => lagra("mt:pAuto", $("pAuto").checked ? "ja" : "nej"));
   $("pBak").addEventListener("click", () => flytta(-1)); $("pFram").addEventListener("click", () => flytta(1));
   // Tidslinjen och stegknapparna under kartan, piltangenterna (inte nar man skriver i ett falt)
   $("tBak").addEventListener("click", () => flytta(-1)); $("tFram").addEventListener("click", () => flytta(1));
+  for (const k of $("sumRad") ? $("sumRad").querySelectorAll("button") : []) k.addEventListener("click", () => { if (P.dtg) sumVal(k.dataset.h); });   // 5/12: summa-snabbval
   $("tidslinje").addEventListener("pointerdown", tidslinjeNer);
   $("tidslinje").addEventListener("pointermove", tidslinjeDra);
   $("tidslinje").addEventListener("pointerup", tidslinjeUpp);

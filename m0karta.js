@@ -133,6 +133,7 @@ function m0Omrade() {   // hela den forhamtade rutan (samma som Favoriter), var 
 }
 // 22/11: tid och parameter uppe till vanster i kartan (som i Sannolikhet)
 function m0KartTid() {
+  if (typeof m0AckVisa === "function") setTimeout(m0AckVisa, 0);
   const e = $("kartTidM0"); if (!e) return; e.textContent = "";
   if (!M0F.t0) return;
   const d = new Date(M0F.t0 + M0F.t * 3600e3); e.textContent = VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z (+" + M0F.t + ")";
@@ -168,18 +169,30 @@ function m0NivIndex(pa) {
   }
   return pa.niv === undefined ? 0 : pa.niv;
 }
+// 5/12 (Jakob "Kör"): ACKUMULERAT 3/6/12/24 h för nederbörd, regn, snö och graupel - bara två fält (början och slutet).
+// Skalorna byts till summa-klasser, enheten blir mm/Nh. Vid t < N räknas från +0.
+let M0_ACK = [1, 3, 6, 12, 24].includes(+lasa("mt:m0Ack")) ? +lasa("mt:m0Ack") : 1;
+const M0_ACKKLASS = { 3: [0.2, 0.5, 1, 2, 5, 10], 6: [0.5, 1, 2, 5, 10, 20], 12: [0.5, 1, 2, 5, 10, 20, 40], 24: [1, 2, 5, 10, 20, 40, 60] };
+function m0AckSatt() {
+  for (const k in M0P) { const pa = M0P[k]; if (!pa.diff) continue; if (!pa.klass0) { pa.klass0 = pa.klass; pa.iso0 = pa.iso; }
+    pa.klass = M0_ACK === 1 ? pa.klass0 : k === "graupel" ? pa.klass0.map(x => +(x * Math.sqrt(M0_ACK)).toFixed(2)) : M0_ACKKLASS[M0_ACK];
+    pa.iso = M0_ACK === 1 ? pa.iso0 : [pa.klass[1], pa.klass[3]].filter(x => x !== undefined);
+    pa.enh = M0_ACK === 1 ? "mm/h" : "mm/" + M0_ACK + "h"; }
+}
+m0AckSatt();
 // Ett falt for en timme: Float32Array i visningsenheten
 // 30/11: hela modellomradet var 5 km (for falt med hela: true, t.ex. isbildningen)
 function m0Hela() { const s = M0_S, y1 = Math.floor((KY - 1) / s) * s, x1 = Math.floor((KX - 1) / s) * s; return { y0: 0, y1, x0: 0, x1, s, ny: y1 / s + 1, nx: x1 / s + 1 }; }
 async function m0Falt(v, t) {
-  const pa = M0P[v], o = pa.hela ? m0Hela() : m0Omrade(), nyckel = [M0F.dtg, v, t, o.y0, o.y1, o.x0, o.x1].join(":");
+  const pa = M0P[v], o = pa.hela ? m0Hela() : m0Omrade(), nyckel = [M0F.dtg, v + (pa.diff && M0_ACK > 1 ? "@" + M0_ACK : ""), t, o.y0, o.y1, o.x0, o.x1].join(":");
   if (m0Cache.has(nyckel)) return { d: m0Cache.get(nyckel), o, nyckel };
   const ni = m0NivIndex(pa); if (ni === -1) throw new Error("tryckytan finns inte");
   const rum = (ni === null ? "" : "[" + ni + "]") + "[" + o.y0 + ":" + o.s + ":" + o.y1 + "][" + o.x0 + ":" + o.s + ":" + o.x1 + "]", n = o.ny * o.nx;
-  const hamtaVar = async (vn, ta, tb) => {   // binart (.dods), annars text
-    const fraga = enc(vn + "[" + ta + ":1:" + tb + "]" + rum);
+  const hamtaVar = async (vn, ta, tb, st = 1) => {   // binart (.dods), annars text. st = steg (5/12: ackumulerat = bara ta och tb)
+    if (tb <= ta) st = 1; else if ((tb - ta) % st) st = 1;
+    const fraga = enc(vn + "[" + ta + ":" + st + ":" + tb + "]" + rum);
     let res = await hamta(BAS + FIL(M0F.dtg) + ".dods?" + fraga, true, true), raa = null;
-    if (res.st === 200 && res.buf && typeof lasDods === "function") raa = lasDods(res.buf, n * (tb - ta + 1));
+    if (res.st === 200 && res.buf && typeof lasDods === "function") raa = lasDods(res.buf, n * ((tb - ta) / st + 1));
     if (!raa) { res = await hamta(BAS + FIL(M0F.dtg) + ".ascii?" + fraga); if (res.st !== 200) throw new Error("svar " + res.st); raa = tolka(res.txt)[vn]; }
     if (!raa || raa.length < n) throw new Error("oväntat svar"); return raa;
   };
@@ -189,8 +202,8 @@ async function m0Falt(v, t) {
     const nk = v2 => [M0F.dtg, v2, t, o.y0, o.y1, o.x0, o.x1].join(":"); m0Cache.set(nk("isb"), d); m0Cache.set(nk("isbFL"), fl);
     return { d: v === "isbFL" ? fl : d, o, nyckel }; }
   if (pa.diff) {   // ackumulerat -> mangd senaste timmen
-    const ta = Math.max(0, t - 1), raa = await hamtaVar(pa.var, ta, t);
-    for (let i = 0; i < n; i++) { const a = raa[i], b = raa[raa.length > n ? n + i : i]; d[i] = t === 0 ? 0 : isFinite(a) && isFinite(b) ? Math.max(0, pa.konv(b - a)) : NaN; }
+    const ta = Math.max(0, t - M0_ACK), raa = await hamtaVar(pa.var, ta, t, Math.max(1, t - ta)), sist = raa.length - n;
+    for (let i = 0; i < n; i++) { const a = raa[i], b = raa[sist + i]; d[i] = t === 0 ? 0 : isFinite(a) && isFinite(b) ? Math.max(0, pa.konv(b - a)) : NaN; }
   } else if (Array.isArray(pa.var)) {
     const L = []; for (const vn of pa.var) L.push(await hamtaVar(vn, t, t));
     for (let i = 0; i < n; i++) {
@@ -384,6 +397,8 @@ function m0Tips(e) {
 function m0Stega(d) { if (M0F.t === null) return; M0F.t = Math.max(0, Math.min(M0F.nt - 1, M0F.t + d)); m0Uppdatera(); }
 function m0In() { m0Uppdatera(); }
 
+function m0AckVisa() { const e = $("m0AckFalt"); if (!e) return; const pa = M0P[M0F.v], pb = M0P[M0F.v2]; e.hidden = !((pa && pa.diff) || (pb && pb.diff));
+  const i = $("m0AckInfo"); if (i) i.textContent = M0_ACK > 1 && M0F.t0 && M0F.t !== null ? "summa " + p2(new Date(M0F.t0 + Math.max(0, M0F.t - M0_ACK) * 3600e3).getUTCHours()) + "–" + p2(new Date(M0F.t0 + M0F.t * 3600e3).getUTCHours()) + "Z" + (M0F.t < M0_ACK ? " (från +0)" : "") : ""; }
 (function m0Init() {
   const fyll = (sel, medIngen) => { if (medIngen) sel.add(new Option("– inga linjer –", ""));
     const grp = {}; for (const k in M0P) { const g = M0P[k].g; if (!grp[g]) { grp[g] = document.createElement("optgroup"); grp[g].label = g; sel.appendChild(grp[g]); }
@@ -395,8 +410,9 @@ function m0In() { m0Uppdatera(); }
       lagra("mt:m0Tr:" + lv, v.join(";")); m0Rita(); m0Forklaring(); }, 400); };
     $("m0Tr1").addEventListener("input", tr); $("m0Tr2").addEventListener("input", tr); }
   $("m0Param").value = M0F.v; $("m0Linjer").value = M0F.v2;
-  $("m0Param").addEventListener("change", () => { M0F.v = $("m0Param").value; lagra("mt:m0Param", M0F.v); m0Uppdatera(); });
-  $("m0Linjer").addEventListener("change", () => { M0F.v2 = $("m0Linjer").value; lagra("mt:m0Linje", M0F.v2); m0Uppdatera(); });
+  $("m0Param").addEventListener("change", () => { M0F.v = $("m0Param").value; lagra("mt:m0Param", M0F.v); m0AckVisa(); m0Uppdatera(); });
+  if ($("m0Ack")) { $("m0Ack").value = String(M0_ACK); $("m0Ack").addEventListener("change", () => { M0_ACK = +$("m0Ack").value; lagra("mt:m0Ack", String(M0_ACK)); m0AckSatt(); M0F.data = M0F.data2 = null; if (typeof m0Forklaring === "function") m0Forklaring(); m0Uppdatera(); }); m0AckVisa(); }
+  $("m0Linjer").addEventListener("change", () => { setTimeout(m0AckVisa, 0); M0F.v2 = $("m0Linjer").value; lagra("mt:m0Linje", M0F.v2); m0Uppdatera(); });
   $("m0Bak").addEventListener("click", () => m0Stega(-1)); $("m0Fram").addEventListener("click", () => m0Stega(1));
   $("m0Nu").addEventListener("click", () => { if (M0F.t0) { M0F.t = Math.round((Date.now() - M0F.t0) / 3600e3); m0Stega(0); } });
   let tim = 0; $("m0Reglage").addEventListener("input", () => { M0F.t = +$("m0Reglage").value; $("m0Tid").textContent = m0TidText(M0F.t); m0KartTid(); clearTimeout(tim); tim = setTimeout(m0Uppdatera, 250); });
