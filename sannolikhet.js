@@ -1905,6 +1905,13 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
       if (document.activeElement !== i) i.value = vald ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", vald && !FAV_KNAPPAR[v].includes(tr)); }); }
   document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && b.dataset.m0 === $("pParam").value)));
   favLinjeRad();
+  // 5/12 kväll (Jakob): MBR0-linjen som egen rad under trösklarna i den utfällda ensemble-raden, och vald parameters rad
+  // markerad (ljus bakgrund) medan övriga rader tonas ner
+  { const lr = $("favLinjeRad"), oppen = !kb && sann ? $("pParam").value : "", ut = oppen && document.querySelector('#favPanel [data-ensut="' + oppen + '"]');
+    if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
+      else lr.classList.remove("favLinjeUnder"); }
+    const pv = $("pParam").value, radId = kb ? "favVinter" : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favPtyp" : "");
+    document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
 }
 function favVal(v, g) {

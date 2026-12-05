@@ -164,6 +164,13 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 .favskylt { display: none; } body.fav .favskylt { display: block; font-size: 12px; margin: 8px 0; padding-top: 6px; border-top: 1px solid var(--line); color: var(--dim); }
 .favpanel .favrad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
 .favpanel .favrad b { min-width: 5.5em; font-size: 13px; }
+/* 5/12 kväll: vald parameters rad markerad, övriga nertonade; MBR0-linjen som rad under trösklarna */
+.favpanel .favrad { border-radius: 6px; padding: 2px 4px; transition: background .15s, opacity .15s; }
+.favpanel .favrad.favAktiv { background: color-mix(in srgb, #1d4ed8 9%, transparent); box-shadow: inset 3px 0 0 #1d4ed8; }
+.favpanel .favrad.favTona { opacity: .55; } .favpanel .favrad.favTona:hover { opacity: 1; }
+.favpanel .favrad.favLinjeUnder { margin: -2px 0 4px; padding-left: calc(5.5em + 18px); background: color-mix(in srgb, #1d4ed8 9%, transparent); box-shadow: inset 3px 0 0 #1d4ed8; font-size: 13px; }
+.favpanel .favrad.favLinjeUnder b { min-width: 0; font-weight: 600; }
+@media (max-width: 600px) { .favpanel .favrad.favLinjeUnder { padding-left: 18px; } }
 .favpanel button[aria-pressed="true"] { background: var(--acc); color: #fff; border-color: var(--acc); }
 body:not(.p) .baraP { display: none; }
 /* NYTT 21/11: TAF-fliken */
@@ -3617,7 +3624,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261205-2310"></script>
+<script src="sannolikhet.js?v=20261205-2315"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261205-2310"></script>
 <script src="taf.js?v=20261201-1545"></script>
