@@ -11,7 +11,7 @@
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
 // Steg 2 (senare): dra i TAF-objekt -> TAF-strängen ändras. Steg 3: modellförslag till TAF.
-const TS = { raw: "", T: null, plats: null, modell: true, vald: null, ritad: false };
+const TS = { raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
 const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
@@ -27,7 +27,24 @@ function tsY(ft) {
   for (let i = 1; i < TS_NIV.length; i++) if (ft <= TS_NIV[i]) return TS_Y1 - (i - 1 + (ft - TS_NIV[i - 1]) / (TS_NIV[i] - TS_NIV[i - 1])) * st;
   return TS_Y0;
 }
-const tsX = t => TS_X0 + (t - TS.T.fran) / (TS.T.till - TS.T.fran) * (TS_X1 - TS_X0);
+// 5/12: tidsaxeln kan vara "anpassad" (förval): styckvis linjär mellan de tider som har betydelse (start, slut, gruppernas
+// början och slut). Varje intervall får en minsta bredd så att text och bokstäver ryms, resten delas efter tidslängden -
+// en tät följd av TEMPO/PROB tar alltså mer plats och en lång lugn period mindre. Timstrecken visar hur tiden går.
+const TS_MINB = 70;
+function tsSkala(T) {
+  const tider = new Set([T.fran, T.till]);
+  for (const g of T.grupper.slice(1)) for (const t of [g.fran, g.till]) if (t > T.fran && t < T.till) tider.add(t);
+  const ts = [...tider].sort((a, b) => a - b), n = ts.length - 1, W = TS_X1 - TS_X0;
+  if (!TS.anpassad || n < 2) return null;
+  const minb = Math.min(TS_MINB, W / n * 0.8), rest = W - minb * n, tot = T.till - T.fran, sk = [[ts[0], TS_X0]];
+  for (let i = 1; i <= n; i++) sk.push([ts[i], sk[i - 1][1] + minb + rest * (ts[i] - ts[i - 1]) / tot]);
+  sk[n][1] = TS_X1; return sk;
+}
+const tsX = t => { const T = TS.T, sk = TS.skala;
+  if (!sk) return TS_X0 + (t - T.fran) / (T.till - T.fran) * (TS_X1 - TS_X0);
+  if (t <= sk[0][0]) return TS_X0 + (t - sk[0][0]) / (sk[1][0] - sk[0][0]) * (sk[1][1] - sk[0][1]);
+  for (let i = 1; i < sk.length; i++) if (t <= sk[i][0]) return sk[i - 1][1] + (t - sk[i - 1][0]) / (sk[i][0] - sk[i - 1][0]) * (sk[i][1] - sk[i - 1][1]);
+  const a = sk[sk.length - 2], b = sk[sk.length - 1]; return b[1] + (t - b[0]) / (b[0] - a[0]) * (b[1] - a[1]); };
 function tsSlump(fro) { let a = fro >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ---------- TAF-tolkning (detaljerad: alla moln, väder, VV) ----------
@@ -194,7 +211,7 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro) {
 // ---------- rita hela bilden ----------
 function tsRita() {
   const svg = $("tsSvg"), T = TS.T; if (!svg || !T) return;
-  svg.textContent = ""; TS.vald = null; tsMarkera();
+  svg.textContent = ""; TS.vald = null; tsMarkera(); TS.skala = tsSkala(T);
   svg.setAttribute("viewBox", "0 0 " + TS_W + " " + TS_H);
   const lat = TS.plats ? TS.plats.lat : NaN, lon = TS.plats ? TS.plats.lon : NaN, mOK = TS.modell && TS.mOK;
   const bas = tsEl("g", { id: "tsBas" }); svg.append(bas);
@@ -457,6 +474,8 @@ function tsLage(nytt) {
   $("tsRita").addEventListener("click", tsKor); $("tsHamta").addEventListener("click", tsHamtaTaf);
   $("tsIcao").addEventListener("keydown", e => { if (e.key === "Enter") tsHamtaTaf(); });
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
+  { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
+    satt(); b.addEventListener("click", () => { TS.anpassad = !TS.anpassad; lagra("mt:tsTid", TS.anpassad ? "anpassad" : "jamn"); satt(); if (TS.T) tsRita(); }); } }
   for (const k of $("tsLagg").querySelectorAll("button")) k.addEventListener("click", () => tsLaggTill(k.dataset.t));
   const dl = $("tsIcaoLista"); if (dl) for (const p of PUNKTER) dl.append(new Option(p[0], p[1]));
   const sp = lasa("mt:tsTaf"); if (sp) $("tsTaf").value = sp;
