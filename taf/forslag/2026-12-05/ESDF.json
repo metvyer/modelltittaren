@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-05",
+ "utfardad": "050500Z",
+ "korning": "20261205T00Z",
+ "taf": "TAF ESDF 050500Z 0506/0515 29005KT 9999 OVC012 TEMPO 0506/0510 BKN008 TEMPO 0511/0515 BKN015",
+ "motivering": "Högtrycket (1036 hPa) ligger kvar med svag nordvästlig vind och ett stratustäcke över hela södra Sverige. Molnbasen har stigit under natten från 400 ft på kvällen till 1300 ft nu, och ensemblens median på omkring 1200 ft stämmer bra med det. Ensemblen ger 20–30 % för bas under 1000 ft på morgonen, och grannrutorna är något mer pessimistiska. Därför finns TEMPO BKN008 fram till 10Z. Sikten är 9999 och VViS-stationerna visar 20 km med en daggpunktsdifferens kring 2 grader. Ensemblens låga siktpercentiler bedömer jag som för pessimistiska och tar inte med dem. Grundläget skrivs OVC012 så att den nuvarande basen på 1100–1400 ft hamnar i samma AMD-intervall (1000–1499 ft). På eftermiddagen visar medianen 1300–1500 ft, och TEMPO BKN015 täcker att täcket lyfter över 1500-gränsen utan att någon AMD behövs. Den största osäkerheten är om stratusen sänker sig igen mot 500–800 ft på morgonen, som den gjorde i går."
+}
