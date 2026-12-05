@@ -26,7 +26,7 @@ concurrency:
 jobs:
   forhamta:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 100
     steps:
       - name: Hämta koden
         uses: actions/checkout@v4
@@ -45,8 +45,29 @@ jobs:
       - name: Numpy (for Sverigeöversikten)
         run: python3 -m pip install --quiet --break-system-packages numpy || python3 -m pip install --quiet numpy
 
+      # 5/12 (Jakob): svarar inte thredds alls (som 5/12 11-12Z: varje steg väntade 4 x 3 min och gav upp) hoppas alla
+      # thredds-steg över och jobbet slutar efter någon minut - nästa schemalagda körning (var 10:e min) provar igen.
+      - name: Svarar thredds?
+        id: koll
+        run: |
+          python3 - <<'PY'
+          import os, time, urllib.request
+          ok = False
+          for f in range(3):
+              try:
+                  req = urllib.request.Request("https://thredds.met.no/thredds/catalog/mepslatest/catalog.xml", headers={"User-Agent": "Modelltittaren"})
+                  with urllib.request.urlopen(req, timeout=25) as r: ok = r.status == 200 and len(r.read(2000)) > 100
+              except Exception as e: print("thredds:", e)
+              if ok: break
+              time.sleep(10)
+          print("thredds svarar" if ok else "thredds svarar inte - thredds-stegen hoppas över, nästa körning provar igen")
+          open(os.environ["GITHUB_OUTPUT"], "a").write("ok=" + ("ja" if ok else "nej") + "\n")
+          PY
+
       - name: Sverigeöversikt (varv 0)
         id: ens
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 40
         run: python3 verktyg/forhamta.py forhamtat ens
 
       - name: Spara datat på grenen data (varv 0)
@@ -77,6 +98,8 @@ jobs:
       # NYTT 23/11 kvall: marktryck QFF (hela MEPS-omradet, 10 km, +0..+36) for isobarerna - bara till R2
       - name: Hämta QFF
         id: qff
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 15
         run: python3 verktyg/forhamta.py forhamtat qff || echo "QFF misslyckades"
 
       - name: QFF till R2
@@ -92,6 +115,8 @@ jobs:
       # NYTT 23/11 kvall: modellens yttemp/temp/daggpunkt i 2,5 km for alla VViS-stationer (+2..+6) - bara till R2
       - name: Hämta modellvärden för VViS-stationerna
         id: vvmod
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 15
         run: python3 verktyg/forhamta.py forhamtat vvmod || echo "VViS-modell misslyckades"
 
       - name: VViS-modellvärden till R2
@@ -133,6 +158,8 @@ jobs:
 
       - name: Förhämta ny körning (varv 1, moln och vind)
         id: hamta
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 40
         run: python3 verktyg/forhamta.py forhamtat
 
       - name: Spara datat på grenen data (varv 1)
@@ -154,6 +181,8 @@ jobs:
 
       - name: Temperatur och fukt (varv 2)
         id: tq
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 40
         run: python3 verktyg/forhamta.py forhamtat tq
 
       - name: Spara datat på grenen data (varv 2)
@@ -171,6 +200,8 @@ jobs:
       # sa att den aldrig forsenar tid-hojd. Bara till R2 (led/<DTG>/ + led/index.json).
       - name: Ledskiktskarta
         id: led
+        if: steps.koll.outputs.ok == 'ja'
+        timeout-minutes: 15
         run: python3 verktyg/forhamta.py forhamtat led || echo "Ledskiktskartan misslyckades"
 
       - name: Ledskiktskartan till R2
