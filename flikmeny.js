@@ -1,7 +1,7 @@
 // Modelltittaren - FLIKMENYN (5/12, Jakob "Kör på 1"): färre flikar i raden.
 // Raden visar bara de flikar man fäst (📌). Övriga ligger i "Mer ▾", sorterade under rubriker. Står man i en flik som
 // inte är fäst syns den tillfälligt i raden (streckad) så man ser var man är. Valet sparas i webbläsaren (mt:flikNal).
-// Ordning (5/12): dra flikarna i raden (dator) eller ▲▼ under "I raden" i Mer ▾ (även mobil). Ordningen = listan mt:flikNal.
+// Ordning (5/12): dra flikarna i raden (dator) eller ▲▼ under "Anpassa raden" i Mer ▾ (även mobil). Ordningen = listan mt:flikNal.
 // Knapparna är desamma som förut (samma id och händelser) - de döljs bara med en klass, så inget annat behöver ändras.
 (function flikMeny() {
   const rad = document.querySelector(".flikar"); if (!rad) return;
@@ -25,25 +25,31 @@
   ytter.append(kn, pan);
   rad.insertBefore(ytter, $("delaKnapp") || null);
 
+  // 5/12 kväll (Jakob): Mer ▾ visar bara flikar som INTE redan ligger i raden. Att ordna och lossa flikar i raden
+  // görs i läget "Anpassa raden" längst ner (▲▼ och 📌), så listan blir kort till vardags.
+  let anpassa = false;
   function byggPanel() {
     pan.textContent = "";
-    // ordningen i raden: fästa flikar med ▲▼
-    if (nal.length > 1) {
-      pan.append(mk("div", { class: "flrub" }, "I raden – ordning (eller dra i raden)"));
+    if (anpassa) {
+      pan.append(mk("div", { class: "flrub" }, "I raden – ordning (▲▼ eller dra i raden), 📌 lossar"));
       nal.forEach((id, i) => { const r = mk("div", { class: "flrad" });
-        r.append(mk("span", { class: "flordn" }, namn(id)), mk("button", { class: "flupp", "data-id": id, title: "Flytta åt vänster", ...(i === 0 ? { disabled: "" } : {}) }, "▲"), mk("button", { class: "flned", "data-id": id, title: "Flytta åt höger", ...(i === nal.length - 1 ? { disabled: "" } : {}) }, "▼"));
+        r.append(mk("span", { class: "flordn" }, namn(id)), mk("button", { class: "flupp", "data-id": id, title: "Flytta åt vänster", ...(i === 0 ? { disabled: "" } : {}) }, "▲"), mk("button", { class: "flned", "data-id": id, title: "Flytta åt höger", ...(i === nal.length - 1 ? { disabled: "" } : {}) }, "▼"),
+          mk("button", { class: "flnal", "data-id": id, "aria-pressed": "true", title: "Lossa från raden (hamnar i Mer ▾)" }, "📌"));
         pan.append(r); });
+      pan.append(mk("button", { class: "flater" }, "Återställ standard"), mk("button", { class: "flanp" }, "◂ Klar"));
+      return;
     }
+    let n = 0;
     for (const [rub, ids] of GRUPPER) {
-      const fl = ids.filter(id => $(id)); if (!fl.length) continue;
+      const fl = ids.filter(id => $(id) && !nal.includes(id)); if (!fl.length) continue;
       pan.append(mk("div", { class: "flrub" }, rub));
-      for (const id of fl) {
-        const r = mk("div", { class: "flrad" }), g = mk("button", { class: "flga", "data-id": id }, namn(id)), p = mk("button", { class: "flnal", "data-id": id, "aria-pressed": String(nal.includes(id)), title: nal.includes(id) ? "Fäst i raden – klicka för att lossa" : "Fäst i raden" }, "📌");
+      for (const id of fl) { n++;
+        const r = mk("div", { class: "flrad" }), g = mk("button", { class: "flga", "data-id": id }, namn(id)), p = mk("button", { class: "flnal", "data-id": id, "aria-pressed": "false", title: "Fäst i raden" }, "📌");
         if ($(id).getAttribute("aria-selected") === "true") g.classList.add("aktiv");
-        r.append(g, p); pan.append(r);
-      }
+        r.append(g, p); pan.append(r); }
     }
-    const ater = mk("button", { class: "flater" }, "Återställ standard"); pan.append(ater);
+    if (!n) pan.append(mk("div", { class: "flrub" }, "Alla flikar ligger redan i raden"));
+    pan.append(mk("button", { class: "flanp" }, "Anpassa raden ▸"));
   }
   function ordna() {   // fästa flikar i vald ordning, sedan övriga (dolda / tillfälligt visad), sist Mer ▾
     for (const id of nal) rad.insertBefore($(id), ytter);
@@ -56,7 +62,7 @@
     const n = alla.length - nal.length; kn.textContent = "Mer" + (n > 0 ? " (" + n + ")" : "") + " ▾";
     if (!pan.hidden) byggPanel();
   }
-  const stang = () => { pan.hidden = true; kn.setAttribute("aria-expanded", "false"); };
+  const stang = () => { anpassa = false; pan.hidden = true; kn.setAttribute("aria-expanded", "false"); };
   kn.addEventListener("click", e => { e.stopPropagation(); const o = pan.hidden; if (o) byggPanel(); pan.hidden = !o; kn.setAttribute("aria-expanded", String(o)); });
   pan.addEventListener("click", e => {
     e.stopPropagation();
@@ -65,6 +71,7 @@
     if (t.classList.contains("flnal")) { const id = t.dataset.id; nal = nal.includes(id) ? nal.filter(x => x !== id) : nal.concat(id); spara(); uppdatera(); return; }
     if (t.classList.contains("flupp") || t.classList.contains("flned")) { const i = nal.indexOf(t.dataset.id), j = i + (t.classList.contains("flupp") ? -1 : 1);
       if (i >= 0 && j >= 0 && j < nal.length) { [nal[i], nal[j]] = [nal[j], nal[i]]; spara(); uppdatera(); } return; }
+    if (t.classList.contains("flanp")) { anpassa = !anpassa; byggPanel(); return; }
     if (t.classList.contains("flater")) { nal = STANDARD.filter(id => alla.includes(id)); spara(); uppdatera(); }
   });
   document.addEventListener("click", e => { if (!pan.hidden && !ytter.contains(e.target)) stang(); });
