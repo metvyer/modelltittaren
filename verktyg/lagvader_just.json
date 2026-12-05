@@ -344,84 +344,6 @@
    "motivering": "Gotland: OVC 750–890 ft (Visby 890 och ESSV OVC009, Hoburg 890, Fårösund 750) = lågväder i mörkret; modellen bara 40–50 %"
   }
  ],
- "2026-12-05T18Z": [
-  {
-   "fran": "2026-12-05T18Z",
-   "till": "2026-12-06T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.2,
-     18.2
-    ],
-    [
-     64.2,
-     20.0
-    ],
-    [
-     64.0,
-     21.0
-    ],
-    [
-     63.55,
-     21.0
-    ],
-    [
-     63.2,
-     19.6
-    ],
-    [
-     63.15,
-     18.4
-    ],
-    [
-     63.5,
-     16.8
-    ],
-    [
-     63.85,
-     16.8
-    ]
-   ],
-   "motivering": "Dimma/låg stratus i kylan i Västerbotten–Ångermanland som modellen saknar (0–13 %): ESNU OVC002, Umeå 200 ft, Umåker 1100 m, Fredrika 350 m, Hemling 970 m, Örnsköldsvik 400 m, Junsele 1600 m, Holmön 790 ft 17–18Z"
-  },
-  {
-   "fran": "2026-12-05T18Z",
-   "till": "2026-12-06T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.9,
-     18.1
-    ],
-    [
-     57.45,
-     18.0
-    ],
-    [
-     57.95,
-     18.6
-    ],
-    [
-     58.05,
-     19.35
-    ],
-    [
-     57.7,
-     19.2
-    ],
-    [
-     57.2,
-     18.85
-    ],
-    [
-     56.9,
-     18.45
-    ]
-   ],
-   "motivering": "Gotland: molntak 980–1080 ft 17Z (Visby 1080, Hoburg 1020, Fårösund 980, Gotska Sandön 1080, ESSV BKN013) = lågväder i mörkret; modellen 20–35 % per timme"
-  }
- ],
  "2026-12-05T16Z": [
   {
    "fran": "2026-12-05T16Z",
@@ -559,39 +481,93 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     64.2,
-     18.2
+     63.5,
+     19.4
     ],
     [
-     64.2,
-     20.0
+     64.1,
+     19.4
     ],
     [
-     64.0,
+     64.15,
+     20.4
+    ],
+    [
+     63.95,
      21.0
     ],
     [
      63.55,
+     20.8
+    ]
+   ],
+   "motivering": "Dimma/låg stratus vid Umeå 19Z (ESNU 3000 BR OVC002, Umeå 200 ft, Umåker 760 m) i svag vind och kyla bör ligga kvar i natt; modellen 0 %"
+  }
+ ],
+ "2026-12-05T20Z": [
+  {
+   "fran": "2026-12-05T20Z",
+   "till": "2026-12-06T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     63.5,
+     19.4
+    ],
+    [
+     64.1,
+     19.4
+    ],
+    [
+     64.15,
+     20.4
+    ],
+    [
+     63.95,
      21.0
     ],
     [
-     63.2,
-     19.6
+     63.55,
+     20.8
+    ]
+   ],
+   "motivering": "Dimma/låg stratus kvar vid Umeå i svag vind som modellen saknar (0–13 %): ESNU 3000 BR OVC002, Umeå 200 ft, Umåker 760 m 19Z; inåt landet (Fredrika, Hemling, Örnsköldsvik) har det klarnat så området är krympt"
+  },
+  {
+   "fran": "2026-12-05T20Z",
+   "till": "2026-12-06T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.2,
+     17.0
     ],
     [
-     63.15,
+     60.2,
      18.4
     ],
     [
-     63.5,
-     16.8
+     59.9,
+     19.0
     ],
     [
-     63.85,
+     59.3,
+     18.7
+    ],
+    [
+     59.0,
+     18.0
+    ],
+    [
+     59.2,
+     17.2
+    ],
+    [
+     59.5,
      16.8
     ]
    ],
-   "motivering": "Dimma/låg stratus i Västerbotten–Ångermanland 18Z (ESNU OVC002, Umeå 200 ft, Fredrika 350 m, Hemling 970 m, Örnsköldsvik 400 m) i svag vind och kyla bör ligga kvar i natt; modellen 0–10 %"
+   "motivering": "Uppland–Stockholm: tak redan under 1200 ft i mörkret 19Z (ESSA BKN010, Arlanda och Svanberga 1080, Enköping 1180) medan kartan bara har 30–40 %; ensemblen själv 60–97 % från 22Z"
   }
  ]
 }
