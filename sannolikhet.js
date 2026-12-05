@@ -476,7 +476,12 @@ function korningsListaP() {
 // Vilken korning ska anvandas nu? (hamtar listan over korningar fran servern vid behov)
 async function aktivKorning() {
   const val = $("pKorningVal").value;
-  if (val === "senaste") { const s = await sokEnsKorning(); if (s) bytKorning(s); return s; }
+  if (val === "senaste") { const s = await sokEnsKorning();
+    // 5/12 (Jakob: Favoriter "står och tuggar"): sökningen tar en stund - har körningen valts om under tiden (Favoriter sätter
+    // den förhämtade körningen) ska svaret inte skriva över valet. Förut kunde en nyare körning än den förhämtade vinna, och
+    // Favoriter väntade då för evigt på en översikt som inte finns för den körningen.
+    const nu = $("pKorningVal").value; if (nu !== "senaste") { if (P.dtg !== nu) bytKorning(nu); return nu; }
+    if (s) bytKorning(s); return s; }
   if (!await ensFinns(val)) throw new Error(varforEj(val));
   bytKorning(val); return val;
 }
