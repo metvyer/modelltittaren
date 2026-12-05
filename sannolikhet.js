@@ -1829,6 +1829,10 @@ function probOmradeAndrat() { P.fragar = false; ritaOmrade(); probVisa().then(()
 // Sannolikhetsvyns egna val sparas nar man gar in och aterstalls nar man gar ut.
 const FAV_KNAPPAR = { by: [27, 32, 40, 45], sikt: [5000, 3000, 2000, 1000], bas: [1200, 1000, 500, 400, 300, 200, 100], nb: [0.5, 1, 2, 5] };   // 1/12: +40 kt, +1000/100 ft   // 25/11: nederbord (summa i perioden)
 let fav = false, favSpar = null;
+// 5/12 kväll (Jakob): varje rad visar bara [MBR0] [Ensemble]. Ensemble ritar direkt sannolikheten för senast valda
+// tröskel (annars FAV_STD) och fäller ut tröskelrutan + små förvalsknappar. Bara den valda parameterns rad är utfälld.
+const FAV_STD = { by: 32, sikt: 3000, bas: 500, nb: 1 };
+const favEnsTrosk = v => { const x = parseFloat(lasa("mt:favEns:" + v)); return isFinite(x) ? x : FAV_STD[v]; };
 const FAV_FALT = ["pKorningVal", "pParam", "pVisa", "pTrosk", "pStorlek", "pUppl", "pDt", "pFran", "pTill", "pSteg", "pKombo", "pKomboA", "pKomboB"];
 // 21/11: vintergruppen - kombinerad sannolikhet, hamtas fran met.no nar man trycker (inte forhamtat)
 const FAV_VINTER = [["snofok", "Snödrev"], ["ishalka", "Ishalka"], ["rimfrost", "Rimfrost/frost"]];
@@ -1875,24 +1879,30 @@ function favKnappar() {
     const m = document.createElement("button"); m.className = "sek liten"; m.dataset.m0 = v; m.textContent = "MBR0";
     m.title = "Medlem 000 (det-körningen): " + PPARAM[v].namn.split(",")[0].toLowerCase() + " som färg" + (PPARAM[v].agg === "summa" ? ", summa över perioden" : "");
     m.addEventListener("click", () => favM0(v)); box.appendChild(m);
-    for (const g of FAV_KNAPPAR[v]) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.v = v; b.dataset.g = g;
-      b.textContent = g.toLocaleString("sv-SE") + " " + PPARAM[v].enhet; b.addEventListener("click", () => favVal(v, g)); box.appendChild(b); }
-    // 1/12 (Jakob): egen troskel direkt i raden (ersatter Troskel-rutan under kartan i Favoriter) - Enter eller lamna rutan
-    const eg = document.createElement("input"); eg.className = "koord favEgen"; eg.dataset.egen = v; eg.inputMode = "decimal"; eg.placeholder = "egen";
-    eg.style.width = "4.5em"; eg.style.marginLeft = "4px"; eg.title = "Egen tröskel för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " (" + PPARAM[v].enhet + ") – skriv ett värde och tryck Enter";
-    const gor = () => { const g = parseFloat(eg.value.replace(",", ".")); if (isFinite(g) && !(PPARAM[v].villkor === "<" && g <= 0)) favVal(v, g); };
+    const en_ = document.createElement("button"); en_.className = "sek liten"; en_.dataset.ens = v; en_.textContent = "Ensemble";
+    en_.title = "Ensemblens sannolikhet för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " – visar senast valda tröskel och fäller ut fler trösklar";
+    en_.addEventListener("click", () => favVal(v, favEnsTrosk(v))); box.appendChild(en_);
+    const ut = document.createElement("span"); ut.className = "favEns"; ut.dataset.ensut = v; ut.hidden = true;
+    const eg = document.createElement("input"); eg.className = "koord favEgen"; eg.dataset.egen = v; eg.inputMode = "decimal";
+    eg.style.width = "4.5em"; eg.title = "Tröskel för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " (" + PPARAM[v].enhet + ") – skriv ett värde och tryck Enter";
+    const gor = () => { const g = parseFloat(eg.value.replace(",", ".")); if (isFinite(g) && !(PPARAM[v].villkor === "<" && g <= 0) && g !== parseFloat($("pTrosk").value.replace(",", "."))) favVal(v, g); };
     eg.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gor(); eg.blur(); } });
     eg.addEventListener("change", gor);
-    const en = document.createElement("span"); en.className = "enhet"; en.textContent = PPARAM[v].enhet; box.append(eg, en);
+    const enh = document.createElement("span"); enh.className = "enhet"; enh.textContent = PPARAM[v].enhet; ut.append(eg, enh);
+    for (const g of FAV_KNAPPAR[v]) { const b = document.createElement("button"); b.className = "sek liten favChip"; b.dataset.v = v; b.dataset.g = g;
+      b.textContent = g.toLocaleString("sv-SE"); b.title = g.toLocaleString("sv-SE") + " " + PPARAM[v].enhet; b.addEventListener("click", () => favVal(v, g)); ut.appendChild(b); }
+    box.appendChild(ut);
   }
 }
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const kb = $("pKombo") ? $("pKombo").value : "";
   const sann = $("pVisa").value === "sannolikhet";
   document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === $("pParam").value && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
-  { const tr = parseFloat($("pTrosk").value.replace(",", "."));   // 1/12: egen-rutan visar troskeln nar den inte ar en forvald knapp
-    document.querySelectorAll("#favPanel input[data-egen]").forEach(i => { const v = i.dataset.egen, egen = !kb && sann && v === $("pParam").value && isFinite(tr) && !FAV_KNAPPAR[v].includes(tr);
-      if (document.activeElement !== i) i.value = egen ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", egen); }); }
+  { const tr = parseFloat($("pTrosk").value.replace(",", ".")), oppen = !kb && sann ? $("pParam").value : "";   // 5/12: bara vald parameters rad utfälld
+    document.querySelectorAll("#favPanel [data-ensut]").forEach(u => { u.hidden = u.dataset.ensut !== oppen; });
+    document.querySelectorAll("#favPanel button[data-ens]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ens === oppen)));
+    document.querySelectorAll("#favPanel input[data-egen]").forEach(i => { const v = i.dataset.egen, vald = v === oppen && isFinite(tr);
+      if (document.activeElement !== i) i.value = vald ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", vald && !FAV_KNAPPAR[v].includes(tr)); }); }
   document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && b.dataset.m0 === $("pParam").value)));
   favLinjeRad();
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
@@ -1904,7 +1914,7 @@ function favVal(v, g) {
   // (forut hamtades det nya faltet automatiskt for samma detaljruta, vilket tog tid och var ovantat)
   const varDetalj = !!P.detalj; if (varDetalj) favDetaljAv();
   $("pVisa").value = "sannolikhet"; P.linjeTrosk = g;   // 25/11: MBR0-linjen foljer den valda troskeln (kan andras i rutan Linje)
-  $("pTrosk").value = g; lagra("mt:pTrosk:" + v, String(g)); lagra("mt:favVal", v + ":" + g); sattParam(true); favMarkera(); ritaOmrade(); probVisa();
+  $("pTrosk").value = g; lagra("mt:pTrosk:" + v, String(g)); lagra("mt:favEns:" + v, String(g)); lagra("mt:favVal", v + ":" + g); sattParam(true); favMarkera(); ritaOmrade(); probVisa();
   if (varDetalj) status("Detalj avslutad – tryck Detalj och klicka på kartan för detalj i 2,5 km för " + PPARAM[v].namn.split(",")[0].toLowerCase() + ".", "");
 }
 // 25/11 (Jakob): MBR0-knappen - medlem 000:s varden for faltet som farg
@@ -1936,7 +1946,7 @@ async function favIn() {
   const kl = idx.skapad ? new Date(idx.skapad) : null;
   sk.innerHTML = "<b>Förhämtat – laddas direkt, inget hämtas från met.no.</b> Byvind, sikt, molnbas" + ((idx.v || []).includes("nb") ? " och nederbörd" : "") + " ur MEPS-ensemblen (30 medlemmar), 5 km" + ((idx.v || []).includes("sno") ? ", vinterfälten (snöfall 5 km, yt-/2 m-temperatur och fukt 10 km)" : "") + ", +0 till +" + Math.max(...idx.tider) + (idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " var 3:e timme i 10 km)" : "") +
     " h, för Sverige, Östersjön, Finland och Baltikum. Körning " + idx.dtg + (kl && !isNaN(kl) ? " (klar " + kl.getUTCHours().toString().padStart(2, "0") + ":" + kl.getUTCMinutes().toString().padStart(2, "0") + "Z)" : "") +
-    ". Välj en tröskel nedan eller skriv en egen i rutan ”egen” (Enter). Klicka på kartan för meteogram i en punkt.";
+    ". MBR0 visar medlem 0:s värden, Ensemble sannolikheten – välj tröskel bland knapparna eller skriv en egen i rutan (Enter). Klicka på kartan för meteogram i en punkt.";
   $("pStorlek").value = "sv"; $("pUppl").value = String(idx.s); $("pVisa").value = "sannolikhet"; $("pDt").value = "1";
   if ([...$("pKorningVal").options].some(o => o.value === idx.dtg)) $("pKorningVal").value = idx.dtg;
   bytKorning(idx.dtg);

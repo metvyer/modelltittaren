@@ -156,6 +156,10 @@ body.m0 #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; 
 body.fav .favpanel { display: block; border: 1px solid var(--mkhamt); border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
 body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { display: block !important; }   /* 5/12: isolinjeknapparna i Favoriters MBR0-läge */
 /* 1/12: egen troskel i Favoriter-raden - markerad (bla kant) nar den ar vald */
+/* 5/12 kväll: utfälld ensemble-rad i Favoriter - små förvalsknappar (minst 28 px höga för tummen) */
+#favPanel .favEns { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--mkhamt); }
+#favPanel .favEns[hidden], #favLinjeRad[hidden] { display: none; }
+#favPanel .favEns button.favChip, #favPtyp button { font-size: 12px; padding: 2px 8px; min-height: 28px; }
 #favPanel input.favEgenVald { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
 .favpanel .favskylt { font-size: 13px; margin-bottom: 6px; }
 .favpanel .favrad { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
@@ -3611,7 +3615,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261205-1530"></script>
+<script src="sannolikhet.js?v=20261205-2240"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261205-1420"></script>
 <script src="taf.js?v=20261201-1545"></script>
