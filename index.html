@@ -1139,7 +1139,7 @@ pre.taf[hidden] { display: none; }
   </div>
   <svg id="skewSvg" viewBox="0 0 640 540" preserveAspectRatio="xMidYMid meet"></svg>
   <div id="skewLyftText" class="skewlyft" hidden></div>
-  <div class="dim skewforkl">Heldragen svart = temperatur (prick per modellnivå), streckad = daggpunkt (MEPS medlem 0). Mörkröda 45°-linjer = isotermer (0 °C blå), bruna = torradiabater, gröna = fuktadiabater, gröna streckade = blandningskvot g/kg. Röd/grön prick vid marken = T/Td 2 m. Lyft/CAPE: orange streckad = lyftkurva från marken, röd yta = CAPE, blå = CIN, röda staplar till höger = isbildningsindex (TRC eller mer). Remsan längst till vänster: modellens molnmängd per nivå. Höger: vindflaggor. <b>Molnvatten</b>/<b>Graupel</b> (knappar): staplar per nivå i g/kg (full stapel = 0,5 g/kg), lila = underkylt vatten (T under 0 °C), siffran under = största värdet (lila = största underkylda). Modellens eget molnvatten – en uppskattning, inte en mätning. <b>Bara skew-T</b> (bredvid Hämta): hämtar bara skew-T-data, ett dygn per tryck i 6 h-bitar. Zooma med + − eller mushjulet (två fingrar på mobil), dra för att flytta, dubbelklicka eller Hela för att återställa. Klicka på en annan timme i tid-höjd eller stega med ◀ ▶. Klickar du en ny plats på kartan följer skew-T med (samma timme).</div>
+  <div class="dim skewforkl">Heldragen svart = temperatur (prick per modellnivå), streckad = daggpunkt (MEPS medlem 0). Mörkröda 45°-linjer = isotermer (0 °C blå), bruna = torradiabater, gröna = fuktadiabater, gröna streckade = blandningskvot g/kg. Röd/grön prick vid marken = T/Td 2 m. Lyft/CAPE: orange streckad = lyftkurva från marken, röd yta = CAPE, blå = CIN, röda staplar till höger = isbildningsindex (TRC eller mer). Remsan längst till vänster: modellens molnmängd per nivå. Höger: vindflaggor. <b>Molnvatten</b>/<b>Graupel</b> (knappar): staplar per nivå i g/kg (full stapel = 0,5 g/kg), lila = underkylt vatten (T under 0 °C), under stapeln: största värdet i g/kg (lila om det är underkylt; är det största värdet inte underkylt står det största underkylda på en lila rad under) och ∑ = integrerat i hela kolumnen upp till 400 hPa i g/m² (lila om allt är underkylt). Modellens eget molnvatten – en uppskattning, inte en mätning. <b>Bara skew-T</b> (bredvid Hämta): hämtar bara skew-T-data, ett dygn per tryck i 6 h-bitar. Zooma med + − eller mushjulet (två fingrar på mobil), dra för att flytta, dubbelklicka eller Hela för att återställa. Klicka på en annan timme i tid-höjd eller stega med ◀ ▶. Klickar du en ny plats på kartan följer skew-T med (samma timme).</div>
 </div>
 
 <div class="forklaring" id="fVind" hidden>
@@ -2630,11 +2630,12 @@ async function oppnaSkewT(t, rullaTill) {
   if (upptagen && F && F.skew) { if (skewBehov(tt).nagot) $("skewInfo").textContent = tt <= F.slut ? "Timmen hämtas i bitarna – vänta …" : "Timmen hör till nästa dygn – tryck Hämta när denna hämtning är klar."; return; }
   if (skewBehov(tt).nagot) { try { await hamtaSkewTimme(tt); } catch (e) { $("skewInfo").textContent = "Kunde inte hämta timmen."; } if (M === m && skewT === tt) { ritaSkewT(); rita(); } }
 }
-let skewBredd = SK.B;   // viewBox-bredd: SK.B + 30 per stapelkolumn (molnvatten, graupel)
+let skewBredd = SK.B;   // viewBox-bredd: SK.B + SKEW_KB per stapelkolumn (molnvatten, graupel)
+const SKEW_KB = 46;     // 5/12: bredare kolumner så att värdena får enhet (g/kg, g/m²)
 function ritaSkewT() {
   const svg = $("skewSvg"); svg.textContent = ""; if (!M || skewT === null) return;
-  const kolV = visaVatten ? SK.B : 0, kolG = visaGraupel ? SK.B + (visaVatten ? 30 : 0) : 0;
-  skewBredd = SK.B + (visaVatten ? 30 : 0) + (visaGraupel ? 30 : 0); svg.setAttribute("viewBox", "0 0 " + skewBredd + " " + SK.H);
+  const kolV = visaVatten ? SK.B : 0, kolG = visaGraupel ? SK.B + (visaVatten ? SKEW_KB : 0) : 0;
+  skewBredd = SK.B + (visaVatten ? SKEW_KB : 0) + (visaGraupel ? SKEW_KB : 0); svg.setAttribute("viewBox", "0 0 " + skewBredd + " " + SK.H);
   const t = skewT, css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
   if (!M.ytaOK[t]) { $("skewTitel").textContent = "Skew-T +" + t; svg.appendChild(el("text", { x: 320, y: 270, "font-size": 13, "text-anchor": "middle", fill: c("--dim") }, "Timmen är inte hämtad än …")); return; }
   const ps = M.yta[0][t], d = new Date(M.t0 + t * 3600e3);
@@ -2765,19 +2766,28 @@ function ritaSkewT() {
   // Full langd = VATTEN_MAX / GRAUPEL_MAX g/kg (langre varden klipps och far en pil). Molnvatten dar T < 0 °C
   // (underkylt) ritas lila, annars blatt. Storsta vardet skrivs under kolumnen.
   const stapelKolumn = (x0, arr, har, gmax, fargF, rubrik) => {
-    const kw = skewKW(t); let mx = 0, mxU = 0, finns = false;
-    g("rect", { x: x0 + 2, y: Y0, width: 26, height: Hd, fill: "none", stroke: c("--grid"), "stroke-width": 0.6 });
+    const kw = skewKW(t), KB = SKEW_KB, xm = x0 + KB / 2; let mx = 0, mxU = 0, finns = false, sum = 0, sumU = 0;
+    // 5/12: integrerat i kolumnen (g/m²) = summa v (g/kg) * dp (Pa) / g, över alla hämtade nivåer (upp till VATTEN_P hPa)
+    for (let k = NIV - 1; k >= kw; k--) { if (!har[t * NIV + k]) continue; const v = arr[t * NIV + k] * 1000; if (!(v > 0)) continue;
+      const pa = k === NIV - 1 ? ps / 100 : (pk(k) + pk(k + 1)) / 2, pb = k > 0 ? (pk(k) + pk(k - 1)) / 2 : pk(k), dm = Math.max(0, pa - pb) * 100 / 9.81;
+      sum += v * dm; if (M.tqHar[t * NIV + k] && M.ta[t * NIV + k] < 273.15) sumU += v * dm; }
+    g("rect", { x: x0 + 2, y: Y0, width: KB - 4, height: Hd, fill: "none", stroke: c("--grid"), "stroke-width": 0.6 });
     for (let k = NIV - 1; k >= kw; k--) { if (!har[t * NIV + k]) continue; finns = true; const v = arr[t * NIV + k] * 1000; if (!(v > 0.001)) continue;
       const p = pk(k); if (p < pTopp || p > pBott) continue;
       const pa = k === NIV - 1 ? ps / 100 : (pk(k) + pk(k + 1)) / 2, pb = k > 0 ? (pk(k) + pk(k - 1)) / 2 : pk(k), kall = M.tqHar[t * NIV + k] && M.ta[t * NIV + k] < 273.15;
       mx = Math.max(mx, v); if (kall) mxU = Math.max(mxU, v);
       const y0 = Math.max(Y0, yP(pb)), y1 = Math.min(Y1, yP(pa)); if (y1 <= y0) continue;
-      g("rect", { x: x0 + 3, y: y0, width: 24 * Math.min(1, v / gmax), height: Math.max(0.6, y1 - y0), fill: fargF(kall), opacity: 0.85 });
-      if (v > gmax) g("text", { x: x0 + 27, y: (y0 + y1) / 2 + 3, "font-size": 8, "text-anchor": "end", fill: "#fff" }, "›"); }
-    g("text", { x: x0 + 15, y: Y1 + 13, "font-size": 8.5, "text-anchor": "middle", fill: c("--dim") }, rubrik);
-    g("text", { x: x0 + 15, y: Y1 + 24, "font-size": 8.5, "text-anchor": "middle", fill: c("--fg") }, finns ? (mx > 0.001 ? mx.toFixed(2).replace(".", ",") : "0") : "–");
-    if (fargF(true) !== fargF(false) && mxU > 0.001) g("text", { x: x0 + 15, y: Y1 + 35, "font-size": 8.5, "font-weight": 700, "text-anchor": "middle", fill: UNDERKYLT_FARG }, mxU.toFixed(2).replace(".", ","));
-    if (!finns) g("text", { x: x0 + 15, y: (Y0 + Y1) / 2, "font-size": 8, "text-anchor": "middle", fill: c("--dim"), transform: "rotate(-90 " + (x0 + 15) + " " + ((Y0 + Y1) / 2) + ")" }, "hämtas …");
+      g("rect", { x: x0 + 3, y: y0, width: (KB - 6) * Math.min(1, v / gmax), height: Math.max(0.6, y1 - y0), fill: fargF(kall), opacity: 0.85 });
+      if (v > gmax) g("text", { x: x0 + KB - 3, y: (y0 + y1) / 2 + 3, "font-size": 8, "text-anchor": "end", fill: "#fff" }, "›"); }
+    // 5/12: max (g/kg) - lila om största värdet är underkylt (då skrivs det bara en gång), annars svart + lila rad
+    // för största underkylda; sist integrerat i kolumnen (g/m²), lila om allt är underkylt
+    const kom = v => v.toFixed(2).replace(".", ","), heltal = v => v >= 10 ? String(Math.round(v)) : v.toFixed(1).replace(".", ",");
+    const harU = fargF(true) !== fargF(false), allU = harU && mxU > 0.001 && mxU >= mx - 1e-9;
+    g("text", { x: xm, y: Y1 + 12, "font-size": 8, "text-anchor": "middle", fill: c("--dim") }, rubrik);
+    g("text", { x: xm, y: Y1 + 22, "font-size": 8, "text-anchor": "middle", "font-weight": allU ? 700 : 400, fill: allU ? UNDERKYLT_FARG : c("--fg") }, finns ? (mx > 0.001 ? kom(mx) + " g/kg" : "0 g/kg") : "–");
+    if (harU && mxU > 0.001 && !allU) g("text", { x: xm, y: Y1 + 32, "font-size": 8, "font-weight": 700, "text-anchor": "middle", fill: UNDERKYLT_FARG }, kom(mxU) + " g/kg");
+    if (finns) { const sU = harU && sum > 0.05 && sumU >= sum - 1e-6; g("text", { x: xm, y: Y1 + 44, "font-size": 8, "text-anchor": "middle", "font-weight": sU ? 700 : 400, fill: sU ? UNDERKYLT_FARG : c("--fg") }, "∑ " + (sum > 0.05 ? heltal(sum) : "0") + " g/m²"); }
+    if (!finns) g("text", { x: xm, y: (Y0 + Y1) / 2, "font-size": 8, "text-anchor": "middle", fill: c("--dim"), transform: "rotate(-90 " + xm + " " + ((Y0 + Y1) / 2) + ")" }, "hämtas …");
   };
   if (visaVatten) stapelKolumn(kolV, M.lw, M.lwHar, VATTEN_MAX, kall => kall ? UNDERKYLT_FARG : VATTEN_FARG, "vatten");
   if (visaGraupel) stapelKolumn(kolG, M.gr, M.grHar, GRAUPEL_MAX, () => GRAUPEL_FARG, "graupel");
