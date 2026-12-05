@@ -5,5 +5,28 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESMS 050500Z 0506/0515 26005KT 8000 OVC012 TEMPO 0506/0515 3000 BR BKN008 PROB30 TEMPO 0506/0510 0800 FG BKN002",
- "motivering": "Ensemblen är kraftigt felställd: den ger cirka 50 % dimma och en median-molnbas under 100 ft på morgonen, medan Sturup har haft OVC010–012 och 8000–9999 sedan midnatt. Satellitbilden visar ett sammanhängande stratustäcke över Skåne, och grannstationer som Falsterbo och Hörby har basen på 340–390 m. Jag följer därför observationerna i grundläget med OVC012, som ligger i intervallet 1000–1499 ft. Fuktigheten är hög (98 % vid Knivsåsen, där VViS-sikten är 4–6 km, och lokalt dis vid Oxie). Dessutom gav en kort period vid 23Z 450 m i BR med SCT002. Därför finns TEMPO 3000 BR BKN008 hela perioden, där 3000 täcker dis-sikter på 3–5 km i samma intervall. Dimmrisken tar jag med som PROB30 TEMPO 0800 FG BKN002 på morgonen, då ensemblens dimsignal är starkast. Den största osäkerheten är om modellens låga stratus eller dimma faktiskt slår igenom vid den svaga sydvästliga vinden; ESTA har redan BKN002."
+ "motivering": "Ensemblen är kraftigt felställd: den ger cirka 50 % dimma och en median-molnbas under 100 ft på morgonen, medan Sturup har haft OVC010–012 och 8000–9999 sedan midnatt. Satellitbilden visar ett sammanhängande stratustäcke över Skåne, och grannstationer som Falsterbo och Hörby har basen på 340–390 m. Jag följer därför observationerna i grundläget med OVC012, som ligger i intervallet 1000–1499 ft. Fuktigheten är hög (98 % vid Knivsåsen, där VViS-sikten är 4–6 km, och lokalt dis vid Oxie). Dessutom gav en kort period vid 23Z 450 m i BR med SCT002. Därför finns TEMPO 3000 BR BKN008 hela perioden, där 3000 täcker dis-sikter på 3–5 km i samma intervall. Dimmrisken tar jag med som PROB30 TEMPO 0800 FG BKN002 på morgonen, då ensemblens dimsignal är starkast. Den största osäkerheten är om modellens låga stratus eller dimma faktiskt slår igenom vid den svaga sydvästliga vinden; ESTA har redan BKN002.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: molnbas och sikt höll sig inom grundläget och TEMPO-grupperna hela dagen, och dimman i PROB30 blev aldrig av. Ingen AMD hade krävts."
+ }
 }

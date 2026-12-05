@@ -5,5 +5,28 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESPA 050500Z 0506/0515 21006KT CAVOK",
- "motivering": "Vid Bottenviken är det ett milt, torrt läge i sydvästlig luftström med +4–5 °C och en daggpunkt kring +1. Ensemblen ger inga låga moln och ingen nedsatt sikt alls (0 % under 1500 ft och under 5000 m). Molnbaserna i modellen ligger över 20 000 ft. Satellitbilden visar höga moln över området, men stationerna rapporterar NCD och SMHI 0 % moln under 5000 ft, så CAVOK är motiverat. Vinden är 210–230 grader och ökar svagt mot 7–8 KT på eftermiddagen. Jag skriver 21006KT, så att även p90 (10 KT) ligger inom AMD-gränsen på 10 KT. Byarna blir 12–16 KT men saknar betydelse vid så låg medelvind. Osäkerheten är liten; möjligen kan lägre mellanmoln komma in från väster."
+ "motivering": "Vid Bottenviken är det ett milt, torrt läge i sydvästlig luftström med +4–5 °C och en daggpunkt kring +1. Ensemblen ger inga låga moln och ingen nedsatt sikt alls (0 % under 1500 ft och under 5000 m). Molnbaserna i modellen ligger över 20 000 ft. Satellitbilden visar höga moln över området, men stationerna rapporterar NCD och SMHI 0 % moln under 5000 ft, så CAVOK är motiverat. Vinden är 210–230 grader och ökar svagt mot 7–8 KT på eftermiddagen. Jag skriver 21006KT, så att även p90 (10 KT) ligger inom AMD-gränsen på 10 KT. Byarna blir 12–16 KT men saknar betydelse vid så låg medelvind. Osäkerheten är liten; möjligen kan lägre mellanmoln komma in från väster.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: CAVOK och svag sydvästlig vind hela perioden. Ingen AMD hade krävts."
+ }
 }

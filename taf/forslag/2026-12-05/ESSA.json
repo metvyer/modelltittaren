@@ -5,5 +5,278 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESSA 050500Z 0506/0515 25008KT 0400 FZFG VV002 TEMPO 0506/0510 0200 FZFG VV001 BECMG 0510/0512 5000 BR OVC003 TEMPO 0510/0515 1500 BR BKN001 PROB40 0513/0515 BKN006",
- "motivering": "Arlanda ligger under högtrycket (1032 hPa) med svag sydvästlig vind och har sedan midnatt haft underkyld dimma, sikt 300–550 m och VV002 vid temperatur strax under noll. Ensemblen har dimman kvar till 08–09Z (sikt under 800 m med 30–65 % sannolikhet) och lyfter sedan till låg stratus 300–500 ft med sikt över 5 km från 10–11Z, och mot 500–1000 ft framåt 13–15Z. Modellen är omkring 1 °C för varm jämfört med METAR och SMHI-stationen (−0,5 °C), och dimfältet syns sammanhängande över östra Svealand på satelliten, så jag har fördröjt upplösningen ett par timmar till BECMG 10–12Z. Grundläget 0400 ligger i samma intervall (350–599 m) som de flesta senaste observationerna, och TEMPO 0200 VV001 täcker de tätaste perioderna (som 0300 vid 02Z). Efter upplösningen skriver jag 5000 BR OVC003 – 5000 m täcker allt från 5 km och uppåt, och OVC003 hela intervallet 200–499 ft. TEMPO 1500 BKN001 tar hand om att dimma/mycket låg stratus kan ligga kvar eller komma tillbaka, och PROB40 BKN006 sent på eftermiddagen täcker modellens lyft mot 500–1000 ft. Största osäkerheten är om dimman alls släpper i decembersolen; ett kvarliggande FZFG efter 12Z skulle kräva AMD."
+ "motivering": "Arlanda ligger under högtrycket (1032 hPa) med svag sydvästlig vind och har sedan midnatt haft underkyld dimma, sikt 300–550 m och VV002 vid temperatur strax under noll. Ensemblen har dimman kvar till 08–09Z (sikt under 800 m med 30–65 % sannolikhet) och lyfter sedan till låg stratus 300–500 ft med sikt över 5 km från 10–11Z, och mot 500–1000 ft framåt 13–15Z. Modellen är omkring 1 °C för varm jämfört med METAR och SMHI-stationen (−0,5 °C), och dimfältet syns sammanhängande över östra Svealand på satelliten, så jag har fördröjt upplösningen ett par timmar till BECMG 10–12Z. Grundläget 0400 ligger i samma intervall (350–599 m) som de flesta senaste observationerna, och TEMPO 0200 VV001 täcker de tätaste perioderna (som 0300 vid 02Z). Efter upplösningen skriver jag 5000 BR OVC003 – 5000 m täcker allt från 5 km och uppåt, och OVC003 hela intervallet 200–499 ft. TEMPO 1500 BKN001 tar hand om att dimma/mycket låg stratus kan ligga kvar eller komma tillbaka, och PROB40 BKN006 sent på eftermiddagen täcker modellens lyft mot 500–1000 ft. Största osäkerheten är om dimman alls släpper i decembersolen; ett kvarliggande FZFG efter 12Z skulle kräva AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 18,
+   "amd": [
+    {
+     "metar": "METAR ESSA 050620Z 25009KT 5000 OVC002 01/01 Q1032 TEMPO 3000 BR",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050650Z 24010KT 9000 -DZ BKN003 01/01 Q1032 TEMPO 3000 BR",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050720Z 23010KT 9999 -DZ BKN004 01/01 Q1032 BECMG BKN006",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050750Z 24010KT 9999 -DZ OVC003 01/01 Q1032 BECMG BKN006",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050820Z 24011KT 9999 -DZ OVC004 01/01 Q1031 BECMG BKN006",
+     "skal": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050850Z 24012KT 9999 BKN005 02/01 Q1031 NOSIG",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050920Z 24012KT 9999 BKN007 02/02 Q1031 NOSIG",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050950Z 24012KT 9999 BKN008 02/02 Q1031 NOSIG",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051020Z 24014KT 9999 BKN011 02/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051050Z 24013KT 9999 OVC009 02/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051120Z 24014KT 9999 OVC010 03/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051150Z 24015KT 9999 OVC009 03/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051220Z 23011KT 9999 OVC008 03/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051250Z 23011KT 9999 OVC008 03/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051320Z 23011KT 9999 BKN011 04/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051350Z 24012KT 9999 BKN011 04/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051420Z 24014KT 9999 BKN013 04/02 Q1028 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051450Z 24014KT 9999 BKN013 04/02 Q1028 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 10,
+   "tak": 5,
+   "vind": 18,
+   "vader": 0,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 8,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 13,
+   "missar": [
+    {
+     "metar": "METAR ESSA 050620Z 25009KT 5000 OVC002 01/01 Q1032 TEMPO 3000 BR",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050650Z 24010KT 9000 -DZ BKN003 01/01 Q1032 TEMPO 3000 BR",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050720Z 23010KT 9999 -DZ BKN004 01/01 Q1032 BECMG BKN006",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050750Z 24010KT 9999 -DZ OVC003 01/01 Q1032 BECMG BKN006",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050820Z 24011KT 9999 -DZ OVC004 01/01 Q1031 BECMG BKN006",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050850Z 24012KT 9999 BKN005 02/01 Q1031 NOSIG",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050920Z 24012KT 9999 BKN007 02/02 Q1031 NOSIG",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 050950Z 24012KT 9999 BKN008 02/02 Q1031 NOSIG",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051020Z 24014KT 9999 BKN011 02/02 Q1030 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051050Z 24013KT 9999 OVC009 02/02 Q1030 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051120Z 24014KT 9999 OVC010 03/02 Q1030 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051150Z 24015KT 9999 OVC009 03/02 Q1029 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051220Z 23011KT 9999 OVC008 03/02 Q1029 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051250Z 23011KT 9999 OVC008 03/02 Q1029 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051320Z 23011KT 9999 BKN011 04/02 Q1029 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051350Z 24012KT 9999 BKN011 04/02 Q1029 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051420Z 24014KT 9999 BKN013 04/02 Q1028 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 051450Z 24014KT 9999 BKN013 04/02 Q1028 NOSIG",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 56,
+   "tak_proc": 28,
+   "vind_proc": 100,
+   "vader_proc": 0,
+   "amd_proc": 0,
+   "total_proc": 46
+  },
+  "kommentar": "Dimman löstes upp redan strax efter 05Z (1400 BR 05:20, 5000 06:20, 9999 från 07:20), medan förslaget hade 0400 FZFG till 10–12Z – förslaget byggde på 04:50-observationen och fördröjde dessutom avsiktligt ensemblens upplösning, som visade sig vara rätt. Temperaturen låg på 0–1 °C, så FZFG var också tveksamt. Stratusen lyfte till 500–1300 ft redan från 09Z, medan förslaget hade OVC003 och TEMPO BKN001 under eftermiddagen; vädret var lätt duggregn utan dis. Alla 18 METAR hade krävt AMD (sikt/väder på förmiddagen, tak på eftermiddagen); en BECMG 0506/0508 till 9999 OVC003 och sedan BKN008 hade klarat sig nästan utan AMD."
+ }
 }

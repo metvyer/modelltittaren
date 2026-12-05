@@ -5,5 +5,28 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESGG 050500Z 0506/0515 25006KT 9999 BKN008 TEMPO 0506/0515 BKN010 PROB30 TEMPO 0506/0510 3000 BR BKN004",
- "motivering": "Gårdagens dimma har ersatts av stratus: Landvetter har haft 9999 och BKN/OVC007–009 hela natten med en svag höjning av basen de senaste timmarna, och vägstationerna runt flygplatsen visar 20 km sikt. Ensemblen är klart för pessimistisk – medianbasen kl 06–08Z är ca 120 ft och dimsannolikheten 20–30 %, medan verkligheten är 800–900 ft – samma fuktbias som gav för långvarig dimma i går, så jag lägger mig nära observationerna. Grundläget BKN008 täcker intervallet 500–999 ft där basen legat i över tolv timmar. Daggpunkten väntas sjunka under dagen (torrare luft på eftermiddagen), vilket kan lyfta eller bryta upp täcket, därför TEMPO BKN010 – skrivet på intervallets nedre gräns så att 1000–1499 ft klaras. Kustens stationer (Vinga, Nidingen) har bas runt 1600 ft men inåt land (Rångedala, Jönköping) ligger den lägre, och vid soluppgång kan stratus sjunka något; ensemblens P(bas<500 ft) är högt men överdrivet, så jag tar bara med en PROB30 TEMPO 3000 BR BKN004 på morgonen. Största osäkerheten är om täcket spricker upp helt på eftermiddagen (inget tak), vilket skulle kräva AMD."
+ "motivering": "Gårdagens dimma har ersatts av stratus: Landvetter har haft 9999 och BKN/OVC007–009 hela natten med en svag höjning av basen de senaste timmarna, och vägstationerna runt flygplatsen visar 20 km sikt. Ensemblen är klart för pessimistisk – medianbasen kl 06–08Z är ca 120 ft och dimsannolikheten 20–30 %, medan verkligheten är 800–900 ft – samma fuktbias som gav för långvarig dimma i går, så jag lägger mig nära observationerna. Grundläget BKN008 täcker intervallet 500–999 ft där basen legat i över tolv timmar. Daggpunkten väntas sjunka under dagen (torrare luft på eftermiddagen), vilket kan lyfta eller bryta upp täcket, därför TEMPO BKN010 – skrivet på intervallets nedre gräns så att 1000–1499 ft klaras. Kustens stationer (Vinga, Nidingen) har bas runt 1600 ft men inåt land (Rångedala, Jönköping) ligger den lägre, och vid soluppgång kan stratus sjunka något; ensemblens P(bas<500 ft) är högt men överdrivet, så jag tar bara med en PROB30 TEMPO 3000 BR BKN004 på morgonen. Största osäkerheten är om täcket spricker upp helt på eftermiddagen (inget tak), vilket skulle kräva AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: stratus i intervallet 500–1499 ft och god sikt hela perioden, inom grundläget BKN008 och TEMPO BKN010. Dimrisken på morgonen blev inte av men låg i en PROB30-grupp och kostade ingenting. Ingen AMD hade krävts."
+ }
 }

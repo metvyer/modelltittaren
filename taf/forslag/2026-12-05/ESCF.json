@@ -5,5 +5,42 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESCF 050500Z 0506/0515 25008KT 9999 BKN010 PROB30 TEMPO 0506/0509 BKN008 TEMPO 0509/0515 BKN015",
- "motivering": "Malmen ligger under ett heltäckande stratocumulustäcke i högtrycket, där molnbasen har stigit sakta under natten från 600 ft till 1400 ft (OVC014), med god sikt och 4 °C. Ensemblen håller kvar täcket hela dagen med median 1200–1350 ft och 40–60 % sannolikhet för bas under 1500 ft, medan sannolikheten för under 1000 ft bara är runt 10 %. SMHI Malmslätt anger 390 m (ca 1300 ft) och VViS runt Linköping har 20 km sikt, så modellen stämmer bra just nu. Taktiskt skriver jag BKN010 i grundläget så att hela intervallet 1000–1499 ft ryms, och TEMPO BKN015 under dagen för att täcka att basen går över 1500 ft eller att täcket spricker upp (det spelar ingen roll för AMD om det blir BKN eller SCT över 1500). PROB30 TEMPO BKN008 de första timmarna tar hand om att basen var under 1000 ft så sent som vid midnatt och att grannrutorna har 20–28 % för det. Vinden 240–260° ökar till 10–11 KT, och byarna kring 20 KT påverkar inte eftersom medelvinden stannar under 15 KT. Störst osäkerhet är om basen sjunker igen under 1000 ft."
+ "motivering": "Malmen ligger under ett heltäckande stratocumulustäcke i högtrycket, där molnbasen har stigit sakta under natten från 600 ft till 1400 ft (OVC014), med god sikt och 4 °C. Ensemblen håller kvar täcket hela dagen med median 1200–1350 ft och 40–60 % sannolikhet för bas under 1500 ft, medan sannolikheten för under 1000 ft bara är runt 10 %. SMHI Malmslätt anger 390 m (ca 1300 ft) och VViS runt Linköping har 20 km sikt, så modellen stämmer bra just nu. Taktiskt skriver jag BKN010 i grundläget så att hela intervallet 1000–1499 ft ryms, och TEMPO BKN015 under dagen för att täcka att basen går över 1500 ft eller att täcket spricker upp (det spelar ingen roll för AMD om det blir BKN eller SCT över 1500). PROB30 TEMPO BKN008 de första timmarna tar hand om att basen var under 1000 ft så sent som vid midnatt och att grannrutorna har 20–28 % för det. Vinden 240–260° ökar till 10–11 KT, och byarna kring 20 KT påverkar inte eftersom medelvinden stannar under 15 KT. Störst osäkerhet är om basen sjunker igen under 1000 ft.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 1,
+   "amd": [
+    {
+     "metar": "METAR ESCF 050620Z AUTO 24009KT 9999 OVC015/// 04/02 Q1034",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 17,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESCF 050620Z AUTO 24009KT 9999 OVC015/// 04/02 Q1034",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 94,
+   "total_proc": 98
+  },
+  "kommentar": "Stratocumulustäcket låg kvar hela dagen på 1300–1700 ft och grundläget BKN010 med TEMPO BKN015 stämde bra; basen sjönk aldrig under 1000 ft, så PROB30 BKN008 behövdes inte. En AMD hade krävts redan 06:20 (OVC015) eftersom TEMPO BKN015 började först 09Z – basen låg precis på 1500-gränsen vid utfärdandet. Med TEMPO BKN015 över hela perioden 06–15Z hade AMD undvikits."
+ }
 }

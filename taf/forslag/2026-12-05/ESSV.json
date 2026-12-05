@@ -5,5 +5,175 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESSV 050500Z 0506/0515 28007KT 0500 FG OVC002 TEMPO 0506/0509 0200 FG VV001 BECMG 0509/0511 5000 BR OVC003 TEMPO 0509/0513 1000 BR BKN001 PROB40 0512/0515 BKN006",
- "motivering": "Visby fick dimma strax efter midnatt när stratusen sjönk, och sikten har sedan legat mellan 150 och 450 m med OVC001–002 och temperatur/daggpunkt 2/2 °C. Dimman är utbredd över hela Gotland: VViS visar 300–600 m och Fårösund 735 m. Ensemblen är här klart för optimistisk – den ger median 1600 m redan 06Z och sikt över 5 km från 08Z – så jag fördröjer upplösningen med ett par timmar och lägger grundläget på 0500 FG OVC002 (samma intervall, 350–599 m, som de senaste observationerna) med TEMPO 0200 VV001 för de tätaste perioderna. Med västlig vind från det varmare havet bör dimman lyfta till låg stratus under förmiddagen; BECMG 09–11Z till 5000 BR OVC003, där OVC003 täcker 200–499 ft och 5000 all sikt över 5 km. TEMPO 1000 BR BKN001 till 13Z täcker att dimbankar ligger kvar. Ensemblen lyfter basen till 700–1000 ft efter 12Z, vilket jag tar som PROB40 BKN006 (intervallet 500–999 ft). Största osäkerheten är tidpunkten för upplösningen – ligger dimman kvar efter 11Z blir det AMD."
+ "motivering": "Visby fick dimma strax efter midnatt när stratusen sjönk, och sikten har sedan legat mellan 150 och 450 m med OVC001–002 och temperatur/daggpunkt 2/2 °C. Dimman är utbredd över hela Gotland: VViS visar 300–600 m och Fårösund 735 m. Ensemblen är här klart för optimistisk – den ger median 1600 m redan 06Z och sikt över 5 km från 08Z – så jag fördröjer upplösningen med ett par timmar och lägger grundläget på 0500 FG OVC002 (samma intervall, 350–599 m, som de senaste observationerna) med TEMPO 0200 VV001 för de tätaste perioderna. Med västlig vind från det varmare havet bör dimman lyfta till låg stratus under förmiddagen; BECMG 09–11Z till 5000 BR OVC003, där OVC003 täcker 200–499 ft och 5000 all sikt över 5 km. TEMPO 1000 BR BKN001 till 13Z täcker att dimbankar ligger kvar. Ensemblen lyfter basen till 700–1000 ft efter 12Z, vilket jag tar som PROB40 BKN006 (intervallet 500–999 ft). Största osäkerheten är tidpunkten för upplösningen – ligger dimman kvar efter 11Z blir det AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 7,
+   "amd": [
+    {
+     "metar": "METAR ESSV 050750Z 25007KT 2400 OVC002 03/02 Q1034",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050820Z 25008KT 9999 OVC003 03/02 Q1034",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050850Z 25007KT 9999 OVC003 03/02 Q1034",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050920Z AUTO 26009KT 9999 OVC005/// 03/02 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051050Z AUTO 26007KT 9999 OVC005/// 03/02 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051120Z AUTO 26007KT 9999 BKN006/// OVC008/// 03/02 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051150Z AUTO 25007KT 9999 OVC008/// 03/02 Q1033",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 14,
+   "vind": 18,
+   "vader": 2,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 3,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 4,
+   "missar": [
+    {
+     "metar": "METAR ESSV 050720Z 27008KT 0500 R03/P2000N R21/P2000N OVC002 03/02 Q1034",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050750Z 25007KT 2400 OVC002 03/02 Q1034",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050820Z 25008KT 9999 OVC003 03/02 Q1034",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050850Z 25007KT 9999 OVC003 03/02 Q1034",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050920Z AUTO 26009KT 9999 OVC005/// 03/02 Q1034",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 050950Z AUTO 27007KT 9999 OVC004/// 03/02 Q1034",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051020Z AUTO 25008KT 9999 OVC003/// 03/02 Q1034",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051050Z AUTO 26007KT 9999 OVC005/// 03/02 Q1034",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051120Z AUTO 26007KT 9999 BKN006/// OVC008/// 03/02 Q1033",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051150Z AUTO 25007KT 9999 OVC008/// 03/02 Q1033",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051220Z AUTO 26008KT 9999 OVC008/// 03/02 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051250Z AUTO 26008KT 9999 OVC009/// 03/01 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051320Z AUTO 25008KT 9999 OVC009/// 03/01 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051350Z AUTO 25008KT 9999 OVC009/// 03/01 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051420Z AUTO 24008KT 9999 OVC009/// 03/01 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 051450Z AUTO 26010KT 9999 OVC008/// 03/01 Q1033",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 11,
+   "amd_proc": 61,
+   "total_proc": 68
+  },
+  "kommentar": "Dimman låg kvar till ungefär 07:20 och förslagets fördröjning av ensemblens upplösning var rätt i riktning, men BECMG 09–11Z blev ett par timmar för sen: sikten var 2400 m 07:50 och 9999 från 08:20. Därefter OVC003–009 hela dagen utan dis, medan förslaget hade 5000 BR och PROB40 BKN006 först från 12Z. Sju METAR hade krävt AMD – tre för sikten före BECMG och fyra för tak 500–800 ft 09–12Z; med BECMG 0507/0509 och PROB40 BKN006 från 09Z hade de flesta undvikits."
+ }
 }

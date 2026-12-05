@@ -5,5 +5,280 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESCM 050500Z 0506/0515 23007KT 2000 BR OVC001 TEMPO 0506/0510 0500 FZFG VV001 BECMG 0510/0512 5000 BR BKN003 TEMPO 0510/0515 1500 BR BKN001 PROB40 0513/0515 BKN006",
- "motivering": "Uppsala har haft stratus på 100 ft (OVC001) sedan midnatt med växlande sikt, 1300–5000 m i dis de senaste timmarna och temperatur kring 0 °C. Ensemblen ger här tät dimma (median 250–400 m) 06–08Z, men den har hittills varit för pessimistisk med sikten på Uppsala, medan Arlanda 35 km bort ligger i FZFG 400 m och VViS runt staden visar 1200–1900 m. Jag lägger därför grundläget på 2000 BR OVC001 och tar dimman som TEMPO 0500 FZFG VV001 fram till 10Z. Ensemblen lyfter molnbasen till 300–450 ft 10–12Z och till 600–800 ft 13–14Z; som på Arlanda bedömer jag modellen något för snabb eftersom den är varmare än observationerna, och lägger BECMG 10–12Z till 5000 BR BKN003, där 5000 täcker all sikt över 5 km och BKN003 intervallet 200–499 ft. TEMPO 1500 BKN001 under eftermiddagen behåller möjligheten att det låga molntäcket inte lyfter, och PROB40 BKN006 täcker ett lyft till 500–1000 ft mot slutet. Största osäkerheten är sikten tidigt – den har pendlat mellan tre AMD-intervall den senaste timmen."
+ "motivering": "Uppsala har haft stratus på 100 ft (OVC001) sedan midnatt med växlande sikt, 1300–5000 m i dis de senaste timmarna och temperatur kring 0 °C. Ensemblen ger här tät dimma (median 250–400 m) 06–08Z, men den har hittills varit för pessimistisk med sikten på Uppsala, medan Arlanda 35 km bort ligger i FZFG 400 m och VViS runt staden visar 1200–1900 m. Jag lägger därför grundläget på 2000 BR OVC001 och tar dimman som TEMPO 0500 FZFG VV001 fram till 10Z. Ensemblen lyfter molnbasen till 300–450 ft 10–12Z och till 600–800 ft 13–14Z; som på Arlanda bedömer jag modellen något för snabb eftersom den är varmare än observationerna, och lägger BECMG 10–12Z till 5000 BR BKN003, där 5000 täcker all sikt över 5 km och BKN003 intervallet 200–499 ft. TEMPO 1500 BKN001 under eftermiddagen behåller möjligheten att det låga molntäcket inte lyfter, och PROB40 BKN006 täcker ett lyft till 500–1000 ft mot slutet. Största osäkerheten är sikten tidigt – den har pendlat mellan tre AMD-intervall den senaste timmen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 18,
+   "amd": [
+    {
+     "metar": "METAR ESCM 050620Z AUTO 23007KT 200V280 9999 -DZ OVC002/// 02/02 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050650Z AUTO 24006KT 210V270 9999 -DZ OVC002/// 02/02 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050720Z AUTO 23007KT 9999 OVC003/// 02/02 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050750Z AUTO 22009KT 9999 -DZ OVC004/// 03/02 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050820Z AUTO 22008KT 9999 OVC005/// 03/02 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050850Z AUTO 21008KT 190V250 9999 OVC007/// 03/02 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050920Z AUTO 22008KT 190V260 9999 OVC008/// 03/02 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050950Z AUTO 23010KT 200V260 9999 OVC009/// 03/02 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051020Z AUTO 22008KT 9999 OVC009/// 04/02 Q1030",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051050Z AUTO 22010KT 9999 OVC010/// 04/02 Q1030",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051120Z AUTO 23011KT 9999 OVC010/// 04/02 Q1030",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051150Z AUTO 22009KT 9999 OVC009/// 04/02 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051220Z AUTO 23009KT 9999 OVC009/// 04/03 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051250Z AUTO 24011KT 9999 OVC010/// 05/03 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051320Z AUTO 24010KT 9999 OVC013/// 05/03 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051350Z AUTO 23009KT 9999 OVC014/// 05/03 Q1028",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051420Z AUTO 24009KT 9999 OVC015/// 05/03 Q1028",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051450Z AUTO 24011KT 9999 OVC014/// 05/03 Q1028",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 10,
+   "tak": 0,
+   "vind": 18,
+   "vader": 0,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 8,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 18,
+   "missar": [
+    {
+     "metar": "METAR ESCM 050620Z AUTO 23007KT 200V280 9999 -DZ OVC002/// 02/02 Q1032",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050650Z AUTO 24006KT 210V270 9999 -DZ OVC002/// 02/02 Q1032",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050720Z AUTO 23007KT 9999 OVC003/// 02/02 Q1032",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050750Z AUTO 22009KT 9999 -DZ OVC004/// 03/02 Q1032",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050820Z AUTO 22008KT 9999 OVC005/// 03/02 Q1031",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050850Z AUTO 21008KT 190V250 9999 OVC007/// 03/02 Q1031",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050920Z AUTO 22008KT 190V260 9999 OVC008/// 03/02 Q1031",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 050950Z AUTO 23010KT 200V260 9999 OVC009/// 03/02 Q1031",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051020Z AUTO 22008KT 9999 OVC009/// 04/02 Q1030",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051050Z AUTO 22010KT 9999 OVC010/// 04/02 Q1030",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051120Z AUTO 23011KT 9999 OVC010/// 04/02 Q1030",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051150Z AUTO 22009KT 9999 OVC009/// 04/02 Q1029",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051220Z AUTO 23009KT 9999 OVC009/// 04/03 Q1029",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051250Z AUTO 24011KT 9999 OVC010/// 05/03 Q1029",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051320Z AUTO 24010KT 9999 OVC013/// 05/03 Q1029",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051350Z AUTO 23009KT 9999 OVC014/// 05/03 Q1028",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051420Z AUTO 24009KT 9999 OVC015/// 05/03 Q1028",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 051450Z AUTO 24011KT 9999 OVC014/// 05/03 Q1028",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 56,
+   "tak_proc": 0,
+   "vind_proc": 100,
+   "vader_proc": 0,
+   "amd_proc": 0,
+   "total_proc": 39
+  },
+  "kommentar": "Förslaget räknade med dimma och OVC001 på morgonen, men sikten hade redan stigit från 3600 till 9000 m mellan 04 och 06Z och var sedan 9999 hela dagen, med lätt duggregn i stället för dis. Stratusen lyfte successivt från 200 ft vid 06Z till 1000–1500 ft efter 10Z – snabbare än förslaget, där basen låg kvar på 100–300 ft. Felet var att luta sig mot ensemblen och Arlandadimman i stället för den tydliga uppåttrenden i Uppsalas egna observationer. AMD hade krävts i alla 18 METAR (sikt fram till 10Z, sedan tak); ett grundläge 9999 OVC002 med BECMG till OVC006 och senare OVC010 hade fångat förloppet."
+ }
 }

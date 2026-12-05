@@ -5,5 +5,42 @@
  "utfardad": "050500Z",
  "korning": "20261205T00Z",
  "taf": "TAF ESMV 050500Z 0506/0515 25005KT 9999 OVC010 TEMPO 0506/0515 BKN008 PROB30 TEMPO 0506/0511 BKN004",
- "motivering": "Hagshult ligger under ett stängt stratustäcke med OVC011–013 och 9999 sedan i går kväll, men basen har sjunkit från 1300 till 1100 ft de senaste timmarna och grannarna har lägre moln: Jönköping OVC008, Växjö OVC010 och Tomtabacken 140 m. Ensemblen ger median 450–650 ft och P(bas<1000 ft) 40–60 %, vilket är något för lågt mot observationerna nu (modellen har även en tydlig lågmolnsbias vid Landvetter), men tendensen nedåt finns. Jag skriver grundläget OVC010 – nedre gränsen i intervallet 1000–1499 ft – och TEMPO BKN008 hela perioden för att täcka en sänkning till 500–999 ft, som jag bedömer som ungefär lika trolig. Ensemblens grannrutor ger 35–50 % för bas under 500 ft på förmiddagen och Kalmar och Östergötland österut har haft riktigt låg stratus, så PROB30 TEMPO BKN004 till 11Z. Sikten har varit 9999 hela natten och dimrisken är låg enligt ensemblen, så jag tar inte med dis. Vinden är svag västsydvästlig. Största osäkerheten är om basen stabiliserar sig kring 1000 ft eller fortsätter ned under 1000 ft större delen av dagen."
+ "motivering": "Hagshult ligger under ett stängt stratustäcke med OVC011–013 och 9999 sedan i går kväll, men basen har sjunkit från 1300 till 1100 ft de senaste timmarna och grannarna har lägre moln: Jönköping OVC008, Växjö OVC010 och Tomtabacken 140 m. Ensemblen ger median 450–650 ft och P(bas<1000 ft) 40–60 %, vilket är något för lågt mot observationerna nu (modellen har även en tydlig lågmolnsbias vid Landvetter), men tendensen nedåt finns. Jag skriver grundläget OVC010 – nedre gränsen i intervallet 1000–1499 ft – och TEMPO BKN008 hela perioden för att täcka en sänkning till 500–999 ft, som jag bedömer som ungefär lika trolig. Ensemblens grannrutor ger 35–50 % för bas under 500 ft på förmiddagen och Kalmar och Östergötland österut har haft riktigt låg stratus, så PROB30 TEMPO BKN004 till 11Z. Sikten har varit 9999 hela natten och dimrisken är låg enligt ensemblen, så jag tar inte med dis. Vinden är svag västsydvästlig. Största osäkerheten är om basen stabiliserar sig kring 1000 ft eller fortsätter ned under 1000 ft större delen av dagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 1,
+   "amd": [
+    {
+     "metar": "METAR ESMV 051150Z AUTO 24007KT 9999 OVC015/// 04/01 Q1034",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 17,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESMV 051150Z AUTO 24007KT 9999 OVC015/// 04/01 Q1034",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 94,
+   "total_proc": 98
+  },
+  "kommentar": "Basen låg stadigt på 1100–1500 ft hela dagen – den befarade sänkningen mot grannarnas 800 ft kom aldrig, så TEMPO BKN008 och PROB30 BKN004 var onödiga. Grundläget OVC010 (intervallets nedre gräns) täckte nästan allt, men vid 11:50 nådde basen OVC015, och eftersom inget alternativ låg över 1500 ft hade det krävt en AMD. En TEMPO BKN015 i stället för (eller utöver) BKN008 hade varit taktiskt bättre med tanke på att basen steg under natten."
+ }
 }
