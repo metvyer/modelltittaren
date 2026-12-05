@@ -1322,7 +1322,7 @@ async function probVisa() {
   // isolinjer ovanpa fargerna
   if (visaIso) for (const r of vis) {
     const nivaer = visa === "sannolikhet" ? isoProbNivaer().map(n => ({ ...n, f: r.prob }))
-      : [...isoNivaerVarde(v).map(n => ({ ...n, f: r.val })), ...(isFinite(trosk) && !isoValen(v).includes(trosk) ? [{ v: trosk, ...ISO_TROSK, f: r.val }] : [])];
+      : [...isoNivaerVarde(v).map(n => ({ ...n, f: r.val })), ...(!fav && isFinite(trosk) && !isoValen(v).includes(trosk) ? [{ v: trosk, ...ISO_TROSK, f: r.val }] : [])];   /* 5/12: i Favoriter syns inte rutan Egen linje - bara knapparna styr */
     for (const n of nivaer) {
       // sikt/bas: lagre ar varre -> linjen ar densamma, nivan ar bara ett varde
       const d = isoSegment(n.f, r.o, n.v, n.f === r.prob ? undefined : ISO_SAKNAS[v], isoFinare(vis, r, q => n.f === r.prob ? !!q.prob : !!q.val)); if (!d) continue;
@@ -1411,7 +1411,7 @@ function ritaIsoForkl(f) {
   const v = $("pParam").value, pa = PPARAM[v], tr = parseFloat($("pTrosk").value.replace(",", "."));
   if (visaLage() === "sannolikhet") for (const n of isoProbNivaer()) isoForkl(f, n.streck, n.bredd, "isolinje " + n.namn);
   else { for (const n of isoNivaerVarde(v)) isoForkl(f, n.streck, n.bredd, n.v.toLocaleString("sv-SE") + " " + pa.enhet);
-    if (isFinite(tr) && !isoValen(v).includes(tr)) isoForkl(f, ISO_TROSK.streck, ISO_TROSK.bredd, "egen " + tr.toLocaleString("sv-SE") + " " + pa.enhet); }
+    if (!fav && isFinite(tr) && !isoValen(v).includes(tr)) isoForkl(f, ISO_TROSK.streck, ISO_TROSK.bredd, "egen " + tr.toLocaleString("sv-SE") + " " + pa.enhet); }
 }
 function ritaPForklaring() {
   const f = $("pForkl"); f.textContent = ""; ritaIsoForkl(f);
