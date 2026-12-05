@@ -1,6 +1,7 @@
 // Modelltittaren - FLIKMENYN (5/12, Jakob "Kör på 1"): färre flikar i raden.
 // Raden visar bara de flikar man fäst (📌). Övriga ligger i "Mer ▾", sorterade under rubriker. Står man i en flik som
 // inte är fäst syns den tillfälligt i raden (streckad) så man ser var man är. Valet sparas i webbläsaren (mt:flikNal).
+// Ordning (5/12): dra flikarna i raden (dator) eller ▲▼ under "I raden" i Mer ▾ (även mobil). Ordningen = listan mt:flikNal.
 // Knapparna är desamma som förut (samma id och händelser) - de döljs bara med en klass, så inget annat behöver ändras.
 (function flikMeny() {
   const rad = document.querySelector(".flikar"); if (!rad) return;
@@ -26,6 +27,13 @@
 
   function byggPanel() {
     pan.textContent = "";
+    // ordningen i raden: fästa flikar med ▲▼
+    if (nal.length > 1) {
+      pan.append(mk("div", { class: "flrub" }, "I raden – ordning (eller dra i raden)"));
+      nal.forEach((id, i) => { const r = mk("div", { class: "flrad" });
+        r.append(mk("span", { class: "flordn" }, namn(id)), mk("button", { class: "flupp", "data-id": id, title: "Flytta åt vänster", ...(i === 0 ? { disabled: "" } : {}) }, "▲"), mk("button", { class: "flned", "data-id": id, title: "Flytta åt höger", ...(i === nal.length - 1 ? { disabled: "" } : {}) }, "▼"));
+        pan.append(r); });
+    }
     for (const [rub, ids] of GRUPPER) {
       const fl = ids.filter(id => $(id)); if (!fl.length) continue;
       pan.append(mk("div", { class: "flrub" }, rub));
@@ -37,9 +45,14 @@
     }
     const ater = mk("button", { class: "flater" }, "Återställ standard"); pan.append(ater);
   }
+  function ordna() {   // fästa flikar i vald ordning, sedan övriga (dolda / tillfälligt visad), sist Mer ▾
+    for (const id of nal) rad.insertBefore($(id), ytter);
+    for (const id of alla) if (!nal.includes(id)) rad.insertBefore($(id), ytter);
+  }
   function uppdatera() {
+    ordna();
     for (const id of alla) { const b = $(id), vald = b.getAttribute("aria-selected") === "true", f = nal.includes(id);
-      b.classList.toggle("fl-dold", !f && !vald); b.classList.toggle("fl-tillf", !f && vald); }
+      b.classList.toggle("fl-dold", !f && !vald); b.classList.toggle("fl-tillf", !f && vald); b.draggable = f; }
     const n = alla.length - nal.length; kn.textContent = "Mer" + (n > 0 ? " (" + n + ")" : "") + " ▾";
     if (!pan.hidden) byggPanel();
   }
@@ -49,11 +62,20 @@
     e.stopPropagation();
     const t = e.target.closest("button"); if (!t) return;
     if (t.classList.contains("flga")) { stang(); $(t.dataset.id).click(); return; }
-    if (t.classList.contains("flnal")) { const id = t.dataset.id; nal = nal.includes(id) ? nal.filter(x => x !== id) : alla.filter(x => x === id || nal.includes(x)); spara(); uppdatera(); return; }
+    if (t.classList.contains("flnal")) { const id = t.dataset.id; nal = nal.includes(id) ? nal.filter(x => x !== id) : nal.concat(id); spara(); uppdatera(); return; }
+    if (t.classList.contains("flupp") || t.classList.contains("flned")) { const i = nal.indexOf(t.dataset.id), j = i + (t.classList.contains("flupp") ? -1 : 1);
+      if (i >= 0 && j >= 0 && j < nal.length) { [nal[i], nal[j]] = [nal[j], nal[i]]; spara(); uppdatera(); } return; }
     if (t.classList.contains("flater")) { nal = STANDARD.filter(id => alla.includes(id)); spara(); uppdatera(); }
   });
   document.addEventListener("click", e => { if (!pan.hidden && !ytter.contains(e.target)) stang(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !pan.hidden) { stang(); kn.focus(); } });
+  // dra och släpp i raden (dator)
+  let dras = null;
+  rad.addEventListener("dragstart", e => { const b = e.target.closest && e.target.closest('button[role="tab"]'); if (!b || !nal.includes(b.id)) return; dras = b.id; b.classList.add("fl-dras"); try { e.dataTransfer.setData("text/plain", b.id); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
+  rad.addEventListener("dragover", e => { if (!dras) return; const b = e.target.closest && e.target.closest('button[role="tab"]'); if (b && nal.includes(b.id)) { e.preventDefault(); for (const x of rad.querySelectorAll(".fl-mal")) x.classList.remove("fl-mal"); if (b.id !== dras) b.classList.add("fl-mal"); } });
+  rad.addEventListener("drop", e => { if (!dras) return; e.preventDefault(); const b = e.target.closest && e.target.closest('button[role="tab"]');
+    if (b && b.id !== dras && nal.includes(b.id)) { const fore = e.clientX < b.getBoundingClientRect().left + b.offsetWidth / 2; nal = nal.filter(x => x !== dras); nal.splice(nal.indexOf(b.id) + (fore ? 0 : 1), 0, dras); spara(); } });
+  rad.addEventListener("dragend", () => { for (const x of rad.querySelectorAll(".fl-mal, .fl-dras")) x.classList.remove("fl-mal", "fl-dras"); dras = null; uppdatera(); });
   new MutationObserver(uppdatera).observe(rad, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
   uppdatera();
 })();
