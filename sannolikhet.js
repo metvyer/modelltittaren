@@ -1210,6 +1210,7 @@ function tidslinjeUpp(ev) { if (!tlDrag) return; const t = tidslinjeTimme(ev); c
 function kartTomSkylt(text) { const e = $("kartTom"); if (!e) return; e.textContent = text || ""; e.hidden = !text; }
 const tomVarde = (w, pa) => (pa.enhet === "m" || pa.enhet === "ft" ? Math.round(w) : Math.round(w * 10) / 10).toLocaleString("sv-SE") + " " + pa.enhet;
 async function probVisa() {
+  if (typeof m0LinjeKnapp === "function") m0LinjeKnapp();
   const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== $("pParam").value || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
@@ -1915,12 +1916,13 @@ function favM0(v) {
 // MBR0-linjen i Favoriter: tand som standard, foljer vald troskel, egen troskel i rutan
 let favLinjePa = lasa("mt:favLinje") !== "nej";
 const linjeAktiv = () => fav ? favLinjePa : visaM0Linje;
+const m0LinjeKnapp = () => { const k = $("m0Linje"); if (k) k.setAttribute("aria-pressed", String(linjeAktiv())); };
 const linjeTrosk = trosk => fav && isFinite(P.linjeTrosk) ? P.linjeTrosk : trosk;
 function favLinjeRad() {
   const b = $("favLinje"), i = $("favLinjeTr"), e = $("favLinjeEnh"); if (!b) return;
   const v = $("pParam").value, pa = PPARAM[v], sann = $("pVisa").value === "sannolikhet" && !($("pKombo") && $("pKombo").value);
   $("favLinjeRad").hidden = !sann;
-  b.setAttribute("aria-pressed", String(favLinjePa));
+  b.setAttribute("aria-pressed", String(favLinjePa)); m0LinjeKnapp();
   if (document.activeElement !== i) i.value = isFinite(P.linjeTrosk) ? String(P.linjeTrosk).replace(".", ",") : "";
   e.textContent = pa ? pa.enhet : "";
 }
@@ -2158,7 +2160,12 @@ function bytLage(nytt) {
   $("flikTH").addEventListener("click", () => bytLage("th")); $("flikP").addEventListener("click", () => bytLage("p")); $("flikF").addEventListener("click", () => bytLage("f")); $("flikTAF").addEventListener("click", () => bytLage("taf")); $("flikM0").addEventListener("click", () => bytLage("m0")); $("flikSat").addEventListener("click", () => bytLage("sat")); $("flikExp").addEventListener("click", () => bytLage("exp")); $("flikRad").addEventListener("click", () => bytLage("rad"));
   favKnappar(); $("pTrosk").addEventListener("input", favMarkera);
   $("m0Linje").setAttribute("aria-pressed", String(visaM0Linje));
-  $("m0Linje").addEventListener("click", e => { visaM0Linje = !visaM0Linje; lagra("mt:m0Linje", visaM0Linje ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaM0Linje)); probVisa(); });
+  // 5/12 (Jakob: "MBR0-linjen går inte att släcka i Favoriter"): knappen över kartan styrde bara Sannolikhets linje -
+  // i Favoriter styr den nu Favoriters linje (samma som knappen i favoritpanelen)
+  $("m0Linje").addEventListener("click", () => {
+    if (fav) { favLinjePa = !favLinjePa; lagra("mt:favLinje", favLinjePa ? "ja" : "nej"); favLinjeRad(); }
+    else { visaM0Linje = !visaM0Linje; lagra("mt:m0Linje", visaM0Linje ? "ja" : "nej"); }
+    m0LinjeKnapp(); probVisa(); });
   sattSiffKnapp(); $("siffror").addEventListener("click", () => { siffLage = (siffLage + 1) % 3; lagra("mt:siffror", String(siffLage)); sattSiffKnapp(); ritaSiffror(); });
   try { await laddaIndex(); } catch (e) {}
   // 20/11 kvall: nya besokare (inget sparat val) borjar i Favoriter
