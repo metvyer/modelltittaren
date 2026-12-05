@@ -380,7 +380,7 @@ def main():
             skillnad = (ny_pr >= 0.5) != (pr >= 0.5)
             morkA = np.where(skillnad & (ny_pr >= 0.5), np.maximum(morkA, (mm_ > md_).astype(float)), morkA)
             dagA = np.where(skillnad & (ny_pr >= 0.5), np.maximum(dagA, (md_ >= mm_).astype(float)), dagA)
-            pr = utjamna(ny_pr)
+            pr = np.where(hav, pr, utjamna(ny_pr))   # 5/12: utjämningen får inte sprida landets obs-rättning ut på havet
             for o in obsok:
                 fx, fy = ruta(o["lat"], o["lon"]); ix = int(round((fx - G["x0"]) / G["s"])); iy = int(round((fy - G["y0"]) / G["s"]))
                 if 0 <= ix < G["nx"] and 0 <= iy < G["ny"] and skillnad[iy, ix]: rattat.append(o["id"])
@@ -400,6 +400,7 @@ def main():
             if j.get("motivering"): mot.append(j["motivering"])
         mask = ta_bort_sma(pr >= 0.5, MIN_CELLER)
         mask = ~ta_bort_sma(~mask, MIN_CELLER)   # fyll även små hål
+        mask &= ~(hav & (pr < 0.5))   # 5/12: ... men inte ut på havet (gav en havsfärgad ring runt Gotland)
         if nr == 0: forsta = mask
         hel = np.clip(np.round(np.nan_to_num(pr) * 100), 0, 100).astype(np.uint8); hel[~mask] = np.minimum(hel[~mask], 49); hel[mask] = np.maximum(hel[mask], 50)
         flagg = ((dagA >= 0.5).astype(np.uint8) | ((morkA >= 0.5).astype(np.uint8) << 1) | (hav.astype(np.uint8) << 2))
