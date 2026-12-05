@@ -136,7 +136,7 @@
  "2026-12-05T12Z": [
   {
    "fran": "2026-12-05T12Z",
-   "till": "2026-12-05T18Z",
+   "till": "2026-12-05T16Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -172,7 +172,7 @@
   },
   {
    "fran": "2026-12-05T12Z",
-   "till": "2026-12-05T18Z",
+   "till": "2026-12-05T16Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -228,7 +228,7 @@
   },
   {
    "fran": "2026-12-05T12Z",
-   "till": "2026-12-05T18Z",
+   "till": "2026-12-05T16Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -268,7 +268,7 @@
   },
   {
    "fran": "2026-12-05T12Z",
-   "till": "2026-12-05T18Z",
+   "till": "2026-12-05T16Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -312,7 +312,7 @@
   },
   {
    "fran": "2026-12-05T12Z",
-   "till": "2026-12-05T18Z",
+   "till": "2026-12-05T16Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -382,7 +382,7 @@
      14.3
     ]
    ],
-   "motivering": "Dimma/stratus i Jämtlands kalluftssjö som modellen saknar (<10 %), ihållande sedan förmiddagen: Östersund 200 m, Föllinge 500 m 100 ft, Hallhåxåsen 900 m 160 ft, Krångede 500 m 330 ft, Torpshammar 800 m 260 ft; rgb_fog visar lågt molnfält – bör ligga kvar i mörkret tills sydvästvinden blandar om"
+   "motivering": "Dimma/stratus i Jämtlands kalluftssjö som modellen bara delvis har: Östersund 200 m, Hunge 310 m, Krångede 1100 m 230 ft 15:50Z – svag vind, bör ligga kvar i kvällsmörkret"
   },
   {
    "fran": "2026-12-05T18Z",
@@ -418,7 +418,173 @@
      18.45
     ]
    ],
-   "motivering": "Gotland: OVC 750–890 ft 13Z (Visby, Hoburg, Fårösund) bör ligga kvar i mörkret; modellen bara 20–40 %"
+   "motivering": "Gotland: OVC 890–1000 ft 15:50Z (ESSV, Visby, Hoburg, Fårösund) bör ligga kvar i mörkret; modellen bara 20–40 %"
+  },
+  {
+   "fran": "2026-12-05T18Z",
+   "till": "2026-12-06T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.1,
+     19.6
+    ],
+    [
+     64.1,
+     21.0
+    ],
+    [
+     63.6,
+     21.0
+    ],
+    [
+     63.2,
+     19.6
+    ],
+    [
+     63.15,
+     18.4
+    ],
+    [
+     63.55,
+     18.2
+    ],
+    [
+     63.85,
+     18.9
+    ]
+   ],
+   "motivering": "Västerbottens/Ångermanlands kust: ESNU FG 150 m VV002 15:50Z, Holmön 690 ft, Järnäsklubb 820 ft, Hemling 1900 m, Junsele 500 m i svag vind och kyla; modellen 0–25 %"
+  }
+ ],
+ "2026-12-05T16Z": [
+  {
+   "fran": "2026-12-05T16Z",
+   "till": "2026-12-05T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     63.95,
+     14.3
+    ],
+    [
+     63.95,
+     15.6
+    ],
+    [
+     63.4,
+     16.5
+    ],
+    [
+     62.45,
+     16.6
+    ],
+    [
+     62.35,
+     16.0
+    ],
+    [
+     62.9,
+     15.6
+    ],
+    [
+     63.0,
+     14.3
+    ]
+   ],
+   "motivering": "Dimma/stratus i Jämtlands kalluftssjö som modellen saknar (0–3 %): Östersund 200 m 100 ft, ESNZ 0800 FEW001, Hunge 310 m 130 ft, Krångede 230 ft"
+  },
+  {
+   "fran": "2026-12-05T16Z",
+   "till": "2026-12-05T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     58.9,
+     11.9
+    ],
+    [
+     58.9,
+     12.8
+    ],
+    [
+     58.2,
+     13.6
+    ],
+    [
+     57.6,
+     14.6
+    ],
+    [
+     56.9,
+     14.6
+    ],
+    [
+     56.3,
+     14.4
+    ],
+    [
+     55.6,
+     14.2
+    ],
+    [
+     55.35,
+     13.0
+    ],
+    [
+     55.6,
+     12.95
+    ],
+    [
+     56.5,
+     12.8
+    ],
+    [
+     57.5,
+     11.95
+    ],
+    [
+     58.3,
+     11.6
+    ]
+   ],
+   "motivering": "Västra Götaland–Halland–Skåne–sv Småland: OVC 600–1050 ft i mörkret 15:50Z (Landvetter 590, ESGG BKN007, Rångedala 750, Halmstad 890, Ängelholm och Sturup 690, Hörby 660, Ljungby 1050, Tomtabacken 720)"
+  },
+  {
+   "fran": "2026-12-05T16Z",
+   "till": "2026-12-05T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.9,
+     18.1
+    ],
+    [
+     57.45,
+     18.0
+    ],
+    [
+     57.95,
+     18.6
+    ],
+    [
+     58.05,
+     19.35
+    ],
+    [
+     57.7,
+     19.2
+    ],
+    [
+     57.2,
+     18.85
+    ],
+    [
+     56.9,
+     18.45
+    ]
+   ],
+   "motivering": "Gotland: OVC 890–1000 ft (ESSV OVC010, Visby 890, Hoburg och Fårösund 950) = lågväder i mörkret; modellen bara 0–50 %"
   }
  ]
 }
