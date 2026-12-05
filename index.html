@@ -3580,6 +3580,20 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>
+// NYTT 5/12: FLIKRAKNARE - skickar (en gang per besok) att sidan oppnats och vilka flikar som anvants, med enhetstyp
+// (mobil/platta/dator) och om sidan kors som hemskarmsapp. Inget om vem eller var. Skickas inte med mellanservern "Av".
+(function flikRaknare() {
+  if (!navigator.sendBeacon) return;
+  const grov = matchMedia("(pointer: coarse)").matches, kort = Math.min(screen.width, screen.height);
+  const enhet = !grov ? "dator" : kort < 600 ? "mobil" : "platta";
+  const app = (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) ? "app" : "webb";
+  const sett = new Set();
+  const skicka = f => { if (sett.has(f) || (typeof VAG_LAGE !== "undefined" && VAG_LAGE === "av")) return; sett.add(f);
+    try { navigator.sendBeacon("https://modelltittaren.metvyer.workers.dev/flik-oppning?f=" + f + "&e=" + enhet + "&a=" + app); } catch (e) {} };
+  addEventListener("load", () => { skicka("start"); const a = document.querySelector('.flikar [role=tab][aria-selected="true"]'); if (a && a.id) skicka(a.id); });
+  const rad = document.querySelector(".flikar");
+  if (rad) rad.addEventListener("click", ev => { const b = ev.target.closest('[role=tab]'); if (b && /^flik[A-Za-z0-9]{1,8}$/.test(b.id)) skicka(b.id); });
+})();
 // NYTT 5/12: service worker for snabbstart (se sw.js; stangs av dar med SW_PA = false)
 if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 </script>
