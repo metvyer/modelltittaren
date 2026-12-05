@@ -1,56 +1,4 @@
 {
- "2026-12-04T12Z": [],
- "2026-12-04T14Z": [],
- "2026-12-04T16Z": [
-  {
-   "fran": "2026-12-04T16Z",
-   "till": "2026-12-04T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     57.6,
-     12.1
-    ],
-    [
-     57.6,
-     15.0
-    ],
-    [
-     57.4,
-     15.95
-    ],
-    [
-     56.6,
-     15.95
-    ],
-    [
-     56.15,
-     15.8
-    ],
-    [
-     55.6,
-     14.3
-    ],
-    [
-     55.35,
-     13.0
-    ],
-    [
-     55.6,
-     12.9
-    ],
-    [
-     56.3,
-     12.75
-    ],
-    [
-     57.0,
-     12.3
-    ]
-   ],
-   "motivering": "Låga stratus över södra Götaland i mörker: ESMS OVC003 BR, ESMX BKN003, ESMT OVC003, ESGJ BKN005, ESDF BKN005, ESTL OVC006, ESMV OVC008, EKCH OVC005; ostkusten (ESMQ, ESSV) klar"
-  }
- ],
  "2026-12-04T18Z": [],
  "2026-12-04T20Z": [],
  "2026-12-04T22Z": [],
@@ -137,6 +85,54 @@
     ]
    ],
    "motivering": "Dimma/stratus på Gotland som modellen släpper för tidigt: ESSV FG 450 m OVC002, Visby 400 m, Fårösund 1100 m 360 ft, Gotska Sandön 230 ft"
+  },
+  {
+   "fran": "2026-12-05T06Z",
+   "till": "2026-12-05T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     59.65,
+     12.5
+    ],
+    [
+     59.65,
+     16.3
+    ],
+    [
+     59.2,
+     16.9
+    ],
+    [
+     58.5,
+     16.9
+    ],
+    [
+     57.6,
+     16.8
+    ],
+    [
+     56.8,
+     16.6
+    ],
+    [
+     56.8,
+     15.0
+    ],
+    [
+     57.6,
+     14.7
+    ],
+    [
+     58.6,
+     13.2
+    ],
+    [
+     59.2,
+     12.4
+    ]
+   ],
+   "motivering": "I dagsljus är molnbasen 650–1300 ft från Värmland/Närke över Östergötland till östra Småland (07Z: Karlstad ESOK OVC006, Kilsbergen 690 ft, Örebro 1280, Eskilstuna 1180, Gårdsjö 790, Kolmården 1080, Malexander 890, Målilla 1080, Kosta 690) och ensemblen har själv <10–30 % lågväder efter 06Z"
   }
  ],
  "2026-12-05T12Z": []
