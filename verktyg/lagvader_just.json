@@ -1,7 +1,5 @@
 {
- "2026-12-06T00Z": [],
  "2026-12-06T06Z": [],
- "2026-12-06T02Z": [],
  "2026-12-06T12Z": [],
  "2026-12-06T08Z": [],
  "2026-12-06T10Z": [],
@@ -40,7 +38,55 @@
      12.85
     ]
    ],
-   "motivering": "Dimman i mellersta och norra Värmland har legat kvar hela dagen (15Z Gustavsfors 270 m molnbas 30 m, Sunne 740 m 30 m, Daglösen molnbas 30 m; 1350Z Torsby och Hagfors FZFG) i svag vind under högtrycket 1036 hPa; i mörker väntas den ligga kvar medan modellen låter den släppa. Karlstad är klart och ligger utanför"
+   "motivering": "Dimman i mellersta och västra Värmland ligger kvar i svag vind under högtrycket 1037 hPa (17–18Z Sunne 420 m, Gustavsfors 430 m, Arvika 150 m, Blomskog 750 m; Torsby och Hagfors FZFG tidigare i dag); i mörker väntas den ligga kvar medan modellen låter den släppa. Karlstad är klart och ligger utanför"
+  },
+  {
+   "fran": "2026-12-06T18Z",
+   "till": "2026-12-07T00Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     68.45,
+     18.2
+    ],
+    [
+     68.5,
+     19.2
+    ],
+    [
+     68.1,
+     19.9
+    ],
+    [
+     67.4,
+     19.3
+    ],
+    [
+     66.8,
+     18.2
+    ],
+    [
+     66.55,
+     16.8
+    ],
+    [
+     66.8,
+     15.9
+    ],
+    [
+     67.4,
+     16.5
+    ],
+    [
+     67.9,
+     17.0
+    ],
+    [
+     68.25,
+     17.9
+    ]
+   ],
+   "motivering": "Lappländska fjällen på svenska sidan: modellen har lågväder av dålig sikt (median 2–4 km), men 18Z ser Katterjåkk 42 km, Ritsem 47 km, Stora Sjöfallet 49 km, Mierkenis 49 km och Kvikkjokk klart, Abisko molnbas 4700 ft och Kiruna CAVOK i västlig vind med läsida öster om fjällkedjan"
   }
  ],
  "2026-12-06T16Z": [
