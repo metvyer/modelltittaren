@@ -117,7 +117,7 @@ function isoKantEtiketter(g, lista, farg, klass) {
   const lagg = (x, y, text) => { satta.push([x, y]); g.appendChild(el("text", { x, y, class: klass, "font-size": fs, "font-weight": 600, "text-anchor": "middle", "dominant-baseline": "central",
     fill: farg, stroke: "#ffffff", "stroke-width": fs / 4, "paint-order": "stroke" }, text)); };
   for (const { d, text } of lista) {
-    const mitt = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(q => [(+q[1] + +q[3]) / 2, (+q[2] + +q[4]) / 2]).filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
+    const mitt = isoMittpunkter(d).filter(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
     if (!mitt.length) continue;
     const kand = mitt.map(([x, y]) => [x, y, Math.min(x - x0, x1 - x, y - y0, y1 - y)]).filter(c => c[2] < band).sort((a, b) => a[2] - b[2]);
     // 30/11 (Jakob: "tre 1000 på rad"): samma linje får en ny etikett först en bra bit bort (andra änden), inte längs kanten
@@ -131,7 +131,7 @@ function qffEtikettRita() {
   isoKantEtiketter(g, QF.et, "#64748b", "qffEtikett"); }
 // (gammal) varden pa linjen: som isoEtiketter i sannolikhet.js men dubbelt sa glest
 function qffEtiketter(g, d, text) {
-  const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(m => [(+m[1] + +m[3]) / 2, (+m[2] + +m[4]) / 2]);
+  const seg = isoMittpunkter(d);
   const vw = typeof vb !== "undefined" ? vb.w : 949, avst = vw / 1.75, fs = vw / 124, satta = [];   // 23/11 21:30: halva storleken
   for (let i = 0; i < seg.length && satta.length < 20; i += 3) { const [x, y] = seg[i];
     if (satta.some(([a, b]) => Math.hypot(a - x, b - y) < avst)) continue; satta.push([x, y]);

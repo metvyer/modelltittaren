@@ -297,7 +297,9 @@ function isoSegment(f, o, niva, saknas, utom) {
     for (let i = 0; i < par.length; i += 2) { const p1 = P_[par[i]](), p2 = P_[par[i + 1]]();
       d += "M" + p1[0].toFixed(2) + " " + p1[1].toFixed(2) + "L" + p2[0].toFixed(2) + " " + p2[1].toFixed(2); }
   }
-  return d;
+  // 6/12: kedja ihop rutornas småbitar till sammanhängande linjer - annars får varje bit egna runda ändar, och Safari
+  // ritar dem som prickar längs linjen (vector-effect: non-scaling-stroke). Ger också mjukare linjer och mindre SVG.
+  return d ? isoKedjor(d).map(k => "M" + k.map(p => p[0] + " " + p[1]).join("L")).join("") : d;
 }
 const P = { senast: null, ny: false, finns: new Set(), dtg: null, tid: [], omr: null, data: new Map(), index: [], upptagen: false, varden: null };
 // index: [{ dtg, v, s, y0, y1, x0, x1, tider: [t...] }] – vilka omraden och timmar som finns sparade
@@ -1389,8 +1391,12 @@ const isoFs = () => (typeof vb !== "undefined" ? vb.w : 949) / 62;   // 22/11: m
 // 1/12 (Jakob): farre etiketter. Segmenten kedjas ihop till sammanhangande linjer; korta linjer (sma omraden)
 // far ingen etikett, ovriga en i mitten och fler forst om linjen ar mycket lang (en per ISO_ETI_STEG vyvidder).
 const ISO_ETI_MIN = 0.35, ISO_ETI_STEG = 0.8;   // andel av kartvyns bredd
+// 6/12: mittpunkter på alla delsträckor i en (kedjad) isolinje - för etikettplacering
+function isoMittpunkter(d) { const ut = []; for (const del of d.split("M")) { const pk = [...del.matchAll(/([-\d.]+) ([-\d.]+)/g)].map(m => [+m[1], +m[2]]);
+  for (let i = 1; i < pk.length; i++) ut.push([(pk[i - 1][0] + pk[i][0]) / 2, (pk[i - 1][1] + pk[i][1]) / 2]); } return ut; }
 function isoKedjor(d) {
-  const seg = [...d.matchAll(/M([-\d.]+) ([-\d.]+)L([-\d.]+) ([-\d.]+)/g)].map(m => [m[1] + " " + m[2], m[3] + " " + m[4]]);
+  // tar både lösa bitar (M a L b) och redan kedjade linjer (M a L b L c ...)
+  const seg = []; for (const del of d.split("M")) { const pk = [...del.matchAll(/([-\d.]+) ([-\d.]+)/g)].map(m => (+m[1]) + " " + (+m[2])); for (let i = 1; i < pk.length; i++) seg.push([pk[i - 1], pk[i]]); }
   const vid = new Map(); seg.forEach(([a, b], i) => { for (const k of [a, b]) { if (!vid.has(k)) vid.set(k, []); vid.get(k).push(i); } });
   const anv = new Uint8Array(seg.length), pt = k => k.split(" ").map(Number), kedjor = [];
   for (let i = 0; i < seg.length; i++) { if (anv[i]) continue; anv[i] = 1;
