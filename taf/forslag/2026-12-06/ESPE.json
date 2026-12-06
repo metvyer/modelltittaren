@@ -5,5 +5,28 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESPE 060500Z 0606/0615 28011KT CAVOK BECMG 0611/0613 26006KT",
- "motivering": "Klart och torrt efter frontpassagen; satellitbilden visar molnfritt över inlandet och METAR har haft NCD sedan 01Z. Ensemblen har inga moln under 10 000 ft, ingen nederbörd och daggpunkter kring −3 till −4 grader, så CAVOK hela perioden. Vinden är nu 280/11 kt i både METAR och modell, och ensemblen avtar den till 4–6 kt och vrider något mot sydväst under eftermiddagen, vilket jag lägger som BECMG 11–13Z. Byarna i modellen (upp mot 25 kt tidigt) syns inte i observationerna (SMHI 9 m/s) och spelar ingen roll för ändringskriterierna så länge medelvinden är under 15 kt. Med klart väder och svag vind sjunker temperaturen mot minusgrader under eftermiddagen men luften är för torr för dimma. Största osäkerheten är om vinden avtar som modellen säger eller ligger kvar kring 10 kt."
+ "motivering": "Klart och torrt efter frontpassagen; satellitbilden visar molnfritt över inlandet och METAR har haft NCD sedan 01Z. Ensemblen har inga moln under 10 000 ft, ingen nederbörd och daggpunkter kring −3 till −4 grader, så CAVOK hela perioden. Vinden är nu 280/11 kt i både METAR och modell, och ensemblen avtar den till 4–6 kt och vrider något mot sydväst under eftermiddagen, vilket jag lägger som BECMG 11–13Z. Byarna i modellen (upp mot 25 kt tidigt) syns inte i observationerna (SMHI 9 m/s) och spelar ingen roll för ändringskriterierna så länge medelvinden är under 15 kt. Med klart väder och svag vind sjunker temperaturen mot minusgrader under eftermiddagen men luften är för torr för dimma. Största osäkerheten är om vinden avtar som modellen säger eller ligger kvar kring 10 kt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: CAVOK och västlig vind som avtog under eftermiddagen. Ingen AMD hade krävts."
+ }
 }

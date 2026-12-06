@@ -5,5 +5,200 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESGG 060500Z 0606/0615 21007KT 0300 FG VV002 TEMPO 0606/0610 0900 BR OVC003 PROB30 TEMPO 0606/0610 0100 FG VV001 BECMG 0610/0612 2000 BR OVC003 TEMPO 0612/0615 0500 FG VV002 PROB30 TEMPO 0611/0615 4000 BR BKN005",
- "motivering": "Landvetter ligger i molnen: hela natten VV002 med sikt 100–450 m och bara korta uppehåll med 3000–6000 m, i sydvästlig vind 9–13 kt och ibland duggregn. Ensemblen stämmer ovanligt bra här – median sikt 130–200 m och dimsannolikhet 70–85 % på morgonen – men den har för svag vind och vrider den för tidigt till nordlig. Grundläget 0300 FG VV002 träffar intervallet 150–349 m där sikten legat senaste timmen; TEMPO 0900 BR OVC003 fångar de uppehåll med bättre sikt som kommit vid duggregn, och PROB30 0100 FG VV001 de tätaste dimperioderna från natten. Ensemblen visar en tydlig förbättring 10–13Z (median sikt 400–700 m, ca 25 % chans till bas över 500 ft) när luften blandas något under dagen, så jag går med BECMG 0610/0612 till 2000 BR OVC003 och PROB30 4000 BKN005; jag lägger mig mer försiktigt än ensemblens bästa medlemmar eftersom Landvetters höjd gör att stratus ofta ligger kvar på marken. Efter 13Z svalnar det och ensemblen ger dimma igen (77 % vid 15Z), därav TEMPO 0500 FG VV002 sista timmarna. Största osäkerheten är om förbättringen mitt på dagen alls blir av – uteblir den krävs AMD."
+ "motivering": "Landvetter ligger i molnen: hela natten VV002 med sikt 100–450 m och bara korta uppehåll med 3000–6000 m, i sydvästlig vind 9–13 kt och ibland duggregn. Ensemblen stämmer ovanligt bra här – median sikt 130–200 m och dimsannolikhet 70–85 % på morgonen – men den har för svag vind och vrider den för tidigt till nordlig. Grundläget 0300 FG VV002 träffar intervallet 150–349 m där sikten legat senaste timmen; TEMPO 0900 BR OVC003 fångar de uppehåll med bättre sikt som kommit vid duggregn, och PROB30 0100 FG VV001 de tätaste dimperioderna från natten. Ensemblen visar en tydlig förbättring 10–13Z (median sikt 400–700 m, ca 25 % chans till bas över 500 ft) när luften blandas något under dagen, så jag går med BECMG 0610/0612 till 2000 BR OVC003 och PROB30 4000 BKN005; jag lägger mig mer försiktigt än ensemblens bästa medlemmar eftersom Landvetters höjd gör att stratus ofta ligger kvar på marken. Efter 13Z svalnar det och ensemblen ger dimma igen (77 % vid 15Z), därav TEMPO 0500 FG VV002 sista timmarna. Största osäkerheten är om förbättringen mitt på dagen alls blir av – uteblir den krävs AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 13,
+   "amd": [
+    {
+     "metar": "METAR ESGG 060720Z 35004KT 1500 R03/P2000N R21/P2000N -DZ VV005 06/06 Q1033",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060850Z 01005KT 4000 BR VV003 06/06 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060920Z 02007KT 9999 BKN003 06/05 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060950Z 03008KT 9999 BKN003 05/05 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061020Z 03006KT 9999 BKN004 05/05 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061050Z 03006KT 9999 BKN004 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061120Z 01007KT 9999 BKN004 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061150Z 01008KT 9999 BKN003 05/05 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061220Z 02007KT 9999 BKN005 05/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061250Z 03005KT 9999 BKN005 04/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061320Z 01005KT 9999 BKN004 04/03 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061350Z 04004KT 360V060 9999 BKN003 04/03 Q1037",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061420Z 03005KT 8000 VV003 04/03 Q1037",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 5,
+   "tak": 17,
+   "vind": 18,
+   "vader": 6,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 13,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESGG 060720Z 35004KT 1500 R03/P2000N R21/P2000N -DZ VV005 06/06 Q1033",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060850Z 01005KT 4000 BR VV003 06/06 Q1035",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060920Z 02007KT 9999 BKN003 06/05 Q1035",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 060950Z 03008KT 9999 BKN003 05/05 Q1035",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061020Z 03006KT 9999 BKN004 05/05 Q1035",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061050Z 03006KT 9999 BKN004 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061120Z 01007KT 9999 BKN004 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061150Z 01008KT 9999 BKN003 05/05 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061220Z 02007KT 9999 BKN005 05/04 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061250Z 03005KT 9999 BKN005 04/04 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061320Z 01005KT 9999 BKN004 04/03 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061350Z 04004KT 360V060 9999 BKN003 04/03 Q1037",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 061420Z 03005KT 8000 VV003 04/03 Q1037",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 28,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 33,
+   "amd_proc": 28,
+   "total_proc": 64
+  },
+  "kommentar": "Dimman på morgonen (0100–0200 FG VV002) träffades, men från 09Z lättade sikten till 9999 medan stratusen BKN003–005 låg kvar – förslaget behöll dimma och dis med 2000 m BR och TEMPO 0500 FG hela eftermiddagen. Det gav AMD för sikt i 13 av 18 METAR. Taket var däremot rätt nästan hela tiden. Ett BECMG 0609/0611 till 9999 BKN004 med TEMPO 1500 BR mot slutet hade varit rätt bild: dimma under låg stratus brukar lätta när vinden vrider nordlig, som här."
+ }
 }

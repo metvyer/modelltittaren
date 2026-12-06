@@ -5,5 +5,90 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESMV 060500Z 0606/0615 22006KT 1500 BR OVC002 TEMPO 0606/0611 0400 FG VV001 PROB40 TEMPO 0606/0611 0900 BR TEMPO 0611/0615 4000 BR OVC003 PROB30 TEMPO 0612/0615 9999 BKN005",
- "motivering": "Över Småland har stratustäcket sjunkit stadigt under natten, från OVC008 kl 21Z till OVC002 nu, och sikten har gått från 9999 till 1800 m i dis vid +1/+1 °C. Grannarna bekräftar trenden: Jönköping 1500–2000 m BR OVC002–003, Tomtabacken 160 m och flera vägstationer 300–900 m sikt. Ensemblen har dimma med nästan 100 % sannolikhet fram till 10Z – den är något för pessimistisk jämfört med Hagshult just nu, men riktningen stämmer, så grundläget blir 1500 BR OVC002 med TEMPO 0400 FG VV001 och PROB40 0900 BR för morgontimmarna, då vägstationerna visar att dimma finns i området. Ensemblen ger en tydlig förbättring 12–14Z (median sikt 1,2–3,7 km och bas 100–400 ft, 30–50 % chans till bas över 500 ft), vilket blir TEMPO 4000 BR OVC003 och PROB30 9999 BKN005 – skrivet på intervallens nedre gränser så att bättre utfall inom samma intervall klaras. Temperaturen ligger kring +1–3 °C och vägbanorna är plusgrader, så jag tror inte på underkyld dimma, men det är en risk om temperaturen sjunker mer än väntat mot kvällen. Största osäkerheten är hur låg sikten blir på morgonen och om förbättringen mitt på dagen hinner bli av innan det svalnar igen."
+ "motivering": "Över Småland har stratustäcket sjunkit stadigt under natten, från OVC008 kl 21Z till OVC002 nu, och sikten har gått från 9999 till 1800 m i dis vid +1/+1 °C. Grannarna bekräftar trenden: Jönköping 1500–2000 m BR OVC002–003, Tomtabacken 160 m och flera vägstationer 300–900 m sikt. Ensemblen har dimma med nästan 100 % sannolikhet fram till 10Z – den är något för pessimistisk jämfört med Hagshult just nu, men riktningen stämmer, så grundläget blir 1500 BR OVC002 med TEMPO 0400 FG VV001 och PROB40 0900 BR för morgontimmarna, då vägstationerna visar att dimma finns i området. Ensemblen ger en tydlig förbättring 12–14Z (median sikt 1,2–3,7 km och bas 100–400 ft, 30–50 % chans till bas över 500 ft), vilket blir TEMPO 4000 BR OVC003 och PROB30 9999 BKN005 – skrivet på intervallens nedre gränser så att bättre utfall inom samma intervall klaras. Temperaturen ligger kring +1–3 °C och vägbanorna är plusgrader, så jag tror inte på underkyld dimma, men det är en risk om temperaturen sjunker mer än väntat mot kvällen. Största osäkerheten är hur låg sikten blir på morgonen och om förbättringen mitt på dagen hinner bli av innan det svalnar igen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESMV 060920Z AUTO 00000KT 0200 FG VV001 02/02 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 060950Z AUTO 00000KT 0150 FG VV001 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061020Z AUTO 00000KT 0150 FG VV001 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061050Z AUTO 23002KT 0250 FG VV002 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061120Z AUTO VRB02KT 1400 FG BKN002/// OVC004/// 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 17,
+   "tak": 18,
+   "vind": 18,
+   "vader": 14,
+   "sikt_optimistisk": 1,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESMV 060620Z AUTO 21004KT 2400 -RA BR VV003 02/02 Q1033",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061120Z AUTO VRB02KT 1400 FG BKN002/// OVC004/// 03/03 Q1035",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061250Z AUTO 02006KT 5000 OVC002/// 04/04 Q1036",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061420Z AUTO 36004KT 320V040 9999 OVC003/// 03/03 Q1036",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMV 061450Z AUTO 36003KT 320V030 9999 OVC005/// 03/03 Q1037",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 94,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 78,
+   "amd_proc": 72,
+   "total_proc": 93
+  },
+  "kommentar": "Bra prognos: stratus/dimma med OVC002 och sikt 1300–2900 m stämde, liksom lyftet mot 9999 OVC003–005 i slutet. Den täta dimman 09–11Z (150–250 m) var tätare än TEMPO 0400 FG och hamnade under AMD-gränsen 350 m, vilket gav fem AMD. Med TEMPO 0300 FG i stället för 0400 (pricka nedåt) hade de flesta undvikits."
+ }
 }

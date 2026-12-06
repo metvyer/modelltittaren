@@ -5,5 +5,228 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESIB 060500Z 0606/0615 22006KT 6000 OVC003 TEMPO 0606/0615 3000 -DZ BR OVC002 PROB40 TEMPO 0606/0615 1500 BR OVC002 PROB30 TEMPO 0609/0613 9999 BKN006 PROB30 TEMPO 0611/0615 0500 FG VV001",
- "motivering": "Fuktig och mild sydvästlig luft under ett kraftigt stigande högtryck (Q1031, ensemblen +7 hPa till 15Z) ger ett tätt stratustäcke över Västra Götaland. Såtenäs har efter nattens dimma (600–750 m, VV003) legat på OVC003–004 med 5000–7000 m i duggregn, och Hällum, Naven och vägstationerna runt Vänern visar samma bild med baser kring 200–400 ft och sikt 2–5 km. Ensemblen lägger dimma eller tak under 200 ft nästan hela dagen och vrider vinden till nordlig 2–4 kt; den har redan nu för svag vind (observerat SW 6–10 kt) och för låg bas, så jag lägger grundläget nära observationerna: 6000 OVC003. Taket OVC003 och TEMPO OVC002 ligger båda i AMD-intervallet 200–499 ft, där basen hållit sig sedan midnatt, medan TEMPO 3000 och PROB40 1500 täcker de siktintervall som förekommit under natten. Ensemblen visar en lucka i molntäcket runt 08–09Z och satellitbilden har klart väder över Skagerrak, därför PROB30 BKN006 (500–999 ft) mitt på dagen. Mot eftermiddagen svalnar det enligt ensemblen mot 0–1 °C och dimsannolikheten stiger till 60–80 %, vilket ger PROB30 TEMPO 0500 FG VV001 efter 11Z. Största osäkerheten är om nattens dimma kommer tillbaka redan på förmiddagen när vinden mojnar."
+ "motivering": "Fuktig och mild sydvästlig luft under ett kraftigt stigande högtryck (Q1031, ensemblen +7 hPa till 15Z) ger ett tätt stratustäcke över Västra Götaland. Såtenäs har efter nattens dimma (600–750 m, VV003) legat på OVC003–004 med 5000–7000 m i duggregn, och Hällum, Naven och vägstationerna runt Vänern visar samma bild med baser kring 200–400 ft och sikt 2–5 km. Ensemblen lägger dimma eller tak under 200 ft nästan hela dagen och vrider vinden till nordlig 2–4 kt; den har redan nu för svag vind (observerat SW 6–10 kt) och för låg bas, så jag lägger grundläget nära observationerna: 6000 OVC003. Taket OVC003 och TEMPO OVC002 ligger båda i AMD-intervallet 200–499 ft, där basen hållit sig sedan midnatt, medan TEMPO 3000 och PROB40 1500 täcker de siktintervall som förekommit under natten. Ensemblen visar en lucka i molntäcket runt 08–09Z och satellitbilden har klart väder över Skagerrak, därför PROB30 BKN006 (500–999 ft) mitt på dagen. Mot eftermiddagen svalnar det enligt ensemblen mot 0–1 °C och dimsannolikheten stiger till 60–80 %, vilket ger PROB30 TEMPO 0500 FG VV001 efter 11Z. Största osäkerheten är om nattens dimma kommer tillbaka redan på förmiddagen när vinden mojnar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 17,
+   "amd": [
+    {
+     "metar": "METAR ESIB 060620Z AUTO 33004KT 320V070 9999 OVC025/// 05/05 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060650Z AUTO 34007KT 9999 OVC025/// 05/05 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060720Z AUTO 35008KT 9999 FEW026/// 04/04 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060750Z AUTO 36006KT 9999 NCD 03/03 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060820Z AUTO 36006KT 9999 NCD 03/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060850Z AUTO 36004KT 9999 NCD 03/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060920Z AUTO 34003KT 9999 NCD 03/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060950Z AUTO 02003KT 9999 NCD 04/04 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061020Z AUTO 35002KT 9999 NCD 05/04 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061050Z AUTO 28002KT 9999 NCD 05/04 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061120Z AUTO 33002KT 9999 NCD 05/04 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061150Z AUTO 23001KT 9999 NCD 05/03 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061220Z AUTO 23003KT 9999 NCD 05/03 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061250Z AUTO 21003KT 9999 NCD 04/03 Q1037",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061320Z AUTO 21004KT 9999 NCD 04/02 Q1037",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061350Z AUTO 22003KT 9999 NCD 04/02 Q1037",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061450Z AUTO 16004KT 0300 0200// R01/0900V1400U R19/0550V0750N FG VV001 01/01 Q1037",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 2,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 16,
+   "missar": [
+    {
+     "metar": "METAR ESIB 060620Z AUTO 33004KT 320V070 9999 OVC025/// 05/05 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060650Z AUTO 34007KT 9999 OVC025/// 05/05 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060720Z AUTO 35008KT 9999 FEW026/// 04/04 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060750Z AUTO 36006KT 9999 NCD 03/03 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060820Z AUTO 36006KT 9999 NCD 03/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060850Z AUTO 36004KT 9999 NCD 03/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060920Z AUTO 34003KT 9999 NCD 03/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 060950Z AUTO 02003KT 9999 NCD 04/04 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061020Z AUTO 35002KT 9999 NCD 05/04 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061050Z AUTO 28002KT 9999 NCD 05/04 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061120Z AUTO 33002KT 9999 NCD 05/04 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061150Z AUTO 23001KT 9999 NCD 05/03 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061220Z AUTO 23003KT 9999 NCD 05/03 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061250Z AUTO 21003KT 9999 NCD 04/03 Q1037",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061320Z AUTO 21004KT 9999 NCD 04/02 Q1037",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 061350Z AUTO 22003KT 9999 NCD 04/02 Q1037",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 11,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 6,
+   "total_proc": 78
+  },
+  "kommentar": "För pessimistiskt: förslaget låg kvar i stratus OVC003 med dugg och dimrisk, men det klarade upp redan vid 07Z till NCD resten av dagen. Molntaket missades i 16 av 18 METAR och nästan varje METAR hade krävt AMD. Uppklarningen västerifrån (som vid Karlstad) borde ha lagts som BECMG 0606/0608 NSC; dimrisken mot kvällen hade räckt som PROB30 efter 13Z."
+ }
 }

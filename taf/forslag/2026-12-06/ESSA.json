@@ -5,5 +5,150 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESSA 060500Z 0606/0615 27008KT 9999 BKN003 TEMPO 0606/0609 3000 -DZ BR BKN002 BECMG 0609/0611 BKN007 BECMG 0611/0613 29007KT SCT015 TEMPO 0611/0615 BKN010",
- "motivering": "Ensemblen klarar upp Arlanda redan från 07Z med torr västnordvästlig luft, men det stämmer inte med läget nu: OVC003 sedan 01Z, tillfälligt −DZ och sikt 6000–7000 m, SMHI-stationen anger molnbas 60 m och Bromma/Barkarby har OVC003–004 med sikt ned mot 2900 m i duggregn. Radar visar svaga duggekon kring Mälardalen och satelliten visar att Arlanda ligger mitt i molnbandet, medan uppklarningen syns vid Karlstad och i norra Svealand. Jag behåller därför stratusen BKN003 (intervallet 200–499 ft) i grundläget och lägger en TEMPO med 3000 m −DZ BR BKN002 för duggskurarna under morgonen. Därefter låter jag molnbasen lyfta stegvis när torrare luft kommer in: BKN007 (500–999 ft) 09–11Z och uppsprickning till SCT015 11–13Z, alltså tre–fyra timmar senare än modellen. TEMPO BKN010 under eftermiddagen täcker att ett stratocumulustak kring 1000–1400 ft ligger kvar, skrivet vid intervallets nedre gräns. Sikten håller jag i övrigt på 9999 eftersom 6000–7000 m ligger i samma intervall. Största osäkerheten är tidpunkten för lyftet; i ett högtrycksläge i december kan stratusen ligga kvar betydligt längre än modellen tror."
+ "motivering": "Ensemblen klarar upp Arlanda redan från 07Z med torr västnordvästlig luft, men det stämmer inte med läget nu: OVC003 sedan 01Z, tillfälligt −DZ och sikt 6000–7000 m, SMHI-stationen anger molnbas 60 m och Bromma/Barkarby har OVC003–004 med sikt ned mot 2900 m i duggregn. Radar visar svaga duggekon kring Mälardalen och satelliten visar att Arlanda ligger mitt i molnbandet, medan uppklarningen syns vid Karlstad och i norra Svealand. Jag behåller därför stratusen BKN003 (intervallet 200–499 ft) i grundläget och lägger en TEMPO med 3000 m −DZ BR BKN002 för duggskurarna under morgonen. Därefter låter jag molnbasen lyfta stegvis när torrare luft kommer in: BKN007 (500–999 ft) 09–11Z och uppsprickning till SCT015 11–13Z, alltså tre–fyra timmar senare än modellen. TEMPO BKN010 under eftermiddagen täcker att ett stratocumulustak kring 1000–1400 ft ligger kvar, skrivet vid intervallets nedre gräns. Sikten håller jag i övrigt på 9999 eftersom 6000–7000 m ligger i samma intervall. Största osäkerheten är tidpunkten för lyftet; i ett högtrycksläge i december kan stratusen ligga kvar betydligt längre än modellen tror.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 10,
+   "amd": [
+    {
+     "metar": "METAR ESSA 060620Z 27006KT 9999 SCT004 03/02 Q1029 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060650Z 27006KT CAVOK 03/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060720Z 27007KT CAVOK 02/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060750Z 28005KT CAVOK 02/02 Q1030 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060820Z 26005KT CAVOK 01/00 Q1031 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060850Z 26006KT CAVOK 01/01 Q1031 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060920Z 27006KT CAVOK 02/01 Q1031 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060950Z 26006KT CAVOK 02/01 Q1032 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 061020Z 26007KT CAVOK 02/00 Q1032 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 061050Z 27009KT CAVOK 03/00 Q1032 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 8,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 10,
+   "missar": [
+    {
+     "metar": "METAR ESSA 060620Z 27006KT 9999 SCT004 03/02 Q1029 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060650Z 27006KT CAVOK 03/02 Q1030 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060720Z 27007KT CAVOK 02/02 Q1030 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060750Z 28005KT CAVOK 02/02 Q1030 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060820Z 26005KT CAVOK 01/00 Q1031 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060850Z 26006KT CAVOK 01/01 Q1031 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060920Z 27006KT CAVOK 02/01 Q1031 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 060950Z 26006KT CAVOK 02/01 Q1032 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 061020Z 26007KT CAVOK 02/00 Q1032 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 061050Z 27009KT CAVOK 03/00 Q1032 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 44,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 44,
+   "total_proc": 86
+  },
+  "kommentar": "För pessimistiskt: förslaget höll medvetet kvar stratusen BKN003 mot ensemblen, men det klarade upp till CAVOK redan 0650Z – precis som modellen sa. Taket missades därför 06–11Z och gav AMD i tio METAR; från 11Z stämde SCT015. Här hade modellens uppklarning varit rätt val; observationerna kl 05 (OVC003) vägdes för tungt."
+ }
 }

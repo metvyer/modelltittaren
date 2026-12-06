@@ -5,5 +5,211 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESMS 060500Z 0606/0615 26006KT 9999 OVC005 BECMG 0608/0610 3000 BR BKN003 TEMPO 0610/0615 1200 BR BKN001 PROB30 TEMPO 0611/0615 0200 FG VV001",
- "motivering": "Svag västlig vind under högtrycket med stratus över Skåne. Ensemblen är mycket pessimistisk: bas under 200 ft och sikt under 800 m med 90–100 % från 10Z, i praktiken tjock dimma under eftermiddagen. Modellen är dock för fuktig just nu – den har daggpunkt +1,6 och sikt 1400 m kl 06, medan Sturup observerar 01/M01, 9999 och OVC005. Uppströms är luften fuktigare (Danmark har dis/dimma med T=Td omkring 4 grader och Hörby bas 110 m, Dörröd RF 99,6 %), så modellens trend med fuktigare luft från väster är rimlig men jag tror den kommer senare och svagare. Därför grundläge OVC005 (500–999 ft) och BECMG under 08–10Z till 3000 m dis och BKN003 (200–499 ft). TEMPO 1200 m och BKN001 ger utrymme för det lägre stratustäcket som ensemblen visar. Dimman med sikt runt 200 m lägger jag som PROB30 – den är ensemblens huvudscenario men jag sänker sannolikheten på grund av fuktbiasen. Största osäkerheten är hur snabbt den fuktigare luften når fram; går det fortare kan dimman komma redan vid middagstid."
+ "motivering": "Svag västlig vind under högtrycket med stratus över Skåne. Ensemblen är mycket pessimistisk: bas under 200 ft och sikt under 800 m med 90–100 % från 10Z, i praktiken tjock dimma under eftermiddagen. Modellen är dock för fuktig just nu – den har daggpunkt +1,6 och sikt 1400 m kl 06, medan Sturup observerar 01/M01, 9999 och OVC005. Uppströms är luften fuktigare (Danmark har dis/dimma med T=Td omkring 4 grader och Hörby bas 110 m, Dörröd RF 99,6 %), så modellens trend med fuktigare luft från väster är rimlig men jag tror den kommer senare och svagare. Därför grundläge OVC005 (500–999 ft) och BECMG under 08–10Z till 3000 m dis och BKN003 (200–499 ft). TEMPO 1200 m och BKN001 ger utrymme för det lägre stratustäcket som ensemblen visar. Dimman med sikt runt 200 m lägger jag som PROB30 – den är ensemblens huvudscenario men jag sänker sannolikheten på grund av fuktbiasen. Största osäkerheten är hur snabbt den fuktigare luften når fram; går det fortare kan dimman komma redan vid middagstid.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 14,
+   "amd": [
+    {
+     "metar": "METAR ESMS 060620Z 22006KT 3300 BR OVC003 01/M00 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060650Z 23005KT 2700 BR OVC003 01/M00 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060720Z 24005KT 2200 BR OVC002 01/00 Q1036",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060750Z 23005KT 0300 R17/0900D R35/0800D FG OVC002 01/01 Q1036",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060820Z 23006KT 0300 R17/0800N R35/0800N FG OVC002 02/01 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060850Z 25005KT 0350 R17/1100N R35/0900N FG OVC002 02/01 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060920Z 24006KT 150V250 0250 R17/0650N R35/0600N FG OVC002 03/02 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060950Z 26004KT 0200 R17/0600N R35/0500N FG OVC002 03/02 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061020Z 27003KT 0200 R17/0650N R35/0500N FG OVC002 03/03 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061050Z 27003KT 0200 R17/0550N R35/0500N FG OVC002 04/03 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061120Z 25004KT 0500 R17/1200U R35/0750N FG OVC002 04/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061220Z 32005KT 2000 OVC002 04/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061350Z 30003KT 2200 BR OVC002 04/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061450Z 30003KT 2000 BR OVC002 05/04 Q1037",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 5,
+   "tak": 14,
+   "vind": 18,
+   "vader": 12,
+   "sikt_optimistisk": 10,
+   "sikt_pessimistisk": 3,
+   "tak_optimistisk": 4,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESMS 060620Z 22006KT 3300 BR OVC003 01/M00 Q1035",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060650Z 23005KT 2700 BR OVC003 01/M00 Q1035",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060720Z 24005KT 2200 BR OVC002 01/00 Q1036",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060750Z 23005KT 0300 R17/0900D R35/0800D FG OVC002 01/01 Q1036",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060820Z 23006KT 0300 R17/0800N R35/0800N FG OVC002 02/01 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060850Z 25005KT 0350 R17/1100N R35/0900N FG OVC002 02/01 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060920Z 24006KT 150V250 0250 R17/0650N R35/0600N FG OVC002 03/02 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 060950Z 26004KT 0200 R17/0600N R35/0500N FG OVC002 03/02 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061020Z 27003KT 0200 R17/0650N R35/0500N FG OVC002 03/03 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061050Z 27003KT 0200 R17/0550N R35/0500N FG OVC002 04/03 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061150Z 30004KT 270V330 1000 R17/P2000N R35/1300U OVC002 04/04 Q1036",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061220Z 32005KT 2000 OVC002 04/04 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061350Z 30003KT 2200 BR OVC002 04/04 Q1036",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 061450Z 30003KT 2000 BR OVC002 05/04 Q1037",
+     "miss": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt_proc": 28,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 67,
+   "amd_proc": 22,
+   "total_proc": 68
+  },
+  "kommentar": "För optimistiskt: förslaget startade med 9999 OVC005, men det låg redan 3300 BR OVC003 vid 06Z och dimman tätnade till 0200–0350 FG mellan 08 och 11Z, vilket bara fanns som PROB30 0200 FG efter 11Z. Det gav AMD för sikt och tak nästan hela dagen. Dimman borde ha legat i grundläget eller som TEMPO redan från början: observationerna på morgonen visade sjunkande sikt och tak, och modellen var för snabb med att blanda om luften."
+ }
 }

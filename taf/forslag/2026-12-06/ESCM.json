@@ -5,5 +5,28 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESCM 060500Z 0606/0615 27007KT 9999 SCT010 BKN045 TEMPO 0606/0610 BKN010 PROB30 TEMPO 0606/0609 BKN006 BECMG 0609/0611 30006KT 9999 NSC",
- "motivering": "Ensemblen har Uppsala molnfritt redan från 07Z med torrare luft (daggpunkt ned mot −1 °C) på västnordvästlig vind 5–7 kt och stigande tryck. Modellen ligger dock för tidigt: i natt kom ett duggband med BKN005/OVC007 runt 02Z, och vid 0350Z finns fortfarande SCT046 BKN059 OVC076, medan Arlanda och Enköping har stratus kring 200–300 ft. Satelliten visar att Uppsala ligger nära nordvästkanten av molnbandet, och uppströms (Karlstad, Sala, Film, Kerstinbo) är det uppklarnat eller höga molnbaser, så trenden mot uppklarning är tydlig. Jag startar med medelhöga moln och spridda låga, där SCT010 inte påverkar ändringskriterierna om de låga molnen försvinner. TEMPO BKN010 täcker att stratusflak 1000–1400 ft driver in från söder fram till 10Z, och PROB30 TEMPO BKN006 täcker att det låga skiktet från Arlanda/Enköping når fram. Uppklarningen lägger jag 09–11Z, ett par timmar senare än modellen, med NSC eftersom det bara är tak under 1500 ft som räknas. Största osäkerheten är hur fort molnkanten flyttar sig – blir den kvar längre kan låga moln ligga in på förmiddagen."
+ "motivering": "Ensemblen har Uppsala molnfritt redan från 07Z med torrare luft (daggpunkt ned mot −1 °C) på västnordvästlig vind 5–7 kt och stigande tryck. Modellen ligger dock för tidigt: i natt kom ett duggband med BKN005/OVC007 runt 02Z, och vid 0350Z finns fortfarande SCT046 BKN059 OVC076, medan Arlanda och Enköping har stratus kring 200–300 ft. Satelliten visar att Uppsala ligger nära nordvästkanten av molnbandet, och uppströms (Karlstad, Sala, Film, Kerstinbo) är det uppklarnat eller höga molnbaser, så trenden mot uppklarning är tydlig. Jag startar med medelhöga moln och spridda låga, där SCT010 inte påverkar ändringskriterierna om de låga molnen försvinner. TEMPO BKN010 täcker att stratusflak 1000–1400 ft driver in från söder fram till 10Z, och PROB30 TEMPO BKN006 täcker att det låga skiktet från Arlanda/Enköping når fram. Uppklarningen lägger jag 09–11Z, ett par timmar senare än modellen, med NSC eftersom det bara är tak under 1500 ft som räknas. Största osäkerheten är hur fort molnkanten flyttar sig – blir den kvar längre kan låga moln ligga in på förmiddagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: klart och god sikt hela perioden, vind rätt. Lågmolnet BKN006–010 i TEMPO/PROB30 under morgonen blev inte av men kostade ingenting. Ingen AMD hade krävts."
+ }
 }

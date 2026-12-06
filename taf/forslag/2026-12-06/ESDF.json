@@ -5,5 +5,180 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESDF 060500Z 0606/0615 26005KT 9999 OVC020 BECMG 0607/0610 OVC008 TEMPO 0609/0615 4000 -DZ BR BKN004 PROB30 TEMPO 0611/0615 1200 BR BKN001",
- "motivering": "Högtrycket (1035 hPa) ligger kvar med svag västlig vind som under eftermiddagen vrider mot nordväst–nord. Ensemblen sänker stratusen kraftigt under förmiddagen: median 300 ft kl 08 och under 200 ft från 10Z, med 30–40 % för sikt under 800 m och svagt duggregn runt 09Z. Just nu stämmer modellen dåligt – Kallinge har OVC024 sedan 02Z (SMHI-bas 780 m) medan medianen säger 550 ft, så modellen är för låg här i början. Samtidigt ligger grannarna lågt: Sturup OVC005, Kristianstad OVC007–008, Karlskrona 1100 ft, Växjö OVC003, och under kvällen låg Kallinge själv på OVC008–010. Jag tror därför att stratusen återkommer med den västliga vinden och lägger BECMG till OVC008 (intervallet 500–999 ft) under 07–10Z, men inte lika lågt som modellen. Fukten (daggpunkt −1, VViS RF 88–97 %) räcker för dis och svagt duggregn i TEMPO med 4000 m och BKN004 (intervallet 200–499 ft). Ensemblens dimlösning tar jag bara som PROB30 med 1200 m och BKN001 eftersom modellen är för fuktig i starten. Största osäkerheten är om molnbasen alls sjunker – blir den kvar runt 2000 ft hela dagen blir det AMD. Temperaturen ligger runt 0–1 grader, så underkylt duggregn kan inte uteslutas om nederbörden kommer tidigt."
+ "motivering": "Högtrycket (1035 hPa) ligger kvar med svag västlig vind som under eftermiddagen vrider mot nordväst–nord. Ensemblen sänker stratusen kraftigt under förmiddagen: median 300 ft kl 08 och under 200 ft från 10Z, med 30–40 % för sikt under 800 m och svagt duggregn runt 09Z. Just nu stämmer modellen dåligt – Kallinge har OVC024 sedan 02Z (SMHI-bas 780 m) medan medianen säger 550 ft, så modellen är för låg här i början. Samtidigt ligger grannarna lågt: Sturup OVC005, Kristianstad OVC007–008, Karlskrona 1100 ft, Växjö OVC003, och under kvällen låg Kallinge själv på OVC008–010. Jag tror därför att stratusen återkommer med den västliga vinden och lägger BECMG till OVC008 (intervallet 500–999 ft) under 07–10Z, men inte lika lågt som modellen. Fukten (daggpunkt −1, VViS RF 88–97 %) räcker för dis och svagt duggregn i TEMPO med 4000 m och BKN004 (intervallet 200–499 ft). Ensemblens dimlösning tar jag bara som PROB30 med 1200 m och BKN001 eftersom modellen är för fuktig i starten. Största osäkerheten är om molnbasen alls sjunker – blir den kvar runt 2000 ft hela dagen blir det AMD. Temperaturen ligger runt 0–1 grader, så underkylt duggregn kan inte uteslutas om nederbörden kommer tidigt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 12,
+   "amd": [
+    {
+     "metar": "METAR ESDF 060620Z 26006KT 9999 OVC007 01/M01 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 060650Z 26005KT 9999 BKN007 01/M00 Q1034",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 060850Z 26004KT 7000 OVC004 01/00 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061050Z 29003KT 260V320 9999 SCT007 OVC031 03/01 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061120Z 32003KT 9999 FEW007 BKN033 03/02 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061150Z 31004KT 9999 FEW007 BKN033 04/02 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061220Z 33004KT 9999 SCT009 OVC034 04/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061250Z 35005KT 9999 SCT009 BKN035 05/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061320Z 34005KT 9999 SCT009 BKN033 05/03 Q1035",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061350Z 34005KT 9999 FEW009 BKN033 05/03 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061420Z 34006KT 9999 FEW009 BKN033 05/03 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061450Z 34005KT 9999 BKN033 05/03 Q1036",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 6,
+   "vind": 18,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 3,
+   "tak_pessimistisk": 9,
+   "missar": [
+    {
+     "metar": "METAR ESDF 060620Z 26006KT 9999 OVC007 01/M01 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 060650Z 26005KT 9999 BKN007 01/M00 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 060750Z COR 27005KT 6000 BR OVC005 01/M00 Q1035",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 060850Z 26004KT 7000 OVC004 01/00 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061050Z 29003KT 260V320 9999 SCT007 OVC031 03/01 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061120Z 32003KT 9999 FEW007 BKN033 03/02 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061150Z 31004KT 9999 FEW007 BKN033 04/02 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061220Z 33004KT 9999 SCT009 OVC034 04/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061250Z 35005KT 9999 SCT009 BKN035 05/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061320Z 34005KT 9999 SCT009 BKN033 05/03 Q1035",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061350Z 34005KT 9999 FEW009 BKN033 05/03 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061420Z 34006KT 9999 FEW009 BKN033 05/03 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 061450Z 34005KT 9999 BKN033 05/03 Q1036",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 33,
+   "vind_proc": 100,
+   "vader_proc": 94,
+   "amd_proc": 33,
+   "total_proc": 82
+  },
+  "kommentar": "Sikt och vind stämde, men taket var fel nästan hela dagen: grundläget OVC020 i början var för högt mot faktiska BKN007, BECMG OVC008 träffade bara delvis när basen låg på 400–500 ft, och efter 11Z lyfte stratusen till BKN033 i stället för att ligga kvar eller sjunka mot dugg och dimma. Pessimismen på eftermiddagen gav AMD 11–15Z. Att starta med BKN007 (ligger kvar från natten) och låta det lyfta till BKN030 efter 11Z hade undvikit i stort sett all AMD."
+ }
 }

@@ -5,5 +5,90 @@
  "utfardad": "060500Z",
  "korning": "20261206T00Z",
  "taf": "TAF ESSV 060500Z 0606/0615 26013KT 9999 SCT009 BKN012 TEMPO 0606/0610 -RA BKN008 BECMG 0608/0610 32012KT BECMG 0611/0613 33008KT SCT020",
- "motivering": "Ensemblen ger Visby västlig vind 11–15 kt som vrider till nordväst (320–340°) under förmiddagen och avtar till 7–9 kt, med ett sammanhängande lågt molntäcke där basen i medianen ligger kring 600–800 ft fram till 12Z och svag nederbörd 07–08Z (sannolikhet 17–23 %). Observationerna visar högre baser än modellen: SCT009 BKN013 OVC019, och SMHI-stationen anger 750 m, medan kvällens baser låg kring 1000–1200 ft. Jag lägger därför grundläget på BKN012, vid nedre gränsen av intervallet 1000–1499 ft, och modellens lägre baser i en TEMPO BKN008 med lätt regn till 10Z. Vindvridningen anges med BECMG 08–10Z eftersom den totalt blir mer än 60° vid över 10 kt. Efter 11–13Z torkar luften upp bakom molnbandet och ensemblen klarar upp, så jag skriver SCT020 – inget tak under 1500 ft. Byar runt 20 kt finns i modellen, men medelvinden ligger under 15 kt så de påverkar inte ändringskriterierna och utelämnas. Största osäkerheten är hur länge det låga molnbandet ligger kvar över Gotland."
+ "motivering": "Ensemblen ger Visby västlig vind 11–15 kt som vrider till nordväst (320–340°) under förmiddagen och avtar till 7–9 kt, med ett sammanhängande lågt molntäcke där basen i medianen ligger kring 600–800 ft fram till 12Z och svag nederbörd 07–08Z (sannolikhet 17–23 %). Observationerna visar högre baser än modellen: SCT009 BKN013 OVC019, och SMHI-stationen anger 750 m, medan kvällens baser låg kring 1000–1200 ft. Jag lägger därför grundläget på BKN012, vid nedre gränsen av intervallet 1000–1499 ft, och modellens lägre baser i en TEMPO BKN008 med lätt regn till 10Z. Vindvridningen anges med BECMG 08–10Z eftersom den totalt blir mer än 60° vid över 10 kt. Efter 11–13Z torkar luften upp bakom molnbandet och ensemblen klarar upp, så jag skriver SCT020 – inget tak under 1500 ft. Byar runt 20 kt finns i modellen, men medelvinden ligger under 15 kt så de påverkar inte ändringskriterierna och utelämnas. Största osäkerheten är hur länge det låga molnbandet ligger kvar över Gotland.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESSV 061020Z 34010KT 9999 BKN006 06/04 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061050Z 34008KT 9999 BKN007 BKN009 06/04 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061120Z 35009KT 9999 BKN006 06/04 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061150Z 34009KT 9999 BKN006 06/04 Q1033",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061220Z 34008KT 9999 BKN006 06/05 Q1034",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 13,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 5,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESSV 061020Z 34010KT 9999 BKN006 06/04 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061050Z 34008KT 9999 BKN007 BKN009 06/04 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061120Z 35009KT 9999 BKN006 06/04 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061150Z 34009KT 9999 BKN006 06/04 Q1033",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 061220Z 34008KT 9999 BKN006 06/05 Q1034",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 72,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 72,
+   "total_proc": 93
+  },
+  "kommentar": "Sikt, vind och väder stämde, liksom vindvridningen till nordväst. Molnbasen låg dock kvar på BKN006–007 till 12Z i stället för att lyfta till SCT020 redan 11–13Z, och BKN006 låg under TEMPO BKN008, så det blev AMD 10–12Z. Att skriva TEMPO-taket vid intervallets nedre gräns (BKN005–007 i stället för BKN008) och förlänga det till 13Z hade undvikit AMD."
+ }
 }
