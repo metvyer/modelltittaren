@@ -34,6 +34,10 @@ async function rmHamta() {
   const MSV = "https://modelltittaren.metvyer.workers.dev/", d0 = new Date(Date.now() - 7 * 86400e3).toISOString().slice(0, 10), d1 = new Date(Date.now() + 86400e3).toISOString().slice(0, 10);
   const extra = [["hp30", MSV + "gfz?typ=hp30"], ["hpprog", MSV + "gfz?typ=prog"], ["cme", "https://ccmc.gsfc.nasa.gov/DONKI-API/get/CME?startDate=" + d0 + "&endDate=" + d1], ["enlil", RM_SWPC + "json/enlil_time_series.json"]];
   svar.push(...await Promise.all(extra.map(([k, u]) => fetch(u, { signal: AbortSignal.timeout(30000) }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(v => [k, v]).catch(e => [k, null, e.message]))));
+  // 6/12 (Jakob): solfläckstal och F10.7 - SWPC:s dagliga soldata (30 dygn, text) + månadsmedel (SILSO) ur solcykelfilen
+  svar.push(await fetch(RM_SWPC + "text/daily-solar-indices.txt?t=" + Math.floor(Date.now() / 600e3), { signal: AbortSignal.timeout(25000) }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => ["dsd", t.split("\n").filter(r => /^\d{4} \d\d \d\d/.test(r)).map(r => { const c = r.trim().split(/\s+/); return { t: Date.UTC(+c[0], +c[1] - 1, +c[2]), f: +c[3], ssn: +c[4], yta: +c[5], nya: +c[6], C: +c[9], M: +c[10], X: +c[11] }; })]).catch(e => ["dsd", null, e.message]));
+  svar.push(await rmJson("json/solar-cycle/observed-solar-cycle-indices.json").then(v => ["cykel", v.slice(-14)]).catch(e => ["cykel", null, e.message]));
   const fel = []; for (const [k, v, e] of svar) { if (v) RM.data[k] = v; else fel.push(k + " (" + e + ")"); }
   RM.tid = Date.now(); return fel;
 }
@@ -114,6 +118,20 @@ function rmRita() {
     h += RM_INFO("Vad betyder G, S och R?", "<b>G – geomagnetisk storm</b> (jordens magnetfält störs av solvinden; följer Kp): G1 = Kp 5, G2 = Kp 6, G3 = Kp 7, G4 = Kp 8, G5 = Kp 9. Påverkar kraftnät (inducerade strömmar), GNSS-noggrannhet och HF-radio i norr, satellitbanor (ökat luftmotstånd) och ger norrsken långt söderut. Kommer 1–4 dygn efter en CME eller när en snabb solvindström från ett koronahål når jorden.<br>" +
       "<b>S – strålningsstorm</b> (energirika protoner ≥ 10 MeV): S1 = 10 pfu, S2 = 100, S3 = 1 000, S4 = 10 000, S5 = 100 000. Ger kraftig dämpning av HF-radio över polarområdena (PCA – polar cap absorption, i timmar–dygn, <b>särskilt Norden</b>), högre stråldos på hög flyghöjd och höga breddgrader, störningar på satelliter. Kommer minuter–timmar efter en kraftig flare/CME.<br>" +
       "<b>R – radiostörning</b> (röntgen från flares): R1 = M1, R2 = M5, R3 = X1, R4 = X10, R5 = X20. Slår ut eller dämpar HF-radio på <b>dagsidan</b> av jorden i minuter–timmar, ger fel i lågfrekvent navigering. Kommer med ljusets hastighet – ingen förvarning.");
+  }
+  // 6/12: solfläckstal och F10.7
+  if (D.dsd && D.dsd.length) { const A = D.dsd, sen = A[A.length - 1], W = 300, H = 60, n = A.length;
+    const mxS = Math.max(50, ...A.map(a => a.ssn)), mnF = Math.min(...A.map(a => a.f)) - 5, mxF = Math.max(...A.map(a => a.f)) + 5;
+    const lin = (k, mn, mx) => A.map((a, i) => (i ? "L" : "M") + (4 + i * (W - 8) / Math.max(1, n - 1)).toFixed(1) + "," + (H - 4 - (a[k] - mn) / Math.max(1, mx - mn) * (H - 10)).toFixed(1)).join(" ");
+    const sv = "<svg viewBox='0 0 " + W + " " + H + "' style='width:100%;max-width:" + W + "px;display:block' role='img' aria-label='Solfläckstal och F10.7 senaste 30 dygnen'>" +
+      "<path d='" + lin("ssn", 0, mxS) + "' fill='none' stroke='#b45309' stroke-width='2'/><path d='" + lin("f", mnF, mxF) + "' fill='none' stroke='#2563eb' stroke-width='1.4' stroke-dasharray='4 3'/></svg>";
+    const man = (D.cykel || []).filter(c => c.ssn >= 0).slice(-3), fl = A.slice(-1)[0];
+    h += "<div class='ljRub'>Solen: solfläckstal och radioflöde</div><div class='rmKortRad'>" +
+      "<div class='rmKort' style='border-color:#b45309'><div class='rmKortBok' style='background:#b45309'>" + sen.ssn + "</div><div><b>Solfläckstal</b><br><span class='dim'>" + rmDag(sen.t) + " (SWPC) · fläckarea " + sen.yta + " miljondelar av halvklotet" + (sen.nya ? " · " + sen.nya + " nya grupper" : "") + "</span></div></div>" +
+      "<div class='rmKort' style='border-color:#2563eb'><div class='rmKortBok' style='background:#2563eb'>" + sen.f + "</div><div><b>F10.7</b> (sfu)<br><span class='dim'>radioflöde vid 10,7 cm · flares senaste dygnet: C " + fl.C + ", M " + fl.M + ", X " + fl.X + "</span></div></div></div>" +
+      sv + "<div class='dim' style='font-size:12px'>Senaste 30 dygnen: <span style='color:#b45309'>━ solfläckstal</span> (0–" + mxS + "), <span style='color:#2563eb'>┅ F10.7</span> (" + Math.round(mnF) + "–" + Math.round(mxF) + " sfu)." +
+      (man.length ? " Månadsmedel (SILSO): " + man.map(c => c["time-tag"].slice(5) + "/" + c["time-tag"].slice(2, 4) + " " + Math.round(c.ssn)).join(", ") + "." : "") + "</div>";
+    h += RM_INFO("Solfläckstal och F10.7", "Solfläckstalet räknar fläckarna och fläckgrupperna på solen (grupper × 10 + enskilda fläckar). Det följer den ungefär elvaåriga solcykeln: cykel 25 hade sitt maximum kring 2024–2025 och är nu på väg ned, men stora fläckgrupper och kraftiga flares kommer även på nedgången. <b>F10.7</b> är solens radioflöde vid 10,7 cm (2800 MHz) i sfu – ett jämnare mått på aktiviteten som även används för jonosfärsmodeller (HF-radio) och luftmotstånd för satelliter. Ungefär: under 80 = lugnt, 100–150 = måttligt, över 200 = mycket aktivt. SWPC:s dagliga tal (SESC) brukar ligga något över det officiella belgiska (SILSO) som används i månadsmedlen.");
   }
   // Kp
   if (D.kp) { const kp = D.kp.map(k => [rmT(k.time_tag), k.kp, k.observed]), t0 = nu - 4 * 86400e3, t1 = Math.max(...kp.map(k => k[0])) + 3 * 3600e3;
