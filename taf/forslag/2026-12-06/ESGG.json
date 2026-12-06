@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESGG 060500Z 0606/0615 21007KT 0300 FG VV002 TEMPO 0606/0610 0900 BR OVC003 PROB30 TEMPO 0606/0610 0100 FG VV001 BECMG 0610/0612 2000 BR OVC003 TEMPO 0612/0615 0500 FG VV002 PROB30 TEMPO 0611/0615 4000 BR BKN005",
+ "motivering": "Landvetter ligger i molnen: hela natten VV002 med sikt 100–450 m och bara korta uppehåll med 3000–6000 m, i sydvästlig vind 9–13 kt och ibland duggregn. Ensemblen stämmer ovanligt bra här – median sikt 130–200 m och dimsannolikhet 70–85 % på morgonen – men den har för svag vind och vrider den för tidigt till nordlig. Grundläget 0300 FG VV002 träffar intervallet 150–349 m där sikten legat senaste timmen; TEMPO 0900 BR OVC003 fångar de uppehåll med bättre sikt som kommit vid duggregn, och PROB30 0100 FG VV001 de tätaste dimperioderna från natten. Ensemblen visar en tydlig förbättring 10–13Z (median sikt 400–700 m, ca 25 % chans till bas över 500 ft) när luften blandas något under dagen, så jag går med BECMG 0610/0612 till 2000 BR OVC003 och PROB30 4000 BKN005; jag lägger mig mer försiktigt än ensemblens bästa medlemmar eftersom Landvetters höjd gör att stratus ofta ligger kvar på marken. Efter 13Z svalnar det och ensemblen ger dimma igen (77 % vid 15Z), därav TEMPO 0500 FG VV002 sista timmarna. Största osäkerheten är om förbättringen mitt på dagen alls blir av – uteblir den krävs AMD."
+}

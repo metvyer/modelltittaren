@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESIB 060500Z 0606/0615 22006KT 6000 OVC003 TEMPO 0606/0615 3000 -DZ BR OVC002 PROB40 TEMPO 0606/0615 1500 BR OVC002 PROB30 TEMPO 0609/0613 9999 BKN006 PROB30 TEMPO 0611/0615 0500 FG VV001",
+ "motivering": "Fuktig och mild sydvästlig luft under ett kraftigt stigande högtryck (Q1031, ensemblen +7 hPa till 15Z) ger ett tätt stratustäcke över Västra Götaland. Såtenäs har efter nattens dimma (600–750 m, VV003) legat på OVC003–004 med 5000–7000 m i duggregn, och Hällum, Naven och vägstationerna runt Vänern visar samma bild med baser kring 200–400 ft och sikt 2–5 km. Ensemblen lägger dimma eller tak under 200 ft nästan hela dagen och vrider vinden till nordlig 2–4 kt; den har redan nu för svag vind (observerat SW 6–10 kt) och för låg bas, så jag lägger grundläget nära observationerna: 6000 OVC003. Taket OVC003 och TEMPO OVC002 ligger båda i AMD-intervallet 200–499 ft, där basen hållit sig sedan midnatt, medan TEMPO 3000 och PROB40 1500 täcker de siktintervall som förekommit under natten. Ensemblen visar en lucka i molntäcket runt 08–09Z och satellitbilden har klart väder över Skagerrak, därför PROB30 BKN006 (500–999 ft) mitt på dagen. Mot eftermiddagen svalnar det enligt ensemblen mot 0–1 °C och dimsannolikheten stiger till 60–80 %, vilket ger PROB30 TEMPO 0500 FG VV001 efter 11Z. Största osäkerheten är om nattens dimma kommer tillbaka redan på förmiddagen när vinden mojnar."
+}
