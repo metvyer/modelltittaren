@@ -84,5 +84,43 @@
    "motivering": "Lappländska fjällen på svenska sidan i läsidan av västvinden: modellen har lågväder av dålig sikt, men 19Z ser Ritsem 45 km, Stora Sjöfallet 47 km, Nikkaluokta och Kvikkjokk klart, Kiruna 50 km. Katterjåkk–Abisko i nordväst lämnas kvar eftersom sikten där sjunker (Katterjåkk 7 km) när vädret från väster närmar sig"
   }
  ],
- "2026-12-07T00Z": []
+ "2026-12-07T00Z": [],
+ "2026-12-06T22Z": [
+  {
+   "fran": "2026-12-06T22Z",
+   "till": "2026-12-07T00Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     68.2,
+     17.7
+    ],
+    [
+     68.45,
+     17.9
+    ],
+    [
+     68.6,
+     18.6
+    ],
+    [
+     68.75,
+     19.6
+    ],
+    [
+     68.55,
+     20.3
+    ],
+    [
+     68.25,
+     20.0
+    ],
+    [
+     68.1,
+     19.0
+    ]
+   ],
+   "motivering": "Abisko–Katterjåkk: sikten har inte sjunkit som väntat – 21Z Katterjåkk 55 km, Abisko 20 km, Ritsem 19 km, utan lågt molntak, och uppströms Evenes BKN070. Övriga fjällen söderut är redan borttagna"
+  }
+ ]
 }
