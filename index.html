@@ -363,6 +363,11 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .obsnybild.in { animation: obsny .5s ease-out; } .obsnybild.ut { opacity: 0; transition: opacity .6s; }
 @keyframes obsny { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 70% { transform: translateX(-50%) scale(1.08); opacity: 1; } 100% { transform: translateX(-50%) scale(1); } }
 .kartram.prognosram::after { content: ""; position: absolute; inset: 0; border: 4px solid #dc2626; border-radius: 4px; pointer-events: none; z-index: 3; }
+.skewruta { position: relative; }
+#kartTidProf .pfSm { font-size: 11px; font-weight: 500; opacity: .75; }
+#kartTidProf b { font-size: 14px; }
+.skewruta.skewLaddar > :not(.skewladdarskylt) { opacity: .25; pointer-events: none; transition: opacity .2s; }
+.skewladdarskylt { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; font-weight: 600; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
 .kartlegend { position: absolute; left: 8px; top: 8px; z-index: 3; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px;
   padding: 5px 7px; font-size: 10.5px; line-height: 1.25; pointer-events: none; max-height: 85%; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
 .kartlegend b { display: block; font-size: 10.5px; margin-bottom: 3px; max-width: 120px; }
@@ -2560,6 +2565,20 @@ function ritaRiskInst() {
 //  var 3:e timme till +45; annars hamtas timmen nar man klickar (litet anrop, sparas som en vanlig bit).
 // ===================================================================
 let skewT = null;   // vald timme
+// 6/12: skew-T medan en ny punkt laddas - gamla bilden nertonad med skylt, sedan samma tid i nya punkten
+const SKL = { tid: null };
+function skewLaddar(tid) {
+  SKL.tid = tid; const r = $("skewRuta"); r.classList.add("skewLaddar");
+  let d = $("skewLaddarSkylt"); if (!d) { d = document.createElement("div"); d.id = "skewLaddarSkylt"; d.className = "skewladdarskylt"; r.appendChild(d); }
+  const p = $("punkt"), namn = p && p.selectedIndex >= 0 && p.value ? p.options[p.selectedIndex].text : ($("lat").value + ", " + $("lon").value);
+  d.textContent = "Laddar " + namn + " …"; d.hidden = false;
+}
+function skewLaddarKlar() {
+  if (SKL.tid === null || !M || !M.tid || !M.stat) return;
+  let bast = 0; for (let i = 0; i < M.nt; i++) if (Math.abs(M.tid[i] * 1000 - SKL.tid) < Math.abs(M.tid[bast] * 1000 - SKL.tid)) bast = i;
+  skewT = bast; SKL.tid = null; $("skewRuta").classList.remove("skewLaddar"); const d = $("skewLaddarSkylt"); if (d) d.hidden = true;
+}
+function skewLaddarFel() { const d = $("skewLaddarSkylt"); if (d) { d.textContent = "Kunde inte hämta den nya punkten – skew-T visar inget."; d.hidden = false; } SKL.tid = null; }
 // 19/11 kvall: layout efter Jakobs forlaga (NinJo-liknande): isotermer i 45°, T-axel 60 grader bred (-40..+20
 // vintertid, flyttas upp om det ar varmare), log-p i hojdled med FL till vanster, svart T med prickar per niva,
 // streckad Td, torradiabater (bruna), fuktadiabater (grona), blandningskvot (streckade, g/kg), 0 °C blå.
@@ -3142,7 +3161,10 @@ async function hamtaAllt() {
     }
     else { dtg = val; nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); }
     thDtg = dtg;
-    if (!M || M.dtg !== dtg || M.iy !== r.iy || M.ix !== r.ix || M.nt !== nt) { M = nyModell(dtg, nt, r.iy, r.ix); await laddaCache(); }
+    if (!M || M.dtg !== dtg || M.iy !== r.iy || M.ix !== r.ix || M.nt !== nt) {
+      // 6/12 (Jakob): öppet skew-T från förra punkten tonas ner med "Laddar …" tills nya punkten finns - samma tid väljs sedan
+      if (SKL.tid !== null) skewLaddar(SKL.tid); else if (M && M.stat && skewT !== null && !$("skewRuta").hidden) skewLaddar(M.tid[skewT] * 1000);
+      M = nyModell(dtg, nt, r.iy, r.ix); await laddaCache(); }
     let franGH = false; const hadeLokalt = !!M.stat;
     if (!M.stat) franGH = await hamtaForhamtat();
     if (franGH) thData = true;
@@ -3156,6 +3178,7 @@ async function hamtaAllt() {
       if (s.st !== 200 || !lasStatik(s.txt)) { if (val === "senaste") { try { localStorage.removeItem("mt:senast"); } catch (e) {} } throw new Error("Kunde inte hämta fasta data (svar " + s.st + ")."); }
       await THDB.put(nyckel() + "static", s.txt); lagra(nyckel() + "har", "1"); kb += s.txt.length / 1024;   // fasta data räknas inte som "något kom" (små anrop går ofta fast fälten hänger)
     }
+    skewLaddarKlar();
     rita(); ritaMarkorer(); F.fas = "Kontrollerar vad som saknas …";
     laddaMetar();   // parallellt, ritar om nar den kommer
     // NYTT 20/11: Bara skew-T - forsta dygnet som inte ar komplett (+0..+23, sedan +24..+47 osv.) i 6 h-bitar.
@@ -3216,6 +3239,7 @@ async function hamtaAllt() {
       status("Körningen " + kortDtg(thDtg) + " svarar inte (" + e.message + ") – tar närmast äldre …", ""); koad = true;
     } else
     status(koad ? "Byter punkt …" : stoppad || e.message === "stoppad" ? "Stoppad – det som hunnit hämtas visas. Tryck Hämta för att fortsätta." : e.message, stoppad ? "" : "fel");
+    if (!koad && SKL.tid !== null && !(M && M.stat)) skewLaddarFel();
   } finally {
     upptagen = false; flikTimglas(false); forloppSlut(); ritaMarkorer();
     // NYTT 19/11 kvall: ar skew-T oppen foljer den med till den nya punkten (samma timme)
@@ -3586,7 +3610,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   d.addEventListener("click", e => { if (!M || !M.stat) return; const r = d.getBoundingClientRect(), t = Math.floor((e.clientX - r.left) / COL); if (t >= 0 && t < M.nt) oppnaSkewT(t); });
   $("skewBak").addEventListener("click", () => { if (skewT !== null) oppnaSkewT(skewT - 1); });
   $("skewFram").addEventListener("click", () => { if (skewT !== null) oppnaSkewT(skewT + 1); });
-  $("skewStang").addEventListener("click", () => { skewT = null; $("skewRuta").hidden = true; rita(); });
+  $("skewStang").addEventListener("click", () => { skewT = null; SKL.tid = null; $("skewRuta").classList.remove("skewLaddar"); const d = $("skewLaddarSkylt"); if (d) d.hidden = true; $("skewRuta").hidden = true; rita(); });
   // zoom och panorering i skew-T (NYTT 19/11 kvall)
   { const sv = $("skewSvg"), mitt = () => [(SKZ.geo.X0 + SKZ.geo.X1) / 2, (SKZ.geo.Y0 + SKZ.geo.Y1) / 2];
     const vb = ev => { const r = sv.getBoundingClientRect(); return [(ev.clientX - r.left) * skewBredd / r.width, (ev.clientY - r.top) * SK.H / r.height, skewBredd / r.width]; };
@@ -3654,7 +3678,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
 <script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261205-2310"></script><script src="tafsnitt.js?v=20261205-2310"></script>
-<script src="profilfalt.js?v=20261206-0900"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="profilfalt.js?v=20261206-0835"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

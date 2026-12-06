@@ -59,8 +59,10 @@ async function pfUppdatera() {
     g.appendChild(el("image", { href: skarpaRutor(cv), x: idx.x0 - S / 2, y: KY - 1 - idx.y1 - S / 2, width: NX * S, height: NY * S, preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges", opacity: 0.85 }));
     const tid = new Date(t0 + t * 3600e3), hh = String(tid.getUTCHours()).padStart(2, "0") + "Z", dag = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][tid.getUTCDay()];
     tx.hidden = false;
-    tx.textContent = "MBR0 " + pa.namn.split(",")[0].split(":")[0].toLowerCase() + (v === "nb" ? (tFore !== null ? " senaste " + (t - tFore) + " h" : "") : "") + " · " + dag + " " + hh + " · körning " + idx.dtg.slice(9, 12) +
-      (m ? " (förra körningens medlem 0 – det-körningen inte klar)" : "") + (Math.abs(t - onsk) >= 1 ? " · närmaste förhämtade timme" : "");
+    // 6/12 (Jakob): körningen först och diskret, allt utom giltighetstiden i mindre text - tiden ska synas mest
+    const sm = t_ => { const e = document.createElement("span"); e.className = "pfSm"; e.textContent = t_; return e; }, tb = document.createElement("b"); tb.textContent = dag + " " + hh;
+    tx.textContent = ""; tx.append(sm("körning " + idx.dtg.slice(9, 12) + " · MBR0 " + pa.namn.split(",")[0].split(":")[0].toLowerCase() + (v === "nb" && tFore !== null ? " senaste " + (t - tFore) + " h" : "") + " "), tb);
+    if (m || Math.abs(t - onsk) >= 1) tx.append(sm(" · " + (m ? "förra körningens medlem 0 (det-körningen inte klar)" : "närmaste förhämtade timme")));
     pfForklaring(f, v); PF.nyckel = nyck; if (typeof kartLegend === "function") kartLegend();
   } finally { PF.upptagen = false; if (PF.igen) { PF.igen = false; setTimeout(pfUppdatera, 0); } }
 }
