@@ -1,134 +1,4 @@
 {
- "2026-12-05T16Z": [
-  {
-   "fran": "2026-12-05T16Z",
-   "till": "2026-12-05T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     63.95,
-     14.3
-    ],
-    [
-     63.95,
-     15.6
-    ],
-    [
-     63.4,
-     16.5
-    ],
-    [
-     62.45,
-     16.6
-    ],
-    [
-     62.35,
-     16.0
-    ],
-    [
-     62.9,
-     15.6
-    ],
-    [
-     63.0,
-     14.3
-    ]
-   ],
-   "motivering": "Dimma/stratus i Jämtlands kalluftssjö som modellen saknar (0–3 %): Östersund 200 m 100 ft, ESNZ 0800 FEW001, Hunge 310 m 130 ft, Krångede 230 ft"
-  },
-  {
-   "fran": "2026-12-05T16Z",
-   "till": "2026-12-05T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     58.9,
-     11.9
-    ],
-    [
-     58.9,
-     12.8
-    ],
-    [
-     58.2,
-     13.6
-    ],
-    [
-     57.6,
-     14.6
-    ],
-    [
-     56.9,
-     14.6
-    ],
-    [
-     56.3,
-     14.4
-    ],
-    [
-     55.6,
-     14.2
-    ],
-    [
-     55.35,
-     13.0
-    ],
-    [
-     55.6,
-     12.95
-    ],
-    [
-     56.5,
-     12.8
-    ],
-    [
-     57.5,
-     11.95
-    ],
-    [
-     58.3,
-     11.6
-    ]
-   ],
-   "motivering": "Västra Götaland–Halland–Skåne–sv Småland: OVC 600–1050 ft i mörkret 15:50Z (Landvetter 590, ESGG BKN007, Rångedala 750, Halmstad 890, Ängelholm och Sturup 690, Hörby 660, Ljungby 1050, Tomtabacken 720)"
-  },
-  {
-   "fran": "2026-12-05T16Z",
-   "till": "2026-12-05T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.9,
-     18.1
-    ],
-    [
-     57.45,
-     18.0
-    ],
-    [
-     57.95,
-     18.6
-    ],
-    [
-     58.05,
-     19.35
-    ],
-    [
-     57.7,
-     19.2
-    ],
-    [
-     57.2,
-     18.85
-    ],
-    [
-     56.9,
-     18.45
-    ]
-   ],
-   "motivering": "Gotland: OVC 890–1000 ft (ESSV OVC010, Visby 890, Hoburg och Fårösund 950) = lågväder i mörkret; modellen bara 0–50 %"
-  }
- ],
  "2026-12-06T00Z": [],
  "2026-12-05T22Z": [
   {
@@ -162,5 +32,43 @@
  ],
  "2026-12-06T06Z": [],
  "2026-12-06T02Z": [],
- "2026-12-06T12Z": []
+ "2026-12-06T12Z": [
+  {
+   "fran": "2026-12-06T12Z",
+   "till": "2026-12-06T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.35,
+     12.4
+    ],
+    [
+     61.35,
+     13.4
+    ],
+    [
+     60.8,
+     14.1
+    ],
+    [
+     60.0,
+     14.25
+    ],
+    [
+     59.55,
+     13.4
+    ],
+    [
+     59.5,
+     12.45
+    ],
+    [
+     60.2,
+     12.3
+    ]
+   ],
+   "motivering": "Kall stratus/frostdimma i Värmland–västra Dalarna som modellen saknar redan nu (0 % i Malung/Sälen) och därför låter släppa: Arvika 970 m 130 ft, Gustavsfors 970 m 260 ft, Malung 7/8 200 ft, ESKS 0350 FZFG VV002; svag vind, mörker från ca 14:30Z ger 1200 ft-gräns"
+  }
+ ],
+ "2026-12-06T08Z": []
 }
