@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESSV 060500Z 0606/0615 26013KT 9999 SCT009 BKN012 TEMPO 0606/0610 -RA BKN008 BECMG 0608/0610 32012KT BECMG 0611/0613 33008KT SCT020",
+ "motivering": "Ensemblen ger Visby västlig vind 11–15 kt som vrider till nordväst (320–340°) under förmiddagen och avtar till 7–9 kt, med ett sammanhängande lågt molntäcke där basen i medianen ligger kring 600–800 ft fram till 12Z och svag nederbörd 07–08Z (sannolikhet 17–23 %). Observationerna visar högre baser än modellen: SCT009 BKN013 OVC019, och SMHI-stationen anger 750 m, medan kvällens baser låg kring 1000–1200 ft. Jag lägger därför grundläget på BKN012, vid nedre gränsen av intervallet 1000–1499 ft, och modellens lägre baser i en TEMPO BKN008 med lätt regn till 10Z. Vindvridningen anges med BECMG 08–10Z eftersom den totalt blir mer än 60° vid över 10 kt. Efter 11–13Z torkar luften upp bakom molnbandet och ensemblen klarar upp, så jag skriver SCT020 – inget tak under 1500 ft. Byar runt 20 kt finns i modellen, men medelvinden ligger under 15 kt så de påverkar inte ändringskriterierna och utelämnas. Största osäkerheten är hur länge det låga molnbandet ligger kvar över Gotland."
+}

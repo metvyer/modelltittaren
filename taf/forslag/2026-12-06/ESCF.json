@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESCF 060500Z 0606/0615 26009KT 6000 OVC004 TEMPO 0606/0610 1200 BR OVC002 BECMG 0610/0612 27006KT 9999 BKN007 PROB30 0612/0615 NSC PROB30 TEMPO 0613/0615 0800 BR BKN002",
+ "motivering": "Ensemblen har låg stratus och dimrisk vid Malmen fram till 08Z (sannolikhet för sikt under 800 m 40–60 %), uppklarning från 09Z och därefter åter ökande dimrisk 14–15Z när det kyls ut i klar luft. Observationerna stämmer med det låga läget: OVC005 med 3300–5000 m i −RA/BR, SMHI anger 3700 m och bas 180 m, Borensberg 2300 m och Kettstaka dimma med 240 m sikt. Uppströms i den västliga vinden har Jönköping, Trollhättan och Göteborg OVC002–003 i dis eller dimma, och på satelliten ligger ett sammanhängande stratusfält över Vättern–Vänern, så jag tror inte på modellens snabba uppklarning. Grundläget blir OVC004 (200–499 ft) med 6000 m, och TEMPO 1200 BR OVC002 täcker de dimmigaste perioderna – 1200 m valt för att pricka intervallet 800–1499 m som de lägsta stationsvärdena pekar på. Lyftet mot BKN007 lägger jag 10–12Z när vinden blandar om, och PROB30 NSC efter 12Z täcker att modellens uppklarning ändå kommer. Om det klarnar upp ger kylningen mot kvällen risk för dimma igen, därav PROB30 TEMPO 0800 BR BKN002 13–15Z. Största osäkerheten är om stratusen alls släpper under dagen i det starka högtrycket."
+}

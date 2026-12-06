@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESSA 060500Z 0606/0615 27008KT 9999 BKN003 TEMPO 0606/0609 3000 -DZ BR BKN002 BECMG 0609/0611 BKN007 BECMG 0611/0613 29007KT SCT015 TEMPO 0611/0615 BKN010",
+ "motivering": "Ensemblen klarar upp Arlanda redan från 07Z med torr västnordvästlig luft, men det stämmer inte med läget nu: OVC003 sedan 01Z, tillfälligt −DZ och sikt 6000–7000 m, SMHI-stationen anger molnbas 60 m och Bromma/Barkarby har OVC003–004 med sikt ned mot 2900 m i duggregn. Radar visar svaga duggekon kring Mälardalen och satelliten visar att Arlanda ligger mitt i molnbandet, medan uppklarningen syns vid Karlstad och i norra Svealand. Jag behåller därför stratusen BKN003 (intervallet 200–499 ft) i grundläget och lägger en TEMPO med 3000 m −DZ BR BKN002 för duggskurarna under morgonen. Därefter låter jag molnbasen lyfta stegvis när torrare luft kommer in: BKN007 (500–999 ft) 09–11Z och uppsprickning till SCT015 11–13Z, alltså tre–fyra timmar senare än modellen. TEMPO BKN010 under eftermiddagen täcker att ett stratocumulustak kring 1000–1400 ft ligger kvar, skrivet vid intervallets nedre gräns. Sikten håller jag i övrigt på 9999 eftersom 6000–7000 m ligger i samma intervall. Största osäkerheten är tidpunkten för lyftet; i ett högtrycksläge i december kan stratusen ligga kvar betydligt längre än modellen tror."
+}
