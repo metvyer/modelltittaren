@@ -2,44 +2,7 @@
  "2026-12-06T00Z": [],
  "2026-12-06T06Z": [],
  "2026-12-06T02Z": [],
- "2026-12-06T12Z": [
-  {
-   "fran": "2026-12-06T12Z",
-   "till": "2026-12-06T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.45,
-     12.35
-    ],
-    [
-     60.45,
-     13.5
-    ],
-    [
-     60.3,
-     14.3
-    ],
-    [
-     59.85,
-     14.4
-    ],
-    [
-     59.5,
-     14.3
-    ],
-    [
-     59.5,
-     12.45
-    ],
-    [
-     59.95,
-     12.3
-    ]
-   ],
-   "motivering": "Kall stratus/dimma kvar i Värmland som modellen låter släppa: Sunne 160 m 100 ft, Arvika 430 m 100 ft, Daglösen 190 m 200 ft, Gustavsfors 560 m 160 ft (09:50Z); svag vind, mörker från ca 14:30Z. Norra delen (Malung, Sälen, Älvdalen, Mora) har klarnat och är borttagen ur tillägget"
-  }
- ],
+ "2026-12-06T12Z": [],
  "2026-12-06T08Z": [],
  "2026-12-06T10Z": [],
  "2026-12-06T18Z": [
@@ -49,24 +12,24 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     60.4,
+     60.45,
      12.85
     ],
     [
-     60.4,
-     14.2
+     60.45,
+     13.9
     ],
     [
-     60.2,
+     60.3,
+     14.35
+    ],
+    [
+     59.85,
      14.45
     ],
     [
-     59.75,
-     14.5
-    ],
-    [
      59.55,
-     14.2
+     14.3
     ],
     [
      59.55,
@@ -77,7 +40,45 @@
      12.85
     ]
    ],
-   "motivering": "Dimman i mellersta Värmland har legat kvar hela dagen i svag vind och högtryck (12Z: Sunne 213 m, Daglösen 292 m, Gustavsfors 450 m, alla med skymd himmel) medan modellen låter den släppa; i mörker väntas den ligga kvar. Arvika och Karlstad är klara och ligger utanför"
+   "motivering": "Dimman i mellersta och norra Värmland har legat kvar hela dagen (1350Z Torsby 100 m VV001, Hagfors 150 m VV002, Sunne 150 m, Gustavsfors 320 m, Daglösen 380 m) i svag vind under högtrycket 1036 hPa; i mörker väntas den ligga kvar medan modellen låter den släppa. Arvika och Karlstad är klara och ligger utanför"
+  }
+ ],
+ "2026-12-06T14Z": [
+  {
+   "fran": "2026-12-06T14Z",
+   "till": "2026-12-06T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.45,
+     12.85
+    ],
+    [
+     60.45,
+     13.9
+    ],
+    [
+     60.3,
+     14.35
+    ],
+    [
+     59.85,
+     14.45
+    ],
+    [
+     59.55,
+     14.3
+    ],
+    [
+     59.55,
+     13.6
+    ],
+    [
+     59.75,
+     12.85
+    ]
+   ],
+   "motivering": "Dimma/stratus ligger kvar i mellersta och norra Värmland i svag vind och högtryck medan modellen låter den släppa: 13Z Sunne 150 m molnbas 30 m, Gustavsfors 320 m 30 m, Daglösen 380 m 60 m; 1350Z Torsby FZFG 100 m VV001, Hagfors FZFG 150 m VV002. Mörker från ca 15Z. Arvika, Karlstad och Blomskog är klara och ligger utanför"
   }
  ]
 }
