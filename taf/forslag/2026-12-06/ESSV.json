@@ -89,6 +89,6 @@
    "amd_proc": 72,
    "total_proc": 93
   },
-  "kommentar": "Sikt, vind och väder stämde, liksom vindvridningen till nordväst. Molnbasen låg dock kvar på BKN006–007 till 12Z i stället för att lyfta till SCT020 redan 11–13Z, och BKN006 låg under TEMPO BKN008, så det blev AMD 10–12Z. Att skriva TEMPO-taket vid intervallets nedre gräns (BKN005–007 i stället för BKN008) och förlänga det till 13Z hade undvikit AMD."
+  "kommentar": "Sikt, vind och väder stämde, liksom vindvridningen till nordväst. Molnbasen låg dock kvar på BKN006–007 till 12Z, medan förslaget hade grundläget BKN012 och TEMPO BKN008 bara till 10Z, så det blev AMD 10–12Z. Att förlänga TEMPO BKN008 (eller BKN007) till 13Z och låta uppsprickningen till SCT020 börja först efter 12Z hade undvikit all AMD."
  }
 }
