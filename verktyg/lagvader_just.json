@@ -39,36 +39,37 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     61.35,
-     12.4
+     60.45,
+     12.35
     ],
     [
-     61.35,
-     13.4
+     60.45,
+     13.5
     ],
     [
-     60.8,
-     14.1
+     60.3,
+     14.3
     ],
     [
-     60.0,
-     14.25
+     59.85,
+     14.4
     ],
     [
-     59.55,
-     13.4
+     59.5,
+     14.3
     ],
     [
      59.5,
      12.45
     ],
     [
-     60.2,
+     59.95,
      12.3
     ]
    ],
-   "motivering": "Kall stratus/frostdimma i Värmland–västra Dalarna som modellen saknar redan nu (0 % i Malung/Sälen) och därför låter släppa: Arvika 970 m 130 ft, Gustavsfors 970 m 260 ft, Malung 7/8 200 ft, ESKS 0350 FZFG VV002; svag vind, mörker från ca 14:30Z ger 1200 ft-gräns"
+   "motivering": "Kall stratus/dimma kvar i Värmland som modellen låter släppa: Sunne 160 m 100 ft, Arvika 430 m 100 ft, Daglösen 190 m 200 ft, Gustavsfors 560 m 160 ft (09:50Z); svag vind, mörker från ca 14:30Z. Norra delen (Malung, Sälen, Älvdalen, Mora) har klarnat och är borttagen ur tillägget"
   }
  ],
- "2026-12-06T08Z": []
+ "2026-12-06T08Z": [],
+ "2026-12-06T10Z": []
 }
