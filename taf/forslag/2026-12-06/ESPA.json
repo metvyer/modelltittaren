@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESPA 060500Z 0606/0615 29014KT CAVOK TEMPO 0606/0612 29017G28KT",
+ "motivering": "Fronten har passerat österut och satellitbilden visar klart väder över Norrbottenskusten i en torr västlig ström. Ensemblen har inga moln under 9000 ft och god sikt hela perioden, och det stämmer med NCD i METAR och 0 % molnighet på SMHI-stationen. Vinden är starkare än modellen just nu: 13–16 kt i METAR och byar 12 m/s (23 kt) på SMHI mot modellens median 11 kt, så jag lägger medelvinden på 14 kt. Ensemblen ger byar upp mot 23–24 kt och jag tar med TEMPO med byar 28 kt under förmiddagen, eftersom byar som överstiger medelvinden med 10 kt vid medelvind över 15 kt annars ger AMD. Mot eftermiddagen avtar vinden något enligt modellen men inte så mycket att det behövs en ändringsgrupp. Modellen är 2–3 grader för kall jämfört med observationerna, vilket inte påverkar prognosen. Största osäkerheten är byigheten och om vinden kan nå 20 kt i medel."
+}

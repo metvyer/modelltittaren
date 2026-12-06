@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESMS 060500Z 0606/0615 26006KT 9999 OVC005 BECMG 0608/0610 3000 BR BKN003 TEMPO 0610/0615 1200 BR BKN001 PROB30 TEMPO 0611/0615 0200 FG VV001",
+ "motivering": "Svag västlig vind under högtrycket med stratus över Skåne. Ensemblen är mycket pessimistisk: bas under 200 ft och sikt under 800 m med 90–100 % från 10Z, i praktiken tjock dimma under eftermiddagen. Modellen är dock för fuktig just nu – den har daggpunkt +1,6 och sikt 1400 m kl 06, medan Sturup observerar 01/M01, 9999 och OVC005. Uppströms är luften fuktigare (Danmark har dis/dimma med T=Td omkring 4 grader och Hörby bas 110 m, Dörröd RF 99,6 %), så modellens trend med fuktigare luft från väster är rimlig men jag tror den kommer senare och svagare. Därför grundläge OVC005 (500–999 ft) och BECMG under 08–10Z till 3000 m dis och BKN003 (200–499 ft). TEMPO 1200 m och BKN001 ger utrymme för det lägre stratustäcket som ensemblen visar. Dimman med sikt runt 200 m lägger jag som PROB30 – den är ensemblens huvudscenario men jag sänker sannolikheten på grund av fuktbiasen. Största osäkerheten är hur snabbt den fuktigare luften når fram; går det fortare kan dimman komma redan vid middagstid."
+}

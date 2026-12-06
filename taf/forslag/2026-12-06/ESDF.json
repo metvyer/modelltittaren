@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-06",
+ "utfardad": "060500Z",
+ "korning": "20261206T00Z",
+ "taf": "TAF ESDF 060500Z 0606/0615 26005KT 9999 OVC020 BECMG 0607/0610 OVC008 TEMPO 0609/0615 4000 -DZ BR BKN004 PROB30 TEMPO 0611/0615 1200 BR BKN001",
+ "motivering": "Högtrycket (1035 hPa) ligger kvar med svag västlig vind som under eftermiddagen vrider mot nordväst–nord. Ensemblen sänker stratusen kraftigt under förmiddagen: median 300 ft kl 08 och under 200 ft från 10Z, med 30–40 % för sikt under 800 m och svagt duggregn runt 09Z. Just nu stämmer modellen dåligt – Kallinge har OVC024 sedan 02Z (SMHI-bas 780 m) medan medianen säger 550 ft, så modellen är för låg här i början. Samtidigt ligger grannarna lågt: Sturup OVC005, Kristianstad OVC007–008, Karlskrona 1100 ft, Växjö OVC003, och under kvällen låg Kallinge själv på OVC008–010. Jag tror därför att stratusen återkommer med den västliga vinden och lägger BECMG till OVC008 (intervallet 500–999 ft) under 07–10Z, men inte lika lågt som modellen. Fukten (daggpunkt −1, VViS RF 88–97 %) räcker för dis och svagt duggregn i TEMPO med 4000 m och BKN004 (intervallet 200–499 ft). Ensemblens dimlösning tar jag bara som PROB30 med 1200 m och BKN001 eftersom modellen är för fuktig i starten. Största osäkerheten är om molnbasen alls sjunker – blir den kvar runt 2000 ft hela dagen blir det AMD. Temperaturen ligger runt 0–1 grader, så underkylt duggregn kan inte uteslutas om nederbörden kommer tidigt."
+}
