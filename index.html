@@ -606,6 +606,7 @@ pre.taf[hidden] { display: none; }
 <div class="arbete">
 <section class="kartpanel" aria-label="Karta">
   <div class="kartverktyg">
+    <select id="pfVal" class="liten" hidden title="Profil: visa ett förhämtat MBR0-fält (medlem 0, 5 km) på kartan. Tiden följer den timme du valt i diagrammet (skew-T), annars nu."></select>
     <button class="sek liten" hidden id="zIn" title="Zooma in">+</button>
     <button class="sek liten" hidden id="zUt" title="Zooma ut">−</button>
     <button class="sek liten" hidden id="zHem" title="Visa hela MEPS-området">Hela</button>
@@ -641,11 +642,12 @@ pre.taf[hidden] { display: none; }
   <div class="karttom baraP kartbland" id="kartBland" aria-live="polite" hidden></div>
   <div class="mattips" id="matTips" hidden>Mäter: klicka nästa punkt · högerklick, dubbelklick, Enter eller Esc = klar</div>
   <div class="karttid baraM0" id="kartTidM0" aria-live="polite"></div>
+  <div class="karttid" id="kartTidProf" hidden aria-live="polite"></div><div id="pfForkl" hidden></div>
   <div class="karttid baraObv" id="kartTidObv" aria-live="polite"></div>
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kHavLager"></g><g id="kObs"></g><g id="kSatRGB" style="pointer-events:none"></g><g id="kProb"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kObvL" style="pointer-events:none"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kHavLager"></g><g id="kObs"></g><g id="kSatRGB" style="pointer-events:none"></g><g id="kProb"></g><g id="kProfF" style="pointer-events:none"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kObvL" style="pointer-events:none"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -3624,14 +3626,14 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261205-2315"></script>
+<script src="sannolikhet.js?v=20261206-0900"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261205-2310"></script>
 <script src="taf.js?v=20261201-1545"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261205-2310"></script>
+<script src="obs.js?v=20261206-0900"></script>
 <script src="bris.js?v=20261205-2310"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
@@ -3651,7 +3653,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bildspel.js?v=20261205-2310"></script>
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261205-2310"></script><script src="tafsnitt.js?v=20261205-2310"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261205-2310"></script><script src="tafsnitt.js?v=20261205-2310"></script>
+<script src="profilfalt.js?v=20261206-0900"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

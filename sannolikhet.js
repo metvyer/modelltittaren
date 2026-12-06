@@ -2048,6 +2048,7 @@ function bytLage(nytt) {
   if (typeof ljusLage === "function") setTimeout(() => ljusLage(nytt), 0);   // 1/12: Ljus   // 30/11: Klimat
   if (typeof fallLage === "function") setTimeout(() => fallLage(nytt), 0);   // 24/11: Spara vaderfall
   if (typeof tsLage === "function") setTimeout(() => tsLage(nytt), 0);   // 5/12: TAF-snitt (Labb)
+  if (typeof pfLage === "function") setTimeout(pfLage, 0);   // 6/12: Profil - förhämtat MBR0-fält på kartan
   if (typeof m0Rita === "function") { if (nytt === "m0") setTimeout(m0In, 0); else $("kM0").textContent = ""; }
   if (typeof satVb === "function" && typeof vb !== "undefined" && vb) setTimeout(() => satVb(vb.x, vb.y, vb.w), 0);   // 21/11: kartans granser byts (Europa i TAF)
   lagra("mt:lageVy", fav ? "f" : nytt); $("kTips").hidden = true;

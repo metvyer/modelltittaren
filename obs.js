@@ -440,13 +440,14 @@ function obsFyllForkl() {
 // Byggs om automatiskt nar forklaringen under kartan andras (MutationObserver) eller fliken byts.
 function kartLegend() {
   const L = $("kartLegend"); if (!L) return;
-  const kalla = lage === "p" ? $("pForkl") : lage === "m0" ? $("m0Forkl") : null;
+  const kalla = lage === "p" ? $("pForkl") : lage === "m0" ? $("m0Forkl") : lage === "th" && typeof PF !== "undefined" && PF.v ? $("pfForkl") : null;   // 6/12: Profil-fältet
   const rader = kalla ? [...kalla.children].filter(sp => sp.querySelector("i")) : [];
   // 21/11 kvall: isolinjerna (linjeprov i forklaringen) och m0:s "Linjer: ..." kommer med under fargerna
   const linjer = kalla ? [...kalla.children].filter(sp => sp.querySelector("svg") || (!sp.querySelector("i") && /^Linjer:/.test(sp.textContent))) : [];
   if (!rader.length && !linjer.length) { L.hidden = true; return; }
   let rub = "";
   if (lage === "p") { const pa = PPARAM[$("pParam").value]; rub = typeof visaLage === "function" && visaLage() === "sannolikhet" ? "Sannolikhet" : pa ? pa.namn.split(",")[0] : ""; }
+  else if (lage === "th") { const pa = PPARAM[PF.v]; rub = pa ? pa.namn.split(",")[0].split(":")[0] + (PF.v === "bas" ? " (hft)" : "") : ""; }
   else if (typeof M0P !== "undefined" && M0P[M0F.v]) rub = M0P[M0F.v].namn;
   L.textContent = ""; const b = document.createElement("b"); b.textContent = rub; L.appendChild(b);
   L.classList.toggle("tat", rader.length > 15 && rader.some(sp => !sp.textContent.trim()));   // 30/11: smala bara nar raderna saknar text (temperatur) - molnbasskalan har text pa alla 20   // 22/11: manga klasser (temperatur per grad) - smala rader
@@ -469,7 +470,7 @@ function kartLegend() {
     L.appendChild(k); }
   L.hidden = false;
   // 22/11: strax under rutan med tid och parameter (uppe till vanster), annars overst
-  const kt = lage === "m0" ? $("kartTidM0") : $("kartTid"), synlig = kt && kt.textContent && getComputedStyle(kt).display !== "none";
+  const kt = lage === "m0" ? $("kartTidM0") : lage === "th" ? $("kartTidProf") : $("kartTid"), synlig = kt && kt.textContent && getComputedStyle(kt).display !== "none";
   L.style.top = (synlig ? kt.offsetTop + kt.offsetHeight + 6 : 8) + "px";
 }
 (function kartLegendInit() {
