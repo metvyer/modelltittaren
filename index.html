@@ -364,6 +364,7 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 @keyframes obsny { 0% { transform: translateX(-50%) scale(.6); opacity: 0; } 70% { transform: translateX(-50%) scale(1.08); opacity: 1; } 100% { transform: translateX(-50%) scale(1); } }
 .kartram.prognosram::after { content: ""; position: absolute; inset: 0; border: 4px solid #dc2626; border-radius: 4px; pointer-events: none; z-index: 3; }
 .skewruta { position: relative; }
+.rmLankRad { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; max-width: 1100px; margin: 8px 0; } .rmLank { display: block; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; text-decoration: none; color: var(--fg); background: var(--panel); } .rmLank:hover { border-color: #2563eb; } .rmLank span { display: block; font-size: 12px; margin-top: 2px; }
 .rmHfRad { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; max-width: 1100px; } .rmHf { margin: 0; }
 #kartTidProf .pfSm { font-size: 11px; font-weight: 500; opacity: .75; }
 #kartTidProf b { font-size: 14px; }
@@ -3662,7 +3663,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bris.js?v=20261205-2310"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
-<script src="rymd.js?v=20261206-0930"></script>
+<script src="rymd.js?v=20261206-0925"></script>
 <script src="satrgb.js?v=20261204-1455"></script>
 <script src="hav.js?v=20261205-2310"></script>
 <script src="kartmeny.js?v=20261204-2030"></script>
