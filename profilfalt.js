@@ -18,11 +18,12 @@ function pfForklaring(f, v) {
   f.textContent = "";
   if (!v) return;
   if (v === "bas") { basForklaring(f, () => { PF.nyckel = ""; pfUppdatera(); }, false); return; }
-  const pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<", ft = w => w.toLocaleString("sv-SE");
+  const pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<", km = v === "sikt", ft = w => km ? (w / 1000).toLocaleString("sv-SE") : w.toLocaleString("sv-SE"), enh = km ? "km" : pa.enhet;
   if (pa.kat) { K.forEach((g, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i]; sp.append(r, pa.kat[i]); f.append(sp); }); return; }
   K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i];
-    sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + pa.enhet : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + pa.enhet); f.append(sp); });
+    sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + enh : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
   if (v === "by") byForklaringVal(f, () => { PF.nyckel = ""; pfUppdatera(); });
+  if (v === "sikt") siktForklaringVal(f, () => { PF.nyckel = ""; pfUppdatera(); });
 }
 
 async function pfUppdatera() {
@@ -35,7 +36,7 @@ async function pfUppdatera() {
   const tider = [...idx.tider, ...((idx.lang && idx.lang.tider) || [])].filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => a - b);
   if (!idx.v.includes(KV) || !tider.length) { g.textContent = ""; tx.hidden = false; tx.textContent = pa.namn.split(",")[0] + " finns inte i den förhämtade översikten."; return; }
   const onsk = Math.round((mal - t0) / 3600e3); let t = tider[0]; for (const x of tider) if (Math.abs(x - onsk) < Math.abs(t - onsk)) t = x;
-  const nyck = idx.dtg + ":" + v + ":" + t + ":" + (v === "bas" ? basSkalaNamn() : v === "by" ? bySkalaNamn() : "");
+  const nyck = idx.dtg + ":" + v + ":" + t + ":" + (v === "bas" ? basSkalaNamn() : v === "by" ? bySkalaNamn() : v === "sikt" ? siktSkalaNamn() : "");
   if (nyck === PF.nyckel) return; if (PF.upptagen) { PF.igen = true; return; } PF.upptagen = true;
   try {
     const lang = idx.lang && idx.lang.tider.includes(t), S = lang ? idx.lang.s : svS(idx, KV);

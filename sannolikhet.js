@@ -166,6 +166,21 @@ function byForklaringVal(f, nar) {
   sel.addEventListener("change", () => { lagra("mt:bySkala", sel.value); bySkalaSatt(); if (nar) nar(); });
   f.append(sel);
 }
+// 6/12 (Jakob): valbar siktskala. "Flyg" = som förut (färg under 10 km). "Stor" = skillnader även i större värden
+// (blå/turkos 7-60 km, gul-orange-röd under 5 km). Valet sparas (mt:siktSkala), Byt skala i kartlegenden.
+const SIKT_SKALOR = {
+  flyg: { namn: "Flyg: under 10 km", gr: [10000, 5000, 3000, 1500, 800, 300], f: ["#fde68a", "#fbbf24", "#f97316", "#dc2626", "#9f1239", "#581c87"] },
+  stor: { namn: "Stor: 1–60 km", gr: [60000, 40000, 30000, 20000, 15000, 10000, 7000, 5000, 3000, 1500], f: ["#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0ea5e9", "#a7f3d0", "#fde68a", "#fbbf24", "#f97316", "#b91c1c"] },
+};
+const siktSkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:siktSkala") : null; return SIKT_SKALOR[k] ? k : "flyg"; };
+function siktSkalaSatt() { const s = SIKT_SKALOR[siktSkalaNamn()]; VKLASS.sikt = s.gr; VPAL.sikt = s.f; }
+siktSkalaSatt();
+function siktForklaringVal(f, nar) {
+  const sel = document.createElement("select"); sel.className = "skalaVal"; sel.title = "Välj färgskala för sikt"; sel.style.marginLeft = "6px";
+  for (const [k, s] of Object.entries(SIKT_SKALOR)) sel.add(new Option(s.namn, k)); sel.value = siktSkalaNamn();
+  sel.addEventListener("change", () => { lagra("mt:siktSkala", sel.value); siktSkalaSatt(); if (nar) nar(); });
+  f.append(sel);
+}
 const vfarg = v => { if (v === "bas") return basSkala().f; if (v === "ptKod") return ["#86efac", "#16a34a", "#a855f7", "#2563eb", "#fb923c", "#dc2626", "#06b6d4", "#111827"]; /* 2/12: nederbördstypens färger */ const p = VPAL[v] || VFARG_ALLA; return p.slice(Math.max(0, p.length - VKLASS[v].length)); };   // farger for parameterns klasser (de morkaste sist)
 const visaLage = () => ($("pVisa") && $("pVisa").value) || "sannolikhet";
 // NYTT 20/11 kvall: vilka medlemmar som raknas - alla 30, de 15 nya (0-14 = senaste korningen) eller de 15 gamla
@@ -1428,12 +1443,13 @@ function ritaPForklaring() {
   if (visaLage() !== "sannolikhet") {
     if ($("pParam").value === "bas") { basForklaring(f, () => probVisa(), true); return; }
     const v = $("pParam").value, pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<";
-    const ft = w => w.toLocaleString("sv-SE");
+    const km = v === "sikt", ft = w => km ? (w / 1000).toLocaleString("sv-SE") : w.toLocaleString("sv-SE"), enh = km ? "km" : pa.enhet;   // 6/12: sikt i km
     if (pa.kat) { K.forEach((g, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i]; sp.append(r, pa.kat[i]); f.append(sp); }); return; }
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
       r.className = "pruta"; r.style.background = vfarg(v)[i];
-      sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + pa.enhet : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + pa.enhet); f.append(sp); });
+      sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + enh : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
     if (v === "by") byForklaringVal(f, () => probVisa());
+    if (v === "sikt") siktForklaringVal(f, () => probVisa());
     return;
   }
   PKLASS.forEach(([g, c], i) => { const n = PKLASS[i + 1], sp = document.createElement("span"), r = document.createElement("i");
