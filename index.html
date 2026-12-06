@@ -1515,7 +1515,7 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
     // kontrollanrop ar det just den har filen som hanger - typiskt medan met.no skriver en ny korning (20/11 16:11
     // och 21/11 07:15). Da vantar vi och provar igen i stallet for att byta till direkt (som hanger lika mycket).
     if (st === 0 && url !== orig && VAG === "mellan" && f < 3 && await svarar(MELLAN, PROV_MELLAN_S)) {
-      status("thredds.met.no svarar inte på just den här frågan – det händer ofta medan en ny körning skrivs. Försöker igen om 30 s …");
+      status("thredds.met.no (MET Norway) svarar inte – det händer medan en ny körning skrivs, men kan också vara en driftstörning hos dem. Försöker igen om 30 s (" + f + " av 2) … Favoriter och MBR0-fältet i Profil-kartan fungerar ändå (förhämtat).");
       await new Promise(r => setTimeout(r, 30000)); continue;
     }
     // mellanservern svarar inte alls mitt i en hamtning -> resten av besoket direkt till thredds
@@ -3652,7 +3652,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261206-1600"></script>
+<script src="sannolikhet.js?v=20261206-2330"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261205-2310"></script>
 <script src="taf.js?v=20261201-1545"></script>

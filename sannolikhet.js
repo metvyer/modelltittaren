@@ -493,6 +493,9 @@ function korningsListaP() {
 // Vilken korning ska anvandas nu? (hamtar listan over korningar fran servern vid behov)
 async function aktivKorning() {
   const val = $("pKorningVal").value;
+  // 6/12 (Jakob: Favoriter snurrar när thredds.met.no inte svarar): i Favoriter räcker den förhämtade körningen - fråga inte
+  // thredds om den finns (det väntade i minuter och blockerade inläsningen av översikten)
+  if (fav && SVIDX && SVIDX.dtg && (val === "senaste" || val === SVIDX.dtg)) { if (P.dtg !== SVIDX.dtg) bytKorning(SVIDX.dtg); return SVIDX.dtg; }
   if (val === "senaste") { const s = await sokEnsKorning();
     // 5/12 (Jakob: Favoriter "står och tuggar"): sökningen tar en stund - har körningen valts om under tiden (Favoriter sätter
     // den förhämtade körningen) ska svaret inte skriva över valet. Förut kunde en nyare körning än den förhämtade vinna, och
@@ -784,21 +787,25 @@ async function svFyllM0(o, r, lad, ms) {
     const ts = beh.map(([t]) => t + dt), t0 = Math.min(...ts), t1 = Math.max(...ts), nt = t1 - t0 + 1;
     status("Hämtar medlem " + m + ":s " + pa.namn.split(",")[0].toLowerCase() + " ur det-körningen …");
     const fr = enc(pa.var + "[" + t0 + ":1:" + t1 + "][0][" + r.y0 + ":" + o.s + ":" + r.y1 + "][" + r.x0 + ":" + o.s + ":" + r.x1 + "]");
-    const res = await hamta(BAS + DET_FIL(dtg) + ".dods?" + fr, false, true); if (res.st !== 200 || !res.buf) return;
+    const res = await hamta(BAS + DET_FIL(dtg) + ".dods?" + fr, false, true, 20); if (res.st !== 200 || !res.buf) return;   // 6/12: max 20 s (thredds kan hänga)
     const v = lasDods(res.buf, nt * n); if (!v) return; kb0.kb += res.buf.byteLength / 1024;
     for (const [t, arr] of beh) { const k = t + dt - t0; for (let i = 0; i < n; i++) koda(pa, arr, m * n + i, v[k * n + i]); }
   };
-  await fyll(0, o.dtg, 0); await fyll(ENS_NYA, dtgF, ENS_LAGG_H);
+  // 6/12: högst 25 s totalt - svarar inte thredds visas översikten ändå (medlem 0 saknas då för sikt/molnbas)
+  await Promise.race([(async () => { await fyll(0, o.dtg, 0); await fyll(ENS_NYA, dtgF, ENS_LAGG_H); })(), new Promise(r => setTimeout(r, 25000))]);
   return kb0.kb;
 }
 // NYTT 20/11: autoladdning fran Sverigeoversikten (GitHub) nar kartan ar tom for vald period - inget fran met.no.
 // Provas en gang per kombination (korning, parameter, omrade, upplosning, period).
 let svAutoSenast = "", svAutoPagar = false;
+let svAutoStart = 0, svAutoIgen = false;
 async function svAuto() {
-  if (lage !== "p" || P.upptagen || svAutoPagar) return;
-  svAutoPagar = true;
+  if (lage !== "p" || P.upptagen) return;
+  if (svAutoPagar && Date.now() - svAutoStart < 45e3) { svAutoIgen = true; return; }   // 6/12: kom ihåg att köra igen när den pågående är klar   // 6/12: en hängande körning blockerar högst 45 s
+  svAutoPagar = true; svAutoStart = Date.now();
   try {
     // nytt fonster/inkognito: ingen korning kand an -> leta senaste (ett litet anrop), sa Sverigeoversikten kan visas direkt
+    if (!P.dtg && fav) { const i0 = await svIndex(); if (i0 && i0.dtg) bytKorning(i0.dtg); }   // 6/12: Favoriter frågar aldrig thredds om körningen
     if (!P.dtg && $("pKorningVal").value === "senaste") { try { await aktivKorning(); } catch (e) { return; } }
     if (!P.dtg) return;
     // 1/12: Favoriter med Detalj - oversikten (forhamtad) far ocksa de nya timmarna, inte bara detaljrutan
@@ -821,7 +828,8 @@ async function svAuto() {
       const [hy0, hy1] = snapp(o.y0, o.y1, LCC.ny - 1), [hx0, hx1] = snapp(o.x0, o.x1, LCC.nx - 1);
       const oH = { ...o, y0: hy0, y1: hy1, x0: hx0, x1: hx1, ny: (hy1 - hy0) / o.s + 1, nx: (hx1 - hx0) / o.s + 1 };
       const st0 = $("pStatus").textContent, kl0 = $("pStatus").className;
-      const sf = await snabbFas(o, oH, sakn, PPARAM[o.v]);
+      // 6/12: max 15 s - frågar mellanservern, som i sin tur kan vänta på ett thredds som inte svarar
+      const sf = await Promise.race([snabbFas(o, oH, sakn, PPARAM[o.v]), new Promise(r => setTimeout(() => r({ antal: 0, kb: 0 }), 15000))]);
       if (!sf.antal) { $("pStatus").textContent = st0; $("pStatus").className = kl0; }   // inget i cachen -> lämna statusraden som den var
       if (sf.antal) { ut += (ut ? " + " : "Hämtat ") + "ur mellanserverns cache (andra har redan hämtat det) – " + sf.antal + " områden, " + (sf.kb / 1024).toFixed(1) + " MB"; sakn = saknadeTimmar(o, lista); }
     }
@@ -835,7 +843,7 @@ async function svAuto() {
         if (glapp.length || sena.length) { const l = document.createElement("a"); l.href = "#"; l.textContent = "Hämta i fliken Ensemble"; l.addEventListener("click", ev => { ev.preventDefault(); bytLage("p"); }); $("pStatus").appendChild(l); }
         else setTimeout(() => { svAutoSenast = ""; SVT = 0; svAuto(); }, 120e3); }
       else status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
-  } catch (e) {} finally { svAutoPagar = false; }
+  } catch (e) {} finally { svAutoPagar = false; if (svAutoIgen) { svAutoIgen = false; setTimeout(svAuto, 0); } }
 }
 // ===================================================================
 //  SIFFROR PA KARTAN (NYTT 20/11 kvall, inspiration: NinJo-bilden "Inspiration falt" i Drive)
@@ -1977,7 +1985,8 @@ async function favIn() {
     " h, för Sverige, Östersjön, Finland och Baltikum. Körning " + idx.dtg + (kl && !isNaN(kl) ? " (klar " + kl.getUTCHours().toString().padStart(2, "0") + ":" + kl.getUTCMinutes().toString().padStart(2, "0") + "Z)" : "") +
     ". MBR0 visar medlem 0:s värden, Ensemble sannolikheten – välj tröskel bland knapparna eller skriv en egen i rutan (Enter). Klicka på kartan för meteogram i en punkt.";
   $("pStorlek").value = "sv"; $("pUppl").value = String(idx.s); $("pVisa").value = "sannolikhet"; $("pDt").value = "1";
-  if ([...$("pKorningVal").options].some(o => o.value === idx.dtg)) $("pKorningVal").value = idx.dtg;
+  if (![...$("pKorningVal").options].some(o => o.value === idx.dtg)) $("pKorningVal").add(new Option(idx.dtg + " (förhämtad)", idx.dtg));   // 6/12: listan kan vara tom om thredds inte svarar
+  $("pKorningVal").value = idx.dtg;
   bytKorning(idx.dtg);
   // 20/11 kvall: i Favoriter ar Fran = Till (en timme) varje gang man gar in - aktuell timme, steg 1 h
   const nu = Math.max(0, Math.min(Math.max(...idx.tider), Math.round((Date.now() - dtgDatum(idx.dtg).getTime()) / 3600e3)));
