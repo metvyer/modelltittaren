@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESGG 070500Z 0706/0715 19008KT 0150 FG VV001 BECMG 0708/0710 25009KT 3000 BR BKN003 TEMPO 0709/0711 0800 BR OVC002 BECMG 0710/0712 27010KT 9999 NSW BKN010 PROB40 TEMPO 0712/0715 3000 -DZ BKN006",
+ "motivering": "Landvetter har haft tät dimma hela natten med 150 m och VV001, och temperaturen har nu krupit upp till plus 1. Ensemblen håller kvar dimman till omkring 08Z (P sikt<800 m 66 % kl 06, 41 % kl 08) och vrider sedan vinden mot väst med 9–10 kt, varefter sikten förbättras och molnbasen lyfter till 1000–1500 ft kl 11–14. Säve visar redan att dimman kan lätta i ökande sydlig vind (2500 OVC002), och VViS runt flygplatsen har 300–1000 m, vilket stöder en gradvis förbättring snarare än ett plötsligt skifte. Jag låter dimman ligga kvar i grundläget till 08Z, följt av en övergång till 3000 BR BKN003 med TEMPO 0800 BR OVC002 under upplättnaden. Från 10–12Z skriver jag BKN010, vilket matchar ensemblens median (1050–1350 ft) och täcker hela intervallet 1000–1499 ft. Mot slutet ökar fuktigheten igen från väst med 27 % chans för lätt nederbörd och stigande andel låga moln kl 15, därför PROB40 TEMPO 3000 -DZ BKN006. Största osäkerheten är när dimman verkligen släpper på den högt belägna flygplatsen – den kan ligga kvar längre än modellen tror."
+}

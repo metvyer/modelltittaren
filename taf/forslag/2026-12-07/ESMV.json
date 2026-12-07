@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESMV 070500Z 0706/0715 22005KT 0400 FZFG VV002 TEMPO 0706/0711 0200 FZFG VV001 BECMG 0711/0713 25008KT 3000 BR BKN005 PROB40 TEMPO 0711/0714 0800 FG BKN002 BECMG 0713/0715 9999 NSW BKN015",
+ "motivering": "Hagshult har haft underkyld dimma hela natten med sikt 150–600 m, VV002/OVC002 och minus 2 grader, och VViS i omgivningen visar 650–1300 m sikt. Ensemblen är mycket säker på att dimman och de låga molnen ligger kvar länge (P bas<200 ft 55 % kl 09, 38 % kl 11) med svag sydvästlig vind och gradvis upplättnad först 13–15Z. Modellen är ca 2 grader för varm, vilket talar för att dimman snarare dröjer än släpper tidigt. Jag har grundläget 0400 FZFG VV002 (intervallet 350–599 m) och TEMPO 0200 FZFG VV001 eftersom sikten under natten pendlat ner till 150–300 m. När vinden ökar något och temperaturen passerar noll runt middag bör dimman lyfta till stratus, därför BECMG 11–13Z till 3000 BR BKN005, med PROB40 TEMPO för att dimma ligger kvar. Mot slutet skriver jag BKN015 i enlighet med ensemblens median kring 1500–1900 ft. Största osäkerheten är tidpunkten för upplättnaden – i decemberdimma inåt landet kan den mycket väl utebli hela perioden."
+}

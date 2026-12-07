@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESIB 070500Z 0706/0715 21010KT 3000 BR OVC003 TEMPO 0706/0709 1200 BR OVC002 BECMG 0709/0711 24010KT 9999 NSW BKN015 PROB30 TEMPO 0710/0713 3000 BR BKN005",
+ "motivering": "Högtrycket (1033 hPa) försvagas och en sydvästlig vind med varmluftsadvektion tar över. Natten har växlat mellan FZFG och stratus; senaste METAR ger 4200 BR OVC002 vid nollgradig temperatur, och Trollhättan har 1200 BR OVC002, så stratuslagret ligger kvar i området. Ensemblen har låga moln (P bas<500 ft 93 % kl 06, 64 % kl 08) och upplättnad 10–11Z, men är ca 2 grader för varm och för dimmig i sikt jämfört med observationerna. Jag har därför satt grundläget till 3000 BR OVC003 med TEMPO 1200 BR OVC002 de första timmarna, i stället för modellens dimma. Molnbas 002 och 003 ligger i samma AMD-intervall (200–499 ft), och 1200 m täcker 800–1499 m. Med vind runt 10 kt och stigande temperatur bör stratusen lyfta och spricka upp kring 09–11Z; jag skriver BKN015 som nedre gräns i intervallet 1500 ft och uppåt, så att både högre bas och uppklarning ryms utan AMD. Största osäkerheten är hur fort stratusen släpper i den svaga decembersolen; därför en PROB30 TEMPO med kvarliggande BKN005 till 13Z."
+}
