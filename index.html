@@ -260,7 +260,7 @@ body.obs #kProb, body.obs #kM0, body.obs #kSiff, body.obs #kOmr, body.obs .vagva
 .taftab th.tim { font-weight: 500; color: var(--dim); font-size: 10px; text-align: left; position: relative; width: 12px; }
 .taftab th.tim span { position: absolute; left: 1px; bottom: 3px; white-space: nowrap; pointer-events: none; }   /* 21/11 kvall: lika breda timmar */
 .taftab td.cell { width: 12px; }
-.taftab td.cell { position: relative; } .taftab td.cell .byt { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-size: 7.5px; font-weight: 700; line-height: 1; color: #fff; letter-spacing: -0.3px; pointer-events: none; text-shadow: 0 0 2px rgba(0,0,0,.55); } .taftab td.cell .byt.mork { color: #111; text-shadow: 0 0 2px rgba(255,255,255,.7); }   /* 7/12: tid vid färgbyte */
+.taftab td.cell { position: relative; } .taftab td.cell .byt { position: absolute; left: -1px; top: 50%; transform: translate(-50%, -50%); z-index: 2; white-space: nowrap; padding: 0 1px; border-radius: 2px; background: rgba(255,255,255,.88); box-shadow: 0 0 0 0.5px rgba(0,0,0,.35); font-size: 7.5px; font-weight: 700; line-height: 1.1; color: #111; letter-spacing: -0.3px; pointer-events: none; }   /* 7/12: tid vid färgbyte, mitt på gränslinjen (Jakob 16:45), ljus bricka så den syns på båda färgerna */
 .taftab td.namn { white-space: nowrap; padding: 0 6px 0 0; }
 .taftab td.met { white-space: nowrap; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .taftab td.cell { min-width: 9px; border-left: 1px solid var(--panel); border-right: 1px solid var(--panel); background-clip: padding-box; }
