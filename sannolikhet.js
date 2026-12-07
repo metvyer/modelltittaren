@@ -721,7 +721,7 @@ async function svIndexKor(dtg) {
 // NYTT 21/11: skylt nar en ny korning finns hos met.no men den forhamtade oversikten pa GitHub annu ar fran forra.
 // Da hamtas nya korningens falt fran met.no (segare), och just medan korningen skrivs kan thredds hanga en stund.
 function nyKorningInfo() {
-  const e = $("nyKorning"); if (!e) return;
+  const e = $("nyKorning"); if (!e || fav) return;   // 7/12: Favoriter har egen rad (favNyRad)
   const ny = P.senast, gh = SVIDX && SVIDX.dtg;
   if (!ny || !gh || dtgDatum(ny) <= dtgDatum(gh)) { e.hidden = true; return; }
   e.hidden = false;
@@ -833,6 +833,7 @@ async function svAuto() {
       if (!sf.antal) { $("pStatus").textContent = st0; $("pStatus").className = kl0; }   // inget i cachen -> lämna statusraden som den var
       if (sf.antal) { ut += (ut ? " + " : "Hämtat ") + "ur mellanserverns cache (andra har redan hämtat det) – " + sf.antal + " områden, " + (sf.kb / 1024).toFixed(1) + " MB"; sakn = saknadeTimmar(o, lista); }
     }
+    if (!ut && fav && FAVNY.direkt === P.dtg && sakn.length) { svAutoPagar = false; setTimeout(() => probHamta(true), 0); return; }   // 7/12: "Hämta direkt" - hämta timmarna man bläddrar till
     if (ut) { await probVisa(); ritaOmrade();
       // 4/12 (Jakob): i Favoriter finns ingen Hämta fält-knapp - säg vilka timmar som saknas och varför, med länk till Sannolikhet
       if (fav && sakn.length && P.detalj) { status(ut + ". Detaljrutan (2,5 km) saknar " + sakn.map(t => "+" + t).join(", ") + " – tryck Detalj och klicka på kartan igen för att hämta de timmarna.", ""); }
@@ -1134,6 +1135,9 @@ function ritaKartTid() {
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
   const vadK = K ? K.namn + ": " + K.text(komboA(), komboB()) : vad;
   e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
+  // 7/12: Favoriter - visar äldre körning medan en nyare laddas (orange om körningen är över 12 h gammal)
+  if (fav) { const gam = Date.now() - dtgDatum(P.dtg).getTime() > 12 * 3600e3; sm.classList.toggle("favGammal", gam || !!FAVNY.laddar);
+    if (FAVNY.laddar) sm.append(" · nyare " + FAVNY.laddar.slice(9, 12) + " laddas …"); else if (FAVNY.direkt === P.dtg) sm.append(" (direkt från met.no)"); }
 }
 // 5/12 (Jakob "Kör"): SUMMA-SNABBVAL för nederbörd och snö (agg "summa") under tidslinjen. En summa = ack(slut) - ack(start),
 // så 24 h kostar lika lite som 1 h. Fönstret slutar vid periodens slut (Till); ◀ ▶ flyttar hela fönstret (Steg 1 h).
@@ -1975,26 +1979,84 @@ function favLinjeRad() {
   if (document.activeElement !== i) i.value = isFinite(P.linjeTrosk) ? String(P.linjeTrosk).replace(".", ",") : "";
   e.textContent = pa ? pa.enhet : "";
 }
-async function favIn() {
-  favSpar = {}; for (const id of FAV_FALT) favSpar[id] = $(id).value;
-  const idx = await svIndex();
-  const sk = $("favSkylt");
-  if (!idx || !idx.dtg) { sk.textContent = "Den förhämtade översikten finns inte just nu – använd fliken Ensemble."; return; }
-  const kl = idx.skapad ? new Date(idx.skapad) : null;
+// 7/12 (Jakob "Kör"): Favoriter visar DIREKT senast visade körning ur webbläsarens lager (ingen väntan), hämtar sedan
+// den senaste FÄRDIGA förhämtade körningen från servern i bakgrunden och byter in den (samma giltighetstid). Har met.no
+// en ännu nyare körning som inte är förhämtad frågar en rad ovanför kartan om den ska hämtas direkt (segare).
+const FAVNY = { laddar: null, direkt: null, kontroll: 0 };
+function favSkyltText(idx) {
+  const sk = $("favSkylt"), kl = idx.skapad ? new Date(idx.skapad) : null;
   sk.innerHTML = "<b>Förhämtat – laddas direkt, inget hämtas från met.no.</b> Byvind, sikt, molnbas" + ((idx.v || []).includes("nb") ? " och nederbörd" : "") + " ur MEPS-ensemblen (30 medlemmar), 5 km" + ((idx.v || []).includes("sno") ? ", vinterfälten (snöfall 5 km, yt-/2 m-temperatur och fukt 10 km)" : "") + ", +0 till +" + Math.max(...idx.tider) + (idx.lang ? " (efter +" + (Math.min(...idx.lang.tider) - 3) + " var 3:e timme i 10 km)" : "") +
     " h, för Sverige, Östersjön, Finland och Baltikum. Körning " + idx.dtg + (kl && !isNaN(kl) ? " (klar " + kl.getUTCHours().toString().padStart(2, "0") + ":" + kl.getUTCMinutes().toString().padStart(2, "0") + "Z)" : "") +
     ". MBR0 visar medlem 0:s värden, Ensemble sannolikheten – välj tröskel bland knapparna eller skriv en egen i rutan (Enter). Klicka på kartan för meteogram i en punkt.";
-  $("pStorlek").value = "sv"; $("pUppl").value = String(idx.s); $("pVisa").value = "sannolikhet"; $("pDt").value = "1";
-  if (![...$("pKorningVal").options].some(o => o.value === idx.dtg)) $("pKorningVal").add(new Option(idx.dtg + " (förhämtad)", idx.dtg));   // 6/12: listan kan vara tom om thredds inte svarar
-  $("pKorningVal").value = idx.dtg;
-  bytKorning(idx.dtg);
+}
+// ställ in Favoriter för en körning (idx kan saknas när det lokalt sparade visas före serverns index)
+function favStall(dtg, idx) {
+  const sparS = (lasa("mt:favS") || "").split("|"), s_ = idx ? idx.s : +sparS[0] || 2, maxT = idx ? Math.max(...idx.tider) : +sparS[1] || 60;
+  $("pStorlek").value = "sv"; $("pUppl").value = String(s_); $("pVisa").value = "sannolikhet"; $("pDt").value = "1";
+  if (![...$("pKorningVal").options].some(o => o.value === dtg)) $("pKorningVal").add(new Option(dtg + " (förhämtad)", dtg));   // 6/12: listan kan vara tom om thredds inte svarar
+  $("pKorningVal").value = dtg;
+  bytKorning(dtg);
   // 20/11 kvall: i Favoriter ar Fran = Till (en timme) varje gang man gar in - aktuell timme, steg 1 h
-  const nu = Math.max(0, Math.min(Math.max(...idx.tider), Math.round((Date.now() - dtgDatum(idx.dtg).getTime()) / 3600e3)));
+  const nu = Math.max(0, Math.min(maxT, Math.round((Date.now() - dtgDatum(dtg).getTime()) / 3600e3)));
   $("pFran").value = nu; $("pTill").value = nu; $("pSteg").value = "1";
   const [v, g] = (lasa("mt:favVal") || "by:27").split(":");
-  if (!PPARAM[v] || !idx.v.includes(PPARAM[v].kalla || v)) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
+  if (!PPARAM[v] || (idx && !idx.v.includes(PPARAM[v].kalla || v))) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
+  if (idx) { lagra("mt:favDtg", dtg); lagra("mt:favS", idx.s + "|" + maxT); }
   ritaOmrade(); probVisa();
 }
+async function favIn() {
+  favSpar = {}; for (const id of FAV_FALT) favSpar[id] = $(id).value;
+  const sist = lasa("mt:favDtg"), harSist = sist && Date.now() - dtgDatum(sist).getTime() < 48 * 3600e3 && P.index.some(e => e.dtg === sist);
+  if (harSist) favStall(sist, null);   // 1) det lokalt sparade direkt
+  const idx = await svIndex();
+  if (!idx || !idx.dtg) { if (!harSist) $("favSkylt").textContent = "Den förhämtade översikten finns inte just nu – använd fliken Ensemble."; return; }
+  favSkyltText(idx);
+  if (!harSist || !fav) favStall(idx.dtg, idx);
+  else if (dtgDatum(idx.dtg) > dtgDatum(P.dtg)) favBytBakgrund(idx);   // 2) senaste förhämtade i bakgrunden
+  else { lagra("mt:favS", idx.s + "|" + Math.max(...idx.tider)); }
+  favKollaThredds();   // 3) nyare hos met.no?
+}
+// hämta den nya förhämtade körningen för det som visas, byt sedan in den (bytKorning behåller giltighetstiden)
+async function favBytBakgrund(idx) {
+  if (FAVNY.laddar === idx.dtg) return; FAVNY.laddar = idx.dtg; ritaKartTid();
+  try {
+    const flytt = (dtgDatum(P.dtg) - dtgDatum(idx.dtg)) / 3600e3, o = { ...berakna(), dtg: idx.dtg };
+    const lista = periodTimmar().lista.map(t => t + flytt).filter(t => t >= 0), sakn = saknadeTimmar(o, lista);
+    if (sakn.length && idx.v.includes(PPARAM[o.v].kalla || o.v)) await svFas(o, sakn);
+  } catch (e) {}
+  if (!fav) { FAVNY.laddar = null; return; }
+  FAVNY.laddar = null; favStall2(idx);
+}
+function favStall2(idx) {
+  if (![...$("pKorningVal").options].some(o => o.value === idx.dtg)) $("pKorningVal").add(new Option(idx.dtg + " (förhämtad)", idx.dtg));
+  $("pKorningVal").value = idx.dtg; bytKorning(idx.dtg); lagra("mt:favDtg", idx.dtg); lagra("mt:favS", idx.s + "|" + Math.max(...idx.tider));
+  favSkyltText(idx); probVisa(); const e = $("kartTid"); if (e) { e.classList.remove("favBlink"); void e.offsetWidth; e.classList.add("favBlink"); }
+}
+// finns en nyare körning hos met.no än den förhämtade? Fråga högst var 10:e minut, svar inom 12 s per körning.
+async function favKollaThredds(tvinga) {
+  if (!fav || !SVIDX || (!tvinga && Date.now() - FAVNY.kontroll < 600e3)) return; FAVNY.kontroll = Date.now();
+  const bas = dtgDatum(SVIDX.dtg).getTime(), d = new Date(); d.setUTCMinutes(0, 0, 0); d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
+  let ny = null; for (let t = d.getTime(); t > bas; t -= 3 * 3600e3) { const c = dtgText(new Date(t)); try { if (await ensFinns(c)) { ny = c; break; } } catch (e) {} }
+  favNyRad(ny);
+}
+function favNyRad(ny) {
+  const e = $("nyKorning"); if (!e || !fav) return;
+  if (!ny || ny === P.dtg || ny === FAVNY.direkt || lasa("mt:favVanta") === ny || !SVIDX || dtgDatum(ny) <= dtgDatum(SVIDX.dtg)) { e.hidden = true; return; }
+  const lag = SVIDX.skapad ? new Date(SVIDX.skapad).getTime() - dtgDatum(SVIDX.dtg).getTime() : 4 * 3600e3, kl = new Date(dtgDatum(ny).getTime() + Math.max(2 * 3600e3, Math.min(8 * 3600e3, lag)));
+  e.hidden = false; e.textContent = "";
+  const t = document.createElement("span"); t.innerHTML = "<b>Körning " + ny.slice(9, 12) + " finns hos met.no men är inte förhämtad än</b> (väntas klar ca " + String(kl.getUTCHours()).padStart(2, "0") + ":" + String(kl.getUTCMinutes()).padStart(2, "0") + "Z). Kartan visar " + P.dtg.slice(9, 12) + ". ";
+  const ja = document.createElement("button"); ja.className = "sek liten"; ja.textContent = "Hämta direkt"; ja.title = "Hämtar nya körningen från met.no för det du tittar på – att bläddra i tiden kan gå segt tills timmarna är hämtade";
+  const nej = document.createElement("button"); nej.className = "sek liten"; nej.textContent = "Nej, vänta"; nej.title = "Byter av sig själv när förhämtningen är klar";
+  ja.addEventListener("click", () => { FAVNY.direkt = ny; e.textContent = "Hämtar körning " + ny.slice(9, 12) + " direkt från met.no – att bläddra i tiden kan gå segt tills timmarna är hämtade.";
+    if (![...$("pKorningVal").options].some(o => o.value === ny)) $("pKorningVal").add(new Option(ny, ny)); $("pKorningVal").value = ny; bytKorning(ny); probHamta(true); });
+  nej.addEventListener("click", () => { lagra("mt:favVanta", ny); e.hidden = true; });
+  e.append(t, ja, " ", nej);
+}
+// var 10:e minut i Favoriter: ny förhämtad körning -> byt i bakgrunden; nyare hos met.no -> raden ovan
+setInterval(async () => { if (!fav || document.hidden) return; SVT = 0; const idx = await svIndex(); if (!idx || !idx.dtg || !P.dtg) return;
+  if (FAVNY.direkt && idx.dtg === FAVNY.direkt) FAVNY.direkt = null;   // den direkthämtade körningen är nu förhämtad
+  if (dtgDatum(idx.dtg) > dtgDatum(P.dtg)) favBytBakgrund(idx); else favSkyltText(idx);
+  favKollaThredds(); }, 600e3);
 // ===================================================================
 // 23/11: DETALJ HAR (Favoriter). Knappen -> nasta klick pa kartan valjer mitten. Valt falt (eller vald
 // vinterkombination) hamtas fran met.no for 400 x 400 km i 2,5 km (161 x 161 rutor = ungefar lika mycket som
@@ -2051,7 +2113,7 @@ function favUt() {
   try { favUtInre(); } catch (e) { favSpar = null; }
 }
 function favUtInre() {
-  favDetaljAv();
+  favDetaljAv(); FAVNY.laddar = null; { const e = $("nyKorning"); if (e) e.hidden = true; }   // 7/12
   $("pKorningVal").value = favSpar.pKorningVal; const kv = $("pKorningVal").value; bytKorning(kv === "senaste" ? P.senast : kv);
   for (const id of FAV_FALT) if (favSpar[id] !== undefined) $(id).value = favSpar[id];   // efter korningsbytet (som annars flyttar perioden)
   favSpar = null; sattParam(true); if (typeof komboSynka === "function") komboSynka();
