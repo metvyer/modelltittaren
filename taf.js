@@ -415,6 +415,7 @@ function tafRitaTabell() {
       if (rad === "sv") { const k = metarKat(Mo, icao); c2.innerHTML = Mo ? '<span class="prick" style="background:' + [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][k] + '"></span>' + p2(new Date(Mo.t).getUTCHours()) + p2(new Date(Mo.t).getUTCMinutes()) + "Z" + (Mo.okand ? '<span title="Sikt eller molnbas inte mätt (////) - färgen bygger bara på det som mättes"> ?</span>' : "") : '<span class="dim">–</span>';
         if (Mo) c2.title = Mo.raw + (k === 3 ? "\n(äldre än " + TAF_METAR_GAMMAL_MIN + " min – svart)" : "\nFärg efter samma gränser som TAF:en"); }
       tr.appendChild(c2);
+      let kForra = null;   // 7/12: förra timmens kategori - tiden skrivs i rutan där färgen byter
       for (let h = 0; h < A.n; h++) {
         const t = A.t0 + h * 3600e3, td = document.createElement("td"); td.className = "cell";
         const x = T && T.timmar ? T.timmar.find(q => q.t === t) : null;
@@ -423,8 +424,12 @@ function tafRitaTabell() {
           if (rad === "sv") { k = tafKat(x.sikt, x.bas, icao); txt = "sikt " + kmText(x.sikt) + ", molnbas " + (isFinite(x.bas) ? x.bas + " ft" : "ingen BKN/OVC"); }
           else { const sv = tafSidvind(x.vind, banor, icao); k = !isFinite(sv) ? -1 : sv >= tafGr(icao).rodSv ? 2 : sv >= tafGr(icao).gulSv ? 1 : 0; txt = isFinite(sv) ? "sidvind i byar högst " + Math.round(sv) + " kt (bästa banan)" : "ingen vind/bana"; }
           td.style.background = k < 0 ? TAF_FARG.ingen : [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod][k];
-          const d = new Date(t); td.title = icao + " " + VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z: " + txt + "\n\n" + tafRader(T.raw);
-        }
+          // 7/12 (Jakob): egen hovringsruta (snabb, färgad) i stället för webbläsarens title
+          td.dataset.icao = icao; td.dataset.t = t; td.dataset.k = k; td.dataset.txt = txt; td.dataset.rad = rad;
+          // 7/12 (Jakob "Kör"): timmen skrivs i rutan där färgen byter (och i första rutan om TAF:en börjar inne i tabellen)
+          if ((kForra !== null && k !== kForra) || (kForra === null && t > A.t0)) { const sp = document.createElement("span"); sp.className = "byt" + (k === 1 ? " mork" : ""); sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
+          kForra = k;
+        } else kForra = null;
         if (A.nu >= t && A.nu < t + 3600e3) td.classList.add("nu");
         if (new Date(t).getUTCHours() === 0) td.classList.add("dygn");
         tr.appendChild(td);
@@ -434,6 +439,31 @@ function tafRitaTabell() {
     }
   }
   tab.appendChild(tb); box.appendChild(tab);
+  tafTabellTips(tab);
+}
+// 7/12 (Jakob "Kör"): hovring över en timruta i tabellen -> egen ruta efter 0,4 s: tid, färg, sikt/molnbas
+// (eller sidvind) och TAF:en med gul/röd markering. Ersätter webbläsarens långsamma title-tips.
+const TAF_KAT_NAMN = ["grön", "gul", "röd"];
+function tafTabellTips(tab) {
+  tab.dataset.egentips = "1"; let tim = null, akt = null;
+  const dolj = () => { clearTimeout(tim); tim = null; akt = null; $("kTips").hidden = true; $("kTips").style.maxWidth = ""; };
+  tab.addEventListener("mousemove", e => {
+    const td = e.target.closest ? e.target.closest("td.cell[data-icao]") : null;
+    if (!td) { dolj(); return; }
+    const x = e.clientX + 14, y = e.clientY + 14;
+    if (td === akt) { if (!$("kTips").hidden) visaKTips($("kTips").innerHTML, x, y, true); return; }
+    dolj(); akt = td;
+    tim = setTimeout(() => {
+      if (akt !== td) return;
+      const icao = td.dataset.icao, t = +td.dataset.t, k = +td.dataset.k, d = new Date(t), T = TAFS.data[icao];
+      const farg = k < 0 ? "#6b7280" : ["#15803d", "#a16207", "#dc2626"][k];
+      let h = '<div style="min-width:300px;max-width:520px"><b>' + tafEsc(icao) + " " + VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "–" + p2((d.getUTCHours() + 1) % 24) + "Z</b>" +
+        (k >= 0 ? ' <b style="color:' + farg + '">' + TAF_KAT_NAMN[k] + "</b>" : "") + "\n" + tafEsc(td.dataset.txt);
+      if (T && T.raw) h += '\n\n<span style="font-family:monospace;font-size:12px">' + tafFargaKat(tafRader(T.raw), icao) + "</span>";
+      $("kTips").style.maxWidth = "560px"; visaKTips(h + "</div>", x, y, true);
+    }, 400);
+  });
+  tab.addEventListener("mouseleave", dolj);
 }
 
 // ---------- Ritning: karta (linjaler) ----------
