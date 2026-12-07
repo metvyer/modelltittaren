@@ -1176,6 +1176,8 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="skewHela" title="Hela diagrammet (eller dubbelklicka)">Hela</button>
     <button class="sek liten" id="skewVatten" aria-pressed="false" title="Flytande molnvatten (g/kg) som stapel till höger. Lila = underkylt (T under 0 °C) – isbildningsrisk. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Molnvatten</button>
     <button class="sek liten" id="skewGraupel" aria-pressed="false" title="Graupel (trindsnö/snöhagel, g/kg) som egen stapel till höger. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Graupel</button>
+    <button class="sek liten" id="skew5000" aria-pressed="false" title="Markera var modellens profil når 5000 ft över modellens mark (AGL) – räknat ur temperaturen i profilen (hypsometriskt)">5000 ft AGL</button>
+    <button class="sek liten" id="skewIs" aria-pressed="false" title="Daggpunkten räknas gradvis mot ismättnad (frostpunkt) när det blir kallare: över vatten vid 0 °C, helt över is vid −20 °C och kallare. I iskalla moln (cirrus) visar det bättre när luften är mättad – där Td-kurvan når T-kurvan är luften mättad mot is.">Td mot is</button>
     <button class="sek liten" id="skewHodo" aria-pressed="false" title="Hodograf uppe till höger: vindvektorns spets per modellnivå 0–10 km (färg efter höjd), skjuvning 0–1/0–6 km, Bunkers stormrörelse och stormrelativ helicitet (SRH). Peka i skew-T så markeras höjden.">Hodograf</button>
     <button class="sek liten" id="skewLyft" aria-pressed="false" title="Lyftkurva från marken (2 m-värden), LCL, LFC, EL, CAPE och CIN – och isbildningsindex som röda staplar till höger">Lyft/CAPE</button>
     <span id="skewInfo" class="dim"></span>
@@ -2752,10 +2754,22 @@ function ritaSkewT() {
     if (tc >= TMIN) g("text", { x: xT(tc, pBott), y: Y1 + 15, "font-size": 12, "font-weight": 700, "text-anchor": "middle", fill: noll ? "#1d4ed8" : c("--fg") }, tc);
     else { const yv = Y1 - (TMIN - tc) * pxC; if (yv > Y0 + 8) g("text", { x: X0 + 3, y: yv + 4, "font-size": 10.5, "font-weight": 700, fill: "#7f1d1d" }, tc); }
   }
+  // 7/12 (Jakob): 5000 ft över modellens mark - trycket räknas hypsometriskt ur profilens temperatur (fukt försummas)
+  if (lasa("mt:skew5000") === "ja") { const malZ = 5000 * 0.3048; let z = 0, pA = ps / 100, TA = isFinite(M.yta[1][t]) ? M.yta[1][t] : NaN, p5 = NaN;
+    for (let k = NIV - 1; k >= 0 && isFinite(TA); k--) { const pB = pk(k); if (pB >= pA) continue; const TB = M.tqHar[t * NIV + k] ? M.ta[t * NIV + k] : NaN; if (!isFinite(TB)) continue;
+      const dz = 287.05 * (TA + TB) / 2 / 9.80665 * Math.log(pA / pB);
+      if (z + dz >= malZ) { p5 = pA * Math.exp(-(malZ - z) / (287.05 * (TA + TB) / 2 / 9.80665)); break; }
+      z += dz; pA = pB; TA = TB; }
+    if (isFinite(p5) && p5 <= pBott && p5 >= pTopp) { const y5 = yP(p5);
+      k_("line", { x1: X0, x2: X1, y1: y5, y2: y5, stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "8 4" });
+      g("text", { x: X0 + 90, y: y5 - 4, "font-size": 10.5, "font-weight": 700, fill: "#ea580c", stroke: c("--panel"), "stroke-width": 3, "paint-order": "stroke" }, "5000 ft AGL (" + Math.round(p5) + " hPa)"); } }
   // modellens mark
   const yM = yP(ps / 100); g("rect", { x: X0, y: yM, width: Wd, height: Math.max(0, Y1 - yM), fill: c("--hatch"), opacity: 0.3 });
   // profilen: svart T med prickar, streckad Td
-  const tdK = k => { const q = M.qv[t * NIV + k], p = pk(k) * 100; if (!(q > 0)) return NaN; const e = q * p / (0.622 + 0.378 * q) / 100, l = Math.log(e / 6.112); return 243.12 * l / (17.62 - l); };
+  // 7/12 (Jakob): "Td mot is" - frostpunkt (Magnus över is) inblandad gradvis: 0 °C = bara vatten, -20 °C och kallare = bara is
+  const tdIs = lasa("mt:skewIs") === "ja";
+  const tdK = k => { const q = M.qv[t * NIV + k], p = pk(k) * 100; if (!(q > 0)) return NaN; const e = q * p / (0.622 + 0.378 * q) / 100, l = Math.log(e / 6.112), tdv = 243.12 * l / (17.62 - l);
+    if (!tdIs) return tdv; const tc = M.ta[t * NIV + k] - 273.15, w = Math.max(0, Math.min(1, -tc / 20)); if (!w) return tdv; const tf = 272.62 * l / (22.46 - l); return (1 - w) * tdv + w * tf; };
   const pT = [], pD = [];
   for (let k = NIV - 1; k >= k1; k--) { if (!M.tqHar[t * NIV + k]) continue; pT.push([M.ta[t * NIV + k] - 273.15, pk(k)]); const td = tdK(k); if (isFinite(td)) pD.push([td, pk(k)]); }
   if (pT.length) {
@@ -3643,6 +3657,10 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
     $("baraSkew").setAttribute("aria-pressed", String(baraSkew));
     $("baraSkew").addEventListener("click", e => { baraSkew = !baraSkew; lagra("mt:baraSkew", baraSkew ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(baraSkew));
       status(baraSkew ? "Bara skew-T: Hämta (eller klick på kartan) hämtar temperatur, fukt och vind för skew-T, ett dygn i taget." : "Profil: Hämta hämtar hela tid-höjd-diagrammet igen."); });
+    { const bi = $("skewIs"); bi.setAttribute("aria-pressed", String(lasa("mt:skewIs") === "ja"));   // 7/12
+      bi.addEventListener("click", () => { const pa = lasa("mt:skewIs") !== "ja"; lagra("mt:skewIs", pa ? "ja" : "nej"); bi.setAttribute("aria-pressed", String(pa)); if (skewT !== null) ritaSkewT(); }); }
+    { const b5 = $("skew5000"); b5.setAttribute("aria-pressed", String(lasa("mt:skew5000") === "ja"));   // 7/12
+      b5.addEventListener("click", () => { const pa = lasa("mt:skew5000") !== "ja"; lagra("mt:skew5000", pa ? "ja" : "nej"); b5.setAttribute("aria-pressed", String(pa)); if (skewT !== null) ritaSkewT(); }); }
     for (const [id, nyck] of [["skewVatten", "mt:skewVatten"], ["skewGraupel", "mt:skewGraupel"]]) {
       $(id).setAttribute("aria-pressed", String(id === "skewVatten" ? visaVatten : visaGraupel));
       $(id).addEventListener("click", e => { const pa = e.currentTarget.getAttribute("aria-pressed") !== "true";
