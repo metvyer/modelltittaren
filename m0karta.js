@@ -138,8 +138,10 @@ function m0KartTid() {
   if (!M0F.t0) return;
   const d = new Date(M0F.t0 + M0F.t * 3600e3); e.textContent = VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z (+" + M0F.t + ")";
   const sm = document.createElement("small"), P1 = M0P[M0F.v], P2 = M0F.v2 && M0P[m0Lv()];
-  sm.textContent = (P1 ? P1.namn : "") + (P2 ? " · linjer: " + P2.namn : "") + " · MEPS MBR0" + (M0F.dtg ? " · körning " + String(M0F.dtg).slice(9, 12) : "");
+  sm.textContent = (P1 ? P1.namn + (P1.diff && M0_ACK > 1 ? ", " + M0_ACK + " h" : "") : "") + (P2 ? " · linjer: " + P2.namn : "") + " · MEPS MBR0" + (M0F.dtg ? " · körning " + String(M0F.dtg).slice(9, 12) : "");
   e.appendChild(sm);
+  // 7/12 (Jakob: "panelen ändrar inget"): syns i kartrutan när ett nytt fält hämtas från met.no (inget förhämtat här)
+  if (M0F.laddar) { const h = document.createElement("small"); h.className = "m0Laddar"; h.textContent = M0F.laddar; e.appendChild(h); }
 }
 function m0TidText(t) { if (!M0F.t0) return "+" + t; const d = new Date(M0F.t0 + t * 3600e3); return VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCDate()) + "/" + (d.getUTCMonth() + 1) + " " + p2(d.getUTCHours()) + "Z (+" + t + ")"; }
 const m0Status = t => { $("m0Status").textContent = t || ""; };
@@ -276,15 +278,18 @@ async function m0Uppdatera() {
   m0Forklaring();
   const t = M0F.t, hamtnr = ++M0F.hamtar;
   m0Status("Hämtar " + M0P[M0F.v].namn.toLowerCase() + (M0F.v2 && M0F.v2 !== "=" ? " och " + M0P[M0F.v2].namn.toLowerCase() : "") + " …");
+  M0F.laddar = "hämtar " + M0P[M0F.v].namn.split(" (")[0].toLowerCase() + " från met.no …"; m0KartTid();
+  const segt = setTimeout(() => { if (hamtnr === M0F.hamtar && M0F.laddar) { M0F.laddar = "met.no (thredds) svarar långsamt – väntar …"; m0KartTid(); } }, 12000);
+  const klar = () => { clearTimeout(segt); if (hamtnr === M0F.hamtar) { M0F.laddar = ""; m0KartTid(); } };
   try {
     const a = await m0Falt(M0F.v, t); if (hamtnr !== M0F.hamtar) return; M0F.okDtg = M0F.dtg;
     M0F.data = a.d; M0F.o = a.o; M0F.nyckel = a.nyckel; m0Rita();
     if (M0F.v2 === "=") { M0F.data2 = M0F.data; M0F.nyckel2 = M0F.nyckel; }
     else if (M0F.v2) { const b = await m0Falt(M0F.v2, t); if (hamtnr !== M0F.hamtar) return; M0F.data2 = b.d; M0F.nyckel2 = b.nyckel; } else M0F.data2 = null;
-    m0Rita(); m0Status("");
+    m0Rita(); m0Status(""); klar();
     // nasta timme i forvag (sa att stegning gar fort)
     if (t + 1 < M0F.nt) setTimeout(() => { if (hamtnr === M0F.hamtar) { m0Falt(M0F.v, t + 1).catch(() => {}); if (M0F.v2 && M0F.v2 !== "=") m0Falt(M0F.v2, t + 1).catch(() => {}); } }, 300);
-  } catch (e) { if (hamtnr !== M0F.hamtar) return;
+  } catch (e) { klar(); if (hamtnr !== M0F.hamtar) return;
     // 5/12: reservkörning - senaste valt och inget fält har kommit från den här körningen -> närmast äldre
     const sen = !$("korning") || $("korning").value === "senaste";
     if (sen && M0F.okDtg !== M0F.dtg && M0F.dtg && !arTrasig(M0F.dtg)) { const d = M0F.dtg;
