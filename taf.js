@@ -495,29 +495,43 @@ function tafRitaKarta() {
   const gLinjer = el("g", { "pointer-events": "none" }), gd = el("g", {}); g.appendChild(gLinjer);
   const lagda = [];
   for (const ic of ordning) { const [, la, lo] = tafPlats(ic); if (!isFinite(la)) continue; const q = tillKarta(la, lo);
-    lagda.push({ x: q.x - px(4), y: q.y - px(4), w: px(8), h: px(8), prick: true }); }
+    lagda.push({ x: q.x - px(4), y: q.y - px(4), w: px(8), h: px(8), prick: true, ic }); }
   // 21/11 kvall: mindre forsiktig - en krock raknas bara om lapparna verkligen tacker varandra
   // (minst 40 % av den lagsta hojden och minst 6 px pa bredden); prickar raknas bara om de ligger inne i rutan
   const krock = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
     if (ox <= 0 || oy <= 0) return false; if (b.prick) return ox >= b.w * 0.6 && oy >= b.h * 0.6;
     return ox >= px(6) && oy >= Math.min(a.h, b.h) * 0.4; };
-  const placera = (gp, k, x0, y0) => {
+  // 7/12 (Jakob: "två/tre kan flytta lite i stället för att en flyttar mycket"): alla linjaler ritas först på sin
+  // plats, sedan skjuts de isär tillsammans. Två linjaler som krockar flyttas lika mycket var åt var sitt håll
+  // (upprepas tills inga krockar finns kvar), och en linjal som täcker en annan flygplats prick skjuts av pricken.
+  // Utzoomat över Europa flyttas inget.
+  const nya = [];
+  const placera = (gp, k, x0, y0, ic) => {
     let bb; try { bb = gp.getBBox(); } catch (e) { return; } if (!bb || !bb.width) return;
-    const m = px(0.5), box = { x: bb.x - m, y: bb.y - m, w: bb.width + 2 * m, h: bb.height + 2 * m }, steg = box.h + px(1);
-    // 7/12 (Jakob: ESGG hamnade i södra Östersjön): finare steg (kvarts lapphöjd) och kostnad i stället för
-    // "första lediga hela steg". Krock med en annan linjal = förbjudet; att täcka en annan flygplats prick kostar
-    // som en flytt på ~3/4 lapphöjd. Lägsta kostnad vinner, så hellre lite över en prick än långt bort.
-    const kostnad = dy => { const b2 = { ...box, y: box.y + dy }; let n = 0;
-      for (const o of lagda) if (krock(b2, o)) { if (!o.prick) return Infinity; n++; }
-      return Math.abs(dy) + n * box.h * 0.75; };
-    let dy = 0;
-    // utzoomat over Europa (vb.w > MEPS-bredden): ingen flytt - det blir bara rorigt
-    if (kostnad(0) > 0 && vb.w <= KX * 1.1) { const fin = steg / 4; let bast = kostnad(0);
-      for (let i = 1; i <= 12; i++) for (const t of [-i * fin, i * fin]) { const c = kostnad(t); if (c < bast) { bast = c; dy = t; } } }
-    lagda.push({ ...box, y: box.y + dy });
-    if (dy) { gp.setAttribute("transform", "translate(0," + dy + ")");
-      gLinjer.appendChild(el("line", { x1: k.x + px(4), y1: k.y, x2: x0 - px(1), y2: y0 + dy + px(H / 2), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) })); }
+    const m = px(0.5); nya.push({ gp, k, x0, y0, ic, x: bb.x - m, y: bb.y - m, w: bb.width + 2 * m, h: bb.height + 2 * m, dy: 0 });
   };
+  const knuffa = () => {
+    if (!(vb.w <= KX * 1.1) || !nya.length) return;
+    const tol = px(1), prickar = lagda.filter(o => o.prick);
+    for (let it = 0; it < 200; it++) {
+      const medPrick = it < 60;   /* prickar knuffar bara i början; sist får linjalerna bara skjuta på varandra */
+      let mest = 0;
+      for (let i = 0; i < nya.length; i++) for (let j = i + 1; j < nya.length; j++) {
+        const a = nya[i], b = nya[j], ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x); if (ox < px(6)) continue;
+        const ya = a.y + a.dy, yb = b.y + b.dy, ov = Math.min(ya + a.h, yb + b.h) - Math.max(ya, yb) - tol; if (ov <= 0) continue;
+        const aOver = ya + a.h / 2 < yb + b.h / 2 || (ya + a.h / 2 === yb + b.h / 2 && i < j);
+        a.dy += aOver ? -ov / 2 : ov / 2; b.dy += aOver ? ov / 2 : -ov / 2; mest = Math.max(mest, ov);
+      }
+      if (medPrick) for (const a of nya) for (const d of prickar) { if (d.ic === a.ic) continue;
+        const bx = { x: a.x, y: a.y + a.dy, w: a.w, h: a.h }; if (!krock(bx, d)) continue;
+        const upp = bx.y + bx.h - d.y, ner = d.y + d.h - bx.y, steg = Math.min(upp, ner) * 0.5;   /* prickar knuffar mjukare */
+        a.dy += upp < ner ? -steg : steg; mest = Math.max(mest, steg); }
+      if (mest < px(0.3) && !medPrick) break;
+    }
+  };
+  const ritaFlytt = () => { for (const a of nya) { const dy = a.dy; if (Math.abs(dy) < px(0.5)) continue;
+    a.gp.setAttribute("transform", "translate(0," + dy + ")");
+    gLinjer.appendChild(el("line", { x1: a.k.x + px(4), y1: a.k.y, x2: a.x0 - px(1), y2: a.y0 + dy + px(H / 2), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) })); } };
   for (const icao of ordning) {
     const [namn, lat, lon] = tafPlats(icao); if (!isFinite(lat)) continue;
     const T0 = tafNu(icao), T = T0 && !T0.ute ? T0 : null, k = tillKarta(lat, lon), Mo = TAFS.metar[icao], x0 = k.x + px(10), y0 = k.y - px(H / 2);
@@ -568,10 +582,12 @@ function tafRitaKarta() {
     bpT.forEach((t, i) => { const h = hAv(t); const sist = i === bpT.length - 1, synlig = i === 0 ? t >= A.t0 : (!sist && t > A.t0 && t < A.t0 + A.n * 3600e3);
       if (bp.length && h <= bp[bp.length - 1].h) { if (synlig) { bp[bp.length - 1].txt = tafKort(t); bp[bp.length - 1].t = t; } return; }
       bp.push({ h, t, txt: synlig ? tafKort(t) : null, fet: i === 0 }); });
-    const tBredd = txt => txt ? px(txt.length * 5.2 + 3) : 0;
+    // 7/12 (Jakob): tidernas verkliga bredd (mätt i webbläsaren) i stället för en grov uppskattning, så att en kort
+    // period bara blir så bred att talen precis inte krockar
+    const tBredd = (txt, fet) => txt ? px(tafTextBredd(txt, fet) + 1) : 0;
     const seg = [];
     for (let j = 0; j + 1 < bp.length; j++) { const L = px((bp[j + 1].h - bp[j].h) * tim);
-      const m = Math.max(px(2), bp[j].txt && bp[j + 1].txt ? (tBredd(bp[j].txt) + tBredd(bp[j + 1].txt)) / 2 + px(1) : 0);
+      const m = Math.max(px(2), bp[j].txt && bp[j + 1].txt ? (tBredd(bp[j].txt, bp[j].fet) + tBredd(bp[j + 1].txt, false)) / 2 : 0);
       seg.push({ h0: bp[j].h, h1: bp[j + 1].h, L, m, w: L }); }
     { const S = seg.reduce((a, q) => a + q.L, 0); let fast = new Set(), c = 1;
       for (let it = 0; it < 20; it++) { const mF = seg.reduce((a, q, j) => a + (fast.has(j) ? q.m : 0), 0), LR = seg.reduce((a, q, j) => a + (fast.has(j) ? 0 : q.L), 0);
@@ -602,14 +618,23 @@ function tafRitaKarta() {
     // 21/11: sluttid alltid efter linjalen; starttid och tider for fargbyten under linjalen (hoppar over om de krockar)
     gp.appendChild(el("text", { x: xb + px(3), y: y0 + px(H - 1.5), "font-size": px(9), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, tafKort(T.till)));
     const satta = [];   // [x, rad]
-    const lagg = (t, fet) => { const x = xAv(t), txt = tafKort(t), bredd = px(txt.length * 5.2 + 3);
-      let rad = 0; while (rad < 8 && satta.some(q => q[1] === rad && Math.abs(q[0] - x) < bredd)) rad++;
-      satta.push([x, rad]); tidText(x, txt, "middle", fet, rad); };
+    const lagg = (t, fet) => { const x = xAv(t), txt = tafKort(t), bredd = tBredd(txt, fet);   /* 7/12: samma bredd som skalan */
+      let rad = 0; while (rad < 8 && satta.some(q => q[1] === rad && Math.abs(q[0] - x) < (q[2] + bredd) / 2 - px(0.2))) rad++;
+      satta.push([x, rad, bredd]); tidText(x, txt, "middle", fet, rad); };
     for (const b of bp) if (b.txt) lagg(b.t, b.fet);   /* 7/12: samma brytpunkter som skalan - normalt en rad */
     } while (false);
-    placera(gp, k, x0, y0);
+    placera(gp, k, x0, y0, icao);
   }
+  knuffa(); ritaFlytt();
   g.appendChild(gd);
+}
+// 7/12: bredd i skärmpixlar för en tid i 8,5 px (fet = starttiden), mätt med canvas i sidans typsnitt
+let tafMatCtx = null;
+function tafTextBredd(txt, fet) {
+  try { if (!tafMatCtx) tafMatCtx = document.createElement("canvas").getContext("2d");
+    tafMatCtx.font = (fet ? "700 " : "400 ") + "8.5px " + getComputedStyle(document.body).fontFamily;
+    const w = tafMatCtx.measureText(txt).width; if (w > 0) return w; } catch (e) {}
+  return txt.length * 5.2;   /* reserv om mätningen inte går */
 }
 function tafVaxla(icao) {
   const i = TAFS.lista.indexOf(icao); if (i >= 0) TAFS.lista.splice(i, 1); else TAFS.lista.push(icao);
