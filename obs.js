@@ -451,9 +451,12 @@ function kartLegend() {
   else if (typeof M0P !== "undefined" && M0P[M0F.v]) rub = M0P[M0F.v].namn;
   L.textContent = ""; const b = document.createElement("b"); b.textContent = rub; L.appendChild(b);
   L.classList.toggle("tat", rader.length > 15 && rader.some(sp => !sp.textContent.trim()));   // 30/11: smala bara nar raderna saknar text (temperatur) - molnbasskalan har text pa alla 20   // 22/11: manga klasser (temperatur per grad) - smala rader
+  // 7/12: rubrikrad (t.ex. typfärgens "regn · snö · …") och flera färgrutor per rad
+  if (kalla) { const h = kalla.querySelector(".nbTypRub"); if (h) { const d = document.createElement("div"); d.className = "legRub"; d.textContent = h.textContent; L.appendChild(d); } }
   for (const sp of rader.slice().reverse()) {
-    const d = document.createElement("div"), i = document.createElement("i"), src = sp.querySelector("i");
-    i.style.background = src.style.background; d.append(i, sp.textContent.trim()); L.appendChild(d);
+    const d = document.createElement("div");
+    for (const src of sp.querySelectorAll("i")) { const i = document.createElement("i"); i.style.background = src.style.background; d.append(i); }
+    d.append(sp.textContent.trim()); L.appendChild(d);
   }
   if (linjer.length) {
     const r = document.createElement("b"); r.textContent = "Isolinjer"; r.style.marginTop = rader.length ? "5px" : "0"; L.appendChild(r);

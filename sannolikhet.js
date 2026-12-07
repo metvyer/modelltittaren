@@ -151,6 +151,37 @@ const PAL_NB = ["#dcfce7", "#bbf7d0", "#86efac", "#22c55e", "#15803d", "#14532d"
 // 22/11 kvall: snofall likadant men i blatt (ljust = lite, morkt = mycket, mest = lila)
 const PAL_SNO = ["#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0284c7", "#1e3a8a", "#a21caf"];
 const VPAL = { nb: PAL_NB, sno: PAL_SNO };
+// 7/12 (Jakob "Kör"): Favoriter, Nederbörd MBR0 - samma mm-klasser, men färgen efter medlem 0:s nederbördstyp i rutan.
+// Typkod (precipitation_type): 0/1 regn/duggregn, 2 snöblandat, 3 snö (6 graupel, 7 hagel räknas som snö), 4/5 underkylt.
+// Över flera timmar: den typ som gav mest av mängden. Knappen "Typfärg" i raden slår av/på (mt:favNbTyp).
+const NB_TYPPAL = {
+  sno:   ["#eef2ff", "#c7d2fe", "#a5b4fc", "#818cf8", "#4f46e5", "#312e81", "#1e1b4b"],
+  bland: ["#fae8ff", "#f5d0fe", "#f0abfc", "#e879f9", "#c026d3", "#86198f", "#4a044e"],
+  under: ["#ffedd5", "#fed7aa", "#fdba74", "#fb923c", "#ea580c", "#dc2626", "#7f1d1d"],
+};
+const NB_TYPNAMN = { regn: "regn", sno: "snö", bland: "snöblandat", under: "underkylt" };
+const nbTypKlass = k => k === 0 || k === 1 ? "regn" : k === 2 ? "bland" : k === 3 || k === 6 || k === 7 ? "sno" : k === 4 || k === 5 ? "under" : null;
+const favNbTypPa = () => lasa("mt:favNbTyp") !== "av";
+// typkarta (medlem m) för ett område och perioden: 0 = ingen/okänd, 1 regn, 2 snö, 3 snöblandat, 4 underkylt
+async function nbTypGrid(o, lista, m) {
+  const n = o.ny * o.nx, vikt = new Float32Array(n * 5); let fanns = false;
+  for (const t of lista) {
+    let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...o, v: vv }, t); if (d) break; } if (!d) continue; fanns = true;
+    const a1 = await timData({ ...o, v: "nb" }, t), a0 = t > 0 ? await timData({ ...o, v: "nb" }, t - 1) : null, ms = SAKN[16];
+    for (let p = 0; p < n; p++) { const k = nbTypKlass(d[m * n + p]); if (!k) continue;
+      let w = 1; if (a1 && a0 && a1[m * n + p] !== ms && a0[m * n + p] !== ms) w = Math.max(0.001, a1[m * n + p] - a0[m * n + p]);
+      vikt[p * 5 + { regn: 1, sno: 2, bland: 3, under: 4 }[k]] += w; }
+  }
+  if (!fanns) return null;
+  const ut = new Uint8Array(n); for (let p = 0; p < n; p++) { let b = 0, bv = 0; for (let k = 1; k < 5; k++) if (vikt[p * 5 + k] > bv) { bv = vikt[p * 5 + k]; b = k; } ut[p] = b; }
+  return ut;
+}
+// laddar medlem 0:s typ för perioden i bakgrunden (förhämtat, samma filer som Typkarta MBR0) och ritar om
+async function favTypLadda(lista) {
+  const nyck = P.dtg + ":" + lista.join(","); if (P.typLaddat === nyck || P.typLaddar) return; P.typLaddar = true;
+  try { const o = { ...berakna(), v: "ptKod", dtg: P.dtg }, sakn = saknadeTimmar(o, lista); if (sakn.length) await svFas(o, sakn); P.typLaddat = nyck; } catch (e) {}
+  P.typLaddar = false; if (lage === "p" && fav) probVisa();
+}
 // 1/12 (Jakob): valbar byvindsskala. "Flyg" = ofargat under 25 kt, tydliga granser vid 32 kt (orange -> magenta)
 // och 40 kt (magenta -> morkt violett). Valet sparas (mt:bySkala) och galler vardelagen i Sannolikhet och Favoriter.
 const BY_SKALOR = {
@@ -1287,6 +1318,12 @@ async function probVisa() {
   const rgb = PKLASS.map(([gr, c]) => [gr, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const vrgb = vfarg($("pParam").value).map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   let visa = visaLage(); if (visa === "m0" && m0Ers) visa = "m" + m0Idx;   // 30/11: forra korningens medlem 0
+  // 7/12: typfärg för nederbörd MBR0 i Favoriter
+  const typPa = fav && v === "nb" && /^m\d+$/.test(visa) && favNbTypPa(), typRgb = {};
+  if (typPa) { for (const [k, pal] of Object.entries(NB_TYPPAL)) typRgb[k] = pal.map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+    const tl = lista.filter(t => t >= Math.max(1, fran)); let saknas = false;
+    for (const r of vis) { r.typ = await nbTypGrid(r.o, tl.length ? tl : lista, +visa.slice(1)); if (!r.typ) saknas = true; }
+    if (saknas) favTypLadda(tl.length ? tl : lista); }
   let vext = null, ritade = 0;   // varde-lage: extremvardet i bilden (for sammanfattningen); ritade = antal fargade rutor
   for (const r of vis) {
     const { o, prob } = r, n = o.ny * o.nx;
@@ -1307,7 +1344,8 @@ async function probVisa() {
         if (visa === "m0rang") { if (!isFinite(w)) continue; const fc = m0rangFarg(w); if (!fc) continue; f = [0, parseInt(fc.slice(1, 3), 16), parseInt(fc.slice(3, 5), 16), parseInt(fc.slice(5, 7), 16)]; }
         else {
         if (isFinite(w) && (vext === null || (pa.villkor === "<" ? w < vext : w > vext))) vext = w;
-        const k = vardeKlass(v, w); if (k < 0) continue; f = vrgb[k]; }
+        const k = vardeKlass(v, w); if (k < 0) continue; f = vrgb[k];
+        if (typPa && r.typ) { const ty = r.typ[y * o.nx + x]; if (ty === 2) f = typRgb.sno[k]; else if (ty === 3) f = typRgb.bland[k]; else if (ty === 4) f = typRgb.under[k]; } }
       }
       const i = ((o.ny - 1 - y) * o.nx + x) * 4;   // bildens rad 0 = norra kanten
       px[i] = f[1]; px[i + 1] = f[2]; px[i + 2] = f[3]; px[i + 3] = 255; ritade++;
@@ -1463,6 +1501,13 @@ function ritaPForklaring() {
     const v = $("pParam").value, pa = PPARAM[v], K = VKLASS[v], lv = pa.villkor === "<";
     const km = v === "sikt", ft = w => km ? (w / 1000).toLocaleString("sv-SE") : w.toLocaleString("sv-SE"), enh = km ? "km" : pa.enhet;   // 6/12: sikt i km
     if (pa.kat) { K.forEach((g, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i]; sp.append(r, pa.kat[i]); f.append(sp); }); return; }
+    // 7/12: typfärg (Favoriter, nederbörd MBR0) - fyra rutor per klass: regn, snö, snöblandat, underkylt
+    const typF = v === "nb" && fav && /m\d/.test(visaLage()) && favNbTypPa();
+    if (typF) { const h = document.createElement("span"); h.className = "nbTypRub"; h.textContent = "regn · snö · snöbl. · underk."; f.append(h);
+      K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span");
+        for (const c of [vfarg("nb")[i], NB_TYPPAL.sno[i], NB_TYPPAL.bland[i], NB_TYPPAL.under[i]]) { const r = document.createElement("i"); r.className = "pruta"; r.style.background = c; r.style.marginRight = "1px"; sp.append(r); }
+        sp.append(" " + (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
+      return; }
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
       r.className = "pruta"; r.style.background = vfarg(v)[i];
       sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + enh : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
@@ -1913,6 +1958,9 @@ function favKnappar() {
     const m = document.createElement("button"); m.className = "sek liten"; m.dataset.m0 = v; m.textContent = "MBR0";
     m.title = "Medlem 000 (det-körningen): " + PPARAM[v].namn.split(",")[0].toLowerCase() + " som färg" + (PPARAM[v].agg === "summa" ? ", summa över perioden" : "");
     m.addEventListener("click", () => favM0(v)); box.appendChild(m);
+    if (v === "nb") { const tf = document.createElement("button"); tf.className = "sek liten favTyp"; tf.id = "favNbTyp"; tf.title = "Färga MBR0-nederbörden efter typ (regn, snö, snöblandat, underkylt) – samma mm-gränser";
+      const satt = () => { tf.textContent = "Typfärg: " + (favNbTypPa() ? "på" : "av"); tf.setAttribute("aria-pressed", String(favNbTypPa())); }; satt();
+      tf.addEventListener("click", () => { lagra("mt:favNbTyp", favNbTypPa() ? "av" : "pa"); satt(); probVisa(); }); box.appendChild(tf); }
     const en_ = document.createElement("button"); en_.className = "sek liten"; en_.dataset.ens = v; en_.textContent = "Ensemble";
     en_.title = "Ensemblens sannolikhet för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " – visar senast valda tröskel och fäller ut fler trösklar";
     en_.addEventListener("click", () => favVal(v, favEnsTrosk(v))); box.appendChild(en_);
@@ -1944,6 +1992,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
   { const lr = $("favLinjeRad"), oppen = !kb && sann ? $("pParam").value : "", ut = oppen && document.querySelector('#favPanel [data-ensut="' + oppen + '"]');
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
+    { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
     const pv = $("pParam").value, radId = kb ? "favVinter" : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favPtyp" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
