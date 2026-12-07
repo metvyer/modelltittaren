@@ -550,19 +550,48 @@ function tafRitaKarta() {
       gp.appendChild(el("text", { x: x0 + px(25), y: y0 + px(H - 1.5), "font-size": px(8.5), fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, tafKort(T.fran) + "–" + tafKort(T.till)));
       continue;
     }
-    const xAv = t => x0 + px(Math.max(0, Math.min(A.n, (t - A.t0) / 3600e3)) * tim);
-    // 21/11: linjalen ritas bara over TAF:ens giltighet (inget vitt fore start eller efter slut), men pa den gemensamma tidsaxeln
+    // 7/12 (Jakob "Kör A"): styckvis linjär tidsskala per TAF. Linjalen delas i perioder vid varje färgbyte (sidvind
+    // inräknad). Perioder med tid i båda ändar får minst den bredd tiderna behöver; övriga krymps lika mycket så att
+    // start och slut står kvar på den gemensamma axeln. Räcker det inte blir linjalen längre. Nu-linjen är linjär
+    // inom sin period.
+    const hAv = t => Math.max(0, Math.min(A.n, (t - A.t0) / 3600e3));
+    const bpT = [T.fran];
+    for (let i = 1; i < T.timmar.length; i++) if (kat[i] !== kat[i - 1] || (svKat.length && svKat[i] !== svKat[i - 1])) bpT.push(T.timmar[i].t);
+    bpT.push(T.till);
+    const bp = [];   // {h, txt|null}
+    bpT.forEach((t, i) => { const h = hAv(t); const sist = i === bpT.length - 1, synlig = i === 0 ? t >= A.t0 : (!sist && t > A.t0 && t < A.t0 + A.n * 3600e3);
+      if (bp.length && h <= bp[bp.length - 1].h) { if (synlig) { bp[bp.length - 1].txt = tafKort(t); bp[bp.length - 1].t = t; } return; }
+      bp.push({ h, t, txt: synlig ? tafKort(t) : null, fet: i === 0 }); });
+    const tBredd = txt => txt ? px(txt.length * 5.2 + 3) : 0;
+    const seg = [];
+    for (let j = 0; j + 1 < bp.length; j++) { const L = px((bp[j + 1].h - bp[j].h) * tim);
+      const m = Math.max(px(2), bp[j].txt && bp[j + 1].txt ? (tBredd(bp[j].txt) + tBredd(bp[j + 1].txt)) / 2 + px(1) : 0);
+      seg.push({ h0: bp[j].h, h1: bp[j + 1].h, L, m, w: L }); }
+    { const S = seg.reduce((a, q) => a + q.L, 0); let fast = new Set(), c = 1;
+      for (let it = 0; it < 20; it++) { const mF = seg.reduce((a, q, j) => a + (fast.has(j) ? q.m : 0), 0), LR = seg.reduce((a, q, j) => a + (fast.has(j) ? 0 : q.L), 0);
+        c = LR > 0 ? (S - mF) / LR : 0; let ny = false; seg.forEach((q, j) => { if (!fast.has(j) && q.L * c < q.m) { fast.add(j); ny = true; } }); if (!ny) break; }
+      if (c < 0.2) c = 0.2;   /* för många byten: långa perioder krymps högst till 20 %, linjalen blir längre */
+      seg.forEach(q => { q.w = Math.max(q.m, q.L * c); }); }
+    { let x = x0 + px((bp.length ? bp[0].h : 0) * tim); for (const q of seg) { q.x = x; x += q.w; } }
+    const xAv = t => { const h = hAv(t); if (!seg.length) return x0 + px(h * tim);
+      const f = seg[0], s1 = seg[seg.length - 1];
+      if (h < f.h0) return f.x - px((f.h0 - h) * tim);   /* utanför TAF:en (t.ex. nu före start): vanlig skala */
+      if (h > s1.h1) return s1.x + s1.w + px((h - s1.h1) * tim);
+      const q = seg.find(q => h < q.h1) || s1;
+      return q.x + (q.h1 > q.h0 ? Math.min(1, (h - q.h0) / (q.h1 - q.h0)) : 0) * q.w; };
+    // 21/11: linjalen ritas bara over TAF:ens giltighet (inget vitt fore start eller efter slut)
     const xa = xAv(T.fran), xb = xAv(T.till), bl = xb - xa;
     gp.appendChild(el("rect", { x: xa, y: y0, width: bl, height: px(H), fill: "#ffffff", stroke: "#111", "stroke-width": px(0.8) }));
     const ritaRad = (kk, yy, hh) => T.timmar.forEach((x, i) => { const h = (x.t - A.t0) / 3600e3; if (h < 0 || h >= A.n || kk[i] < 0) return;
-      gp.appendChild(el("rect", { x: x0 + px(h * tim), y: yy, width: px(tim) + px(0.3), height: px(hh), fill: [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod][kk[i]] })); });
+      const xs = xAv(x.t), xe = xAv(x.t + 3600e3);
+      gp.appendChild(el("rect", { x: xs, y: yy, width: Math.max(0, xe - xs) + px(0.3), height: px(hh), fill: [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod][kk[i]] })); });
     ritaRad(kat, y0, H);
     if (TAFS.vind) {   // 21/11: sidvind som halvtjock linjal under
       gp.appendChild(el("rect", { x: xa, y: y0 + px(H + 1), width: bl, height: px(H / 2), fill: "#ffffff", stroke: "#111", "stroke-width": px(0.6) }));
       ritaRad(svKat, y0 + px(H + 1), H / 2);
       gp.appendChild(el("rect", { x: xa, y: y0 + px(H + 1), width: bl, height: px(H / 2), fill: "none", stroke: "#111", "stroke-width": px(0.6) }));
     }
-    const hn = (A.nu - A.t0) / 3600e3; gp.appendChild(el("line", { x1: x0 + px(hn * tim), x2: x0 + px(hn * tim), y1: y0 - px(2), y2: y0 + px(H + (TAFS.vind ? H / 2 + 1 : 0) + 2), stroke: "#111", "stroke-width": px(1.4) }));
+    const xn = xAv(A.nu); gp.appendChild(el("line", { x1: xn, x2: xn, y1: y0 - px(2), y2: y0 + px(H + (TAFS.vind ? H / 2 + 1 : 0) + 2), stroke: "#111", "stroke-width": px(1.4) }));
     gp.appendChild(el("rect", { x: xa, y: y0, width: bl, height: px(H), fill: "none", stroke: "#111", "stroke-width": px(0.8) }));
     // 21/11: sluttid alltid efter linjalen; starttid och tider for fargbyten under linjalen (hoppar over om de krockar)
     gp.appendChild(el("text", { x: xb + px(3), y: y0 + px(H - 1.5), "font-size": px(9), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, tafKort(T.till)));
@@ -570,11 +599,7 @@ function tafRitaKarta() {
     const lagg = (t, fet) => { const x = xAv(t), txt = tafKort(t), bredd = px(txt.length * 5.2 + 3);
       let rad = 0; while (rad < 8 && satta.some(q => q[1] === rad && Math.abs(q[0] - x) < bredd)) rad++;
       satta.push([x, rad]); tidText(x, txt, "middle", fet, rad); };
-    if (T.fran >= A.t0) lagg(T.fran, true);
-    for (let i = 1; i < T.timmar.length; i++) {
-      const byt = kat[i] !== kat[i - 1] || (svKat.length && svKat[i] !== svKat[i - 1]);
-      if (byt && T.timmar[i].t > A.t0 && T.timmar[i].t < A.t0 + A.n * 3600e3) lagg(T.timmar[i].t, false);
-    }
+    for (const b of bp) if (b.txt) lagg(b.t, b.fet);   /* 7/12: samma brytpunkter som skalan - normalt en rad */
     } while (false);
     placera(gp, k, x0, y0);
   }
