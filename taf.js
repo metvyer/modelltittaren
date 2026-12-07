@@ -509,7 +509,12 @@ function tafRitaKarta() {
     const kat = T.timmar.map(x => tafKat(x.sikt, x.bas, icao)), helgron = kat.every(x => x === 0);
     const banor = TAFS.vind ? tafBanor(icao) : [], svKat = TAFS.vind ? T.timmar.map(x => { const sv = tafSidvind(x.vind, banor, icao); return !isFinite(sv) ? -1 : sv >= tafGr(icao).rodSv ? 2 : sv >= tafGr(icao).gulSv ? 1 : 0; }) : [];
     const svHelgron = !svKat.length || svKat.every(x => x <= 0);
-    const tidText = (x, txt, anchor, fet) => gp.appendChild(el("text", { x, y: y0 + px(H + (TAFS.vind ? H / 2 + 1 : 0) + 9), "font-size": px(8.5), "font-weight": fet ? 700 : 400, "text-anchor": anchor, fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, txt));
+    // 7/12 (Jakob): ALLA färgbyten får en tid. Tider som ligger för tätt läggs i rad 2, 3 ... under (med ett litet
+    // streck upp till linjalen) i stället för att hoppas över.
+    const yUnder = y0 + px(H + (TAFS.vind ? H / 2 + 1 : 0)), radH = 8.5;
+    const tidText = (x, txt, anchor, fet, rad) => {
+      if (rad) gp.appendChild(el("line", { x1: x, x2: x, y1: yUnder, y2: yUnder + px(2 + rad * radH), stroke: "#6b7280", "stroke-width": px(0.6) }));
+      gp.appendChild(el("text", { x, y: yUnder + px(9 + rad * radH), "font-size": px(8.5), "font-weight": fet ? 700 : 400, "text-anchor": anchor, fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, txt)); };
     if (helgron && svHelgron) {   // kort gron stump, start- och sluttid efter
       gp.appendChild(el("rect", { x: x0, y: y0, width: px(22), height: px(H), fill: TAF_FARG.gron, stroke: "#111", "stroke-width": px(0.8), rx: px(2) }));
       gp.appendChild(el("text", { x: x0 + px(25), y: y0 + px(H - 1.5), "font-size": px(8.5), fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, tafKort(T.fran) + "–" + tafKort(T.till)));
@@ -531,8 +536,10 @@ function tafRitaKarta() {
     gp.appendChild(el("rect", { x: xa, y: y0, width: bl, height: px(H), fill: "none", stroke: "#111", "stroke-width": px(0.8) }));
     // 21/11: sluttid alltid efter linjalen; starttid och tider for fargbyten under linjalen (hoppar over om de krockar)
     gp.appendChild(el("text", { x: xb + px(3), y: y0 + px(H - 1.5), "font-size": px(9), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, tafKort(T.till)));
-    const satta = [];
-    const lagg = (t, fet) => { const x = xAv(t); if (satta.some(q => Math.abs(q - x) < px(15))) return; satta.push(x); tidText(x, tafKort(t), "middle", fet); };
+    const satta = [];   // [x, rad]
+    const lagg = (t, fet) => { const x = xAv(t), txt = tafKort(t), bredd = px(txt.length * 5.2 + 3);
+      let rad = 0; while (rad < 8 && satta.some(q => q[1] === rad && Math.abs(q[0] - x) < bredd)) rad++;
+      satta.push([x, rad]); tidText(x, txt, "middle", fet, rad); };
     if (T.fran >= A.t0) lagg(T.fran, true);
     for (let i = 1; i < T.timmar.length; i++) {
       const byt = kat[i] !== kat[i - 1] || (svKat.length && svKat[i] !== svKat[i - 1]);
