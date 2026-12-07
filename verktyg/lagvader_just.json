@@ -1,43 +1,4 @@
 {
- "2026-12-06T12Z": [],
- "2026-12-06T16Z": [
-  {
-   "fran": "2026-12-06T16Z",
-   "till": "2026-12-06T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.45,
-     12.85
-    ],
-    [
-     60.45,
-     13.9
-    ],
-    [
-     60.3,
-     14.35
-    ],
-    [
-     59.85,
-     14.45
-    ],
-    [
-     59.55,
-     14.3
-    ],
-    [
-     59.55,
-     13.6
-    ],
-    [
-     59.75,
-     12.85
-    ]
-   ],
-   "motivering": "Dimman i mellersta och norra Värmland ligger kvar i svag vind under högtrycket (15Z Gustavsfors 270 m molnbas 30 m, Sunne 740 m 30 m, Daglösen molnbas 30 m). Karlstad är klart och ligger utanför"
-  }
- ],
  "2026-12-06T20Z": [
   {
    "fran": "2026-12-06T20Z",
@@ -124,5 +85,6 @@
  ],
  "2026-12-07T06Z": [],
  "2026-12-07T04Z": [],
- "2026-12-07T12Z": []
+ "2026-12-07T12Z": [],
+ "2026-12-07T08Z": []
 }
