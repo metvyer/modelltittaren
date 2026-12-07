@@ -1,141 +1,58 @@
 {
- "2026-12-06T20Z": [
-  {
-   "fran": "2026-12-06T20Z",
-   "till": "2026-12-07T00Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     68.2,
-     17.7
-    ],
-    [
-     68.2,
-     19.3
-    ],
-    [
-     68.0,
-     19.9
-    ],
-    [
-     67.4,
-     19.3
-    ],
-    [
-     66.8,
-     18.2
-    ],
-    [
-     66.55,
-     16.8
-    ],
-    [
-     66.8,
-     15.9
-    ],
-    [
-     67.4,
-     16.5
-    ],
-    [
-     67.9,
-     17.0
-    ]
-   ],
-   "motivering": "Lappländska fjällen på svenska sidan i läsidan av västvinden: modellen har lågväder av dålig sikt, men 19Z ser Ritsem 45 km, Stora Sjöfallet 47 km, Nikkaluokta och Kvikkjokk klart, Kiruna 50 km. Katterjåkk–Abisko i nordväst lämnas kvar eftersom sikten där sjunker (Katterjåkk 7 km) när vädret från väster närmar sig"
-  }
- ],
- "2026-12-06T22Z": [
-  {
-   "fran": "2026-12-06T22Z",
-   "till": "2026-12-07T00Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     68.2,
-     17.7
-    ],
-    [
-     68.45,
-     17.9
-    ],
-    [
-     68.6,
-     18.6
-    ],
-    [
-     68.75,
-     19.6
-    ],
-    [
-     68.55,
-     20.3
-    ],
-    [
-     68.25,
-     20.0
-    ],
-    [
-     68.1,
-     19.0
-    ]
-   ],
-   "motivering": "Abisko–Katterjåkk: sikten har inte sjunkit som väntat – 21Z Katterjåkk 55 km, Abisko 20 km, Ritsem 19 km, utan lågt molntak, och uppströms Evenes BKN070. Övriga fjällen söderut är redan borttagna"
-  }
- ],
- "2026-12-07T06Z": [],
  "2026-12-07T04Z": [],
- "2026-12-07T12Z": [
+ "2026-12-07T06Z": [],
+ "2026-12-07T08Z": [],
+ "2026-12-07T10Z": [],
+ "2026-12-07T12Z": [],
+ "2026-12-07T14Z": [
   {
-   "fran": "2026-12-07T12Z",
+   "fran": "2026-12-07T14Z",
    "till": "2026-12-07T18Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     60.15,
-     16.2
+     57.95,
+     12.0
     ],
     [
-     60.15,
-     18.0
+     58.05,
+     13.3
     ],
     [
-     59.95,
-     18.9
+     57.95,
+     14.6
     ],
     [
-     59.6,
-     18.9
+     57.95,
+     15.8
     ],
     [
-     59.25,
-     18.3
+     57.3,
+     16.1
     ],
     [
-     58.95,
-     17.2
-    ],
-    [
-     58.5,
-     16.6
-    ],
-    [
-     58.5,
-     16.0
-    ],
-    [
-     59.0,
+     56.75,
      15.9
     ],
     [
-     59.6,
-     16.0
+     56.45,
+     14.8
+    ],
+    [
+     56.45,
+     13.0
+    ],
+    [
+     56.8,
+     12.5
+    ],
+    [
+     57.5,
+     11.95
     ]
    ],
-   "motivering": "Östra Mälardalen–Uppland–Norrköping: utbrett stratus 11–12Z, Arlanda OVC007 (TAF BECMG BKN010), Uppsala, Enköping, Sala, Eskilstuna, Floda, Kolmården och Norrköping 8/8 med bas 130–240 m. Under 1200 ft när det blir mörkt efter ca 14.40Z, dvs. drygt 3 timmar av perioden; modellen har knappt några låga moln här"
+   "motivering": "Västra Götaland–Småland: 13Z utbrett lågt molntak, Ljungby 140 m, Tomtabacken 120 m, Ullared 200 m, Halmstad 210 m, Hagshult, Rångedala, Målilla 260–300 m, Kosta 60 m, Växjö BKN008; TAF Landvetter OVC008 från 14–16Z och OVC003 16–18Z, Växjö och Jönköping OVC003 kväll. Under 1200 ft i mörkret från ca 15Z, dvs. minst 3 timmar; modellen får in det först efter 18Z. Gårdagens tillägg för Mälardalen släpps: Örebro SCT012, Linköping BKN016, Skavsta lyfter och TAF ger FEW/NSC i eftermiddag"
   }
  ],
- "2026-12-07T08Z": [],
- "2026-12-07T10Z": [],
  "2026-12-07T18Z": []
 }
