@@ -16,7 +16,7 @@ function ksLage() {
   if (lage === "m0") { const img = $("kM0") && $("kM0").querySelector("image"), t = (typeof M0F !== "undefined" && M0F.laddar) || ($("m0Status") ? $("m0Status").textContent.trim() : "");
     return { har: !!img, text: t, vant: !!(M0F && M0F.laddar) || /…\s*$/.test(t), fel: /^Kunde inte|svarar inte/i.test(t), metno: true, igen: () => { M0F.koll = 0; m0Uppdatera(); } };
   }
-  if (lage === "th" && typeof PF !== "undefined" && PF.v) { const img = $("kProfF") && $("kProfF").querySelector("image"), e = $("kartTidProf");
+  if ((lage === "th" || lage === "taf") && typeof PF !== "undefined" && PF.v) { const img = $("kProfF") && $("kProfF").querySelector("image"), e = $("kartTidProf");
     const t = e && !e.hidden ? e.textContent.trim() : "Hämtar det förhämtade fältet …";
     return { har: !!img, text: t, vant: !img && !/inte|Kunde/i.test(t), fel: /Kunde inte|svarar inte|finns inte/i.test(t), metno: false, igen: () => { PF.nyckel = ""; pfUppdatera(); } };
   }

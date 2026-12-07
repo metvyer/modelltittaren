@@ -10,7 +10,7 @@ const PF_PARAM = [["", "av"], ["by", "Byvind"], ["sikt", "Sikt"], ["bas", "Molnb
 
 // den tid kartan ska visa: vald timme i profilen, annars närmaste hela timme
 function pfMalTid() {
-  if (typeof M !== "undefined" && M && M.tid && typeof skewT !== "undefined" && $("skewRuta") && !$("skewRuta").hidden && isFinite(M.tid[skewT])) return M.tid[skewT] * 1000;
+  if (lage === "th" && typeof M !== "undefined" && M && M.tid && typeof skewT !== "undefined" && $("skewRuta") && !$("skewRuta").hidden && isFinite(M.tid[skewT])) return M.tid[skewT] * 1000;
   return Math.round(Date.now() / 3600e3) * 3600e3;
 }
 
@@ -28,7 +28,7 @@ function pfForklaring(f, v) {
 
 async function pfUppdatera() {
   const g = $("kProfF"), tx = $("kartTidProf"), f = $("pfForkl"); if (!g) return;
-  const pa_ = typeof lage !== "undefined" && lage === "th" && PF.v;
+  const pa_ = typeof lage !== "undefined" && (lage === "th" || lage === "taf") && PF.v;   /* 7/12: även TAF-fliken */
   if (!pa_) { g.textContent = ""; tx.hidden = true; f.textContent = ""; PF.nyckel = ""; if (typeof kartLegend === "function") kartLegend(); return; }
   const v = PF.v, pa = PPARAM[v], idx = await svIndex();
   if (!idx) { g.textContent = ""; tx.hidden = false; tx.textContent = "Den förhämtade översikten svarar inte just nu."; return; }
@@ -70,7 +70,7 @@ async function pfUppdatera() {
 
 function pfLage() {
   const s = $("pfVal"); if (!s) return;
-  s.hidden = !(typeof lage !== "undefined" && lage === "th");
+  s.hidden = !(typeof lage !== "undefined" && (lage === "th" || lage === "taf"));
   PF.nyckel = ""; pfUppdatera();
 }
 
@@ -80,6 +80,6 @@ function pfLage() {
   s.value = PF.v; if (s.value !== PF.v) { PF.v = ""; s.value = ""; }
   s.addEventListener("change", () => { PF.v = s.value; try { localStorage.setItem("mt:profFalt", PF.v); } catch (e) {} PF.nyckel = ""; pfUppdatera(); });
   // tiden följer profilens valda timme - titta efter ändring en gång i sekunden (billigt: bara en jämförelse)
-  let sist = 0; setInterval(() => { if (typeof lage === "undefined" || lage !== "th" || !PF.v) return; const t = Math.round(pfMalTid() / 3600e3); if (t !== sist) { sist = t; pfUppdatera(); } }, 1000);
+  let sist = 0; setInterval(() => { if (typeof lage === "undefined" || (lage !== "th" && lage !== "taf") || !PF.v) return; const t = Math.round(pfMalTid() / 3600e3); if (t !== sist) { sist = t; pfUppdatera(); } }, 1000);
   setTimeout(pfLage, 0);
 })();

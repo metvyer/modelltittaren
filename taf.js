@@ -191,7 +191,7 @@ async function tafHamtaJson(typ, ids, extra) {
   return null;
 }
 async function tafUppdatera(tyst) {
-  if (TAFS.pagar) return; TAFS.pagar = true;
+  if (TAFS.pagar) { TAFS.igen = true; return; } TAFS.pagar = true;   // 7/12: en flygplats som läggs till under en hämtning hämtas direkt efteråt
   const st = $("tafStatus"); if (st && !tyst) st.textContent = "Hämtar TAF och METAR …";
   try {
     if (TAFS.lista.some(ic => ic.startsWith("EP"))) await imgwHamta();   // 21/11: polska fran IMGW
@@ -218,7 +218,7 @@ async function tafUppdatera(tyst) {
     if (st) st.textContent = "Uppdaterat " + p2(new Date().getUTCHours()) + ":" + p2(new Date().getUTCMinutes()) + "Z – nästa om " + TAF_INTERVALL_MIN + " min.";
     tafKollaLarm();
   } catch (e) { if (st) st.textContent = "Kunde inte hämta: " + e.message; }
-  finally { TAFS.pagar = false; }
+  finally { TAFS.pagar = false; if (TAFS.igen) { TAFS.igen = false; setTimeout(() => tafUppdatera(true), 0); }; }
   tafRita();
 }
 
@@ -339,7 +339,15 @@ function tafHela() {
   const a = kartAspekt(), w = Math.max(x1 - x0 + 160, (y1 - y0 + 120) / a, 120);
   satVb((x0 + x1) / 2 - w / 2, (y0 + y1) / 2 - w * a / 2, w); return true;
 }
-function tafRita() { tafRitaTabell(); tafRitaKarta(); }
+function tafRita() { tafRitaTabell(); tafRitaKarta(); tafGrKarta(); }
+// 7/12: gränserna uppe till höger i kartan - standard och flygplatser med egna (◆)
+function tafGrKarta() {
+  const e = $("tafGrKarta"); if (!e) return; e.hidden = lage !== "taf"; if (e.hidden) return;
+  const G = TAFS.gr, rad = g => '<span class="g">gul</span> ' + kmText(g.gulSikt) + " / " + g.gulBas + ' ft · <span class="r">röd</span> ' + kmText(g.rodSikt) + " / " + g.rodBas + " ft" + (TAFS.vind ? " · sidvind " + g.gulSv + "/" + g.rodSv + " kt" : "");
+  let h = "<b>Gränser</b> (sikt / molnbas)<br>" + rad(G);
+  for (const ic of TAFS.lista.filter(tafHarEgen).sort()) h += "<br>◆ <b>" + ic + "</b>: " + rad(tafGr(ic));
+  e.innerHTML = h;
+}
 // 21/11: ordning i tabellen (mt:tafOrdning)
 const TAF_ORDNING = [["alfa", "Bokstavsordning (ICAO)"], ["tillagd", "Ordning de lades till"], ["ns", "Norr → söder"], ["sn", "Söder → norr"], ["vo", "Väst → öst"], ["ov", "Öst → väst"], ["samst", "Sämst först (tidigast röd, sedan gul)"]];
 function tafSamstNyckel(icao) {
@@ -369,7 +377,7 @@ function tafRitaTabell() {
       const tr = document.createElement("tr"); if (rad === "vind") tr.className = "vindrad"; if (TAFS.larm[icao] && rad === "sv") tr.classList.add("larm");
       const c1 = document.createElement("td"); c1.className = "namn";
       if (rad === "sv") {
-        c1.innerHTML = "<b>" + icao + "</b> <span class=\"dim\">" + namn + "</span>" + (T && T.amd ? ' <span class="amd">AMD</span>' : "") + (T && T.cor ? ' <span class="cor">COR</span>' : "") +
+        c1.innerHTML = "<b>" + icao + "</b>" + (tafHarEgen(icao) ? '<span class="egenmk" title="Egna gränser: ' + tafGrText(icao) + '">◆</span>' : "") + " <span class=\"dim\">" + namn + "</span>" + (T && T.amd ? ' <span class="amd">AMD</span>' : "") + (T && T.cor ? ' <span class="cor">COR</span>' : "") +
           (TAFS.larm[icao] ? ' <span class="larmtxt">⚠ ' + TAFS.larm[icao] + "</span>" : "");
         // 1/12 (Jakob): kopiera TAF:en (en rad, som den kom) - eller den senaste utgångna om ingen gäller
         const kt = T ? T.raw : TAFS.gammal && TAFS.gammal[icao];
@@ -377,13 +385,14 @@ function tafRitaTabell() {
           k.addEventListener("click", async e => { e.stopPropagation(); const ok = await tafKopiera(kt); k.textContent = ok ? "✓" : "!"; k.title = ok ? "Kopierad" : "Kunde inte kopiera"; setTimeout(() => { k.textContent = "⧉"; }, 1500); });
           c1.appendChild(k); }
         // 7/12: egna gränser för just den här flygplatsen (⚙), markerade med ● när de avviker från standard
-        { const g_ = document.createElement("button"); g_.className = "tafx tafgr" + (tafHarEgen(icao) ? " egen" : ""); g_.textContent = tafHarEgen(icao) ? "⚙●" : "⚙";
+        { const g_ = document.createElement("button"); g_.className = "tafx tafgr" + (tafHarEgen(icao) ? " egen" : ""); g_.textContent = "⚙";
           g_.title = tafHarEgen(icao) ? "Egna gränser för " + icao + ": " + tafGrText(icao) + " – klicka för att ändra" : "Egna gränser för " + icao + " (annars standardgränserna)";
           g_.addEventListener("click", e => { e.stopPropagation(); tafGrRuta(icao, g_); }); c1.appendChild(g_); }
         const x = document.createElement("button"); x.className = "tafx"; x.textContent = "×"; x.title = "Ta bort " + icao; x.addEventListener("click", () => tafVaxla(icao)); c1.appendChild(x);
         tafHovringPa(c1.querySelector("b"), icao);   // 23/11: hovra pa koden = TAF (+ aldre vid AMD) och METAR
       } else c1.innerHTML = '<span class="dim">sidvind' + (banor.length ? "" : " (inga banor)") + "</span>";
-      if (rad === "sv" && !T) c1.insertAdjacentHTML("beforeend", T0 && T0.ute ? ' <span class="ute">TAF gick ut ' + p2(new Date(T0.till).getUTCHours()) + p2(new Date(T0.till).getUTCMinutes()) + "Z</span>" : ' <span class="dim">– ingen giltig TAF</span>');
+      if (rad === "sv" && !T && TAFS.data[icao] === undefined) c1.insertAdjacentHTML("beforeend", ' <span class="dim">– söker TAF …</span>');   // 7/12: inte hämtad än
+      else if (rad === "sv" && !T) c1.insertAdjacentHTML("beforeend", T0 && T0.ute ? ' <span class="ute">TAF gick ut ' + p2(new Date(T0.till).getUTCHours()) + p2(new Date(T0.till).getUTCMinutes()) + "Z</span>" : ' <span class="dim">– ingen giltig TAF</span>');
       tr.appendChild(c1);
       const c2 = document.createElement("td"); c2.className = "met";
       if (rad === "sv") { const k = metarKat(Mo, icao); c2.innerHTML = Mo ? '<span class="prick" style="background:' + [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][k] + '"></span>' + p2(new Date(Mo.t).getUTCHours()) + p2(new Date(Mo.t).getUTCMinutes()) + "Z" + (Mo.okand ? '<span title="Sikt eller molnbas inte mätt (////) - färgen bygger bara på det som mättes"> ?</span>' : "") : '<span class="dim">–</span>';
@@ -469,6 +478,7 @@ function tafRitaKarta() {
     tafHovringPa(prick, icao); gd.appendChild(prick);
     // 21/11: AMD i rott, COR i gult/brunt pa kartan
     const lab = el("text", { x: x0, y: y0 - px(3), "font-size": px(10), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2.5), "paint-order": "stroke" }, icao);
+    if (tafHarEgen(icao)) lab.appendChild(el("tspan", { fill: "#111" }, "◆"));   // 7/12: egna gränser
     if (T && T.amd) lab.appendChild(el("tspan", { fill: "#dc2626" }, " AMD"));
     if (T && T.cor) lab.appendChild(el("tspan", { fill: "#a16207" }, " COR"));
     if (TAFS.larm[icao]) lab.appendChild(el("tspan", { fill: "#dc2626" }, " ⚠"));
