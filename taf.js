@@ -504,10 +504,16 @@ function tafRitaKarta() {
   const placera = (gp, k, x0, y0) => {
     let bb; try { bb = gp.getBBox(); } catch (e) { return; } if (!bb || !bb.width) return;
     const m = px(0.5), box = { x: bb.x - m, y: bb.y - m, w: bb.width + 2 * m, h: bb.height + 2 * m }, steg = box.h + px(1);
-    const fri = dy => !lagda.some(o => krock({ ...box, y: box.y + dy }, o));
+    // 7/12 (Jakob: ESGG hamnade i södra Östersjön): finare steg (kvarts lapphöjd) och kostnad i stället för
+    // "första lediga hela steg". Krock med en annan linjal = förbjudet; att täcka en annan flygplats prick kostar
+    // som en flytt på ~3/4 lapphöjd. Lägsta kostnad vinner, så hellre lite över en prick än långt bort.
+    const kostnad = dy => { const b2 = { ...box, y: box.y + dy }; let n = 0;
+      for (const o of lagda) if (krock(b2, o)) { if (!o.prick) return Infinity; n++; }
+      return Math.abs(dy) + n * box.h * 0.75; };
     let dy = 0;
     // utzoomat over Europa (vb.w > MEPS-bredden): ingen flytt - det blir bara rorigt
-    if (!fri(0) && vb.w <= KX * 1.1) { dy = null; for (let n = 1; n <= 3 && dy === null; n++) for (const t of [n * steg, -n * steg]) if (fri(t)) { dy = t; break; } if (dy === null) dy = 0; }
+    if (kostnad(0) > 0 && vb.w <= KX * 1.1) { const fin = steg / 4; let bast = kostnad(0);
+      for (let i = 1; i <= 12; i++) for (const t of [-i * fin, i * fin]) { const c = kostnad(t); if (c < bast) { bast = c; dy = t; } } }
     lagda.push({ ...box, y: box.y + dy });
     if (dy) { gp.setAttribute("transform", "translate(0," + dy + ")");
       gLinjer.appendChild(el("line", { x1: k.x + px(4), y1: k.y, x2: x0 - px(1), y2: y0 + dy + px(H / 2), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) })); }
