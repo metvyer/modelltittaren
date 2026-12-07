@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESDF 070500Z 0706/0715 24004KT 0300 FZFG VV002 TEMPO 0706/0710 0400 FG VV001 BECMG 0710/0712 25006KT 3000 BR BKN004 TEMPO 0712/0715 6000 BKN007 PROB40 TEMPO 0712/0715 0500 FZFG VV001",
+ "motivering": "Högtrycket (1037 hPa) ligger kvar över södra Östersjön och Kallinge har haft tät dimma sedan 19Z i går, nu FZFG med 200–400 m och VV002/OVC001 vid −1 grad; VViS runt Ronneby visar 400–900 m och −1 grad. Ensemblen fångar dimman väl (bas 40 ft, 70 % för dimma kl 06) men är ungefär en grad för varm, och den lyfter dimman till låg stratus med sikt 2–4 km mellan 11 och 13Z när den sydvästliga vinden ökar till 5–7 kt. Grundläget sätts till 0300 FZFG VV002 med TEMPO 0400 FG VV001 på morgonen – det täcker båda sidor av gränserna 350 m och 200 ft som observationerna pendlar kring, och både frysande och vanlig dimma om temperaturen kryper upp till noll. Kristianstad klarnade upp vid 03Z, vilket stöder att dimman kan lätta under förmiddagen, så jag lägger BECMG 10–12Z till 3000 BR BKN004 (nedre gräns i intervallet 3000–4999 m och 200–499 ft) och TEMPO 6000 BKN007 för en möjlig ytterligare lyftning på eftermiddagen. December-dimma under högtryck i Blekinge ligger dock ofta kvar hela dagen och temperaturen stiger knappt i dimman, därför PROB40 för kvarliggande eller återbildad FZFG med 500 m och VV001 efter 12Z. Största osäkerheten är just om och när dimman lyfter – ensemblen kan vara för snabb, precis som den var för låg med stratusen i går."
+}

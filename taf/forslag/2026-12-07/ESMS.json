@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESMS 070500Z 0706/0715 VRB03KT 0350 FG VV002 TEMPO 0706/0709 0200 FG VV001 BECMG 0709/0711 26008KT 6000 BKN003 TEMPO 0710/0715 3000 BR BKN005 PROB30 TEMPO 0709/0713 1500 BR BKN002",
+ "motivering": "Sturup har legat i dimma sedan i går eftermiddag med 150–450 m och VV002–003 vid +4 grader, så frysande dimma är inte aktuellt. Dimman är lokal: Malmö har 5 km, Falsterbo 15 km med bas runt 500 ft och Kristianstad klarnade vid 03Z, medan Hörby och VViS-stationerna nära flygplatsen ligger på 150–500 m – Sturup ligger högt och har stratusen på marken. Ensemblen har dimma vid 06Z (45 % för bas under 200 ft) och låter vinden öka till väst 6–8 kt till 09–10Z, då sikten förbättras till median 2–4 km och basen lyfter till 200–300 ft; sannolikheten för bas under 500 ft ligger kvar på 70–80 % hela dagen. Grundläget 0350 FG VV002 med TEMPO 0200 FG VV001 täcker spannet i nattens observationer på båda sidor om gränserna 350 m och 200 ft. BECMG 09–11Z till 6000 BKN003 eftersom ensemblen ger störst chans för sikt över 5 km med kvarliggande stratus i intervallet 200–499 ft; TEMPO 3000 BR BKN005 täcker både något sämre sikt och en lyftning till 500–999 ft. PROB30 1500 BR BKN002 tar hand om en segare dimupplösning. Största osäkerheten är om vinden verkligen tar fart och river upp dimman – blir den kvar på 2–3 kt kan dimman ligga kvar långt in på förmiddagen."
+}
