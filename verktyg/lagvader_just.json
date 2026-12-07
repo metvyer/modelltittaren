@@ -85,7 +85,57 @@
  ],
  "2026-12-07T06Z": [],
  "2026-12-07T04Z": [],
- "2026-12-07T12Z": [],
+ "2026-12-07T12Z": [
+  {
+   "fran": "2026-12-07T12Z",
+   "till": "2026-12-07T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.15,
+     16.2
+    ],
+    [
+     60.15,
+     18.0
+    ],
+    [
+     59.95,
+     18.9
+    ],
+    [
+     59.6,
+     18.9
+    ],
+    [
+     59.25,
+     18.3
+    ],
+    [
+     58.95,
+     17.2
+    ],
+    [
+     58.5,
+     16.6
+    ],
+    [
+     58.5,
+     16.0
+    ],
+    [
+     59.0,
+     15.9
+    ],
+    [
+     59.6,
+     16.0
+    ]
+   ],
+   "motivering": "Östra Mälardalen–Uppland–Norrköping: utbrett stratus 11–12Z, Arlanda OVC007 (TAF BECMG BKN010), Uppsala, Enköping, Sala, Eskilstuna, Floda, Kolmården och Norrköping 8/8 med bas 130–240 m. Under 1200 ft när det blir mörkt efter ca 14.40Z, dvs. drygt 3 timmar av perioden; modellen har knappt några låga moln här"
+  }
+ ],
  "2026-12-07T08Z": [],
- "2026-12-07T10Z": []
+ "2026-12-07T10Z": [],
+ "2026-12-07T18Z": []
 }
