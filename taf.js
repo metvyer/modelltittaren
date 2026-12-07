@@ -36,7 +36,7 @@ let TAFS = {
   gr: (() => { try { const g = JSON.parse(lasa("mt:tafGrans") || "{}");
     if (Object.keys(TAF_GRANS_GAMMAL).every(k => g[k] === TAF_GRANS_GAMMAL[k])) for (const k in TAF_GRANS_GAMMAL) delete g[k];
     return { ...TAF_GRANS_STD, ...g }; } catch (e) { return { ...TAF_GRANS_STD }; } })(),
-  vind: lasa("mt:tafVind") === "ja", icao: lasa("mt:tafIcao") === "ja", ljud: lasa("mt:tafLjud") === "ja", avis: lasa("mt:tafAvis") === "ja",
+  vind: lasa("mt:tafVind") === "ja", icao: lasa("mt:tafIcao") === "ja", ljud: lasa("mt:tafLjud") === "ja", avis: lasa("mt:tafAvis") === "ja", ruta: lasa("mt:tafRuta") !== "nej",   /* 7/12: larmruta, på som standard */
   data: {}, metar: {}, sett: (() => { try { return JSON.parse(lasa("mt:tafSett") || "{}"); } catch (e) { return {}; } })(),
   larm: {}, hamtad: 0, pagar: false,
   // 7/12 (Jakob "Kör"): egna gränser per flygplats - bara de värden som avviker från standardgränserna sparas
@@ -296,18 +296,34 @@ function tafKollaLarm() {
   const nya = [];
   for (const icao of TAFS.lista) {
     const T0 = tafNu(icao), T = T0 && !T0.ute ? T0 : null, M_ = TAFS.metar[icao]; TAFS.larm[icao] = "";
-    if (T && T.amd && T.utg && (!TAFS.sett[icao] || TAFS.sett[icao] < T.utg)) { TAFS.larm[icao] = "Ny AMD"; nya.push(icao + ": ny TAF AMD"); }
+    if (T && T.amd && T.utg && (!TAFS.sett[icao] || TAFS.sett[icao] < T.utg)) { TAFS.larm[icao] = "Ny AMD"; const u = new Date(T.utg); nya.push(icao + ": ny TAF AMD " + p2(u.getUTCHours()) + p2(u.getUTCMinutes()) + "Z"); }
     if (T && M_ && T.timmar) {
       const h = T.timmar.find(x => M_.t >= x.t && M_.t < x.t + 3600e3) || T.timmar.find(x => Date.now() >= x.t && Date.now() < x.t + 3600e3);
       if (h) { const km = metarKat(M_, icao), kt = tafKat(h.sikt, h.bas, icao); if (km <= 2 && km > kt) { TAFS.larm[icao] = "METAR sämre än TAF"; if (TAFS.sett[icao + ":m"] !== M_.t) nya.push(icao + ": METAR sämre än TAF"); } }
     }
   }
   if (nya.length) {
+    const forsta = !Object.keys(TAFS.sett).length;   /* allra första besöket: inget "sett" än - ingen ruta för gamla AMD */
     for (const icao of TAFS.lista) { const T = TAFS.data[icao], M_ = TAFS.metar[icao]; if (T && T.amd && T.utg) TAFS.sett[icao] = Math.max(TAFS.sett[icao] || 0, T.utg); if (M_ && TAFS.larm[icao] === "METAR sämre än TAF") TAFS.sett[icao + ":m"] = M_.t; }
     lagra("mt:tafSett", JSON.stringify(TAFS.sett));
     if (TAFS.ljud) tafPip();
+    if (TAFS.ruta && !forsta) tafVisaRuta(nya);
     if (TAFS.avis && "Notification" in window && Notification.permission === "granted") { try { new Notification("TAF-bevakning", { body: nya.join("\n"), tag: "taf" }); } catch (e) {} }
   }
+}
+
+// 7/12 (Jakob): larmruta mitt i bild, fast oavsett flik och skrollning. Mörklägger inget - resten av sidan går
+// att använda. Nya larm innan man kvitterat läggs till i samma ruta. Visa = byt till TAF-fliken.
+function tafVisaRuta(rader) {
+  let r = $("tafLarmRuta");
+  if (!r) { r = document.createElement("div"); r.id = "tafLarmRuta"; r.setAttribute("role", "alertdialog");
+    r.innerHTML = '<div class="tr-rub">⚠ TAF-bevakning</div><div class="tr-lista"></div><div class="tr-knappar"><button type="button" class="tr-visa">Visa</button> <button type="button" class="sek tr-ok">OK</button></div>';
+    document.body.appendChild(r);
+    r.querySelector(".tr-ok").addEventListener("click", () => { r.hidden = true; r.querySelector(".tr-lista").textContent = ""; });
+    r.querySelector(".tr-visa").addEventListener("click", () => { r.hidden = true; r.querySelector(".tr-lista").textContent = ""; if (lage !== "taf" && typeof bytLage === "function") bytLage("taf"); }); }
+  const li = r.querySelector(".tr-lista"), finns = new Set([...li.children].map(d => d.textContent));
+  for (const t of rader) if (!finns.has(t)) { const d = document.createElement("div"); d.textContent = t; li.appendChild(d); }
+  r.hidden = false;
 }
 
 // ---------- Ritning: tabell ----------
@@ -688,6 +704,7 @@ function tafInit() {
     const dl = $("tafSokLista"); dl.textContent = ""; for (const [ic, n] of kandaL) dl.appendChild(new Option(ic + " – " + n, ic + " – " + n)); } return kandaL; };
   $("tafNy").addEventListener("focus", () => { kandaF(); tafLaddaEuropa().then(kandaF); if (!IMGW.tid) imgwHamta().then(kandaF).catch(() => {}); });
   kn("tafLjud", "mt:tafLjud", "ljud", () => { if (TAFS.ljud) tafPip(); });
+  kn("tafRuta", "mt:tafRuta", "ruta");
   kn("tafAvis", "mt:tafAvis", "avis", () => { if (TAFS.avis && "Notification" in window && Notification.permission !== "granted") Notification.requestPermission().then(p => { if (p !== "granted") { TAFS.avis = false; lagra("mt:tafAvis", "nej"); $("tafAvis").setAttribute("aria-pressed", "false"); $("tafStatus").textContent = "Webbläsaren tillät inte aviseringar."; } }); });
   // Kand ICAO-kod (eller vald rad "ESSA – Arlanda") -> den; annars namnsok (borjan, sedan var som helst);
   // okand kod med fyra VERSALER godtas ocksa (utlandsk flygplats)
@@ -709,7 +726,7 @@ function tafInit() {
   ord.addEventListener("change", () => { lagra("mt:tafOrdning", ord.value); tafRitaTabell(); });
   // nyhamtning var 5:e minut (aven i bakgrunden, sa att larmen fungerar) - bara om listan anvants
   setInterval(() => { if (lage === "taf") tafRita(); }, 60e3);   // nu-strecket och "TAF ute" foljer klockan
-  setInterval(() => { if (Date.now() - TAFS.hamtad >= TAF_INTERVALL_MIN * 60e3 && (lage === "taf" || TAFS.ljud || TAFS.avis)) tafUppdatera(true); }, 30e3);
+  setInterval(() => { if (Date.now() - TAFS.hamtad >= TAF_INTERVALL_MIN * 60e3 && (lage === "taf" || TAFS.ljud || TAFS.avis || (TAFS.ruta && TAFS.hamtad > 0))) tafUppdatera(true); }, 30e3);   /* ruta: bara om TAF-fliken öppnats denna gång */
 }
 function tafIn() { tafLaddaEuropa(); if (Date.now() - TAFS.hamtad > 60e3) tafUppdatera(); else tafRita(); }
 tafInit();

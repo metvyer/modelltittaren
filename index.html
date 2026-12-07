@@ -570,6 +570,8 @@ pre.taf[hidden] { display: none; }
   .brishamt.pagar { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 6px 8px; }
   .brisskala span { display: inline-block; padding: 0 5px; margin-right: 2px; border-radius: 3px; font-size: 12px; color: #111; }
   .brisskala span.mork { color: #fff; }
+#tafLarmRuta { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2000; background: #fff; color: #111; border: 2px solid #dc2626; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.3); padding: 12px 16px; min-width: 220px; max-width: 90vw; max-height: 70vh; overflow: auto; font-size: 15px; }   /* 7/12: TAF-larmruta */
+#tafLarmRuta[hidden] { display: none; } #tafLarmRuta .tr-rub { font-weight: 700; color: #dc2626; margin-bottom: 6px; } #tafLarmRuta .tr-lista div { padding: 2px 0; } #tafLarmRuta .tr-knappar { margin-top: 10px; text-align: right; }
 </style>
 </head>
 <body>
@@ -1119,6 +1121,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="tafVind" aria-pressed="false" title="Extra rad per flygplats: sidvind i byar mot bästa banan. BECMG = sämsta av före och efter (riktningen kan svänga genom intervallet), TEMPO/PROB = sämsta av grund och TEMPO, VRB = hela styrkan.">Sidvind</button>
     <span class="grp">gul ≥ <input type="number" id="tafGulSv"> kt, röd ≥ <input type="number" id="tafRodSv"> kt</span>
     <button class="sek liten" id="tafLjud" aria-pressed="false" title="Ljud när METAR är sämre än TAF:en eller en ny AMD kommer (klicka någonstans på sidan en gång efter att den öppnats, annars spärrar webbläsaren ljudet)">Ljud</button>
+    <button class="sek liten" id="tafRuta" aria-pressed="true" title="Ruta mitt i bild vid ny AMD eller när METAR är sämre än TAF:en – syns i alla flikar (TAF-fliken måste ha öppnats en gång)">Ruta</button>
     <button class="sek liten" id="tafAvis" aria-pressed="false" title="Systemavisering (notis) vid larm – webbläsaren frågar om lov första gången">Avisering</button>
   </div>
   <div class="tafinst">
@@ -3695,7 +3698,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="sannolikhet.js?v=20261207-1310"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
-<script src="taf.js?v=20261207-1800"></script>
+<script src="taf.js?v=20261207-2200"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
