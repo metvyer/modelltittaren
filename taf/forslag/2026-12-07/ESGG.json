@@ -5,5 +5,235 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESGG 070500Z 0706/0715 19008KT 0150 FG VV001 BECMG 0708/0710 25009KT 3000 BR BKN003 TEMPO 0709/0711 0800 BR OVC002 BECMG 0710/0712 27010KT 9999 NSW BKN010 PROB40 TEMPO 0712/0715 3000 -DZ BKN006",
- "motivering": "Landvetter har haft tät dimma hela natten med 150 m och VV001, och temperaturen har nu krupit upp till plus 1. Ensemblen håller kvar dimman till omkring 08Z (P sikt<800 m 66 % kl 06, 41 % kl 08) och vrider sedan vinden mot väst med 9–10 kt, varefter sikten förbättras och molnbasen lyfter till 1000–1500 ft kl 11–14. Säve visar redan att dimman kan lätta i ökande sydlig vind (2500 OVC002), och VViS runt flygplatsen har 300–1000 m, vilket stöder en gradvis förbättring snarare än ett plötsligt skifte. Jag låter dimman ligga kvar i grundläget till 08Z, följt av en övergång till 3000 BR BKN003 med TEMPO 0800 BR OVC002 under upplättnaden. Från 10–12Z skriver jag BKN010, vilket matchar ensemblens median (1050–1350 ft) och täcker hela intervallet 1000–1499 ft. Mot slutet ökar fuktigheten igen från väst med 27 % chans för lätt nederbörd och stigande andel låga moln kl 15, därför PROB40 TEMPO 3000 -DZ BKN006. Största osäkerheten är när dimman verkligen släpper på den högt belägna flygplatsen – den kan ligga kvar längre än modellen tror."
+ "motivering": "Landvetter har haft tät dimma hela natten med 150 m och VV001, och temperaturen har nu krupit upp till plus 1. Ensemblen håller kvar dimman till omkring 08Z (P sikt<800 m 66 % kl 06, 41 % kl 08) och vrider sedan vinden mot väst med 9–10 kt, varefter sikten förbättras och molnbasen lyfter till 1000–1500 ft kl 11–14. Säve visar redan att dimman kan lätta i ökande sydlig vind (2500 OVC002), och VViS runt flygplatsen har 300–1000 m, vilket stöder en gradvis förbättring snarare än ett plötsligt skifte. Jag låter dimman ligga kvar i grundläget till 08Z, följt av en övergång till 3000 BR BKN003 med TEMPO 0800 BR OVC002 under upplättnaden. Från 10–12Z skriver jag BKN010, vilket matchar ensemblens median (1050–1350 ft) och täcker hela intervallet 1000–1499 ft. Mot slutet ökar fuktigheten igen från väst med 27 % chans för lätt nederbörd och stigande andel låga moln kl 15, därför PROB40 TEMPO 3000 -DZ BKN006. Största osäkerheten är när dimman verkligen släpper på den högt belägna flygplatsen – den kan ligga kvar längre än modellen tror.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 16,
+   "amd": [
+    {
+     "metar": "METAR ESGG 070620Z 20010KT 0150 R03/0650N R21/0800N FG VV003 03/03 Q1032",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070650Z 21010KT 0550 R03/P2000N R21/1700N FG VV003 04/03 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070720Z 22011KT 2900 BR OVC003 04/04 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070750Z 23011KT 9999 BKN003 04/04 Q1031",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070820Z 23011KT 9999 OVC003 05/05 Q1031",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070850Z 24013KT 9999 OVC003 05/05 Q1030",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070920Z 24015KT 9999 BKN004 OVC005 05/05 Q1030",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070950Z 25013KT 9999 OVC005 05/05 Q1030",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071050Z 25011KT 9999 BKN005 BKN008 OVC011 06/05 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071120Z 25013KT 9999 BKN005 OVC008 06/05 Q1029",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071150Z 25011KT 9999 -RA OVC006 06/05 Q1028",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071220Z 26011KT 9999 FEW008 BKN049 06/03 Q1028",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071250Z 25012KT 9999 FEW053 OVC068 06/04 Q1027",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071320Z 26013KT 9999 BKN033 06/04 Q1027",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071350Z 26012KT 9999 FEW018 BKN024 05/03 Q1027",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071420Z 24011KT 9999 FEW008 SCT011 BKN023 05/04 Q1026",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 12,
+   "tak": 5,
+   "vind": 18,
+   "vader": 12,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 6,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 13,
+   "missar": [
+    {
+     "metar": "METAR ESGG 070620Z 20010KT 0150 R03/0650N R21/0800N FG VV003 03/03 Q1032",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070650Z 21010KT 0550 R03/P2000N R21/1700N FG VV003 04/03 Q1032",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070720Z 22011KT 2900 BR OVC003 04/04 Q1031",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070750Z 23011KT 9999 BKN003 04/04 Q1031",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070820Z 23011KT 9999 OVC003 05/05 Q1031",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070850Z 24013KT 9999 OVC003 05/05 Q1030",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070920Z 24015KT 9999 BKN004 OVC005 05/05 Q1030",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 070950Z 25013KT 9999 OVC005 05/05 Q1030",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071050Z 25011KT 9999 BKN005 BKN008 OVC011 06/05 Q1029",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071120Z 25013KT 9999 BKN005 OVC008 06/05 Q1029",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071150Z 25011KT 9999 -RA OVC006 06/05 Q1028",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071220Z 26011KT 9999 FEW008 BKN049 06/03 Q1028",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071250Z 25012KT 9999 FEW053 OVC068 06/04 Q1027",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071320Z 26013KT 9999 BKN033 06/04 Q1027",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071350Z 26012KT 9999 FEW018 BKN024 05/03 Q1027",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 071420Z 24011KT 9999 FEW008 SCT011 BKN023 05/04 Q1026",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 67,
+   "tak_proc": 28,
+   "vind_proc": 100,
+   "vader_proc": 67,
+   "amd_proc": 11,
+   "total_proc": 66
+  },
+  "kommentar": "Dimman på Landvetter stämde vid 06Z men taket var VV003 i stället för VV001, och upplättningen kom redan 07:20–07:50 – en till två timmar före förslagets BECMG 0708/0710. Därefter låg OVC003–005 kvar till 10Z och BKN005–008 till 12Z, alltså lägre än BKN010, och efter 12Z lyfte molnen över 1500 ft vilket förslaget inte tillät. Sexton av arton METAR hade krävt AMD; VV002 i stället för VV001, tidigare BECMG och ett BKN005 under förmiddagen följt av BKN020 hade gett en helt annan bild."
+ }
 }

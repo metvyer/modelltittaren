@@ -5,5 +5,128 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESMS 070500Z 0706/0715 VRB03KT 0350 FG VV002 TEMPO 0706/0709 0200 FG VV001 BECMG 0709/0711 26008KT 6000 BKN003 TEMPO 0710/0715 3000 BR BKN005 PROB30 TEMPO 0709/0713 1500 BR BKN002",
- "motivering": "Sturup har legat i dimma sedan i går eftermiddag med 150–450 m och VV002–003 vid +4 grader, så frysande dimma är inte aktuellt. Dimman är lokal: Malmö har 5 km, Falsterbo 15 km med bas runt 500 ft och Kristianstad klarnade vid 03Z, medan Hörby och VViS-stationerna nära flygplatsen ligger på 150–500 m – Sturup ligger högt och har stratusen på marken. Ensemblen har dimma vid 06Z (45 % för bas under 200 ft) och låter vinden öka till väst 6–8 kt till 09–10Z, då sikten förbättras till median 2–4 km och basen lyfter till 200–300 ft; sannolikheten för bas under 500 ft ligger kvar på 70–80 % hela dagen. Grundläget 0350 FG VV002 med TEMPO 0200 FG VV001 täcker spannet i nattens observationer på båda sidor om gränserna 350 m och 200 ft. BECMG 09–11Z till 6000 BKN003 eftersom ensemblen ger störst chans för sikt över 5 km med kvarliggande stratus i intervallet 200–499 ft; TEMPO 3000 BR BKN005 täcker både något sämre sikt och en lyftning till 500–999 ft. PROB30 1500 BR BKN002 tar hand om en segare dimupplösning. Största osäkerheten är om vinden verkligen tar fart och river upp dimman – blir den kvar på 2–3 kt kan dimman ligga kvar långt in på förmiddagen."
+ "motivering": "Sturup har legat i dimma sedan i går eftermiddag med 150–450 m och VV002–003 vid +4 grader, så frysande dimma är inte aktuellt. Dimman är lokal: Malmö har 5 km, Falsterbo 15 km med bas runt 500 ft och Kristianstad klarnade vid 03Z, medan Hörby och VViS-stationerna nära flygplatsen ligger på 150–500 m – Sturup ligger högt och har stratusen på marken. Ensemblen har dimma vid 06Z (45 % för bas under 200 ft) och låter vinden öka till väst 6–8 kt till 09–10Z, då sikten förbättras till median 2–4 km och basen lyfter till 200–300 ft; sannolikheten för bas under 500 ft ligger kvar på 70–80 % hela dagen. Grundläget 0350 FG VV002 med TEMPO 0200 FG VV001 täcker spannet i nattens observationer på båda sidor om gränserna 350 m och 200 ft. BECMG 09–11Z till 6000 BKN003 eftersom ensemblen ger störst chans för sikt över 5 km med kvarliggande stratus i intervallet 200–499 ft; TEMPO 3000 BR BKN005 täcker både något sämre sikt och en lyftning till 500–999 ft. PROB30 1500 BR BKN002 tar hand om en segare dimupplösning. Största osäkerheten är om vinden verkligen tar fart och river upp dimman – blir den kvar på 2–3 kt kan dimman ligga kvar långt in på förmiddagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESMS 070620Z 24003KT 0200 R17/P2000N R35/0750N BCFG FEW002 OVC018 04/04 Q1036",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070720Z 25007KT 2100 OVC002 04/04 Q1036",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070750Z 27006KT 4200 BR OVC003 04/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070820Z 26008KT 5000 BR OVC004 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070850Z COR 27009KT 5000 OVC003 03/03 Q1035",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 14,
+   "tak": 17,
+   "vind": 18,
+   "vader": 10,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 4,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESMS 070620Z 24003KT 0200 R17/P2000N R35/0750N BCFG FEW002 OVC018 04/04 Q1036",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070720Z 25007KT 2100 OVC002 04/04 Q1036",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070750Z 27006KT 4200 BR OVC003 04/03 Q1035",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070820Z 26008KT 5000 BR OVC004 03/03 Q1035",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070850Z COR 27009KT 5000 OVC003 03/03 Q1035",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070920Z 25009KT 6000 OVC003 03/03 Q1035",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 070950Z 26011KT 8000 OVC004 04/03 Q1035",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 071020Z 25011KT 8000 BKN005 OVC007 03/03 Q1034",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 071350Z 25014KT 5000 OVC003 04/04 Q1031",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 071420Z 25012KT 9000 OVC004 04/03 Q1031",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 071450Z 25013KT 9000 BKN005 OVC006 04/03 Q1031",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 78,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 56,
+   "amd_proc": 72,
+   "total_proc": 82
+  },
+  "kommentar": "Dimman på Sturup stämde 06Z (0200 BCFG), och vind och tak träffade nästan hela dagen. Men upplättningen kom redan 07Z, och 2100–5000 m under 07–09Z ramlade mellan grundlägets 0350 och BECMG 0709/0711 6000; vädret blev OVC003 utan BR resten av dagen i stället för TEMPO 3000 BR. Fem METAR hade krävt AMD på sikt – en tidigare BECMG 0707/0709 till 5000 BR OVC003 hade undvikit dem."
+ }
 }

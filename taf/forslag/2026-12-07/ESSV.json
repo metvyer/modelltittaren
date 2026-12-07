@@ -5,5 +5,110 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESSV 070500Z 0706/0715 25010KT 9999 NSC BECMG 0709/0711 25015G25KT TEMPO 0713/0715 BKN010",
- "motivering": "Visby ligger utanför molnområdet och har klart väder (NCD, 04/02), vilket satelliten bekräftar för hela Gotland. Ensemblen är enig om en tydlig vindökning från sydväst: 10–12 kt på morgonen och 15–16 kt från 11–12Z. Samtidigt ger 60–90 % av medlemmarna byar på minst 25 kt mellan 12 och 14Z. Ökningen från cirka 8 till 15–16 kt med byar närmar sig AMD-gränserna, så jag har en BECMG 09–11Z till 25015G25KT. Med medelvind över 15 kt räknas byarna, och då är det bättre att ha med dem. Låga moln saknas i stort sett fram till 13Z. Sedan kommer stratocumulus från väster med bas cirka 1000–1200 ft (75–80 % av medlemmarna har tak under 1500 ft 14–15Z, bara 7–18 % under 1000 ft). Jag skriver TEMPO BKN010 på nedre gränsen i intervallet. Sikten blir god (10+ km). Mest osäkert är när molnen kommer på eftermiddagen och hur hårt det blåser – blir medelvinden 18–20 kt kan byarna gå mot 30 kt."
+ "motivering": "Visby ligger utanför molnområdet och har klart väder (NCD, 04/02), vilket satelliten bekräftar för hela Gotland. Ensemblen är enig om en tydlig vindökning från sydväst: 10–12 kt på morgonen och 15–16 kt från 11–12Z. Samtidigt ger 60–90 % av medlemmarna byar på minst 25 kt mellan 12 och 14Z. Ökningen från cirka 8 till 15–16 kt med byar närmar sig AMD-gränserna, så jag har en BECMG 09–11Z till 25015G25KT. Med medelvind över 15 kt räknas byarna, och då är det bättre att ha med dem. Låga moln saknas i stort sett fram till 13Z. Sedan kommer stratocumulus från väster med bas cirka 1000–1200 ft (75–80 % av medlemmarna har tak under 1500 ft 14–15Z, bara 7–18 % under 1000 ft). Jag skriver TEMPO BKN010 på nedre gränsen i intervallet. Sikten blir god (10+ km). Mest osäkert är när molnen kommer på eftermiddagen och hur hårt det blåser – blir medelvinden 18–20 kt kan byarna gå mot 30 kt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 7,
+   "amd": [
+    {
+     "metar": "METAR ESSV 071120Z 23015KT CAVOK 04/01 Q1026",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071220Z 25018KT 9999 BKN012 03/01 Q1025",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071250Z 26017KT 9999 BKN010 03/02 Q1025",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071320Z 26016KT 9999 BKN009 04/02 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071350Z 26016KT 9999 BKN009 04/02 Q1023",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071420Z 26014KT 9999 BKN009 04/02 Q1023",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071450Z 25014KT 9999 BKN009 04/03 Q1022",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 12,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 6,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESSV 071220Z 25018KT 9999 BKN012 03/01 Q1025",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071250Z 26017KT 9999 BKN010 03/02 Q1025",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071320Z 26016KT 9999 BKN009 04/02 Q1024",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071350Z 26016KT 9999 BKN009 04/02 Q1023",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071420Z 26014KT 9999 BKN009 04/02 Q1023",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 071450Z 25014KT 9999 BKN009 04/03 Q1022",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 67,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 61,
+   "total_proc": 92
+  },
+  "kommentar": "Vind och sikt stämde, men det lägre molndäcket BKN009–012 kom vid 12Z och låg kvar resten av perioden, medan förslaget bara hade TEMPO BKN010 från 13Z – BKN009 hamnar dessutom under 1000 ft-gränsen. Byvinden 25 kt kom aldrig, vilket gav två vind-AMD. Sju METAR hade krävt AMD; BECMG 0711/0713 BKN009 (pricka nedåt under 1000 ft) och G25 bara som TEMPO hade undvikit nästan alla."
+ }
 }

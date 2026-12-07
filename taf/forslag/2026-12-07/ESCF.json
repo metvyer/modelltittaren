@@ -5,5 +5,66 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESCF 070500Z 0706/0715 22006KT 9999 NSC PROB30 TEMPO 0706/0709 0400 FZFG VV003 BECMG 0709/0711 24010KT TEMPO 0710/0715 BKN010 PROB30 TEMPO 0711/0714 BKN007",
- "motivering": "Malmen hade underkyld dimma med VV003 och 250–700 m sikt fram till strax efter midnatt, men sedan 01Z är det klart med 6 kt sydvästlig vind. Temperatur och daggpunkt är dock lika (M01/M01), och Kolmården har dimma (540 m), så risken finns kvar att dimman kommer tillbaka runt soluppgången. Ensemblen ger 06–07Z bara cirka 10 % för tak under 500 ft men 25–30 % under 1000 ft, och i natt underskattade modellen dimman. Därför lägger jag in PROB30 TEMPO 0400 FZFG VV003 till 09Z, med samma värden som observerades i natt. Mitt på dagen blir det mildare och blåsigare (T upp mot +3 till +4 °C). Ensemblen ger då stratocumulus med bas 1000–1200 ft: 60–78 % av medlemmarna har tak under 1500 ft 11–13Z, och molnen spricker upp mot 15Z. Jag skriver det som TEMPO BKN010, på nedre gränsen i intervallet 1000–1499 ft. PROB30 TEMPO BKN007 tar de cirka 20 % av medlemmarna som har tak under 1000 ft. Vinden ökar till cirka 10 kt med byar i 20-kt-klassen men medelvind under 15 kt, så byarna spelar ingen roll för AMD. Mest osäkert är dimrisken de första timmarna och om stratocumulusen blir ett sammanhängande tak eller bara spridda moln."
+ "motivering": "Malmen hade underkyld dimma med VV003 och 250–700 m sikt fram till strax efter midnatt, men sedan 01Z är det klart med 6 kt sydvästlig vind. Temperatur och daggpunkt är dock lika (M01/M01), och Kolmården har dimma (540 m), så risken finns kvar att dimman kommer tillbaka runt soluppgången. Ensemblen ger 06–07Z bara cirka 10 % för tak under 500 ft men 25–30 % under 1000 ft, och i natt underskattade modellen dimman. Därför lägger jag in PROB30 TEMPO 0400 FZFG VV003 till 09Z, med samma värden som observerades i natt. Mitt på dagen blir det mildare och blåsigare (T upp mot +3 till +4 °C). Ensemblen ger då stratocumulus med bas 1000–1200 ft: 60–78 % av medlemmarna har tak under 1500 ft 11–13Z, och molnen spricker upp mot 15Z. Jag skriver det som TEMPO BKN010, på nedre gränsen i intervallet 1000–1499 ft. PROB30 TEMPO BKN007 tar de cirka 20 % av medlemmarna som har tak under 1000 ft. Vinden ökar till cirka 10 kt med byar i 20-kt-klassen men medelvind under 15 kt, så byarna spelar ingen roll för AMD. Mest osäkert är dimrisken de första timmarna och om stratocumulusen blir ett sammanhängande tak eller bara spridda moln.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 3,
+   "amd": [
+    {
+     "metar": "METAR ESCF 070920Z 23011KT 9999 BKN010 01/M00 Q1028",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 070950Z COR 21009KT 9999 OVC009 01/M00 Q1027",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 071020Z 21008KT 9999 OVC008 01/00 Q1027",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 15,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 3,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESCF 070920Z 23011KT 9999 BKN010 01/M00 Q1028",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 070950Z COR 21009KT 9999 OVC009 01/M00 Q1027",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 071020Z 21008KT 9999 OVC008 01/00 Q1027",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 83,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 83,
+   "total_proc": 96
+  },
+  "kommentar": "Nästan helt rätt: CAVOK på morgonen, vindökningen mot sydväst/väst och upplättnaden efter middag stämde. Det låga stratusdäcket kom dock redan 09:20 (BKN010–OVC008) i stället för från 10Z, och TEMPO BKN010 i klassen 1000–1499 ft täckte inte OVC008–009. Tre METAR hade krävt AMD på tak; TEMPO BKN008 i stället för BKN010 (och att börja 09Z) hade fångat både 800–999 och genom PROB-gruppen hela förloppet."
+ }
 }

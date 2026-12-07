@@ -5,5 +5,54 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESSA 070500Z 0706/0715 24010KT 9999 SCT008 BECMG 0707/0709 BKN005 PROB40 TEMPO 0707/0711 4000 BR BKN003 PROB30 TEMPO 0711/0715 BKN004",
- "motivering": "Ensemblen ger låg stratus vid Arlanda från 07Z. Mellan 07 och 09Z har 55–83 % av medlemmarna tak under 500 ft, medianen ligger kring 350–450 ft och några medlemmar har sikt under 2000 m. Från 10Z lyfter basen något till 500–700 ft men det förblir mulet hela dagen, och nästan alla medlemmar har tak under 1000 ft. Just nu är det CAVOK med 24010KT, men stratusen är på väg in från väster (Västerås BKN005 OVC006, Örebro VV002 BR), så jag tror på modellens tidsplan, möjligen en timme senare. Grundläget SCT008 betyder inget för AMD om det förblir klart före ankomsten. BKN005 ligger på nedre gränsen i intervallet 500–999 ft och täcker därför både 500 och 900 ft. PROB40 TEMPO 4000 BR BKN003 följer ensemblens låga andel på förmiddagen, och PROB30 TEMPO BKN004 tar de 25–35 % av medlemmarna som ligger kvar under 500 ft på eftermiddagen. Vinden ökar bara till 11–12 kt, så den ändras inte tillräckligt för AMD och har ingen egen grupp. Mest osäkert är om basen lägger sig strax under eller strax över 500 ft – den gränsen styr om prognosen träffar."
+ "motivering": "Ensemblen ger låg stratus vid Arlanda från 07Z. Mellan 07 och 09Z har 55–83 % av medlemmarna tak under 500 ft, medianen ligger kring 350–450 ft och några medlemmar har sikt under 2000 m. Från 10Z lyfter basen något till 500–700 ft men det förblir mulet hela dagen, och nästan alla medlemmar har tak under 1000 ft. Just nu är det CAVOK med 24010KT, men stratusen är på väg in från väster (Västerås BKN005 OVC006, Örebro VV002 BR), så jag tror på modellens tidsplan, möjligen en timme senare. Grundläget SCT008 betyder inget för AMD om det förblir klart före ankomsten. BKN005 ligger på nedre gränsen i intervallet 500–999 ft och täcker därför både 500 och 900 ft. PROB40 TEMPO 4000 BR BKN003 följer ensemblens låga andel på förmiddagen, och PROB30 TEMPO BKN004 tar de 25–35 % av medlemmarna som ligger kvar under 500 ft på eftermiddagen. Vinden ökar bara till 11–12 kt, så den ändras inte tillräckligt för AMD och har ingen egen grupp. Mest osäkert är om basen lägger sig strax under eller strax över 500 ft – den gränsen styr om prognosen träffar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESSA 070920Z 25010KT CAVOK M00/M01 Q1024 BECMG BKN006",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 071450Z 26011KT 9999 SCT010 02/00 Q1018 NOSIG",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 16,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 2,
+   "missar": [
+    {
+     "metar": "METAR ESSA 070920Z 25010KT CAVOK M00/M01 Q1024 BECMG BKN006",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 071450Z 26011KT 9999 SCT010 02/00 Q1018 NOSIG",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 89,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 89,
+   "total_proc": 97
+  },
+  "kommentar": "Arlanda träffades väl: det låga molndäcket (BKN/OVC007–009) kom 09:50, inom BECMG/TEMPO-gruppernas intervall. Det som missades var en CAVOK-period 07:50–09:20 när BECMG BKN005 redan var genomförd, samt att taket blev SCT010 vid 14:50. Två METAR hade krävt AMD; BECMG 0708/0710 och BKN006 hade gett lite mer marginal."
+ }
 }

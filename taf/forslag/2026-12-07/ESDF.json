@@ -5,5 +5,230 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESDF 070500Z 0706/0715 24004KT 0300 FZFG VV002 TEMPO 0706/0710 0400 FG VV001 BECMG 0710/0712 25006KT 3000 BR BKN004 TEMPO 0712/0715 6000 BKN007 PROB40 TEMPO 0712/0715 0500 FZFG VV001",
- "motivering": "Högtrycket (1037 hPa) ligger kvar över södra Östersjön och Kallinge har haft tät dimma sedan 19Z i går, nu FZFG med 200–400 m och VV002/OVC001 vid −1 grad; VViS runt Ronneby visar 400–900 m och −1 grad. Ensemblen fångar dimman väl (bas 40 ft, 70 % för dimma kl 06) men är ungefär en grad för varm, och den lyfter dimman till låg stratus med sikt 2–4 km mellan 11 och 13Z när den sydvästliga vinden ökar till 5–7 kt. Grundläget sätts till 0300 FZFG VV002 med TEMPO 0400 FG VV001 på morgonen – det täcker båda sidor av gränserna 350 m och 200 ft som observationerna pendlar kring, och både frysande och vanlig dimma om temperaturen kryper upp till noll. Kristianstad klarnade upp vid 03Z, vilket stöder att dimman kan lätta under förmiddagen, så jag lägger BECMG 10–12Z till 3000 BR BKN004 (nedre gräns i intervallet 3000–4999 m och 200–499 ft) och TEMPO 6000 BKN007 för en möjlig ytterligare lyftning på eftermiddagen. December-dimma under högtryck i Blekinge ligger dock ofta kvar hela dagen och temperaturen stiger knappt i dimman, därför PROB40 för kvarliggande eller återbildad FZFG med 500 m och VV001 efter 12Z. Största osäkerheten är just om och när dimman lyfter – ensemblen kan vara för snabb, precis som den var för låg med stratusen i går."
+ "motivering": "Högtrycket (1037 hPa) ligger kvar över södra Östersjön och Kallinge har haft tät dimma sedan 19Z i går, nu FZFG med 200–400 m och VV002/OVC001 vid −1 grad; VViS runt Ronneby visar 400–900 m och −1 grad. Ensemblen fångar dimman väl (bas 40 ft, 70 % för dimma kl 06) men är ungefär en grad för varm, och den lyfter dimman till låg stratus med sikt 2–4 km mellan 11 och 13Z när den sydvästliga vinden ökar till 5–7 kt. Grundläget sätts till 0300 FZFG VV002 med TEMPO 0400 FG VV001 på morgonen – det täcker båda sidor av gränserna 350 m och 200 ft som observationerna pendlar kring, och både frysande och vanlig dimma om temperaturen kryper upp till noll. Kristianstad klarnade upp vid 03Z, vilket stöder att dimman kan lätta under förmiddagen, så jag lägger BECMG 10–12Z till 3000 BR BKN004 (nedre gräns i intervallet 3000–4999 m och 200–499 ft) och TEMPO 6000 BKN007 för en möjlig ytterligare lyftning på eftermiddagen. December-dimma under högtryck i Blekinge ligger dock ofta kvar hela dagen och temperaturen stiger knappt i dimman, därför PROB40 för kvarliggande eller återbildad FZFG med 500 m och VV001 efter 12Z. Största osäkerheten är just om och när dimman lyfter – ensemblen kan vara för snabb, precis som den var för låg med stratusen i går.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 12,
+   "amd": [
+    {
+     "metar": "METAR ESDF 070620Z VRB02KT 2000 0800S R01/0900VP2000D R19/P2000N PRFG SCT002 M02/M02 Q1035",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070650Z 20002KT 0600 R01/1000V1500U R19/P2000N FZFG SCT001 BKN023 M02/M02 Q1034",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070720Z 21002KT 0800 R01/1000V1500U R19/P2000N FZFG FEW002 BKN023 M01/M02 Q1034",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070750Z 26003KT 9999 SCT003 BKN020 M01/M01 Q1034",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070820Z COR 26003KT 7000 FEW003 BKN004 BKN020 M01/M01 Q1034",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070850Z COR 27004KT 5000 BKN002 BKN017 M00/M01 Q1034",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070920Z 26003KT 9999 BKN002 BKN015 M00/M01 Q1033",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070950Z VRB02KT 9999 FEW002 BKN013 00/M00 Q1033",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071020Z 27004KT 9999 FEW002 BKN008 01/01 Q1032",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071050Z 25005KT 9999 BKN003 02/01 Q1032",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071120Z 24006KT 8000 BKN003 02/02 Q1031",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071150Z 25006KT 8000 BKN004 03/03 Q1031",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 7,
+   "tak": 12,
+   "vind": 18,
+   "vader": 3,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 11,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 6,
+   "missar": [
+    {
+     "metar": "METAR ESDF 070620Z VRB02KT 2000 0800S R01/0900VP2000D R19/P2000N PRFG SCT002 M02/M02 Q1035",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070650Z 20002KT 0600 R01/1000V1500U R19/P2000N FZFG SCT001 BKN023 M02/M02 Q1034",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070720Z 21002KT 0800 R01/1000V1500U R19/P2000N FZFG FEW002 BKN023 M01/M02 Q1034",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070750Z 26003KT 9999 SCT003 BKN020 M01/M01 Q1034",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070820Z COR 26003KT 7000 FEW003 BKN004 BKN020 M01/M01 Q1034",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070850Z COR 27004KT 5000 BKN002 BKN017 M00/M01 Q1034",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070920Z 26003KT 9999 BKN002 BKN015 M00/M01 Q1033",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 070950Z VRB02KT 9999 FEW002 BKN013 00/M00 Q1033",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071020Z 27004KT 9999 FEW002 BKN008 01/01 Q1032",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071050Z 25005KT 9999 BKN003 02/01 Q1032",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071120Z 24006KT 8000 BKN003 02/02 Q1031",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071150Z 25006KT 8000 BKN004 03/03 Q1031",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071220Z 25008KT 8000 BKN005 04/03 Q1030",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071250Z 25008KT 8000 BKN005 04/04 Q1029",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071320Z 25009KT 8000 BKN005 04/04 Q1029",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071350Z 25008KT 5000 -DZ BKN005 04/04 Q1029",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071420Z 26008KT 9999 BKN005 04/04 Q1028",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESDF 071450Z 26007KT 9999 BKN007 05/04 Q1027",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 39,
+   "tak_proc": 67,
+   "vind_proc": 100,
+   "vader_proc": 17,
+   "amd_proc": 33,
+   "total_proc": 56
+  },
+  "kommentar": "Förslaget var för pessimistiskt: dimman i Ronneby var bara fläckvis (PRFG, 600–2000 m) och lättade redan 07:50 till 9999 SCT003/BKN020, medan förslaget höll FZFG 0300 VV002 till 10–12Z. Under resten av dagen låg BKN002–005 kvar med 5000–9999 m utan dis, så tillåtna lägen (3000 BR) blev för dåliga på sikt och fel på väder. Tolv METAR hade krävt AMD, främst på sikt; tidigare upplättning (BECMG 0707/0709) till 6000 BKN004 hade undvikit de flesta."
+ }
 }

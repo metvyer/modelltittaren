@@ -5,5 +5,28 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESPE 070500Z 0706/0715 25006KT 9999 SCT040 BKN100 BECMG 0709/0711 26009KT",
- "motivering": "Vidsel ligger i ett lugnt inlandsläge med VRB02KT, 9999 och spridda moln runt 4000 ft (BKN041 vid 0320Z) och +1 grad. Ensemblen har sydvästlig vind 9–11 kt med byar över 25 kt redan från morgonen, men den är klart för blåsig jämfört med observationerna – den kalla markluften i dalen är frikopplad och SMHI mäter 1 m/s. Jag startar därför med 6 kt och ökar till 9 kt efter 09–11Z när dagsblandningen och den ökande gradienten från lågtrycket i norr når ner; skillnaden mot både stiltje och 18 kt håller sig under 10 kt. Ensemblen ger ingen låg molnbas och nästan ingen nederbörd (3 %), och Kallax och SMHI-stationerna i Älvsbyn och Arvidsjaur har god sikt och höga moln, så jag lägger inga TEMPO- eller PROB-grupper. Molnen hålls på SCT040 BKN100 – alla tak över 1500 ft ligger i samma intervall. Största osäkerheten är om vinden faktiskt blandar ner byar över 25 kt på eftermiddagen, och ett litet inslag av snöbyar mot slutet när det blir kallare."
+ "motivering": "Vidsel ligger i ett lugnt inlandsläge med VRB02KT, 9999 och spridda moln runt 4000 ft (BKN041 vid 0320Z) och +1 grad. Ensemblen har sydvästlig vind 9–11 kt med byar över 25 kt redan från morgonen, men den är klart för blåsig jämfört med observationerna – den kalla markluften i dalen är frikopplad och SMHI mäter 1 m/s. Jag startar därför med 6 kt och ökar till 9 kt efter 09–11Z när dagsblandningen och den ökande gradienten från lågtrycket i norr når ner; skillnaden mot både stiltje och 18 kt håller sig under 10 kt. Ensemblen ger ingen låg molnbas och nästan ingen nederbörd (3 %), och Kallax och SMHI-stationerna i Älvsbyn och Arvidsjaur har god sikt och höga moln, så jag lägger inga TEMPO- eller PROB-grupper. Molnen hålls på SCT040 BKN100 – alla tak över 1500 ft ligger i samma intervall. Största osäkerheten är om vinden faktiskt blandar ner byar över 25 kt på eftermiddagen, och ett litet inslag av snöbyar mot slutet när det blir kallare.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full träff: Vidsel hade lugnt väder med medelhöga moln och vindökningen kom som väntat; ingen AMD hade behövts."
+ }
 }

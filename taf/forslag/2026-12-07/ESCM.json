@@ -5,5 +5,102 @@
  "utfardad": "070500Z",
  "korning": "20261207T00Z",
  "taf": "TAF ESCM 070500Z 0706/0715 21007KT 9999 NSC BECMG 0707/0709 23009KT BKN004 PROB30 TEMPO 0708/0712 3000 BR BKN002 TEMPO 0709/0712 BKN005 TEMPO 0712/0715 SCT004",
- "motivering": "Ensemblen för in låg stratus med den sydvästliga vinden från 07–08Z, och från 10Z ger nästan alla medlemmar tak under 1000 ft. Medianen ligger kring 300–450 ft och 20–30 % av medlemmarna har under 200 ft. Just nu är det molnfritt i Uppsala med M01/M02, men molnkanten är på väg: Västerås har gått från NCD till BKN005 OVC006 på en halvtimme och Örebro har VV002 med dis. Med 8–10 kt från sydväst räknar jag med att stratusen når Uppsala 07–09Z, ungefär som modellen. Grundläget BKN004 täcker intervallet 200–499 ft där huvuddelen av ensemblen ligger. TEMPO BKN005 täcker de medlemmar som ligger i 500–999 ft, och PROB30 TEMPO 3000 BR BKN002 tar de lägsta medlemmarna och grannrutorna med sikt under 5000 m. Efter 12Z minskar ensemblens låga molnmängd tydligt, så TEMPO SCT004 visar att stratusen kan spricka upp. Eftersom SCT inte räknas som tak behövs då ingen AMD. Störst osäkerhet ligger i när stratusen kommer och hur låg den blir: kommer den efter 09Z eller blir den högre än 500 ft hela tiden blir prognosen för pessimistisk."
+ "motivering": "Ensemblen för in låg stratus med den sydvästliga vinden från 07–08Z, och från 10Z ger nästan alla medlemmar tak under 1000 ft. Medianen ligger kring 300–450 ft och 20–30 % av medlemmarna har under 200 ft. Just nu är det molnfritt i Uppsala med M01/M02, men molnkanten är på väg: Västerås har gått från NCD till BKN005 OVC006 på en halvtimme och Örebro har VV002 med dis. Med 8–10 kt från sydväst räknar jag med att stratusen når Uppsala 07–09Z, ungefär som modellen. Grundläget BKN004 täcker intervallet 200–499 ft där huvuddelen av ensemblen ligger. TEMPO BKN005 täcker de medlemmar som ligger i 500–999 ft, och PROB30 TEMPO 3000 BR BKN002 tar de lägsta medlemmarna och grannrutorna med sikt under 5000 m. Efter 12Z minskar ensemblens låga molnmängd tydligt, så TEMPO SCT004 visar att stratusen kan spricka upp. Eftersom SCT inte räknas som tak behövs då ingen AMD. Störst osäkerhet ligger i när stratusen kommer och hur låg den blir: kommer den efter 09Z eller blir den högre än 500 ft hela tiden blir prognosen för pessimistisk.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 6,
+   "amd": [
+    {
+     "metar": "METAR ESCM 070750Z 22008KT 9999 BKN006 00/M01 Q1025",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070820Z 22009KT 9999 BKN006 00/M00 Q1025",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070850Z 22009KT 9999 BKN006 01/M00 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070920Z 22012KT 9999 FEW007 01/M00 Q1024",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070950Z 23014KT 9999 SCT008 01/00 Q1023",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 071220Z 24012KT 9999 BKN009 02/01 Q1020",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 12,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 6,
+   "missar": [
+    {
+     "metar": "METAR ESCM 070750Z 22008KT 9999 BKN006 00/M01 Q1025",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070820Z 22009KT 9999 BKN006 00/M00 Q1025",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070850Z 22009KT 9999 BKN006 01/M00 Q1024",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070920Z 22012KT 9999 FEW007 01/M00 Q1024",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 070950Z 23014KT 9999 SCT008 01/00 Q1023",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 071220Z 24012KT 9999 BKN009 02/01 Q1020",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 67,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 67,
+   "total_proc": 92
+  },
+  "kommentar": "Sikt, vind och väder träffade helt, men molntaket blev i praktiken BKN006–009 hela förmiddagen medan förslaget hade BKN004 i grundläget och TEMPO BKN005 först från 09Z. Mellan 07:50 och 09:50 låg taket i 500–999 ft utan att något tillåtet läge täckte det, och efter 12Z (BKN009) hade TEMPO-gruppen bytts till SCT004. Sex METAR hade krävt AMD – att lägga grundläget på BKN006 i stället för BKN004 (intervallets nedre gräns uppåt) hade tagit bort nästan alla."
+ }
 }
