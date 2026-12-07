@@ -1367,7 +1367,7 @@ async function probVisa() {
   // oversikten - kartan visade bara detaljrutan. Nu laddas den forhamtade oversikten aven da (svAuto gor inget om den saknas).
   if ((vis.length && !aktuell) || (fav && P.detalj && vis.length && !vis.some(r => r.o.s >= 2))) svAuto();   // 1/12: + oversikten saknas i detaljlaget
   if (!vis.length) { svAuto();
-    if (fav) { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; status(b > mx ? "Förhämtat finns till +" + mx + " h – välj en tidigare period (eller använd fliken Ensemble)." : "Laddar från den förhämtade översikten …", ""); return; }
+    if (fav) { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; status(b > mx ? "Förhämtat finns till +" + mx + " h – välj en tidigare period (eller använd fliken Ensemble)." : "Laddar " + PPARAM[$("pParam").value].namn.split(",")[0].split(" (")[0].toLowerCase() + " för " + tidText(+$("pFran").value) + " från den förhämtade översikten (körning " + P.dtg.slice(9, 12) + ") …", ""); return; }
     if (!P.upptagen && !P.fragar) status(kand.length ? "Perioden är inte hämtad – tryck Hämta fält." : "Inget hämtat för " + pa.namn.split(",")[0].toLowerCase() + " i den här körningen – tryck Hämta fält.", ""); return; }
   const utan = [...new Set(vis.flatMap(r => r.utan || []))].sort((x, y) => x - y);
   if (P.m0Auto) setTimeout(() => { const e = $("pStatus"); if (e && !/bara medlem 0/.test(e.textContent)) e.textContent += " Parametern har bara värden för medlem 0 – visar medlem 0."; }, 0);
