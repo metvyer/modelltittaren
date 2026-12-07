@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-07",
+ "utfardad": "070500Z",
+ "korning": "20261207T00Z",
+ "taf": "TAF ESSA 070500Z 0706/0715 24010KT 9999 SCT008 BECMG 0707/0709 BKN005 PROB40 TEMPO 0707/0711 4000 BR BKN003 PROB30 TEMPO 0711/0715 BKN004",
+ "motivering": "Ensemblen ger låg stratus vid Arlanda från 07Z. Mellan 07 och 09Z har 55–83 % av medlemmarna tak under 500 ft, medianen ligger kring 350–450 ft och några medlemmar har sikt under 2000 m. Från 10Z lyfter basen något till 500–700 ft men det förblir mulet hela dagen, och nästan alla medlemmar har tak under 1000 ft. Just nu är det CAVOK med 24010KT, men stratusen är på väg in från väster (Västerås BKN005 OVC006, Örebro VV002 BR), så jag tror på modellens tidsplan, möjligen en timme senare. Grundläget SCT008 betyder inget för AMD om det förblir klart före ankomsten. BKN005 ligger på nedre gränsen i intervallet 500–999 ft och täcker därför både 500 och 900 ft. PROB40 TEMPO 4000 BR BKN003 följer ensemblens låga andel på förmiddagen, och PROB30 TEMPO BKN004 tar de 25–35 % av medlemmarna som ligger kvar under 500 ft på eftermiddagen. Vinden ökar bara till 11–12 kt, så den ändras inte tillräckligt för AMD och har ingen egen grupp. Mest osäkert är om basen lägger sig strax under eller strax över 500 ft – den gränsen styr om prognosen träffar."
+}
