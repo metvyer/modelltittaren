@@ -589,11 +589,13 @@ function tafRitaKarta() {
     for (let j = 0; j + 1 < bp.length; j++) { const L = px((bp[j + 1].h - bp[j].h) * tim);
       const m = Math.max(px(2), bp[j].txt && bp[j + 1].txt ? (tBredd(bp[j].txt, bp[j].fet) + tBredd(bp[j + 1].txt, false)) / 2 : 0);
       seg.push({ h0: bp[j].h, h1: bp[j + 1].h, L, m, w: L }); }
-    { const S = seg.reduce((a, q) => a + q.L, 0); let fast = new Set(), c = 1;
-      for (let it = 0; it < 20; it++) { const mF = seg.reduce((a, q, j) => a + (fast.has(j) ? q.m : 0), 0), LR = seg.reduce((a, q, j) => a + (fast.has(j) ? 0 : q.L), 0);
-        c = LR > 0 ? (S - mF) / LR : 0; let ny = false; seg.forEach((q, j) => { if (!fast.has(j) && q.L * c < q.m) { fast.add(j); ny = true; } }); if (!ny) break; }
-      if (c < 0.2) c = 0.2;   /* för många byten: långa perioder krymps högst till 20 %, linjalen blir längre */
-      seg.forEach(q => { q.w = Math.max(q.m, q.L * c); }); }
+    // 7/12 (Jakob): längre period ska alltid synas längre. Varje period får först sin minsta bredd (plats för
+    // tiderna), sedan delas resten av linjalens längd ut i proportion till periodens längd i timmar.
+    // Räcker inte längden får varje period ändå minst en fjärdedel av sin linjära bredd ovanpå (linjalen blir längre).
+    // Samma grundbredd för alla perioder (den största som behövs), så att ordningen kort/lång alltid stämmer.
+    { const S = seg.reduce((a, q) => a + q.L, 0), m0 = seg.reduce((a, q) => Math.max(a, q.m), 0), M = m0 * seg.length;
+      const r = S > 0 ? Math.max(0.25, (S - M) / S) : 0;
+      seg.forEach(q => { q.w = m0 + r * q.L; }); }
     { let x = x0 + px((bp.length ? bp[0].h : 0) * tim); for (const q of seg) { q.x = x; x += q.w; } }
     const xAv = t => { const h = hAv(t); if (!seg.length) return x0 + px(h * tim);
       const f = seg[0], s1 = seg[seg.length - 1];
