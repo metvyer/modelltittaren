@@ -1115,7 +1115,6 @@ pre.taf[hidden] { display: none; }
     <span class="grp">Sök <input type="search" id="tafNy" size="16" list="tafSokLista" placeholder="ICAO eller namn" autocomplete="off"><datalist id="tafSokLista"></datalist><button class="sek liten" id="tafVisa" title="Visa var flygplatsen ligger (röd ring), utan att lägga till">Visa</button><button class="sek liten" id="tafLagg">Lägg till</button></span>
     <button class="sek liten" id="tafBaraMed" aria-pressed="false" title="Släck flygplatser utan giltig TAF på kartan (TAF:en har gått ut, t.ex. stängt i helgen). Tabellen visar dem fortfarande.">Bara med TAF</button>
     <button class="sek liten" id="tafIcao" aria-pressed="false" title="Skriv ICAO-koden vid alla flygplatser på kartan (klicka på en för att lägga till den)">Visa ICAO</button>
-    <button class="sek liten" id="tafStd" title="Tillbaka till de 12 förvalda flygplatserna">Förvalda 12</button>
     <span class="grp">Ordna efter <select id="tafOrdning"></select></span>
     <button class="sek liten" id="tafNu">Uppdatera nu</button>
     <span class="grp"><button class="sek liten" id="bildSpara" title="Spara en bild (PNG) att ladda ner – välj karta, tabell eller båda (med rubrik, tid och gränser)">📷 Bild</button><select id="bildVal" title="Vad bilden ska innehålla"><option value="bada">Karta + tabell</option><option value="karta">Bara kartan</option><option value="tabell">Bara tabellen</option></select></span>
@@ -3355,13 +3354,13 @@ function ritaMarkorer() {
   }
   // Ovriga flygplatser som sma prickar (OurAirports). Sma faltet visas forst nar man zoomat in.
   // 21/11 kvall: i satellit/radar bara flygplatserna (knappen Flygplatser) - inga hamtstatus, ringar eller egna orter
-  const obsL = lage === "sat" || lage === "rad";
+  const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   const egnaICAO = obsL ? new Set() : new Set(PUNKTER.map(p => p[1])), smaOK = vb.w < SMA_FALT_BREDD;
   if (visaFlyg) FLYG.forEach((f, i) => {
     if (egnaICAO.has(f[0]) || (f[4] === 0 && !smaOK)) return;
     const k = tillKarta(f[2], f[3]); if (k.x < vb.x || k.x > vb.x + vb.w || k.y < vb.y || k.y > vb.y + vb.h) return;
     const r = ruta(f[2], f[3]); if (!r) return;
-    const st = dtg && !obsL ? hamtStatus(dtg, r.iy, r.ix) : 0;
+    const st = dtg && !obsL && !tafL ? hamtStatus(dtg, r.iy, r.ix) : 0;
     const m = el("g", { class: "mk", "data-id": "f" + i, transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")" });
     m.dataset.tips = f[1] + " " + f[0] + banText(f[0], f[2], f[3]) + (obsL ? "" : "\n" + STAT[st] + (dtg ? " (" + dtg + ")" : ""));
     m.appendChild(el("circle", { r: 5, style: "fill:transparent" }));
@@ -3382,11 +3381,11 @@ function ritaMarkorer() {
     });
   }
   // NYTT 19/11 natt: grona ringar = snabbdata (forhamtad eller i mellanserverns cache)
-  const snabb = lage !== "p" && !obsL && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
+  const snabb = lage !== "p" && !obsL && !tafL && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
   const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   for (const p of obsL ? [] : lista) {
     const r = ruta(p.lat, p.lon); if (!r) continue;
-    const st = dtg ? hamtStatus(dtg, r.iy, r.ix) : 0; if (!p.fp && !st) continue;
+    const st = dtg && !tafL ? hamtStatus(dtg, r.iy, r.ix) : 0; if (!p.fp && !st) continue;
     const k = tillKarta(p.lat, p.lon);
     const m = el("g", { class: "mk", "data-id": p.id, transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")" });
     m.dataset.tips = p.namn + (p.kort ? banText(p.kort, p.lat, p.lon) : "") + "\n" + STAT[st] + (dtg ? " (" + dtg + ", FL" + $("topp").value + ")" : "");
@@ -3667,7 +3666,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="sannolikhet.js?v=20261207-0900"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
-<script src="taf.js?v=20261201-1545"></script>
+<script src="taf.js?v=20261207-1140"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>

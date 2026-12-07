@@ -549,7 +549,7 @@ function tafInit() {
   $("tafVisa").addEventListener("click", () => { const v = sokIcao(); if (!v) { $("tafStatus").textContent = "Hittar ingen flygplats – skriv ICAO-kod eller början på namnet."; return; } visaPlats(v); });
   $("tafNy").addEventListener("keydown", e => { if (e.key === "Enter") $("tafVisa").click(); });
   $("tafNy").addEventListener("input", () => { const t = $("tafNy").value.trim(); if (/^[A-Za-z]{4}$/.test(t) || / – /.test(t)) { const v = sokIcao(); if (v && kandaF().some(([ic]) => ic === v)) visaPlats(v); } });
-  $("tafStd").addEventListener("click", () => { TAFS.lista = TAF_STD.slice(); sparaTafs(); tafUppdatera(); });
+  /* 7/12: knappen "Förvalda 12" borttagen (Jakob) - TAF_STD är bara startlistan första gången */
   $("tafNu").addEventListener("click", () => tafUppdatera());
   const ord = $("tafOrdning"); for (const [v, n] of TAF_ORDNING) ord.add(new Option(n, v)); ord.value = lasa("mt:tafOrdning") || "tillagd";
   ord.addEventListener("change", () => { lagra("mt:tafOrdning", ord.value); tafRitaTabell(); });
