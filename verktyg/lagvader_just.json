@@ -84,40 +84,6 @@
    "motivering": "Lappländska fjällen på svenska sidan i läsidan av västvinden: modellen har lågväder av dålig sikt, men 19Z ser Ritsem 45 km, Stora Sjöfallet 47 km, Nikkaluokta och Kvikkjokk klart, Kiruna 50 km. Katterjåkk–Abisko i nordväst lämnas kvar eftersom sikten där sjunker (Katterjåkk 7 km) när vädret från väster närmar sig"
   }
  ],
- "2026-12-07T00Z": [
-  {
-   "fran": "2026-12-07T00Z",
-   "till": "2026-12-07T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.25,
-     14.45
-    ],
-    [
-     56.2,
-     15.3
-    ],
-    [
-     56.15,
-     15.95
-    ],
-    [
-     55.85,
-     15.95
-    ],
-    [
-     55.7,
-     15.2
-    ],
-    [
-     55.8,
-     14.5
-    ]
-   ],
-   "motivering": "Hanöbukten ut mot Utklippan: tät dimma till havs under högtrycket (23Z Hanö sikt 220 m, molnbas 60 m, Utklippan 340 m, Rønne OVC004) och svag vind, men modellen har bara 20–40 %"
-  }
- ],
  "2026-12-06T22Z": [
   {
    "fran": "2026-12-06T22Z",
@@ -156,5 +122,128 @@
    "motivering": "Abisko–Katterjåkk: sikten har inte sjunkit som väntat – 21Z Katterjåkk 55 km, Abisko 20 km, Ritsem 19 km, utan lågt molntak, och uppströms Evenes BKN070. Övriga fjällen söderut är redan borttagna"
   }
  ],
- "2026-12-07T06Z": []
+ "2026-12-07T06Z": [
+  {
+   "fran": "2026-12-07T06Z",
+   "till": "2026-12-07T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.25,
+     14.45
+    ],
+    [
+     56.2,
+     15.3
+    ],
+    [
+     56.3,
+     16.0
+    ],
+    [
+     56.35,
+     16.7
+    ],
+    [
+     55.95,
+     16.75
+    ],
+    [
+     55.75,
+     15.9
+    ],
+    [
+     55.7,
+     15.2
+    ],
+    [
+     55.8,
+     14.5
+    ]
+   ],
+   "motivering": "Havsdimman i Hanöbukten–södra Öland väntas ligga kvar under förmiddagen i det stillastående högtrycket (natten: Hanö 185 m, Utklippan 370 m, Ölands södra udde 230 m)"
+  }
+ ],
+ "2026-12-07T02Z": [
+  {
+   "fran": "2026-12-07T02Z",
+   "till": "2026-12-07T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.25,
+     14.45
+    ],
+    [
+     56.2,
+     15.3
+    ],
+    [
+     56.3,
+     16.0
+    ],
+    [
+     56.35,
+     16.7
+    ],
+    [
+     55.95,
+     16.75
+    ],
+    [
+     55.75,
+     15.9
+    ],
+    [
+     55.7,
+     15.2
+    ],
+    [
+     55.8,
+     14.5
+    ]
+   ],
+   "motivering": "Hanöbukten–Utklippan–södra Öland: tät dimma till havs under högtrycket och svag vind (01Z Hanö sikt 185 m, Utklippan 370 m, Ölands södra udde 230 m, Ronneby 300 m), satelliten visar låga moln/dimma över södra Östersjön; modellen har bara 20–45 %"
+  },
+  {
+   "fran": "2026-12-07T02Z",
+   "till": "2026-12-07T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.05,
+     10.75
+    ],
+    [
+     59.05,
+     11.3
+    ],
+    [
+     58.4,
+     11.55
+    ],
+    [
+     57.85,
+     11.85
+    ],
+    [
+     57.55,
+     11.95
+    ],
+    [
+     57.55,
+     11.45
+    ],
+    [
+     58.0,
+     10.9
+    ],
+    [
+     58.6,
+     10.7
+    ]
+   ],
+   "motivering": "Bohusläns och Göteborgs skärgård: dimma från land ligger ute på kusten i svag sydlig vind (01Z Nordkoster sikt 230 m, Vinga 230 m och molnbas 30 m, Måseskär 890 m, Landvetter 150 m FZFG); modellen har 5–50 %"
+  }
+ ]
 }
