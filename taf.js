@@ -240,11 +240,28 @@ async function tafForraHamta() {
 // Hovringstext (HTML) for en flygplats: TAF med AMD i rott / COR i gult, foregaende TAF nedtonad och markerad, METAR.
 // Ra text fran aviationweather escapas alltid.
 const tafEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// 7/12 (Jakob): i hovringen färgas sikt/molnbas som ger gul eller röd (flygplatsens gränser) och gruppens tid (t.ex.
+// 0709/0711) i gruppens sämsta färg. Huvudgruppens giltighetstid färgas inte (den gäller hela TAF:en).
+const TAF_HOV = ["", "background:#fde68a;color:#713f12", "background:#fecaca;color:#7f1d1d;font-weight:700"];
+function tafFargaKat(txt, icao) {
+  const del = String(txt).split(/(\s+)/), kat = new Array(del.length).fill(0), grupp = []; let g = null, forsta = true;
+  for (let i = 0; i < del.length; i++) { const t = del[i]; if (!t.trim()) continue;
+    if (/^(BECMG|TEMPO|PROB\d{2}|FM\d{6})$/.test(t)) { if (!(g && /^PROB/.test(del[g.start]) && t === "TEMPO")) { g = { start: i, tid: /^FM/.test(t) ? i : -1, max: 0 }; grupp.push(g); } forsta = false; continue; }
+    if (g && g.tid < 0 && /^\d{4}\/\d{4}$/.test(t)) { g.tid = i; continue; }
+    let k = 0;
+    if (/^\d{4}$/.test(t) && (g || !forsta || i > 4)) k = tafKat(+t, Infinity, icao);
+    else { const m = t.match(/^(BKN|OVC)(\d{3})/), v = t.match(/^VV(\d{3})/); if (m) k = tafKat(99999, +m[2] * 100, icao); else if (v) k = tafKat(99999, +v[1] * 100, icao); }
+    if (k) { kat[i] = k; if (g) g.max = Math.max(g.max, k); }
+  }
+  for (const gg of grupp) if (gg.tid >= 0 && gg.max) kat[gg.tid] = gg.max;
+  return del.map((t, i) => { let e = tafEsc(t).replace(/\bAMD\b/g, '<b style="color:#dc2626">AMD</b>').replace(/\bCOR\b/g, '<b style="color:#a16207">COR</b>');
+    return kat[i] ? '<span style="' + TAF_HOV[kat[i]] + ';border-radius:2px;padding:0 1px">' + e + "</span>" : e; }).join("");
+}
 const tafFarga = s => tafEsc(s).replace(/\bAMD\b/g, '<b style="color:#dc2626">AMD</b>').replace(/\bCOR\b/g, '<b style="color:#a16207">COR</b>');
 function tafHovring(icao) {
   const [namn] = tafPlats(icao), T0 = tafNu(icao), T = T0 && !T0.ute ? T0 : null, Mo = TAFS.metar[icao], f = TAFS.forra[icao];
   let h = '<div style="min-width:320px;max-width:520px"><b>' + tafEsc(icao) + "</b> " + tafEsc(namn || "") + "\n";
-  if (T) h += '<span style="font-family:monospace;font-size:12px">' + tafFarga(tafRader(T.raw)) + "</span>";
+  if (T) h += '<span style="font-family:monospace;font-size:12px">' + tafFargaKat(tafRader(T.raw), icao) + "</span>";
   else h += "ingen giltig TAF just nu" + (TAFS.gammal && TAFS.gammal[icao] ? (/\bCNL\b/.test(TAFS.gammal && TAFS.gammal[icao] || "") ? " (TAF:en är inställd, CNL:\n" : " (senaste har gått ut:\n") + '<span style="font-family:monospace;font-size:12px">' + tafFarga(tafRader(TAFS.gammal[icao])) + "</span>)" : "");
   if (T && T.amd && f && f.utg === T.utg) {
     h += '\n\n<span style="color:#6b7280"><b>Äldre TAF – ersatt av AMD ' + p2(new Date(T.utg).getUTCHours()) + p2(new Date(T.utg).getUTCMinutes()) + "Z, gäller inte längre:</b>\n";
