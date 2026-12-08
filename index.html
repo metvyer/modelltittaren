@@ -583,6 +583,13 @@ pre.taf[hidden] { display: none; }
 #tafLarmRuta[hidden] { display: none; } #tafLarmRuta .tr-rub { font-weight: 700; color: #dc2626; margin-bottom: 6px; } #tafLarmRuta .tr-lista div { padding: 2px 0; } #tafLarmRuta .tr-knappar { margin-top: 10px; text-align: right; }
 #brisKlOm.varna { border-color: #dc2626; color: #b91c1c; }   /* 8/12 */
 #brisKlStatus.pagar { color: #92400e; } #brisKlStatus.ok { color: #15803d; } #brisKlStatus.fel { color: #b91c1c; }
+.bestpanel { margin: 6px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }   /* 8/12: Beställ punkter */
+.bestpanel .rad { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.bestlista { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; } .bestlista:empty::before { content: "Inga punkter än – tryck \"+ Lägg till\" och klicka i kartan."; color: var(--dim); }
+.bestlista span { border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; } .bestlista span.klar { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+.bestlista span.pagar { border-color: #f59e0b; background: #fef3c7; color: #78350f; } .bestlista span.fel { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+.bestlista button { border: 0; background: none; cursor: pointer; padding: 0 0 0 4px; color: inherit; }
+.beststatus { margin-top: 6px; color: var(--dim); } .beststatus.pagar { color: #92400e; } .beststatus.ok { color: #15803d; }
 </style>
 </head>
 <body>
@@ -641,6 +648,20 @@ pre.taf[hidden] { display: none; }
   <button class="sek baraTH" id="baraSkew" aria-pressed="false" title="Hämta bara det skew-T behöver (temperatur, fukt och vind på alla modellnivåer + markvärden) i 6-timmarsbitar. Ett tryck på Hämta = ett dygn (+0 till +23 först, sedan nästa). Tid-höjd-diagrammet blir då nästan tomt.">Bara skew-T</button>
   <button id="hamta" class="baraTH">Hämta</button>
   <button id="stopp" class="sek baraTH" disabled>Stopp</button>
+  <button class="sek baraTH" id="bestKnapp" aria-pressed="false" title="Beställ punkter: välj upp till 8 platser, tidsintervall, topp och om skew-T ska med – sedan hämtas de en efter en. Hämtas via mellanservern (Cloudflare), så de blir snabba (gröna ringar) även för kollegor.">Beställ punkter</button>
+</div>
+<div class="bestpanel baraTH" id="bestPanel" hidden>
+  <div class="bestrub"><b>Beställ punkter</b> <span class="dim">upp till 8 – hämtas en i taget, sidan måste vara öppen (du kan byta flik)</span></div>
+  <div id="bestLista" class="bestlista"></div>
+  <div class="rad"><button class="sek liten" id="bestLagg" aria-pressed="false" title="Klicka i kartan (eller på en flygplats) för att lägga till punkter. Tryck igen när du är klar.">+ Lägg till: klicka i kartan</button>
+    <button class="sek liten" id="bestDenna" title="Lägg till punkten i Lat/Lon-fälten">+ Vald punkt</button>
+    <button class="sek liten" id="bestTom">Töm listan</button></div>
+  <div class="rad">
+    <label>Från <select id="bestFran"></select></label> <label>till <select id="bestTill"></select></label>
+    <label>Topp <select id="bestTopp"><option value="30">FL30</option><option value="90">FL90</option><option value="150">FL150</option><option value="200">FL200</option><option value="450">FL450</option></select></label>
+    <label title="Temperatur, fukt och vind på alla modellnivåer för samma tider – skew-T öppnas direkt"><input type="checkbox" id="bestSkew" checked> Skew-T med</label>
+    <button class="liten" id="bestStart">Starta</button> <button class="sek liten" id="bestStopp" disabled>Stoppa</button></div>
+  <div id="bestStatus" class="beststatus"></div>
 </div>
 
 <div class="arbete">
@@ -3239,7 +3260,7 @@ async function hamtaAllt() {
     laddaMetar();   // parallellt, ritar om nar den kommer
     // NYTT 20/11: Bara skew-T - forsta dygnet som inte ar komplett (+0..+23, sedan +24..+47 osv.) i 6 h-bitar.
     // Skew-T oppnas efter forsta biten (aktuell timme om den finns i dygnet) och fylls pa efter hand.
-    if (baraSkew) {
+    if (baraSkew && !BEST.aktiv) {
       let start = -1; for (let t = 0; t < nt && start < 0; t++) if (skewBehov(t).nagot) start = t;
       // NYTT 20/11: tittar man redan pa en timme i skew-T (t.ex. 09Z i morgon) och valjer ny punkt hamtas
       // bara 6 h-biten med den timmen (fasta bitar 0-5, 6-11 ... sa att Cloudflare-cachen traffar). Hamta igen = resten av dygnet.
@@ -3268,10 +3289,12 @@ async function hamtaAllt() {
       return;
     }
     // Varv 0 hamtar allt som saknas. Byts toppen under hamtningen fyller varv 1-2 pa det som da saknas.
+    const bf = bestFonster();   // 8/12: Beställ punkter - bara bitar inom tidsfönstret
     for (let varv = 0; varv < 3; varv++) {
       let nagot = false; F.varv = varv;
       for (let a = 0; a < nt; a += BIT) {
-        const b = Math.min(a + BIT - 1, nt - 1), bu = bitUrl(a, b); if (!bu) continue;
+        const b = Math.min(a + BIT - 1, nt - 1); if (bf && (b < bf[0] || a > bf[1])) continue;
+        const bu = bitUrl(a, b); if (!bu) continue;
         nagot = true; status("Hämtar +" + a + " till +" + b + " h …");
         F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
         const res = await hamta(bu.url);
@@ -3283,7 +3306,15 @@ async function hamtaAllt() {
       }
       if (!nagot) break;
     }
-    lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
+    if (bf && BEST.skew) for (let a = Math.floor(bf[0] / SKEW_BIT) * SKEW_BIT; a <= bf[1]; a += SKEW_BIT) {   // 8/12: skew-T i fönstret
+      const b = Math.min(a + SKEW_BIT - 1, nt - 1), bu = skewBitUrl(a, b); if (!bu) continue;
+      status("Hämtar skew-T +" + a + " till +" + b + " h …"); F.skew = true; F.slut = bf[1]; F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
+      const res = await hamta(bu.url);
+      if (res.st !== 200) throw new Error("Hämtningen av skew-T +" + a + " till +" + b + " h misslyckades (svar " + res.st + ").");
+      thData = true; const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
+      await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); rita(); visaForlopp(); }
+    F.skew = false;
+    if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
     status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från GitHub (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
   } catch (e) {
@@ -3292,19 +3323,109 @@ async function hamtaAllt() {
     if (thSenaste && thDtg && !thData && !koad && !stoppad && e.message !== "stoppad" && !arTrasig(thDtg)) {
       reservNotera("th", thDtg, () => { if (lage === "th" && !upptagen && $("korning").value === "senaste") hamtaAllt(); });
       try { if (lasa("mt:senast") === thDtg) localStorage.removeItem("mt:senast"); } catch (e2) {}
-      status("Körningen " + kortDtg(thDtg) + " svarar inte (" + e.message + ") – tar närmast äldre …", ""); koad = true;
+      status("Körningen " + kortDtg(thDtg) + " svarar inte (" + e.message + ") – tar närmast äldre …", ""); koad = true; BEST.omstart = BEST.aktiv;
     } else
     status(koad ? "Byter punkt …" : stoppad || e.message === "stoppad" ? "Stoppad – det som hunnit hämtas visas. Tryck Hämta för att fortsätta." : e.message, stoppad ? "" : "fel");
     if (!koad && SKL.tid !== null && !(M && M.stat)) skewLaddarFel();
+    if (BEST.aktiv && !koad && !stoppad && BEST.lista[BEST.i]) BEST.lista[BEST.i].fel = e.message;
   } finally {
     upptagen = false; flikTimglas(false); forloppSlut(); ritaMarkorer();
     // NYTT 19/11 kvall: ar skew-T oppen foljer den med till den nya punkten (samma timme)
     if (skewT !== null && !koad && M && M.stat && !$("skewRuta").hidden) oppnaSkewT(skewT, innerWidth <= 860);
     if (M && M.dtg) setTimeout(() => laddaSnabbPunkter(M.dtg, true), 4000);   // den nyss hamtade punkten far gron ring
     $("hamta").disabled = false; $("stopp").disabled = true;
+    if (BEST.aktiv) bestNasta(koad);
     if (koad) { koad = false; setTimeout(hamtaAllt, 0); }
   }
 }
+// ===================================================================
+//  BESTÄLL PUNKTER (8/12, Jakob "Kör")
+// ===================================================================
+// Upp till 8 punkter hämtas en i taget med vanliga hämtningen (hamtaAllt), men bara bitarna inom valt tidsfönster
+// (absoluta tider, standard nu till nu+24 h), med vald topp (standard FL150) och skew-T (temperatur/fukt/vind på
+// alla nivåer) för samma tider. Allt går via mellanservern som vanligt (om inte inställningen säger annat), så
+// punkterna hamnar i Cloudflare-cachen och får gröna ringar även hos kollegor. Klickar man en annan punkt under
+// tiden pausas beställningen (Fortsätt i panelen).
+const BEST = { lista: (() => { try { return JSON.parse(lasa("mt:bestLista") || "[]"); } catch (e) { return []; } })(), aktiv: false, lagger: false, i: 0, t0: 0, t1: 0, skew: true, topp: 150, start: 0 };
+const BEST_MAX = 8;
+function bestSpara() { lagra("mt:bestLista", JSON.stringify(BEST.lista.map(p => ({ namn: p.namn, lat: p.lat, lon: p.lon })))); }
+function bestFonster() {
+  if (!BEST.aktiv || !M || !M.tid) return null; const b0 = M.tid[0] * 1000;
+  return [Math.max(0, Math.floor((BEST.t0 - b0) / 3600e3)), Math.min(M.nt - 1, Math.ceil((BEST.t1 - b0) / 3600e3))];
+}
+function bestLaggTill(lat, lon, namn) {
+  if (BEST.lista.length >= BEST_MAX) { bestStatus("Högst " + BEST_MAX + " punkter."); return; }
+  if (!ruta(lat, lon)) { bestStatus("Punkten ligger utanför MEPS-området."); return; }
+  BEST.lista.push({ namn: namn || (lat.toFixed(2) + ", " + lon.toFixed(2)), lat: +lat, lon: +lon }); bestSpara(); bestRita(); ritaMarkorer();
+}
+function bestStatus(t, kl) { const e = $("bestStatus"); if (e) { e.textContent = t || ""; e.className = "beststatus" + (kl ? " " + kl : ""); } }
+function bestRita() {
+  const L = $("bestLista"); if (!L) return; L.textContent = "";
+  BEST.lista.forEach((p, i) => { const s = document.createElement("span");
+    s.className = p.klar ? "klar" : p.fel ? "fel" : BEST.aktiv && i === BEST.i ? "pagar" : ""; s.title = p.fel ? "Misslyckades: " + p.fel : p.lat.toFixed(3) + ", " + p.lon.toFixed(3);
+    s.textContent = (i + 1) + ". " + p.namn + (p.klar ? " ✓" : p.fel ? " ⚠" : "");
+    if (!BEST.aktiv) { const x = document.createElement("button"); x.textContent = "×"; x.title = "Ta bort"; x.addEventListener("click", () => { BEST.lista.splice(i, 1); bestSpara(); bestRita(); ritaMarkorer(); }); s.appendChild(x); }
+    L.appendChild(s); });
+  $("bestStart").disabled = BEST.aktiv || !BEST.lista.length; $("bestStopp").disabled = !BEST.aktiv;
+  $("bestStart").textContent = !BEST.aktiv && BEST.lista.some(p => p.klar) && BEST.lista.some(p => !p.klar) ? "Fortsätt" : "Starta";
+  $("bestKnapp").textContent = BEST.aktiv ? "Beställ punkter (" + (BEST.i + 1) + "/" + BEST.lista.length + ")" : "Beställ punkter";
+}
+function bestKor(p) {   // startar hämtningen av punkt p (index)
+  BEST.i = p; const q = BEST.lista[p]; delete q.fel;
+  $("lat").value = q.lat; $("lon").value = q.lon; $("punkt").value = "egen"; $("korning").value = "senaste"; $("topp").value = String(BEST.topp);
+  const kvar = BEST.lista.length - p, gatt = (Date.now() - BEST.start) / 60e3, klara = BEST.lista.filter(x => x.klar).length;
+  const per = klara && BEST.klaraNu ? gatt / BEST.klaraNu : (BEST.skew ? 3 : 2);
+  bestStatus("⏳ Punkt " + (p + 1) + " av " + BEST.lista.length + ": " + q.namn + " · gått " + Math.round(gatt) + " min · ca " + Math.max(1, Math.round(per * kvar)) + " min kvar (ungefär)", "pagar");
+  bestRita(); ritaMarkorer(); setTimeout(hamtaAllt, 200);
+}
+function bestNasta(avbrutenAvKlick) {
+  if (BEST.omstart) { BEST.omstart = false; return; }   // reservkörning: hamtaAllt startar om samma punkt själv
+  const q = BEST.lista[BEST.i];
+  if (avbrutenAvKlick || (stoppad && !(q && q.fel))) { BEST.aktiv = false; bestRita(); bestStatus("Pausad vid punkt " + (BEST.i + 1) + " – tryck Fortsätt för att hämta resten."); return; }
+  if (q && !q.fel) { q.klar = true; BEST.klaraNu = (BEST.klaraNu || 0) + 1; }
+  const n = BEST.lista.findIndex((x, i) => i > BEST.i && !x.klar);
+  if (n >= 0) { bestKor(n); return; }
+  BEST.aktiv = false; bestRita(); ritaMarkorer();
+  const fel = BEST.lista.filter(x => x.fel).length;
+  bestStatus((fel ? "⚠ Klart, men " + fel + " punkt(er) misslyckades (håll musen över dem) – tryck Fortsätt för att försöka igen. " : "✓ Klart: ") + BEST.lista.filter(x => x.klar).length + " punkter på " + Math.round((Date.now() - BEST.start) / 60e3) + " min. Klicka på en punkt i kartan för att se den.", fel ? "" : "ok");
+}
+// numrerade orange ringar för punkterna i listan (när panelen är öppen)
+function bestMarkorer() {
+  const P_ = $("bestPanel"), svg = $("karta"), g = $("kMark"); if (!P_ || P_.hidden || !svg || !g || lage !== "th") return;
+  const s = vb.w / Math.max(1, svg.clientWidth);
+  BEST.lista.forEach((p, i) => { const k = tillKarta(p.lat, p.lon), f = p.klar ? "#16a34a" : p.fel ? "#dc2626" : "#ea580c";
+    const gg = el("g", { "pointer-events": "none" });
+    gg.appendChild(el("circle", { cx: k.x, cy: k.y, r: 9 * s, fill: "#fff", "fill-opacity": 0.85, stroke: f, "stroke-width": 2.5 * s }));
+    const t = el("text", { x: k.x, y: k.y + 4 * s, "font-size": 11 * s, "font-weight": 700, "text-anchor": "middle", fill: f }); t.textContent = String(i + 1); gg.appendChild(t);
+    g.appendChild(gg); });
+}
+{ const _rm = ritaMarkorer; ritaMarkorer = function () { _rm.apply(this, arguments); try { bestMarkorer(); } catch (e) {} }; }
+(function bestInit() {
+  if (!$("bestKnapp")) return;
+  const fr = $("bestFran"), ti = $("bestTill");
+  for (let h = 0; h <= 48; h += 3) fr.add(new Option(h ? "nu + " + h + " h" : "nu", String(h)));
+  for (const h of [6, 12, 18, 24, 30, 36, 48, 60]) ti.add(new Option("nu + " + h + " h", String(h)));
+  fr.value = lasa("mt:bestFran") || "0"; ti.value = lasa("mt:bestTill") || "24"; $("bestTopp").value = lasa("mt:bestTopp") || "150";
+  $("bestSkew").checked = lasa("mt:bestSkew") !== "nej";
+  fr.addEventListener("change", () => lagra("mt:bestFran", fr.value)); ti.addEventListener("change", () => lagra("mt:bestTill", ti.value));
+  $("bestTopp").addEventListener("change", () => lagra("mt:bestTopp", $("bestTopp").value)); $("bestSkew").addEventListener("change", () => lagra("mt:bestSkew", $("bestSkew").checked ? "ja" : "nej"));
+  $("bestKnapp").addEventListener("click", () => { const p = $("bestPanel"); p.hidden = !p.hidden; $("bestKnapp").setAttribute("aria-pressed", String(!p.hidden)); if (p.hidden) { BEST.lagger = false; $("bestLagg").setAttribute("aria-pressed", "false"); } bestRita(); ritaMarkorer(); });
+  $("bestLagg").addEventListener("click", () => { BEST.lagger = !BEST.lagger; $("bestLagg").setAttribute("aria-pressed", String(BEST.lagger)); bestStatus(BEST.lagger ? "Klicka i kartan eller på flygplatser för att lägga till (tryck knappen igen när du är klar)." : ""); });
+  $("bestDenna").addEventListener("click", () => { const la = parseFloat($("lat").value.replace(",", ".")), lo = parseFloat($("lon").value.replace(",", "."));
+    if (isFinite(la) && isFinite(lo)) bestLaggTill(la, lo, $("punkt").value !== "egen" && $("punkt").selectedOptions[0] ? $("punkt").selectedOptions[0].textContent : null); });
+  $("bestTom").addEventListener("click", () => { if (BEST.aktiv) return; BEST.lista = []; bestSpara(); bestRita(); ritaMarkorer(); bestStatus(""); });
+  $("bestStart").addEventListener("click", () => {
+    if (!BEST.lista.length || BEST.aktiv) return;
+    if (+ti.value <= +fr.value) { bestStatus("Till måste vara senare än från."); return; }
+    const forts = $("bestStart").textContent === "Fortsätt";
+    if (!forts) { BEST.lista.forEach(p => { delete p.klar; delete p.fel; }); const nu = Date.now(); BEST.t0 = nu + (+fr.value) * 3600e3; BEST.t1 = nu + (+ti.value) * 3600e3; BEST.start = nu; BEST.klaraNu = 0; }
+    BEST.topp = +$("bestTopp").value; BEST.skew = $("bestSkew").checked; BEST.lagger = false; $("bestLagg").setAttribute("aria-pressed", "false");
+    if (upptagen) { stoppad = true; if (avbryt) avbryt.abort(); }
+    BEST.aktiv = true; const f = BEST.lista.findIndex(p => !p.klar); setTimeout(() => bestKor(f < 0 ? 0 : f), upptagen ? 800 : 0);
+  });
+  $("bestStopp").addEventListener("click", () => { if (!BEST.aktiv) return; stoppad = true; if (avbryt) avbryt.abort(); });
+  bestRita();
+})();
 // Klick pa kartan: hamta direkt, eller avbryt pagaende hamtning och byt punkt.
 function valjOchHamta() {
   ritaMarkorer();
@@ -3602,6 +3723,9 @@ function kartKlick(e, mal) {
     $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4); sel.value = "egen";
   }
   lagra("mt:punkt", sel.value);
+  if (BEST.lagger && lage === "th") {   // 8/12: Beställ punkter - klicket lägger till i listan i stället för att hämta
+    const nm = mk && mk.dataset.id[0] === "p" ? PUNKTER[+mk.dataset.id.slice(1)][1] : mk && mk.dataset.id[0] === "f" ? FLYG[+mk.dataset.id.slice(1)][0] : null;
+    bestLaggTill(parseFloat($("lat").value), parseFloat($("lon").value), nm); return; }
   if (lage === "p") { ritaMarkorer(); probOmradeAndrat(); } else if (lage === "m0") ritaMarkorer(); else valjOchHamta();
 }
 
