@@ -1,149 +1,53 @@
 {
- "2026-12-07T12Z": [],
- "2026-12-07T14Z": [
-  {
-   "fran": "2026-12-07T14Z",
-   "till": "2026-12-07T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     57.95,
-     12.0
-    ],
-    [
-     58.05,
-     13.3
-    ],
-    [
-     57.95,
-     14.6
-    ],
-    [
-     57.95,
-     15.8
-    ],
-    [
-     57.3,
-     16.1
-    ],
-    [
-     56.75,
-     15.9
-    ],
-    [
-     56.45,
-     14.8
-    ],
-    [
-     56.45,
-     13.0
-    ],
-    [
-     56.8,
-     12.5
-    ],
-    [
-     57.5,
-     11.95
-    ]
-   ],
-   "motivering": "Västra Götaland–Småland: 13Z utbrett lågt molntak, Ljungby 140 m, Tomtabacken 120 m, Ullared 200 m, Halmstad 210 m, Hagshult, Rångedala, Målilla 260–300 m, Kosta 60 m, Växjö BKN008; TAF Landvetter OVC008 från 14–16Z och OVC003 16–18Z, Växjö och Jönköping OVC003 kväll. Under 1200 ft i mörkret från ca 15Z, dvs. minst 3 timmar; modellen får in det först efter 18Z. 12Z-tillägget för Mälardalen släpps: Örebro SCT012, Linköping BKN016, Skavsta lyfter och TAF ger FEW/NSC i eftermiddag"
-  }
- ],
- "2026-12-07T18Z": [],
- "2026-12-07T16Z": [
-  {
-   "fran": "2026-12-07T16Z",
-   "till": "2026-12-07T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.45,
-     13.5
-    ],
-    [
-     56.55,
-     14.6
-    ],
-    [
-     56.5,
-     15.6
-    ],
-    [
-     56.45,
-     16.6
-    ],
-    [
-     56.05,
-     16.6
-    ],
-    [
-     56.0,
-     15.3
-    ],
-    [
-     55.75,
-     14.45
-    ],
-    [
-     55.42,
-     14.4
-    ],
-    [
-     55.6,
-     13.9
-    ],
-    [
-     55.95,
-     13.5
-    ]
-   ],
-   "motivering": "NO Skåne–Blekinge–södra Öland: 15Z OVC/BKN 220–270 m vid Hästveda, Karlskrona, Hanö, Utklippan, Ölands södra udde och Skillinge, under 1200 ft i mörkret; västlig vind håller kvar molnen och modellen får in området först från 18Z"
-  },
-  {
-   "fran": "2026-12-07T16Z",
-   "till": "2026-12-07T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     58.3,
-     11.8
-    ],
-    [
-     58.95,
-     11.9
-    ],
-    [
-     59.15,
-     13.0
-    ],
-    [
-     59.15,
-     14.5
-    ],
-    [
-     58.95,
-     15.4
-    ],
-    [
-     58.55,
-     15.3
-    ],
-    [
-     58.35,
-     14.4
-    ],
-    [
-     58.3,
-     12.9
-    ]
-   ],
-   "motivering": "Dalsland–södra Vänern–norra Vättern: 15Z Kroppefjäll 300 m, Gårdsjö 150 m, Kettstaka 280 m (BKN–OVC), Säve BKN005 strax söder om; sammanhänger med molntäcket över Västra Götaland och modellen har det från 18Z. Karlstad CAVOK sätter norrgränsen"
-  }
- ],
  "2026-12-08T00Z": [],
  "2026-12-07T20Z": [],
  "2026-12-07T22Z": [],
- "2026-12-08T06Z": [],
- "2026-12-08T04Z": []
+ "2026-12-08T06Z": [
+  {
+   "fran": "2026-12-08T06Z",
+   "till": "2026-12-08T09Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.1,
+     22.2
+    ],
+    [
+     66.5,
+     21.9
+    ],
+    [
+     67.3,
+     21.9
+    ],
+    [
+     67.95,
+     22.4
+    ],
+    [
+     68.05,
+     23.5
+    ],
+    [
+     67.85,
+     24.0
+    ],
+    [
+     67.1,
+     23.7
+    ],
+    [
+     66.6,
+     23.2
+    ],
+    [
+     66.15,
+     23.1
+    ]
+   ],
+   "motivering": "Tornedalen: snöfall i nordlig vind, 05Z sikt Paharova 1100 m, Parkalompolo 1400 m (skymd himmel 300 m), Saittarova 1800 m, Överkalix 2700 m, Pajala 4500 m, Muonio 1200 m (04Z); försämring söderut senaste timmen, under 5000 m i mörkret till ca 08Z. Modellen ligger strax under hälften av medlemmarna"
+  }
+ ],
+ "2026-12-08T04Z": [],
+ "2026-12-08T12Z": []
 }
