@@ -3346,7 +3346,12 @@ async function hamtaAllt() {
 // tiden pausas beställningen (Fortsätt i panelen).
 const BEST = { lista: (() => { try { return JSON.parse(lasa("mt:bestLista") || "[]"); } catch (e) { return []; } })(), aktiv: false, lagger: false, i: 0, t0: 0, t1: 0, skew: true, topp: 150, start: 0 };
 const BEST_MAX = 8;
-function bestSpara() { lagra("mt:bestLista", JSON.stringify(BEST.lista.map(p => ({ namn: p.namn, lat: p.lat, lon: p.lon })))); }
+// 8/12 (Jakob "Kör 1"): listan sparas med klar/fel, och beställningens läge (fönster, körning, topp, skew-T, pågår)
+// sparas i mt:bestLage - laddas sidan om (Chrome slängde fliken, telefonen) fortsätter beställningen av sig själv
+function bestSpara() {
+  lagra("mt:bestLista", JSON.stringify(BEST.lista.map(p => ({ namn: p.namn, lat: p.lat, lon: p.lon, klar: p.klar || undefined, fel: p.fel || undefined }))));
+  lagra("mt:bestLage", JSON.stringify({ aktiv: BEST.aktiv && !BEST.stopp, t0: BEST.t0, t1: BEST.t1, dtg: BEST.dtg, nt: BEST.nt, topp: BEST.topp, skew: BEST.skew, start: BEST.start, klaraNu: BEST.klaraNu || 0 }));
+}
 function bestFonster() { return null; }   // (förgrundshämtningen påverkas inte längre - se bestBakgrund)
 function bestLaggTill(lat, lon, namn) {
   if (BEST.lista.length >= BEST_MAX) { bestStatus("Högst " + BEST_MAX + " punkter."); return; }
@@ -3409,6 +3414,7 @@ async function bestPunkt(q) {
   if (BEST.skew) for (let a = ta; a <= tb; a += SKEW_BIT) { const b = Math.min(a + SKEW_BIT - 1, tb);
     const bu = bestMed(Mb, () => skewBitUrl(a, b)); if (!bu) continue; q.fas = "skew-T +" + a + "…+" + b + " h"; bestStatusPa(); await ta_in(a, b, bu); }
 }
+function bestVarna(e) { if (BEST.aktiv) { e.preventDefault(); e.returnValue = "Beställningen av punkter pågår – den fortsätter när sidan öppnas igen."; } }
 function bestStatusPa() {
   if (!BEST.aktiv) return; const q = BEST.lista[BEST.i]; if (!q) return;
   const gatt = (Date.now() - BEST.start) / 60e3, kvar = BEST.lista.filter(x => !x.klar && !x.fel).length, per = BEST.klaraNu ? gatt / BEST.klaraNu : (BEST.skew ? 3 : 2);
@@ -3416,16 +3422,23 @@ function bestStatusPa() {
 }
 async function bestKorAlla() {
   BEST.aktiv = true; BEST.stopp = false; bestRita(); flikTimglas(true);
+  // 8/12 (Jakob "Kör 2"): lås + varning vid stängning medan beställningen går - Chrome fryser/slänger ogärna en flik
+  // som håller ett Web Lock, och stänger man sidan frågar webbläsaren först. Inte en garanti.
+  let slapp = null; try { if (navigator.locks) navigator.locks.request("mt-bestall", () => new Promise(r => { slapp = r; })).catch(() => {}); } catch (e) {}
+  addEventListener("beforeunload", bestVarna);
   try {
     if (!BEST.dtg) { const k = M && $("korning").value === "senaste" && M.dtg ? { dtg: M.dtg, nt: M.nt } : await sokKorning();
       if (!k) throw new Error("hittade ingen körning"); BEST.dtg = k.dtg; BEST.nt = k.nt; }
     for (let i = 0; i < BEST.lista.length; i++) { const q = BEST.lista[i]; if (q.klar) continue;
       BEST.i = i; delete q.fel; q.fas = ""; bestRita(); ritaMarkorer(); bestStatusPa();
+      bestSpara();
       try { await bestPunkt(q); q.klar = true; BEST.klaraNu = (BEST.klaraNu || 0) + 1; }
       catch (e) { if (BEST.stopp) break; q.fel = e.message; }
+      bestSpara();
       bestRita(); ritaMarkorer(); try { laddaSnabbPunkter(BEST.dtg, true); } catch (e) {} }
   } catch (e) { bestStatus("⚠ " + e.message); }
   BEST.aktiv = false; if (!upptagen) flikTimglas(false); bestRita(); ritaMarkorer();
+  if (slapp) slapp(); removeEventListener("beforeunload", bestVarna); bestSpara();
   if (BEST.stopp) { bestStatus("Stoppad – tryck Fortsätt för att hämta resten."); return; }
   const fel = BEST.lista.filter(x => x.fel).length;
   bestStatus((fel ? "⚠ Klart, men " + fel + " punkt(er) misslyckades (håll musen över dem) – tryck Fortsätt för att försöka igen. " : "✓ Klart: ") + BEST.lista.filter(x => x.klar).length + " punkter på " + Math.round((Date.now() - BEST.start) / 60e3) + " min (körning " + kortDtg(BEST.dtg) + "). Klicka på en punkt för att se den – den öppnas direkt.", fel ? "" : "ok");
@@ -3458,13 +3471,21 @@ function bestMarkorer() {
   $("bestStart").addEventListener("click", () => {
     if (!BEST.lista.length || BEST.aktiv) return;
     if (+ti.value <= +fr.value) { bestStatus("Till måste vara senare än från."); return; }
-    const forts = $("bestStart").textContent === "Fortsätt";
+    const forts = $("bestStart").textContent === "Fortsätt" && BEST.t1 > Date.now();
     if (!forts) { BEST.lista.forEach(p => { delete p.klar; delete p.fel; }); const nu = Date.now(); BEST.t0 = nu + (+fr.value) * 3600e3; BEST.t1 = nu + (+ti.value) * 3600e3; BEST.start = nu; BEST.klaraNu = 0; }
     BEST.topp = +$("bestTopp").value; BEST.skew = $("bestSkew").checked; BEST.lagger = false; $("bestLagg").setAttribute("aria-pressed", "false");
     if (!forts) BEST.dtg = "";   // ny beställning: senaste körningen
     bestKorAlla();
   });
   $("bestStopp").addEventListener("click", () => { if (!BEST.aktiv) return; BEST.stopp = true; if (BEST.ctl) BEST.ctl.abort(); });
+  // läget från förra gången (Fortsätt och automatisk återupptagning)
+  try { const L = JSON.parse(lasa("mt:bestLage") || "null");
+    if (L) { Object.assign(BEST, { t0: L.t0, t1: L.t1, dtg: L.dtg, nt: L.nt, topp: L.topp, skew: L.skew, start: L.start, klaraNu: L.klaraNu });
+      // pågick den när sidan stängdes/laddades om, fönstret inte passerat och körningen högst 12 h gammal -> fortsätt själv
+      const ung = L.dtg && Date.now() - dtgDatum(L.dtg).getTime() < 18 * 3600e3;
+      if (L.aktiv && L.t1 > Date.now() && ung && BEST.lista.some(p => !p.klar)) {
+        $("bestPanel").hidden = false; $("bestKnapp").setAttribute("aria-pressed", "true");
+        bestStatus("Fortsätter beställningen som pågick när sidan stängdes …", "pagar"); setTimeout(bestKorAlla, 3000); } } } catch (e) {}
   bestRita();
 })();
 // Klick pa kartan: hamta direkt, eller avbryt pagaende hamtning och byt punkt.
