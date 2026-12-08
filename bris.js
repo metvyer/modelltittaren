@@ -155,7 +155,32 @@ async function klOmKoll() {
     const r = await fetch(BRIS_MS + "r2/" + m + "/index.json?t=" + Math.floor(Date.now() / 60e3), { cache: "no-store", signal: AbortSignal.timeout(15000) }); if (!r.ok) continue;
     const k = Object.keys((await r.json()).korningar || {}).sort(), senast = k[k.length - 1], kl = (KLU.idx.korningar || {})[m];
     if (senast && (!kl || senast > kl)) { visa = true; break; } } catch (e) {} }
-  b.style.display = visa ? "" : "none"; if (visa) b.title = "Klustren är äldre än senast hämtade körning (eller saknas) – den automatiska omräkningen har troligen missat. Tryck för att räkna om.";
+  // 8/12 (Jakob): knappen syns alltid; röd ram när klustren är äldre än senast hämtade körning
+  b.style.display = ""; b.classList.toggle("varna", visa);
+  b.title = visa ? "Klustren är äldre än senast hämtade körning (eller saknas) – den automatiska omräkningen har troligen missat. Tryck för att räkna om." : "Räkna om klustren på senast hämtade körningar (brukar ta 3–5 min, sker på GitHub – du kan byta flik under tiden).";
+}
+// 8/12 (Jakob "Kör"): tydlig status för omräkningen - beställd -> räknas (tid som gått) -> klar. Sparas i webbläsaren
+// så att den lever kvar om man byter flik eller laddar om. Klar = kluster/index.json har fått ny "skapad".
+KLU.om = (() => { try { return JSON.parse(lasa("mt:klOm") || "null"); } catch (e) { return null; } })();
+function klStatusSatt(om) {
+  KLU.om = om; lagra("mt:klOm", om ? JSON.stringify(om) : ""); clearInterval(KLU.omT); KLU.omT = null; klStatusRita();
+  if (om && (om.steg === "bestall" || om.steg === "raknar")) { let n = 0;
+    KLU.omT = setInterval(async () => { klStatusRita(); if (++n % 15) return;   // index var 15:e sekund
+      await klLasIndex(); if (KLU.idx && KLU.idx.skapad && KLU.idx.skapad !== KLU.om.skapad) { klStatusSatt({ ...KLU.om, steg: "klar", klar: Date.now() }); klPanel(); BRI.nyckel = ""; brisRita(); }
+      else if (Date.now() - KLU.om.t > 20 * 60e3) klStatusSatt({ ...KLU.om, steg: "fel", fel: "inte klar efter 20 min – GitHub kan vara upptaget, försök igen om en stund" }); }, 1000); }
+}
+function klStatusRita() {
+  const e = $("brisKlStatus"); if (!e) return; const om = KLU.om, hm = t => { const d = new Date(t); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
+  const pag = typeof brisPagar === "function" && brisPagar();
+  if (!om || (om.steg === "klar" && Date.now() - om.klar > 30 * 60e3)) {
+    e.textContent = pag ? "⏳ Tryck hämtas för " + BRIS_ENS[BRI.ens].namn + " – klustren räknas om automatiskt när hämtningen är klar." : KLU.idx && KLU.idx.skapad ? "Klustren räknades " + KLU.idx.skapad.slice(8, 10).replace(/^0/, "") + "/" + +KLU.idx.skapad.slice(5, 7) + " " + KLU.idx.skapad.slice(11, 16) + "Z." : "";
+    e.className = "karttips" + (pag ? " pagar" : ""); return; }
+  const g = Math.round((Date.now() - om.t) / 1000), mm = Math.floor(g / 60) + ":" + p2(g % 60);
+  const steg = [["bestall", "Beställt"], ["raknar", "Räknas på GitHub"], ["klar", "Klart"]], i = steg.findIndex(s => s[0] === om.steg);
+  e.className = "karttips klsteg" + (om.steg === "fel" ? " fel" : om.steg === "klar" ? " ok" : " pagar");
+  e.textContent = om.steg === "fel" ? "⚠ Omräkningen: " + om.fel :
+    steg.map((s, k) => (k < i ? "✓ " : k === i ? (om.steg === "klar" ? "✓ " : "⏳ ") : "○ ") + s[1]).join("  →  ") +
+    (om.steg === "klar" ? " kl " + hm(om.klar) + " – nya kluster visas." : " · beställd " + hm(om.t) + ", gått " + mm + " (brukar ta 3–5 min). Du kan byta flik under tiden.");
 }
 const klFonster = () => { const st = KLU.idx && KLU.idx.set[KLU.set]; return st ? st.fonster.find(f => f.nr === KLU.f) || null : null; };
 async function klBin(F) {
@@ -174,19 +199,25 @@ function klNara(st, T) {   // fönster + tidsindex i setet st närmast giltig ti
 }
 function klPanel() {
   const ruta = $("brisKlKort"), info = $("brisKlInfo"); if (!ruta) return;
+  klStatusRita();
   $("brisKlPa").setAttribute("aria-pressed", String(KLU.pa)); $("brisKlVal").hidden = !KLU.pa;
   if (!KLU.pa) { ruta.innerHTML = ""; info.textContent = "Kluster grupperar medlemmarna efter hur lika deras marktryck är över Skandinavien under ett tidsfönster. Räknas om efter varje tryckhämtning."; return; }
   const I = KLU.idx; if (!I) { ruta.innerHTML = ""; info.textContent = "Inga kluster räknade än – hämta tryck för någon modell (eller tryck Räkna om)."; return; }
   $("brisKlVar").value = KLU.var;
-  const sv = $("brisKlSet"); sv.textContent = ""; for (const k in KLU_SET) if (I.set[k] && klVar(k) === KLU.var) sv.add(new Option(KLU_SET[k], k));
-  if (!I.set[KLU.set] || klVar(KLU.set) !== KLU.var) KLU.set = Object.keys(KLU_SET).find(k => I.set[k] && klVar(k) === KLU.var) || "";
+  // 8/12 (Jakob): bara färska kluster (körning högst 36 h gammal) och fönster som inte passerat
+  const farsk = k => I.set[k] && Date.now() - (I.set[k].ref || 0) < 36 * 3600e3 && I.set[k].fonster.some(F => F.tider[F.tider.length - 1] >= Date.now());
+  const sv = $("brisKlSet"); sv.textContent = ""; for (const k in KLU_SET) if (farsk(k) && klVar(k) === KLU.var) sv.add(new Option(KLU_SET[k], k));
+  if (!farsk(KLU.set) || klVar(KLU.set) !== KLU.var) KLU.set = Object.keys(KLU_SET).find(k => farsk(k) && klVar(k) === KLU.var) || "";
+  if (!KLU.set && Object.keys(I.set).some(k => klVar(k) === KLU.var)) { ruta.innerHTML = "";
+    info.textContent = "Inga färska kluster. De senast räknade bygger på " + Object.entries(I.korningar || {}).map(([m, d]) => kluNamn(m) + " " + brisDtgTxt(d)).join(", ") + " – för gamla. Välj modell (Bris, AIFS ENS eller IFS ENS), körning \"Senaste\" och tryck Hämta tryck – klustren räknas om automatiskt när trycket är hämtat."; return; }
   if (!KLU.set) { ruta.innerHTML = ""; info.textContent = KLU.var === "z" ? "Inga 500 hPa-kluster än – hämta tryck för AIFS eller IFS (500 hPa hämtas samtidigt) eller tryck Räkna om." : "Inga kluster på marktryck än."; return; }
   sv.value = KLU.set;
   const st = I.set[KLU.set], fv = $("brisKlF"); fv.textContent = "";
   // 8/12 (Jakob): datum i listan, så det syns vilka dagar fönstret gäller (och om körningen är gammal)
   const dag = t => { const d = new Date(t); return ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
-  for (const F of st.fonster) fv.add(new Option(KLU_F[F.nr] + ": " + dag(F.tider[0]) + "–" + dag(F.tider[F.tider.length - 1]) + " (+" + F.fran + "–" + F.till + " h)", String(F.nr)));
-  if (!st.fonster.some(F => F.nr === KLU.f)) KLU.f = st.fonster.length ? st.fonster[0].nr : 1; fv.value = String(KLU.f);
+  const fonst = st.fonster.filter(F => F.tider[F.tider.length - 1] >= Date.now());
+  for (const F of fonst) fv.add(new Option(KLU_F[F.nr] + ": " + dag(F.tider[0]) + "–" + dag(F.tider[F.tider.length - 1]) + " (+" + F.fran + "–" + F.till + " h)", String(F.nr)));
+  if (!fonst.some(F => F.nr === KLU.f)) KLU.f = fonst.length ? fonst[0].nr : 1; fv.value = String(KLU.f);
   const F = klFonster(); if (!F) { ruta.innerHTML = ""; info.textContent = "Inget fönster att visa."; return; }
   if (KLU.val >= F.kluster.length) KLU.val = 0; if (KLU.t >= F.tider.length) KLU.t = 0;
   const tv = $("brisKlT"); tv.textContent = ""; const K0 = { ref: st.ref }; for (const [i, t] of F.tider.entries()) tv.add(new Option(brisTidTxt(K0, t), String(i))); tv.value = String(KLU.t);
@@ -530,9 +561,10 @@ function brisStega(d) {
   $("brisKlT").addEventListener("change", () => { KLU.t = +$("brisKlT").value; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   const klSteg = d => { const F = klFonster(); if (!F) return; KLU.t = Math.max(0, Math.min(F.tider.length - 1, KLU.t + d)); klPanel(); brisRita(); if (FRI.oppen) friVisa(); };
   $("brisKlBak").addEventListener("click", () => klSteg(-1)); $("brisKlFram").addEventListener("click", () => klSteg(1));
-  $("brisKlOm").addEventListener("click", async () => { const info = $("brisKlInfo"); info.textContent = "Beställer omräkning …";
+  $("brisKlOm").addEventListener("click", async () => { klStatusSatt({ t: Date.now(), skapad: KLU.idx && KLU.idx.skapad || "", steg: "bestall" });
     try { const r = await fetch(BRIS_MS + "bris/bestall?vad=p&modell=kluster", { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
-      info.textContent = j.fel ? "Kunde inte: " + j.fel : "Omräkning beställd – klar om några minuter (ladda om panelen med Visa kluster av/på)."; } catch (e) { info.textContent = "Kunde inte: " + e.message; } });
+      klStatusSatt(j.fel ? { ...KLU.om, steg: "fel", fel: j.fel } : { ...KLU.om, steg: "raknar" }); } catch (e) { klStatusSatt({ ...KLU.om, steg: "fel", fel: e.message }); } });
+  klStatusSatt(KLU.om);
   $("brisFrimKnapp").addEventListener("click", () => friVisa());
   $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.val = 0; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   const lv = $("brisLt"); lv.value = LT.lage; lv.addEventListener("change", () => { LT.lage = lv.value; lagra("mt:ltLage", LT.lage); ltRita(); });

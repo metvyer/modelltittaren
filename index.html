@@ -581,6 +581,8 @@ pre.taf[hidden] { display: none; }
   .brisskala span.mork { color: #fff; }
 #tafLarmRuta { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2000; background: #fff; color: #111; border: 2px solid #dc2626; border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.3); padding: 12px 16px; min-width: 220px; max-width: 90vw; max-height: 70vh; overflow: auto; font-size: 15px; }   /* 7/12: TAF-larmruta */
 #tafLarmRuta[hidden] { display: none; } #tafLarmRuta .tr-rub { font-weight: 700; color: #dc2626; margin-bottom: 6px; } #tafLarmRuta .tr-lista div { padding: 2px 0; } #tafLarmRuta .tr-knappar { margin-top: 10px; text-align: right; }
+#brisKlOm.varna { border-color: #dc2626; color: #b91c1c; }   /* 8/12 */
+#brisKlStatus.pagar { color: #92400e; } #brisKlStatus.ok { color: #15803d; } #brisKlStatus.fel { color: #b91c1c; }
 </style>
 </head>
 <body>
@@ -777,6 +779,7 @@ pre.taf[hidden] { display: none; }
     </div>
     <p class="karttips" id="brisLtInfo"></p>
     <div class="klKortRad" id="brisKlKort"></div>
+    <p class="karttips" id="brisKlStatus"></p>
     <p class="karttips" id="brisKlInfo"></p>
     <div class="frimModal" id="brisFrim" hidden><div class="frimHuvud"><span id="brisFrimRub">–</span><button class="sek liten" id="brisFrimStang" title="Stäng (Esc)">Stäng ✕</button></div><div class="frimRut" id="brisFrimRut"></div></div>
     <div class="frimModal" id="brisMet" hidden><div class="frimHuvud"><span id="brisMetRub">–</span><button class="sek liten" id="brisMetStang" title="Stäng (Esc)">Stäng ✕</button></div><div class="metRut" id="brisMetRut"></div></div>
@@ -3717,7 +3720,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261208-1140"></script>
 <script src="glob.js?v=20261208-1215"></script>
-<script src="bris.js?v=20261208-1530"></script>
+<script src="bris.js?v=20261208-1640"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261206-0925"></script>
