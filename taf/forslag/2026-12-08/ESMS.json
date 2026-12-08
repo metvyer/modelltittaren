@@ -5,5 +5,78 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESMS 080500Z 0806/0815 31013KT 9999 BKN013 TEMPO 0806/0813 31016G26KT PROB30 TEMPO 0806/0808 BKN008 BECMG 0808/0810 SCT025 PROB40 TEMPO 0810/0815 BKN012",
- "motivering": "Ensemblen har nordvästlig vind kring 6–8 kt och tar bort molnen redan från 07Z, men den stämmer dåligt med läget nu: Sturup har 30015KT med BKN013–023, och Falsterbo har byar på drygt 30 kt. Modellens vind är alltså klart för svag och jag lägger medelvinden på 13 kt, med TEMPO 16G26KT för förmiddagen så att både vind utan byar och byar upp mot 35 kt ryms utan AMD. Modellens udda värden med mycket låg molnbas och 10 % risk för sikt under 800 m kring 07–09Z tror jag inte på med den här vinden och sjunkande daggpunkt. Satellitbilden visar ett molnband längs Skånes sydkust, medan det redan har klarnat i Kristianstad och Halmstad, så jag tror på uppklarning under förmiddagen (BECMG SCT025). Kall luft över det varmare havet kan dock ge nya stratocumulusflak, och taket låg på 800 ft runt midnatt, därför PROB30 BKN008 tidigt och PROB40 BKN012 under eftermiddagen. BKN012/013 är valda i intervallet 1000–1499 ft där nuvarande tak ligger. Största osäkerheten är hur länge molnen ligger kvar och om vinden avtar så mycket som modellen tror."
+ "motivering": "Ensemblen har nordvästlig vind kring 6–8 kt och tar bort molnen redan från 07Z, men den stämmer dåligt med läget nu: Sturup har 30015KT med BKN013–023, och Falsterbo har byar på drygt 30 kt. Modellens vind är alltså klart för svag och jag lägger medelvinden på 13 kt, med TEMPO 16G26KT för förmiddagen så att både vind utan byar och byar upp mot 35 kt ryms utan AMD. Modellens udda värden med mycket låg molnbas och 10 % risk för sikt under 800 m kring 07–09Z tror jag inte på med den här vinden och sjunkande daggpunkt. Satellitbilden visar ett molnband längs Skånes sydkust, medan det redan har klarnat i Kristianstad och Halmstad, så jag tror på uppklarning under förmiddagen (BECMG SCT025). Kall luft över det varmare havet kan dock ge nya stratocumulusflak, och taket låg på 800 ft runt midnatt, därför PROB30 BKN008 tidigt och PROB40 BKN012 under eftermiddagen. BKN012/013 är valda i intervallet 1000–1499 ft där nuvarande tak ligger. Största osäkerheten är hur länge molnen ligger kvar och om vinden avtar så mycket som modellen tror.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 4,
+   "amd": [
+    {
+     "metar": "METAR ESMS 080620Z 32013KT CAVOK 04/01 Q1021",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080650Z 33011KT CAVOK 03/M00 Q1021",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080720Z 32010KT CAVOK 02/M01 Q1021",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080750Z 32010KT CAVOK 02/M02 Q1022",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 14,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 4,
+   "missar": [
+    {
+     "metar": "METAR ESMS 080620Z 32013KT CAVOK 04/01 Q1021",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080650Z 33011KT CAVOK 03/M00 Q1021",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080720Z 32010KT CAVOK 02/M01 Q1021",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 080750Z 32010KT CAVOK 02/M02 Q1022",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 78,
+   "total_proc": 94
+  },
+  "kommentar": "Molnen var för pessimistiska: grundläget BKN013 med PROB30 BKN008 byggde på stratocumulus som fanns 04:50Z, men det lättade redan 05:20Z och det var CAVOK hela dagen. BECMG 0808/0810 SCT025 tog bort taket, men fram till dess blev det fyra tak-missar som alla hade krävt AMD. Att börja med SCT/FEW015 och lägga det låga molntaket i en TEMPO eller PROB hade undvikit AMD."
+ }
 }

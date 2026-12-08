@@ -5,5 +5,47 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESPA 080500Z 0806/0815 34016KT 9999 SCT030 BKN050 TEMPO 0806/0811 35018G28KT PROB40 TEMPO 0807/0811 3000 SHSN BKN020 BECMG 0810/0812 34011KT SCT035",
- "motivering": "Ensemblen ger nordnordvästlig till nordlig vind 15–17 kt under förmiddagen med byar 27–32 kt (63–87 % för byar över 25 kt), avtagande till omkring 10 kt efter lunch. Kallax har nu 33017KT utan byar och SMHI-stationen byar på 19 kt, så medelvinden stämmer men byarna verkar något överdrivna; därför ligger grundläget utan byar och byarna 28 kt i TEMPO, så att båda fallen klaras utan AMD. Modellen bygger upp ett molntäcke kring 2300–3500 ft på förmiddagen, och radarn visar ett snöområde från Gällivaretrakten mot Haparanda som kan driva in över Luleå med den vridande nordliga vinden. Ensemblen ger bara 13 % för snö men 20–28 % för sikt under 5000 m kring 08Z, så jag har PROB40 TEMPO 3000 SHSN – 3000 m är nedre gränsen i intervallet 3000–4999 m. Molnbaserna ligger över 1500 ft i alla medlemmar, så taket påverkar inte AMD-kriterierna. Största osäkerheten är om snöområdet når flygplatsen eller passerar öster om den."
+ "motivering": "Ensemblen ger nordnordvästlig till nordlig vind 15–17 kt under förmiddagen med byar 27–32 kt (63–87 % för byar över 25 kt), avtagande till omkring 10 kt efter lunch. Kallax har nu 33017KT utan byar och SMHI-stationen byar på 19 kt, så medelvinden stämmer men byarna verkar något överdrivna; därför ligger grundläget utan byar och byarna 28 kt i TEMPO, så att båda fallen klaras utan AMD. Modellen bygger upp ett molntäcke kring 2300–3500 ft på förmiddagen, och radarn visar ett snöområde från Gällivaretrakten mot Haparanda som kan driva in över Luleå med den vridande nordliga vinden. Ensemblen ger bara 13 % för snö men 20–28 % för sikt under 5000 m kring 08Z, så jag har PROB40 TEMPO 3000 SHSN – 3000 m är nedre gränsen i intervallet 3000–4999 m. Molnbaserna ligger över 1500 ft i alla medlemmar, så taket påverkar inte AMD-kriterierna. Största osäkerheten är om snöområdet når flygplatsen eller passerar öster om den.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 17,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESPA 080620Z 35014KT 6000 -SN VV020 01/M02 Q1002",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 080650Z 34018KT 9999 -RASN FEW020 BKN040 01/M00 Q1003",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 081120Z 35014G26KT 320V020 9999 SCT020 02/M01 Q1010",
+     "miss": [
+      "vind"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 94,
+   "vader_proc": 89,
+   "amd_proc": 100,
+   "total_proc": 96
+  },
+  "kommentar": "Bra överlag: nordvind 14–18 kt med byar till 25 kt, snöbyar på morgonen och uppklarnande. Snöfallet 06:20–06:50Z (-SN, VV020) kom före PROB40 TEMPO-gruppen, som började 07Z, och räknas som väder-missar. Den lätta snön utlöser dock ingen AMD. By 26 kt 11:20Z, efter att TEMPO-gruppen slutat, gav en vindmiss utan AMD-behov. TEMPO-gruppen borde ha startat 06Z."
+ }
 }

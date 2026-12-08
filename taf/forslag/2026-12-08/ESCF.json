@@ -5,5 +5,28 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESCF 080500Z 0806/0815 31012KT CAVOK TEMPO 0806/0812 31015G25KT BECMG 0812/0814 29007KT",
- "motivering": "Gårdagens front med regnskurar och OVC070–110 har passerat och ESCF har sedan 03Z rapporterat NCD, 9999 och 300–310°/10–13 kt; satelliten visar klart över Östergötland och daggpunkten har fallit till −4 °C. Ensemblen stämmer med det: inga låga moln, sikt över 15 km och ingen nederbörd, med vind runt 300°/11 kt på förmiddagen som avtar till 7–8 kt efter kl 13Z. Grundläget blir CAVOK med 31012KT och en BECMG mot 29007KT på eftermiddagen. Ensemblens by ligger på 22–25 kt under förmiddagen och VViS i närheten visar redan byar på 11–12 m/s, så jag lägger en TEMPO 31015G25KT 06–12Z; den gör att både byiga och byfria METAR ryms utan AMD. Den största osäkerheten är hur snabbt vinden avtar, men minskningen är så liten att den inte når AMD-gränsen åt något håll."
+ "motivering": "Gårdagens front med regnskurar och OVC070–110 har passerat och ESCF har sedan 03Z rapporterat NCD, 9999 och 300–310°/10–13 kt; satelliten visar klart över Östergötland och daggpunkten har fallit till −4 °C. Ensemblen stämmer med det: inga låga moln, sikt över 15 km och ingen nederbörd, med vind runt 300°/11 kt på förmiddagen som avtar till 7–8 kt efter kl 13Z. Grundläget blir CAVOK med 31012KT och en BECMG mot 29007KT på eftermiddagen. Ensemblens by ligger på 22–25 kt under förmiddagen och VViS i närheten visar redan byar på 11–12 m/s, så jag lägger en TEMPO 31015G25KT 06–12Z; den gör att både byiga och byfria METAR ryms utan AMD. Den största osäkerheten är hur snabbt vinden avtar, men minskningen är så liten att den inte når AMD-gränsen åt något håll.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Helt rätt: CAVOK hela perioden och nordvästvinden 12–14 kt som avtog till 6–8 kt efter 11Z, i linje med BECMG 0812/0814. TEMPO-byarna 25 kt kom aldrig men gav inga missar eller AMD-behov, eftersom medelvinden låg inom intervallet."
+ }
 }

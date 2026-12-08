@@ -5,5 +5,28 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESSA 080500Z 0806/0815 30011KT CAVOK PROB30 TEMPO 0809/0814 31015G25KT",
- "motivering": "Ensemblen är enig om klart väder med nordvästlig vind 300–310°/9–11 kt, sikt över 12 km och inga moln under 3000 ft under hela perioden. Arlanda har rapporterat CAVOK hela natten med 290–310°/10–12 kt och torr luft (daggpunkt −5 till −6 °C), och satelliten visar molnfritt över östra Svealand, så modellen stämmer bra med läget just nu. Grundläget blir därför CAVOK med 30011KT. Byarna i ensemblen ligger kring 22–23 kt med enstaka medlemmar nära 25 kt under eftermiddagen; för att slippa AMD om en METAR skulle visa 15G25KT lägger jag en PROB30 TEMPO för det mitt på dagen, men grundläget hålls byfritt eftersom Arlanda hittills inte rapporterat byar. Dimma eller låga moln bedöms som osannolikt i den torra, blandade luften. Osäkerheten är liten; det mesta handlar om exakt vindstyrka."
+ "motivering": "Ensemblen är enig om klart väder med nordvästlig vind 300–310°/9–11 kt, sikt över 12 km och inga moln under 3000 ft under hela perioden. Arlanda har rapporterat CAVOK hela natten med 290–310°/10–12 kt och torr luft (daggpunkt −5 till −6 °C), och satelliten visar molnfritt över östra Svealand, så modellen stämmer bra med läget just nu. Grundläget blir därför CAVOK med 30011KT. Byarna i ensemblen ligger kring 22–23 kt med enstaka medlemmar nära 25 kt under eftermiddagen; för att slippa AMD om en METAR skulle visa 15G25KT lägger jag en PROB30 TEMPO för det mitt på dagen, men grundläget hålls byfritt eftersom Arlanda hittills inte rapporterat byar. Dimma eller låga moln bedöms som osannolikt i den torra, blandade luften. Osäkerheten är liten; det mesta handlar om exakt vindstyrka.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och nordvästlig vind 10–12 kt hela perioden. PROB30 TEMPO med byar till 25 kt behövdes inte men stör inte."
+ }
 }

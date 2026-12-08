@@ -5,5 +5,28 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESIB 080500Z 0806/0815 31011KT 9999 FEW030 BECMG 0811/0813 30007KT",
- "motivering": "Bakom gårdagens front strömmar torrare och kallare luft in från nordväst. Ensemblen är helt enig om klart väder hela perioden: inga låga moln, sikt över 15 km, ingen nederbörd, och vind runt 300–310° 10 kt med byar kring 20 kt på morgonen som avtar till 6–7 kt under eftermiddagen. Det stämmer väl med läget nu: METAR har visat 9999 NCD sedan midnatt med vind 29–33° 9–15 kt, SMHI-stationerna runt Vänern och VViS visar klart och daggpunkter kring -2 till -3 °C, och satelliten är molnfri över Västergötland. Jag har ändå skrivit FEW030 i stället för CAVOK, eftersom nordvästlig vind över det relativt varma Vänern i kalluftsadvektion kan ge enstaka sjöeffektsmoln på sydstranden – spridda moln påverkar inte AMD-kriterierna, så det är en gratis gardering. Byarna på drygt 20 kt tar jag inte med i grundläget eftersom medelvinden ligger under 15 kt och byar då inte är ett ändringskriterium. Vindminskningen läggs som BECMG mitt på dagen; ändringen är under 10 kt och därmed inte kritisk. Största osäkerheten är om sjöeffektsmolnen blir mer organiserade och ger BKN-tak kring 2000–3000 ft, men det ligger ändå över 1500 ft och påverkar inte bedömningen."
+ "motivering": "Bakom gårdagens front strömmar torrare och kallare luft in från nordväst. Ensemblen är helt enig om klart väder hela perioden: inga låga moln, sikt över 15 km, ingen nederbörd, och vind runt 300–310° 10 kt med byar kring 20 kt på morgonen som avtar till 6–7 kt under eftermiddagen. Det stämmer väl med läget nu: METAR har visat 9999 NCD sedan midnatt med vind 29–33° 9–15 kt, SMHI-stationerna runt Vänern och VViS visar klart och daggpunkter kring -2 till -3 °C, och satelliten är molnfri över Västergötland. Jag har ändå skrivit FEW030 i stället för CAVOK, eftersom nordvästlig vind över det relativt varma Vänern i kalluftsadvektion kan ge enstaka sjöeffektsmoln på sydstranden – spridda moln påverkar inte AMD-kriterierna, så det är en gratis gardering. Byarna på drygt 20 kt tar jag inte med i grundläget eftersom medelvinden ligger under 15 kt och byar då inte är ett ändringskriterium. Vindminskningen läggs som BECMG mitt på dagen; ändringen är under 10 kt och därmed inte kritisk. Största osäkerheten är om sjöeffektsmolnen blir mer organiserade och ger BKN-tak kring 2000–3000 ft, men det ligger ändå över 1500 ft och påverkar inte bedömningen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: inga moln under 1500 ft, god sikt och nordvästvind kring 10 kt som avtog under eftermiddagen som förutsagt."
+ }
 }

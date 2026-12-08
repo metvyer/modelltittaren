@@ -5,5 +5,28 @@
  "utfardad": "080500Z",
  "korning": "20261208T00Z",
  "taf": "TAF ESMV 080500Z 0806/0815 31006KT CAVOK PROB30 TEMPO 0806/0809 3000 BR",
- "motivering": "Ensemblen är enig om klart väder med nordvästlig vind 5–7 kt och sjunkande daggpunkt (ned mot -6 °C), utan några låga moln eller siktnedsättningar. Observationerna visar dock att luften fortfarande är fuktig efter gårdagens duggregn och låga moln: METAR 01/00 med svag och varierande vind, SMHI-stationen 2,3/1,4 °C och VViS i närheten med relativ fuktighet 92–97 %. Modellen är alltså för torr i utgångsläget. Med klar himmel, blöt mark och svag vind finns risk att temperaturen når daggpunkten kring gryningen och ger dis eller dimbankar, därför PROB30 TEMPO 3000 BR fram till 09Z. Jag valde 3000 m eftersom det troliga utfallet om dis bildas ligger i intervallet 3000–5000 m; tät dimma bedömer jag som mindre trolig när den torrare luften från nordväst är på väg in och vinden ökar något efter 07Z. Efter 09Z räknar jag med CAVOK resten av perioden. Största osäkerheten är just morgonens fuktighet – blir det dimma under 1000 m har prognosen missat det lägsta."
+ "motivering": "Ensemblen är enig om klart väder med nordvästlig vind 5–7 kt och sjunkande daggpunkt (ned mot -6 °C), utan några låga moln eller siktnedsättningar. Observationerna visar dock att luften fortfarande är fuktig efter gårdagens duggregn och låga moln: METAR 01/00 med svag och varierande vind, SMHI-stationen 2,3/1,4 °C och VViS i närheten med relativ fuktighet 92–97 %. Modellen är alltså för torr i utgångsläget. Med klar himmel, blöt mark och svag vind finns risk att temperaturen når daggpunkten kring gryningen och ger dis eller dimbankar, därför PROB30 TEMPO 3000 BR fram till 09Z. Jag valde 3000 m eftersom det troliga utfallet om dis bildas ligger i intervallet 3000–5000 m; tät dimma bedömer jag som mindre trolig när den torrare luften från nordväst är på väg in och vinden ökar något efter 07Z. Efter 09Z räknar jag med CAVOK resten av perioden. Största osäkerheten är just morgonens fuktighet – blir det dimma under 1000 m har prognosen missat det lägsta.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och svag vind. PROB30 TEMPO 3000 BR på morgonen behövdes inte men kostade inga poäng."
+ }
 }
