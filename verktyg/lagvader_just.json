@@ -1,5 +1,4 @@
 {
- "2026-12-07T22Z": [],
  "2026-12-08T00Z": [],
  "2026-12-08T04Z": [],
  "2026-12-08T06Z": [],
@@ -36,7 +35,8 @@
      24.2
     ]
    ],
-   "motivering": "rgb_fog visar platt stratusfält över norra Lappland; Ivalo OVC003–005, Kittilä BKN008 – under 1200 ft i mörker, modellen för hög molnbas"
+   "motivering": "rgb_fog visar platt stratusfält över norra Lappland; Ivalo OVC003 i snö, Murmansk BKN002, Rovaniemi BKN005 – under 1200 ft i mörker, modellen för hög molnbas"
   }
- ]
+ ],
+ "2026-12-08T18Z": []
 }
