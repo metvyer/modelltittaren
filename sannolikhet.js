@@ -66,7 +66,7 @@ const PPARAM = {
            tabell: trappSkala([[-50, 40, 1]]) },
   // 21/11 (matprov S): relativ fukt 2 m finns for alla 30 medlemmar - anvands for daggpunkten (rimfrost) i kombinationerna
   // 8/12 (Jakob): lufttryck vid havsytan - bara för isobarerna i frimärkskartorna (dold i listan), 0,1 hPa i 16 bitar
-  qff:   { namn: "Lufttryck vid havsytan", var: "air_pressure_at_sea_level", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 1000, snabb: [], bitar: 16, steg: 0.1, dold: true },
+  qff:   { namn: "Lufttryck vid havsytan", var: "air_pressure_at_sea_level", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 1000, snabb: [], bitar: 16, steg: 0.1, dold: true, enTimme: true },
   rh:    { namn: "Relativ fukt 2 m", var: "relative_humidity_2m", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 95, snabb: [70, 80, 90, 95, 100], bitar: 8, steg: 1 }
 };
 // NYTT 21/11 kvall: rutfargerna forstoras i canvasen (varje ruta = flera pixlar, utan utjamning) innan de blir
@@ -419,6 +419,7 @@ const SV_RUTA = { y0: 0, y1: 856, x0: 280, x1: 800 };   // 20/11 sen kvall: x0 3
 function svRektangel(s, B) { B = B || (SVIDX && SVIDX.y0 !== undefined ? SVIDX : SV_RUTA);
   return { y0: B.y0, y1: B.y0 + Math.floor((B.y1 - B.y0) / s) * s, x0: B.x0, x1: B.x0 + Math.floor((B.x1 - B.x0) / s) * s }; }
 function berakna() {
+  if (P.omradeOverride) return { ...P.omradeOverride, v: P.vOverride || $("pParam").value };   // 8/12: frimärkenas tryck hämtas för frimärkenas område
   const lat = parseFloat($("lat").value.replace(",", ".")), lon = parseFloat($("lon").value.replace(",", "."));
   if ($("pStorlek").value === "sv") {
     const s = Math.max(2, +$("pUppl").value), r = svRektangel(s);
@@ -973,7 +974,7 @@ async function probHamta(auto, utanSnabb) {
     // tidsblock
     const dt = +$("pDt").value || 1, block = new Map();
     for (const t of sakn) {
-      if (pa.agg === "summa") { block.set("t" + t, [t, t, 1]); continue; }
+      if (pa.agg === "summa" || pa.enTimme) { block.set("t" + t, [t, t, 1]); continue; }   // 8/12: enTimme = bara den timmen (frimärkenas tryck)
       // block b = timmarna 12b..12b+12 (13 timmar - slutet delas med nasta block, sa att standardperioden +0..+12 ryms i ett)
       const st = t % dt === 0 ? dt : 1; let b = Math.floor(t / ENS_TBLOCK);
       if (t % ENS_TBLOCK === 0 && b > 0 && block.has((b - 1) + ":" + st)) b--;
@@ -2426,7 +2427,11 @@ async function ensFrimVisa() {
     const yta = e => Math.max(0, Math.min(e.x1, o.x1) - Math.max(e.x0, o.x0)) * Math.max(0, Math.min(e.y1, o.y1) - Math.max(e.y0, o.y0));
     const hitta = () => P.index.filter(e => e.dtg === P.dtg && e.v === "qff" && e.tider.includes(T) && yta(e) >= 0.8 * (o.x1 - o.x0) * (o.y1 - o.y0)).sort((x, y) => yta(y) - yta(x))[0];
     if (!hitta()) { for (let i = 0; i < 60 && P.upptagen; i++) await new Promise(q => setTimeout(q, 500));
-      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(false, true); } finally { P.vOverride = null; P.listaOverride = null; } }
+      // samma område som frimärkena, men högst var 4:e ruta (10 km räcker gott för isobarer)
+      const s2 = Math.max(o.s, 4), fl = (x, mx) => Math.min(Math.floor(mx / s2) * s2, x);
+      const x0 = Math.floor(o.x0 / s2) * s2, y0 = Math.floor(o.y0 / s2) * s2, x1 = fl(Math.ceil(o.x1 / s2) * s2, LCC.nx - 1), y1 = fl(Math.ceil(o.y1 / s2) * s2, LCC.ny - 1);
+      P.omradeOverride = { s: s2, x0, x1, y0, y1, nx: (x1 - x0) / s2 + 1, ny: (y1 - y0) / s2 + 1, lat: 62, lon: 16 };
+      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(false, true); } finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; } }
     const e = hitta(); if (e) { const oq = { ...e, ny: (e.y1 - e.y0) / e.s + 1, nx: (e.x1 - e.x0) / e.s + 1 }, dq = await timData(oq, T); if (dq) tryck = { o: oq, d: dq }; }
   } catch (x) {}
   if (d.hidden) return;   // stängd under tiden
