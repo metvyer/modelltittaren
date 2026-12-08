@@ -165,17 +165,15 @@ const favNbTypPa = () => lasa("mt:favNbTyp") !== "av";
 // typkarta (medlem m) för ett område och perioden: 0 = ingen/okänd, 1 regn, 2 snö, 3 snöblandat, 4 underkylt
 async function nbTypGrid(o, lista, m) {
   // 8/12 (Jakob "ja"): saknas medlem 0:s typ i körningen (det-körningen var inte klar vid förhämtningen) tas typen
-  // från förra körningens medlem 0 (finns i samma fil som medlem ENS_NYA, ENS_LAGG_H h äldre). Märks med .ers.
-  let ers = false;
-  if (m === 0) { try { const idx = await svIndex(); if (idx && idx.dtg === o.dtg && (idx.m0_saknas || []).includes("ptyp")) { m = ENS_NYA; ers = true; } } catch (e) {} }
-  // när medlem 0 fyllts i efteråt ligger den gamla filen (utan medlem 0) kvar i webbläsaren - släng den en gång och hämta om
-  if (ers) lagra("mt:typErs", o.dtg);
-  else if (m === 0 && lasa("mt:typErs") === o.dtg) { lagra("mt:typErs", ""); let b = false;
-    for (const e of [...P.index]) if (e.dtg === o.dtg && e.v === "ptKod") { taBortE(e); b = true; }
-    if (b) { await DB.put("index", P.index); P.typLaddat = null; return null; } }
+  // från förra körningens medlem 0 (ENS_LAGG_H h äldre, samma giltighetstid). Typen sparas bara för medlem 0
+  // (bara_m0 i forhamta.py). Märks med .ers så att kartan säger det. Gamla filer rensas av svM0Rensa.
+  let ers = false, ot = o, dt = 0;
+  if (m === 0) { try { const idx = await svIndex(); if (idx && idx.dtg === o.dtg && (idx.m0_saknas || []).includes("ptyp")) {
+    ers = true; dt = ENS_LAGG_H; ot = { ...o, dtg: dtgText(new Date(dtgDatum(o.dtg).getTime() - ENS_LAGG_H * 3600e3)) };
+    const sk = saknadeTimmar({ ...ot, v: "ptKod" }, lista.map(t => t + dt)); if (sk.length) await svFas({ ...ot, v: "ptKod" }, sk); } } catch (e) {} }
   const n = o.ny * o.nx, vikt = new Float32Array(n * 5); let fanns = false;
   for (const t of lista) {
-    let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...o, v: vv }, t); if (d) break; } if (!d) continue; fanns = true;
+    let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...ot, v: vv }, t + dt); if (d) break; } if (!d) continue; fanns = true;
     const a1 = await timData({ ...o, v: "nb" }, t), a0 = t > 0 ? await timData({ ...o, v: "nb" }, t - 1) : null, ms = SAKN[16];
     for (let p = 0; p < n; p++) { const k = nbTypKlass(d[m * n + p]); if (!k) continue;
       let w = 1; if (a1 && a0 && a1[m * n + p] !== ms && a0[m * n + p] !== ms) w = Math.max(0.001, a1[m * n + p] - a0[m * n + p]);
@@ -772,8 +770,9 @@ function nyKorningInfo() {
     " och uppdateras nu på GitHub – det brukar ta 10–45 min. Under tiden hämtas nya körningens fält från met.no och kan gå segare; just när en körning skrivs kan thredds dessutom hänga en stund (sidan försöker då igen). Du kan välja körning " + gh.slice(9, 12) + " under Körning för att få det förhämtade direkt.";
 }
 setInterval(() => { if (SVIDX && P.senast && dtgDatum(P.senast) > dtgDatum(SVIDX.dtg)) { SVT = 0; svIndex(); } }, 120e3);   // titta efter ny GitHub-korning
-async function svFil(dtg, v, t, bas) {
-  try { let r = await fetch((bas || "forhamtat/ens/") + dtg + "/" + v + "_" + t + ".bin.gz");
+async function svFil(dtg, v, t, bas, m0) {
+  // 8/12: filerna cachas ett dygn i webbläsaren - ?m0= skiljer filen före och efter att medlem 0 fyllts i
+  try { let r = await fetch((bas || "forhamtat/ens/") + dtg + "/" + v + "_" + t + ".bin.gz" + (m0 ? "?m0=" + m0 : ""));
     if (!r.ok && bas && bas !== "forhamtat/ens/") r = await fetch("forhamtat/ens/" + dtg + "/" + v + "_" + t + ".bin.gz");   // R2 svarade inte -> GitHub
     if (!r.ok) return null;
     const gz = await r.arrayBuffer(), ds = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -797,13 +796,14 @@ async function svFas(o, sakn) {
   const k = o.s / S, NY = Math.floor((idx.y1 - idx.y0) / S) + 1, NX = Math.floor((idx.x1 - idx.x0) / S) + 1, ny = (r.y1 - r.y0) / o.s + 1, nx = (r.x1 - r.x0) / o.s + 1;
   let e = P.index.find(x => x.dtg === o.dtg && x.v === o.v && x.s === o.s && x.y0 === r.y0 && x.y1 === r.y1 && x.x0 === r.x0 && x.x1 === r.x1);
   if (!e) { e = { dtg: o.dtg, v: o.v, s: o.s, ...r, tider: [] }; P.index.push(e); }
+  if ((idx.m0_saknas || []).includes(KV)) e.m0s = true; else if (e.m0s === undefined) e.m0s = false;   // 8/12: hämtad medan medlem 0 saknades?
   let antal = 0, kb = 0; const lad = [];
   for (const t of tider) {
     status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");
     // 3/12: förlängningen (+39..+60) ligger i egen upplösning (idx.lang.s, 10 km) - annan rutstorlek för de timmarna
     const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St && St % o.s) continue;   // 10 km-timmar i 5 km-vy: varje värde fyller 2x2 rutor
     const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
-    let d0 = await svFil(o.dtg, KV, t, idx.bas); if (!d0) continue;
+    let d0 = await svFil(o.dtg, KV, t, idx.bas, ["sikt", "bas", "ptyp"].includes(KV) ? ((idx.m0_saknas || []).includes(KV) ? "s" : "k") : ""); if (!d0) continue;
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
     const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
@@ -1281,8 +1281,24 @@ function tidslinjeUpp(ev) { if (!tlDrag) return; const t = tidslinjeTimme(ev); c
 // NYTT 22/11: skylt i kartan nar faltet ar inlast men inget nar troskeln/farggransen (annars ser kartan ut som om inget hamtats)
 function kartTomSkylt(text) { const e = $("kartTom"); if (!e) return; e.textContent = text || ""; e.hidden = !text; }
 const tomVarde = (w, pa) => (pa.enhet === "m" || pa.enhet === "ft" ? Math.round(w) : Math.round(w * 10) / 10).toLocaleString("sv-SE") + " " + pa.enhet;
+// 8/12 (Jakob: "nederbördstypfältet finns men är tomt"): data som hämtades ur översikten medan medlem 0 saknades
+// (sikt, molnbas, nederbördstyp - det-körningen inte klar) ligger kvar i webbläsaren även när förhämtningen fyllt i
+// medlem 0 i efterhand. Kastas här så att filerna hämtas om. Äldre sparade data (utan märkning) kastas en gång.
+let svM0Kollad = 0;
+async function svM0Rensa() {
+  if (Date.now() - svM0Kollad < 60e3) return false; svM0Kollad = Date.now();
+  let idx; try { idx = await svIndex(); } catch (e) { return false; } if (!idx || !idx.dtg) return false;
+  const sakn = new Set(idx.m0_saknas || []), M0 = new Set(["sikt", "bas", "ptyp"]); let b = false;
+  for (const e of [...P.index]) { if (e.dtg !== idx.dtg) continue; const kv = (PPARAM[e.v] && PPARAM[e.v].kalla) || e.v; if (!M0.has(kv) || sakn.has(kv)) continue;
+    const r = svRektangel(e.s, idx), fran = e.y0 === r.y0 && e.y1 === r.y1 && e.x0 === r.x0 && e.x1 === r.x1;
+    if (e.m0s === true || (e.m0s === undefined && fran && lasa("mt:m0rens") !== idx.dtg)) { taBortE(e); b = true; } }
+  lagra("mt:m0rens", idx.dtg);
+  if (b) { await DB.put("index", P.index); P.typLaddat = null; svAutoSenast = ""; }
+  return b;
+}
 async function probVisa() {
   if (typeof m0LinjeKnapp === "function") m0LinjeKnapp();
+  svM0Rensa().then(b => { if (b) probVisa(); }).catch(() => {});
   const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== $("pParam").value || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
