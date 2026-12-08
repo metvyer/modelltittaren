@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-08",
+ "utfardad": "080500Z",
+ "korning": "20261208T00Z",
+ "taf": "TAF ESCM 080500Z 0806/0815 31012KT CAVOK TEMPO 0809/0815 31015G25KT",
+ "motivering": "Ensemblen ger ett mycket stabilt läge: nordvästlig vind kring 310°/10–12 kt hela perioden, inga låga moln och sikt över 10 km i samtliga medlemmar, ingen nederbörd. Observationerna stämmer väl – ESCM har rapporterat NCD och 9999 sedan midnatt med 300–310°/11–15 kt, och satelliten visar klart över Uppland bakom gårdagens front. Daggpunkten ligger kring −4 till −5 °C så dimma eller låga moln är inte aktuellt, och de mellanhöga molnfläckar som passerade under natten ligger långt över AMD-gränserna. Jag skriver CAVOK som grundläge. Ensemblens by ligger på 18–24 kt och nattens obs visade 15 kt medelvind, så när blandningen ökar på dagen kan enstaka METAR få 15G25KT; det läggs i en TEMPO så att både byig och byfri METAR täcks utan AMD, medan grundläget hålls utan by. Största osäkerheten är om medelvinden tillfälligt når 20 kt i byarna, men ensemblens 90-percentil stannar under 15 kt."
+}

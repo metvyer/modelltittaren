@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-08",
+ "utfardad": "080500Z",
+ "korning": "20261208T00Z",
+ "taf": "TAF ESSV 080500Z 0806/0815 33020KT 9999 SCT025 BKN030 TEMPO 0806/0815 33022G32KT PROB30 TEMPO 0806/0810 SHRA BKN020",
+ "motivering": "Över Gotland blåser en frisk nordvästlig vind; ensemblen ger 330–340°/19–21 kt hela perioden med byar 33–39 kt, och ESSV rapporterar nu 33019KT med SCT023–BKN025, medan SMHI:s station visar 10 m/s i medel och 14 m/s i by och VViS i Visby 16 m/s. Modellen har molnbas kring 2900–3500 ft med mest moln 07–10Z, vilket passar bra med observationerna, så jag skriver SCT025 BKN030 – taket ligger ändå över 1500 ft och påverkar inte AMD-kriterierna. Ensemblens byar ser något höga ut mot observationerna och flygplatsen rapporterar i dag ingen by, så grundläget hålls byfritt med 33020KT och byarna läggs i en TEMPO 33022G32KT för hela perioden; på så vis klarar sig både METAR utan by och METAR med byar på 25–40 kt. Radarn visar ett skurband söder och sydost om Gotland som förflyttar sig bort, men i den kalla nordvästliga strömningen över varmare hav kan enstaka skurar bildas, därför en PROB30 TEMPO med SHRA och BKN020 på morgonen. Den största osäkerheten är byarnas storlek och om låga skurmoln under 1500 ft dyker upp, vilket ensemblen inte visar."
+}
