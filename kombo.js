@@ -20,7 +20,11 @@ const KOMBO = {
     villkor: (h, A, B) => h.t0 < B && h.t0 <= daggpunkt(h.t2, h.rh) - Math.max(0, A) && (A > 0 || h.t0 < daggpunkt(h.t2, h.rh)) },
   snofok: { namn: "Snödrev", delar: ["sno", "by"], A: { namn: "Snöfall ≥", enhet: "mm/h", std: 0.3 }, B: { namn: "Byvind ≥", enhet: "kt", std: 25 },
     text: (A, B) => "snöfall ≥ " + tal(A) + " mm/h och byvind ≥ " + tal(B) + " kt samtidigt",
-    villkor: (h, A, B) => h.sno >= A && h.by >= B }
+    villkor: (h, A, B) => h.sno >= A && h.by >= B },
+  // 8/12 (Jakob "Kör"): SMHI:s varningströsklar - tröskel och tidsfönster efter rutans län (smhitrosk.js). B = nivå 1-3.
+  smhiSno: { namn: "SMHI: snöfall", smhi: "sno", delar: ["sno"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("sno", B) },
+  smhiSnv: { namn: "SMHI: snöfall + vind", smhi: "snv", delar: ["sno", "u10", "v10"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("snv", B) },
+  smhiBy: { namn: "SMHI: byvind", smhi: "by", delar: ["by"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("by", B) }
 };
 const tal = v => String(v).replace(".", ",");
 // Daggpunkt (°C) ur temperatur (°C) och relativ fukt (%) - Magnus-formeln (a = 17,62, b = 243,12 °C)
@@ -36,6 +40,7 @@ const komboB = () => parseFloat(($("pKomboB").value || "").replace(",", "."));
 const komboPeriod = () => { let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a]; return [a, b, +$("pDt").value || 1]; };
 const komboNyckel = K => [P.dtg, K.namn, ...komboPeriod(), $("pUppl").value, P.detalj ? "d" : ""].join(":");
 function komboTimmar(p) {
+  { const K = komboAktiv(); if (K && K.smhi) return smhiTimmar(K, p); }
   const [a, b, dt] = P.komboPer || komboPeriod(), L = []; for (let t = a; t <= b; t++) if (t % dt === 0 || t === a) L.push(t);
   if (PPARAM[p].agg !== "summa") return L;
   return [...new Set(L.flatMap(t => t - dt >= 0 ? [t - dt, t] : [t]))].sort((x, y) => x - y);
@@ -78,6 +83,7 @@ async function komboOmrade(e, K, A, B) {
   const bv = berakna(), inom = bv && bv.s === e.s && innehaller(e, { ...bv, v: e.v, dtg: e.dtg });
   const g = inom ? { y0: bv.y0, y1: bv.y1, x0: bv.x0, x1: bv.x1 } : {};
   const o = { ...e, ...g, ny: ((g.y1 ?? e.y1) - (g.y0 ?? e.y0)) / e.s + 1, nx: ((g.x1 ?? e.x1) - (g.x0 ?? e.x0)) / e.s + 1 }, n = o.ny * o.nx, N = ENS_MEDL * n;
+  if (K.smhi) return smhiOmrade(o, K, B);
   let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
   const dt = +$("pDt").value || 1, L = []; for (let t = a; t <= b; t++) if (t % dt === 0 || t === a) L.push(t);
   const traff = new Uint16Array(N), harData = new Uint8Array(ENS_MEDL);
@@ -164,7 +170,7 @@ async function komboVisa(g, rensa) {
     $("pSam").textContent = ""; return;
   }
   if (!komboRitade && typeof kartTomSkylt === "function") kartTomSkylt("Fältet är inläst – ingen ruta når " + PKLASS[0][0] + " % för " + K.namn.toLowerCase() + " (" + K.text(A, B) + "). Högsta sannolikhet " + Math.round(pmax * 100) + " %. Prova andra trösklar A/B.");
-  $("pSam").textContent = K.namn + ": " + K.text(A, B) + " någon gång " + tidText(a) + " – " + tidText(b) + ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %. Räknat per medlem och timme.";
+  $("pSam").textContent = K.namn + ": " + K.text(A, B) + " någon gång " + tidText(a) + " – " + tidText(b) + ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %." + (K.smhi ? " Räknat per medlem med glidande fönster. Hovra för alla tre nivåerna. Länsgränserna: Områden ▾ → SMHI varningströsklar." : " Räknat per medlem och timme.");
 }
 
 function komboTips(e) {
@@ -173,6 +179,7 @@ function komboTips(e) {
     const o = r.o, y = Math.round((fy - o.y0) / o.s), x = Math.round((p.x - o.x0) / o.s);
     if (y < 0 || y >= o.ny || x < 0 || x >= o.nx) continue;
     const i = y * o.nx + x, n = o.ny * o.nx; let c = 0, tim = 0;
+    if (r.smhi) { smhiTips(e, r, i); return; }
     for (let m = 0; m < ENS_MEDL; m++) { const w = r.agg[m * n + i]; if (isFinite(w) && w > 0) { c++; tim += w; } }
     const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s);
     visaKTips(K.namn + ": " + Math.round(r.prob[i] * 100) + " % (" + c + " av " + r.nAnv + " medlemmar)\n" + K.text(komboA(), komboB()) +
@@ -188,7 +195,8 @@ function komboSynka() {
   const K = komboAktiv(), fA = $("pKomboAFalt"), fB = $("pKomboBFalt");
   document.body.classList.toggle("kombo", !!K);
   fA.hidden = !K || !K.A; fB.hidden = !K;
-  if (K) { if (K.A) $("pKomboAEt").textContent = K.A.namn + " (" + K.A.enhet + ")"; $("pKomboBEt").textContent = K.B.namn + " (" + K.B.enhet + ")";
+  { const sv = $("pSmhiNiva"), sm = !!(K && K.smhi); $("pKomboB").hidden = sm; if (sv) { sv.hidden = !sm; if (sm) sv.value = String(Math.min(3, Math.max(1, Math.round(komboB()) || 1))); } }
+  if (K) { if (K.A) $("pKomboAEt").textContent = K.A.namn + " (" + K.A.enhet + ")"; $("pKomboBEt").textContent = K.B.namn + (K.B.enhet ? " (" + K.B.enhet + ")" : "");
     if ($("pVisa").value !== "sannolikhet") { $("pVisa").value = "sannolikhet"; } }
   $("pVisa").disabled = !!K; $("pParam").disabled = !!K;
   // 23/11: tala om VARFOR Visa (medlem, max, min, medel) ar last - forut syntes bara en gra ruta

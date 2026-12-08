@@ -9,6 +9,8 @@ const OMR_URL = "https://modelltittaren.metvyer.workers.dev/omraden?k=";
 const OMR_LAGER = [
   { id: "SJO", k: "SMHI", f: a => a.k === "SJO", namn: "Sjöväderområden (SMHI)", farg: "#0b6e99", streck: "", etik: true },
   { id: "LAN", k: "SMHI", f: a => a.k === "LAN", namn: "Län (SMHI:s varningsindelning)", farg: "#777777", streck: "2 3", etik: false },
+  // 8/12 (Jakob "Kör"): SMHI:s tröskelgrupper per län för vald varningstyp (smhitrosk.js), delområden ovanpå
+  { id: "VARN", k: "VARN", f: a => !a.t || a.t.includes(VT.typ), namn: "SMHI varningströsklar (grupper per län)", farg: "#b91c1c", streck: "", etik: false },
   { id: "TRA", k: "TRA", namn: "TRA – militära övningsområden, högt (LFV)", farg: "#8e44ad", streck: "8 4", etik: true },
   { id: "RSTA", k: "RSTA", namn: "R-områden – restriktionsområden (LFV)", farg: "#d62728", streck: "", etik: false },
   { id: "DNGA", k: "DNGA", namn: "D-områden – farliga områden (LFV)", farg: "#e67e00", streck: "6 3", etik: false },
@@ -39,8 +41,9 @@ const omrLager = id => OMR_LAGER.find(l => l.id === id);
 async function omrHamta(k) {
   if (OMR.data[k] || OMR.hamtar[k]) return;
   OMR.hamtar[k] = true; OMR.fel[k] = ""; omrMenyStatus();
-  try { const r = await fetch(k === "FM" ? OMR_FM_FIL : OMR_URL + k); if (!r.ok) throw new Error("svar " + r.status); const js = await r.json(); OMR.data[k] = k === "FM" ? js.omraden : js; }
-  catch (e) { OMR.fel[k] = String(e.message || e); }
+  try { if (k === "VARN") { OMR.data[k] = await vtLadda(); throw null; }
+    const r = await fetch(k === "FM" ? OMR_FM_FIL : OMR_URL + k); if (!r.ok) throw new Error("svar " + r.status); const js = await r.json(); OMR.data[k] = k === "FM" ? js.omraden : js; }
+  catch (e) { if (e !== null) OMR.fel[k] = String(e.message || e); }
   OMR.hamtar[k] = false; omrMenyStatus(); OMR.nyckel = ""; omrRita();
 }
 // geometri -> lista av ringar (varje ring = [[lon,lat],...]); linje = inte sluten
@@ -65,7 +68,7 @@ function omrRita() {
     const lista = OMR.data[L.k]; if (!lista) continue;
     lista.forEach((a, i) => {
       if (L.f && !L.f(a)) return;
-      if (L.k !== "SMHI" && !omrHojdOk(a)) return;
+      if (L.k !== "SMHI" && L.k !== "VARN" && !omrHojdOk(a)) return;
       let d = "", storst = null, yta = -1;
       for (const { r, sluten } of omrRingar(a.g, [])) {
         const pts = r.filter(p => p && isFinite(p[0]) && isFinite(p[1])).map(p => tillKarta(p[1], p[0])); if (pts.length < 2) continue;
@@ -74,8 +77,9 @@ function omrRita() {
           if ((x1 - x0) * (y1 - y0) > yta) { yta = (x1 - x0) * (y1 - y0); storst = pts; } }
       }
       if (!d) return;
-      g.appendChild(el("path", { class: "omryta", "data-l": L.id, "data-i": i, d, "fill-rule": "evenodd", fill: L.farg, "fill-opacity": 0.001,
-        stroke: L.farg, "stroke-width": L.id === "LAN" ? 1 : 1.6, "stroke-dasharray": L.streck, "vector-effect": "non-scaling-stroke" }));
+      const vg = L.k === "VARN" ? VT_GRUPPFARG[a[VT.typ]] : null;
+      g.appendChild(el("path", { class: "omryta", "data-l": L.id, "data-i": i, d, "fill-rule": "evenodd", fill: vg || L.farg, "fill-opacity": vg ? 0.32 : 0.001,
+        stroke: vg ? "#475569" : L.farg, "stroke-width": L.id === "LAN" || vg ? 1 : 1.6, "stroke-dasharray": a.t ? "4 2" : L.streck, "vector-effect": "non-scaling-stroke" }));
       if (storst && (L.etik || nara)) { let sx = 0, sy = 0; for (const p of storst) { sx += p.x; sy += p.y; } etiketter.push({ L, i, a, x: sx / storst.length, y: sy / storst.length }); }
     });
   }
@@ -86,6 +90,14 @@ function omrRita() {
   }
 }
 function omrTipsText(L, a) {
+  if (L.k === "VARN") {
+    let t = a.n + "\n";
+    for (const ty of ["sno", "snv", "by"]) if (!a.t || a.t.includes(ty)) t += "\n" + (ty === VT.typ ? "▶ " : "") + VT_TYP[ty].namn + ": grupp " + a[ty] + "\n   " + vtNivaText(ty, a[ty]);
+    if (a.utom) t += "\n\nUndantag i länet: " + a.utom + ".";
+    if (a.del) t += "\n\nDelområde: " + a.del + ". Övriga typer: som länet.";
+    if (a.fjall) t += "\n\n" + VT_FJALL;
+    return t + "\n\n" + VT_RIKS + "\n\nSnö i mm smält (vatten). Källa: SMHI, Tröskelvärden för konsekvensbaserade vädervarningar v3.1. SMHI kan varna även vid lägre värden (konsekvenserna avgör).";
+  }
   if (L.k === "SMHI") return (L.id === "SJO" ? "Sjöväderområde: " : "Län: ") + a.n + "\nKälla: SMHI";
   if (L.k === "FM") return a.n + (a.id ? " (" + a.id + ")" : "") + "\n" + L.namn.replace(/ \(Försvarsmakten\)$/, "") + (a.kn ? "\n" + a.kn + (a.ln ? ", " + a.ln : "") : "") +
     "\n\nKälla: Försvarsmakten, riksintressen 2026 (öppna geodata). Gränser för riksintresset – inte när det övas. Inte för navigering.";
@@ -112,7 +124,7 @@ function omrKlick(e, mal) { const x = omrFran(mal); if (x) visaKTips(omrTipsText
 // menyn
 function omrMenyStatus() {
   for (const L of OMR_LAGER) { const s = document.querySelector('#omrMeny [data-s="' + L.id + '"]'); if (!s) continue;
-    s.textContent = OMR.hamtar[L.k] ? " hämtar …" : OMR.fel[L.k] ? " fel: " + OMR.fel[L.k] : OMR.pa.includes(L.id) && OMR.data[L.k] ? " (" + OMR.data[L.k].filter(a => (!L.f || L.f(a)) && (L.k === "SMHI" || omrHojdOk(a))).length + ")" : ""; }
+    s.textContent = OMR.hamtar[L.k] ? " hämtar …" : OMR.fel[L.k] ? " fel: " + OMR.fel[L.k] : L.k === "VARN" ? "" : OMR.pa.includes(L.id) && OMR.data[L.k] ? " (" + OMR.data[L.k].filter(a => (!L.f || L.f(a)) && (L.k === "SMHI" || omrHojdOk(a))).length + ")" : ""; }
   const k = $("visaOmr"); if (k) k.setAttribute("aria-pressed", String(OMR.pa.length > 0));
 }
 (function omrInit() {
@@ -125,6 +137,14 @@ function omrMenyStatus() {
     cb.addEventListener("change", () => { OMR.pa = OMR.pa.filter(x => x !== L.id); if (cb.checked) { OMR.pa.push(L.id); omrHamta(L.k); }
       lagra("mt:omr", JSON.stringify(OMR.pa)); omrMenyStatus(); OMR.nyckel = ""; omrRita(); });
     lb.append(cb, pr, L.namn, s); m.appendChild(lb);
+    if (L.k === "VARN") {   // typval + färgförklaring direkt under kryssrutan
+      const r = document.createElement("div"); r.className = "omrvarn"; const sel = document.createElement("select");
+      for (const ty in VT_TYP) sel.add(new Option(VT_TYP[ty].namn, ty)); sel.value = VT.typ;
+      sel.addEventListener("change", () => { VT.typ = sel.value; lagra("mt:vtTyp", sel.value); OMR.nyckel = ""; omrRita(); });
+      const f = document.createElement("span"); f.className = "dim";
+      f.innerHTML = ' <i style="background:#60a5fa"></i>grupp 1 (högst trösklar) <i style="background:#fbbf24"></i>2 <i style="background:#ef4444"></i>3 (lägst). Hovra/tryck för nivåerna.';
+      r.append("Typ: ", sel, f); m.appendChild(r);
+    }
   }
   { const lb = document.createElement("label"), sel = document.createElement("select"); lb.className = "omrhojd";
     for (const [v, t] of OMR_HOJDER) sel.add(new Option(t, v)); sel.value = String(OMR.hojd);

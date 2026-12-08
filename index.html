@@ -514,6 +514,8 @@ body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt, body.sat.srpa #obsKartStatu
 .omrprick { display: inline-block; width: 14px; height: 10px; border: 2px solid; border-radius: 2px; flex: none; }
 .omretik { cursor: pointer; paint-order: stroke; stroke: rgba(255,255,255,.85); }
 .omryta { pointer-events: visiblePainted; }
+.omrvarn { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 6px 22px; font-size: .9em; }
+.omrvarn i { display: inline-block; width: 11px; height: 9px; margin: 0 2px 0 6px; border-radius: 2px; opacity: .8; }
 /* 22/11: Experiment - om falten */
 .expinfo { margin-top: 6px; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
 .expinfo summary { cursor: pointer; font-weight: 600; }
@@ -3785,6 +3787,8 @@ function kartKlick(e, mal) {
   if (typeof ritKlick === "function" && ritKlick(e, mal)) return;   // 21/11: ritlinjer (rita.js)
   if (mal && mal.closest && mal.closest(".varnsym") && typeof varnKlick === "function") { varnKlick(e, mal); return; }   /* 22/11: tryck pa varningssymbol = info */
   if (mal && mal.closest && mal.closest(".omretik") && typeof omrKlick === "function") { omrKlick(e, mal); return; }
+  // 8/12: tryck (mobil) på en yta i lagret SMHI varningströsklar = trösklarna (inte i Ensemble/MBR0, där fältets värden gäller)
+  if (e.pointerType === "touch" && lage !== "p" && lage !== "m0" && mal && mal.closest && mal.closest('.omryta[data-l="VARN"]') && typeof omrKlick === "function") { omrKlick(e, mal.closest(".omryta")); return; }
   if (typeof vvisKlick === "function" && vvisKlick(e, mal)) return;
   if (typeof konradKlick === "function" && konradKlick(e, mal)) return;   /* 24/11: KONRAD3D */   /* 23/11: vagvader VViS (vvis.js) */
   if (typeof kamKlick === "function" && kamKlick(e, mal)) return;   /* 23/11: webbkamera -> Windy */   /* 22/11: tryck pa omradesnamn = info */
@@ -3933,7 +3937,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 })();
 </script>
 <script src="sannolikhet.js?v=20261208-2015"></script>
-<script src="kombo.js?v=20261201-1200"></script>
+<script src="kombo.js?v=20261208-2200"></script>
+<script src="smhitrosk.js?v=20261208-2200"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
 <script src="taf.js?v=20261208-0855"></script>
 <script src="rita.js?v=20261121-1300"></script>
@@ -3953,7 +3958,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="lagvader.js?v=20261204-1905"></script>
 <script src="extra.js?v=20261208-1610"></script>
 <script src="varn.js?v=20261122-0940"></script>
-<script src="omr.js?v=20261123-1115"></script>
+<script src="omr.js?v=20261208-2200"></script>
 <script src="kam.js?v=20261123-1400"></script>
 <script src="vvis.js?v=20261205-2310"></script>
 <script src="qff.js?v=20261206-1600"></script>

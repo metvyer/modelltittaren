@@ -1,0 +1,170 @@
+// smhitrosk.js - 8/12 (Jakob "Kör"): SMHI:s tröskelvärden för konsekvensbaserade vädervarningar (version 3.1)
+// * Lagret "SMHI varningströsklar" i menyn Områden (omr.js): länen färgade efter tröskelgrupp för vald typ.
+// * Kombinationerna "SMHI: snöfall / snöfall + vind / byvind" i Ensemble (kombo.js): varje ruta får tröskeln
+//   för sitt eget län (eller delområde) och sannolikheten att gul, orange eller röd nivå nås någon gång i perioden.
+// Delområdena (Storgöteborg, Bohuslän + Göteborg, Öland) är byggda av kommungränser och är UNGEFÄRLIGA -
+// SMHI anger inte exakt vilka kommuner de omfattar. Fjällen (kalfjäll) har egna trösklar som inte räknas här.
+const VT_FIL = "varning_omraden.json?v=20261208";
+const VT_NIVA = ["gul", "orange", "röd"], VT_NIVAFARG = ["#facc15", "#f97316", "#dc2626"];
+// grupp -> [[mm, timmar] gul, orange, röd] eller [m/s gul, orange, röd]
+const VT_TYP = {
+  sno: { namn: "Snöfall", kort: "snöfall", enh: "mm", niv: { 1: [[10, 6], [25, 12], [60, 24]], 2: [[7, 6], [20, 12], [40, 24]], 3: [[5, 6], [15, 12], [30, 24]] } },
+  snv: { namn: "Snöfall + vind (medelvind ≥ 7 m/s)", kort: "snöfall + vind", enh: "mm", niv: { 1: [[10, 24], [25, 24], [50, 24]], 2: [[7, 24], [20, 24], [30, 24]], 3: [[5, 24], [15, 24], [25, 24]] } },
+  by: { namn: "Byvind (lågterräng)", kort: "byvind", enh: "m/s", niv: { 1: [25, 30, 33], 2: [23, 27, 30], 3: [21, 25, 30] } }
+};
+const VT_GRUPPFARG = { 1: "#60a5fa", 2: "#fbbf24", 3: "#ef4444" };
+const VT_MEDELVIND = 7;   // m/s, villkoret för snöfall + vind
+const VT_RIKS = "Samma i hela landet: regn gul 70 mm/24 h · skyfall gul 35 mm/3 h, orange 70 mm/6 h · " +
+  "ishalka gul ≥ 1 mm regn/6 h på frusen väg, orange ≥ 3 mm underkylt regn/6 h · höga temperaturer gul ≥ 30 °C 3–4 dygn i följd.";
+const VT_FJALL = "Kalfjäll (egna trösklar): medelvind 18/25/33 m/s; vind + snö per 12 h 14 m/s & 5 mm / 18 m/s & 10 mm / 25 m/s & 25 mm.";
+let VT = { typ: (typeof lasa === "function" && lasa("mt:vtTyp")) || "sno", data: null, laddar: null, raster: new Map() };
+if (!VT_TYP[VT.typ]) VT.typ = "sno";
+
+// "gul 5 mm/6 h · orange 15 mm/12 h · röd 30 mm/24 h"
+function vtNivaText(typ, g) {
+  const T = VT_TYP[typ], n = T.niv[g]; if (!n) return "";
+  return n.map((x, i) => VT_NIVA[i] + " " + (Array.isArray(x) ? x[0] + " mm/" + x[1] + " h" : x + " m/s")).join(" · ");
+}
+async function vtLadda() {
+  if (VT.data) return VT.data;
+  if (!VT.laddar) VT.laddar = fetch(VT_FIL).then(r => { if (!r.ok) throw new Error("svar " + r.status); return r.json(); }).then(js => {
+    for (const a of js.omraden) { let x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+      for (const { r } of omrRingarVT(a.g, [])) for (const p of r) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+      a.bb = [x0, y0, x1, y1]; a.ringar = omrRingarVT(a.g, []).map(x => x.r); }
+    VT.data = js.omraden; return VT.data; }).catch(e => { VT.laddar = null; throw e; });
+  return VT.laddar;
+}
+function omrRingarVT(g, ut) {
+  if (g.type === "Polygon") g.coordinates.forEach(r => ut.push({ r }));
+  else if (g.type === "MultiPolygon") g.coordinates.forEach(p => p.forEach(r => ut.push({ r })));
+  return ut;
+}
+// punkt i polygon (jämn-udda över alla ringar, så hål blir rätt)
+function vtInne(a, lon, lat) {
+  const b = a.bb; if (lon < b[0] || lon > b[2] || lat < b[1] || lat > b[3]) return false;
+  let inne = false;
+  for (const r of a.ringar) for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inne = !inne;
+  }
+  return inne;
+}
+// området som gäller för typen i punkten: delområde före län. null utanför Sverige.
+function vtOmrade(lat, lon, typ) {
+  if (!VT.data) return null;
+  for (const a of VT.data) if (a.t && a.t.includes(typ) && vtInne(a, lon, lat)) return a;
+  for (const a of VT.data) if (!a.t && vtInne(a, lon, lat)) return a;
+  return null;
+}
+// grupp per ruta för ett rutnät o (0 = utanför Sverige)
+async function vtRaster(o, typ) {
+  await vtLadda();
+  const k = [typ, o.s, o.y0, o.x0, o.ny, o.nx].join(":"); if (VT.raster.has(k)) return VT.raster.get(k);
+  const ut = new Uint8Array(o.ny * o.nx), idx = new Int16Array(o.ny * o.nx).fill(-1);
+  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
+    const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s), a = vtOmrade(ll.lat, ll.lon, typ);
+    if (a) { ut[y * o.nx + x] = a[typ]; idx[y * o.nx + x] = VT.data.indexOf(a); }
+  }
+  const r = { g: ut, idx }; if (VT.raster.size > 20) VT.raster.clear(); VT.raster.set(k, r); return r;
+}
+
+// ---------- Ensemble: sannolikheten för gul/orange/röd nivå ----------
+// Timmar som behövs: varje dt-timme från (periodens start − 24 h) till slutet (fönstren kan börja före perioden).
+function smhiTimmar(K, p) {
+  const [a, b, dt] = P.komboPer || komboPeriod(), L = [], slut = [];
+  for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
+  if (K.smhi === "by") return slut;
+  const s = Math.max(0, a - 24);
+  for (let t = s - (s % dt); t <= b; t += dt) if (t > 0) L.push(t);
+  for (const t of slut) { L.push(t); if (K.smhi === "sno") for (const w of [6, 12, 24]) if (t - w > 0) L.push(t - w); }
+  return [...new Set(L)].sort((x, y) => x - y);
+}
+const VT_MAX_MB = 150;
+async function smhiOmrade(o, K, niva) {
+  const typ = K.smhi, T = VT_TYP[typ], n = o.ny * o.nx, N = ENS_MEDL * n;
+  let rs; try { rs = await vtRaster(o, typ); } catch (e) { status("SMHI-trösklarna kunde inte läsas (" + (e.message || e) + ").", "fel"); return null; }
+  const G = rs.g;
+  let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
+  const dt = +$("pDt").value || 1, slut = []; for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
+  const traff = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)], harData = new Uint8Array(ENS_MEDL);
+  const hamta = async (p, t) => { if (t <= 0 && PPARAM[p].agg === "summa") return 0;   // ackumulerat vid +0 = 0
+    const d = await timData({ ...o, v: p }, t); if (!d) P.komboSakn = { p, t, s: o.s }; return d; };
+  // tröskel per grupp och nivå i lagringsenheten
+  const tr = {}; for (const g of [1, 2, 3]) tr[g] = T.niv[g].map(x => Array.isArray(x) ? x[0] : x * KT);
+  if (typ === "by") {
+    const pa = PPARAM.by, ms = SAKN[pa.bitar];
+    for (const t of slut) { const d = await hamta("by", t); if (!d) return null;
+      for (let i = 0; i < N; i++) { if (d[i] === ms) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
+        const w = d[i] * pa.steg; for (let l = 0; l < 3; l++) if (w >= tr[g][l] - 0.05) traff[l][i] = 1; } }
+  } else if (typ === "sno") {
+    const pa = PPARAM.sno, ms = SAKN[pa.bitar];
+    for (const t of slut) { const dB = await hamta("sno", t); if (dB === null) return null; if (dB === 0) continue;
+      for (let l = 0; l < 3; l++) {
+        // fönstret för nivån l (alla grupper har samma timmar för en nivå)
+        const w = T.niv[1][l][1], dA = await hamta("sno", t - w); if (dA === null) return null;
+        for (let i = 0; i < N; i++) { if (dB[i] === ms || (dA && dA[i] === ms)) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
+          if (Math.max(0, dB[i] - (dA ? dA[i] : 0)) * pa.steg >= tr[g][l] - 0.05) traff[l][i] = 1; }
+      }
+    }
+  } else {   // snv: snöfall som faller när medelvinden (10 m) är minst 7 m/s, summerat över 24 h
+    const W = 24, steg = Math.max(1, Math.round(W / dt)), mb = N * 2 * (steg + 1) / 1048576;
+    if (mb > VT_MAX_MB) { status("Snöfall + vind: för stort område för " + (dt === 1 ? "varje timme" : "var " + dt + ":e timme") + " (" + Math.round(mb) + " MB) – välj var 3:e timme, grövre upplösning eller mindre område.", "fel"); P.fragar = true; return null; }
+    const tider = smhiTimmar(K, "sno"), ps = PPARAM.sno, ms = SAKN[ps.bitar], mu = SAKN[PPARAM.u10.bitar];
+    const Q = new Map();   // t -> kvalificerad ackumulerad snö (tiondels mm, Uint16)
+    let fore = null, foreQ = null;
+    for (const t of tider) {
+      const s = await hamta("sno", t); if (s === null) return null;
+      const u = t > 0 ? await hamta("u10", t) : null, v = t > 0 ? await hamta("v10", t) : null; if (t > 0 && (!u || !v)) return null;
+      const q = new Uint16Array(N);
+      if (fore !== null && s) for (let i = 0; i < N; i++) {
+        let inc = 0;
+        if (s[i] !== ms && (!fore || fore[i] !== ms) && u[i] !== mu && v[i] !== mu) { harData[(i / n) | 0] = 1;
+          const sp = Math.hypot(u[i] * PPARAM.u10.steg, v[i] * PPARAM.v10.steg);
+          if (sp >= VT_MEDELVIND) inc = Math.max(0, s[i] - (fore ? fore[i] : 0)); }
+        q[i] = Math.min(65535, foreQ[i] + inc);
+      }
+      Q.set(t, q); fore = s || 0; foreQ = q;
+      for (const k of [...Q.keys()]) if (k < t - W) Q.delete(k);
+      if (t >= a && t <= b && (t % dt === 0 || t === b)) {
+        let k0 = Infinity; for (const k of Q.keys()) if (k >= t - W && k < k0) k0 = k;   // äldsta tiden inom 24 h
+        const q0 = k0 < t ? Q.get(k0) : null;
+        for (let i = 0; i < N; i++) { const g = G[i % n]; if (!g) continue; const sum = (q[i] - (q0 ? q0[i] : 0)) * ps.steg;
+          for (let l = 0; l < 3; l++) if (sum >= tr[g][l] - 0.05) traff[l][i] = 1; }
+      }
+    }
+  }
+  const ute = new Set(); for (let m = 0; m < ENS_MEDL; m++) if (!iUrval(m) || !harData[m]) ute.add(m);
+  const nAnv = Math.max(1, ENS_MEDL - ute.size), p3 = [0, 1, 2].map(() => new Float32Array(n));
+  for (let l = 0; l < 3; l++) for (let p = 0; p < n; p++) { if (!G[p]) continue; let c = 0; for (let m = 0; m < ENS_MEDL; m++) if (!ute.has(m) && traff[l][m * n + p]) c++; p3[l][p] = c / nAnv; }
+  const lv = Math.min(3, Math.max(1, niva | 0)) - 1, agg = new Float32Array(N);
+  for (let i = 0; i < N; i++) agg[i] = ute.has((i / n) | 0) ? NaN : traff[lv][i];
+  return { o, agg, prob: p3[lv], p3, grp: rs, utan: [...ute].filter(m => iUrval(m)), nAnv, timmar: slut.length, smhi: true };
+}
+function smhiText(typ, niva) {
+  const T = VT_TYP[typ], l = Math.min(3, Math.max(1, niva | 0)) - 1;
+  const g = [1, 2, 3].map(x => { const v = T.niv[x][l]; return Array.isArray(v) ? v[0] : v; }).join("/");
+  const w = Array.isArray(T.niv[1][l]) ? " mm på " + T.niv[1][l][1] + " h" : " m/s";
+  return VT_NIVA[l] + " nivå för " + T.kort + " enligt SMHI – " + g + w + " i grupp 1/2/3, varje ruta efter sitt län" +
+    (typ === "snv" ? " (bara snö som faller med medelvind ≥ " + VT_MEDELVIND + " m/s)" : "") + (typ === "by" ? " (lågterräng – kalfjällets trösklar räknas inte)" : "");
+}
+function smhiTips(e, r, i) {
+  const V = P.varden, K = V.kombo, o = r.o, n = o.ny * o.nx, x = i % o.nx, y = (i / o.nx) | 0, ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s);
+  const ai = r.grp.idx[i], A = ai >= 0 && VT.data ? VT.data[ai] : null;
+  if (!A) { visaKTips("Utanför Sverige – ingen SMHI-tröskel här.\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E", e.clientX + 14, e.clientY + 14); return; }
+  const g = A[K.smhi];
+  let t = A.n + " – " + VT_TYP[K.smhi].namn.toLowerCase() + ", grupp " + g + "\n" + vtNivaText(K.smhi, g) + "\n";
+  for (let l = 0; l < 3; l++) t += "\n" + VT_NIVA[l] + ": " + Math.round(r.p3[l][i] * 100) + " %";
+  t += " (av " + r.nAnv + " medlemmar)\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E (rutnät " + (o.s * 2.5).toLocaleString("sv-SE") + " km)";
+  if (A.del) t += "\nDelområde: " + A.del;
+  visaKTips(t, e.clientX + 14, e.clientY + 14);
+}
+// nivåvalet (ersätter sifferrutan B när en SMHI-kombination är vald)
+(function smhiInit() {
+  const inp = $("pKomboB"); if (!inp) return;
+  const s = document.createElement("select"); s.id = "pSmhiNiva"; s.hidden = true;
+  VT_NIVA.forEach((n, i) => s.add(new Option(n[0].toUpperCase() + n.slice(1), String(i + 1))));
+  s.title = "Vilken av SMHI:s nivåer sannolikheten gäller. Tröskeln och tidsfönstret tas från länet (eller delområdet) där rutan ligger.";
+  inp.after(s);
+  s.addEventListener("change", () => { inp.value = s.value; inp.dispatchEvent(new Event("input")); });
+  if (typeof komboSynka === "function") komboSynka();
+})();
