@@ -2,52 +2,7 @@
  "2026-12-08T00Z": [],
  "2026-12-07T20Z": [],
  "2026-12-07T22Z": [],
- "2026-12-08T06Z": [
-  {
-   "fran": "2026-12-08T06Z",
-   "till": "2026-12-08T09Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.1,
-     22.2
-    ],
-    [
-     66.5,
-     21.9
-    ],
-    [
-     67.3,
-     21.9
-    ],
-    [
-     67.95,
-     22.4
-    ],
-    [
-     68.05,
-     23.5
-    ],
-    [
-     67.85,
-     24.0
-    ],
-    [
-     67.1,
-     23.7
-    ],
-    [
-     66.6,
-     23.2
-    ],
-    [
-     66.15,
-     23.1
-    ]
-   ],
-   "motivering": "Tornedalen: snöfall i nordlig vind, 05Z sikt Paharova 1100 m, Parkalompolo 1400 m (skymd himmel 300 m), Saittarova 1800 m, Överkalix 2700 m, Pajala 4500 m, Muonio 1200 m (04Z); försämring söderut senaste timmen, under 5000 m i mörkret till ca 08Z. Modellen ligger strax under hälften av medlemmarna"
-  }
- ],
+ "2026-12-08T06Z": [],
  "2026-12-08T04Z": [],
  "2026-12-08T12Z": [],
  "2026-12-08T08Z": []
