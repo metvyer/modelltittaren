@@ -66,7 +66,7 @@ function brisPagar() {
   const K = brisK(), b = BRI.status && BRI.status.bestallningar || [], nu = Date.now(), e = BRI.ens;
   const nyast = Object.keys(BRI.idx && BRI.idx.korningar || {}).sort().pop() || "";
   const passar = x => e === "bris" ? x.dtg === BRI.dtg : (x.dtg === e + ":" + (BRI.dtg || "senaste") || (x.dtg === e + ":senaste" && (!BRI.dtg || BRI.dtg === nyast)));
-  return b.filter(x => x.status === 204 && passar(x) && nu - Date.parse(x.tid) < 45 * 60e3).some(x => {
+  return b.filter(x => x.status === 204 && passar(x) && nu - Date.parse(x.tid) < 180 * 60e3).some(x => {   // 8/12: 45 -> 180 min (61 tider kan ta längre)
     const nt = K ? K.tider.length : 44, pK = K ? (K.p.klara || []).length : 0, nK = K ? (K.nb.klara || []).length : 0, vK = K && K.v ? (K.v.klara || []).length : 0;
     if (x.vad === "v") return vK < nt;
     return (x.vad !== "nb" && pK < nt) || (x.vad !== "p" && nK < nt - 1); });
@@ -85,7 +85,9 @@ async function brisUppdatera(forsta) {
   await brisLasIndex(); if (!brisPa()) return;
   const kor = Object.keys(BRI.idx.korningar).sort().reverse(), sen = BRI.ens === "bris" ? BRI.status && BRI.status.senaste : null;
   const val = [...kor]; if (sen && !val.includes(sen)) val.unshift(sen); if (BRI.ens !== "bris") val.unshift("");
-  if (BRI.dtg === null || !val.includes(BRI.dtg)) BRI.dtg = kor[0] || sen || (BRI.ens !== "bris" ? "" : null);
+  // 8/12 (Jakob): AIFS/IFS - är nyaste sparade körningen äldre än 30 h väljs "Senaste hos ECMWF", annars hämtar man om en gammal
+  const gammal = d => !d || Date.now() - dtgDatum(d).getTime() > 30 * 3600e3;
+  if (BRI.dtg === null || !val.includes(BRI.dtg)) BRI.dtg = BRI.ens !== "bris" && gammal(kor[0]) ? "" : kor[0] || sen || (BRI.ens !== "bris" ? "" : null);
   if (BRI.dtg === "" && BRI.vantar === BRI.ens && kor.length) { BRI.dtg = kor[0]; BRI.vantar = null; BRI.i = null; }   // beställd "senaste" har kommit
   const sk = $("brisKor"); sk.textContent = "";
   for (const d of val) { if (d === "") { sk.add(new Option("Senaste hos ECMWF/dynamical.org – beställ med knapparna", "")); continue; }
@@ -181,7 +183,9 @@ function klPanel() {
   if (!KLU.set) { ruta.innerHTML = ""; info.textContent = KLU.var === "z" ? "Inga 500 hPa-kluster än – hämta tryck för AIFS eller IFS (500 hPa hämtas samtidigt) eller tryck Räkna om." : "Inga kluster på marktryck än."; return; }
   sv.value = KLU.set;
   const st = I.set[KLU.set], fv = $("brisKlF"); fv.textContent = "";
-  for (const F of st.fonster) fv.add(new Option(KLU_F[F.nr] + " (+" + F.fran + "–" + F.till + " h)", String(F.nr)));
+  // 8/12 (Jakob): datum i listan, så det syns vilka dagar fönstret gäller (och om körningen är gammal)
+  const dag = t => { const d = new Date(t); return ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
+  for (const F of st.fonster) fv.add(new Option(KLU_F[F.nr] + ": " + dag(F.tider[0]) + "–" + dag(F.tider[F.tider.length - 1]) + " (+" + F.fran + "–" + F.till + " h)", String(F.nr)));
   if (!st.fonster.some(F => F.nr === KLU.f)) KLU.f = st.fonster.length ? st.fonster[0].nr : 1; fv.value = String(KLU.f);
   const F = klFonster(); if (!F) { ruta.innerHTML = ""; info.textContent = "Inget fönster att visa."; return; }
   if (KLU.val >= F.kluster.length) KLU.val = 0; if (KLU.t >= F.tider.length) KLU.t = 0;
@@ -204,7 +208,10 @@ function klPanel() {
     KLU.set = b.dataset.s; KLU.f = +b.dataset.f; KLU.t = +b.dataset.i; KLU.val = +b.dataset.j; lagra("mt:klSet", KLU.set); lagra("mt:klF", String(KLU.f)); klPanel(); brisRita(); if (FRI.oppen) friVisa(); }));
   const kor = Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => kluNamn(m) + " " + brisDtgTxt(d)).join(", ");
   const kk = F.kluster[KLU.val] || F.kluster[0];
-  info.textContent = KLU_SET[KLU.set] + ", " + KLU_F[F.nr] + " (+" + F.fran + "–" + F.till + " h" + (klBas(KLU.set) === "alla" ? " från nyaste körningen" : "") + "), " + F.tider.length + " tider, " + F.medl + " medlemmar, " + F.eof + " EOF, silhuett " + sil(F.silhuett) +
+  // 8/12 (Jakob): klustren räknas på senast HÄMTADE körningar - säg till när de är gamla
+  const aldst = Math.max(...Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => d ? dtgDatum(d).getTime() : 0));
+  const varn = aldst && Date.now() - aldst > 30 * 3600e3 ? "⚠ Klustren bygger på gamla körningar (" + kor + ") – de räknas bara på det som hämtats. Välj körning \"Senaste\" och Hämta tryck för " + F.modeller.map(kluNamn).join("/") + ", så räknas de om. " : "";
+  info.textContent = varn + KLU_SET[KLU.set] + ", " + KLU_F[F.nr] + " (+" + F.fran + "–" + F.till + " h" + (klBas(KLU.set) === "alla" ? " från nyaste körningen" : "") + "), " + F.tider.length + " tider, " + F.medl + " medlemmar, " + F.eof + " EOF, silhuett " + sil(F.silhuett) +
     " (över ca 0,25 = tydliga grupper). Kartan: " + (F.k === 1 ? "medlemmen närmast mitten" : "kluster " + bok[KLU.val] + ", " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)") + ". Körningar: " + kor + ". Räknat " + (I.skapad || "").slice(11, 16) + "Z. " + (KLU.var === "z" ? "500 hPa över ett större område (ca 15°V–40°O, 50–75°N), isohypser var 4 dam." : "Färg = andel av klustrets medlemmar med minst 1 mm/6 h (om nederbörd hämtats).") +
     (F.modeller.includes("bris") && F.nr === 1 ? " Obs: Bris har nästan ingen spridning dag 2–3 (alla medlemmar startar lika), så Bris-kluster i det fönstret säger lite." : "");
 }

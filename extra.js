@@ -18,7 +18,8 @@ const EXTRA_VAR = {   // meteogrammets parameter -> Open-Meteo-variabel / nowcas
   tot: { om: "cloud_cover", k: v => v * 0.08 },   // procent -> oktas
   rh:  { om: "relative_humidity_2m", nc: "relative_humidity", k: v => v }
 };
-const EXTRA_KALLOR = { aifs: { namn: "AIFS", farg: "#15803d" }, nordic: { namn: "MET Nordic", farg: "#7c3aed" }, nc: { namn: "Nowcast", farg: "#ea580c" } };
+// 8/12 (Jakob): IFS = ECMWF:s fysikmodell, ensemble 51 medlemmar 0,25° (Open-Meteo ecmwf_ifs025, har byvind)
+const EXTRA_KALLOR = { aifs: { namn: "AIFS", farg: "#15803d" }, ifs: { namn: "IFS", farg: "#0369a1" }, nordic: { namn: "MET Nordic", farg: "#7c3aed" }, nc: { namn: "Nowcast", farg: "#ea580c" } };
 let EXTRA_PA = (() => { try { return JSON.parse(lasa("mt:meteoExtra") || "{}"); } catch (e) { return {}; } })();
 const EXTRA_C = new Map();   // cache: kalla|var|lat|lon -> {k: tid, d: data}
 const extraNyck = (k, v, lat, lon) => k + "|" + v + "|" + lat.toFixed(3) + "|" + lon.toFixed(3);
@@ -35,9 +36,9 @@ async function extraHamtaEn(kalla, v, lat, lon) {
   const X = EXTRA_VAR[v]; if (!X || (kalla === "nc" && !X.nc)) return null;
   const nyck = extraNyck(kalla, v, lat, lon), c = EXTRA_C.get(nyck); if (c && Date.now() - c.k < (kalla === "nc" ? 4 : 20) * 60e3) return c.d;
   let d = null; const la = lat.toFixed(4), lo = lon.toFixed(4);
-  if (kalla === "aifs" || kalla === "nordic") {
-    const url = kalla === "aifs"
-      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=ecmwf_aifs025&wind_speed_unit=kn&past_days=2&forecast_days=4&timeformat=unixtime"
+  if (kalla === "aifs" || kalla === "ifs" || kalla === "nordic") {
+    const url = kalla !== "nordic"
+      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=" + (kalla === "ifs" ? "ecmwf_ifs025" : "ecmwf_aifs025") + "&wind_speed_unit=kn&past_days=2&forecast_days=4&timeformat=unixtime"
       : "https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=metno_nordic&wind_speed_unit=kn&past_days=2&forecast_days=3&timeformat=unixtime";
     const j = await extraJson(url), H = j.hourly || {};
     const nycklar = Object.keys(H).filter(k => k === X.om || k.startsWith(X.om + "_member"));
@@ -140,7 +141,7 @@ function extraRita(svg, S, x, y, tipsTid) {
     }
   }
 }
-function extraForkl(S) { return S.length ? " " + S.map(s => s.namn + " = " + (s.band ? "grönt band 10–90 % + streckad median" : s.k === "nc" ? "orange linje (var 5:e min)" : "lila linje")).join(", ") + "." : ""; }
+function extraForkl(S) { return S.length ? " " + S.map(s => s.namn + " = " + (s.band ? (s.k === "ifs" ? "blått" : "grönt") + " band 10–90 % + streckad median" : s.k === "nc" ? "orange linje (var 5:e min)" : "lila linje")).join(", ") + "." : ""; }
 
 (function extraInit() {
   const rad = $("pMeteoExtra"); if (!rad) return;

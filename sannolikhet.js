@@ -1626,7 +1626,7 @@ async function visaMeteogram() {
   P.meteoLaddar = null; R.classList.remove("meteoLaddar");
   $("pMeteo").disabled = false;
   info.textContent = "Klart på " + ((performance.now() - t0) / 1000).toFixed(1) + " s."; info.className = "stOk";
-  if (!P.meteo || P.meteo.dtg !== dtg) P.meteoStart = 0;   // ny korning -> ackumuleringen borjar om fran +0
+  if (!P.meteo || P.meteo.dtg !== dtg) { P.meteoStart = 0; P.meteoSlut = null; }   // ny korning -> ackumuleringen borjar om fran +0
   P.meteo = { dtg, v, iy: r.iy, ix: r.ix, d, lat, lon };
   ritaMeteogram();
   // 22/11: syns inte meteogrammet (expanderat under allt, eller liten skarm) - skrolla dit nar det ar klart
@@ -1679,6 +1679,8 @@ function ritaMeteogram() {
   $("pMeteoNbRad").hidden = !nb;
   const lage = nb ? nbLage : null;
   const start = Math.min(nt - 2, Math.max(0, P.meteoStart || 0));
+  // 8/12 (Jakob): slutspak - dras från höger, tiden efter räknas inte (inte i staplarna, inte i y-skalan)
+  const slut = Math.max(lage === "ack" ? start + 1 : 1, Math.min(nt - 1, P.meteoSlut === null || P.meteoSlut === undefined ? nt - 1 : P.meteoSlut));
   const raa = (t, m) => { if (!iUrval(m)) return NaN; const w = M0.d[t * nm + m]; return isFinite(w) ? w : NaN; };   // 20/11 kvall: medlemsurval
   const bas = dtgDatum(M0.dtg).getTime(), timUTC = t => new Date(bas + t * 3600e3).getUTCHours();
   // Staplar: kolumnerna t0..t1 och ett varde per medlem
@@ -1690,10 +1692,11 @@ function ritaMeteogram() {
     for (let t = N; t < nt; t++) if (N === 1 || timUTC(t) % N === 0)
       poster.push({ t0: t - N + 1, t1: t, v: Float32Array.from({ length: nm }, (_, m) => Math.max(0, raa(t, m) - raa(t - N, m))) });
   }
+  for (let i = poster.length - 1; i >= 0; i--) if (poster[i].t1 > slut) poster.splice(i, 1);
   const tak = METEO_TAK[M0.v];
   let ymax = 0, ymin = 0; for (const p of poster) for (const w of p.v) if (isFinite(w)) { ymax = Math.max(ymax, tak ? Math.min(w, tak) : w); ymin = Math.min(ymin, w); }
   // 21/11 kvall: andra modeller (AIFS, MET Nordic, nowcast) - extra.js - tas med i skalan
-  const EX = typeof extraSerier === "function" ? extraSerier(M0, nb ? lage : null, start, bas, nt) : [];
+  const EX = typeof extraSerier === "function" ? extraSerier(M0, nb ? lage : null, start, bas, slut + 1) : [];
   for (const w of typeof extraVarden === "function" ? extraVarden(EX) : []) if (isFinite(w)) { ymax = Math.max(ymax, tak ? Math.min(w, tak) : w); ymin = Math.min(ymin, w); }
   const trosk = parseFloat($("pTrosk").value.replace(",", "."));
   const visaTrosk = isFinite(trosk) && !nb;
@@ -1715,6 +1718,7 @@ function ritaMeteogram() {
   g("rect", { x: VM + a * KOL, y: TOPP, width: (b - a + 1) * KOL, height: H, fill: "#1f6feb", opacity: 0.08 });
   // ackumulerat: gratt fore starten
   if (lage === "ack" && start > 0) g("rect", { x: VM, y: TOPP, width: start * KOL, height: H, fill: c("--dim"), opacity: 0.15 });
+  if (slut < nt - 1) g("rect", { x: VM + (slut + 1) * KOL, y: TOPP, width: (nt - 1 - slut) * KOL, height: H, fill: c("--dim"), opacity: 0.15 });   // 8/12: efter slutet
   // y-axel med 5 steg
   for (let i = 0; i <= nSteg; i++) { const w = ymin + steg * i, yy = y(w);
     g("line", { x1: VM, x2: VM + B, y1: yy, y2: yy, stroke: c("--line"), "stroke-width": 0.7 });
@@ -1834,7 +1838,16 @@ function ritaMeteogram() {
     svg.appendChild(hand);
     g("text", { x: xs + 12, y: TOPP + 13, "font-size": 10, fill: "#0f766e" }, "start " + tidText(start));
   }
-  const lageText = !nb ? "" : lage === "ack" ? " (ackumulerad från " + tidText(start) + ")" : lage === "h1" ? " (per timme)" : lage === "h3" ? " (per 3 h)" : " (per 6 h)";
+  // 8/12 (Jakob): slutspaken (alla parametrar)
+  { const xe = VM + slut * KOL + KOL / 2;
+    g("line", { x1: xe, x2: xe, y1: TOPP, y2: TOPP + H, stroke: "#7c2d12", "stroke-width": 2, "stroke-dasharray": slut < nt - 1 ? "" : "3 3", opacity: slut < nt - 1 ? 1 : 0.5 });
+    const hand = el("g", { class: "meteohandtag", "data-handtag": "s" });
+    hand.appendChild(el("rect", { x: xe - 9, y: TOPP + H - 18, width: 18, height: 18, rx: 4, fill: "#7c2d12" }));
+    hand.appendChild(el("text", { x: xe, y: TOPP + H - 5, "font-size": 11, "text-anchor": "middle", fill: "#fff" }, "⇔"));
+    const ti = el("title"); ti.textContent = "Dra för att välja var meteogrammet slutar – tiden efter räknas inte med (dubbelklick = hela körningen)"; hand.appendChild(ti);
+    svg.appendChild(hand);
+    if (slut < nt - 1) g("text", { x: xe - 12, y: TOPP + H - 5, "font-size": 10, "text-anchor": "end", fill: "#7c2d12" }, "slut " + tidText(slut)); }
+  const lageText = !nb ? "" : lage === "ack" ? " (ackumulerad från " + tidText(start) + (slut < nt - 1 ? " till " + tidText(slut) : "") + ")" : lage === "h1" ? " (per timme)" : lage === "h3" ? " (per 3 h)" : " (per 6 h)";
   $("pMeteoTitel").textContent = "Meteogram " + pa.namn.split(",")[0].toLowerCase() + lageText + " – " + (typeof platsNamn === "function" && /\(/.test(platsNamn(M0.lat, M0.lon)) ? platsNamn(M0.lat, M0.lon) + ", " : "") + M0.lat.toFixed(2) + "N " + M0.lon.toFixed(2) + "E, körning " + M0.dtg;
   $("pMeteoForkl").textContent = "Bred låda = 25–75 % av medlemmarna, smal låda = 10–90 %, mörkt streck = median, tunt streck = min–max. Röd linje = medlem 0" +
     (vm !== null && vm !== 0 ? ", svart streckad = medlem " + vm : "") + (visaTrosk ? ", orange = tröskel" : "") + ". Blå skuggning = vald period. Håll musen över en stapel för värden – då ritas även kurvorna för den medlem som är högst (röd streckad) och lägst (blå streckad) där." +
@@ -1851,21 +1864,27 @@ function ritaMeteogram() {
 // Dra startlinjen (eller klicka pa tidsaxeln under diagrammet) - lyssnarna sitter pa svg-elementet, som finns kvar mellan ritningarna
 function meteoDragInit() {
   const svg = $("pMeteoSvg"); let drar = false;
-  const timme = e => { const G = meteoGeo, r = svg.getBoundingClientRect(); return Math.min(G.nt - 2, Math.max(0, Math.floor((e.clientX - r.left - G.VM) / G.KOL))); };
-  const satt = t => { if (t !== (P.meteoStart || 0)) { P.meteoStart = t; ritaMeteogram(); } };
-  const aktiv = () => P.meteo && meteoGeo && PPARAM[P.meteo.v].agg === "summa" && nbLage === "ack";
+  const timme = e => { const G = meteoGeo, r = svg.getBoundingClientRect(); return Math.min(G.nt - 1, Math.max(0, Math.floor((e.clientX - r.left - G.VM) / G.KOL))); };
+  const ack = () => P.meteo && PPARAM[P.meteo.v].agg === "summa" && nbLage === "ack";
+  const satt = t => { t = Math.min(meteoGeo.nt - 2, t); if (t !== (P.meteoStart || 0)) { P.meteoStart = t; ritaMeteogram(); } };
+  // 8/12: slutspaken - aldrig före starten (ack) / före +1
+  const sattSlut = t => { const G = meteoGeo, min = ack() ? (P.meteoStart || 0) + 1 : 1, v = Math.max(min, Math.min(G.nt - 1, t)), ny = v >= G.nt - 1 ? null : v;
+    if (ny !== (P.meteoSlut === undefined ? null : P.meteoSlut)) { P.meteoSlut = ny; ritaMeteogram(); } };
   svg.addEventListener("pointerdown", e => {
-    if (!aktiv()) return;
+    if (!P.meteo || !meteoGeo) return;
     const r = svg.getBoundingClientRect(), yy = e.clientY - r.top, G = meteoGeo;
-    const paHandtag = e.target.closest && e.target.closest("[data-handtag]"), paAxel = yy > G.TOPP + G.H;
-    if (!paHandtag && !paAxel) return;
-    drar = true; try { svg.setPointerCapture(e.pointerId); } catch (x) {}
-    e.preventDefault(); satt(timme(e));
+    const h = e.target.closest && e.target.closest("[data-handtag]"), paAxel = yy > G.TOPP + G.H;
+    if (h && h.dataset.handtag === "s") drar = "s";
+    else if (ack() && (h || paAxel)) drar = "a";
+    else return;
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    e.preventDefault(); if (drar === "s") sattSlut(timme(e)); else satt(timme(e));
   });
-  svg.addEventListener("pointermove", e => { if (drar) { e.preventDefault(); satt(timme(e)); } });
+  svg.addEventListener("pointermove", e => { if (drar) { e.preventDefault(); if (drar === "s") sattSlut(timme(e)); else satt(timme(e)); } });
   const slut = () => { drar = false; };
   svg.addEventListener("pointerup", slut); svg.addEventListener("pointercancel", slut);
-  svg.addEventListener("dblclick", () => { if (aktiv()) satt(0); });
+  svg.addEventListener("dblclick", e => { if (!P.meteo) return; const h = e.target.closest && e.target.closest("[data-handtag]");
+    if (h && h.dataset.handtag === "s") { P.meteoSlut = null; ritaMeteogram(); } else if (ack()) satt(0); });
 }
 
 // Automatisk hamtning nar man stegar: vantar 0,5 s efter sista klicket, hamtar bara det som saknas.
@@ -1976,7 +1995,9 @@ function favKnappar() {
   for (const [k, n] of FAV_VINTER) { const b = document.createElement("button"); b.className = "sek liten"; b.dataset.k = k; b.textContent = n;
     setTimeout(() => { if (typeof KOMBO !== "undefined" && KOMBO[k]) b.title = KOMBO[k].text(KOMBO[k].A ? KOMBO[k].A.std : 0, KOMBO[k].B.std) + " – förhämtat 15 okt–31 mars (10 km), annars från met.no när du trycker"; }, 0); b.addEventListener("click", () => favVinter(k)); vb_.appendChild(b); }
   // 2/12: nederbördstyp - fyra knappar (sannolikhet för typen någon gång i perioden) + MEPS-typkartan i MBR0
-  const pt = $("favPtyp"); if (pt) { pt.textContent = "";
+  // 8/12 (Jakob): typraden borta - "Typkarta" ligger på nederbördsraden (knapparna per typ behövs inte)
+  { const pt = $("favPtyp"); if (pt && pt.parentNode) pt.parentNode.hidden = true; }
+  const pt = null; if (pt) { pt.textContent = "";
     for (const [v, t] of [["ptRegn", "Regn"], ["ptBland", "Snöblandat"], ["ptSno", "Snö"], ["ptUnder", "Underkylt"]]) {
       // 3/12: nederbördstypen finns bara för medlem 0 (det-körningen) -> knapparna visar MBR0, ingen sannolikhet
       const b = document.createElement("button"); b.className = "sek liten"; b.dataset.m0 = v; b.textContent = t + " MBR0";
@@ -1992,7 +2013,10 @@ function favKnappar() {
     m.addEventListener("click", () => favM0(v)); box.appendChild(m);
     if (v === "nb") { const tf = document.createElement("button"); tf.className = "sek liten favTyp"; tf.id = "favNbTyp"; tf.title = "Färga MBR0-nederbörden efter typ (regn, snö, snöblandat, underkylt) – samma mm-gränser";
       const satt = () => { tf.textContent = "Typfärg: " + (favNbTypPa() ? "på" : "av"); tf.setAttribute("aria-pressed", String(favNbTypPa())); }; satt();
-      tf.addEventListener("click", () => { lagra("mt:favNbTyp", favNbTypPa() ? "av" : "pa"); satt(); probVisa(); }); box.appendChild(tf); }
+      tf.addEventListener("click", () => { lagra("mt:favNbTyp", favNbTypPa() ? "av" : "pa"); satt(); probVisa(); }); box.appendChild(tf);
+      const tk = document.createElement("button"); tk.className = "sek liten"; tk.dataset.m0 = "ptKod"; tk.textContent = "Typkarta";
+      tk.title = "Medlem 0:s nederbördstyp i kartan (regn, snöblandat, snö, underkylt …). Över flera timmar visas den allvarligaste typen (underkylt före snö före regn). MEPS typ finns bara för medlem 0.";
+      tk.addEventListener("click", () => favM0("ptKod")); box.appendChild(tk); }
     const en_ = document.createElement("button"); en_.className = "sek liten"; en_.dataset.ens = v; en_.textContent = "Ensemble";
     en_.title = "Ensemblens sannolikhet för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " – visar senast valda tröskel och fäller ut fler trösklar";
     en_.addEventListener("click", () => favVal(v, favEnsTrosk(v))); box.appendChild(en_);
@@ -2025,7 +2049,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = $("pParam").value, radId = kb ? "favVinter" : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favPtyp" : "");
+    const pv = $("pParam").value, radId = kb ? "favVinter" : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
 }
