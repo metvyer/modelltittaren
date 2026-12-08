@@ -431,7 +431,7 @@ function tafRitaTabell() {
       if (rad === "sv") { const k = metarKat(Mo, icao); c2.innerHTML = Mo ? '<span class="prick" style="background:' + [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][k] + '"></span>' + p2(new Date(Mo.t).getUTCHours()) + p2(new Date(Mo.t).getUTCMinutes()) + "Z" + (Mo.okand ? '<span title="Sikt eller molnbas inte mätt (////) - färgen bygger bara på det som mättes"> ?</span>' : "") : '<span class="dim">–</span>';
         if (Mo) c2.title = Mo.raw + (k === 3 ? "\n(äldre än " + TAF_METAR_GAMMAL_MIN + " min – svart)" : "\nFärg efter samma gränser som TAF:en"); }
       tr.appendChild(c2);
-      let kForra = null;   // 7/12: förra timmens kategori - tiden skrivs i rutan där färgen byter
+      let kForra = null, bytForra = false;   // 7/12: förra timmens kategori - tiden skrivs i rutan där färgen byter
       for (let h = 0; h < A.n; h++) {
         const t = A.t0 + h * 3600e3, td = document.createElement("td"); td.className = "cell";
         const x = T && T.timmar ? T.timmar.find(q => q.t === t) : null;
@@ -443,11 +443,12 @@ function tafRitaTabell() {
           // 7/12 (Jakob): egen hovringsruta (snabb, färgad) i stället för webbläsarens title
           td.dataset.icao = icao; td.dataset.t = t; td.dataset.k = k; td.dataset.txt = txt; td.dataset.rad = rad;
           // 7/12 (Jakob "Kör"): timmen skrivs i rutan där färgen byter (och i första rutan om TAF:en börjar inne i tabellen)
-          if (kForra !== null && k !== kForra) {   /* 8/12 (Jakob): ingen starttid i raderna */ const sp = document.createElement("span"); sp.className = "byt" + (k === 1 ? " mork" : ""); sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
+          bytForra = kForra !== null && k !== kForra;
+          if (bytForra) {   /* 8/12 (Jakob): ingen starttid i raderna */ const sp = document.createElement("span"); sp.className = "byt" + (k === 1 ? " mork" : ""); sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
           kForra = k;
         } else {   /* 8/12 (Jakob): sluttiden skrivs på linjen där TAF:en slutar (bara på siktraden) */
-          if (kForra !== null && rad === "sv") { const sp = document.createElement("span"); sp.className = "byt"; sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
-          kForra = null; }
+          if (kForra !== null && rad === "sv" && !bytForra) {   /* byte sista timmen: sluttiden syns ändå */ const sp = document.createElement("span"); sp.className = "byt"; sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
+          kForra = null; bytForra = false; }
         if (A.nu >= t && A.nu < t + 3600e3) td.classList.add("nu");
         if (new Date(t).getUTCHours() === 0) td.classList.add("dygn");
         tr.appendChild(td);
