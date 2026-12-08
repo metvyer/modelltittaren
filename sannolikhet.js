@@ -2431,7 +2431,7 @@ async function ensFrimVisa() {
       const s2 = Math.max(o.s, 4), fl = (x, mx) => Math.min(Math.floor(mx / s2) * s2, x);
       const x0 = Math.floor(o.x0 / s2) * s2, y0 = Math.floor(o.y0 / s2) * s2, x1 = fl(Math.ceil(o.x1 / s2) * s2, LCC.nx - 1), y1 = fl(Math.ceil(o.y1 / s2) * s2, LCC.ny - 1);
       P.omradeOverride = { s: s2, x0, x1, y0, y1, nx: (x1 - x0) / s2 + 1, ny: (y1 - y0) / s2 + 1, lat: 62, lon: 16 };
-      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(false, true); } finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; } }
+      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(true, true); } finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; } }
     const e = hitta(); if (e) { const oq = { ...e, ny: (e.y1 - e.y0) / e.s + 1, nx: (e.x1 - e.x0) / e.s + 1 }, dq = await timData(oq, T); if (dq) tryck = { o: oq, d: dq }; }
   } catch (x) {}
   if (d.hidden) return;   // stängd under tiden
