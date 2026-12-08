@@ -1222,6 +1222,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="skewIs" aria-pressed="false" title="Daggpunkten räknas gradvis mot ismättnad (frostpunkt) när det blir kallare: över vatten vid 0 °C, helt över is vid −20 °C och kallare. I iskalla moln (cirrus) visar det bättre när luften är mättad – där Td-kurvan når T-kurvan är luften mättad mot is.">Td mot is</button>
     <button class="sek liten" id="skewHodo" aria-pressed="false" title="Hodograf uppe till höger: vindvektorns spets per modellnivå 0–10 km (färg efter höjd), skjuvning 0–1/0–6 km, Bunkers stormrörelse och stormrelativ helicitet (SRH). Peka i skew-T så markeras höjden.">Hodograf</button>
     <button class="sek liten" id="skewLyft" aria-pressed="false" title="Lyftkurva från marken (2 m-värden), LCL, LFC, EL, CAPE och CIN – och isbildningsindex som röda staplar till höger">Lyft/CAPE</button>
+    <button class="sek liten" id="skewIFS" aria-pressed="false" title="IFS – ECMWF:s globala modell (0,25°, ca 25 km) som orange kurvor i samma diagram: heldragen = temperatur, streckad = daggpunkt, på tryckytorna 1000–100 hPa + 2 m. Via Open-Meteo, interpolerad till punkten och timmen. Grövre än MEPS – jämför formen, inte detaljerna.">IFS</button>
     <span id="skewInfo" class="dim"></span>
     <button class="sek liten" id="skewStang" title="Stäng skew-T">✕</button>
   </div>
@@ -2734,7 +2735,25 @@ async function oppnaSkewT(t, rullaTill) {
 }
 let skewBredd = SK.B;   // viewBox-bredd: SK.B + SKEW_KB per stapelkolumn (molnvatten, graupel)
 const SKEW_KB = 46;     // 5/12: bredare kolumner så att värdena får enhet (g/kg, g/m²)
+// 8/12 (Jakob): IFS i skew-T - hämtas från Open-Meteo (ecmwf_ifs025) för punkten, sparas per punkt i minnet
+const SKIFS = { pa: lasa("mt:skewIFS") === "ja", data: new Map(), fel: "", pagar: "" };
+const SKIFS_P = [1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100];
+const skIfsNyckel = () => M ? (+M.lat).toFixed(2) + "," + (+M.lon).toFixed(2) : "";
+async function skIfsHamta() {
+  const k = skIfsNyckel(); if (!SKIFS.pa || !k || SKIFS.data.has(k) || SKIFS.pagar === k) return;
+  SKIFS.pagar = k; SKIFS.fel = "";
+  const v = ["temperature_2m", "dew_point_2m", "surface_pressure"]; for (const p of SKIFS_P) v.push("temperature_" + p + "hPa", "dew_point_" + p + "hPa");
+  try { const [la, lo] = k.split(",");
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo + "&hourly=" + v.join(",") + "&models=ecmwf_ifs025&past_days=1&forecast_days=4&timeformat=unixtime", { signal: AbortSignal.timeout(30000) });
+    if (!r.ok) throw new Error("svar " + r.status); const j = await r.json(), h = j.hourly;
+    const D = { tid: h.time, t2: h.temperature_2m, td2: h.dew_point_2m, sp: h.surface_pressure, t: {}, td: {}, korning: "Open-Meteo, senaste körning" };
+    for (const p of SKIFS_P) { D.t[p] = h["temperature_" + p + "hPa"].map(x => x === null ? NaN : x); D.td[p] = h["dew_point_" + p + "hPa"].map(x => x === null ? NaN : x); }
+    SKIFS.data.set(k, D);
+  } catch (e) { SKIFS.fel = "IFS gick inte att hämta (" + e.message + ")"; }
+  SKIFS.pagar = ""; if (skewT !== null && !$("skewRuta").hidden) ritaSkewT();
+}
 function ritaSkewT() {
+  if (SKIFS.pa && M && !SKIFS.data.has(skIfsNyckel())) skIfsHamta();
   const svg = $("skewSvg"); svg.textContent = ""; if (!M || skewT === null) return;
   const kolV = visaVatten ? SK.B : 0, kolG = visaGraupel ? SK.B + (visaVatten ? SKEW_KB : 0) : 0;
   skewBredd = SK.B + (visaVatten ? SKEW_KB : 0) + (visaGraupel ? SKEW_KB : 0); svg.setAttribute("viewBox", "0 0 " + skewBredd + " " + SK.H);
@@ -2819,6 +2838,18 @@ function ritaSkewT() {
     linje(pT, { stroke: c("--fg"), "stroke-width": 1.8 });
     for (const [tc, p] of pT) k_("circle", { cx: xT(tc, p), cy: yP(p), r: 1.4, fill: c("--fg") });
   } else g("text", { x: (X0 + X1) / 2, y: (Y0 + Y1) / 2, "font-size": 13, "text-anchor": "middle", fill: c("--dim") }, "Temperatur saknas för timmen – hämtar …");
+  // 8/12 (Jakob): IFS (ECMWF 0,25°, Open-Meteo) som orange kurvor - T heldragen, Td streckad, tryckytor + 2 m
+  if (SKIFS.pa) { const D = SKIFS.data.get(skIfsNyckel()), F_ = "#ea580c";
+    if (!D) g("text", { x: X1 - 6, y: Y0 + 14, "font-size": 11, "text-anchor": "end", fill: F_ }, SKIFS.fel || "IFS hämtas …");
+    else { const i = D.tid.indexOf(M.tid[t]);
+      if (i < 0) g("text", { x: X1 - 6, y: Y0 + 14, "font-size": 11, "text-anchor": "end", fill: F_ }, "IFS saknar den här timmen");
+      else { const pI = [], dI = [], sp = D.sp[i] || ps / 100;
+        const tdIsF = (td, tc) => { if (!tdIs || !isFinite(td)) return td; const e = 6.112 * Math.exp(17.62 * td / (243.12 + td)), l = Math.log(e / 6.112), w = Math.max(0, Math.min(1, -tc / 20)); return w ? (1 - w) * td + w * (272.62 * l / (22.46 - l)) : td; };
+        if (isFinite(D.t2[i])) { pI.push([D.t2[i], sp]); if (isFinite(D.td2[i])) dI.push([tdIsF(D.td2[i], D.t2[i]), sp]); }
+        for (const p of SKIFS_P) { if (p > sp - 2 || p < pTopp) continue; const tc = D.t[p][i], td = D.td[p][i]; if (isFinite(tc)) pI.push([tc, p]); if (isFinite(td)) dI.push([tdIsF(td, tc), p]); }
+        linje(dI, { stroke: F_, "stroke-width": 1.5, "stroke-dasharray": "5 3" }); linje(pI, { stroke: F_, "stroke-width": 1.8 });
+        for (const [tc, p] of pI) k_("circle", { cx: xT(tc, p), cy: yP(p), r: 2, fill: F_ });
+        g("text", { x: X1 - 6, y: Y0 + 14, "font-size": 11, "text-anchor": "end", fill: F_ }, "Orange = IFS 0,25° (" + D.korning + ")"); } } }
   // 2 m-varden
   const td2 = daggpunktK(M.yta[1][t], M.yta[2][t]);
   if (isFinite(t2)) g("circle", { cx: xT(t2, ps / 100), cy: yM, r: 3.2, fill: "#dc2626" });
@@ -3879,6 +3910,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
     $("skewHodo").addEventListener("click", e => { visaHodo = !visaHodo; lagra("mt:visaHodo", visaHodo ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaHodo)); if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); else ritaSkewT(); });   // 4/12: hämtar vinden på alla nivåer
     $("skewLyft").setAttribute("aria-pressed", String(visaLyft));
     $("skewLyft").addEventListener("click", e => { visaLyft = !visaLyft; lagra("mt:visaLyft", visaLyft ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaLyft)); ritaSkewT(); });
+    $("skewIFS").setAttribute("aria-pressed", String(SKIFS.pa));   // 8/12: IFS i skew-T
+    $("skewIFS").addEventListener("click", e => { SKIFS.pa = !SKIFS.pa; lagra("mt:skewIFS", SKIFS.pa ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(SKIFS.pa)); if (skewT !== null) ritaSkewT(); });
     $("skewKarta").addEventListener("click", () => document.querySelector(".kartpanel").scrollIntoView({ behavior: "smooth", block: "start" }));
     sv.addEventListener("dblclick", skewNollstall);
     sv.addEventListener("wheel", ev => { if (!SKZ.geo) return; ev.preventDefault(); const [mx, my] = vb(ev); skewZooma(ev.deltaY < 0 ? 1.25 : 0.8, mx, my); }, { passive: false });
