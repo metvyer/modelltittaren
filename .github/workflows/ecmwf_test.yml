@@ -1,0 +1,18 @@
+# Engångstest (8/12, Jakob): vad ger det personliga ECMWF-kontot? Körs bara för hand (Actions -> ECMWF-test -> Run workflow).
+name: ECMWF-test
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ecmwf-api-client
+      - run: python verktyg/ecmwf_test.py
+        env:
+          ECMWF_NYCKEL: ${{ secrets.ECMWF_NYCKEL }}
+          ECMWF_EPOST: ${{ secrets.ECMWF_EPOST }}
