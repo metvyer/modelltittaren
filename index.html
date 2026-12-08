@@ -764,7 +764,7 @@ pre.taf[hidden] { display: none; }
     <div class="falt ejFav"><label for="pKombo">Kombinera</label><select id="pKombo" title="Kombinerad sannolikhet: villkoren räknas per medlem och timme – en medlem räknas om allt är uppfyllt samtidigt någon gång i perioden"></select></div>
     <div class="falt" id="pKomboAFalt" hidden><label for="pKomboA" id="pKomboAEt">A</label><input id="pKomboA" class="koord" inputmode="decimal"></div>
     <div class="falt" id="pKomboBFalt" hidden><label for="pKomboB" id="pKomboBEt">B</label><input id="pKomboB" class="koord" inputmode="decimal"></div>
-    <div class="falt"><label for="pMedl">Medlemmar</label><select id="pMedl" title="Vilka ensemblemedlemmar som räknas. 0–14 är den senaste körningen, 15–29 är samma medlemmar ur körningen 3 h tidigare. Skiljer sig nya och gamla mycket har modellen hoppat mellan körningarna. Med 15 medlemmar går sannolikheten i steg om ca 7 %."><option value="alla">Alla 30</option><option value="nya">15 nya (0–14)</option><option value="gamla">15 gamla (15–29, förra körningen)</option></select></div>
+    <div class="falt"><label for="pMedl">Medlemmar</label><select id="pMedl" title="Vilka ensemblemedlemmar som räknas. 0–14 är de nyaste (MEPS kör 5 medlemmar i timmen, så de kommer från de 3 senaste timkörningarna), 15–29 är samma medlemmar 3 h tidigare. Skiljer sig nya och gamla mycket har modellen hoppat mellan körningarna. Med 15 medlemmar går sannolikheten i steg om ca 7 %."><option value="alla">Alla 30</option><option value="nya">15 nya (0–14)</option><option value="gamla">15 gamla (15–29, förra körningen)</option></select></div>
     <div class="falt"><label for="pVisa">Visa</label><select id="pVisa" title="Sannolikhet över tröskeln, eller värdet självt: medel/högsta/lägsta av medlemmarna eller en enskild medlem"></select></div>
     <div class="falt ejKombo ejFav"><label for="pTrosk" id="pTroskEtikett">Tröskel</label><div class="rad"><input id="pTrosk" class="koord" inputmode="decimal"><span id="pEnhet" class="enhet"></span></div></div>
     <div class="falt ejFav ejKombo" id="pChipsFalt"><label id="pChipsEtikett">Snabbval</label><div class="chips" id="pChips"></div></div>
@@ -2495,7 +2495,9 @@ async function riskHamta() {
   const st = $("riskStatus");
   try {
     while (upptagen) await new Promise(r => setTimeout(r, 1000));
-    const ens = P.dtg || await sokEnsKorning(); if (!ens) throw new Error("ingen ensemblekörning hittad");
+    let ens = P.dtg || await sokEnsKorning(); if (!ens) throw new Error("ingen ensemblekörning hittad");
+    // 8/12: timfilen har bara grundfälten - riskraderna behöver sikt/molnbas m.m. -> närmast äldre 3-timmarskörning
+    if (arTim(ens) && riskRaderNu().some(r => !r.tom && RISK_RADER[r.k][5].some(v => !TIMFIL_V.has(v)))) ens = treTim(ens);
     const nyckel = ens + ":" + M.iy + ":" + M.ix;
     if (RISKD.nyckel !== nyckel) RISKD = { nyckel, d: {}, ensDtg: ens, fel: "" };
     const beh = new Set(); for (const r of riskRaderNu()) if (!r.tom) RISK_RADER[r.k][5].forEach(v => beh.add(v));
@@ -3936,9 +3938,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261208-2015"></script>
+<script src="sannolikhet.js?v=20261208-2350"></script>
 <script src="kombo.js?v=20261208-2200"></script>
-<script src="smhitrosk.js?v=20261208-2200"></script>
+<script src="smhitrosk.js?v=20261208-2350"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
 <script src="taf.js?v=20261208-0855"></script>
 <script src="rita.js?v=20261121-1300"></script>

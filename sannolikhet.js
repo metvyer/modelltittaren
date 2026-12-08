@@ -6,7 +6,21 @@
 //  det som vaxer ar datamangden. Data sparas i webblasarens databas (IndexedDB): de tva senaste
 //  korningarna, hogst 2 GB / 20 % av webblasarens utrymme (minst anvant tas bort forst).
 // ===================================================================
-const ENS_FIL = dtg => "meps_lagged_6_h_subset_2_5km_" + dtg + ".ncml";
+// 8/12 (Jakob "Kör"): MEPS kör 5 medlemmar VARJE TIMME (kontrollen var 3:e). met.no lägger en eftersläpande fil med alla 30
+// medlemmar varje timme (meps_lagged_6_h_latest_..._<DTG>.nc, ca 1 h 50 min efter körtiden) - men bara med grundfälten
+// (TIMFIL_V). Subset-filen (ca 40 fält) kommer bara var 3:e timme. Samma medlemsordning i båda: index i (0-14) = medlem i:s
+// senaste körning, 15-29 = samma medlem 3 h tidigare (kontrollerat värde för värde mot arkivet 8/12) - så ENS_LAGG_H gäller.
+// Tidsaxeln börjar på filens timme. Körningar som inte är 00/03/.../21Z läses ur timfilen.
+const arTim = dtg => !!dtg && +String(dtg).slice(9, 11) % 3 !== 0;
+const ENS_FIL = dtg => arTim(dtg) ? "meps_lagged_6_h_latest_2_5km_" + dtg + ".nc" : "meps_lagged_6_h_subset_2_5km_" + dtg + ".ncml";
+const TIMFIL_V = new Set(["by", "nb", "sno", "tot", "dimma", "t2", "rh", "qff", "u10", "v10"]);
+// Finns allt som behövs nu (parametern eller kombinationens delar) i timfilen?
+function timOk() {
+  const K = typeof komboAktiv === "function" ? komboAktiv() : null;
+  const v = P.vOverride || (document.getElementById("pParam") || {}).value;
+  return K ? K.delar.every(d => TIMFIL_V.has(d)) : TIMFIL_V.has(v);
+}
+const treTim = dtg => dtgText(new Date(dtgDatum(dtg).getTime() - (+dtg.slice(9, 11) % 3) * 3600e3));   // närmast äldre 00/03/...
 const ENS_MEDL = 30, ENS_TIDER = 62, ENS_BIT = 13;
 // NYTT 19/11 kvall (testkorning G): medlem 15-29 i en ensemblefil = medlem 0-14 i filen 3 h tidigare (samma
 // ordning, samma varden vid samma giltighetstid). Bara 0-14 ar nya. Finns forra korningens omrade sparat
@@ -352,7 +366,7 @@ const P = { senast: null, ny: false, finns: new Set(), dtg: null, tid: [], omr: 
 // vid avbrott raderas alltsa inget). Over taket tas det minst nyligen anvanda omradet bort.
 // Taket = det lagsta av LAGER_MAX_MB och LAGER_ANDEL av det webblasaren tillater (annars LAGER_STD_MB).
 // Arbetsminne: hogst MINNE_MAX_MB; det som slapps ligger kvar pa disken och lases in igen vid behov.
-const SPARA_KORNINGAR = 2;
+const SPARA_KORNINGAR = 4;   // 8/12: 2 -> 4 (timfilerna: medlem 15-29 återanvänds från filen 3 h äldre)
 const LAGER_STD_MB = 500, LAGER_MAX_MB = 2048, LAGER_ANDEL = 0.2, MINNE_MAX_MB = 300;
 let lagerTak = LAGER_STD_MB * 1048576;
 async function bestamLagerTak() {
@@ -484,20 +498,24 @@ function zoomaTillOmrade(o) {
 
 // ---------- Korning ----------
 // Senaste kompletta ensemblekorning (letar bakat var 3:e timme, slutar vid den senast kanda).
-async function sokEnsKorning() {
-  const d = new Date(); d.setUTCMinutes(0, 0, 0); d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
+// 8/12: tim = true -> letar varje timme (timfilen, P.senastT); 00/03/... läses då ur subset-filen som vanligt.
+async function sokEnsKorning(tim) {
+  const d = new Date(); d.setUTCMinutes(0, 0, 0); if (!tim) d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
+  const steg = tim ? 1 : 3, kand = () => tim && P.senastT && (!P.senast || dtgDatum(P.senastT) > dtgDatum(P.senast)) ? P.senastT : P.senast;
   let kontakt = false;
-  for (let i = 0; i <= 6; i++) {
-    const dtg = dtgText(new Date(d.getTime() - i * 3 * 3600e3));
+  for (let i = 0; i <= 18 / steg; i++) {
+    const dtg = dtgText(new Date(d.getTime() - i * steg * 3600e3)), k = kand();
     if (arTrasig(dtg, "ens")) continue;   // 5/12: svarar inte just nu -> närmast äldre
-    if (P.senast && !arTrasig(P.senast, "ens") && dtgDatum(dtg) <= dtgDatum(P.senast)) return P.senast;
-    status("Letar senaste ensemblekörning " + dtg + " …");
-    if (await ensFinns(dtg)) { P.ny = !!P.senast && dtgDatum(dtg) > dtgDatum(P.senast); P.senast = dtg; lagra("mt:ensSenast", dtg); nyKorningInfo(); return dtg; }
+    if (k && !arTrasig(k, "ens") && dtgDatum(dtg) <= dtgDatum(k)) return k;
+    status("Letar senaste ensemblekörning " + dtg + (arTim(dtg) ? " (timfil)" : "") + " …");
+    if (await ensFinns(dtg)) { P.ny = !!k && dtgDatum(dtg) > dtgDatum(k);
+      if (arTim(dtg)) P.senastT = dtg; else { P.senast = dtg; lagra("mt:ensSenast", dtg); } nyKorningInfo(); return dtg; }
     if (P.svar.st !== 0) kontakt = true;
-    else if (!kontakt && i >= 1) break;   // tva forsok utan nagon kontakt alls -> servern nas inte, sluta leta
+    else if (!kontakt && i >= (tim ? 3 : 1)) break;   // tva forsok utan nagon kontakt alls -> servern nas inte, sluta leta (8/12: timfil: fyra - en fil som inte finns an svarar utan CORS = "ingen kontakt")
   }
-  if (!P.senast && !kontakt) throw new Error(varforEj(""));
-  return arTrasig(P.senast, "ens") ? null : P.senast;
+  const k = kand();
+  if (!k && !kontakt) throw new Error(varforEj(""));
+  return arTrasig(k, "ens") ? null : k;
 }
 // Finns korningen komplett pa servern? Svaret sparas under besoket.
 const ENS_KOLL_S = 12;
@@ -527,11 +545,15 @@ function bytKorning(nyDtg) {
   P.dtg = nyDtg; fyllTider(); $("pFran").value = kl(a); $("pTill").value = kl(b);
 }
 // Korningslistan: "senaste" plus korningarna det senaste dygnet (var 3:e timme).
+// 8/12: "färskast" = timfilen (varje timme) när parametern finns där, och timkörningarna det senaste dygnet.
 function korningsListaP() {
   const sel = $("pKorningVal"), val = sel.value || lasa("mt:pKorningVal") || "senaste";
-  const d = new Date(); d.setUTCMinutes(0, 0, 0); d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
-  sel.innerHTML = ""; sel.add(new Option("senaste", "senaste"));
-  for (let i = 0; i <= 8; i++) { const s = dtgText(new Date(d.getTime() - i * 3 * 3600e3)); sel.add(new Option(s, s)); }
+  const d = new Date(); d.setUTCMinutes(0, 0, 0);
+  sel.innerHTML = ""; sel.add(new Option("senaste (var 3:e timme)", "senaste")); sel.add(new Option("färskast (varje timme)", "tim"));
+  for (let i = 0; i <= 24; i++) { const s = dtgText(new Date(d.getTime() - i * 3600e3)); sel.add(new Option(s + (arTim(s) ? " · timfil" : ""), s)); }
+  sel.title = "senaste = körningarna 00, 03 … 21Z (alla fält, förhämtade = snabbast). färskast = met.no:s timfil, upp till 2 h nyare, " +
+    "men bara byvind, nederbörd, snöfall, total molnmängd, dimma, temperatur, fukt och tryck – andra fält tas då från senaste 3-timmarskörningen. " +
+    "Timfilen hämtas alltid direkt från met.no (inte förhämtad), så stora områden tar längre tid.";
   sel.value = val; if (!sel.value) sel.value = "senaste";
 }
 // Vilken korning ska anvandas nu? (hamtar listan over korningar fran servern vid behov)
@@ -539,13 +561,14 @@ async function aktivKorning() {
   const val = $("pKorningVal").value;
   // 6/12 (Jakob: Favoriter snurrar när thredds.met.no inte svarar): i Favoriter räcker den förhämtade körningen - fråga inte
   // thredds om den finns (det väntade i minuter och blockerade inläsningen av översikten)
-  if (fav && SVIDX && SVIDX.dtg && (val === "senaste" || val === SVIDX.dtg)) { if (P.dtg !== SVIDX.dtg) bytKorning(SVIDX.dtg); return SVIDX.dtg; }
-  if (val === "senaste") { const s = await sokEnsKorning();
+  if (fav && SVIDX && SVIDX.dtg && (val === "senaste" || val === "tim" || val === SVIDX.dtg)) { if (P.dtg !== SVIDX.dtg) bytKorning(SVIDX.dtg); return SVIDX.dtg; }
+  if (val === "senaste" || val === "tim") { const s = await sokEnsKorning(val === "tim" && timOk());
     // 5/12 (Jakob: Favoriter "står och tuggar"): sökningen tar en stund - har körningen valts om under tiden (Favoriter sätter
     // den förhämtade körningen) ska svaret inte skriva över valet. Förut kunde en nyare körning än den förhämtade vinna, och
     // Favoriter väntade då för evigt på en översikt som inte finns för den körningen.
-    const nu = $("pKorningVal").value; if (nu !== "senaste") { if (P.dtg !== nu) bytKorning(nu); return nu; }
+    const nu = $("pKorningVal").value; if (nu !== val) { if (nu !== "senaste" && nu !== "tim") { if (P.dtg !== nu) bytKorning(nu); return nu; } return P.dtg; }
     if (s) bytKorning(s); return s; }
+  if (arTim(val) && !timOk()) throw new Error("Körningen " + val + " är en timfil – den har bara byvind, nederbörd, snöfall, total molnmängd, dimma, temperatur, fukt och tryck. Välj en körning 00, 03 … 21Z, eller \"färskast\".");
   if (!await ensFinns(val)) throw new Error(varforEj(val));
   bytKorning(val); return val;
 }
@@ -560,7 +583,9 @@ function fyllTider() {
   for (let i = 0; i < ENS_TIDER; i++) { f.add(new Option(tidText(i), i)); t.add(new Option(tidText(i), i)); }
   f.value = fv || "0"; t.value = tv || f.value;   // 21/11 natt: standard = en timme (perioden dras ut i tidslinjen)
   const k = $("pKorning"); k.textContent = P.dtg ? P.dtg + " (30 medlemmar, +0 till +" + (ENS_TIDER - 1) + " h) " : "–";
-  if (P.dtg && $("pKorningVal").value !== "senaste") k.insertAdjacentHTML("beforeend", '<span class="vald">– vald körning</span>');
+  if (P.dtg && arTim(P.dtg)) k.insertAdjacentHTML("beforeend", '<span class="dim">– timfil (grundfälten) </span>');
+  else if (P.dtg && $("pKorningVal").value === "tim" && !timOk()) k.insertAdjacentHTML("beforeend", '<span class="dim">– fältet finns bara var 3:e timme </span>');
+  if (P.dtg && !["senaste", "tim"].includes($("pKorningVal").value)) k.insertAdjacentHTML("beforeend", '<span class="vald">– vald körning</span>');
   else if (P.dtg && P.ny) k.insertAdjacentHTML("beforeend", '<span class="ny">– NY KÖRNING</span>');
 }
 
@@ -1594,6 +1619,7 @@ function probTips(e) {
 const METEO_TAK = { by: null, nb: null, sikt: 10000, bas: 5000, lag: 8, medel: 8, hog: 8, tot: 8, dimma: 100, noll: 10000 };   // y-axelns tak (m / ft) for sikt och bas
 const meteoCache = new Map();
 async function meteoHamta(dtg, v, iy, ix) {
+  if (arTim(dtg) && !TIMFIL_V.has(v)) throw new Error(PPARAM[v].namn.split(",")[0] + " finns inte i timfilen " + dtg.slice(9, 12) + " – välj körning 00, 03 … 21Z");
   const k = [dtg, v, iy, ix].join(":"); if (meteoCache.has(k)) return meteoCache.get(k);
   const pa = PPARAM[v];
   const fraga = enc(pa.var + "[0:1:" + (ENS_TIDER - 1) + "][0][0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
@@ -2282,7 +2308,7 @@ function bytLage(nytt) {
   for (const k of ["sannolikhet", "medel", "max", "min", "m0rang"]) vs.add(new Option(VISA_NAMN[k], k));
   // NYTT 19/11 kvall: 0-14 ar nya i korningen, 15-29 ar samma som 0-14 i korningen 3 h tidigare
   const og = document.createElement("optgroup"); og.label = "Nya medlemmar (senaste 3 h)";
-  for (let m = 0; m < ENS_NYA; m++) og.appendChild(new Option("Medlem " + m + (m === 0 ? " (nyaste)" : ""), "m" + m));
+  for (let m = 0; m < ENS_NYA; m++) og.appendChild(new Option("Medlem " + m + (m === 0 ? " (kontroll)" : ""), "m" + m));
   const og2 = document.createElement("optgroup"); og2.label = "Från förra körningen (3 h äldre)";
   for (let m = ENS_NYA; m < ENS_MEDL; m++) og2.appendChild(new Option("Medlem " + m + " (= " + (m - ENS_NYA) + " i förra)", "m" + m));
   vs.append(og, og2);
@@ -2310,11 +2336,12 @@ function bytLage(nytt) {
   $("pStorlek").value = lasa("mt:pStorlek") || "150"; $("pUppl").value = lasa("mt:pUppl") || "2";
   P.senast = lasa("mt:ensSenast"); if (P.senast && Date.now() - dtgDatum(P.senast).getTime() > 864e5) P.senast = null;
   korningsListaP();
-  const kv = $("pKorningVal").value; P.dtg = kv === "senaste" ? P.senast : kv;
+  const kv = $("pKorningVal").value; P.dtg = kv === "senaste" ? P.senast : kv === "tim" ? null : kv;
   $("pKorningVal").addEventListener("change", async () => {
     lagra("mt:pKorningVal", $("pKorningVal").value); P.fragar = false;
     const kv = $("pKorningVal").value;
-    if (kv !== "senaste") bytKorning(kv);
+    if (kv === "tim") { P.dtg = null; fyllTider(); }   // 8/12: letas fram vid hämtningen
+    else if (kv !== "senaste") bytKorning(kv);
     else if (P.senast) bytKorning(P.senast);
     else { P.dtg = null; fyllTider(); }   // ingen kand senaste korning an - visa inte en gammal vald
     ritaOmrade(); await probVisa();

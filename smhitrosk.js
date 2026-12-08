@@ -75,8 +75,8 @@ function smhiTimmar(K, p) {
   for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
   if (K.smhi === "by") return slut;
   const s = Math.max(0, a - 24);
-  for (let t = s - (s % dt); t <= b; t += dt) if (t > 0) L.push(t);
-  for (const t of slut) { L.push(t); if (K.smhi === "sno") for (const w of [6, 12, 24]) if (t - w > 0) L.push(t - w); }
+  for (let t = s - (s % dt); t <= b; t += dt) if (t >= 0) L.push(t);
+  for (const t of slut) { L.push(t); if (K.smhi === "sno") for (const w of [6, 12, 24]) L.push(Math.max(0, t - w)); }
   return [...new Set(L)].sort((x, y) => x - y);
 }
 const VT_MAX_MB = 150;
@@ -87,8 +87,8 @@ async function smhiOmrade(o, K, niva) {
   let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
   const dt = +$("pDt").value || 1, slut = []; for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
   const traff = [new Uint8Array(N), new Uint8Array(N), new Uint8Array(N)], harData = new Uint8Array(ENS_MEDL);
-  const hamta = async (p, t) => { if (t <= 0 && PPARAM[p].agg === "summa") return 0;   // ackumulerat vid +0 = 0
-    const d = await timData({ ...o, v: p }, t); if (!d) P.komboSakn = { p, t, s: o.s }; return d; };
+  // fönster som börjar före +0 räknas från +0 (äldre medlemmar i den eftersläpande filen har redan ackumulerat vid +0)
+  const hamta = async (p, t) => { t = Math.max(0, t); const d = await timData({ ...o, v: p }, t); if (!d) P.komboSakn = { p, t, s: o.s }; return d; };
   // tröskel per grupp och nivå i lagringsenheten
   const tr = {}; for (const g of [1, 2, 3]) tr[g] = T.niv[g].map(x => Array.isArray(x) ? x[0] : x * KT);
   if (typ === "by") {
@@ -98,10 +98,10 @@ async function smhiOmrade(o, K, niva) {
         const w = d[i] * pa.steg; for (let l = 0; l < 3; l++) if (w >= tr[g][l] - 0.05) traff[l][i] = 1; } }
   } else if (typ === "sno") {
     const pa = PPARAM.sno, ms = SAKN[pa.bitar];
-    for (const t of slut) { const dB = await hamta("sno", t); if (dB === null) return null; if (dB === 0) continue;
+    for (const t of slut) { const dB = await hamta("sno", t); if (!dB) return null;
       for (let l = 0; l < 3; l++) {
         // fönstret för nivån l (alla grupper har samma timmar för en nivå)
-        const w = T.niv[1][l][1], dA = await hamta("sno", t - w); if (dA === null) return null;
+        const w = T.niv[1][l][1], dA = await hamta("sno", t - w); if (!dA) return null;
         for (let i = 0; i < N; i++) { if (dB[i] === ms || (dA && dA[i] === ms)) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
           if (Math.max(0, dB[i] - (dA ? dA[i] : 0)) * pa.steg >= tr[g][l] - 0.05) traff[l][i] = 1; }
       }
@@ -113,17 +113,17 @@ async function smhiOmrade(o, K, niva) {
     const Q = new Map();   // t -> kvalificerad ackumulerad snö (tiondels mm, Uint16)
     let fore = null, foreQ = null;
     for (const t of tider) {
-      const s = await hamta("sno", t); if (s === null) return null;
-      const u = t > 0 ? await hamta("u10", t) : null, v = t > 0 ? await hamta("v10", t) : null; if (t > 0 && (!u || !v)) return null;
+      const s = await hamta("sno", t); if (!s) return null;
+      const forst = fore === null, u = forst ? null : await hamta("u10", t), v = forst ? null : await hamta("v10", t); if (!forst && (!u || !v)) return null;
       const q = new Uint16Array(N);
-      if (fore !== null && s) for (let i = 0; i < N; i++) {
+      if (!forst) for (let i = 0; i < N; i++) {
         let inc = 0;
-        if (s[i] !== ms && (!fore || fore[i] !== ms) && u[i] !== mu && v[i] !== mu) { harData[(i / n) | 0] = 1;
+        if (s[i] !== ms && fore[i] !== ms && u[i] !== mu && v[i] !== mu) { harData[(i / n) | 0] = 1;
           const sp = Math.hypot(u[i] * PPARAM.u10.steg, v[i] * PPARAM.v10.steg);
-          if (sp >= VT_MEDELVIND) inc = Math.max(0, s[i] - (fore ? fore[i] : 0)); }
+          if (sp >= VT_MEDELVIND) inc = Math.max(0, s[i] - fore[i]); }
         q[i] = Math.min(65535, foreQ[i] + inc);
       }
-      Q.set(t, q); fore = s || 0; foreQ = q;
+      Q.set(t, q); fore = s; foreQ = q;
       for (const k of [...Q.keys()]) if (k < t - W) Q.delete(k);
       if (t >= a && t <= b && (t % dt === 0 || t === b)) {
         let k0 = Infinity; for (const k of Q.keys()) if (k >= t - W && k < k0) k0 = k;   // äldsta tiden inom 24 h
