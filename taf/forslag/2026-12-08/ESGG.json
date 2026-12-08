@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-08",
+ "utfardad": "080500Z",
+ "korning": "20261208T00Z",
+ "taf": "TAF ESGG 080500Z 0806/0815 33008KT CAVOK BECMG 0812/0814 31004KT",
+ "motivering": "Gårdagens dimma och duggregn med VV003 försvann vid 22Z när fronten passerade och vinden vred till nordväst; sedan dess har Landvetter haft CAVOK och torrare luft (daggpunkt -2 °C). Ensemblen ger klart väder hela dagen med 0 % risk för låga moln och endast 3 % risk för sikt under 5000 m kl 06Z, samt nordvästlig vind 5 kt som mojnar till 2–3 kt mot 15Z. Observerad vind ligger något högre än modellen (8–10 kt), så jag har lagt grundvinden på 33008KT och låter den avta via BECMG på eftermiddagen. VViS-stationer i dalgångar runt Göteborg (Rya, Delsjön) visar hög relativ fuktighet vid minusgrader, men sikten är 20 km överallt och nordvästvinden blandar om på flygplatshöjd, så jag bedömer dimrisken på Landvetter som för låg för att ta med. Satelliten visar molnfritt över hela Västsverige och de låga molnen ligger kvar söder om Skåne. Största osäkerheten är lokal strålningsdimma i svackor vid soluppgången om vinden mojnar mer än väntat, men luften torkar upp."
+}
