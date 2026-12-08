@@ -361,6 +361,12 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 .obsprognos.obs { background: rgba(31,41,55,.82); }
 .obskartstatus { position: absolute; left: 8px; top: 40px; z-index: 4; background: rgba(255,255,255,.92); color: #1f2937; font-size: 12px; padding: 4px 9px; border-radius: 5px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); border-left: 3px solid #f59e0b; max-width: 70%; }   /* 8/12: vad som hämtas */
 .obskartstatus.fel { border-left-color: #dc2626; }
+.globram { position: absolute; inset: 0; z-index: 6; background: #0a0c14; }   /* 8/12: Hela klotet */
+.globram canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.globrad { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; pointer-events: none; }
+.globrad > * { pointer-events: auto; } #globTid { background: rgba(31,41,55,.85); color: #fff; font-weight: 600; font-size: 13px; padding: 4px 9px; border-radius: 5px; }
+.globknappar button.sek { background: rgba(255,255,255,.92); }
+.globstatus { position: absolute; left: 8px; bottom: 8px; background: rgba(255,255,255,.92); color: #1f2937; font-size: 12px; padding: 4px 9px; border-radius: 5px; border-left: 3px solid #f59e0b; pointer-events: none; }
 body:not(.sat):not(.rad) .obskartstatus { display: none; }
 .obsnybild { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 6; background: #16a34a; color: #fff; font-weight: 800; font-size: 30px; padding: 14px 28px; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); text-align: center; cursor: pointer; border: 3px solid #fff; }
 .obsnybild small { display: block; font-size: 16px; font-weight: 600; margin-top: 4px; opacity: .95; }
@@ -686,6 +692,9 @@ pre.taf[hidden] { display: none; }
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
   <div class="obskartstatus" id="obsKartStatus" hidden></div>
+  <div class="globram" id="globRam" hidden><canvas id="globDuk"></canvas>
+    <div class="globrad"><span id="globTid"></span><span class="globknappar"><button type="button" class="sek liten" id="globNorden">Norden</button> <button type="button" class="sek liten" id="globHelaKn">Hela skivan</button> <button type="button" class="liten" id="globTillbaka">Tillbaka till kartan</button></span></div>
+    <div class="globstatus" id="globStatus" hidden></div></div>
   <div class="obsnybild" id="obsNyBild" hidden title="Klicka för att stänga"></div>
   <div class="kartlegend" id="kartLegend" hidden></div>
   </div>
@@ -856,7 +865,7 @@ pre.taf[hidden] { display: none; }
   </div>
   <div class="m0forkl" id="obsForkl"></div>
   <!-- 4/12: egen RGB ur MTG-rådata (satrgb.js) – prov -->
-  <div class="pkontroller" id="srRad"><button class="sek liten" id="srPa" aria-pressed="false" title="Egen RGB ur MTG FCI-rådata (alla 16 kanaler, timbilder) – blanda färgerna själv med spakar">Egen RGB (rådata) – prov</button></div>
+  <div class="pkontroller" id="srRad"><button class="sek liten" id="globPa" aria-pressed="false" title="Hela jordskivan sedd från satelliten över 0° (MTG/MSG) – samma bild, tid och loop. Dra = flytta, hjul/nyp = zooma, dubbelklick = hela skivan.">🌍 Hela klotet</button> <button class="sek liten" id="srPa" aria-pressed="false" title="Egen RGB ur MTG FCI-rådata (alla 16 kanaler, timbilder) – blanda färgerna själv med spakar">Egen RGB (rådata) – prov</button></div>
   <div id="srPanel" hidden>
     <div class="pkontroller"><div class="falt"><label for="srRecept">Recept</label><select id="srRecept"></select></div>
       <div class="falt"><label for="srTid">Scen</label><select id="srTid"></select></div>
@@ -3707,6 +3716,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261208-1140"></script>
+<script src="glob.js?v=20261208-1215"></script>
 <script src="bris.js?v=20261205-2310"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
