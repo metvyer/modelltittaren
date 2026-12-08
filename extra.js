@@ -38,7 +38,7 @@ async function extraHamtaEn(kalla, v, lat, lon) {
   let d = null; const la = lat.toFixed(4), lo = lon.toFixed(4);
   if (kalla === "aifs" || kalla === "ifs" || kalla === "nordic") {
     const url = kalla !== "nordic"
-      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=" + (kalla === "ifs" ? "ecmwf_ifs025" : "ecmwf_aifs025") + "&wind_speed_unit=kn&past_days=2&forecast_days=4&timeformat=unixtime"
+      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=" + (kalla === "ifs" ? "ecmwf_ifs025" : "ecmwf_aifs025") + "&wind_speed_unit=kn&past_days=2&forecast_days=15&timeformat=unixtime"   /* 8/12: 15 dygn */
       : "https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=metno_nordic&wind_speed_unit=kn&past_days=2&forecast_days=3&timeformat=unixtime";
     const j = await extraJson(url), H = j.hourly || {};
     const nycklar = Object.keys(H).filter(k => k === X.om || k.startsWith(X.om + "_member"));
@@ -143,8 +143,15 @@ function extraRita(svg, S, x, y, tipsTid) {
 }
 function extraForkl(S) { return S.length ? " " + S.map(s => s.namn + " = " + (s.band ? (s.k === "ifs" ? "blått" : "grönt") + " band 10–90 % + streckad median" : s.k === "nc" ? "orange linje (var 5:e min)" : "lila linje")).join(", ") + "." : ""; }
 
+// 8/12 (Jakob): varje nytt meteogram börjar med bara MEPS (andra källor glöms); knappen MEPS slår av/på ensemblen
+function extraNollstall() {
+  EXTRA_PA = {}; lagra("mt:meteoExtra", "{}"); P.meteoMeps = true;
+  for (const k of Object.keys(EXTRA_KALLOR)) { const b = $("pMeteoX_" + k); if (b) b.setAttribute("aria-pressed", "false"); }
+  const m = $("pMeteoX_meps"); if (m) m.setAttribute("aria-pressed", "true"); extraInfo({});
+}
 (function extraInit() {
   const rad = $("pMeteoExtra"); if (!rad) return;
+  const mb = $("pMeteoX_meps"); if (mb) mb.addEventListener("click", () => { P.meteoMeps = P.meteoMeps === false; mb.setAttribute("aria-pressed", String(P.meteoMeps !== false)); if (P.meteo) ritaMeteogram(); });
   for (const k of Object.keys(EXTRA_KALLOR)) {
     const b = $("pMeteoX_" + k); if (!b) continue; b.setAttribute("aria-pressed", String(!!EXTRA_PA[k]));
     b.addEventListener("click", () => { EXTRA_PA[k] = !EXTRA_PA[k]; b.setAttribute("aria-pressed", String(EXTRA_PA[k])); lagra("mt:meteoExtra", JSON.stringify(EXTRA_PA));
