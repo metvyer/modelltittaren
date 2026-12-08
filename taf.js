@@ -443,9 +443,11 @@ function tafRitaTabell() {
           // 7/12 (Jakob): egen hovringsruta (snabb, färgad) i stället för webbläsarens title
           td.dataset.icao = icao; td.dataset.t = t; td.dataset.k = k; td.dataset.txt = txt; td.dataset.rad = rad;
           // 7/12 (Jakob "Kör"): timmen skrivs i rutan där färgen byter (och i första rutan om TAF:en börjar inne i tabellen)
-          if ((kForra !== null && k !== kForra) || (kForra === null && t > A.t0)) { const sp = document.createElement("span"); sp.className = "byt" + (k === 1 ? " mork" : ""); sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
+          if (kForra !== null && k !== kForra) {   /* 8/12 (Jakob): ingen starttid i raderna */ const sp = document.createElement("span"); sp.className = "byt" + (k === 1 ? " mork" : ""); sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
           kForra = k;
-        } else kForra = null;
+        } else {   /* 8/12 (Jakob): sluttiden skrivs på linjen där TAF:en slutar (bara på siktraden) */
+          if (kForra !== null && rad === "sv") { const sp = document.createElement("span"); sp.className = "byt"; sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
+          kForra = null; }
         if (A.nu >= t && A.nu < t + 3600e3) td.classList.add("nu");
         if (new Date(t).getUTCHours() === 0) td.classList.add("dygn");
         tr.appendChild(td);
