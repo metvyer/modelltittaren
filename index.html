@@ -841,6 +841,7 @@ pre.taf[hidden] { display: none; }
   <div class="forklaring" id="pForkl"></div>
   <div class="meteo">
     <button class="sek liten" id="pMeteo" title="Hela körningen (+0 till +61 h) för vald parameter i den valda punkten">Meteogram här</button>
+    <button class="sek liten" id="pFrim" title="Frimärkskartor: alla 30 medlemmar som små kartor för vald parameter och period, med isobarer var 5 hPa (medlemmens lufttryck vid havsytan i slutet av perioden)">Frimärken</button>
     <span id="pMeteoInfo" class="dim"></span>
     <div id="pMeteoRuta" hidden><div class="meteohuvud"><b id="pMeteoTitel"></b><span><button class="sek liten" id="pMeteoStor" title="Lägg meteogrammet under allt annat, över hela sidans bredd – då syns hela körningen">⤢ Expandera</button> <button class="sek liten" id="pMeteoStang" title="Stäng meteogrammet">✕</button></span></div>
       <div class="meteovarn" id="pMeteoVarn" hidden></div>
@@ -3931,7 +3932,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261208-1610"></script>
+<script src="sannolikhet.js?v=20261208-2000"></script>
 <script src="kombo.js?v=20261201-1200"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
 <script src="taf.js?v=20261208-0855"></script>

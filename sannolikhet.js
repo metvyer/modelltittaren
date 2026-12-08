@@ -65,6 +65,8 @@ const PPARAM = {
   t2:    { namn: "Temperatur 2 m", var: "air_temperature_2m", enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -5, -10, -20], bitar: 8,
            tabell: trappSkala([[-50, 40, 1]]) },
   // 21/11 (matprov S): relativ fukt 2 m finns for alla 30 medlemmar - anvands for daggpunkten (rimfrost) i kombinationerna
+  // 8/12 (Jakob): lufttryck vid havsytan - bara för isobarerna i frimärkskartorna (dold i listan), 0,1 hPa i 16 bitar
+  qff:   { namn: "Lufttryck vid havsytan", var: "air_pressure_at_sea_level", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 1000, snabb: [], bitar: 16, steg: 0.1, dold: true },
   rh:    { namn: "Relativ fukt 2 m", var: "relative_humidity_2m", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 95, snabb: [70, 80, 90, 95, 100], bitar: 8, steg: 1 }
 };
 // NYTT 21/11 kvall: rutfargerna forstoras i canvasen (varje ruta = flera pixlar, utan utjamning) innan de blir
@@ -1312,6 +1314,7 @@ async function probVisa() {
   const kand = P.index.filter(e => e.dtg === P.dtg && e.v === v).sort((x, y) => y.s - x.s);
   const vis = []; let pmax = 0;
   for (const e of kand) { const r = await beraknaOmrade(e, pa, a, b, fran, trosk, lista); if (r) vis.push(r); }
+  P.senVis = { v, vis, a, b, fran, lista, dtg: P.dtg };   // 8/12: frimärkskartorna använder samma beräkning
   // 25/11 kvall: medlem 0 (och 15 = forra korningens 0) saknar sikt/molnbas i redan sparade omraden -> fyll ur det-filerna
   // en gang per korning/parameter/period och rita om (galler aven det som sparades i webblasaren fore rattningen)
   if ((v === "sikt" || v === "bas") && vis.length && !P.upptagen) { const u = new Set(vis.flatMap(r => r.utan || []));
@@ -2404,3 +2407,60 @@ function bytLage(nytt) {
   const forst = lasa("mt:lageVy");
   if (forst === "p") bytLage("p"); else if (forst === "taf") bytLage("taf"); else if (forst === "m0") bytLage("m0"); else if (forst === "sat" || forst === "rad" || forst === "exp" || forst === "brand" || forst === "led" || forst === "fall" || forst === "obsv" || forst === "klim" || forst === "ljus" || forst === "fjall" || forst === "rymd") bytLage(forst); else if (forst === "f" || !forst) bytLage("f");
 })();
+
+// ===================================================================
+//  FRIMÄRKSKARTOR (8/12, Jakob): alla 30 medlemmar som små kartor för vald parameter och period, med isobarer
+//  var 5 hPa (medlemmens eget lufttryck vid havsytan, slutet av perioden). Trycket hämtas en gång per timme och
+//  område (30 fält) på samma sätt som andra fält (P.vOverride) och sparas som vanligt.
+// ===================================================================
+const FRIM_ISO = 5;
+async function ensFrimVisa() {
+  const d = $("brisFrim"), rut = $("brisFrimRut"), rub = $("brisFrimRub"); if (!d) return;
+  if (typeof FRI !== "undefined") FRI.oppen = true; d.hidden = false; rut.innerHTML = "";
+  const S = P.senVis; if (!S || !S.vis || !S.vis.length || S.dtg !== P.dtg) { rub.textContent = "Inget fält att visa – hämta ett fält först (Hämta fält)."; return; }
+  const v = S.v, pa = PPARAM[v], r = S.vis.reduce((x, y) => (y.o.nx * y.o.ny > x.o.nx * x.o.ny ? y : x)), o = r.o, n = o.nx * o.ny;
+  rub.textContent = "Hämtar lufttrycket för isobarerna …";
+  // tryck vid periodens slut för samma område
+  let tryck = null; const T = S.b;
+  try {
+    const yta = e => Math.max(0, Math.min(e.x1, o.x1) - Math.max(e.x0, o.x0)) * Math.max(0, Math.min(e.y1, o.y1) - Math.max(e.y0, o.y0));
+    const hitta = () => P.index.filter(e => e.dtg === P.dtg && e.v === "qff" && e.tider.includes(T) && yta(e) >= 0.8 * (o.x1 - o.x0) * (o.y1 - o.y0)).sort((x, y) => yta(y) - yta(x))[0];
+    if (!hitta()) { for (let i = 0; i < 60 && P.upptagen; i++) await new Promise(q => setTimeout(q, 500));
+      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(false, true); } finally { P.vOverride = null; P.listaOverride = null; } }
+    const e = hitta(); if (e) { const oq = { ...e, ny: (e.y1 - e.y0) / e.s + 1, nx: (e.x1 - e.x0) / e.s + 1 }, dq = await timData(oq, T); if (dq) tryck = { o: oq, d: dq }; }
+  } catch (x) {}
+  if (d.hidden) return;   // stängd under tiden
+  // kustlinjer (samma som Bris-frimärkena)
+  if (!$("frimKustDef")) { const kk = ["kKust", "kKustEU"].flatMap(id => [...($(id) ? $(id).querySelectorAll("path") : [])]).filter(q => q.getAttribute("d"));
+    const ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"); sv.setAttribute("width", 0); sv.setAttribute("height", 0); sv.style.position = "absolute";
+    const g = document.createElementNS(ns, "g"); g.id = "frimKustDef";
+    for (const q of kk) { const pp = document.createElementNS(ns, "path"); pp.setAttribute("d", q.getAttribute("d")); pp.setAttribute("style", "fill:none;stroke:#64748b;stroke-width:0.8px;vector-effect:non-scaling-stroke"); g.appendChild(pp); }
+    const df = document.createElementNS(ns, "defs"); df.appendChild(g); sv.appendChild(df); document.body.appendChild(sv); }
+  const vbx = (o.x0 - o.s / 2) + " " + (KY - 1 - o.y1 - o.s / 2) + " " + (o.nx * o.s) + " " + (o.ny * o.s);
+  const farg = vfarg(v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
+  const kv = Math.max(1, Math.floor(8 / o.s));   // canvaspixlar per ruta
+  let html = "", antIso = 0;
+  for (let m = 0; m < ENS_MEDL; m++) {
+    const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const g = cv.getContext("2d"), im = g.createImageData(o.nx, o.ny);
+    let mx = -Infinity, mn = Infinity, har = false;
+    for (let iy = 0; iy < o.ny; iy++) for (let ix = 0; ix < o.nx; ix++) { const w = r.agg[m * n + iy * o.nx + ix]; if (!isFinite(w)) continue; har = true; if (w > mx) mx = w; if (w < mn) mn = w;
+      const k = vardeKlass(v, w); if (k < 0) continue; const q = ((o.ny - 1 - iy) * o.nx + ix) * 4, c = farg[k]; im.data[q] = c[0]; im.data[q + 1] = c[1]; im.data[q + 2] = c[2]; im.data[q + 3] = 230; }
+    g.putImageData(im, 0, 0);
+    let iso = "";
+    if (tryck) { const oq = tryck.o, nq = oq.nx * oq.ny, f0 = new Float32Array(nq); const ms = SAKN[16];
+      for (let j = 0; j < nq; j++) { const c = tryck.d[m * nq + j]; f0[j] = c === ms ? NaN : c * 0.1; }
+      const f = typeof qffJamna === "function" ? qffJamna(f0, oq) : f0; let a1 = Infinity, b1 = -Infinity; for (const w of f) if (isFinite(w)) { if (w < a1) a1 = w; if (w > b1) b1 = w; }
+      for (let w = Math.ceil(a1 / FRIM_ISO) * FRIM_ISO; w <= b1; w += FRIM_ISO) { const dd = isoSegment(f, oq, w); if (!dd) continue; antIso++;
+        iso += "<path d='" + dd + "' fill='none' stroke='" + (w < 1000 ? "#b91c1c" : "#1e293b") + "' stroke-width='" + (w % 20 === 0 ? 1.5 : 0.8) + "' vector-effect='non-scaling-stroke'/>"; } }
+    const ext = !har ? "ingen data" : pa.villkor === "<" ? "min " + fmtV(mn, pa) : "max " + fmtV(mx, pa);
+    html += "<figure class='frim'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><image href='" + skarpaRutor(cv) + "' x='" + (o.x0 - o.s / 2) + "' y='" + (KY - 1 - o.y1 - o.s / 2) + "' width='" + (o.nx * o.s) + "' height='" + (o.ny * o.s) + "' preserveAspectRatio='none'/>" +
+      "<use href='#frimKustDef'/>" + iso + "</svg><figcaption><b>" + (m === 0 ? "m0 ★" : "m" + m) + "</b> <span class='dim'>" + (m >= 15 ? "(" + dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)).slice(9, 12) + ") " : "") + ext + "</span></figcaption></figure>";
+  }
+  rut.innerHTML = html;
+  const per = S.a === S.b ? tidText(S.b) : tidText(S.a) + " – " + tidText(S.b);
+  rub.textContent = "MEPS-ensemblen, 30 medlemmar · " + pa.namn.split(",")[0] + " (" + (pa.agg === "summa" ? "summa" : pa.agg === "max" ? "högsta" : "lägsta") + " i perioden " + per + ") · " +
+    (tryck ? "isobarer var " + FRIM_ISO + " hPa vid " + tidText(T) + " (röda under 1000 hPa)" : "lufttrycket kunde inte hämtas – inga isobarer") + " · m15–29 = förra körningen";
+}
+const fmtV = (w, pa) => (pa.enhet === "m" && w >= 1000 ? (w / 1000).toFixed(w < 10000 ? 1 : 0).replace(".", ",") + " km" : (Math.abs(w) < 10 && pa.steg && pa.steg < 1 ? w.toFixed(1).replace(".", ",") : Math.round(w)) + " " + pa.enhet);
+(function ensFrimInit() { const b = $("pFrim"); if (b) b.addEventListener("click", ensFrimVisa);
+  const m = $("brisFrim"); if (m && m.parentNode !== document.body) document.body.appendChild(m); })();   // modalen ska synas i alla flikar
