@@ -164,6 +164,15 @@ const nbTypKlass = k => k === 0 || k === 1 ? "regn" : k === 2 ? "bland" : k === 
 const favNbTypPa = () => lasa("mt:favNbTyp") !== "av";
 // typkarta (medlem m) för ett område och perioden: 0 = ingen/okänd, 1 regn, 2 snö, 3 snöblandat, 4 underkylt
 async function nbTypGrid(o, lista, m) {
+  // 8/12 (Jakob "ja"): saknas medlem 0:s typ i körningen (det-körningen var inte klar vid förhämtningen) tas typen
+  // från förra körningens medlem 0 (finns i samma fil som medlem ENS_NYA, ENS_LAGG_H h äldre). Märks med .ers.
+  let ers = false;
+  if (m === 0) { try { const idx = await svIndex(); if (idx && idx.dtg === o.dtg && (idx.m0_saknas || []).includes("ptyp")) { m = ENS_NYA; ers = true; } } catch (e) {} }
+  // när medlem 0 fyllts i efteråt ligger den gamla filen (utan medlem 0) kvar i webbläsaren - släng den en gång och hämta om
+  if (ers) lagra("mt:typErs", o.dtg);
+  else if (m === 0 && lasa("mt:typErs") === o.dtg) { lagra("mt:typErs", ""); let b = false;
+    for (const e of [...P.index]) if (e.dtg === o.dtg && e.v === "ptKod") { taBortE(e); b = true; }
+    if (b) { await DB.put("index", P.index); P.typLaddat = null; return null; } }
   const n = o.ny * o.nx, vikt = new Float32Array(n * 5); let fanns = false;
   for (const t of lista) {
     let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...o, v: vv }, t); if (d) break; } if (!d) continue; fanns = true;
@@ -174,7 +183,7 @@ async function nbTypGrid(o, lista, m) {
   }
   if (!fanns) return null;
   const ut = new Uint8Array(n); for (let p = 0; p < n; p++) { let b = 0, bv = 0; for (let k = 1; k < 5; k++) if (vikt[p * 5 + k] > bv) { bv = vikt[p * 5 + k]; b = k; } ut[p] = b; }
-  return ut;
+  ut.ers = ers; return ut;
 }
 // laddar medlem 0:s typ för perioden i bakgrunden (förhämtat, samma filer som Typkarta MBR0) och ritar om
 async function favTypLadda(lista) {
@@ -1326,7 +1335,11 @@ async function probVisa() {
   if (typPa) { for (const [k, pal] of Object.entries(NB_TYPPAL)) typRgb[k] = pal.map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
     const tl = lista.filter(t => t >= Math.max(1, fran)); let saknas = false;
     for (const r of vis) { r.typ = await nbTypGrid(r.o, tl.length ? tl : lista, +visa.slice(1)); if (!r.typ) saknas = true; }
-    if (saknas) favTypLadda(tl.length ? tl : lista); }
+    if (saknas) favTypLadda(tl.length ? tl : lista);
+    // 8/12 (Jakob): tala om när typen inte finns (allt färgas då som regn) eller kommer från en äldre körning
+    const kb = $("kartBland"), hh = P.dtg.slice(9, 12), ff = dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)).slice(9, 12);
+    if (kb) { if (saknas) { kb.hidden = false; kb.textContent = "Nederbördstypen " + (P.typLaddar ? "hämtas" : "saknas") + " för " + hh + "-körningen – nederbörden färgas tills vidare som regn (grönt)."; }
+      else if (vis.some(r => r.typ && r.typ.ers)) { kb.hidden = false; kb.textContent = "Olika körningar! Nederbördstypen är från " + ff + "-körningens medlem 0 (" + ENS_LAGG_H + " h äldre) – " + hh + "-körningens typ finns inte än. Mängden är från " + hh + ". Byts automatiskt när den finns."; } } }
   let vext = null, ritade = 0;   // varde-lage: extremvardet i bilden (for sammanfattningen); ritade = antal fargade rutor
   for (const r of vis) {
     const { o, prob } = r, n = o.ny * o.nx;

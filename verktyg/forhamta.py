@@ -256,6 +256,22 @@ def stat_punkt(dtg, iy, ix):
     return stat if st == 200 else None
 
 
+def hamta_delad(url, pos, ny, nx, namn):
+    """8/12 (Jakob): hamta + dela svaret per punkt. Ett trasigt svar (thredds 502 mitt i, avklippt text) gav
+    IndexError i dela_par och hela forhamtningen kraschade 8/12 08:42Z. Nu: upp till 3 forsok, sedan None."""
+    for f in range(3):
+        st, txt = hamta(url, tidsgrans=300)
+        if st != 200:
+            print(f"  {namn}: svar {st}", flush=True)
+            return None
+        try:
+            return [dela_par(txt, j, i, ny, nx) for (j, i) in pos]
+        except (IndexError, ValueError) as e:
+            print(f"  {namn}: trasigt svar ({e}) - forsok {f + 1}/3, vantar 20 s", flush=True)
+            time.sleep(20)
+    return None
+
+
 def par_bitar(dtg, nt, rr, ks):
     """Varv 1 for en eller tva punkter i samma fragor. Lista (en per punkt) med bitar, eller None."""
     yx, pos = par_yx(rr)
@@ -272,12 +288,11 @@ def par_bitar(dtg, nt, rr, ks):
         v += [n + t3 + f"[{ks}:{VIND_DK}:{NIV - 1}]" + yx for n in ("x_wind_ml", "y_wind_ml")]
         v += [n + t3 + f"[0:{NTRYCK - 1}]" + yx for n in ("x_wind_pl", "y_wind_pl")]
         etikett = ".".join(["s", "b", f"c{ks}-{NIV - 1}", f"g0-{NTRYCK - 1}", f"i0-{NIS - 1}", f"u{ks}-{NIV - 1}", f"v0-{NTRYCK - 1}"])
-        st, txt = hamta(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), tidsgrans=300)
-        if st != 200:
-            print(f"  +{a}..+{b}: svar {st}", flush=True)
+        delar = hamta_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"+{a}..+{b}")
+        if delar is None:
             return None
-        for k, (j, i) in enumerate(pos):
-            ut[k].append([a, b, etikett, dela_par(txt, j, i, ny, nx)])
+        for k in range(len(pos)):
+            ut[k].append([a, b, etikett, delar[k]])
     return ut
 
 
@@ -293,12 +308,11 @@ def par_tq(dtg, nt, rr, ks):
         tt = f"[{a}:{b}]" if st == 1 else f"[{a}:{st}:{b}]"
         v = [n + tt + f"[{ks}:{NIV - 1}]" + yx for n in TQ_VAR]
         etikett = f"T{ks}-{NIV - 1}" + ("" if st == 1 else f".x{st}")
-        code, txt = hamta(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), tidsgrans=300)
-        if code != 200:
-            print(f"  T+q +{a}..+{b}: svar {code}", flush=True)
+        delar = hamta_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"T+q +{a}..+{b}")
+        if delar is None:
             return None
-        for k, (j, i) in enumerate(pos):
-            ut[k].append([a, b, etikett, dela_par(txt, j, i, ny, nx)])
+        for k in range(len(pos)):
+            ut[k].append([a, b, etikett, delar[k]])
     return ut
 
 
