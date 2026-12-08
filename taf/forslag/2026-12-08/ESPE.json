@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-08",
+ "utfardad": "080500Z",
+ "korning": "20261208T00Z",
+ "taf": "TAF ESPE 080500Z 0806/0815 31011KT 9999 SCT040 BKN060 TEMPO 0806/0810 32015G25KT PROB30 TEMPO 0806/0809 4000 -SHSN BECMG 0810/0812 31006KT FEW040",
+ "motivering": "Ensemblen har nordvästlig vind kring 11 kt på morgonen med byar 25–29 kt (30–50 % för byar över 25 kt), som avtar till 4–6 kt under eftermiddagen när molnen spricker upp. Observationerna stämmer väl: 31011KT och bara spridda moln kring 5400 ft, och Arvidsjaur har 6 m/s med byar 9 m/s. Riktningen i METAR ligger något västligare än i modellen, så jag har valt 310°. Eftersom byar räknas först när medelvinden når 15 kt har jag en TEMPO 32015G25KT under förmiddagen för att täcka en starkare byig period utan AMD. Snörisken är liten (högst 7 %), men radarn visar enstaka ekon i inlandet, därför PROB30 TEMPO 4000 -SHSN i början. Alla moln ligger över 2800 ft i ensemblen, så taket blir inte avgörande. Största osäkerheten är hur snabbt vinden avtar och om det blir byar över 25 kt på morgonen."
+}

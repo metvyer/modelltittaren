@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-08",
+ "utfardad": "080500Z",
+ "korning": "20261208T00Z",
+ "taf": "TAF ESDF 080500Z 0806/0815 32009KT 9999 FEW030 PROB30 TEMPO 0806/0809 BKN013",
+ "motivering": "Ensemblen är helt torr för Kallinge: nordvästlig vind 8–10 kt, inga låga moln, sikt över 7 km och daggpunkten sjunker mot −5 °C under dagen när torrare luft strömmar in. Observationerna stämmer bra just nu – efter nattens låga stratus (OVC003–005 och BR runt midnatt) har det klarnat till NCD och 32008KT, och VViS-stationerna runt Ronneby har 20 km sikt och torra vägar. Satellitbilden visar också att uppklarningen kommer norrifrån, medan molnen ligger kvar över södra Östersjön. Karlskrona och Utklippan har ändå heltäckande moln kring 1300–1400 ft, så under de första timmarna finns en risk att ett molnflak når flygplatsen med den nordvästliga vinden; det har fått PROB30 TEMPO BKN013, valt i intervallet 1000–1499 ft så att ett tak på 1000–1400 ft inte kräver AMD. Byarna i ensemblen (upp mot 25 kt) gäller vid medelvind under 15 kt och påverkar inte ändringskriterierna, så de har inte tagits med. Största osäkerheten är om stratusen från kusten driver in tidigt på morgonen."
+}
