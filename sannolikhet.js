@@ -187,6 +187,9 @@ async function favTypLadda(lista) {
 const BY_SKALOR = {
   flyg: { namn: "Flyg: från 25 kt, gräns 32 och 40", gr: [25, 28, 32, 36, 40, 45, 50], f: ["#fde68a", "#f59e0b", "#f0abfc", "#c026d3", "#3730a3", "#1e1b4b", "#000000"] },
   fin:  { namn: "Fin, från 10 kt", gr: [10, 15, 20, 25, 32, 35, 45, 50], f: VFARG_ALLA },
+  // 8/12 (Jakob): ofärgat under 20 kt, grått 20-32 (mörknar), rött 32-45 (mörknar), lila från 45
+  gra:  { namn: "Grå–röd–lila: från 20, gräns 32 och 45", gr: [20, 24, 28, 32, 36, 40, 45, 50, 55],
+          f: ["#e5e7eb", "#c4c8cf", "#9ca3af", "#fca5a5", "#ef4444", "#b91c1c", "#d8b4fe", "#a855f7", "#6b21a8"] },
 };
 const bySkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:bySkala") : null; return BY_SKALOR[k] ? k : "flyg"; };
 function bySkalaSatt() { const s = BY_SKALOR[bySkalaNamn()]; VKLASS.by = s.gr; VPAL.by = s.f; }
