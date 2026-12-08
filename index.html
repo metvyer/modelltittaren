@@ -359,6 +359,9 @@ body.p #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
 /* 21/11 kvall: prognosskylt + rod ram (radar met.no) och legend i kartan (sannolikhet, Karta m0) - fasta, foljer inte zoom */
 .obsprognos { position: absolute; left: 8px; top: 8px; z-index: 4; background: #dc2626; color: #fff; font-weight: 700; font-size: 13px; padding: 4px 9px; border-radius: 5px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
 .obsprognos.obs { background: rgba(31,41,55,.82); }
+.obskartstatus { position: absolute; left: 8px; top: 40px; z-index: 4; background: rgba(255,255,255,.92); color: #1f2937; font-size: 12px; padding: 4px 9px; border-radius: 5px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.25); border-left: 3px solid #f59e0b; max-width: 70%; }   /* 8/12: vad som hämtas */
+.obskartstatus.fel { border-left-color: #dc2626; }
+body:not(.sat):not(.rad) .obskartstatus { display: none; }
 .obsnybild { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 6; background: #16a34a; color: #fff; font-weight: 800; font-size: 30px; padding: 14px 28px; border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.35); text-align: center; cursor: pointer; border: 3px solid #fff; }
 .obsnybild small { display: block; font-size: 16px; font-weight: 600; margin-top: 4px; opacity: .95; }
 .obsnybild.in { animation: obsny .5s ease-out; } .obsnybild.ut { opacity: 0; transition: opacity .6s; }
@@ -430,7 +433,7 @@ body.bris #kartLadd { display: none; }
 @media (max-width: 860px) { body.p .arbete, body.m0 .arbete { grid-template-columns: minmax(0, 1fr); } }
 #vyP[hidden], #vyTH[hidden] { display: none; }
 body:not(.sat) #srRad, body:not(.sat) #srPanel { display: none !important; }
-body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt { display: none !important; }
+body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt, body.sat.srpa #obsKartStatus { display: none !important; }
 .srfarg { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .srrad { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .srtal { display: inline-flex; align-items: center; gap: 2px; } .srtal input { width: 72px; text-align: right; } .srtal button { padding: 2px 6px; min-width: 0; }
@@ -682,6 +685,7 @@ pre.taf[hidden] { display: none; }
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
+  <div class="obskartstatus" id="obsKartStatus" hidden></div>
   <div class="obsnybild" id="obsNyBild" hidden title="Klicka för att stänga"></div>
   <div class="kartlegend" id="kartLegend" hidden></div>
   </div>
@@ -3702,12 +3706,12 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261207-1310"></script>
+<script src="obs.js?v=20261208-1110"></script>
 <script src="bris.js?v=20261205-2310"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261206-0925"></script>
-<script src="satrgb.js?v=20261204-1455"></script>
+<script src="satrgb.js?v=20261208-1100"></script>
 <script src="hav.js?v=20261205-2310"></script>
 <script src="kartmeny.js?v=20261204-2030"></script>
 <script src="ljus.js?v=20261203-1430"></script>

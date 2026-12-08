@@ -11,24 +11,24 @@ const SR_KN = { vis04: "VIS 0,44", vis05: "VIS 0,51", vis06: "VIS 0,64", vis08: 
 // recept ur EUMETSAT:s receptbok (RGB_recipes.pdf): [uttryck, min, max, gamma] per färg; min > max = inverterad skala.
 // Natt = bara IR. Dag = synliga kanaler (reflektans i %, korrigerad för solhöjden).
 const SR_RECEPT = {
-  natt: { namn: "Nattmikrofysik – mellersta breddgrader", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 10, 1], ["ir105", 243, 293, 1]],
+  natt: { fardig: "fog", ungef: true, namn: "Nattmikrofysik – mellersta breddgrader", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 10, 1], ["ir105", 243, 293, 1]],
     txt: "Natt: <b>dimma och låga moln</b> ljust gröngula/vattenblå, tunna höga moln mörkblå, tjocka höga moln röda/bruna, klar mark rosa–grå. Receptboken: vid kalla vintersituationer på höga breddgrader är 24-timmars mikrofysik ofta bättre." },
   nattT: { namn: "Nattmikrofysik – tropikerna", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 5, 1], ["ir105", 273, 300, 1]], txt: "Tropikversionen (varmare låga moln)." },
   mik24: { namn: "24-timmars mikrofysik", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 6, 1.2], ["ir105", 248, 303, 1]], txt: "Dygnet runt (bara IR). Låga moln och dimma ljust gröngrå, höga tjocka moln röda, tunn cirrus mörkblå/svart. Bra vid kyla på höga breddgrader." },
-  airm: { namn: "Airmass – mellersta breddgrader", f: [["wv63-wv73", -25, 0, 1], ["ir97-ir105", -40, 5, 1], ["wv63", 243, 208, 1]], txt: "Luftmassor och jetströmmar: varm, fuktig tropisk luft grön, kall polar luft lila/blå, torr nedsjunkande stratosfärisk luft (PV-anomalier) röd/orange." },
+  airm: { fardig: "msg_airm", namn: "Airmass – mellersta breddgrader", f: [["wv63-wv73", -25, 0, 1], ["ir97-ir105", -40, 5, 1], ["wv63", 243, 208, 1]], txt: "Luftmassor och jetströmmar: varm, fuktig tropisk luft grön, kall polar luft lila/blå, torr nedsjunkande stratosfärisk luft (PV-anomalier) röd/orange." },
   airmT: { namn: "Airmass – tropikerna", f: [["wv63-ir105", -25, 5, 1], ["ir97-ir105", -30, 25, 1], ["wv63", 243, 190, 1]], txt: "Tropikversionen." },
-  dust: { namn: "Dust (stoft)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 15, 2.5], ["ir105", 261, 289, 1]], txt: "Stoft magenta/rosa, tjocka höga moln röda/bruna, låga moln ljust lila." },
-  ash: { namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
-  storm: { namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 60, 0.5], ["nir16-vis06", -75, 25, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
+  dust: { fardig: "dust", namn: "Dust (stoft)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 15, 2.5], ["ir105", 261, 289, 1]], txt: "Stoft magenta/rosa, tjocka höga moln röda/bruna, låga moln ljust lila." },
+  ash: { fardig: "msg_ash", namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
+  storm: { fardig: "msg_conv", namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 60, 0.5], ["nir16-vis06", -75, 25, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
   stormT: { namn: "Severe Storms – tropikerna (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 75, 0.33], ["nir16-vis06", -75, 25, 1]], txt: "Tropikversionen." },
-  dagmik: { namn: "Day Microphysics (dag)", f: [["vis08", 0, 100, 1], ["r38", 0, 60, 2.5], ["ir105", 203, 323, 1]], txt: "Dag: molnens mikrofysik. Vattenmoln med små droppar (dimma, stratus) ljust rosa/vita, stora droppar rosa, ismoln röda; snö röd/orange, mark grön/blå. IR 3,8 refl = solljusets del av 3,8 µm (den termiska delen bortdragen)." },
-  sno: { namn: "Snow (dag)", f: [["vis08", 0, 100, 1.7], ["nir16", 0, 70, 1.7], ["r38", 0, 30, 1.7]], txt: "Dag: snö och is röda/orange (snö reflekterar dåligt i 1,6 och 3,8 µm), vattenmoln vita/ljusblå, ismoln orange/röda, mark grön/brun. Bäst när solen står högt." },
-  natur: { namn: "Natural Colours (dag)", f: [["nir16", 0, 100, 1], ["vis08", 0, 100, 1], ["vis06", 0, 100, 1]], txt: "Dag: vattenmoln vita, ismoln och snö cyan, vegetation grön, öken/mark brun." },
+  dagmik: { fardig: "msg_dmik", namn: "Day Microphysics (dag)", f: [["vis08", 0, 100, 1], ["r38", 0, 60, 2.5], ["ir105", 203, 323, 1]], txt: "Dag: molnens mikrofysik. Vattenmoln med små droppar (dimma, stratus) ljust rosa/vita, stora droppar rosa, ismoln röda; snö röd/orange, mark grön/blå. IR 3,8 refl = solljusets del av 3,8 µm (den termiska delen bortdragen)." },
+  sno: { fardig: "snow", namn: "Snow (dag)", f: [["vis08", 0, 100, 1.7], ["nir16", 0, 70, 1.7], ["r38", 0, 30, 1.7]], txt: "Dag: snö och is röda/orange (snö reflekterar dåligt i 1,6 och 3,8 µm), vattenmoln vita/ljusblå, ismoln orange/röda, mark grön/brun. Bäst när solen står högt." },
+  natur: { fardig: "msg_nat", namn: "Natural Colours (dag)", f: [["nir16", 0, 100, 1], ["vis08", 0, 100, 1], ["vis06", 0, 100, 1]], txt: "Dag: vattenmoln vita, ismoln och snö cyan, vegetation grön, öken/mark brun." },
   moln: { namn: "Clouds (dag)", f: [["vis06", 0, 100, 1], ["vis08", 0, 100, 1], ["ir105", 323, 203, 1]], txt: "Dag: höga moln vita/blåvita, låga moln gula." },
-  fas: { namn: "Cloud Phase (dag)", f: [["nir16", 0, 50, 1], ["nir22", 0, 50, 1], ["vis06", 0, 100, 1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
-  typ: { namn: "Cloud Type (dag)", f: [["nir13", 0, 10, 1.5], ["vis06", 0, 80, 0.75], ["nir16", 0, 80, 1]], txt: "Dag: tunn cirrus röd/rosa (1,38 µm ser bara höga moln)." },
-  brand: { namn: "Fire Temperature", f: [["ir38", 273, 333, 0.4], ["nir22", 0, 100, 1], ["nir16", 0, 75, 1]], txt: "Bränder röda–gula–vita efter hur heta de är." },
-  sann: { namn: "Sanna färger (dag, utan Rayleighkorrektion)", f: [["vis06", 0, 110, 1.8], ["vis05", 0, 110, 1.8], ["vis04", 0, 110, 1.8]], txt: "Ungefärliga sanna färger. Receptboken använder Rayleighkorrektion och en styckvis linjär sträckning – här ersatt med gamma, så bilden blir lite disig och blåaktig." },
+  fas: { fardig: "cloudphase", namn: "Cloud Phase (dag)", f: [["nir16", 0, 50, 1], ["nir22", 0, 50, 1], ["vis06", 0, 100, 1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
+  typ: { fardig: "cloudtype", namn: "Cloud Type (dag)", f: [["nir13", 0, 10, 1.5], ["vis06", 0, 80, 0.75], ["nir16", 0, 80, 1]], txt: "Dag: tunn cirrus röd/rosa (1,38 µm ser bara höga moln)." },
+  brand: { fardig: "fire", namn: "Fire Temperature", f: [["ir38", 273, 333, 0.4], ["nir22", 0, 100, 1], ["nir16", 0, 75, 1]], txt: "Bränder röda–gula–vita efter hur heta de är." },
+  sann: { fardig: "truecolour", ungef: true, namn: "Sanna färger (dag, utan Rayleighkorrektion)", f: [["vis06", 0, 110, 1.8], ["vis05", 0, 110, 1.8], ["vis04", 0, 110, 1.8]], txt: "Ungefärliga sanna färger. Receptboken använder Rayleighkorrektion och en styckvis linjär sträckning – här ersatt med gamma, så bilden blir lite disig och blåaktig." },
   ir: { namn: "IR 10,5 – gråskala (kallt = vitt)", f: [["ir105", 300, 200, 1], ["ir105", 300, 200, 1], ["ir105", 300, 200, 1]], txt: "Ljustemperaturen i 10,5 µm: kalla molntoppar vita, varm mark mörk." },
   dim: { namn: "IR 10,5 − IR 3,8 – dimkanalen (natt)", f: [["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1]], txt: "Natt: vattenmoln (dimma, stratus) ljusa. Fungerar inte i dagsljus." }
 };
@@ -148,7 +148,7 @@ const srMina = () => { try { return JSON.parse(lasa("mt:srMina") || "{}"); } cat
 function srFyllRecept(val) {
   const rv = $("srRecept"); rv.textContent = "";
   const g1 = document.createElement("optgroup"); g1.label = "EUMETSAT:s recept";
-  for (const [k, R] of Object.entries(SR_RECEPT)) { const o = document.createElement("option"); o.value = k; o.textContent = R.namn; g1.appendChild(o); } rv.appendChild(g1);
+  for (const [k, R] of Object.entries(SR_RECEPT)) { const o = document.createElement("option"); o.value = k; o.textContent = R.namn + (R.fardig ? (R.ungef ? "  ◇ liknar färdig bild" : "  ◆ finns färdig") : ""); g1.appendChild(o); } rv.appendChild(g1);
   const M = srMina(); if (Object.keys(M).length) { const g2 = document.createElement("optgroup"); g2.label = "Mina recept";
     for (const k of Object.keys(M).sort()) { const o = document.createElement("option"); o.value = "mitt:" + k; o.textContent = k; g2.appendChild(o); } rv.appendChild(g2); }
   if (val) rv.value = val; $("srTaBort").hidden = !String(rv.value).startsWith("mitt:");
@@ -157,7 +157,9 @@ function srSattFarg(c, u, a, b, ga) { $("srF" + c).value = u; $("srU" + c).value
 function srRecept(id) {
   const R = id.startsWith("mitt:") ? srMina()[id.slice(5)] : SR_RECEPT[id]; if (!R) return;
   R.f.forEach(([u, a, b, ga], c) => srSattFarg(c, u, a, b, ga));
-  $("srReceptTxt").innerHTML = R.txt || ""; $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
+  // 8/12 (Jakob "Kör"): visa vilken färdig bild (fliken Satellit, listan Bild) receptet motsvarar - knapp byter dit
+  const FB = R.fardig && typeof OBS_SAT !== "undefined" && OBS_SAT[R.fardig];
+  $("srReceptTxt").innerHTML = (R.txt || "") + (FB ? "<br><i>" + (R.ungef ? "Liknar" : "Samma recept som") + " den färdiga bilden <b>" + FB.namn + "</b>" + (R.ungef ? " (inte exakt samma bearbetning)" : "") + ".</i> <button type='button' class='lank' data-fardig='" + R.fardig + "'>Visa den färdiga bilden</button>" : ""); $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
 }
 function srEtiketter() { for (let c = 0; c < 3; c++) { const e = srEnhet(c); $("srE1" + c).textContent = e; $("srE2" + c).textContent = e; } }
 async function srSlaPa(pa) {
@@ -181,6 +183,8 @@ async function srSlaPa(pa) {
   $("srFarger").innerHTML = h;
   srFyllRecept("natt");
   $("srRecept").addEventListener("change", e => srRecept(e.target.value));
+  $("srReceptTxt").addEventListener("click", e => { const b = e.target.closest("[data-fardig]"); if (!b) return;
+    srSlaPa(false); const sel = $("obsKalla"); if (sel) { sel.value = b.dataset.fardig; sel.dispatchEvent(new Event("change")); } });
   for (let c = 0; c < 3; c++) {
     $("srU" + c).addEventListener("change", e => { if (e.target.value === "egen") { $("srF" + c).focus(); return; } $("srF" + c).value = e.target.value; srEtiketter(); srOmrakna(c); });
     const ta = $("srF" + c), vaxa = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };

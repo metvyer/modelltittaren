@@ -24,6 +24,20 @@ const OBS_SAT = {
   fog:         { namn: "Dimma / låga moln RGB", lager: "mtg_fd:rgb_fog", fmt: "image/jpeg" },
   snow:        { namn: "Snö RGB (snö vs moln, dag)", lager: "mtg_fd:rgb_snow", fmt: "image/jpeg" },
   dust:        { namn: "Dust RGB (även molnfysik)", lager: "mtg_fd:rgb_dust", fmt: "image/jpeg" },
+  fire:        { namn: "Fire Temperature RGB (bränder)", lager: "mtg_fd:rgb_firetemperature", fmt: "image/jpeg" },
+  frp:         { namn: "Brandintensitet FRP (MW)", lager: "mtg_fd:frp", fmt: "image/png", genom: true },
+  // 8/12 (Jakob "Kör"): MSG (äldre Meteosat, fortfarande i drift) - hela klotet var 15:e min, grövre än MTG men
+  // har färdiga Airmass/Convection/Day Microphysics som MTG saknar. Snabbsvep = Europa var 5:e min.
+  msg_airm:  { grp: "msg", namn: "MSG: Airmass RGB", lager: "msg_fes:rgb_airmass", fmt: "image/jpeg", steg: 15 },
+  msg_conv:  { grp: "msg", namn: "MSG: Convection RGB (Severe Storms, dag)", lager: "msg_fes:rgb_convection", fmt: "image/jpeg", steg: 15 },
+  msg_dmik:  { grp: "msg", namn: "MSG: Day Microphysics RGB (dag)", lager: "msg_fes:rgb_microphysics", fmt: "image/jpeg", steg: 15 },
+  msg_nat:   { grp: "msg", namn: "MSG: Natural Colour RGB (dag)", lager: "msg_fes:rgb_natural", fmt: "image/jpeg", steg: 15 },
+  msg_natE:  { grp: "msg", namn: "MSG: Natural Colour förstärkt (dag)", lager: "msg_fes:rgb_naturalenhncd", fmt: "image/jpeg", steg: 15 },
+  msg_ash:   { grp: "msg", namn: "MSG: Ash RGB (aska, SO₂)", lager: "msg_fes:rgb_ash", fmt: "image/jpeg", steg: 15 },
+  msg_eview: { grp: "msg", namn: "MSG: E-View HRV (Europa, detaljerat)", lager: "msg_fes:rgb_eview", fmt: "image/jpeg", steg: 15 },
+  rss_dmik:  { grp: "rss", namn: "MSG snabbsvep: Day Microphysics (5 min)", lager: "msg_rss:rgb_microphysics_nrt", fmt: "image/jpeg", steg: 5 },
+  rss_nat:   { grp: "rss", namn: "MSG snabbsvep: Natural Colour (5 min)", lager: "msg_rss:rgb_natural_nrt", fmt: "image/jpeg", steg: 5 },
+  rss_natE:  { grp: "rss", namn: "MSG snabbsvep: Natural Colour förstärkt (5 min)", lager: "msg_rss:rgb_naturalenhncd_nrt", fmt: "image/jpeg", steg: 5 },
   h40b:        { namn: "Nederbörd (satellit + mikrovåg)", lager: "mtg_fd:h40b", fmt: "image/png", genom: true },
   li:          { namn: "Blixtar (LI, 5 min)", lager: "mtg_fd:li_afa", fmt: "image/png", genom: true, steg: 5 },
   // NYTT 1/12 (Jakob "Kör"): POLARA satelliter via NASA GIBS (fritt, CORS *). Passager = 6-minuters granuler från
@@ -56,17 +70,18 @@ const obsIso = t => new Date(t).toISOString().slice(0, 19) + "Z";
 
 // ---------------- tider ----------------
 // EUMETSAT: namnrymdens capabilities ger "start/slut/PT10M" per lager
-let obsEumCaps = { t: 0, tider: {} };
-async function obsEumTider() {
-  if (Date.now() - obsEumCaps.t < 90e3) return obsEumCaps.tider;
-  const r = await fetch(OBS_EUM + "mtg_fd/wms?service=WMS&version=1.3.0&request=GetCapabilities"), x = await r.text(), tider = {};
+const obsEumCaps = {};   // 8/12: per namnrymd (mtg_fd, msg_fes, msg_rss)
+async function obsEumTider(ns) {
+  ns = ns || "mtg_fd"; const c = obsEumCaps[ns]; if (c && Date.now() - c.t < 90e3) return c.tider;
+  obsStatus("Söker senaste bild hos EUMETSAT …");
+  const r = await fetch(OBS_EUM + ns + "/wms?service=WMS&version=1.3.0&request=GetCapabilities"), x = await r.text(), tider = {};
   // 21/11 kvall (prov M): forsta forekomsten av lagrets namn, och tidsdimensionen strax efter (stilnamn kan krocka)
-  for (const m of x.matchAll(/<Name>(?:mtg_fd:)?([a-z0-9_]+)<\/Name>/g)) {
-    const k = "mtg_fd:" + m[1]; if (k in tider) continue;
+  for (const m of x.matchAll(new RegExp("<Name>(?:" + ns + ":)?([a-z0-9_]+)</Name>", "g"))) {
+    const k = ns + ":" + m[1]; if (k in tider) continue;
     const d = x.slice(m.index, m.index + 6000).match(/<Dimension name="time"[^>]*>([^<]+)<\/Dimension>/); if (!d) continue;
     const del = d[1].trim().split(",").pop().split("/"); tider[k] = del.length >= 2 ? Date.parse(del[1]) : Date.parse(del[0]);
   }
-  obsEumCaps = { t: Date.now(), tider }; return tider;
+  obsEumCaps[ns] = { t: Date.now(), tider }; return tider;
 }
 // met.no: senaste filerna i katalogen (en fil var 5:e min, varje fil = analys + 23 prognossteg)
 let obsMetCat = { t: 0, filer: [] };
@@ -110,7 +125,8 @@ async function obsRamar() {
   if (OBS.lage === "sat" && OBS_SAT[OBS.sat] && OBS_SAT[OBS.sat].gibs) return polRamar(OBS_SAT[OBS.sat], n);   // 1/12: polära (polar.js)
   if (OBS.lage === "sat") {
     const L = OBS_SAT[OBS.sat], steg = (L.steg || 10) * 60e3, slut = await obsSatSlut(L);
-    const ramar = []; for (let k = n - 1; k >= 0; k--) { const t = slut - k * steg; ramar.push({ t, nyckel: L.lager + "|" + t, url: vy => obsWms(OBS_EUM + "wms", L.lager, L.fmt, t, vy) }); }
+    const nn = L.steg && !L.genom ? Math.max(1, Math.round(n * 10 / L.steg)) : n;   // 8/12: looplängden i tid (MSG 15 min, snabbsvep 5 min)
+    const ramar = []; for (let k = nn - 1; k >= 0; k--) { const t = slut - k * steg; ramar.push({ t, nyckel: L.lager + "|" + t, url: vy => obsWms(OBS_EUM + "wms", L.lager, L.fmt, t, vy) }); }
     return ramar;
   }
   if (OBS.rad === "smhi") {
@@ -128,7 +144,7 @@ async function obsRamar() {
 const obsSatSlutC = {};
 async function obsSatSlut(L) {
   const c = obsSatSlutC[L.lager]; if (c && Date.now() - c.k < 60e3) return c.t;
-  const tider = await obsEumTider(), steg = (L.steg || 10) * 60e3;
+  const tider = await obsEumTider(L.lager.split(":")[0]), steg = (L.steg || 10) * 60e3;
   let slut = tider[L.lager] || Math.floor((Date.now() - 30 * 60e3) / steg) * steg;
   for (let f = 0; f < 3 && slut + steg < Date.now(); f++) {
     try { const r = await fetch(OBS_EUM + "wms?service=WMS&version=1.3.0&request=GetMap&layers=" + L.lager + "&styles=&crs=EPSG:4326&bbox=58,15,60,18&width=8&height=8&format=image/png&time=" + obsIso(slut + steg));
@@ -284,7 +300,12 @@ const obsSen = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 
 // 1/12 kväll (Jakob): stapel som fylls på ca 10 s medan listan/bilderna hämtas, så man ser att man ska vänta
 function obsStatus(txt) {
   const s = $("obsStatus"); if (!s) return;
-  const pagar = /^(Hämtar|Bilder )/.test(txt); let t = s.querySelector(".obsStText"), b = s.querySelector(".obsStapel");
+  const pagar = /^(Hämtar|Bilder |Söker)/.test(txt);
+  // 8/12 (Jakob "Kör"): samma besked i en ruta i kartan medan något hämtas (försvinner när det är klart)
+  const ks = $("obsKartStatus");
+  if (ks) { const fel = /^Kunde inte/.test(txt); ks.hidden = !(OBS.lage && (pagar || fel)); ks.classList.toggle("fel", fel);
+    const namn = OBS.lage === "sat" ? (OBS_SAT[OBS.sat] || {}).namn : (OBS_RAD[OBS.rad] || {}).namn;
+    ks.textContent = (namn ? namn + ": " : "") + txt.replace(/^Bilder /, "hämtar bilder ") ; } let t = s.querySelector(".obsStText"), b = s.querySelector(".obsStapel");
   if (!t) { s.textContent = ""; t = document.createElement("span"); t.className = "obsStText"; b = document.createElement("span"); b.className = "obsStapel"; b.innerHTML = "<i></i>"; b.title = "Första bilderna kan ta upp till ca 10 s"; s.append(t, b); }
   t.textContent = txt;
   if (pagar && b.hidden !== false) { b.hidden = false; const i = b.firstChild; i.style.animation = "none"; void i.offsetWidth; i.style.animation = ""; }
@@ -305,7 +326,8 @@ async function obsLadda(nyLista) {
       const nyT = sistObs >= 0 ? ramar[sistObs].t : 0, forT = OBS.sistT && OBS.sistKalla === obsKallaNamn() ? OBS.sistT : 0;
       if (nyLista && forT && nyT > forT) obsNyBild(ramar[sistObs]);
       OBS.sistT = nyT; OBS.sistKalla = obsKallaNamn();
-      OBS.ramar = ramar; if (OBS.lage === "rad") obsFyllForkl(); if (!nyLista || varSist || OBS.i > ramar.length - 1) OBS.i = Math.max(0, sistObs);
+      OBS.ramar = ramar; if (OBS.lage === "rad") obsFyllForkl(); if (OBS.tillSenaste || !nyLista || varSist || OBS.i > ramar.length - 1) OBS.i = Math.max(0, sistObs);
+      OBS.tillSenaste = false;   // 8/12 (Jakob): efter varje byte visas senaste bilden
     }
     // ordning: den som visas forst, sedan nyast -> aldst, sist prognosen
     const ordn = [OBS.i, ...OBS.ramar.map((_, k) => k).filter(k => k !== OBS.i && !OBS.ramar[k].prognos).reverse(), ...OBS.ramar.map((_, k) => k).filter(k => k !== OBS.i && OBS.ramar[k].prognos)];
@@ -320,7 +342,7 @@ async function obsLadda(nyLista) {
         if (blixt) { const tl = Math.floor(r.t / 300e3) * 300e3, L = OBS_SAT.li;   // blixtar (LI) narmast fore bildens tid
           try { lager = [await obsHamtaRam({ nyckel: "li|" + tl, url: v => obsWms(OBS_EUM + "wms", L.lager, L.fmt, tl, v) }, vy)]; } catch (e) {} }
         let under = null;
-        if (UL && ulSlut) { const tu = Math.min(ulSlut, Math.floor(r.t / 600e3) * 600e3);
+        if (UL && ulSlut) { const us = (UL.steg || 10) * 60e3, tu = Math.min(ulSlut, Math.floor(r.t / us) * us);   /* 8/12: MSG var 15:e min */
           try { under = await obsHamtaRam({ nyckel: "u|" + UL.lager + "|" + tu, url: v => obsWms(OBS_EUM + "wms", UL.lager, UL.fmt, tu, v) }, vy); } catch (e) {} }
         if (gen !== OBS.gen) return;
         r.bild = { ...b, lager, under }; klara++;
@@ -391,7 +413,12 @@ function obsLage(nytt) {
 }
 function obsFyllVal() {
   const sel = $("obsKalla"), lista = OBS.lage === "sat" ? OBS_SAT : OBS_RAD; sel.textContent = "";
-  for (const k in lista) sel.add(new Option(lista[k].namn, k));
+  if (OBS.lage === "sat") {   // 8/12: grupper MTG / MSG / snabbsvep / polära
+    const G = [["mtg", "MTG (nyaste Meteosat, var 10:e min)"], ["msg", "MSG – äldre Meteosat, hela klotet var 15:e min"], ["rss", "MSG snabbsvep – Europa var 5:e min"], ["pol", "Polära (NASA)"]];
+    for (const [g, rub] of G) { const og = document.createElement("optgroup"); og.label = rub;
+      for (const k in lista) { const L = lista[k], lg = L.gibs ? "pol" : L.grp || "mtg"; if (lg === g) og.appendChild(new Option(L.namn, k)); }
+      if (og.children.length) sel.appendChild(og); }
+  } else for (const k in lista) sel.add(new Option(lista[k].namn, k));
   sel.value = OBS.lage === "sat" ? OBS.sat : OBS.rad;
   $("obsKallaEtikett").textContent = OBS.lage === "sat" ? "Bild (MTG/EUMETSAT, polära/NASA)" : "Radar";
   $("obsPrognosRad").hidden = !(OBS.lage === "rad" && OBS.rad === "metno");
@@ -409,8 +436,11 @@ function obsFyllForkl() {
   if ($("obsNyBild")) $("obsNyBild").addEventListener("click", e => { e.currentTarget.hidden = true; });
   if (!$("obsKalla")) return;
   const ls = $("obsLangd"); for (const [n, t] of OBS_LANGD) ls.add(new Option(t, n)); ls.value = OBS.langd;
-  $("obsKalla").addEventListener("change", e => { if (OBS.lage === "sat") OBS.sat = e.target.value; else OBS.rad = e.target.value; obsSpara(); obsFyllVal(); OBS.ramar = []; OBS.i = 0; obsLadda(true); });
-  ls.addEventListener("change", () => { OBS.langd = +ls.value; obsSpara(); obsLadda(true); });
+  // 8/12 (Jakob "Kör"): vid varje byte stängs loopen av och senaste bilden visas; byts produkten tas den gamla bilden bort direkt
+  const nyttVal = () => { obsSpela(false); OBS.tillSenaste = true; };
+  const tillSista = () => { obsSpela(false); OBS.i = Math.max(0, OBS.ramar.filter(r => !r.prognos).length - 1); };
+  $("obsKalla").addEventListener("change", e => { if (OBS.lage === "sat") OBS.sat = e.target.value; else OBS.rad = e.target.value; obsSpara(); obsFyllVal(); nyttVal(); OBS.ramar = []; OBS.i = 0; $("kObs").textContent = ""; obsPrognosSkylt(null); obsLadda(true); });
+  ls.addEventListener("change", () => { OBS.langd = +ls.value; obsSpara(); nyttVal(); obsLadda(true); });
   $("obsSpela").addEventListener("click", () => obsSpela());
   $("obsBak").addEventListener("click", () => obsStega(-1)); $("obsFram").addEventListener("click", () => obsStega(1));
   $("obsNu").addEventListener("click", () => { obsSpela(false); OBS.i = Math.max(0, OBS.ramar.filter(r => !r.prognos).length - 1); obsVisa(); });
@@ -418,9 +448,9 @@ function obsFyllForkl() {
   const knapp = (id, nyckel, efter) => { const b = $(id); b.setAttribute("aria-pressed", String(OBS[nyckel]));
     b.addEventListener("click", () => { OBS[nyckel] = !OBS[nyckel]; b.setAttribute("aria-pressed", String(OBS[nyckel])); obsSpara(); efter(); }); };
   knapp("obsAuto", "auto", obsAuto);
-  knapp("obsBlixt", "blixt", () => { for (const r of OBS.ramar) r.bild = null; obsLadda(false); });
-  knapp("obsPrognos", "prognos", () => obsLadda(true));
-  $("obsUnder").addEventListener("change", e => { OBS.under = e.target.value; obsSpara(); for (const r of OBS.ramar) r.bild = null; obsLadda(false); });
+  knapp("obsBlixt", "blixt", () => { tillSista(); for (const r of OBS.ramar) r.bild = null; obsLadda(false); });
+  knapp("obsPrognos", "prognos", () => { nyttVal(); obsLadda(true); });
+  $("obsUnder").addEventListener("change", e => { OBS.under = e.target.value; obsSpara(); tillSista(); for (const r of OBS.ramar) r.bild = null; obsLadda(false); });
   const fps = $("obsFps"), pau = $("obsPaus"); fps.value = OBS.sper; pau.value = OBS.paus;   /* 21/11 kvall: loopens fart och stopp pa sista bilden */
   fps.addEventListener("change", () => { OBS.sper = +fps.value; obsSpara(); });
   pau.addEventListener("change", () => { OBS.paus = +pau.value; obsSpara(); });
