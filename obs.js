@@ -24,6 +24,11 @@ const OBS_SAT = {
   fog:         { namn: "Dimma / låga moln RGB", lager: "mtg_fd:rgb_fog", fmt: "image/jpeg" },
   snow:        { namn: "Snö RGB (snö vs moln, dag)", lager: "mtg_fd:rgb_snow", fmt: "image/jpeg" },
   dust:        { namn: "Dust RGB (även molnfysik)", lager: "mtg_fd:rgb_dust", fmt: "image/jpeg" },
+  // 8/12 (Jakob "Kör"): 24-timmars mikrofysik finns inte färdig hos EUMETSAT och rådata < 1 h kräver annan licens.
+  // Dust RGB har samma kanaler (IR12,3-IR10,5, IR10,5-IR8,7) - färgerna räknas tillbaka till K och IR10,5 tas ur
+  // IR-bilden, sedan färgas om med MTG-receptet. Prov mot rådatascenen 8/12 06Z: fel ca 0,3 K (R, G), 1,3 K (B),
+  // ca 5 % av färgskalan i snitt; röd klipps under -4 K (Dust-bildens gräns, ca 5 % av punkterna).
+  mik24a:      { namn: "24-timmars mikrofysik (ungefärlig – omräknad ur Dust + IR 10,5)", lager: "mtg_fd:rgb_dust", fmt: "image/jpeg", hard: "mik24" },
   fire:        { namn: "Fire Temperature RGB (bränder)", lager: "mtg_fd:rgb_firetemperature", fmt: "image/jpeg" },
   frp:         { namn: "Brandintensitet FRP (MW)", lager: "mtg_fd:frp", fmt: "image/png", genom: true },
   // 8/12 (Jakob "Kör"): MSG (äldre Meteosat, fortfarande i drift) - hela klotet var 15:e min, grövre än MTG men
@@ -126,7 +131,8 @@ async function obsRamar() {
   if (OBS.lage === "sat") {
     const L = OBS_SAT[OBS.sat], steg = (L.steg || 10) * 60e3, slut = await obsSatSlut(L);
     const nn = L.steg && !L.genom ? Math.max(1, Math.round(n * 10 / L.steg)) : n;   // 8/12: looplängden i tid (MSG 15 min, snabbsvep 5 min)
-    const ramar = []; for (let k = nn - 1; k >= 0; k--) { const t = slut - k * steg; ramar.push({ t, nyckel: L.lager + "|" + t, url: vy => obsWms(OBS_EUM + "wms", L.lager, L.fmt, t, vy) }); }
+    const ramar = []; for (let k = nn - 1; k >= 0; k--) { const t = slut - k * steg; ramar.push({ t, nyckel: (L.hard || L.lager) + "|" + t, url: vy => obsWms(OBS_EUM + "wms", L.lager, L.fmt, t, vy),
+      url2: L.hard ? vy => obsWms(OBS_EUM + "wms", "mtg_fd:ir105_hrfi", "image/png", t, vy) : null }); }
     return ramar;
   }
   if (OBS.rad === "smhi") {
@@ -232,6 +238,21 @@ function obsLaddaBild(url) {
     im.onload = () => { clearTimeout(klockan); ok(im); }; im.onerror = byt;
     if (reserv && OBS_METNO_VIA_OSS) im.src = reserv; else { im.src = url; if (reserv) klockan = setTimeout(byt, 8000); } });
 }
+// 8/12: Dust RGB (jpeg) + IR 10,5 (grå png) -> 24-timmars mikrofysik med MTG-intervallen. Omvändningen mätt mot
+// rådata: Dust röd = -4..2 K linjärt, grön = 0..15 K gamma 2,5; IR-bildens grått = 698,7 - 2,3 * T.
+const OBS_M24 = (() => { const c = (v, lo, hi, ga) => Math.round(Math.pow(Math.min(1, Math.max(0, (v - lo) / (hi - lo))), 1 / ga) * 255);
+  const R = new Uint8Array(256), G = new Uint8Array(256), B = new Uint8Array(256);
+  for (let i = 0; i < 256; i++) { R[i] = c(-4 + i / 255 * 6, -7.1, 2.4, 1); G[i] = c(15 * Math.pow(i / 255, 2.5), 0.2, 5.2, 1.2); B[i] = c((698.7 - i) / 2.3, 247.8, 303.1, 1); }
+  return { R, G, B }; })();
+function obsMik24(dust, ir) {
+  const w = dust.naturalWidth, h = dust.naturalHeight, ca = document.createElement("canvas"); ca.width = w; ca.height = h;
+  const ga = ca.getContext("2d", { willReadFrequently: true }); ga.drawImage(dust, 0, 0); const A = ga.getImageData(0, 0, w, h);
+  const cb = document.createElement("canvas"); cb.width = w; cb.height = h; const gb = cb.getContext("2d", { willReadFrequently: true }); gb.drawImage(ir, 0, 0, w, h);
+  const Bd = gb.getImageData(0, 0, w, h).data, d = A.data;
+  for (let p = 0; p < d.length; p += 4) { if (Bd[p + 3] < 128) { d[p + 3] = 0; continue; }
+    d[p] = OBS_M24.R[d[p]]; d[p + 1] = OBS_M24.G[d[p + 1]]; d[p + 2] = OBS_M24.B[Bd[p]]; d[p + 3] = 255; }
+  ga.putImageData(A, 0, 0); ca.naturalWidth = w; ca.naturalHeight = h; return ca;
+}
 async function obsHamtaRam(r, vy) {
   const nyck = r.nyckel + "|" + vy.nyckel; if (OBS.cache.has(nyck)) return OBS.cache.get(nyck);
   const p = (async () => {
@@ -240,6 +261,9 @@ async function obsHamtaRam(r, vy) {
       const delar = r.urls(vy); c = null;
       for (const d of delar) { try { const im = await obsLaddaBild(d.url), ci = obsVrid(im, d.proj, vy); if (!ci) continue; if (!c) c = ci; else c.getContext("2d").drawImage(ci, 0, 0); } catch (e) {} }
       if (!c) throw new Error("tom bild");
+    } else if (r.url2) {   // 8/12: omräknad produkt ur två bilder (samma ruta och storlek)
+      const a = r.url(vy), b = r.url2(vy), [ia, ib] = await Promise.all([obsLaddaBild(a.url), obsLaddaBild(b.url)]);
+      const k = obsMik24(ia, ib); c = obsVrid(k, a.proj, vy); if (!c) throw new Error("tom bild");
     } else { const { url, proj } = r.url(vy), im = await obsLaddaBild(url); c = obsVrid(im, proj, vy); if (!c) throw new Error("tom bild"); }
     const blob = await new Promise(ok => c.toBlob(ok, "image/png")); OBS.bytes += blob.size;
     return { href: URL.createObjectURL(blob), vy, tom: obsInnehall(c) < 0.002 };
@@ -430,6 +454,7 @@ function obsFyllForkl() {
     ? "Nederbördsintensitet mm/h (met.no, logaritmisk skala 0,1–50). " + (obsMetCat.filer.length ? "<img alt='' src='https://thredds.met.no/thredds/wms/" + obsMetCat.filer.slice(-1)[0] + "?request=GetLegendGraphic&layer=lwe_precipitation_rate&colorbaronly=true&vertical=false&width=200&height=12&palette=metnoprecipitation&colorscalerange=0.1,50&logscale=true&numcolorbands=250' style='height:12px;vertical-align:middle' onerror='this.remove()'> 0,1 – 50 mm/h" : "")
     : "Radarreflektivitet med SMHI:s färgskala. Mellanservern sparar SMHI:s bilder var 5:e minut (senaste 6 h).")
     : OBS_SAT[OBS.sat].gibs ? "Polär satellit (NASA GIBS). " + (OBS_SAT[OBS.sat].pass ? "Varje bild = en passage (6-minuters delar). " : "Dygnsmosaik = dagens passager sammansatta. ") + "Bilderna kommer ca 3 h efter passagen. Sant och falsk färg kräver dagsljus – vintertid är norra Norden svart (solen för låg), använd då IR natt. Källa: NASA GIBS (ESDIS)."
+    : OBS_SAT[OBS.sat].hard ? "Ungefärlig 24-timmars mikrofysik (MTG-receptet: röd IR12,3−IR10,5 −7,1…+2,4 K, grön IR10,5−IR8,7 0,2…5,2 K gamma 1,2, blå IR10,5 247,8…303,1 K), omräknad ur EUMETView:s Dust RGB och IR 10,5 – färsk som de (ca 20 min). Prov mot rådata: fel ca 0,3 K i rött och grönt, 1,3 K i blått. Rött klipps under −4 K, så tjocka kalla moln blir mindre nyanserade än i det riktiga receptet (Recept-läget, > 1 h gammalt)."
     : OBS_SAT[OBS.sat].genom ? "Genomskinligt lager – kartan syns under." : "";
 }
 (function obsInit() {
