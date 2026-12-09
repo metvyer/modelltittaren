@@ -230,7 +230,7 @@ function klPanel() {
     if (!n) { h += "<br><span class='dim'>ingen tid nära</span></div></div>"; continue; }
     h += "<br><span class='dim'>" + KLU_F[n.F.nr] + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(n.F.silhuett) + "</span></div>";
     h += n.F.k === 1 ? "<button class='klKort" + (egen ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='0'><b>En huvudutveckling</b><br><span class='dim'>inga tydliga grupper</span></button>" :
-      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "'><b>" + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" +
+      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" +
         (klBas(s) === "alla" ? "<br>" + Object.entries(c.per_modell).map(([m, k]) => kluNamn(m) + " " + k).join(", ") : "") + "</button>").join("");
     h += "</div>";
   }
@@ -683,3 +683,7 @@ async function metVisa() {
     mods.map(m => kluNamn(m) + " " + brisDtgTxt(I.serier[m].dtg)).join(", ") + " · " + medl.length + " medlemmar · " +
     (grupp ? "band = 25–75 % per kluster, linje = median, streckad = klustrets representant, lila fält = klusterfönstret" : "mörkt band 25–75 %, ljust 10–90 %, linje = median");
 }
+// 9/12 (Jakob): lågtryckens prickar/ringar ska behålla sin storlek på skärmen när man zoomar - rita om efter zoom
+// (radien räknas från vb.w i ltRita; förut ritades de bara om när tid/läge ändrades och blev då förstorade)
+{ const _rm = ritaMarkorer; ritaMarkorer = function () { _rm.apply(this, arguments);
+    try { if (typeof LT !== "undefined" && LT.lage !== "av") { clearTimeout(LT.zt); LT.zt = setTimeout(ltRita, 150); } } catch (e) {} }; }

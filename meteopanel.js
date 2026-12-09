@@ -157,3 +157,58 @@ function mpanMarkor(t) {
     m.setAttribute("x", G.VM + t * G.KOL); m.setAttribute("width", G.KOL); m.setAttribute("y", 0); m.setAttribute("height", svg.getAttribute("height"));
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------
+// 9/12 em (Jakob "Lägg till alla parametrar"): ALLA FÄLT I DET-FILEN i MBR0 och i meteogrammens diagram.
+// m0alla.json = det-filens variabler med enhet och nivåer (läst ur .dds/.das 9/12 - mellanservern släpper inte
+// igenom .dds/.das). Det som redan finns i M0P (med egna färgskalor) hoppas över; resten får automatisk färgskala
+// efter fältets värden (auto) och enkel enhetsomräkning: K -> °C, Pa -> hPa, andel -> %, ackumulerade flöden
+// (J/m², W s/m²) -> W/m² som timmedel, ackumulerade mängder (kg/m²) -> mm/h. Modellnivåfält: bara lägsta nivån.
+const M0_ALLA = { p: null };
+function m0Alla() {
+  if (M0_ALLA.p) return M0_ALLA.p;
+  M0_ALLA.p = fetch("m0alla.json?v=20261209").then(r => r.json()).then(js => {
+    const anv = new Set();
+    for (const k in M0P) { const pa = M0P[k]; const vs = Array.isArray(pa.var) ? pa.var : [pa.var];
+      for (const vn of vs) anv.add(vn + "|" + (typeof pa.niv === "string" ? pa.niv : pa.niv === undefined ? 0 : pa.niv)); }
+    let n = 0;
+    for (const f of js.falt) {
+      const niv = f.p ? "p" + f.p : f.n; if (anv.has(f.v + "|" + niv) || anv.has(f.v + "|" + f.n)) continue;
+      const u = f.u || "", acc = /^integral_of_/.test(f.v) || /W s\/m\^?2|J\/m\^?2|J m-2/.test(u), mangd = !acc && /(amount|_acc)$/.test(f.v) && /kg/.test(u);
+      let konv = v => v, enh = u, diff = false;
+      if (acc) { konv = v => v / 3600; enh = "W/m² (timmedel)"; diff = true; }
+      else if (mangd) { enh = "mm/h"; diff = true; }
+      else if (u === "K") { konv = v => v - 273.15; enh = "°C"; }
+      else if (u === "Pa") { konv = v => v / 100; enh = "hPa"; }
+      else if (/fraction/.test(f.v) && (u === "1" || u === "")) { konv = v => (v > 1.5 ? v : v * 100); enh = "%"; }
+      else if (/potential_vorticity/.test(f.v)) { konv = v => v * 1e6; enh = "PVU"; }   // 1 PVU = 1e-6 K m² kg⁻¹ s⁻¹
+      const g = /^SFX_/.test(f.v) ? "SURFEX: mark, snö, is, sjöar" : /_ml$/.test(f.v) ? "lägsta modellnivån" : /_pl$/.test(f.v) ? "tryckytor" : /_z$/.test(f.v) ? "höjder över marken"
+        : acc || /flux/.test(f.v) ? "strålning och flöden" : /aerosol|ozone/.test(f.v) ? "aerosoler och ozon" : "övrigt";
+      const k = "x_" + f.v + (f.n === null ? "" : "_" + f.n);
+      M0P[k] = { g: "Alla fält i det-filen: " + g, namn: f.ln + f.lt + " [" + f.v + "]", var: f.v, niv: niv === undefined ? 0 : niv, enh, konv, diff, auto: true, klass: [0], iso: [], isoVal: [] };
+      n++;
+    }
+    // listorna i MBR0 och diagrammens listor
+    const lagg = (sel, behall) => { if (!sel) return; const v = sel.value, grp = {};
+      for (const k in M0P) { const pa = M0P[k]; if (!pa.auto) continue;
+        if (!grp[pa.g]) { grp[pa.g] = document.createElement("optgroup"); grp[pa.g].label = pa.g; sel.appendChild(grp[pa.g]); }
+        grp[pa.g].appendChild(new Option(pa.namn + (pa.enh ? " (" + pa.enh + ")" : ""), behall + k)); }
+      if (behall === "" && v) sel.value = v; };
+    lagg($("m0Param"), ""); lagg($("m0Linjer"), "");
+    for (const s of document.querySelectorAll("#pMeteoPaneler .mpanVal")) { const v = s.value; mpanFyll(s, true); s.value = v; }
+    // sparade val som pekar på de nya fälten
+    const sp = lasa("mt:m0Param"); if (sp && M0P[sp] && $("m0Param")) { $("m0Param").value = sp; if (typeof M0F !== "undefined") M0F.v = sp; }
+    if (typeof meteoPanelerRita === "function" && P.meteo) meteoPanelerRita();
+    return n;
+  }).catch(e => { M0_ALLA.p = null; console.warn("m0alla", e); });
+  return M0_ALLA.p;
+}
+// automatisk färgskala: 6 jämna steg mellan 5 % och 95 % av värdena i fältet
+function m0AutoKlass(d) {
+  const a = []; for (const w of d) if (isFinite(w)) a.push(w); if (!a.length) return [0];
+  a.sort((x, y) => x - y); const lo = a[Math.floor(a.length * 0.05)], hi = a[Math.floor(a.length * 0.95)];
+  if (!(hi > lo)) return [lo];
+  const r = (hi - lo) / 6, e = 10 ** Math.floor(Math.log10(r)), st = [1, 2, 2.5, 5, 10].map(f => f * e).find(x => x >= r);
+  const k = []; for (let v = Math.floor(lo / st) * st; v <= hi + st * 0.01 && k.length < 8; v += st) k.push(+(+v.toPrecision(6)).toFixed(10)); return k;
+}
+setTimeout(() => { if (typeof M0P !== "undefined") m0Alla(); }, 4000);   // listan fylls i bakgrunden (49 kB)

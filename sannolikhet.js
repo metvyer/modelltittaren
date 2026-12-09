@@ -76,7 +76,7 @@ const PPARAM = {
   ptUnder: { gomd: true, namn: "Nederbördstyp: underkylt regn/duggregn", var: "precipitation_type", kalla: "ptyp", ind: [4, 5], enhet: "", konv: v => (isFinite(v) && [4, 5].includes(Math.round(v)) ? 1 : 0), saknasSom: 0, villkor: "≥", agg: "max", std: 1, snabb: [1], bitar: 8, steg: 1 },
   dimma: { namn: "Dimma (modellens dimandel)", var: "fog_area_fraction", enhet: "%", konv: v => Math.min(100, (v > 1.5 ? v : v * 100)), villkor: "≥", agg: "max", std: 50, snabb: [10, 30, 50, 70, 90], bitar: 8, steg: 1 },
   // 20/11 kvall (test P): 0-gradersnivan finns BARA for medlem 0 i ensemblefilen - sidan visar da medlem 0 automatiskt
-  noll:  { namn: "0-gradersnivå", var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
+  noll:  { namn: "0-gradersnivå", baraM0: true, var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
            tabell: trappSkala([[0, 1000, 50], [1100, 5000, 100], [5500, 15000, 500], [16000, 20000, 1000]]) },
   sno:   { namn: "Snöfall, summa i perioden (vatten)", var: "snowfall_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 2, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.1 },
   // NYTT 20/11: medelvind 10 m (gitterriktad, m/s) - bara for riskpanelens sidvind, visas inte i parameterlistan
@@ -101,21 +101,41 @@ const PPARAM = {
   // ackumulerat), råhet (Z0), snödensitet, SURFEX lapp 2 och temperatur på lägsta modellnivån.
   // Kontrollerat 9/12 (09Z): CIN, gränsskiktet, utfällbart vatten, snöns vattenvärde och TKE finns bara för medlem 0;
   // sol- och långvågsinstrålning bara för medlem 0, 1, 9, 15, 16, 24; CAPE saknas för medlem 0. Resten alla 30.
-  cape:  { grupp: "Konvektion och gränsskikt", namn: "CAPE (medlem 1–29, medlem 0 saknas)", var: "specific_convective_available_potential_energy", enhet: "J/kg", konv: v => Math.max(0, v), villkor: "≥", agg: "max", std: 500, snabb: [100, 300, 500, 1000, 2000], bitar: 16, steg: 1 },
-  cin:   { grupp: "Konvektion och gränsskikt", namn: "CIN (konvektiv hämning) – bara medlem 0", var: "atmosphere_convective_inhibition", enhet: "J/kg", konv: v => v, villkor: "≥", agg: "max", std: 50, snabb: [10, 25, 50, 100, 200], bitar: 16, tabell: trappSkala([[-2000, -200, 10], [-199, 200, 1], [210, 2000, 10]]) },
-  gsk:   { grupp: "Konvektion och gränsskikt", namn: "Gränsskiktets höjd – bara medlem 0", var: "atmosphere_boundary_layer_thickness", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 200, snabb: [100, 200, 300, 500, 1000], bitar: 8, tabell: trappSkala([[0, 500, 10], [520, 2000, 20], [2050, 5000, 50]]) },
-  pw:    { grupp: "Konvektion och gränsskikt", namn: "Utfällbart vatten – bara medlem 0", var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 20, snabb: [10, 15, 20, 25, 30], bitar: 16, steg: 0.1 },
+  cape:  { grupp: "Konvektion och gränsskikt", namn: "CAPE", m0Det: true, var: "specific_convective_available_potential_energy", enhet: "J/kg", konv: v => Math.max(0, v), villkor: "≥", agg: "max", std: 500, snabb: [100, 300, 500, 1000, 2000], bitar: 16, steg: 1 },
+  cin:   { grupp: "Konvektion och gränsskikt", namn: "CIN (konvektiv hämning) – bara medlem 0", baraM0: true, var: "atmosphere_convective_inhibition", enhet: "J/kg", konv: v => v, villkor: "≥", agg: "max", std: 50, snabb: [10, 25, 50, 100, 200], bitar: 16, tabell: trappSkala([[-2000, -200, 10], [-199, 200, 1], [210, 2000, 10]]) },
+  gsk:   { grupp: "Konvektion och gränsskikt", namn: "Gränsskiktets höjd – bara medlem 0", baraM0: true, var: "atmosphere_boundary_layer_thickness", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 200, snabb: [100, 200, 300, 500, 1000], bitar: 8, tabell: trappSkala([[0, 500, 10], [520, 2000, 20], [2050, 5000, 50]]) },
+  pw:    { grupp: "Konvektion och gränsskikt", namn: "Utfällbart vatten – bara medlem 0", baraM0: true, var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 20, snabb: [10, 15, 20, 25, 30], bitar: 16, steg: 0.1 },
   psurf: { grupp: "Konvektion och gränsskikt", namn: "Lufttryck vid marken", var: "surface_air_pressure", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 980, snabb: [960, 980, 1000, 1010], bitar: 16, steg: 0.1 },
   swd:   { grupp: "Strålning", namn: "Solinstrålning vid marken, summa i perioden – bara 6 medlemmar", var: "integral_of_surface_downwelling_shortwave_flux_in_air_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 500, snabb: [100, 500, 1000, 3000], bitar: 16, steg: 1 },
   swn:   { grupp: "Strålning", namn: "Netto kortvåg vid marken, summa i perioden", var: "integral_of_surface_net_downward_shortwave_flux_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 500, snabb: [100, 500, 1000, 3000], bitar: 16, steg: 1 },
   lwd:   { grupp: "Strålning", namn: "Långvågig instrålning vid marken, summa i perioden – bara 6 medlemmar", var: "integral_of_surface_downwelling_longwave_flux_in_air_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 3000, snabb: [1000, 3000, 6000], bitar: 16, steg: 1 },
   snodj: { grupp: "Snö, is och mark", namn: "Snödjup", var: "SFX_DSN_T_ISBA", utanNiva: true, enhet: "cm", konv: v => v * 100, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 20, 50], bitar: 8, tabell: trappSkala([[0, 100, 1], [105, 400, 5]]) },
-  swe:   { grupp: "Snö, is och mark", namn: "Snötäcke (vattenvärde) – bara medlem 0", var: "liquid_water_content_of_surface_snow", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 50, 100], bitar: 16, steg: 0.1 },
+  swe:   { grupp: "Snö, is och mark", namn: "Snötäcke (vattenvärde) – bara medlem 0", baraM0: true, var: "liquid_water_content_of_surface_snow", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 50, 100], bitar: 16, steg: 0.1 },
   sic:   { grupp: "Snö, is och mark", namn: "Havsis (andel)", var: "SFX_SIC", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 50, snabb: [10, 30, 50, 70, 90], bitar: 8, steg: 1 },
   tice:  { grupp: "Snö, is och mark", namn: "Havsisens temperatur (översta skiktet)", var: "SFX_TICE_01", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: -5, snabb: [0, -5, -10, -20], bitar: 8, tabell: trappSkala([[-60, 10, 1]]) },
   tmark: { grupp: "Snö, is och mark", namn: "Marktemperatur, översta skiktet (SURFEX)", var: "SFX_X001TG1", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
   tmark2:{ grupp: "Snö, is och mark", namn: "Marktemperatur, andra skiktet (SURFEX)", var: "SFX_X001TG2", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
   mfukt: { grupp: "Snö, is och mark", namn: "Markfukt, översta skiktet (SURFEX)", var: "SFX_X001WG1", utanNiva: true, enhet: "%", konv: v => v * 100, villkor: "≥", agg: "max", std: 30, snabb: [10, 20, 30, 40], bitar: 8, steg: 1 },
+  // 9/12 em (Jakob "Lägg till alla"): resten av ensemblefilen. Sensibelt värmeflöde kan vara negativt ackumulerat ->
+  // lagras med +30000 Wh/m² (skillnaden i en summa tar bort tillägget).
+  shf:   { grupp: "Strålning", namn: "Sensibelt värmeflöde vid marken (nedåt +), summa i perioden", var: "integral_of_surface_downward_sensible_heat_flux_wrt_time", enhet: "Wh/m²", konv: v => v / 3600 + 30000, villkor: "≥", agg: "summa", std: 100, snabb: [50, 100, 200], bitar: 16, steg: 1 },
+  taux:  { grupp: "Övrigt", namn: "Impulsflöde öst (vindens drag mot marken)", var: "downward_eastward_momentum_flux_in_air", enhet: "N/m²", konv: v => v, villkor: "≥", agg: "max", std: 0.5, snabb: [0.1, 0.5, 1], bitar: 16, tabell: Array.from({ length: 2001 }, (_, i) => +((i - 1000) * 0.005).toFixed(3)) },
+  tauy:  { grupp: "Övrigt", namn: "Impulsflöde nord (vindens drag mot marken)", var: "downward_northward_momentum_flux_in_air", enhet: "N/m²", konv: v => v, villkor: "≥", agg: "max", std: 0.5, snabb: [0.1, 0.5, 1], bitar: 16, tabell: Array.from({ length: 2001 }, (_, i) => +((i - 1000) * 0.005).toFixed(3)) },
+  z0:    { grupp: "Övrigt", namn: "Råhetslängd för impuls (Z0)", var: "SFX_Z0", utanNiva: true, enhet: "m", konv: v => v, villkor: "≥", agg: "max", std: 0.1, snabb: [0.01, 0.1, 0.5, 1], bitar: 16, steg: 0.001 },
+  z0h:   { grupp: "Övrigt", namn: "Råhetslängd för värme (Z0H)", var: "SFX_Z0H", utanNiva: true, enhet: "m", konv: v => v, villkor: "≥", agg: "max", std: 0.01, snabb: [0.001, 0.01, 0.1], bitar: 16, steg: 0.0001 },
+  zs:    { grupp: "Övrigt", namn: "Modellens markhöjd", var: "surface_geopotential", enhet: "m", konv: v => v / 9.80665, villkor: "≥", agg: "max", std: 500, snabb: [100, 300, 500, 1000], bitar: 16, steg: 1 },
+  tml:   { grupp: "Övrigt", namn: "Temperatur lägsta modellnivån (ca 12 m)", var: "air_temperature_ml", enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -5, -10], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
+  tice2: { grupp: "Snö, is och mark", namn: "Havsisens temperatur (andra skiktet)", var: "SFX_TICE_02", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: -5, snabb: [0, -5, -10, -20], bitar: 8, tabell: trappSkala([[-60, 10, 1]]) },
+  mfukt2:{ grupp: "Snö, is och mark", namn: "Markfukt, andra skiktet (SURFEX)", var: "SFX_X001WG2", utanNiva: true, enhet: "%", konv: v => v * 100, villkor: "≥", agg: "max", std: 30, snabb: [10, 20, 30, 40], bitar: 8, steg: 1 },
+  wsn1:  { grupp: "Snö, is och mark", namn: "Snöns vattenvärde, översta snöskiktet (SURFEX)", var: "SFX_X001WSN_VEG1", utanNiva: true, enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 50], bitar: 16, steg: 0.1 },
+  rsn1:  { grupp: "Snö, is och mark", namn: "Snöns densitet, översta snöskiktet (SURFEX)", var: "SFX_X001RSN_VEG1", utanNiva: true, enhet: "kg/m³", konv: v => v, villkor: "≥", agg: "max", std: 300, snabb: [100, 200, 300, 400], bitar: 16, steg: 1 },
+  // SURFEX "lapp 2" (patch 2 - en annan del av rutan, t.ex. skog i st f öppen mark)
+  tmarkB:  { grupp: "Snö, is och mark", namn: "Marktemperatur, översta skiktet (SURFEX lapp 2)", var: "SFX_X002TG1", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
+  tmark2B: { grupp: "Snö, is och mark", namn: "Marktemperatur, andra skiktet (SURFEX lapp 2)", var: "SFX_X002TG2", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
+  mfuktB:  { grupp: "Snö, is och mark", namn: "Markfukt, översta skiktet (SURFEX lapp 2)", var: "SFX_X002WG1", utanNiva: true, enhet: "%", konv: v => v * 100, villkor: "≥", agg: "max", std: 30, snabb: [10, 20, 30, 40], bitar: 8, steg: 1 },
+  mfukt2B: { grupp: "Snö, is och mark", namn: "Markfukt, andra skiktet (SURFEX lapp 2)", var: "SFX_X002WG2", utanNiva: true, enhet: "%", konv: v => v * 100, villkor: "≥", agg: "max", std: 30, snabb: [10, 20, 30, 40], bitar: 8, steg: 1 },
+  wsnB:    { grupp: "Snö, is och mark", namn: "Snöns vattenvärde, översta snöskiktet (SURFEX lapp 2)", var: "SFX_X002WSN_VEG1", utanNiva: true, enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 50], bitar: 16, steg: 0.1 },
+  rsnB:    { grupp: "Snö, is och mark", namn: "Snöns densitet, översta snöskiktet (SURFEX lapp 2)", var: "SFX_X002RSN_VEG1", utanNiva: true, enhet: "kg/m³", konv: v => v, villkor: "≥", agg: "max", std: 300, snabb: [100, 200, 300, 400], bitar: 16, steg: 1 },
 };
 // NYTT 21/11 kvall: rutfargerna forstoras i canvasen (varje ruta = flera pixlar, utan utjamning) innan de blir
 // <image> - Safari m.fl. struntar i image-rendering:pixelated pa SVG-bilder och suddar ut rutorna nar man zoomar.
@@ -163,7 +183,9 @@ const VKLASS = {
   t2: [5, 2, 0, -5, -10, -20],
   // 9/12: de nya fälten ur ensemblefilen (tryckytorna läggs till i plParam)
   cape: [50, 100, 300, 500, 1000, 2000], cin: [10, 25, 50, 100, 200], gsk: [1000, 500, 300, 200, 100, 50], pw: [5, 10, 15, 20, 25, 30],
-  psurf: [1010, 1000, 990, 980, 960, 940], swd: [10, 50, 100, 200, 400, 800, 1600], swn: [10, 50, 100, 200, 400, 800, 1600], lwd: [200, 500, 1000, 2000, 4000, 8000],
+  psurf: [1010, 1000, 990, 980, 960, 940], shf: [-50, 0, 50, 100, 200, 400], taux: [-0.5, -0.1, 0.1, 0.5, 1], tauy: [-0.5, -0.1, 0.1, 0.5, 1], z0: [0.01, 0.05, 0.1, 0.5, 1, 2], z0h: [0.001, 0.005, 0.01, 0.05, 0.1],
+  zs: [100, 200, 500, 1000, 1500], tml: [5, 2, 0, -5, -10, -20], tice2: [0, -2, -5, -10, -20], mfukt2: [10, 20, 30, 40, 50], wsn1: [1, 5, 10, 25, 50, 100], rsn1: [100, 200, 300, 400],
+  tmarkB: [5, 2, 0, -2, -5, -10], tmark2B: [5, 2, 0, -2, -5, -10], mfuktB: [10, 20, 30, 40, 50], mfukt2B: [10, 20, 30, 40, 50], wsnB: [1, 5, 10, 25, 50, 100], rsnB: [100, 200, 300, 400], swd: [10, 50, 100, 200, 400, 800, 1600], swn: [10, 50, 100, 200, 400, 800, 1600], lwd: [200, 500, 1000, 2000, 4000, 8000],
   snodj: [1, 5, 10, 20, 50, 100], swe: [1, 5, 10, 25, 50, 100], sic: [10, 30, 50, 70, 90], tice: [0, -2, -5, -10, -20], tmark: [5, 2, 0, -2, -5, -10], tmark2: [5, 2, 0, -2, -5, -10], mfukt: [10, 20, 30, 40, 50],
 };
 // 9/12: tryckytorna i ensemblefilen (300, 500, 700, 850, 925, 1000 hPa = index 0-5): temperatur, vind, fukt,
@@ -183,7 +205,7 @@ const ENS_PL = [300, 500, 700, 850, 925, 1000];
     VKLASS["rh" + p] = [50, 70, 80, 90, 95];
     PPARAM["w" + p] = { grupp: g, namn: "Vertikalvind " + p + " hPa (uppåt +)", var: "upward_air_velocity_pl", niv, enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0.5, snabb: [0.1, 0.25, 0.5, 1, 2], bitar: 8, tabell: wTab };
     VKLASS["w" + p] = [0.1, 0.25, 0.5, 1, 2];
-    PPARAM["tke" + p] = { grupp: g, namn: "Turbulens (TKE) " + p + " hPa – bara medlem 0", var: "turbulent_kinetic_energy_pl", niv, enhet: "m²/s²", konv: v => v, villkor: "≥", agg: "max", std: 1, snabb: [0.25, 0.5, 1, 2, 4], bitar: 8, steg: 0.05 };
+    PPARAM["tke" + p] = { grupp: g, namn: "Turbulens (TKE) " + p + " hPa – bara medlem 0", baraM0: true, var: "turbulent_kinetic_energy_pl", niv, enhet: "m²/s²", konv: v => v, villkor: "≥", agg: "max", std: 1, snabb: [0.25, 0.5, 1, 2, 4], bitar: 8, steg: 0.05 };
     VKLASS["tke" + p] = [0.25, 0.5, 1, 2, 4];
     PPARAM["z" + p] = { grupp: g, namn: "Höjd " + p + " hPa", var: "geopotential_pl", niv, enhet: "m", konv: v => v / 9.80665, villkor: "<", agg: "min", std: zStd[p], snabb: [zStd[p] - 100, zStd[p]], bitar: 16, steg: 1 };
     VKLASS["z" + p] = [80, 40, 0, -40, -80, -120].map(x => x + zStd[p]);
@@ -191,6 +213,8 @@ const ENS_PL = [300, 500, 700, 850, 925, 1000];
 })();
 // 2:a dimensionen i en ensemblefråga (nivå), tom för fält utan den
 const pniv = pa => pa.utanNiva ? "" : "[" + (pa.niv || 0) + "]";
+// 9/12 (Jakob): medlem 0 saknas i ensemblefilen -> hämtas ur det-filen (sikt, molnbas, CAPE ...)
+const m0Det = v => v === "sikt" || v === "bas" || !!(PPARAM[v] && PPARAM[v].m0Det);
 // 30/11 (Jakob): valbara fargskalor for molnbas - galler Sannolikhet (vardelagen), Karta m0 och Observationer.
 // Granserna ar OVRE grans for klassen i ft; etiketterna i hft (hundratal fot) som i stationsplottarna. Valet sparas (mt:basSkala).
 const BAS_GR = [200, 400, 600, 800, 1000, 1500, 2000, 3000, 4000, 5000, 8000, 10000, 13000, 15000, 20000, 25000, 30000, 45000, 60000, Infinity];
@@ -780,7 +804,7 @@ async function snabbFasInre(o, oH, sakn, pa) {
     }
     if (!komplett) continue;
     // medlem 0:s sikt/molnbas saknas i ensemblefilen -> samma det-fraga som den forsta hamtningen stallde (ligger i cachen)
-    if (o.v === "sikt" || o.v === "bas") {
+    if (m0Det(o.v)) {
       let tom = true; for (const [, arr] of kodat) { for (let i = 0; i < n; i++) if (arr[i] !== ms) { tom = false; break; } if (!tom) break; }
       if (tom) try {
         const fr = enc(pa.var + "[" + b.t0 + ":" + b.st + ":" + b.t1 + "][0][" + b.y0 + ":" + b.s + ":" + b.y1 + "][" + b.x0 + ":" + b.s + ":" + b.x1 + "]");
@@ -906,7 +930,7 @@ async function svFas(o, sakn) {
   // 25/11 kvall (Jakob: "MBR0 sikt/molnbas - inga varden i fargskalan"): medlem 0 saknar sikt/molnbas i ensemblefilen,
   // och forhamtningens reserv ur det-filen svarar 404 (det-filen ar inte klar nar ensemblen forhamtas). Fyll har:
   // medlem 0 ur det-filen (samma korning) och medlem 15 (= forra korningens medlem 0) ur forra det-filen vid t+3.
-  if ((o.v === "sikt" || o.v === "bas") && lad.length) try { kb += await svFyllM0(o, r, lad, b16 ? 65535 : 255); } catch (x) {}
+  if (m0Det(o.v) && lad.length) try { kb += await svFyllM0(o, r, lad, b16 ? 65535 : 255); } catch (x) {}
   for (const [t, arr] of lad) { await DB.put(nyckelE(e, t), arr); minneSatt(nyckelE(e, t), arr); if (!e.tider.includes(t)) e.tider.push(t); antal++; }
   e.anv = Date.now(); await DB.put("index", P.index); await stadaLager(e);
   return { antal, kb, delvis, tackt };
@@ -1091,6 +1115,7 @@ async function probHamta(auto, utanSnabb) {
     // ett anrop (eventuellt i rad-band) for timmarna i g och medlemmarna ma..mb, avkodat in i ut[k]
     const KL = ensKalla(o.dtg, o.v);   // 9/12: timkörning + fält som saknas i timfilen -> 3-timmarskörningen, tid + off
     const hamtaDel = async (g, ma, mb_, ut) => {
+      if (pa.baraM0) { if (ma > 0) return; mb_ = 0; }   // 9/12: bara medlem 0 har värden - hämta inte 29 tomma
       const [g0, g1_, st] = g, nm = mb_ - ma + 1;
       let g1 = g1_; while (g1 + KL.off > ENS_TIDER - 1 && g1 >= g0) g1 -= st; if (g1 < g0) return;   // sista timmarna finns inte i källan
       const nt = (g1 - g0) / st + 1;
@@ -1147,7 +1172,7 @@ async function probHamta(auto, utanSnabb) {
         for (let q = k; q <= k2; q++) ut[q].set(del[q - k].subarray(ENS_NYA * n), ENS_NYA * n);
         k = k2 + 1; }
       // medlem 0:s sikt/molnbas ur det-filen (saknas i ensemblefilen)
-      if (o.v === "sikt" || o.v === "bas") {
+      if (m0Det(o.v)) {
         let tom = true;
         for (let k = 0; k < nt && tom; k++) for (let i = 0; i < n; i++) if (ut[k][i] !== ms) { tom = false; break; }
         if (tom) try {
@@ -1416,7 +1441,7 @@ async function probVisa() {
   P.senVis = { v, vis, a, b, fran, lista, dtg: P.dtg };   // 8/12: frimärkskartorna använder samma beräkning
   // 25/11 kvall: medlem 0 (och 15 = forra korningens 0) saknar sikt/molnbas i redan sparade omraden -> fyll ur det-filerna
   // en gang per korning/parameter/period och rita om (galler aven det som sparades i webblasaren fore rattningen)
-  if ((v === "sikt" || v === "bas") && vis.length && !P.upptagen) { const u = new Set(vis.flatMap(r => r.utan || []));
+  if (m0Det(v) && vis.length && !P.upptagen) { const u = new Set(vis.flatMap(r => r.utan || []));
     // 30/11: forsok igen efter 5 min om det-korningen inte var klar (forut: ett forsok, sedan tomt for alltid)
     const nyck = P.dtg + ":" + v + ":" + lista.join(","); P.m0Lagat = P.m0Lagat instanceof Map ? P.m0Lagat : new Map();
     if ((u.has(0) || u.has(ENS_NYA)) && !(Date.now() - (P.m0Lagat.get(nyck) || 0) < 300e3)) { P.m0Lagat.set(nyck, Date.now()); let lagat = 0;
@@ -1431,7 +1456,7 @@ async function probVisa() {
   // 30/11 (Jakob): saknas medlem 0:s sikt/molnbas (det-korningen inte klar) men forra korningens medlem 0 (= medlem 15)
   // finns -> visa den i MBR0-laget och i MBR0-linjen, med rod varning om att olika korningar jamfors
   let m0Ers = false;
-  if ((v === "sikt" || v === "bas") && vis.length) { const u = new Set(vis.flatMap(r => r.utan || [])); m0Ers = u.has(0) && !u.has(ENS_NYA); }
+  if (m0Det(v) && vis.length) { const u = new Set(vis.flatMap(r => r.utan || [])); m0Ers = u.has(0) && !u.has(ENS_NYA); }
   const m0Idx = m0Ers ? ENS_NYA : 0;
   { const kb_ = $("kartBland"), vl = visaLage(), anv = vl === "m0" || (linjeAktiv() && vl === "sannolikhet");
     if (kb_) { kb_.hidden = !(m0Ers && anv); if (m0Ers && anv) { const hh = P.dtg.slice(9, 12), ff = dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)).slice(9, 12);
@@ -1694,16 +1719,18 @@ const meteoCache = new Map();
 async function meteoHamta(dtg, v, iy, ix) {
   const k = [dtg, v, iy, ix].join(":"); if (meteoCache.has(k)) return meteoCache.get(k);
   const pa = PPARAM[v], KL = ensKalla(dtg, v), nT = ENS_TIDER - KL.off;   // 9/12: timkörning -> fält ur 3-timmarskörningen, tid + off
-  const hVn = async vn => { const fraga = enc(vn + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "]" + pniv(pa) + "[0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
+  const nmH = pa.baraM0 ? 1 : ENS_MEDL;   // 9/12: bara medlem 0 hämtas när de andra saknas
+  const hVn = async vn => { const fraga = enc(vn + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "]" + pniv(pa) + "[0:" + (nmH - 1) + "][" + iy + "][" + ix + "]");
     const res = await hamta(BAS + KL.ens + ".ascii?" + fraga); if (res.st !== 200) throw new Error("Servern svarade " + res.st);
-    const r_ = tolka(res.txt)[vn]; if (!r_ || r_.length < nT * ENS_MEDL) throw new Error("Oväntat svar"); return r_; };
+    const r_ = tolka(res.txt)[vn]; if (!r_ || r_.length < nT * nmH) throw new Error("Oväntat svar");
+    if (nmH === ENS_MEDL) return r_; const u = new Array(nT * ENS_MEDL).fill(NaN); for (let t = 0; t < nT; t++) u[t * ENS_MEDL] = r_[t]; return u; };
   let raa;
   if (pa.vind) { const a_ = await hVn(pa.vind[0]), b_ = await hVn(pa.vind[1]); raa = Array.from(a_, (x, i) => Math.hypot(x, b_[i])); }   // 9/12: vind på tryckyta
   else raa = await hVn(pa.var);
   const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN);   // [t][m], i visningsenhet (sista off timmarna saknas i en timkörnings 3-timmarskälla)
   for (let i = 0; i < nT * ENS_MEDL; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
   // NYTT 19/11 kvall: medlem 0 saknar sikt/molnbas i ensemblefilen -> ur det-filen (samma korning)
-  if ((v === "sikt" || v === "bas") && !Array.from({ length: nT }, (_, t) => d[t * ENS_MEDL]).some(isFinite)) try {
+  if (m0Det(v) && !Array.from({ length: nT }, (_, t) => d[t * ENS_MEDL]).some(isFinite)) try {
     const r2 = await hamta(BAS + KL.det + ".ascii?" + enc(pa.var + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "][0][" + iy + "][" + ix + "]"));
     const w = r2.st === 200 ? tolka(r2.txt)[pa.var] : null;
     if (w && w.length >= nT) for (let t = 0; t < nT; t++) d[t * ENS_MEDL] = isFinite(w[t]) ? pa.konv(w[t]) : NaN;

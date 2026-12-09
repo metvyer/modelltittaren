@@ -176,7 +176,7 @@ function m0NivIndex(pa) {
 let M0_ACK = [1, 3, 6, 12, 24].includes(+lasa("mt:m0Ack")) ? +lasa("mt:m0Ack") : 1;
 const M0_ACKKLASS = { 3: [0.2, 0.5, 1, 2, 5, 10], 6: [0.5, 1, 2, 5, 10, 20], 12: [0.5, 1, 2, 5, 10, 20, 40], 24: [1, 2, 5, 10, 20, 40, 60] };
 function m0AckSatt() {
-  for (const k in M0P) { const pa = M0P[k]; if (!pa.diff) continue; if (!pa.klass0) { pa.klass0 = pa.klass; pa.iso0 = pa.iso; }
+  for (const k in M0P) { const pa = M0P[k]; if (!pa.diff || pa.auto) continue; if (!pa.klass0) { pa.klass0 = pa.klass; pa.iso0 = pa.iso; }
     pa.klass = M0_ACK === 1 ? pa.klass0 : k === "graupel" ? pa.klass0.map(x => +(x * Math.sqrt(M0_ACK)).toFixed(2)) : M0_ACKKLASS[M0_ACK];
     pa.iso = M0_ACK === 1 ? pa.iso0 : [pa.klass[1], pa.klass[3]].filter(x => x !== undefined);
     pa.enh = M0_ACK === 1 ? "mm/h" : "mm/" + M0_ACK + "h"; }
@@ -309,6 +309,7 @@ function m0Visdata() {
 function m0Rita() {
   if (typeof VV !== "undefined" && VV.pa && VV.par === "jmf" && typeof vvRita === "function") setTimeout(vvRita, 0);   // 23/11: VViS − modell foljer faltet
   const g = $("kM0"); g.textContent = ""; const o = M0F.o, d = m0Visdata(); if (lage !== "m0" || !o || !d) return;
+  { const p0 = M0P[M0F.v]; if (p0.auto && typeof m0AutoKlass === "function") { const nk = m0AutoKlass(d); if (nk.join() !== p0.klass.join()) { p0.klass = nk; setTimeout(m0Forklaring, 0); } } }   // 9/12: alla fält - automatisk skala
   const pa = M0P[M0F.v], K = pa.klass, F = m0Farger(M0F.v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
   const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data, stigande = K[K.length - 1] > K[0];
