@@ -93,7 +93,29 @@ const PPARAM = {
   // 21/11 (matprov S): relativ fukt 2 m finns for alla 30 medlemmar - anvands for daggpunkten (rimfrost) i kombinationerna
   // 8/12 (Jakob): lufttryck vid havsytan - bara för isobarerna i frimärkskartorna (dold i listan), 0,1 hPa i 16 bitar
   qff:   { namn: "Lufttryck vid havsytan", var: "air_pressure_at_sea_level", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 1000, snabb: [], bitar: 16, steg: 0.1, dold: true, enTimme: true },
-  rh:    { namn: "Relativ fukt 2 m", var: "relative_humidity_2m", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 95, snabb: [70, 80, 90, 95, 100], bitar: 8, steg: 1 }
+  rh:    { namn: "Relativ fukt 2 m", var: "relative_humidity_2m", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 95, snabb: [70, 80, 90, 95, 100], bitar: 8, steg: 1 },
+  // 9/12 (Jakob "Kör"): RESTEN AV ENSEMBLEFILEN (subset-ncml, alla 30 medlemmar) - hämtas vid behov, förhämtas INTE.
+  // grupp = rubrik i listan. niv = index i 2:a dimensionen (tryckytor 300/500/700/850/925/1000 = 0-5), utanNiva = ingen
+  // sådan dimension (SURFEX-fälten). vind = [x, y] -> fart. Strålning: ackumulerad J/m² -> Wh/m² (summa i perioden;
+  // en timmes summa i Wh/m² = timmens medel i W/m²). Utelämnat: impulsflöden, sensibelt värmeflöde (kan vara negativt
+  // ackumulerat), råhet (Z0), snödensitet, SURFEX lapp 2 och temperatur på lägsta modellnivån.
+  // Kontrollerat 9/12 (09Z): CIN, gränsskiktet, utfällbart vatten, snöns vattenvärde och TKE finns bara för medlem 0;
+  // sol- och långvågsinstrålning bara för medlem 0, 1, 9, 15, 16, 24; CAPE saknas för medlem 0. Resten alla 30.
+  cape:  { grupp: "Konvektion och gränsskikt", namn: "CAPE (medlem 1–29, medlem 0 saknas)", var: "specific_convective_available_potential_energy", enhet: "J/kg", konv: v => Math.max(0, v), villkor: "≥", agg: "max", std: 500, snabb: [100, 300, 500, 1000, 2000], bitar: 16, steg: 1 },
+  cin:   { grupp: "Konvektion och gränsskikt", namn: "CIN (konvektiv hämning) – bara medlem 0", var: "atmosphere_convective_inhibition", enhet: "J/kg", konv: v => v, villkor: "≥", agg: "max", std: 50, snabb: [10, 25, 50, 100, 200], bitar: 16, tabell: trappSkala([[-2000, -200, 10], [-199, 200, 1], [210, 2000, 10]]) },
+  gsk:   { grupp: "Konvektion och gränsskikt", namn: "Gränsskiktets höjd – bara medlem 0", var: "atmosphere_boundary_layer_thickness", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 200, snabb: [100, 200, 300, 500, 1000], bitar: 8, tabell: trappSkala([[0, 500, 10], [520, 2000, 20], [2050, 5000, 50]]) },
+  pw:    { grupp: "Konvektion och gränsskikt", namn: "Utfällbart vatten – bara medlem 0", var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 20, snabb: [10, 15, 20, 25, 30], bitar: 16, steg: 0.1 },
+  psurf: { grupp: "Konvektion och gränsskikt", namn: "Lufttryck vid marken", var: "surface_air_pressure", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 980, snabb: [960, 980, 1000, 1010], bitar: 16, steg: 0.1 },
+  swd:   { grupp: "Strålning", namn: "Solinstrålning vid marken, summa i perioden – bara 6 medlemmar", var: "integral_of_surface_downwelling_shortwave_flux_in_air_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 500, snabb: [100, 500, 1000, 3000], bitar: 16, steg: 1 },
+  swn:   { grupp: "Strålning", namn: "Netto kortvåg vid marken, summa i perioden", var: "integral_of_surface_net_downward_shortwave_flux_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 500, snabb: [100, 500, 1000, 3000], bitar: 16, steg: 1 },
+  lwd:   { grupp: "Strålning", namn: "Långvågig instrålning vid marken, summa i perioden – bara 6 medlemmar", var: "integral_of_surface_downwelling_longwave_flux_in_air_wrt_time", enhet: "Wh/m²", konv: v => v / 3600, villkor: "≥", agg: "summa", std: 3000, snabb: [1000, 3000, 6000], bitar: 16, steg: 1 },
+  snodj: { grupp: "Snö, is och mark", namn: "Snödjup", var: "SFX_DSN_T_ISBA", utanNiva: true, enhet: "cm", konv: v => v * 100, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 20, 50], bitar: 8, tabell: trappSkala([[0, 100, 1], [105, 400, 5]]) },
+  swe:   { grupp: "Snö, is och mark", namn: "Snötäcke (vattenvärde) – bara medlem 0", var: "liquid_water_content_of_surface_snow", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 10, snabb: [1, 5, 10, 50, 100], bitar: 16, steg: 0.1 },
+  sic:   { grupp: "Snö, is och mark", namn: "Havsis (andel)", var: "SFX_SIC", enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 50, snabb: [10, 30, 50, 70, 90], bitar: 8, steg: 1 },
+  tice:  { grupp: "Snö, is och mark", namn: "Havsisens temperatur (översta skiktet)", var: "SFX_TICE_01", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: -5, snabb: [0, -5, -10, -20], bitar: 8, tabell: trappSkala([[-60, 10, 1]]) },
+  tmark: { grupp: "Snö, is och mark", namn: "Marktemperatur, översta skiktet (SURFEX)", var: "SFX_X001TG1", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
+  tmark2:{ grupp: "Snö, is och mark", namn: "Marktemperatur, andra skiktet (SURFEX)", var: "SFX_X001TG2", utanNiva: true, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -2, -5], bitar: 8, tabell: trappSkala([[-50, 40, 1]]) },
+  mfukt: { grupp: "Snö, is och mark", namn: "Markfukt, översta skiktet (SURFEX)", var: "SFX_X001WG1", utanNiva: true, enhet: "%", konv: v => v * 100, villkor: "≥", agg: "max", std: 30, snabb: [10, 20, 30, 40], bitar: 8, steg: 1 },
 };
 // NYTT 21/11 kvall: rutfargerna forstoras i canvasen (varje ruta = flera pixlar, utan utjamning) innan de blir
 // <image> - Safari m.fl. struntar i image-rendering:pixelated pa SVG-bilder och suddar ut rutorna nar man zoomar.
@@ -139,7 +161,36 @@ const VKLASS = {
   noll: [5000, 3000, 2000, 1000, 500],
   sno: [0.1, 0.5, 1, 2, 5, 10],
   t2: [5, 2, 0, -5, -10, -20],
+  // 9/12: de nya fälten ur ensemblefilen (tryckytorna läggs till i plParam)
+  cape: [50, 100, 300, 500, 1000, 2000], cin: [10, 25, 50, 100, 200], gsk: [1000, 500, 300, 200, 100, 50], pw: [5, 10, 15, 20, 25, 30],
+  psurf: [1010, 1000, 990, 980, 960, 940], swd: [10, 50, 100, 200, 400, 800, 1600], swn: [10, 50, 100, 200, 400, 800, 1600], lwd: [200, 500, 1000, 2000, 4000, 8000],
+  snodj: [1, 5, 10, 20, 50, 100], swe: [1, 5, 10, 25, 50, 100], sic: [10, 30, 50, 70, 90], tice: [0, -2, -5, -10, -20], tmark: [5, 2, 0, -2, -5, -10], tmark2: [5, 2, 0, -2, -5, -10], mfukt: [10, 20, 30, 40, 50],
 };
+// 9/12: tryckytorna i ensemblefilen (300, 500, 700, 850, 925, 1000 hPa = index 0-5): temperatur, vind, fukt,
+// vertikalvind, turbulens (TKE) och höjd. Läggs in i PPARAM med nycklar som t850, vind500, z300 ...
+const ENS_PL = [300, 500, 700, 850, 925, 1000];
+(function plParam() {
+  const tStd = { 300: -45, 500: -25, 700: -10, 850: 0, 925: 2, 1000: 5 }, zStd = { 300: 9000, 500: 5500, 700: 2950, 850: 1450, 925: 750, 1000: 100 };
+  const vStd = { 300: 100, 500: 60, 700: 45, 850: 40, 925: 35, 1000: 30 };
+  const wTab = Array.from({ length: 201 }, (_, i) => +((i - 100) * 0.05).toFixed(2));   // -5 ... +5 m/s i 0,05
+  ENS_PL.forEach((p, niv) => {
+    const g = "Tryckytor";
+    PPARAM["t" + p] = { grupp: g, namn: "Temperatur " + p + " hPa", var: "air_temperature_pl", niv, enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: tStd[p], snabb: [tStd[p] + 5, tStd[p], tStd[p] - 5, tStd[p] - 10], bitar: 8, tabell: trappSkala([[-90, 40, 1]]) };
+    VKLASS["t" + p] = [10, 5, 0, -5, -10, -20].map(x => x + tStd[p]);
+    PPARAM["vind" + p] = { grupp: g, namn: "Vind " + p + " hPa", var: "x_wind_pl", vind: ["x_wind_pl", "y_wind_pl"], niv, enhet: "kt", konv: v => v * KT, villkor: "≥", agg: "max", std: vStd[p], snabb: [20, 30, 40, 60, 100], bitar: 8, steg: 1 };
+    VKLASS["vind" + p] = [10, 20, 30, 40, 60, 80, 100, 130];
+    PPARAM["rh" + p] = { grupp: g, namn: "Relativ fukt " + p + " hPa", var: "relative_humidity_pl", niv, enhet: "%", konv: v => Math.min(100, v > 1.5 ? v : v * 100), villkor: "≥", agg: "max", std: 90, snabb: [70, 80, 90, 95], bitar: 8, steg: 1 };
+    VKLASS["rh" + p] = [50, 70, 80, 90, 95];
+    PPARAM["w" + p] = { grupp: g, namn: "Vertikalvind " + p + " hPa (uppåt +)", var: "upward_air_velocity_pl", niv, enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0.5, snabb: [0.1, 0.25, 0.5, 1, 2], bitar: 8, tabell: wTab };
+    VKLASS["w" + p] = [0.1, 0.25, 0.5, 1, 2];
+    PPARAM["tke" + p] = { grupp: g, namn: "Turbulens (TKE) " + p + " hPa – bara medlem 0", var: "turbulent_kinetic_energy_pl", niv, enhet: "m²/s²", konv: v => v, villkor: "≥", agg: "max", std: 1, snabb: [0.25, 0.5, 1, 2, 4], bitar: 8, steg: 0.05 };
+    VKLASS["tke" + p] = [0.25, 0.5, 1, 2, 4];
+    PPARAM["z" + p] = { grupp: g, namn: "Höjd " + p + " hPa", var: "geopotential_pl", niv, enhet: "m", konv: v => v / 9.80665, villkor: "<", agg: "min", std: zStd[p], snabb: [zStd[p] - 100, zStd[p]], bitar: 16, steg: 1 };
+    VKLASS["z" + p] = [80, 40, 0, -40, -80, -120].map(x => x + zStd[p]);
+  });
+})();
+// 2:a dimensionen i en ensemblefråga (nivå), tom för fält utan den
+const pniv = pa => pa.utanNiva ? "" : "[" + (pa.niv || 0) + "]";
 // 30/11 (Jakob): valbara fargskalor for molnbas - galler Sannolikhet (vardelagen), Karta m0 och Observationer.
 // Granserna ar OVRE grans for klassen i ft; etiketterna i hft (hundratal fot) som i stationsplottarna. Valet sparas (mt:basSkala).
 const BAS_GR = [200, 400, 600, 800, 1000, 1500, 2000, 3000, 4000, 5000, 8000, 10000, 13000, 15000, 20000, 25000, 30000, 45000, 60000, Infinity];
@@ -659,7 +710,8 @@ async function hamtaRegister(tvinga) {
   return REG.rader;
 }
 // cachade omraden for vald parameter/upplosning i korningen dtg (en rad per anrop)
-function regOmr(dtg, v, sGrid) { const va = PPARAM[v].var; return REG.rader.filter(r => r.typ === "omr" && r.dtg === dtg && r.var === va && r.s === sGrid && /\.dods$/.test(r.fil)); }
+function regOmr(dtg, v, sGrid) { const pa_ = PPARAM[v]; if (pa_.niv !== undefined || pa_.utanNiva || pa_.vind) return [];   // 9/12: nivå-/vindfält känns inte igen i registret
+  const va = pa_.var; return REG.rader.filter(r => r.typ === "omr" && r.dtg === dtg && r.var === va && r.s === sGrid && /\.dods$/.test(r.fil)); }
 const regDelar = new Map();   // fraga -> Promise<{rad, data: Map(t -> Float32Array [m][y][x] for m0..m1)}>
 function hamtaRegRad(r) {
   const k = r.fil + r.fraga; if (regDelar.has(k)) return regDelar.get(k);
@@ -1045,8 +1097,10 @@ async function probHamta(auto, utanSnabb) {
       const radPerBand = Math.max(1, Math.floor(ENS_MAX_MB_ANROP[ensFormat] * 1048576 / (nt * nm * oH.nx * ENS_BYTE[ensFormat])));
       for (let r0 = 0; r0 < oH.ny; r0 += radPerBand) {
         const r1 = Math.min(oH.ny - 1, r0 + radPerBand - 1), nb = r1 - r0 + 1;
-        const fraga = enc(pa.var + "[" + (g0 + KL.off) + ":" + st + ":" + (g1 + KL.off) + "][0][" + ma + ":" + mb_ + "][" + (oH.y0 + r0 * o.s) + ":" + o.s + ":" + (oH.y0 + r1 * o.s) + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
         const behov = nt * nm * nb * oH.nx, t1 = performance.now();
+        // 9/12: en fråga per variabel (vind = x och y -> fart)
+        const hamtaVn = async vn => {
+        const fraga = enc(vn + "[" + (g0 + KL.off) + ":" + st + ":" + (g1 + KL.off) + "]" + pniv(pa) + "[" + ma + ":" + mb_ + "][" + (oH.y0 + r0 * o.s) + ":" + o.s + ":" + (oH.y0 + r1 * o.s) + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
         let v = null; anrop++;
         // 1/12: ett avklippt svar kan ha fastnat i mellanserverns cache (sag 1/12: 164 kB i st f 50 MB, HIT) -
         // da fragas EN gang till forbi cachen (mtfornya, bara via mellanservern) innan formatet byts eller felet visas
@@ -1062,9 +1116,13 @@ async function probHamta(auto, utanSnabb) {
         for (let f = 0; f < 2 && !v; f++) {
           const res = await hamta(BAS + KL.ens + ".ascii?" + fraga + (f ? fornya() : ""));
           if (res.st !== 200) throw new Error("Hämtningen av +" + g0 + " till +" + g1 + " h misslyckades (svar " + res.st + "). Tryck Hämta fält igen för att fortsätta.");
-          kb += res.txt.length / 1024; v = tolka(res.txt)[pa.var];
+          kb += res.txt.length / 1024; v = tolka(res.txt)[vn];
           if (!v || v.length < behov) { v = null; if (f === 0) status("Svaret var ofullständigt – hämtar på nytt förbi cachen …"); else throw new Error("Oväntat svar från servern (för få värden)."); }
         }
+        return v; };
+        let v;
+        if (pa.vind) { const vx = await hamtaVn(pa.vind[0]), vy = await hamtaVn(pa.vind[1]); v = new Float32Array(behov); for (let i = 0; i < behov; i++) v[i] = Math.hypot(vx[i], vy[i]); }
+        else v = await hamtaVn(pa.var);
         tider.push(((performance.now() - t1) / 1000).toFixed(0));
         for (let k = 0; k < nt; k++) for (let m = 0; m < nm; m++) for (let y = 0; y < nb; y++) {
           const fr = ((k * nm + m) * nb + y) * oH.nx, till = ((ma + m) * oH.ny + r0 + y) * oH.nx;
@@ -1344,7 +1402,7 @@ async function probVisa() {
   svM0Rensa().then(b => { if (b) probVisa(); }).catch(() => {});
   const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
-  if (P.meteo) { if (P.meteo.v !== $("pParam").value || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
+  if (P.meteo) { if (P.meteo.v !== (P.meteoV || $("pParam").value) || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
   const rensa = () => { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; };
   if (lage !== "p" || !P.dtg) { rensa(); if (lage === "p") svAuto(); return; }
   if (typeof komboAktiv === "function" && komboAktiv()) return komboVisa(g, rensa);   // 21/11: kombinerad sannolikhet
@@ -1636,10 +1694,12 @@ const meteoCache = new Map();
 async function meteoHamta(dtg, v, iy, ix) {
   const k = [dtg, v, iy, ix].join(":"); if (meteoCache.has(k)) return meteoCache.get(k);
   const pa = PPARAM[v], KL = ensKalla(dtg, v), nT = ENS_TIDER - KL.off;   // 9/12: timkörning -> fält ur 3-timmarskörningen, tid + off
-  const fraga = enc(pa.var + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "][0][0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
-  const res = await hamta(BAS + KL.ens + ".ascii?" + fraga);
-  if (res.st !== 200) throw new Error("Servern svarade " + res.st);
-  const raa = tolka(res.txt)[pa.var]; if (!raa || raa.length < nT * ENS_MEDL) throw new Error("Oväntat svar");
+  const hVn = async vn => { const fraga = enc(vn + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "]" + pniv(pa) + "[0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
+    const res = await hamta(BAS + KL.ens + ".ascii?" + fraga); if (res.st !== 200) throw new Error("Servern svarade " + res.st);
+    const r_ = tolka(res.txt)[vn]; if (!r_ || r_.length < nT * ENS_MEDL) throw new Error("Oväntat svar"); return r_; };
+  let raa;
+  if (pa.vind) { const a_ = await hVn(pa.vind[0]), b_ = await hVn(pa.vind[1]); raa = Array.from(a_, (x, i) => Math.hypot(x, b_[i])); }   // 9/12: vind på tryckyta
+  else raa = await hVn(pa.var);
   const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN);   // [t][m], i visningsenhet (sista off timmarna saknas i en timkörnings 3-timmarskälla)
   for (let i = 0; i < nT * ENS_MEDL; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
   // NYTT 19/11 kvall: medlem 0 saknar sikt/molnbas i ensemblefilen -> ur det-filen (samma korning)
@@ -1656,7 +1716,7 @@ async function visaMeteogram() {
   const r = isFinite(lat) && isFinite(lon) ? ruta(lat, lon) : null, info = $("pMeteoInfo");
   if (!r) { info.textContent = "Välj en punkt inom MEPS-området först (klicka i kartan)."; return; }
   if (!P.dtg) { info.textContent = "Ingen körning vald än."; return; }
-  const v = $("pParam").value, pa = PPARAM[v], dtg = P.dtg;
+  const v = P.meteoV || $("pParam").value, pa = PPARAM[v], dtg = P.dtg;   // 9/12: meteogrammets egen parameter (P.meteoV)
   // 22/11: samma meteogram hamtas redan - starta inte ett till (probVisa anropas manga ganger medan falt laddas)
   const nyckel = [dtg, v, r.iy, r.ix].join(":"); if (P.meteoLaddar === nyckel) return; P.meteoLaddar = nyckel;
   // 22/11: annan parameter/korning - slack det gamla meteogrammet och visa att det nya laddas (orange)
@@ -1751,7 +1811,7 @@ function ritaMeteogram() {
   const EX = typeof extraSerier === "function" ? extraSerier(M0, nb ? lage : null, start, bas, Math.min(slut + 1, NT)) : [];
   for (const w of typeof extraVarden === "function" ? extraVarden(EX) : []) if (isFinite(w)) { ymax = Math.max(ymax, tak ? Math.min(w, tak) : w); ymin = Math.min(ymin, w); }
   const trosk = parseFloat($("pTrosk").value.replace(",", "."));
-  const visaTrosk = isFinite(trosk) && !nb;
+  const visaTrosk = isFinite(trosk) && !nb && M0.v === $("pParam").value;   // 9/12: tröskeln gäller kartans parameter
   if (visaTrosk) { ymax = Math.max(ymax, trosk); ymin = Math.min(ymin, trosk); }
   // jamna steg pa y-axeln (1, 2, 2,5 eller 5 x 10^n). NYTT 20/11: negativa varden (temperatur) -> axeln borjar under 0
   const spann = (tak || Math.max(1, ymax * 1.05)) - ymin * 1.05;
@@ -1917,6 +1977,8 @@ function ritaMeteogram() {
     (typeof extraForkl === "function" ? extraForkl(EX) : "") +
     (medlemmar().length < ENS_MEDL ? " Bara " + ($("pMedl").value === "nya" ? "de 15 nya medlemmarna (0–14)" : "de 15 gamla medlemmarna (15–29, förra körningen)") + "." : "");
   ruta_.hidden = false;
+  { const ps = $("pMeteoParam"); if (ps && ps.value !== M0.v) ps.value = M0.v; }
+  if (typeof meteoPanelerRita === "function") meteoPanelerRita();
 }
 // Dra startlinjen (eller klicka pa tidsaxeln under diagrammet) - lyssnarna sitter pa svg-elementet, som finns kvar mellan ritningarna
 function meteoDragInit() {
@@ -2315,7 +2377,11 @@ function bytLage(nytt) {
 }
 (async function startaP() {
   const sel = $("pParam");
-  for (const k in PPARAM) if (!PPARAM[k].dold) { const o = new Option(PPARAM[k].namn, k); if (PPARAM[k].gomd) o.hidden = true; sel.add(o); }   // 3/12: gomd = finns men syns inte i listan (Favoriter använder den)
+  // 9/12: fälten med grupp hamnar under egna rubriker (hämtas vid behov, inte förhämtade)
+  const ogr = {};
+  for (const k in PPARAM) if (!PPARAM[k].dold) { const o = new Option(PPARAM[k].namn, k); if (PPARAM[k].gomd) o.hidden = true;   // 3/12: gomd = finns men syns inte i listan (Favoriter använder den)
+    const gr = PPARAM[k].grupp; if (!gr) { sel.add(o); continue; }
+    if (!ogr[gr]) { ogr[gr] = document.createElement("optgroup"); ogr[gr].label = gr + " (hämtas vid behov)"; sel.appendChild(ogr[gr]); } ogr[gr].appendChild(o); }
   sel.value = lasa("mt:pParam") || "by"; if (!sel.value) sel.value = "by";
   // 9/12 (Jakob): de många fälten (strålning, CAPE, isbildning ...) finns bara för medlem 0 - en genväg till fliken MBR0
   { const og = document.createElement("optgroup"); og.label = "Fler fält"; og.appendChild(new Option("Fler fält (bara medlem 0: strålning, CAPE, isbildning …) → MBR0", "__mbr0")); sel.appendChild(og);
@@ -2340,7 +2406,7 @@ function bytLage(nytt) {
   troskAv();
   vs.addEventListener("change", () => { lagra("mt:pVisa", vs.value); troskAv(); sattParam(true); ritaIsoProbKnappar(); probVisa(); if (P.meteo) ritaMeteogram(); });
   ritaIsoProbKnappar();
-  $("pMeteo").addEventListener("click", visaMeteogram);
+  $("pMeteo").addEventListener("click", () => { P.meteoV = null; visaMeteogram(); });
   // NYTT 19/11 em: nederbordslage i meteogrammet + dragbar startlinje
   const nbs = $("pMeteoNb");
   for (const k in NB_LAGE_NAMN) nbs.add(new Option(NB_LAGE_NAMN[k], k));
@@ -2367,7 +2433,7 @@ function bytLage(nytt) {
     if (!P.varden && !P.upptagen) { status("Körningen " + (P.dtg || kv) + " är inte hämtad här än – tryck Hämta fält.", ""); autoHamta(); }
   });
   fyllTider();
-  sel.addEventListener("change", () => { P.fragar = false; lagra("mt:pParam", sel.value); const st = lasa("mt:pTrosk:" + sel.value); $("pTrosk").value = st || PPARAM[sel.value].std; sattParam(true); ritaOmrade(); probVisa(); });
+  sel.addEventListener("change", () => { P.fragar = false; P.meteoV = null; lagra("mt:pParam", sel.value); const st = lasa("mt:pTrosk:" + sel.value); $("pTrosk").value = st || PPARAM[sel.value].std; sattParam(true); ritaOmrade(); probVisa(); });
   $("pTrosk").addEventListener("input", () => { lagra("mt:pTrosk:" + sel.value, $("pTrosk").value); sattParam(true); probVisa(); });
   // Nar man ar klar (Enter eller lamnar rutan) andras troskeln till det varde den i praktiken blir.
   $("pTrosk").addEventListener("change", () => {

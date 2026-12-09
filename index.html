@@ -547,6 +547,7 @@ body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (e
 .meteonb select { font-size: 12px; }
 .meteohandtag { cursor: ew-resize; touch-action: none; }
 #pMeteoSvg { user-select: none; -webkit-user-select: none; }
+.meteoParamVal { max-width: 260px; font-size: 12px; margin: 0 6px; } .mpan { margin-top: 6px; border-top: 1px solid #e2e8f0; padding-top: 4px; } .mpan .meteohuvud { gap: 6px; } .mpan .mpanVal { max-width: 340px; font-size: 12px; } .mpan .mpanInfo { flex: 1; font-size: 11px; }
 #pMeteoForkl { font-size: 11.5px; margin-top: 4px; }
 .metartext { margin-top: -4px; color: var(--fg); }
 /* 4/12: pre.taf - inte body.taf (TAF-fliken fick annars radbrytningar = vita fält, typsnitt och färg) */
@@ -3936,10 +3937,11 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261209-1145"></script>
+<script src="sannolikhet.js?v=20261209-1430"></script>
 <script src="kombo.js?v=20261208-2200"></script>
 <script src="smhitrosk.js?v=20261209-1215"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
+<script src="meteopanel.js?v=20261209-1430"></script>
 <script src="taf.js?v=20261208-0855"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
