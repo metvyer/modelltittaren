@@ -1,39 +1,4 @@
 {
- "2026-12-08T22Z": [
-  {
-   "fran": "2026-12-08T22Z",
-   "till": "2026-12-09T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.6,
-     26.3
-    ],
-    [
-     60.6,
-     27.6
-    ],
-    [
-     60.85,
-     28.6
-    ],
-    [
-     61.25,
-     28.6
-    ],
-    [
-     61.25,
-     27.3
-    ],
-    [
-     61.0,
-     26.3
-    ]
-   ],
-   "motivering": "Snöbyar i nordlig vind: Utti OVC008 och Lappeenranta OVC010-011 senaste timmarna, under mörkergränsen 1200 ft"
-  }
- ],
- "2026-12-09T00Z": [],
  "2026-12-09T04Z": [
   {
    "fran": "2026-12-09T04Z",
@@ -131,9 +96,9 @@
   }
  ],
  "2026-12-09T10Z": [],
- "2026-12-09T12Z": [
+ "2026-12-09T14Z": [
   {
-   "fran": "2026-12-09T12Z",
+   "fran": "2026-12-09T14Z",
    "till": "2026-12-09T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -162,10 +127,10 @@
      24.5
     ]
    ],
-   "motivering": "Dimman/stratus vid Oulu ligger kvar i svag vind (09:20Z 3200 m BR OVC002, hamnen 1500 m) och snöfronten når dit först mot kvällen – i mörker räcker < 5000 m"
+   "motivering": "Stratus i svag sydlig vind kring Oulu ligger kvar: Oulu 13:50Z OVC003 -SHSN (12:20Z 2900 m FZDZ) – under mörkergränsen 1200 ft"
   },
   {
-   "fran": "2026-12-09T12Z",
+   "fran": "2026-12-09T14Z",
    "till": "2026-12-09T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -202,7 +167,7 @@
      21.2
     ]
    ],
-   "motivering": "Stratus i svag vind över västra och mellersta Finland sedan morgonen: Turku OVC002, Pori OVC003, Halli OVC004, Jyväskylä OVC005, Tampere OVC006, Seinäjoki OVC007 – under mörkergränsen 1200 ft"
+   "motivering": "Stratus i svag vind över västra och mellersta Finland: Turku 13:50Z OVC001 (13:20Z 1800 m FZRA), Jyväskylä OVC005 – under mörkergränsen 1200 ft"
   }
  ],
  "2026-12-09T18Z": [
@@ -244,7 +209,35 @@
      21.2
     ]
    ],
-   "motivering": "Stratus i svag vind över västra och mellersta Finland sedan morgonen: Turku OVC002, Pori OVC003, Halli OVC004, Jyväskylä OVC005, Tampere OVC006, Seinäjoki OVC007 – under mörkergränsen 1200 ft; molntäcket ligger kvar under inversionen i natt"
+   "motivering": "Stratus i svag vind över västra och mellersta Finland: Turku OVC001, Jyväskylä OVC005 hela dagen – molntäcket ligger kvar under inversionen i natt (< 1200 ft)"
+  },
+  {
+   "fran": "2026-12-09T18Z",
+   "till": "2026-12-10T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.0,
+     24.8
+    ],
+    [
+     64.0,
+     28.3
+    ],
+    [
+     64.7,
+     28.3
+    ],
+    [
+     65.4,
+     27.0
+    ],
+    [
+     65.4,
+     24.8
+    ]
+   ],
+   "motivering": "Låga moln i snöbyar och sydlig vind Oulu–Kajaani: Oulu OVC003 och Kajaani OVC003-004 hela eftermiddagen – modellen släpper dem för tidigt (mörker, < 1200 ft)"
   }
  ]
 }
