@@ -2317,6 +2317,11 @@ function bytLage(nytt) {
   const sel = $("pParam");
   for (const k in PPARAM) if (!PPARAM[k].dold) { const o = new Option(PPARAM[k].namn, k); if (PPARAM[k].gomd) o.hidden = true; sel.add(o); }   // 3/12: gomd = finns men syns inte i listan (Favoriter använder den)
   sel.value = lasa("mt:pParam") || "by"; if (!sel.value) sel.value = "by";
+  // 9/12 (Jakob): de många fälten (strålning, CAPE, isbildning ...) finns bara för medlem 0 - en genväg till fliken MBR0
+  { const og = document.createElement("optgroup"); og.label = "Fler fält"; og.appendChild(new Option("Fler fält (bara medlem 0: strålning, CAPE, isbildning …) → MBR0", "__mbr0")); sel.appendChild(og);
+    let forra = sel.value; sel.addEventListener("focus", () => { forra = sel.value; });
+    sel.addEventListener("change", e => { if (sel.value !== "__mbr0") { forra = sel.value; return; }
+      e.stopImmediatePropagation(); sel.value = forra; const f = $("flikM0"); if (f) f.click(); }); }
   // Visa: sannolikhet / medel / hogsta / lagsta / enskild medlem
   const vs = $("pVisa");
   for (const k of ["sannolikhet", "medel", "max", "min", "m0rang"]) vs.add(new Option(VISA_NAMN[k], k));
