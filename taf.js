@@ -378,9 +378,9 @@ function tafGrKarta() {
   const e = $("tafGrKarta"); if (!e) return; e.hidden = lage !== "taf"; if (e.hidden) return;
   // 9/12 (Jakob): molnbas först, sedan sikt, "<500/3" - gula värden först, sedan röda; färgen säger gul/röd
   const km = m => String(Math.round(m / 100) / 10).replace(".", ",");
-  const G = TAFS.gr, rad = g => '<span class="g">&lt;' + g.gulBas + "/" + km(g.gulSikt) + '</span> <span class="r">&lt;' + g.rodBas + "/" + km(g.rodSikt) + "</span>" +
+  const G = TAFS.gr, rad = g => '&lt; <span class="g">' + g.gulBas + "/" + km(g.gulSikt) + '</span> <span class="r">' + g.rodBas + "/" + km(g.rodSikt) + "</span> [ft/km]" +
     (TAFS.vind ? ' · sidvind <span class="g">' + g.gulSv + '</span>/<span class="r">' + g.rodSv + "</span> kt" : "");
-  let h = "<b>Gränser</b> [ft/km] " + rad(G);
+  let h = "<b>Gränser</b> molnbas/sikt<br>" + rad(G);
   for (const ic of TAFS.lista.filter(tafHarEgen).sort()) h += "<br>◆ <b>" + ic + "</b>: " + rad(tafGr(ic));
   e.innerHTML = h;
 }
