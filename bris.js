@@ -224,10 +224,11 @@ function klPanel() {
   const bok = "ABCDE", T = F.tider[KLU.t], sil = x => x.toFixed(2).replace(".", ",");
   let h = "";
   for (const s in KLU_SET) {
-    const S = I.set[s]; if (!S || klVar(s) !== KLU.var) continue;
+    const S = I.set[s]; if (!S || klVar(s) !== KLU.var || !farsk(s)) continue;   // 9/12 (Jakob): gamla kluster (> 36 h eller passerade fönster) visas inte
     const egen = s === KLU.set, n = egen ? { F, i: KLU.t, d: 0 } : klNara(S, T);
     h += "<div class='klRad" + (egen ? " vald" : "") + "'><div class='klRadNamn'><b>" + (klBas(s) === "alla" ? (s === "allaz" ? "AIFS+IFS" : "Alla") : kluNamn(klBas(s))) + "</b>";
     if (!n) { h += "<br><span class='dim'>ingen tid nära</span></div></div>"; continue; }
+    { const rd = new Date(S.ref || 0); h += "<br><span class='dim'>körning " + ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][rd.getUTCDay()] + " " + String(rd.getUTCHours()).padStart(2, "0") + "Z</span>"; }   // 9/12: vilken körning klustret bygger på
     h += "<br><span class='dim'>" + KLU_F[n.F.nr] + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(n.F.silhuett) + "</span></div>";
     h += n.F.k === 1 ? "<button class='klKort" + (egen ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='0'><b>En huvudutveckling</b><br><span class='dim'>inga tydliga grupper</span></button>" :
       n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" +
