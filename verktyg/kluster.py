@@ -127,25 +127,42 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
     return ut_f, binar
 
 
+def vilka_modeller(gammal, delar):
+    """9/12 (Jakob): räkna bara om det som har ny data. Efter en tryckhämtning (MODELL = bris/aifs/ifs) bara den
+    modellen. Vid "Räkna om" (MODELL = kluster) väljer sidan via VAD (mellanservern släpper bara igenom p/nb/bada/v):
+    p = Bris, nb = AIFS, v = IFS, bada = alla modeller vars körning är nyare än klustren."""
+    mod, vad = os.environ.get("MODELL", ""), os.environ.get("VAD", "")
+    if mod in MODELLER: return {mod}
+    val = {"p": "bris", "nb": "aifs", "v": "ifs"}.get(vad)
+    if val: return {val}
+    gk = gammal.get("korningar", {})
+    return {d["m"] for d in delar if gk.get(d["m"]) != d["dtg"] or d["m"] not in gammal.get("set", {})}
+
+
 def main():
     os.makedirs("ut/kluster", exist_ok=True)
     delar = [d for d in (las_modell(m) for m in MODELLER) if d]
     if not delar: print("Inga medlemsfält att klustra."); return 0
-    index = {"skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": {d["m"]: d["dtg"] for d in delar}, "set": {}}
-    alla_bin = {}
+    gammal = {}
+    if not aws("cp", B + "kluster/index.json", "ut/kl_gammal.json").returncode:
+        try: gammal = json.load(open("ut/kl_gammal.json", encoding="utf-8"))
+        except Exception: gammal = {}
+    nya = vilka_modeller(gammal, delar)
+    print("Räknar om:", sorted(nya) or "inget (ingen ny data)", "· behåller:", sorted(set(gammal.get("set", {})) - nya - {"alla", "allaz", "aifsz", "ifsz"}), flush=True)
+    index = {"skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": dict(gammal.get("korningar", {})), "set": dict(gammal.get("set", {}))}
+    alla_bin = {}; omraknade = set()   # set som räknas om (deras gamla .bin tas bort)
     for d in delar:
-        f, b = klustra([d], d["m"], d["ref"]); index["set"][d["m"]] = {"ref": d["ref"], "fonster": f}; alla_bin.update(b)
+        if d["m"] not in nya: continue
+        f, b = klustra([d], d["m"], d["ref"]); index["set"][d["m"]] = {"ref": d["ref"], "fonster": f}; alla_bin.update(b); omraknade.add(d["m"]); index["korningar"][d["m"]] = d["dtg"]
     # 2/12 (Jakob): "alla" bara med körningar inom 12 h från den nyaste - annars delar klustren på körningsskillnad
+    # 9/12: "alla" räknas om bara när någon av dess modeller räknats om
     base = max(d["ref"] for d in delar); nara = [d for d in delar if base - d["ref"] <= 12 * 3600e3]
-    if len(nara) > 1:
-        f, b = klustra(nara, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b)
-    else: print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar])
+    if nya and len(nara) > 1:
+        f, b = klustra(nara, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b); omraknade.add("alla")
+    elif nya: print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar]); index["set"].pop("alla", None); omraknade.add("alla")
     # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
     # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
-    gammalt = {}; gammalt_serier = {}
-    if not aws("cp", B + "kluster/index.json", "ut/kl_gammal.json").returncode:
-        try: gj = json.load(open("ut/kl_gammal.json", encoding="utf-8")); gammalt = gj.get("frimarken", {}); gammalt_serier = gj.get("serier", {})
-        except Exception: gammalt = {}
+    gammalt = gammal.get("frimarken", {}); gammalt_serier = gammal.get("serier", {})
     index["frimarken"] = {}
     for d in delar:
         g = gammalt.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
@@ -161,10 +178,11 @@ def main():
     # 2/12: 500 hPa (bara AIFS/IFS) på K5; set "aifsz", "ifsz", "allaz"; frimärken <modell>/<dtg>/z_<i>.bin.gz (uint16 meter)
     dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
     for d in dz:
-        f, b = klustra([d], d["m"] + "z", d["ref"], K5, 1.0); index["set"][d["m"] + "z"] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
+        if d["m"] not in nya: continue   # 9/12: bara modeller med ny data
+        f, b = klustra([d], d["m"] + "z", d["ref"], K5, 1.0); index["set"][d["m"] + "z"] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b); omraknade.add(d["m"] + "z")
     base = max(d["ref"] for d in dz) if dz else 0; dz_n = [d for d in dz if base - d["ref"] <= 12 * 3600e3]
-    if len(dz_n) > 1:
-        f, b = klustra(dz_n, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b)
+    if len(dz_n) > 1 and nya & {"aifs", "ifs"}:
+        f, b = klustra(dz_n, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b); omraknade.add("allaz")
     index["rutnat5"] = K5; index["frimarkenz"] = {}
     gammalz = {}
     if os.path.exists("ut/kl_gammal.json"):
@@ -238,7 +256,9 @@ def main():
             finns.add(i)
         index["frimarkenq"][m] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
         print(f"  marktryck K5 {m} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
-    aws("rm", "--recursive", B + "kluster/")
+    # 9/12: ta bara bort de omräknade setens filer (<set>_<fönster>.bin.gz) - övriga set ligger kvar
+    for namn in sorted(omraknade):
+        aws("rm", "--recursive", B + "kluster/", "--exclude", "*", "--include", namn + "_*.bin.gz")
     for namn, data in alla_bin.items():
         with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)
         aws("cp", f"ut/kluster/{namn}.bin.gz", B + "kluster/" + namn + ".bin.gz", "--content-type", "application/octet-stream")

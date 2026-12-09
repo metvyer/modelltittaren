@@ -567,9 +567,7 @@ function brisStega(d) {
   $("brisKlT").addEventListener("change", () => { KLU.t = +$("brisKlT").value; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   const klSteg = d => { const F = klFonster(); if (!F) return; KLU.t = Math.max(0, Math.min(F.tider.length - 1, KLU.t + d)); klPanel(); brisRita(); if (FRI.oppen) friVisa(); };
   $("brisKlBak").addEventListener("click", () => klSteg(-1)); $("brisKlFram").addEventListener("click", () => klSteg(1));
-  $("brisKlOm").addEventListener("click", async () => { klStatusSatt({ t: Date.now(), skapad: KLU.idx && KLU.idx.skapad || "", steg: "bestall" });
-    try { const r = await fetch(BRIS_MS + "bris/bestall?vad=p&modell=kluster", { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
-      klStatusSatt(j.fel ? { ...KLU.om, steg: "fel", fel: j.fel } : { ...KLU.om, steg: "raknar" }); } catch (e) { klStatusSatt({ ...KLU.om, steg: "fel", fel: e.message }); } });
+  $("brisKlOm").addEventListener("click", klOmFraga);
   klStatusSatt(KLU.om);
   $("brisFrimKnapp").addEventListener("click", () => friVisa());
   $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.val = 0; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
@@ -693,3 +691,36 @@ async function metVisa() {
 // (radien räknas från vb.w i ltRita; förut ritades de bara om när tid/läge ändrades och blev då förstorade)
 { const _rm = ritaMarkorer; ritaMarkorer = function () { _rm.apply(this, arguments);
     try { if (typeof LT !== "undefined" && LT.lage !== "av") { clearTimeout(LT.zt); LT.zt = setTimeout(ltRita, 150); } } catch (e) {} }; }
+
+// 9/12 (Jakob): "Räkna om" frågar VAD som ska räknas om. Bara modeller vars senast hämtade körning är nyare än
+// klustren går att välja (utan ny data blir resultatet detsamma). Mellanservern släpper bara igenom vad = p/nb/bada/v,
+// så valet skickas som p = Bris, nb = AIFS, v = IFS, bada = alla med ny data (kluster.py, vilka_modeller).
+const KL_OM_KOD = { bris: "p", aifs: "nb", ifs: "v" };
+async function klOmFraga() {
+  let ruta = $("brisKlOmVal");
+  if (!ruta) { ruta = document.createElement("div"); ruta.id = "brisKlOmVal"; ruta.className = "klOmVal"; $("brisKlOm").closest(".falt").appendChild(ruta); }
+  if (!ruta.hidden && ruta.dataset.oppen) { ruta.hidden = true; delete ruta.dataset.oppen; return; }
+  ruta.hidden = false; ruta.dataset.oppen = "1"; ruta.textContent = "Kollar vilka körningar som är hämtade …";
+  const kl = (KLU.idx && KLU.idx.korningar) || {}, rad = [];
+  for (const m of ["bris", "aifs", "ifs"]) { let senast = null;
+    try { const r = await fetch(BRIS_MS + "r2/" + m + "/index.json?t=" + Math.floor(Date.now() / 60e3), { cache: "no-store", signal: AbortSignal.timeout(15000) });
+      if (r.ok) { const k = Object.keys((await r.json()).korningar || {}).sort(); senast = k[k.length - 1] || null; } } catch (e) {}
+    rad.push({ m, senast, kl: kl[m] || null, ny: !!senast && (!kl[m] || senast > kl[m]) }); }
+  const txt = d => d ? brisDtgTxt(d) : "–", nya = rad.filter(x => x.ny);
+  let h = "<b>Vad vill du räkna om?</b>";
+  for (const x of rad) h += "<label class='" + (x.ny ? "" : "dim") + "'><input type='radio' name='klOm' value='" + x.m + "'" + (x.ny ? "" : " disabled") + "> " + kluNamn(x.m) + ": " +
+    (x.ny ? "ny data – hämtad " + txt(x.senast) + ", klustren bygger på " + txt(x.kl) : !x.senast ? "inget hämtat" : "redan räknad (" + txt(x.kl) + ")") + "</label>";
+  if (nya.length > 1) h += "<label><input type='radio' name='klOm' value='alla' checked> Alla med ny data (" + nya.map(x => kluNamn(x.m)).join(", ") + ")</label>";
+  h += nya.length ? "<div class='rad'><button class='sek liten' id='klOmKor'>Räkna</button> <button class='sek liten' id='klOmAvbryt'>Avbryt</button></div>"
+    : "<div class='dim'>Inget nytt att räkna – klustren bygger redan på de senast hämtade körningarna. Hämta tryck för en modell först.</div><div class='rad'><button class='sek liten' id='klOmAvbryt'>Stäng</button></div>";
+  ruta.innerHTML = h;
+  if (nya.length === 1) ruta.querySelector("input[value='" + nya[0].m + "']").checked = true;
+  $("klOmAvbryt").addEventListener("click", () => { ruta.hidden = true; delete ruta.dataset.oppen; });
+  if (!nya.length) return;
+  $("klOmKor").addEventListener("click", async () => {
+    const val = (ruta.querySelector("input[name='klOm']:checked") || {}).value; if (!val) return;
+    ruta.hidden = true; delete ruta.dataset.oppen;
+    klStatusSatt({ t: Date.now(), skapad: KLU.idx && KLU.idx.skapad || "", steg: "bestall" });
+    try { const r = await fetch(BRIS_MS + "bris/bestall?vad=" + (val === "alla" ? "bada" : KL_OM_KOD[val]) + "&modell=kluster", { cache: "no-store", signal: AbortSignal.timeout(30000) }), j = await r.json();
+      klStatusSatt(j.fel ? { ...KLU.om, steg: "fel", fel: j.fel } : { ...KLU.om, steg: "raknar" }); } catch (e) { klStatusSatt({ ...KLU.om, steg: "fel", fel: e.message }); } });
+}
