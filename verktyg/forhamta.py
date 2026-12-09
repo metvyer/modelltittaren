@@ -847,10 +847,16 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                     kod = _koda_np(pa, vals)
                     for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
                     hamtade += 1; continue
-                for ma, mb in _grupper(idx_):
+                grp = []
+                for ma, mb in _grupper(idx_):   # 9/12: högst 10 medlemmar per anrop (30 x 8 tider i ett anrop hann inte på 300 s)
+                    while mb - ma >= 10: grp.append((ma, ma + 9)); ma += 10
+                    grp.append((ma, mb))
+                for ma, mb in grp:
                     nm = mb - ma + 1
                     vals = hamta_bin(BAS + fil + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0][{ma}:{mb}]{yx}"), nt * nm * n)
-                    if vals is None: print(f"  {v} +{ta}..+{tb} medl {ma}-{mb}: misslyckades - avbryter"); return 1
+                    if vals is None:
+                        print(f"  {v} +{ta}..+{tb} medl {ma}-{mb}: misslyckades - avbryter {T} (översikten {G} ligger kvar, nästa körning provar igen)")
+                        import shutil; shutil.rmtree(dirn, ignore_errors=True); return 0 if not sub else 1   # 9/12: en timme som misslyckas får inte stoppa resten av förhämtningen
                     kod = _koda_np(pa, vals)
                     for q, t in enumerate(bl): koder[t][ma * n:(mb + 1) * n] = kod[q * nm * n:(q + 1) * nm * n]
                     hamtade += 1
