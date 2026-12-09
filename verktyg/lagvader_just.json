@@ -39,5 +39,43 @@
   }
  ],
  "2026-12-09T00Z": [],
- "2026-12-09T06Z": []
+ "2026-12-09T06Z": [],
+ "2026-12-09T02Z": [
+  {
+   "fran": "2026-12-09T02Z",
+   "till": "2026-12-09T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.3,
+     23.0
+    ],
+    [
+     61.3,
+     26.0
+    ],
+    [
+     62.0,
+     28.3
+    ],
+    [
+     63.4,
+     28.6
+    ],
+    [
+     63.4,
+     24.0
+    ],
+    [
+     62.7,
+     22.3
+    ],
+    [
+     61.8,
+     22.3
+    ]
+   ],
+   "motivering": "Stratocumulus i nordlig vind med snöbyar över mellersta Finland: Jyväskylä OVC009, Kuopio BKN009, Seinäjoki OVC011, Mikkeli BKN011, Tampere BKN011 – under mörkergränsen 1200 ft, modellen har inget"
+  }
+ ]
 }
