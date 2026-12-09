@@ -196,7 +196,7 @@
      25.3
     ]
    ],
-   "motivering": "Stratus i sydlig vind Oulu–Kuusamo ligger kvar i natt: 21:50Z Oulu OVC006, Kuusamo OVC002, Rovaniemi OVC003 – modellen släpper molnen för tidigt (mörker, < 1200 ft); Kajaani har lättat och är borttaget"
+   "motivering": "Stratus i sydlig vind Oulu–Kuusamo–Rovaniemi ligger kvar i natt: 23:20–23:50Z Oulu OVC007, Kuusamo OVC006, Rovaniemi OVC003 – modellen släpper molnen för tidigt (mörker, < 1200 ft); Kajaani CAVOK utanför"
   }
  ],
  "2026-12-09T22Z": [
@@ -276,5 +276,6 @@
    ],
    "motivering": "Låga moln i sydlig vind Oulu–Kemi ligger kvar: 21:50Z Oulu OVC006, Kemi OVC004 (mörker, < 1200 ft); Kajaani har lättat (CAVOK) och är borttaget"
   }
- ]
+ ],
+ "2026-12-10T06Z": []
 }
