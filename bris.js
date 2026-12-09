@@ -389,6 +389,11 @@ async function ltRita() {
         const minv = Math.min(...s.map(p => p.v)); if (minv >= gr) continue; antLag++;
         const j = grupp ? grupp[m + q] : null;
         if (s.length > 1) g.appendChild(el("path", { d: "M" + s.map(p => p.X.toFixed(0) + " " + Y(p.Y).toFixed(0)).join("L"), fill: "none", stroke: j !== null && j !== undefined ? KLF[j] : ltFarg(minv), "stroke-width": 1.2, "stroke-opacity": 0.75, "vector-effect": "non-scaling-stroke" }));
+        // 9/12 (Jakob "Kör"): riktning - tunn ring där spåret börjar, pilspets där det slutar
+        if (s.length > 1) { const fg = j !== null && j !== undefined ? KLF[j] : ltFarg(minv), A = s[0], B = s[s.length - 2], C = s[s.length - 1];
+          g.appendChild(el("circle", { cx: A.X, cy: Y(A.Y), r: fs * 0.45, fill: "none", stroke: fg, "stroke-width": fs * 0.18, opacity: 0.9 }));
+          const dx = C.X - B.X, dy = Y(C.Y) - Y(B.Y), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, l = fs * 1.3, w = fs * 0.6, x = C.X, y = Y(C.Y);
+          g.appendChild(el("polygon", { points: [x + ux * l * 0.3, y + uy * l * 0.3, x - ux * l * 0.7 - uy * w, y - uy * l * 0.7 + ux * w, x - ux * l * 0.7 + uy * w, y - uy * l * 0.7 - ux * w].map(q => q.toFixed(1)).join(" "), fill: fg, opacity: 0.9 })); }
         for (const p of s) if (p.k === 2) g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * 0.8, fill: ltFarg(p.v), stroke: "#fff", "stroke-width": fs * 0.15 }));
         // punkter längs spåret var ~50 km
         const pkt = []; for (let a = 0; a < s.length; a++) { pkt.push(s[a]); if (a + 1 < s.length) { const b = s[a + 1], st = Math.ceil(Math.hypot(b.X - s[a].X, b.Y - s[a].Y) / 20); for (let k = 1; k < st; k++) pkt.push({ X: s[a].X + (b.X - s[a].X) * k / st, Y: s[a].Y + (b.Y - s[a].Y) * k / st }); } }
@@ -405,7 +410,7 @@ async function ltRita() {
     cx.putImageData(img, 0, 0);
     g.insertBefore(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none", style: "image-rendering:auto" }), g.firstChild);
     info.innerHTML = "Spår " + brisTidTxt({ ref: kalla[0].fm.ref }, tider[0]).replace(/ \(.*/, "") + " – " + brisTidTxt({ ref: kalla[0].fm.ref }, tider[4]).replace(/ \(.*/, "") + ": " + antLag + " lågtrycksspår från " + antMedl + " medlemmar" + (LT.gr ? " (som når under " + LT.gr + " hPa)" : "") +
-      ". Prick = läget vid vald tid. Färg på kartan = andel medlemmar med ett lågtrycks centrum inom 300 km under de 24 timmarna: " +
+      ". Prick = läget vid vald tid, ring = där spåret börjar, pil = där det slutar (åt vilket håll lågtrycket går). Linje utan prick = lågtrycket finns inte (eller är för svagt) just vid vald tid – bildas senare eller har fyllts upp. Färg på kartan = andel medlemmar med ett lågtrycks centrum inom 300 km under de 24 timmarna: " +
       LT_SP.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + v + (k === LT_SP.length - 1 ? "+" : "–" + LT_SP[k + 1][0]) + " %").join(" ") + (fel.length ? " · saknas: " + [...new Set(fel)].join("; ") : "");
   }
 }
