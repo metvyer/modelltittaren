@@ -3597,7 +3597,9 @@ function ritaMarkorer() {
   const svg = $("karta"), g = $("kMark"); if (!svg) return; g.textContent = "";
   const s = vb.w / Math.max(1, svg.clientWidth);     // rutor per skarmpixel -> markorer far fast storlek
   const dtg = M ? M.dtg : lasa("mt:senast"), STAT = ["ej hämtad", "påbörjad", "hämtad"];
-  const lista = PUNKTER.map((p, i) => ({ id: "p" + i, namn: p[0] + " " + p[1], kort: p[1], lat: p[2], lon: p[3], fp: true }));
+  // 9/12 (Jakob): i klustervyn (Bris/AIFS/IFS) visas inte de förhämtade platserna
+  const klVy = typeof brisPa === "function" && typeof KLU !== "undefined" && brisPa() && KLU.pa;
+  const lista = klVy ? [] : PUNKTER.map((p, i) => ({ id: "p" + i, namn: p[0] + " " + p[1], kort: p[1], lat: p[2], lon: p[3], fp: true }));
   egna().forEach((e, i) => lista.push({ id: "e" + i, namn: "Egen punkt " + e[0].toFixed(3) + ", " + e[1].toFixed(3), lat: e[0], lon: e[1] }));
   // NYTT 20/11: banorna som streck (under markorerna) nar man zoomat in
   if (vb.w < BAN_BREDD) for (const icao in BANOR) for (const b of BANOR[icao]) {
@@ -3949,7 +3951,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261208-1140"></script>
 <script src="glob.js?v=20261208-1215"></script>
-<script src="bris.js?v=20261209-1500b"></script>
+<script src="bris.js?v=20261209-1510b"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261206-0925"></script>

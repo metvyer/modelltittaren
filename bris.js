@@ -565,7 +565,7 @@ function brisStega(d) {
   gr.addEventListener("change", () => { const t = gr.dataset.typ || "n";
     if (t === "v") { BRI.grV = +gr.value; lagra("mt:brisGrV", gr.value); } else if (t === "b") { BRI.grB = +gr.value; lagra("mt:brisGrB", gr.value); } else { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); }
     brisSkala(); brisRita(); });
-  $("brisKlPa").addEventListener("click", async () => { KLU.pa = !KLU.pa; lagra("mt:klPa", KLU.pa ? "ja" : "nej"); if (KLU.pa) await klLasIndex(); klPanel(); BRI.nyckel = ""; brisRita(); });
+  $("brisKlPa").addEventListener("click", async () => { KLU.pa = !KLU.pa; lagra("mt:klPa", KLU.pa ? "ja" : "nej"); if (KLU.pa) await klLasIndex(); klPanel(); BRI.nyckel = ""; brisRita(); ritaMarkorer(); });
   $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; klPanel(); brisRita(); });
   $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = 0; klPanel(); brisRita(); });
   $("brisKlT").addEventListener("change", () => { KLU.t = +$("brisKlT").value; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
