@@ -64,15 +64,16 @@ def kmeans(X, k, frö, omstarter=30, varv=100):
     return bast[1], bast[2]
 
 
-def silhuett(X, lab):
-    D = np.sqrt(((X[:, None, :] - X[None]) ** 2).sum(-1)); s = []
+def silhuett(X, lab, per=False):
+    """Medel av (b - a) / max(a, b): a = medelavstånd till det egna klustret, b = till närmaste andra. per = True -> varje medlems värde."""
+    D = np.sqrt(np.maximum(0, (X ** 2).sum(1)[:, None] + (X ** 2).sum(1)[None] - 2 * X @ X.T)); s = []
     for i in range(len(X)):
         egen = lab == lab[i]
         if egen.sum() < 2: s.append(0); continue
         a = D[i, egen].sum() / (egen.sum() - 1)
         b = min(D[i, lab == j].mean() for j in set(lab) if j != lab[i])
         s.append((b - a) / max(a, b))
-    return float(np.mean(s))
+    return np.array(s) if per else float(np.mean(s))
 
 
 def klustra(delar, namn, base, G=KL, skala=0.1):
@@ -105,13 +106,19 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
             lab = np.zeros(len(Y), int); c = Y.mean(0, keepdims=True); k = 1; s = bast[0] if bast else 0.0
         else: s, k, lab, c = bast
         ordning = np.argsort(-np.bincount(lab, minlength=k))            # störst först
+        # 9/12 (Jakob "Kör"): silhuett per medlem (-> per kluster) och per tid i fönstret (hela fältet vid den tiden,
+        # samma indelning) - sidan öppnar på den tid där grupperna syns tydligast
+        sm = silhuett(Y, lab, True) if k > 1 else np.zeros(len(Y))
+        Xt = np.array(rader).reshape(len(rader), len(giltiga), -1)
+        silh_t = [round(float(silhuett(Xt[:, t] - Xt[:, t].mean(0), lab)), 3) if k > 1 else 0.0 for t in range(len(giltiga))]
         kl, blob = [], []
         for j in ordning:
-            med = np.where(lab == j)[0]; rep = med[np.argmin(((Y[med] - c[j]) ** 2).sum(1))]
+            med = np.where(lab == j)[0]; avst = ((Y[med] - c[j]) ** 2).sum(1); rep = med[np.argmin(avst)]
             per = {}
             vilka = {}
             for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1; vilka.setdefault(vem[q][0], []).append(vem[q][1])
-            kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per, "vilka": vilka})
+            kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per, "vilka": vilka,
+                       "silh": round(float(sm[med].mean()), 3), "ordning": [list(vem[q]) for q in med[np.argsort(avst)]]})   # ordning = mest typisk först
             repf = np.array(rader[rep]).reshape(len(giltiga), -1)
             fp = np.where(np.isfinite(repf), np.clip(np.round(repf / skala), 0, 65534), 65535).astype("<u2")
             nbs = [nb[q] for q in med if nb[q] is not None]
@@ -121,7 +128,7 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
             else: frac = np.full((len(giltiga), G["nx"] * G["ny"]), 255, np.uint8)
             blob.append(fp.tobytes() + frac.tobytes())
         ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y),
-                     "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl})
+                     "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl, "silh_t": silh_t})
         binar[f"{namn}_{nr}"] = b"".join(blob)
         print(f"  {namn} fönster {nr} (+{h0}..+{h1} h): {len(Y)} medlemmar, {nk} EOF, k = {k}, silhuett {s:.2f}, storlekar {[x['n'] for x in kl]}", flush=True)
     return ut_f, binar
@@ -165,16 +172,31 @@ def main():
     gammalt = gammal.get("frimarken", {}); gammalt_serier = gammal.get("serier", {})
     index["frimarken"] = {}
     for d in delar:
-        g = gammalt.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        g = gammalt.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); ant = 0   # 9/12: hette nya - skuggade mängden nya ovan (TypeError i 500 hPa-steget)
         for i, a in sorted(d["p"].items()):
             if i not in finns:
                 fil = f"ut/kluster/s_{d['m']}_{i}.bin.gz"
                 with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
                 if aws("cp", fil, f"{B}{d['m']}/{d['dtg']}/s_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
-                nya += 1
+                ant += 1
             finns.add(i)
         index["frimarken"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
-        print(f"  frimärken {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+        print(f"  frimärken {d['m']} {d['dtg']}: {len(finns)} tider ({ant} nya)", flush=True)
+    # 9/12 (Jakob "Kör"): varje medlems nederbörd per tid, <modell>/<dtg>/n_<i>.bin.gz = uint16 0,1 mm/6 h (medlemmar x KL)
+    # -> sidan kan visa den valda medlemmens nederbörd och räkna klusterandelar för "klustra på vald tid"
+    gammaln = gammal.get("frimarkenn", {}); index["frimarkenn"] = {}
+    for d in delar:
+        if not d["n"]: continue
+        g = gammaln.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); ant = 0
+        for i, a in sorted(d["n"].items()):
+            if i not in finns:
+                fil = f"ut/kluster/n_{d['m']}_{i}.bin.gz"
+                with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
+                if aws("cp", fil, f"{B}{d['m']}/{d['dtg']}/n_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
+                ant += 1
+            finns.add(i)
+        index["frimarkenn"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["n"].values())).shape[0])}
+        print(f"  nederbörd per medlem {d['m']} {d['dtg']}: {len(finns)} tider ({ant} nya)", flush=True)
     # 2/12: 500 hPa (bara AIFS/IFS) på K5; set "aifsz", "ifsz", "allaz"; frimärken <modell>/<dtg>/z_<i>.bin.gz (uint16 meter)
     dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
     for d in dz:
@@ -189,16 +211,16 @@ def main():
         try: gammalz = json.load(open("ut/kl_gammal.json", encoding="utf-8")).get("frimarkenz", {})
         except Exception: gammalz = {}
     for d in dz:
-        g = gammalz.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        g = gammalz.get(d["m"], {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); ant = 0
         for i, a in sorted(d["p"].items()):
             if i not in finns:
                 fil = f"ut/kluster/z_{d['m']}_{i}.bin.gz"
                 with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
                 if aws("cp", fil, f"{B}{d['m']}/{d['dtg']}/z_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
-                nya += 1
+                ant += 1
             finns.add(i)
         index["frimarkenz"][d["m"]] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
-        print(f"  frimärken 500 hPa {d['m']} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+        print(f"  frimärken 500 hPa {d['m']} {d['dtg']}: {len(finns)} tider ({ant} nya)", flush=True)
     # 2/12: PUNKTSERIER för meteogram och vindros: alla medlemmar, alla tider, per block om 6 x 6 KL-punkter.
     # <modell>/<dtg>/<namn>_<blk>.bin.gz, namn = "b<mask>t<antal tider>" (ändras när innehållet växer -> ny fil, så
     # Cloudflares eviga cache aldrig visar en gammal). Innehåll: för varje variabel i "vars" uint16 [tider][medlemmar][36].
@@ -246,16 +268,16 @@ def main():
     for m in ("aifs", "ifs"):
         d = las_modell(m, "q")
         if not d: continue
-        g = gammalq.get(m, {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); nya = 0
+        g = gammalq.get(m, {}); finns = set(g.get("i", [])) if g.get("dtg") == d["dtg"] else set(); ant = 0
         for i, a in sorted(d["p"].items()):
             if i not in finns:
                 fil = f"ut/kluster/q_{m}_{i}.bin.gz"
                 with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(np.ascontiguousarray(a, dtype="<u2").tobytes())
                 if aws("cp", fil, f"{B}{m}/{d['dtg']}/q_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
-                nya += 1
+                ant += 1
             finns.add(i)
         index["frimarkenq"][m] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
-        print(f"  marktryck K5 {m} {d['dtg']}: {len(finns)} tider ({nya} nya)", flush=True)
+        print(f"  marktryck K5 {m} {d['dtg']}: {len(finns)} tider ({ant} nya)", flush=True)
     # 9/12: ta bara bort de omräknade setens filer (<set>_<fönster>.bin.gz) - övriga set ligger kvar
     for namn in sorted(omraknade):
         aws("rm", "--recursive", B + "kluster/", "--exclude", "*", "--include", namn + "_*.bin.gz")

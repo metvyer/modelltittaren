@@ -141,7 +141,7 @@ const KLU_SET = { alla: "Alla modeller tillsammans", bris: "Bara Bris", aifs: "B
 const klVar = s => /z$/.test(s) ? "z" : "p", klBas = s => s.replace(/z$/, "");   // 2/12: set som slutar på z = 500 hPa (K5-rutnätet)
 const klO = s => { const st = KLU.idx && KLU.idx.set[s], G = (st && st.rutnat) || KLU.idx.rutnat; return { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }; };
 const KLU_F = { 1: "dag 2–3", 2: "dag 4–5", 3: "dag 6–8", 4: "dag 9–12" };
-let KLU = { pa: lasa("mt:klPa") === "ja", idx: null, set: KLU_SET[lasa("mt:klSet")] ? lasa("mt:klSet") : "alla", f: +(lasa("mt:klF") || 2) || 2, t: 0, val: 0, bin: new Map(), var: lasa("mt:klVar") === "z" ? "z" : "p" };
+let KLU = { pa: lasa("mt:klPa") === "ja", idx: null, set: KLU_SET[lasa("mt:klSet")] ? lasa("mt:klSet") : "alla", f: +(lasa("mt:klF") || 2) || 2, t: -1, val: 0, bin: new Map(), perTid: lasa("mt:klPerTid") === "ja", tk: new Map(), var: lasa("mt:klVar") === "z" ? "z" : "p" };
 const kluNamn = m => ({ bris: "Bris", aifs: "AIFS", ifs: "IFS" })[m] || m;
 async function klLasIndex() {
   try { const r = await fetch(BRIS_MS + "r2/kluster/index.json?t=" + Math.floor(Date.now() / 15e3), { cache: "no-store", signal: AbortSignal.timeout(20000) }); KLU.idx = r.ok ? await r.json() : null; } catch (e) { KLU.idx = null; }
@@ -182,7 +182,15 @@ function klStatusRita() {
     steg.map((s, k) => (k < i ? "✓ " : k === i ? (om.steg === "klar" ? "✓ " : "⏳ ") : "○ ") + s[1]).join("  →  ") +
     (om.steg === "klar" ? " kl " + hm(om.klar) + " – nya kluster visas." : " · beställd " + hm(om.t) + ", gått " + mm + " (brukar ta 3–5 min). Du kan byta flik under tiden.");
 }
-const klFonster = () => { const st = KLU.idx && KLU.idx.set[KLU.set]; return st ? st.fonster.find(f => f.nr === KLU.f) || null : null; };
+// 9/12 (Jakob "Kör"): KLU.t = -1 -> fönstrets tydligaste tid (högst silhuett per tid, silh_t). KLU.perTid = klustra bara
+// på vald tid (räknas i webbläsaren, klPerTidRakna) - klFonster() ger då ett fönster med de klustren i stället.
+const klBast = F => { const s = F.silh_t; if (!s || !s.length) return 0; let b = 0; s.forEach((v, i) => { if (v > s[b]) b = i; }); return b; };
+const klFonsterBas = () => { const st = KLU.idx && KLU.idx.set[KLU.set], F = st ? st.fonster.find(f => f.nr === KLU.f) || null : null;
+  if (F && (KLU.t < 0 || KLU.t >= F.tider.length)) KLU.t = klBast(F); return F; };
+const klTkNyck = () => [KLU.set, KLU.f, KLU.t, KLU.idx && KLU.idx.skapad].join(":");
+const klFonster = () => { const F = klFonsterBas(); if (!F || !KLU.perTid) return F; const e = KLU.tk.get(klTkNyck()); return e && e.F ? { ...F, ...e.F } : F; };
+const silTx = x => x.toFixed(2).replace(".", ",");
+const KL_SILH_TIPS = "Silhuett: hur väl medlemmarna passar i sitt eget kluster jämfört med det närmaste andra (för varje medlem (b − a) / max(a, b), a = medelavstånd till det egna klustret, b = till närmaste andra; medel över medlemmarna). Nära 1 = tätt samlade grupper långt från varandra, över 0,5 tydliga, 0,25–0,5 måttliga, under 0,25 svaga, nära 0 = ingen gruppering, under 0 = passar bättre i ett annat kluster.";
 async function klBin(F) {
   const k = KLU.set + "_" + F.nr + ":" + (KLU.idx.skapad || ""); if (KLU.bin.has(k)) return KLU.bin.get(k);
   const r = await fetch(BRIS_MS + "r2/kluster/" + KLU.set + "_" + F.nr + ".bin.gz?t=" + encodeURIComponent(KLU.idx.skapad || ""), { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("klusterfil saknas (" + r.status + ")");
@@ -219,19 +227,24 @@ function klPanel() {
   for (const F of fonst) fv.add(new Option(KLU_F[F.nr] + ": " + dag(F.tider[0]) + "–" + dag(F.tider[F.tider.length - 1]) + " (+" + F.fran + "–" + F.till + " h)", String(F.nr)));
   if (!fonst.some(F => F.nr === KLU.f)) KLU.f = fonst.length ? fonst[0].nr : 1; fv.value = String(KLU.f);
   const F = klFonster(); if (!F) { ruta.innerHTML = ""; info.textContent = "Inget fönster att visa."; return; }
-  if (KLU.val >= F.kluster.length) KLU.val = 0; if (KLU.t >= F.tider.length) KLU.t = 0;
-  const tv = $("brisKlT"); tv.textContent = ""; const K0 = { ref: st.ref }; for (const [i, t] of F.tider.entries()) tv.add(new Option(brisTidTxt(K0, t), String(i))); tv.value = String(KLU.t);
+  if (KLU.val >= F.kluster.length) KLU.val = 0;
+  // 9/12 (Jakob): tydlighet (silhuett) per tid i listan, ★ = tydligast
+  const tv = $("brisKlT"); tv.textContent = ""; const K0 = { ref: st.ref }, bi = klBast(F);
+  for (const [i, t] of F.tider.entries()) tv.add(new Option(brisTidTxt(K0, t) + (F.silh_t ? " · tydlighet " + silTx(F.silh_t[i]) + (i === bi ? " ★" : "") : ""), String(i))); tv.value = String(KLU.t);
+  tv.title = F.silh_t ? "Tydlighet = silhuetten vid den tiden för fönstrets kluster (hela fältet). ★ = tydligast, där öppnar vyn. " + KL_SILH_TIPS : "";
+  if ($("brisKlOver")) $("brisKlOver").value = KLU.perTid ? "tid" : "fonster";
+  const tkE = KLU.perTid ? KLU.tk.get(klTkNyck()) : null; if (KLU.perTid && !tkE) klPerTidRakna();
   const bok = "ABCDE", T = F.tider[KLU.t], sil = x => x.toFixed(2).replace(".", ",");
   let h = "";
   for (const s in KLU_SET) {
-    const S = I.set[s]; if (!S || klVar(s) !== KLU.var || !farsk(s)) continue;   // 9/12 (Jakob): gamla kluster (> 36 h eller passerade fönster) visas inte
-    const egen = s === KLU.set, n = egen ? { F, i: KLU.t, d: 0 } : klNara(S, T);
+    const S = I.set[s]; if (!S || klVar(s) !== KLU.var || !farsk(s)) continue; if (KLU.perTid && s !== KLU.set) continue;   // 9/12: klustra på vald tid = bara valt set   // 9/12 (Jakob): gamla kluster (> 36 h eller passerade fönster) visas inte
+    const egen = s === KLU.set, n = egen ? { F, i: KLU.t, d: 0 } : klNara(S, T);   // egen rad: F kan vara "vald tid"-klustren
     h += "<div class='klRad" + (egen ? " vald" : "") + "'><div class='klRadNamn'><b>" + (klBas(s) === "alla" ? (s === "allaz" ? "AIFS+IFS" : "Alla") : kluNamn(klBas(s))) + "</b>";
     if (!n) { h += "<br><span class='dim'>ingen tid nära</span></div></div>"; continue; }
     { const rd = new Date(S.ref || 0); h += "<br><span class='dim'>körning " + ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][rd.getUTCDay()] + " " + String(rd.getUTCHours()).padStart(2, "0") + "Z</span>"; }   // 9/12: vilken körning klustret bygger på
-    h += "<br><span class='dim'>" + KLU_F[n.F.nr] + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(n.F.silhuett) + "</span></div>";
+    h += "<br><span class='dim' title='" + KL_SILH_TIPS + "'>" + (egen && F.perTid ? "bara vald tid" : KLU_F[n.F.nr]) + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(egen ? F.silhuett : n.F.silhuett) + "</span></div>";
     h += n.F.k === 1 ? "<button class='klKort" + (egen ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='0'><b>En huvudutveckling</b><br><span class='dim'>inga tydliga grupper</span></button>" :
-      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span><br><span class='dim' title='Representanten = medlemmen närmast klustrets mitt; det är den som ritas som isobarer'>★ " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span>" +
+      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" + (c.silh !== undefined ? " <span class='klSilh' title='" + KL_SILH_TIPS + "'>silh. " + silTx(c.silh) + "</span>" : "") + "<br><span class='dim' title='Representanten = medlemmen närmast klustrets mitt; det är den som ritas som isobarer'>★ " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span>" +
         // 9/12 (Jakob): flera modeller - hur många av varje modells medlemmar som hamnat i klustret (antal av modellens totalt)
         (klBas(s) === "alla" ? "<br><span class='klPerModell'>" + Object.entries(c.per_modell).map(([m, k]) => { const tot = n.F.kluster.reduce((a, x) => a + ((x.per_modell || {})[m] || 0), 0);
           return "<b>" + kluNamn(m) + "</b> " + k + "/" + tot + " (" + Math.round(k / Math.max(1, tot) * 100) + " %)"; }).join(" · ") + "</span>" : "") + "</button>").join("");
@@ -246,7 +259,7 @@ function klPanel() {
   const aldst = Math.max(...Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => d ? dtgDatum(d).getTime() : 0));
   const varn = aldst && Date.now() - aldst > 30 * 3600e3 ? "⚠ Klustren bygger på gamla körningar (" + kor + ") – de räknas bara på det som hämtats. Välj körning \"Senaste\" och Hämta tryck för " + F.modeller.map(kluNamn).join("/") + ", så räknas de om. " : "";
   info.textContent = varn + KLU_SET[KLU.set] + ", " + KLU_F[F.nr] + " (+" + F.fran + "–" + F.till + " h" + (klBas(KLU.set) === "alla" ? " från nyaste körningen" : "") + "), " + F.tider.length + " tider, " + F.medl + " medlemmar, " + F.eof + " EOF, silhuett " + sil(F.silhuett) +
-    " (över ca 0,25 = tydliga grupper). Kartan: " + (F.k === 1 ? "medlemmen närmast mitten" : "kluster " + bok[KLU.val] + ", " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)") + ". Körningar: " + kor + ". Räknat " + (I.skapad || "").slice(11, 16) + "Z. " + (KLU.var === "z" ? "500 hPa över ett större område (ca 15°V–40°O, 50–75°N), isohypser var 4 dam." : "Färg = andel av klustrets medlemmar med minst 1 mm/6 h (om nederbörd hämtats).") +
+    " (över ca 0,25 = tydliga grupper; värdet på varje kort gäller klustrets egna medlemmar). " + KL_SILH_TIPS + (F.perTid ? " KLUSTRAT PÅ VALD TID: grupperna bygger bara på hur fälten ser ut vid " + brisTidTxt({ ref: st.ref }, T) + " (räknat i webbläsaren), inte på utvecklingen i fönstret." : KLU.perTid ? (tkE && tkE.fel ? " Klustra på vald tid gick inte: " + tkE.fel + " – visar fönstrets kluster." : " Klustrar på vald tid …") : " Klustren bygger på hela fönstrets utveckling, så medlemmarna i ett kluster kan se olika ut vid en enskild tid.") + " Kartan: " + (F.k === 1 ? "medlemmen närmast mitten" : "kluster " + bok[KLU.val] + ", " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)") + ". Körningar: " + kor + ". Räknat " + (I.skapad || "").slice(11, 16) + "Z. " + (KLU.var === "z" ? "500 hPa över ett större område (ca 15°V–40°O, 50–75°N), isohypser var 4 dam." : "Färg = andel av klustrets medlemmar med minst 1 mm/6 h (om nederbörd hämtats).") +
     (F.modeller.includes("bris") && F.nr === 1 ? " Obs: Bris har nästan ingen spridning dag 2–3 (alla medlemmar startar lika), så Bris-kluster i det fönstret säger lite." : "");
 }
 
@@ -296,7 +309,14 @@ async function friVisa() {
     const df = document.createElementNS(ns, "defs"); df.appendChild(g); sv.appendChild(df); document.body.appendChild(sv); }
   const { ut, fel } = await friMedl(U, T); if (!FRI.oppen) return;
   const lista = ut.map(x => ({ ...x, j: grupp ? grupp[x.m + x.q] : null }));
-  lista.sort((a, b) => (a.j ?? 9) - (b.j ?? 9) || a.m.localeCompare(b.m) || a.q - b.q);
+  // 9/12 (Jakob "Kör"): inom varje kluster mest typisk först (närmast klustrets mitt över fönstret = "ordning";
+  // saknas den: avstånd till klustrets medel vid den visade tiden)
+  const rang = new Map();
+  if (F && grupp) F.kluster.forEach((c, j) => { if (c.ordning) c.ordning.forEach(([m, q], r) => rang.set(m + q, r)); else {
+    const med = lista.filter(x => x.j === j); if (!med.length) return; const mv = new Float32Array(n);
+    for (const x of med) for (let k = 0; k < n; k++) mv[k] += (x.u[k] === 65535 ? 0 : x.u[k]) / med.length;
+    for (const x of med) { let d = 0; for (let k = 0; k < n; k++) if (x.u[k] !== 65535) d += (x.u[k] - mv[k]) ** 2; rang.set(x.m + x.q, d); } } });
+  lista.sort((a, b) => (a.j ?? 9) - (b.j ?? 9) || (rang.get(a.m + a.q) ?? 1e12) - (rang.get(b.m + b.q) ?? 1e12) || a.m.localeCompare(b.m) || a.q - b.q);
   const steg = 4, rep = new Set(F && grupp ? F.kluster.map(c => c.rep[0] + c.rep[1]) : []);
   let html = fel.map(f => "<div class='frimFel'>" + f + "</div>").join("");
   for (const x of lista) {
@@ -311,7 +331,7 @@ async function friVisa() {
   }
   rut.innerHTML = html;
   rub.textContent = lista.length + " medlemmar · " + U.mods.map(kluNamn).join(" + ") + " · " + brisTidTxt({ ref: (lista[0] || {}).ref || T }, T) +
-    (v === "z" ? " · 500 hPa, isohypser var 4 dam (blå under 528, röda över 552)" : " · isobarer var 4 hPa (röda under 1000)") + (grupp ? " · ram = kluster, ★ = klustrets representant" : "");
+    (v === "z" ? " · 500 hPa, isohypser var 4 dam (blå under 528, röda över 552)" : " · isobarer var 4 hPa (röda under 1000)") + (grupp ? " · ram = kluster, ★ = klustrets representant, mest typiska medlemmarna först i varje kluster" + (F.perTid ? " · klustrat på vald tid" : "") : "");
 }
 
 // ---------- 2/12: LÅGTRYCK (A: centra från alla medlemmar, B: spår + sannolikhet inom 300 km under 24 h) ----------
@@ -393,7 +413,7 @@ async function klMedlFalt(v) {
   if (z) { fm = I.frimarkenz && I.frimarkenz[v.m]; pre = "z"; G = I.rutnat5; }
   else if (I.frimarkenq && I.frimarkenq[v.m] && I.rutnat5) { fm = I.frimarkenq[v.m]; pre = "q"; G = I.rutnat5; }
   else { fm = I.frimarken && I.frimarken[v.m]; pre = "s"; G = I.rutnat; }
-  if (!fm || !G) throw new Error(kluNamn(v.m) + ": medlemsfält saknas");
+  if (!fm || !G) throw new Error(z && v.m === "bris" ? "Bris har inget 500 hPa" : kluNamn(v.m) + ": medlemsfält saknas");
   const i = fm.tider.indexOf(T); if (i < 0 || !fm.i.includes(i)) throw new Error(kluNamn(v.m) + ": ingen hämtad tid " + brisTidTxt({ ref: fm.ref }, T));
   const o = { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }, n = o.nx * o.ny;
   const u = await friFil(v.m, fm.dtg, i, pre); if ((v.q + 1) * n > u.length) throw new Error(kluNamn(v.m) + " medlem " + v.q + " finns inte i filen");
@@ -411,7 +431,7 @@ async function ltRita() {
   const G5 = I.rutnat5, o5 = G5 && { x0: G5.x0, y0: G5.y0, s: G5.s, nx: G5.nx, ny: G5.ny, y1: G5.y0 + (G5.ny - 1) * G5.s };
   const kalla = U.mods.map(m => I.frimarkenq && I.frimarkenq[m] && o5 ? { m, fm: I.frimarkenq[m], pre: "q", o: o5 } : { m, fm: I[U.fk][m], pre: "s", o: U.o });
   const o = kalla.some(k => k.pre === "q") ? o5 : U.o;
-  const nyck = [LT.lage, LT.gr, T, U.mods.join(), grupp ? KLU.set + KLU.f : "", Math.round(vb.w), klMedlNyck()].join(":"); if (nyck === LT.nyck && g.childNodes.length) return; LT.nyck = nyck;
+  const nyck = [LT.lage, LT.gr, T, U.mods.join(), grupp ? KLU.set + KLU.f : "", Math.round(vb.w), klMedlNyck(), (klFonster() || {}).perTid ? "pt" + KLU.t : ""].join(":"); if (nyck === LT.nyck && g.childNodes.length) return; LT.nyck = nyck;
   const tider = LT.lage === "centra" ? [T] : [-12, -6, 0, 6, 12].map(h => T + h * 3600e3);
   info.textContent = "Lågtryck: hämtar " + tider.length + " tider …";
   const per = new Map(), fel = [];   // nyckel m+q -> [lag per tid]
@@ -466,42 +486,128 @@ async function ltRita() {
   }
 }
 
+// 9/12 (Jakob "Kör"): färgytan i klustervyn. vals(j) = värde i ruta j (NaN = ingen färg), skala = [[gräns, färg]]
+function klSkugga(g, o, vals, skala) {
+  const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
+  const rgb = skala.map(([v, f]) => [v, parseInt(f.slice(1, 3), 16), parseInt(f.slice(3, 5), 16), parseInt(f.slice(5, 7), 16)]); let nagot = false;
+  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const w = vals(y * o.nx + x); if (!(w >= rgb[0][0])) continue; let f = rgb[0]; for (const k of rgb) if (w >= k[0]) f = k;
+    const q = ((o.ny - 1 - y) * o.nx + x) * 4; px[q] = f[1]; px[q + 1] = f[2]; px[q + 2] = f[3]; px[q + 3] = 150; nagot = true; }
+  if (!nagot) return false;
+  cx.putImageData(img, 0, 0);
+  g.appendChild(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none" })); return true;
+}
+// Medlemmarnas nederbörd (n_<i>, 0,1 mm/6 h, KL-rutnätet) vid tid T -> Uint16Array (medlemmar x punkter) eller null
+async function klNbFil(m, T) {
+  const I = KLU.idx, fm = I.frimarkenn && I.frimarkenn[m]; if (!fm) return null; const i = fm.tider.indexOf(T); if (i < 0 || !fm.i.includes(i)) return null;
+  try { return await friFil(m, fm.dtg, i, "n"); } catch (e) { return null; }
+}
+const klOKL = () => { const G = KLU.idx.rutnat; return { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }; };
 async function klRita(g) {
   const F = klFonster(); if (!F) { g.textContent = ""; return; }
-  let d; try { d = await klBin(F); } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; }
-  const o = klO(KLU.set), n = o.nx * o.ny, c = d[KLU.val] || d[0], t = KLU.t, z5 = klVar(KLU.set) === "z", steg = z5 ? 4 : BRI.steg;
-  const vm = klMedlAktuell(); let mf = null, mfel = "";
-  if (vm) { try { mf = await klMedlFalt(vm); } catch (e) { mfel = e.message; KLU.visaMedlem = null; } if (klMedlNyck() !== (mf ? vm.m + vm.q : "")) return; }
+  const o = klO(KLU.set), n = o.nx * o.ny, t = KLU.t, T = F.tider[t], z5 = klVar(KLU.set) === "z", steg = z5 ? 4 : BRI.steg, kk = F.kluster[KLU.val] || F.kluster[0], oKL = klOKL(), nKL = oKL.nx * oKL.ny;
+  // isobarer: vald medlem > (klustrat på vald tid: representantens eget fält) > representanten ur klusterfilen
+  const vm = klMedlAktuell(); let iso = null, isoO = o, mfel = "", c = null;
+  if (vm) { try { const r = await klMedlFalt(vm); iso = r.f; isoO = r.o; } catch (e) { mfel = e.message; KLU.visaMedlem = null; } }
+  const nyck = [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), F.perTid ? 1 : 0].join(":"), andrad = () => nyck !== [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), (klFonster() || {}).perTid ? 1 : 0].join(":");
+  if (!iso && F.perTid) { try { const r = await klMedlFalt({ m: kk.rep[0], q: kk.rep[1] }); iso = r.f; isoO = r.o; } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; } }
+  if (!F.perTid) { let d; try { d = await klBin(klFonsterBas()); } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; } c = d[KLU.val] || d[0];
+    if (!iso) { iso = new Float32Array(n); for (let j = 0; j < n; j++) { const v = c.P[t * n + j]; iso[j] = v === 65535 ? NaN : v * 0.1; } } }
+  // färgytan: vald medlems nederbörd (mm/6 h) > klustrets andel med >= 1 mm/6 h
+  let sk = null;
+  if (KLU.visaMedlem) { const u = await klNbFil(vm.m, T); if (u && (vm.q + 1) * nKL <= u.length) sk = { o: oKL, skala: BRIS_NBM, typ: "mm", v: j => { const w = u[vm.q * nKL + j]; return w === 65535 ? NaN : w * 0.1; } }; else sk = { typ: "saknas" }; }
+  else if (F.perTid) { if (!z5) { const ant = new Uint16Array(nKL), har = new Uint16Array(nKL);
+      for (const [m, l] of Object.entries(kk.vilka || {})) { const u = await klNbFil(m, T); if (!u) continue; for (const q of l) { if ((q + 1) * nKL > u.length) continue; for (let j = 0; j < nKL; j++) { const w = u[q * nKL + j]; if (w === 65535) continue; har[j]++; if (w >= 10) ant[j]++; } } }
+      if (har.some(x => x)) sk = { o: oKL, skala: BRIS_NBP, typ: "%", v: j => har[j] ? ant[j] / har[j] * 100 : NaN }; } }
+  else { const fr = c.F.subarray(t * n, (t + 1) * n); if (fr.some(w => w !== 255)) sk = { o, skala: BRIS_NBP, typ: "%", v: j => fr[j] === 255 ? NaN : fr[j] }; }
+  if (andrad()) return;
   g.textContent = ""; BRI.et = []; BRI.nyckel = "";
-  const m = new Float32Array(n), fr = c.F.subarray(t * n, (t + 1) * n); let harNb = false;
-  for (let j = 0; j < n; j++) { const v = c.P[t * n + j]; m[j] = v === 65535 ? NaN : v * 0.1; if (fr[j] !== 255) harNb = true; }
-  if (harNb) {
-    const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
-    const rgb = BRIS_NBP.map(([v, f]) => [v, parseInt(f.slice(1, 3), 16), parseInt(f.slice(3, 5), 16), parseInt(f.slice(5, 7), 16)]);
-    for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const w = fr[y * o.nx + x]; if (w === 255 || w < rgb[0][0]) continue; let f = rgb[0]; for (const k of rgb) if (w >= k[0]) f = k;
-      const q = ((o.ny - 1 - y) * o.nx + x) * 4; px[q] = f[1]; px[q + 1] = f[2]; px[q + 2] = f[3]; px[q + 3] = 150; }
-    cx.putImageData(img, 0, 0);
-    g.appendChild(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none" }));
-  }
+  const harSk = sk && sk.o ? klSkugga(g, sk.o, sk.v, sk.skala) : false;
   g.appendChild(el("rect", { x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, fill: "none", stroke: "#7c3aed", "stroke-width": 1.5, "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }));
-  const oi = mf ? mf.o : o, fr0 = mf ? mf.f : m;   // isobarernas rutnät: medlemmens eget (K5 för AIFS/IFS) eller klustrets
-  const f = typeof qffJamna === "function" ? qffJamna(fr0, oi) : fr0; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
-  for (let v = Math.ceil(mn / steg) * steg; v <= mx; v += steg) { const dd = isoSegment(f, oi, v); if (!dd) continue;
+  const f = typeof qffJamna === "function" ? qffJamna(iso, isoO) : iso; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
+  for (let v = Math.ceil(mn / steg) * steg; v <= mx; v += steg) { const dd = isoSegment(f, isoO, v); if (!dd) continue;
     const tjock = z5 ? v === 528 || v === 552 : v % 20 === 0;
     g.appendChild(el("path", { d: dd, fill: "none", stroke: z5 && v < 528 ? "#1d4ed8" : z5 && v > 552 ? "#b91c1c" : "#1e293b", "stroke-width": tjock ? 1.8 : 1.1, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" })); BRI.et.push({ d: dd, text: String(v) }); }
   brisEtiketter();
   const fs = vb.w / 30;
-  for (const h of (!z5 && typeof qffCentra === "function" ? qffCentra(f, oi) : [])) { const X = oi.x0 + h.x * oi.s, Y = KY - 1 - (oi.y0 + h.y * oi.s), fa = h.typ === "H" ? "#1d4ed8" : "#b91c1c";
+  for (const h of (!z5 && typeof qffCentra === "function" ? qffCentra(f, isoO) : [])) { const X = isoO.x0 + h.x * isoO.s, Y = KY - 1 - (isoO.y0 + h.y * isoO.s), fa = h.typ === "H" ? "#1d4ed8" : "#b91c1c";
     g.appendChild(el("text", { x: X, y: Y, class: "brisHL", "font-size": fs, "font-weight": 800, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 7, "paint-order": "stroke" }, h.typ));
     g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(h.v)))); }
-  const st = KLU.idx.set[KLU.set], kk = F.kluster[KLU.val] || F.kluster[0], bok = "ABCDE";
-  const kt = $("kartTidBris"), huvud = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %"), slut = " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
-  if (mf) { const j = (F.kluster.findIndex(x => (x.vilka || {})[vm.m] && x.vilka[vm.m].includes(vm.q)));
+  const st = KLU.idx.set[KLU.set], bok = "ABCDE";
+  const kt = $("kartTidBris"), huvud = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + (F.perTid ? " (vald tid)" : ""), slut = " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, T);
+  const legend = sk && sk.typ === "mm" ? " Färg = medlemmens nederbörd mm/6 h: " + BRIS_NBM.map(([v, c]) => "<span class='ltPrick' style='background:" + c + "'></span>" + String(v).replace(".", ",")).join(" ") + "+."
+    : sk && sk.typ === "saknas" ? " Ingen nederbörd hämtad för " + kluNamn(vm.m) + " vid den tiden (eller inte sparad per medlem än – sker vid nästa klusterräkning)."
+    : harSk ? " Färg = andel av klustrets medlemmar med minst 1 mm/6 h." : "";
+  if (KLU.visaMedlem) { const j = F.kluster.findIndex(x => (x.vilka || {})[vm.m] && x.vilka[vm.m].includes(vm.q));
     kt.textContent = huvud + " · visar " + kluNamn(vm.m) + " medlem " + vm.q + (j >= 0 ? " (kluster " + bok[j] + ")" : "") + slut + " ";
     const b = document.createElement("button"); b.type = "button"; b.className = "klRepKnapp"; b.textContent = "★ Representanten"; b.title = "Tillbaka till " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (Esc)"; b.addEventListener("click", klRepTillbaka); kt.appendChild(b);
-    $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(vm.m) + " medlem " + vm.q + " (vald prick – inte representanten). ★ Representanten eller Esc = tillbaka till " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + "."; }
+    $("brisStatus").innerHTML = "Kluster " + KLU_F[F.nr] + ": isobarerna" + (sk && sk.typ === "mm" ? " och nederbörden" : "") + " = " + kluNamn(vm.m) + " medlem " + vm.q + " (vald prick – inte representanten). ★ Representanten eller Esc = tillbaka till " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + "." + legend; }
   else { kt.textContent = huvud + " · ★ " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + slut;
-    $("brisStatus").textContent = (mfel ? "Kunde inte visa medlemmen: " + mfel + ". " : "") + "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel). Tryck på en lågtryckspricka för att se den medlemmen."; }
+    $("brisStatus").innerHTML = (mfel ? "Kunde inte visa medlemmen: " + mfel + ". " : "") + "Kluster " + (F.perTid ? "på vald tid" : KLU_F[F.nr]) + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel)." + legend + " Tryck på en lågtryckspricka för att se den medlemmen."; }
+}
+
+// ---------- 9/12 (Jakob "Kör"): KLUSTRA PÅ VALD TID - samma metod som kluster.py men bara fälten vid en tid ----------
+// avvikelse från medel -> EOF (egenvektorer till Gram-matrisen, Jacobi) till 85 % varians (3-8) -> k-means k = 2..5
+// (k-means++, 30 omstarter, fast frö) -> bäst silhuett med minst max(4, 8 %) per kluster; < 0,15 = en huvudutveckling.
+function klRng(fro) { let a = fro >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function klJacobi(A, N) {   // symmetrisk N x N (Float64Array, radvis) -> { l: egenvärden, V: egenvektorer i kolumner }
+  const V = new Float64Array(N * N); for (let i = 0; i < N; i++) V[i * N + i] = 1;
+  for (let sv = 0; sv < 60; sv++) { let off = 0; for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) off += A[i * N + j] ** 2; if (off < 1e-18) break;
+    for (let p = 0; p < N - 1; p++) for (let q = p + 1; q < N; q++) { const apq = A[p * N + q]; if (Math.abs(apq) < 1e-300) continue;
+      const th = (A[q * N + q] - A[p * N + p]) / (2 * apq), tt = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), co = 1 / Math.sqrt(tt * tt + 1), si = tt * co;
+      for (let k = 0; k < N; k++) { const akp = A[k * N + p], akq = A[k * N + q]; A[k * N + p] = co * akp - si * akq; A[k * N + q] = si * akp + co * akq; }
+      for (let k = 0; k < N; k++) { const apk = A[p * N + k], aqk = A[q * N + k]; A[p * N + k] = co * apk - si * aqk; A[q * N + k] = si * apk + co * aqk; }
+      for (let k = 0; k < N; k++) { const vkp = V[k * N + p], vkq = V[k * N + q]; V[k * N + p] = co * vkp - si * vkq; V[k * N + q] = si * vkp + co * vkq; } } }
+  return { l: Array.from({ length: N }, (_, i) => A[i * N + i]), V };
+}
+function klKmeans(Y, k, fro) {
+  const N = Y.length, d2 = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return s; }, rng = klRng(fro); let bast = null;
+  for (let om = 0; om < 30; om++) {
+    let c = [Y[Math.floor(rng() * N)].slice()];
+    while (c.length < k) { const d = Y.map(y => Math.min(...c.map(cc => d2(y, cc)))), sum = d.reduce((a, b) => a + b, 0); let r = rng() * sum, i = 0; while (i < N - 1 && (r -= d[i]) > 0) i++; c.push(Y[i].slice()); }
+    let lab = new Int32Array(N);
+    for (let v = 0; v < 100; v++) {
+      for (let i = 0; i < N; i++) { let b = 0, bd = Infinity; for (let j = 0; j < k; j++) { const dd = d2(Y[i], c[j]); if (dd < bd) { bd = dd; b = j; } } lab[i] = b; }
+      const ny = c.map((cc, j) => { const m = Y.filter((_, i) => lab[i] === j); return m.length ? cc.map((_, e) => m.reduce((a, y) => a + y[e], 0) / m.length) : cc; });
+      const lika = ny.every((cc, j) => cc.every((x, e) => Math.abs(x - c[j][e]) < 1e-8 * (1 + Math.abs(x)))); c = ny; if (lika) break; }
+    let sse = 0; for (let i = 0; i < N; i++) sse += d2(Y[i], c[lab[i]]);
+    if (!bast || sse < bast.sse) bast = { sse, lab: Array.from(lab), c };
+  }
+  return bast;
+}
+function klSilhPer(Y, lab) {
+  const N = Y.length, D = Y.map(a => Y.map(b => Math.sqrt(a.reduce((s, x, e) => s + (x - b[e]) ** 2, 0)))), grp = [...new Set(lab)];
+  return Y.map((_, i) => { const eg = lab.map((l, j) => l === lab[i] && j !== i ? j : -1).filter(j => j >= 0); if (!eg.length) return 0;
+    const a = eg.reduce((s, j) => s + D[i][j], 0) / eg.length;
+    const b = Math.min(...grp.filter(g => g !== lab[i]).map(g => { const m = lab.map((l, j) => l === g ? j : -1).filter(j => j >= 0); return m.reduce((s, j) => s + D[i][j], 0) / m.length; }));
+    return (b - a) / Math.max(a, b); });
+}
+async function klPerTidRakna() {
+  const Fb = klFonsterBas(); if (!Fb) return; const key = klTkNyck(); if (KLU.tk.has(key)) return; KLU.tk.set(key, { pagar: true });
+  try {
+    const I = KLU.idx, z = klVar(KLU.set) === "z", fk = z ? "frimarkenz" : "frimarken", G = z ? I.rutnat5 : I.rutnat, n = G.nx * G.ny, T = Fb.tider[KLU.t];
+    const rader = [], vem = [];
+    for (const m of Fb.modeller) { const fm = I[fk] && I[fk][m]; if (!fm) continue; const i = fm.tider.indexOf(T); if (i < 0 || !fm.i.includes(i)) continue;
+      const u = await friFil(m, fm.dtg, i, z ? "z" : "s"), nm = Math.floor(u.length / n);
+      for (let q = 0; q < nm; q++) { const r = new Float64Array(n); let ok = true; for (let j = 0; j < n; j++) { const w = u[q * n + j]; if (w === 65535) { ok = false; break; } r[j] = w * 0.1; } if (ok) { rader.push(r); vem.push([m, q]); } } }
+    const N = rader.length; if (N < 10) throw new Error("för få medlemmar vid den tiden (" + N + ")");
+    const mv = new Float64Array(n); for (const r of rader) for (let j = 0; j < n; j++) mv[j] += r[j] / N; for (const r of rader) for (let j = 0; j < n; j++) r[j] -= mv[j];
+    const A = new Float64Array(N * N); for (let a = 0; a < N; a++) for (let b = a; b < N; b++) { let s = 0; const ra = rader[a], rb = rader[b]; for (let j = 0; j < n; j++) s += ra[j] * rb[j]; A[a * N + b] = A[b * N + a] = s; }
+    const { l, V } = klJacobi(A, N), ord = l.map((x, i) => i).sort((a, b) => l[b] - l[a]), tot = l.reduce((s, x) => s + Math.max(0, x), 0);
+    let cum = 0, nk = 0; for (const i of ord) { cum += Math.max(0, l[i]) / tot; nk++; if (cum >= 0.85) break; } nk = Math.max(3, Math.min(8, nk));
+    const Y = rader.map((_, a) => ord.slice(0, nk).map(i => V[a * N + i] * Math.sqrt(Math.max(0, l[i]))));
+    const minst = Math.max(4, Math.ceil(0.08 * N)); let bast = null;
+    for (let k = 2; k <= 5; k++) { const r = klKmeans(Y, k, 1000 + k), cnt = Array(k).fill(0); r.lab.forEach(x => cnt[x]++); if (Math.min(...cnt) < minst) continue;
+      const sp = klSilhPer(Y, r.lab), s = sp.reduce((a, b) => a + b, 0) / N; if (!bast || s > bast.s) bast = { s, k, lab: r.lab, c: r.c, sp }; }
+    if (!bast || bast.s < 0.15) bast = { s: bast ? bast.s : 0, k: 1, lab: Array(N).fill(0), c: [Y[0].map((_, e) => Y.reduce((a, y) => a + y[e], 0) / N)], sp: Array(N).fill(0) };
+    const cnt = Array(bast.k).fill(0); bast.lab.forEach(x => cnt[x]++); const ordK = cnt.map((x, i) => i).sort((a, b) => cnt[b] - cnt[a]);
+    const kluster = ordK.map(j => { const med = bast.lab.map((x, i) => x === j ? i : -1).filter(i => i >= 0);
+      const avst = med.map(i => Y[i].reduce((s, x, e) => s + (x - bast.c[j][e]) ** 2, 0)), srt = med.map((i, k) => [i, avst[k]]).sort((a, b) => a[1] - b[1]);
+      const per = {}, vilka = {}; for (const i of med) { const [m, q] = vem[i]; per[m] = (per[m] || 0) + 1; (vilka[m] = vilka[m] || []).push(q); }
+      return { n: med.length, andel: Math.round(med.length / N * 1000) / 1000, rep: vem[srt[0][0]], per_modell: per, vilka, silh: Math.round(med.reduce((s, i) => s + bast.sp[i], 0) / med.length * 1000) / 1000, ordning: srt.map(([i]) => vem[i]) }; });
+    KLU.tk.set(key, { F: { kluster, k: bast.k, silhuett: Math.round(bast.s * 1000) / 1000, eof: nk, medl: N, perTid: true } });
+  } catch (e) { KLU.tk.set(key, { fel: e.message }); }
+  if (KLU.tk.size > 30) KLU.tk.delete(KLU.tk.keys().next().value);
+  if (klTkNyck() === key && KLU.perTid) { klPanel(); brisRita(); if (FRI.oppen) friVisa(); }
 }
 
 async function brisRita() {
@@ -622,15 +728,16 @@ function brisStega(d) {
     if (t === "v") { BRI.grV = +gr.value; lagra("mt:brisGrV", gr.value); } else if (t === "b") { BRI.grB = +gr.value; lagra("mt:brisGrB", gr.value); } else { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); }
     brisSkala(); brisRita(); });
   $("brisKlPa").addEventListener("click", async () => { KLU.pa = !KLU.pa; lagra("mt:klPa", KLU.pa ? "ja" : "nej"); if (KLU.pa) await klLasIndex(); klPanel(); BRI.nyckel = ""; brisRita(); ritaMarkorer(); });
-  $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; klPanel(); brisRita(); });
-  $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = 0; klPanel(); brisRita(); });
-  $("brisKlT").addEventListener("change", () => { KLU.t = +$("brisKlT").value; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
-  const klSteg = d => { const F = klFonster(); if (!F) return; KLU.t = Math.max(0, Math.min(F.tider.length - 1, KLU.t + d)); klPanel(); brisRita(); if (FRI.oppen) friVisa(); };
+  $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  if ($("brisKlOver")) $("brisKlOver").addEventListener("change", e => { KLU.perTid = e.target.value === "tid"; lagra("mt:klPerTid", KLU.perTid ? "ja" : "nej"); KLU.val = 0; KLU.visaMedlem = null; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  $("brisKlT").addEventListener("change", () => { KLU.t = +$("brisKlT").value; if (KLU.perTid) KLU.val = 0; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  const klSteg = d => { const F = klFonster(); if (!F) return; KLU.t = Math.max(0, Math.min(F.tider.length - 1, KLU.t + d)); if (KLU.perTid) KLU.val = 0; klPanel(); brisRita(); if (FRI.oppen) friVisa(); };
   $("brisKlBak").addEventListener("click", () => klSteg(-1)); $("brisKlFram").addEventListener("click", () => klSteg(1));
   $("brisKlOm").addEventListener("click", klOmFraga);
   klStatusSatt(KLU.om);
   $("brisFrimKnapp").addEventListener("click", () => friVisa());
-  $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.val = 0; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.val = 0; KLU.t = -1; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   const lv = $("brisLt"); lv.value = LT.lage; lv.addEventListener("change", () => { LT.lage = lv.value; lagra("mt:ltLage", LT.lage); ltRita(); });
   const lg = $("brisLtGr"); lg.value = String(LT.gr); lg.addEventListener("change", () => { LT.gr = +lg.value; lagra("mt:ltGr", lg.value); ltRita(); });
   $("brisFrimStang").addEventListener("click", friStang);
