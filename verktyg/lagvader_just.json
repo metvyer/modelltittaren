@@ -40,9 +40,9 @@
  ],
  "2026-12-09T00Z": [],
  "2026-12-09T06Z": [],
- "2026-12-09T02Z": [
+ "2026-12-09T04Z": [
   {
-   "fran": "2026-12-09T02Z",
+   "fran": "2026-12-09T04Z",
    "till": "2026-12-09T06Z",
    "typ": "lagg_till",
    "polygon": [
@@ -75,7 +75,63 @@
      22.3
     ]
    ],
-   "motivering": "Stratocumulus i nordlig vind med snöbyar över mellersta Finland: Jyväskylä OVC009, Kuopio BKN009, Seinäjoki OVC011, Mikkeli BKN011, Tampere BKN011 – under mörkergränsen 1200 ft, modellen har inget"
+   "motivering": "Stratocumulus i nordlig vind över mellersta Finland ligger kvar: Tampere OVC008, Halli BKN007, Jyväskylä BKN007, Savonlinna OVC009, Kuopio OVC010 – under mörkergränsen 1200 ft"
+  },
+  {
+   "fran": "2026-12-09T06Z",
+   "till": "2026-12-09T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     24.9
+    ],
+    [
+     64.7,
+     26.3
+    ],
+    [
+     65.3,
+     26.8
+    ],
+    [
+     66.1,
+     26.3
+    ],
+    [
+     66.1,
+     24.3
+    ],
+    [
+     65.6,
+     24.2
+    ]
+   ],
+   "motivering": "Dimma/låg stratus i svag vind och kyla kring Oulu–Kemi: Oulu BCFG 1000 m VV002, Kemi FZFG 550 m VV001 – modellen släpper den efter 06Z, troligen kvar i den korta dagern"
+  },
+  {
+   "fran": "2026-12-09T06Z",
+   "till": "2026-12-09T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.7,
+     27.0
+    ],
+    [
+     65.7,
+     29.5
+    ],
+    [
+     67.0,
+     29.5
+    ],
+    [
+     67.0,
+     27.0
+    ]
+   ],
+   "motivering": "Dimma kring Kuusamo–Salla–Kemijärvi: Kuusamo BCFG 1000 m VV002, Salla 740 m, Kemijärvi 570 m – modellen strax under 50 %"
   }
  ]
 }
