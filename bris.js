@@ -1,5 +1,5 @@
 // bris.js - 1/12 kvall: BRIS (MET Norways AI-ensemble) i fliken Ensemble, valet "Modell". Global BRI (BR = Brandrisk).
-// 50 medlemmar, 6 h-steg till ca +258 h. Marktryck: medel som isobarer, spridning (std mellan medlemmarna) som färg.
+// 50 medlemmar, 6 h-steg till ca +258 h. Marktryck: medel som isobarer (i klustervyn: klustrets representant), spridning (std mellan medlemmarna) som färg.
 // Nederbörd 6 h: sannolikhet över en gräns eller medel, som färg.
 // PÅ BESTÄLLNING (Jakob 1/12 21:19): inget hämtas förrän någon trycker Hämta tryck / nederbörd / båda. Mellanservern
 // (/bris/bestall) startar GitHub (bris.yml, verktyg/bris.py), som lägger varje tid i R2 bris/ så fort den är klar.
@@ -442,7 +442,7 @@ async function klRita(g) {
     g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(h.v)))); }
   const st = KLU.idx.set[KLU.set], kk = F.kluster[KLU.val] || F.kluster[0], bok = "ABCDE";
   $("kartTidBris").textContent = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
-  $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (närmast klustrets mitt)";
+  $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel)";
 }
 
 async function brisRita() {

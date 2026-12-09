@@ -784,7 +784,7 @@ pre.taf[hidden] { display: none; }
     <div class="brishamt" id="brisHamtInfo">–</div>
     <div class="pkontroller">
       <div class="falt"><label for="brisTid">Tid</label><div class="rad"><button class="sek liten" id="brisBak" title="Förra hämtade tiden">◀</button><select id="brisTid"></select><button class="sek liten" id="brisFram" title="Nästa hämtade tid">▶</button></div></div>
-      <div class="falt"><label>Isobarer</label><div class="rad"><button class="sek liten" id="brisMedel" aria-pressed="true" title="Medelvärdet av de 50 medlemmarnas marktryck som isobarer, med H och L">Medel</button><select id="brisSteg" title="Isobarer var"><option value="2">2 hPa</option><option value="4">4 hPa</option><option value="5">5 hPa</option></select></div></div>
+      <div class="falt"><label>Isobarer</label><div class="rad"><button class="sek liten" id="brisMedel" aria-pressed="true" title="Isobarer med H och L. Kluster av: medelvärdet av alla medlemmarnas marktryck. Kluster på: klustrets representant (medlemmen närmast klustrets mitt) – inte ett medel.">Medel</button><select id="brisSteg" title="Isobarer var"><option value="2">2 hPa</option><option value="4">4 hPa</option><option value="5">5 hPa</option></select></div></div>
       <div class="falt"><label for="brisFarg">Färg</label><select id="brisFarg"></select></div>
       <div class="falt" id="brisGrFalt" hidden><label for="brisGr">Gräns</label><select id="brisGr"></select></div>
     </div>
@@ -821,7 +821,7 @@ pre.taf[hidden] { display: none; }
     <details class="brisOm"><summary>Så hittas lågtrycken</summary><p>
       I varje medlems marktryck (40 km-rutnätet, lätt utjämnat) räknas ett lågtryck där trycket är lägst inom ca 240 km och minst 1,5 hPa under omgivningen. <b>Centra</b> visar alla medlemmars lågtryck vid vald tid – ligger prickarna på rad längs en bana betyder det oftast samma lågtryck med olika fart. <b>Spår</b> följer varje lågtryck 6 h i taget (närmaste lågtryck inom 700 km) från 12 h före till 12 h efter vald tid; färgen på kartan är andelen medlemmar som har ett lågtryckscentrum inom 300 km någon gång under de 24 timmarna. Idén kommer från ECMWF:s cyklonprodukter, men här utan frontvågor och med grövre rutnät.</p></details>
     <dl class="info"><dt>Körning</dt><dd id="brisInfo">–</dd><dt>Status</dt><dd id="brisStatus">–</dd></dl>
-    <div class="forklaring">Isobarerna är <b>medlemmarnas medelvärde</b> – det jämnar ut djupa lågtryck när medlemmarna är oense om läget, så titta på spridningen samtidigt.
+    <div class="forklaring">Vad isobarerna visar beror på läget: <b>Kluster av</b> – isobarerna är <b>alla medlemmarnas medelvärde</b>. Det jämnar ut djupa lågtryck när medlemmarna är oense om läget (särskilt långt fram), så titta på spridningen samtidigt. <b>Kluster på</b> – isobarerna är <b>klustrets representant</b>: den medlem som ligger närmast klustrets mitt, ett riktigt modellfält och inte ett utsmetat medel (som ECMWF:s klusterprodukter). Vilken medlem det är står under kartan. Representanten visar inte hur osäkert läget är inom klustret. <b>Frimärken</b> – varje karta är en medlems eget tryck.
       Bris och AIFS är AI-modeller, IFS är ECMWF:s fysikmodell; ingen av dem har byvind, sikt eller molnbas här. AIFS/IFS visas i 20 km rutor (0,25° omräknat till kartan). <span id="brisKalla"></span></div>
   </div>
   <div class="pkontroller pk2">
@@ -3949,7 +3949,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261208-1140"></script>
 <script src="glob.js?v=20261208-1215"></script>
-<script src="bris.js?v=20261209-1420"></script>
+<script src="bris.js?v=20261209-1430"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261206-0925"></script>
