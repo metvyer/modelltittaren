@@ -164,9 +164,9 @@
    "motivering": "Stratus och duggregn i sydlig vind Göteborg–Trollhättan sänks: Landvetter 15:20Z 3700 m BR OVC003, Säve OVC005, Trollhättan BKN005 – modellen har inget här (mörker, < 1200 ft)"
   }
  ],
- "2026-12-09T18Z": [
+ "2026-12-09T20Z": [
   {
-   "fran": "2026-12-09T18Z",
+   "fran": "2026-12-09T20Z",
    "till": "2026-12-10T00Z",
    "typ": "lagg_till",
    "polygon": [
@@ -203,10 +203,10 @@
      21.2
     ]
    ],
-   "motivering": "Stratus i svag vind över västra och mellersta Finland: Turku OVC001, Jyväskylä OVC005 hela dagen – molntäcket ligger kvar under inversionen i natt (< 1200 ft)"
+   "motivering": "Stratus i svag sydlig vind över västra och mellersta Finland ligger kvar: 19:50Z Tampere OVC004, Halli OVC005, Jyväskylä OVC005, Seinäjoki OVC005, Turku SCT002 OVC012 – modellen släpper molnen (mörker, < 1200 ft)"
   },
   {
-   "fran": "2026-12-09T18Z",
+   "fran": "2026-12-09T20Z",
    "till": "2026-12-10T00Z",
    "typ": "lagg_till",
    "polygon": [
@@ -231,7 +231,7 @@
      24.8
     ]
    ],
-   "motivering": "Låga moln i snöbyar och sydlig vind Oulu–Kajaani: Oulu OVC003 och Kajaani OVC003-004 hela eftermiddagen – modellen släpper dem för tidigt (mörker, < 1200 ft)"
+   "motivering": "Låga moln i sydlig vind Oulu–Kajaani ligger kvar: 19:50Z Oulu OVC005, Kokkola OVC005, Kajaani OVC011 – modellen släpper dem för tidigt (mörker, < 1200 ft)"
   }
  ],
  "2026-12-10T00Z": [
@@ -269,7 +269,7 @@
      25.5
     ]
    ],
-   "motivering": "Stratus i sydlig vind över Oulu–Kajaani–Kuusamo ligger kvar i natt: 17:50Z Oulu OVC005, Kajaani OVC008, Kuusamo OVC005, Rovaniemi OVC002 – modellen släpper molnen öster om 26°E (mörker, < 1200 ft)"
+   "motivering": "Stratus i sydlig vind över Oulu–Kajaani–Kuusamo ligger kvar i natt: 19:50Z Oulu OVC005, Kemi OVC003, Rovaniemi OVC002, Kuusamo OVC003, Kajaani OVC011 – modellen släpper molnen öster om 26°E (mörker, < 1200 ft)"
   }
  ]
 }
