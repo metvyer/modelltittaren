@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-09",
+ "utfardad": "090500Z",
+ "korning": "20261209T00Z",
+ "taf": "TAF ESIB 090500Z 0906/0915 15005KT 9999 BKN100 BECMG 0909/0911 BKN030 PROB40 TEMPO 0910/0915 3000 -SN",
+ "motivering": "Ensemblen låter molntäcket sänka sig under dagen, med median för molnbasen kring 3000–4000 ft mitt på dagen och runt 2000 ft mot slutet, medan sannolikheten för bas under 1500 ft stannar under 10 %. Nederbördssannolikheten ligger kring 35–40 % från 09Z, så Såtenäs hamnar i utkanten av det band som just nu ligger längs västkusten. Observationerna stämmer bra med en långsamt ostlig förflyttning: OVC110 har redan kommit in och Trollhättan har BKN072. Modellen är däremot 3–4 grader för varm (det är −4 °C, modellen säger strax över noll), så eventuell nederbörd blir snö. Grundläget sätts till BKN030: allt från 1500 ft och uppåt ligger i samma intervall, och det finns ingen anledning att skriva lägre. Snöbyarna ligger som PROB40 TEMPO med 3000 m, alltså nedre gränsen för intervallet 3000–4999 m, där lätt snö oftast landar. Ett lägre alternativ med tak under 1000 ft är för osannolikt för att tas med. Störst osäkerhet är hur långt österut nederbördsbandet når innan den torra, kalla luften äter upp det."
+}

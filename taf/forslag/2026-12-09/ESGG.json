@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-09",
+ "utfardad": "090500Z",
+ "korning": "20261209T00Z",
+ "taf": "TAF ESGG 090500Z 0906/0915 15008KT 9999 SCT050 BKN090 BECMG 0908/0910 15012KT 2000 -SN BKN010 TEMPO 0910/0914 0900 SN BKN005 BECMG 0913/0915 6000 NSW",
+ "motivering": "Radarn visar ett nordsydligt nederbördsband som ligger precis vid västkusten och rör sig långsamt österut. Ensemblen ger 60–90 % nederbörd vid Landvetter 08–13Z, en median för sikten kring 1300–2100 m och en molnbas som ofta hamnar under 1000 ft (grannrutorna ger cirka 50 %). Just nu är det CAVOK och −1 °C, alltså några grader kallare än modellen, och luften är torr (daggpunkt −4 °C). Därför blir nederbörden snö och starten troligen lite senare än modellen säger, så BECMG 08–10Z. Snön sänker sikten mer än den blöta nederbörd modellen räknar med, och därför används 2000 m -SN (intervallet 1500–2999 m) som huvudläge, med TEMPO 900 m SN och BKN005 i de intensivaste partierna. Taket BKN010 i huvudläget är nedre gränsen för intervallet 1000–1499 ft och täcker det troliga utfallet utan att kräva ändring om det blir 1000–1400 ft. Mot slutet avtar nederbörden, men ensemblen håller kvar låga moln (över 60 % för bas under 1500 ft kl 15Z), så taket ligger kvar. Störst osäkerhet är tidpunkten och om bandet stannar upp vid kusten, vilket det ofta gör i sydostlig vind."
+}
