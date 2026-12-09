@@ -355,6 +355,51 @@ function ltSpar(lag) {   // lag[k] = lågtryck vid tid k (en medlem) -> spår [[
 }
 // 9/12 (Jakob): prickens storlek efter trycket - djupare lågtryck större (1005 hPa 0,6 ... 960 hPa 1,7 gånger)
 const ltStorlek = v => Math.max(0.6, Math.min(1.7, 0.6 + (1005 - v) / 41));
+// 9/12 (Jakob "Kör"): hovra på en lågtryckspricka = modell, medlem, tryck, kluster; tryck = isobarerna från den medlemmens fält (Esc / ★ Representanten = tillbaka)
+function klMedlNyck() { const v = KLU.visaMedlem; return v ? v.m + v.q : ""; }
+function klMedlAktuell() {   // nollställs när kluster, fönster, tid eller set byts
+  const v = KLU.visaMedlem; if (!v) return null;
+  if (!KLU.pa || v.set !== KLU.set || v.f !== KLU.f || v.t !== KLU.t || v.val !== KLU.val) { KLU.visaMedlem = null; return null; } return v;
+}
+function ltPrickData(c, m, q, v, j, fs) {
+  c.setAttribute("class", "ltPkt"); c.dataset.m = m; c.dataset.q = q; c.dataset.v = v.toFixed(1); if (j !== null && j !== undefined) c.dataset.j = j;
+  c.style.pointerEvents = "visiblePainted"; c.style.cursor = KLU.pa ? "pointer" : "help";
+  const vm = KLU.pa && klMedlAktuell(); if (vm && vm.m === m && vm.q === q) { c.setAttribute("stroke", "#000"); c.setAttribute("stroke-width", fs * 0.4); }
+  return c;
+}
+function ltTipsText(d) {
+  const F = KLU.pa && klFonster(), j = d.j !== undefined ? +d.j : null, kk = F && j !== null ? F.kluster[j] : null, q = +d.q;
+  const rep = kk && kk.rep[0] === d.m && kk.rep[1] === q;
+  return "<b>" + kluNamn(d.m) + " medlem " + q + "</b> · " + Math.round(+d.v) + " hPa" + (kk ? "<br>kluster <span style='color:" + KLF[j] + "'>●</span> " + "ABCDE"[j] + (rep ? " (★ representant)" : "") : "") +
+    (KLU.pa && F ? "<br><span style='opacity:.8'>" + (KLU.visaMedlem && KLU.visaMedlem.m === d.m && KLU.visaMedlem.q === q ? "isobarerna visar den här medlemmen" : "tryck = visa den här medlemmens " + (klVar(KLU.set) === "z" ? "500 hPa" : "tryck")) + "</span>" : "");
+}
+function ltTips(e) {
+  const c = e.target && e.target.closest ? e.target.closest(".ltPkt") : null; if (!c) return false;
+  visaKTips(ltTipsText(c.dataset), e.clientX + 14, e.clientY + 14, true); return true;
+}
+function ltKlick(e, mal) {
+  const c = mal && mal.closest ? mal.closest(".ltPkt") : null; if (!c || !KLU.pa || !klFonster()) return false;
+  const m = c.dataset.m, q = +c.dataset.q, F = klFonster(), kk = F.kluster[KLU.val] || F.kluster[0];
+  if (kk.rep[0] === m && kk.rep[1] === q) KLU.visaMedlem = null;   // representanten = vanliga vyn
+  else KLU.visaMedlem = { m, q, set: KLU.set, f: KLU.f, t: KLU.t, val: KLU.val };
+  visaKTips(ltTipsText(c.dataset), e.clientX + 14, e.clientY + 14, true);   // uppdaterad text (även mobil)
+  brisRita(); return true;
+}
+function klRepTillbaka() { if (!KLU.visaMedlem) return false; KLU.visaMedlem = null; brisRita(); $("kTips").hidden = true; return true; }
+// Medlemmens eget fält (marktryck eller 500 hPa) vid klustertiden -> { f (hPa/dam), o } eller fel
+async function klMedlFalt(v) {
+  const I = KLU.idx, F = klFonster(), T = F.tider[KLU.t], z = klVar(KLU.set) === "z";
+  let fm, pre, G;
+  if (z) { fm = I.frimarkenz && I.frimarkenz[v.m]; pre = "z"; G = I.rutnat5; }
+  else if (I.frimarkenq && I.frimarkenq[v.m] && I.rutnat5) { fm = I.frimarkenq[v.m]; pre = "q"; G = I.rutnat5; }
+  else { fm = I.frimarken && I.frimarken[v.m]; pre = "s"; G = I.rutnat; }
+  if (!fm || !G) throw new Error(kluNamn(v.m) + ": medlemsfält saknas");
+  const i = fm.tider.indexOf(T); if (i < 0 || !fm.i.includes(i)) throw new Error(kluNamn(v.m) + ": ingen hämtad tid " + brisTidTxt({ ref: fm.ref }, T));
+  const o = { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }, n = o.nx * o.ny;
+  const u = await friFil(v.m, fm.dtg, i, pre); if ((v.q + 1) * n > u.length) throw new Error(kluNamn(v.m) + " medlem " + v.q + " finns inte i filen");
+  const f = new Float32Array(n); for (let j = 0; j < n; j++) { const w = u[v.q * n + j]; f[j] = w === 65535 ? NaN : w * 0.1; }
+  return { f, o };
+}
 async function ltRita() {
   const g = $("kBrisL"); if (!g) return; const tok = ++LT.tok;
   const info = $("brisLtInfo");
@@ -366,7 +411,7 @@ async function ltRita() {
   const G5 = I.rutnat5, o5 = G5 && { x0: G5.x0, y0: G5.y0, s: G5.s, nx: G5.nx, ny: G5.ny, y1: G5.y0 + (G5.ny - 1) * G5.s };
   const kalla = U.mods.map(m => I.frimarkenq && I.frimarkenq[m] && o5 ? { m, fm: I.frimarkenq[m], pre: "q", o: o5 } : { m, fm: I[U.fk][m], pre: "s", o: U.o });
   const o = kalla.some(k => k.pre === "q") ? o5 : U.o;
-  const nyck = [LT.lage, LT.gr, T, U.mods.join(), grupp ? KLU.set + KLU.f : "", Math.round(vb.w)].join(":"); if (nyck === LT.nyck && g.childNodes.length) return; LT.nyck = nyck;
+  const nyck = [LT.lage, LT.gr, T, U.mods.join(), grupp ? KLU.set + KLU.f : "", Math.round(vb.w), klMedlNyck()].join(":"); if (nyck === LT.nyck && g.childNodes.length) return; LT.nyck = nyck;
   const tider = LT.lage === "centra" ? [T] : [-12, -6, 0, 6, 12].map(h => T + h * 3600e3);
   info.textContent = "Lågtryck: hämtar " + tider.length + " tider …";
   const per = new Map(), fel = [];   // nyckel m+q -> [lag per tid]
@@ -382,7 +427,7 @@ async function ltRita() {
     for (const { m, q, lag } of per.values()) for (const p of lag[0] || []) { if (p.v >= gr) continue; antLag++;
       const j = grupp ? grupp[m + q] : null;
       const kl = j !== null && j !== undefined;   // 9/12 (Jakob): med kluster = fyllning i klustrets färg, ring = trycket
-      g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), "fill-opacity": 0.85, stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.28 : fs * 0.15 })); }
+      g.appendChild(ltPrickData(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), "fill-opacity": 0.85, stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.28 : fs * 0.15 }), m, q, p.v, j, fs)); }
     info.innerHTML = "Lågtryckscentra: " + antLag + " st från " + antMedl + " medlemmar" + (kalla.some(k => k.pre === "q") ? " (AIFS/IFS över ett större område än Bris)" : "") + (LT.gr ? " (bara under " + LT.gr + " hPa)" : "") + ". Färg = centrumtryck: " +
       LT_F.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + (k === 0 ? "&lt;970" : k === 4 ? "≥1000" : LT_F[k - 1][0] + "–" + v)).join(" ") + (grupp ? ". Med kluster: fyllning = kluster, ring = trycket (färgerna ovan)." : ".");
   } else {
@@ -400,7 +445,7 @@ async function ltRita() {
           const dx = C.X - B.X, dy = Y(C.Y) - Y(B.Y), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, l = fs * 1.3, w = fs * 0.6, x = C.X, y = Y(C.Y);
           g.appendChild(el("polygon", { points: [x + ux * l * 0.3, y + uy * l * 0.3, x - ux * l * 0.7 - uy * w, y - uy * l * 0.7 + ux * w, x - ux * l * 0.7 + uy * w, y - uy * l * 0.7 - ux * w].map(q => q.toFixed(1)).join(" "), fill: fg, opacity: 0.9 })); }
         for (const p of s) if (p.k === 2) { const kl = j !== null && j !== undefined;
-          g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * 0.8 * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.22 : fs * 0.12 })); }
+          g.appendChild(ltPrickData(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * 0.8 * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.22 : fs * 0.12 }), m, q, p.v, j, fs)); }
         // punkter längs spåret var ~50 km
         const pkt = []; for (let a = 0; a < s.length; a++) { pkt.push(s[a]); if (a + 1 < s.length) { const b = s[a + 1], st = Math.ceil(Math.hypot(b.X - s[a].X, b.Y - s[a].Y) / 20); for (let k = 1; k < st; k++) pkt.push({ X: s[a].X + (b.X - s[a].X) * k / st, Y: s[a].Y + (b.Y - s[a].Y) * k / st }); } }
         for (const p of pkt) { const cx = (p.X - o.x0) / o.s, cy = (p.Y - o.y0) / o.s, rr = R / o.s;
@@ -425,6 +470,8 @@ async function klRita(g) {
   const F = klFonster(); if (!F) { g.textContent = ""; return; }
   let d; try { d = await klBin(F); } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; }
   const o = klO(KLU.set), n = o.nx * o.ny, c = d[KLU.val] || d[0], t = KLU.t, z5 = klVar(KLU.set) === "z", steg = z5 ? 4 : BRI.steg;
+  const vm = klMedlAktuell(); let mf = null, mfel = "";
+  if (vm) { try { mf = await klMedlFalt(vm); } catch (e) { mfel = e.message; KLU.visaMedlem = null; } if (klMedlNyck() !== (mf ? vm.m + vm.q : "")) return; }
   g.textContent = ""; BRI.et = []; BRI.nyckel = "";
   const m = new Float32Array(n), fr = c.F.subarray(t * n, (t + 1) * n); let harNb = false;
   for (let j = 0; j < n; j++) { const v = c.P[t * n + j]; m[j] = v === 65535 ? NaN : v * 0.1; if (fr[j] !== 255) harNb = true; }
@@ -437,18 +484,24 @@ async function klRita(g) {
     g.appendChild(el("image", { href: cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, preserveAspectRatio: "none" }));
   }
   g.appendChild(el("rect", { x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, fill: "none", stroke: "#7c3aed", "stroke-width": 1.5, "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }));
-  const f = typeof qffJamna === "function" ? qffJamna(m, o) : m; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
-  for (let v = Math.ceil(mn / steg) * steg; v <= mx; v += steg) { const dd = isoSegment(f, o, v); if (!dd) continue;
+  const oi = mf ? mf.o : o, fr0 = mf ? mf.f : m;   // isobarernas rutnät: medlemmens eget (K5 för AIFS/IFS) eller klustrets
+  const f = typeof qffJamna === "function" ? qffJamna(fr0, oi) : fr0; let mn = Infinity, mx = -Infinity; for (const w of f) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
+  for (let v = Math.ceil(mn / steg) * steg; v <= mx; v += steg) { const dd = isoSegment(f, oi, v); if (!dd) continue;
     const tjock = z5 ? v === 528 || v === 552 : v % 20 === 0;
     g.appendChild(el("path", { d: dd, fill: "none", stroke: z5 && v < 528 ? "#1d4ed8" : z5 && v > 552 ? "#b91c1c" : "#1e293b", "stroke-width": tjock ? 1.8 : 1.1, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" })); BRI.et.push({ d: dd, text: String(v) }); }
   brisEtiketter();
   const fs = vb.w / 30;
-  for (const h of (!z5 && typeof qffCentra === "function" ? qffCentra(f, o) : [])) { const X = o.x0 + h.x * o.s, Y = KY - 1 - (o.y0 + h.y * o.s), fa = h.typ === "H" ? "#1d4ed8" : "#b91c1c";
+  for (const h of (!z5 && typeof qffCentra === "function" ? qffCentra(f, oi) : [])) { const X = oi.x0 + h.x * oi.s, Y = KY - 1 - (oi.y0 + h.y * oi.s), fa = h.typ === "H" ? "#1d4ed8" : "#b91c1c";
     g.appendChild(el("text", { x: X, y: Y, class: "brisHL", "font-size": fs, "font-weight": 800, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 7, "paint-order": "stroke" }, h.typ));
     g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(h.v)))); }
   const st = KLU.idx.set[KLU.set], kk = F.kluster[KLU.val] || F.kluster[0], bok = "ABCDE";
-  $("kartTidBris").textContent = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + " · ★ " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
-  $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel)";
+  const kt = $("kartTidBris"), huvud = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %"), slut = " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
+  if (mf) { const j = (F.kluster.findIndex(x => (x.vilka || {})[vm.m] && x.vilka[vm.m].includes(vm.q)));
+    kt.textContent = huvud + " · visar " + kluNamn(vm.m) + " medlem " + vm.q + (j >= 0 ? " (kluster " + bok[j] + ")" : "") + slut + " ";
+    const b = document.createElement("button"); b.type = "button"; b.className = "klRepKnapp"; b.textContent = "★ Representanten"; b.title = "Tillbaka till " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (Esc)"; b.addEventListener("click", klRepTillbaka); kt.appendChild(b);
+    $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(vm.m) + " medlem " + vm.q + " (vald prick – inte representanten). ★ Representanten eller Esc = tillbaka till " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + "."; }
+  else { kt.textContent = huvud + " · ★ " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + slut;
+    $("brisStatus").textContent = (mfel ? "Kunde inte visa medlemmen: " + mfel + ". " : "") + "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel). Tryck på en lågtryckspricka för att se den medlemmen."; }
 }
 
 async function brisRita() {
@@ -525,6 +578,7 @@ function brisEtiketter() {
   g.querySelectorAll(".brisEt").forEach(t => t.remove()); isoKantEtiketter(g, BRI.et, "#1e293b", "brisEt");
 }
 function brisTips(e) {
+  if (ltTips(e)) return true;   // 9/12: lågtrycksprickarna
   const K = brisK(), i = BRI.i; if (!K || i === null) return false;
   const p = kartPunkt(e), fy = KY - 1 - p.y, x = Math.round((p.x - K.x0) / K.s), y = Math.round((fy - K.y0) / K.s);
   if (x < 0 || y < 0 || x >= K.nx || y >= K.ny) { $("kTips").hidden = true; return true; }
@@ -580,7 +634,7 @@ function brisStega(d) {
   const lv = $("brisLt"); lv.value = LT.lage; lv.addEventListener("change", () => { LT.lage = lv.value; lagra("mt:ltLage", LT.lage); ltRita(); });
   const lg = $("brisLtGr"); lg.value = String(LT.gr); lg.addEventListener("change", () => { LT.gr = +lg.value; lagra("mt:ltGr", lg.value); ltRita(); });
   $("brisFrimStang").addEventListener("click", friStang);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && FRI.oppen) friStang(); if (e.key === "Escape" && MET.oppen) metStang(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && klRepTillbaka()) return; if (e.key === "Escape" && FRI.oppen) friStang(); if (e.key === "Escape" && MET.oppen) metStang(); });
   const st = $("brisSteg"); st.value = String(BRI.steg); st.addEventListener("change", () => { BRI.steg = +st.value; lagra("mt:brisSteg", String(BRI.steg)); brisRita(); });
   let senast = ""; new MutationObserver(() => { const k = String(brisPa()); if (k !== senast) { senast = k; brisLage(); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   const svg = $("karta"); if (svg) new MutationObserver(() => { if (!brisPa()) return; clearTimeout(BRI.etT); BRI.etT = setTimeout(() => {
