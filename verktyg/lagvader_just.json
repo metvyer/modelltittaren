@@ -1,8 +1,4 @@
 {
- "2026-12-08T12Z": [],
- "2026-12-08T14Z": [],
- "2026-12-08T16Z": [],
- "2026-12-08T18Z": [],
  "2026-12-08T20Z": [],
  "2026-12-08T22Z": [
   {
@@ -39,64 +35,6 @@
   }
  ],
  "2026-12-09T00Z": [],
- "2026-12-09T06Z": [
-  {
-   "fran": "2026-12-09T06Z",
-   "till": "2026-12-09T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     24.9
-    ],
-    [
-     64.7,
-     26.3
-    ],
-    [
-     65.3,
-     26.8
-    ],
-    [
-     66.1,
-     26.3
-    ],
-    [
-     66.1,
-     24.3
-    ],
-    [
-     65.6,
-     24.2
-    ]
-   ],
-   "motivering": "Dimma/låg stratus i svag vind och kyla kring Oulu–Kemi ligger kvar: Oulu 05:50Z BCFG 1000 m VV002, Oulu hamn 590 m, Kemi Ajos 810 m – modellen släpper den efter 06Z"
-  },
-  {
-   "fran": "2026-12-09T06Z",
-   "till": "2026-12-09T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.7,
-     27.0
-    ],
-    [
-     65.7,
-     29.5
-    ],
-    [
-     67.0,
-     29.5
-    ],
-    [
-     67.0,
-     27.0
-    ]
-   ],
-   "motivering": "Dimma kring Kuusamo–Salla–Kemijärvi ligger kvar: Kuusamo 05:50Z BCFG 900 m VV002 – modellen tar bort den efter 06Z"
-  }
- ],
  "2026-12-09T04Z": [
   {
    "fran": "2026-12-09T04Z",
@@ -133,6 +71,98 @@
     ]
    ],
    "motivering": "Stratocumulus i nordlig vind över mellersta Finland ligger kvar: Tampere OVC008, Halli BKN007, Jyväskylä BKN007, Savonlinna OVC009, Kuopio OVC010 – under mörkergränsen 1200 ft"
+  }
+ ],
+ "2026-12-09T08Z": [
+  {
+   "fran": "2026-12-09T08Z",
+   "till": "2026-12-09T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     24.9
+    ],
+    [
+     64.7,
+     26.3
+    ],
+    [
+     65.3,
+     26.8
+    ],
+    [
+     66.1,
+     26.3
+    ],
+    [
+     66.1,
+     24.3
+    ],
+    [
+     65.6,
+     24.2
+    ]
+   ],
+   "motivering": "Dimman kring Oulu–Kemi ligger kvar i svag vind: Oulu 07:50Z BCFG 1100 m VV002, Kemi 2800 m OVC002 – modellen släpper den för tidigt"
+  },
+  {
+   "fran": "2026-12-09T08Z",
+   "till": "2026-12-09T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.7,
+     27.0
+    ],
+    [
+     65.7,
+     29.5
+    ],
+    [
+     67.0,
+     29.5
+    ],
+    [
+     67.0,
+     27.0
+    ]
+   ],
+   "motivering": "Dimman kring Kuusamo–Salla–Kemijärvi tätnar: Kuusamo 07:50Z FZFG 450 m VV001, Kemijärvi 300 m, Salla 1400 m"
+  }
+ ],
+ "2026-12-09T12Z": [
+  {
+   "fran": "2026-12-09T12Z",
+   "till": "2026-12-09T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     24.9
+    ],
+    [
+     64.7,
+     26.0
+    ],
+    [
+     65.2,
+     26.3
+    ],
+    [
+     65.5,
+     25.6
+    ],
+    [
+     65.5,
+     24.6
+    ],
+    [
+     65.1,
+     24.5
+    ]
+   ],
+   "motivering": "Dimman vid Oulu har legat hela natten i svag vind (07:50Z 1100 m VV002, hamnen 2240 m) och ingen front når dit före kvällen – i mörker räcker < 5000 m"
   }
  ]
 }
