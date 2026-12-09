@@ -3,7 +3,8 @@
 import fs from "node:fs";
 const K = fs.readFileSync(new URL("../taf.js", import.meta.url), "utf8");
 const fun = n => { const i = K.indexOf("function " + n + "("); if (i < 0) throw new Error(n); return K.slice(i, K.indexOf("\n}\n", i) + 2); };
-const TAFS = { gr: { gulSikt: 3000, gulBas: 500, rodSikt: 1000, rodBas: 200 } };
+const TAFS = { gr: { gulSikt: 3000, gulBas: 500, rodSikt: 1000, rodBas: 200 }, egen: {} };
+const tafGr = icao => ({ ...TAFS.gr, ...((icao && TAFS.egen[icao]) || {}) });   // 9/12: tafKat använder egna gränser per flygplats
 const tafTid = eval("(" + fun("tafTid") + ")"), tafVader = eval("(" + fun("tafVader") + ")");
 const tafTolka = eval("(" + fun("tafTolka") + ")"), tafTimmar = eval("(" + fun("tafTimmar") + ")"), tafKat = eval("(" + fun("tafKat") + ")");
 let fel = 0;
