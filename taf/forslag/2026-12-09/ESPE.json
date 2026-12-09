@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESPE 090500Z 0906/0915 VRB02KT CAVOK BECMG 0910/0912 13005KT 9999 SCT080 BECMG 0913/0915 15007KT BKN060 PROB30 0914/0915 4000 -SN BKN015",
- "motivering": "Vidsel har stark utstrålning med klar himmel, nästan vindstilla och −14 grader; METAR, SMHI-stationerna och VVIS är samstämmiga och visar god sikt. Ensemblen har bara höga moln under förmiddagen och en svag sydostlig vind som ökar till omkring 5–7 kt under eftermiddagen. På satellitbilden syns ett molnsystem över fjällen och Norge som rör sig österut, och ensemblen sänker molnbasen till 6000–8000 ft mot slutet av perioden, därav BKN060. Vid 15Z har ensemblen en svag signal för snöfall (sikt under 5000 m i cirka 17 % av medlemmarna och omkring 40 % i grannrutorna, molnbas under 1000 ft i upp till 28 % av grannrutorna), och det har jag tagit med som en kort PROB30 med lätt snö, 4000 m och BKN015. Vinden förblir under 10 kt, så den ändras inte så mycket att det påverkar ändringskriterierna. Största osäkerheten är när molnen och eventuell snö från väster når fram – det kan bli både före och efter 15Z."
+ "motivering": "Vidsel har stark utstrålning med klar himmel, nästan vindstilla och −14 grader; METAR, SMHI-stationerna och VVIS är samstämmiga och visar god sikt. Ensemblen har bara höga moln under förmiddagen och en svag sydostlig vind som ökar till omkring 5–7 kt under eftermiddagen. På satellitbilden syns ett molnsystem över fjällen och Norge som rör sig österut, och ensemblen sänker molnbasen till 6000–8000 ft mot slutet av perioden, därav BKN060. Vid 15Z har ensemblen en svag signal för snöfall (sikt under 5000 m i cirka 17 % av medlemmarna och omkring 40 % i grannrutorna, molnbas under 1000 ft i upp till 28 % av grannrutorna), och det har jag tagit med som en kort PROB30 med lätt snö, 4000 m och BKN015. Vinden förblir under 10 kt, så den ändras inte så mycket att det påverkar ändringskriterierna. Största osäkerheten är när molnen och eventuell snö från väster når fram – det kan bli både före och efter 15Z.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och nästan stiltje i det kalla läget, med vind som vred mot ostsydost 6 kt mot slutet. Den inväntade molnförtätningen och PROB30 -SN kom inte före 15Z."
+ }
 }

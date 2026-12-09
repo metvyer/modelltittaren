@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESCF 090500Z 0906/0915 VRB03KT CAVOK PROB30 TEMPO 0906/0910 3000 BR PROB30 TEMPO 0913/0915 3000 BR",
- "motivering": "Ensemblen ger svag sydlig vind 2–4 kt, inga moln under 5000 ft och sikt 8–14 km under hela perioden, med höga moln som tätnar inför fronten västerifrån och baser som sjunker mot 6000–8000 ft först kring 15Z. Malmen rapporterar 9999 NCD men temperaturen −5 °C och daggpunkten −5 till −6 °C ger nästan mättad luft, och VViS runt Linköping visar 92–95 % relativ fuktighet. Modellen ser därför något för torr ut nära marken, och jag lägger PROB30 TEMPO 3000 BR på morgonen fram till 10Z, när solen hunnit blanda upp luften. Efter solnedgången igen ökar risken för dis, och grannrutorna i ensemblen ger då upp till cirka 55 % för sikt under 5000 m, så jag har en andra PROB30 TEMPO 3000 BR mot slutet. Siktvärdet 3000 är valt som nedre gräns i intervallet 3000–4999 m för att täcka det troliga utfallet utan AMD. Största osäkerheten är om diset på morgonen övergår i dimma i någon sänka – det bedöms som mindre troligt än 30 %."
+ "motivering": "Ensemblen ger svag sydlig vind 2–4 kt, inga moln under 5000 ft och sikt 8–14 km under hela perioden, med höga moln som tätnar inför fronten västerifrån och baser som sjunker mot 6000–8000 ft först kring 15Z. Malmen rapporterar 9999 NCD men temperaturen −5 °C och daggpunkten −5 till −6 °C ger nästan mättad luft, och VViS runt Linköping visar 92–95 % relativ fuktighet. Modellen ser därför något för torr ut nära marken, och jag lägger PROB30 TEMPO 3000 BR på morgonen fram till 10Z, när solen hunnit blanda upp luften. Efter solnedgången igen ökar risken för dis, och grannrutorna i ensemblen ger då upp till cirka 55 % för sikt under 5000 m, så jag har en andra PROB30 TEMPO 3000 BR mot slutet. Siktvärdet 3000 är valt som nedre gräns i intervallet 3000–4999 m för att täcka det troliga utfallet utan AMD. Största osäkerheten är om diset på morgonen övergår i dimma i någon sänka – det bedöms som mindre troligt än 30 %.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och svag vind hela perioden. Den befarade disen i det kalla, fuktiga läget (temp = daggpunkt) kom aldrig, men PROB30 TEMPO kostar inget i poäng och var ett rimligt gardering."
+ }
 }

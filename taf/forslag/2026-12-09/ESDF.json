@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESDF 090500Z 0906/0915 VRB02KT CAVOK BECMG 0910/0912 11005KT 9999 BKN080",
- "motivering": "Ronneby ligger i ett högtrycksläge med klar himmel, svag vind och −6 grader; Kallinge rapporterar NCD och VVIS-stationerna har 20 km sikt trots hög relativ fuktighet (94–97 %). Ensemblen är mycket samstämmig: bara höga moln under förmiddagen, svag ostlig till sydostlig vind som ökar till omkring 5 kt efter 10Z och inga sannolikheter för låg molnbas eller nedsatt sikt före 14Z. Satellitbilden visar att molnen från fronten i väster når västra Skåne, men den hinner knappast fram till Blekinge med låga moln före 15Z; ensemblen har molnbaser kring 6000–9000 ft under eftermiddagen, därav BKN080. Jag har inte tagit med dimma, eftersom höga moln är på väg in och modellen inte visar någon risk, men en kort period med dis eller grunda dimbankar kring soluppgången kan inte helt uteslutas med så liten daggpunktsdifferens. Största osäkerheten är molnbasen sent i perioden: ett fåtal medlemmar har moln under 1500 ft redan vid 14–15Z, men den sannolikheten är bara omkring 10 %, så jag har avstått från en PROB-grupp."
+ "motivering": "Ronneby ligger i ett högtrycksläge med klar himmel, svag vind och −6 grader; Kallinge rapporterar NCD och VVIS-stationerna har 20 km sikt trots hög relativ fuktighet (94–97 %). Ensemblen är mycket samstämmig: bara höga moln under förmiddagen, svag ostlig till sydostlig vind som ökar till omkring 5 kt efter 10Z och inga sannolikheter för låg molnbas eller nedsatt sikt före 14Z. Satellitbilden visar att molnen från fronten i väster når västra Skåne, men den hinner knappast fram till Blekinge med låga moln före 15Z; ensemblen har molnbaser kring 6000–9000 ft under eftermiddagen, därav BKN080. Jag har inte tagit med dimma, eftersom höga moln är på väg in och modellen inte visar någon risk, men en kort period med dis eller grunda dimbankar kring soluppgången kan inte helt uteslutas med så liten daggpunktsdifferens. Största osäkerheten är molnbasen sent i perioden: ett fåtal medlemmar har moln under 1500 ft redan vid 14–15Z, men den sannolikheten är bara omkring 10 %, så jag har avstått från en PROB-grupp.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och vridning till ostsydost 5–6 kt mitt på dagen stämde bra. Det väntade molntaket BKN080 kom inte före 15Z, men moln över 1500 ft påverkar varken poäng eller AMD."
+ }
 }

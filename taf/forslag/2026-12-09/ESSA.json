@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESSA 090500Z 0906/0915 VRB03KT CAVOK BECMG 0910/0912 20005KT",
- "motivering": "Ensemblen ger ett lugnt högtrycksläge med svag västlig vind 2–4 kt som under förmiddagen vrider till sydsydväst och ökar något till 4–5 kt, inga moln under 3000 ft och sikt över 10 km hela perioden. Arlanda har rapporterat CAVOK större delen av natten och vinden har avtagit till 3–4 kt, så modellen stämmer bra med observationerna; satelliten visar bara tunna höga moln som tätnar västerifrån, och fronten med nederbörd ligger kvar vid västkusten. Grundläget blir CAVOK med variabel svag vind och en BECMG till 20005KT för att beskriva vridningen, även om den inte är AMD-relevant vid så svag vind. De enstaka stratocumulusflak med bas 2100–3500 ft som passerade under natten ligger över 1500 ft och påverkar därför inte AMD-kriterierna, så de lämnas utanför. Dimma bedöms som osannolik: daggpunktsdifferensen är omkring 2 grader och ingen ensemblemedlem ger sikt under 5000 m. Största osäkerheten är om låga moln från kusten (Svanberga har mulet på cirka 2300 ft) driver in, men de ligger i så fall ändå över 1500 ft."
+ "motivering": "Ensemblen ger ett lugnt högtrycksläge med svag västlig vind 2–4 kt som under förmiddagen vrider till sydsydväst och ökar något till 4–5 kt, inga moln under 3000 ft och sikt över 10 km hela perioden. Arlanda har rapporterat CAVOK större delen av natten och vinden har avtagit till 3–4 kt, så modellen stämmer bra med observationerna; satelliten visar bara tunna höga moln som tätnar västerifrån, och fronten med nederbörd ligger kvar vid västkusten. Grundläget blir CAVOK med variabel svag vind och en BECMG till 20005KT för att beskriva vridningen, även om den inte är AMD-relevant vid så svag vind. De enstaka stratocumulusflak med bas 2100–3500 ft som passerade under natten ligger över 1500 ft och påverkar därför inte AMD-kriterierna, så de lämnas utanför. Dimma bedöms som osannolik: daggpunktsdifferensen är omkring 2 grader och ingen ensemblemedlem ger sikt under 5000 m. Största osäkerheten är om låga moln från kusten (Svanberga har mulet på cirka 2300 ft) driver in, men de ligger i så fall ändå över 1500 ft.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK och svag sydlig/variabel vind hela perioden, precis som förslaget. De stratocumulusflak som passerade under natten kom inte tillbaka."
+ }
 }

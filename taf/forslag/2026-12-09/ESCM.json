@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESCM 090500Z 0906/0915 VRB03KT CAVOK PROB30 TEMPO 0906/0909 3000 BR BECMG 0910/0912 19006KT",
- "motivering": "Ensemblen visar ett lugnt och klart läge med nästan stiltje på morgonen och sydlig vind som ökar till 4–6 kt under eftermiddagen; inga låga moln och sikt kring 9–10 km. Uppsala har haft 9999 NCD hela natten, men vinden har nu mojnat till VRB01KT och daggpunktsdifferensen är bara omkring en grad, vilket ger en viss risk för dis före och strax efter gryningen. Ensemblen har några procent sannolikhet för sikt under 5000 m och låga baser i grannrutorna, och VViS-stationer i närheten visar relativ fuktighet kring 89–90 %. Jag lägger därför PROB30 TEMPO 3000 BR på morgonen; värdet 3000 är valt taktiskt som nedre gräns i intervallet 3000–4999 m, där ett eventuellt dis troligast hamnar. Vinden går till 19006KT under förmiddagen enligt ensemblen, vilket inte är AMD-relevant men beskriver utvecklingen. Höga moln tätnar västerifrån utan betydelse för taket. Största osäkerheten är om diset blir tätare än väntat i någon lokal sänka och ger dimma."
+ "motivering": "Ensemblen visar ett lugnt och klart läge med nästan stiltje på morgonen och sydlig vind som ökar till 4–6 kt under eftermiddagen; inga låga moln och sikt kring 9–10 km. Uppsala har haft 9999 NCD hela natten, men vinden har nu mojnat till VRB01KT och daggpunktsdifferensen är bara omkring en grad, vilket ger en viss risk för dis före och strax efter gryningen. Ensemblen har några procent sannolikhet för sikt under 5000 m och låga baser i grannrutorna, och VViS-stationer i närheten visar relativ fuktighet kring 89–90 %. Jag lägger därför PROB30 TEMPO 3000 BR på morgonen; värdet 3000 är valt taktiskt som nedre gräns i intervallet 3000–4999 m, där ett eventuellt dis troligast hamnar. Vinden går till 19006KT under förmiddagen enligt ensemblen, vilket inte är AMD-relevant men beskriver utvecklingen. Höga moln tätnar västerifrån utan betydelse för taket. Största osäkerheten är om diset blir tätare än väntat i någon lokal sänka och ger dimma.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: CAVOK med vind under 5 kt hela dagen. BECMG till 19006KT blev något för kraftig (2–3 kt i verkligheten) men låg väl inom AMD-marginalen, och dis-TEMPO:n behövdes inte."
+ }
 }

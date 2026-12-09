@@ -5,5 +5,28 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESMV 090500Z 0906/0915 VRB03KT CAVOK BECMG 0910/0912 13005KT 9999 BKN050 PROB30 TEMPO 0913/0915 3000 -SN BKN015",
- "motivering": "Hagshult har klart och stilla väder med −9 °C, och alla omgivande stationer och VViS-mätare visar god sikt. Ensemblen är 5–6 grader för varm men tar ingen dimma (P dimma 0) och visar inga låga sikter före eftermiddagen. Molnen från väster når fram mitt på dagen; enligt ensemblen ökar de låga molnen till 6–8 oktas från 11–12Z, med baser kring 4000–6000 ft, och det stämmer med molnkanten på satellitbilden. Därför CAVOK i början och BECMG till BKN050 före lunch. Mot slutet av perioden ger 10–15 % av medlemmarna lätt snö och sikt under 5000 m, och basen sjunker något, så det ligger som PROB30 TEMPO med 3000 m -SN. Basen sätts till BKN015, eftersom ingen ändringsgräns finns mellan 1500 och 5000 ft. Störst osäkerhet är om någon dimma eller froströk bildas i kylan före kl 08Z, men den torra luften och den stigande molnigheten talar emot det."
+ "motivering": "Hagshult har klart och stilla väder med −9 °C, och alla omgivande stationer och VViS-mätare visar god sikt. Ensemblen är 5–6 grader för varm men tar ingen dimma (P dimma 0) och visar inga låga sikter före eftermiddagen. Molnen från väster når fram mitt på dagen; enligt ensemblen ökar de låga molnen till 6–8 oktas från 11–12Z, med baser kring 4000–6000 ft, och det stämmer med molnkanten på satellitbilden. Därför CAVOK i början och BECMG till BKN050 före lunch. Mot slutet av perioden ger 10–15 % av medlemmarna lätt snö och sikt under 5000 m, och basen sjunker något, så det ligger som PROB30 TEMPO med 3000 m -SN. Basen sätts till BKN015, eftersom ingen ändringsgräns finns mellan 1500 och 5000 ft. Störst osäkerhet är om någon dimma eller froströk bildas i kylan före kl 08Z, men den torra luften och den stigande molnigheten talar emot det.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Full pott: sikt över 10 km och moln på 6000–11000 ft hela perioden. Den möjliga snön mot slutet (PROB30) kom inte och vinden var ännu svagare än förslagets 5 kt."
+ }
 }

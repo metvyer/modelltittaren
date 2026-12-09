@@ -5,5 +5,297 @@
  "utfardad": "090500Z",
  "korning": "20261209T00Z",
  "taf": "TAF ESMS 090500Z 0906/0915 15005KT 0300 FZFG VV002 TEMPO 0906/0909 0800 BCFG BKN002 BECMG 0908/0910 16008KT 3000 BR BKN005 BECMG 0910/0912 2500 -RA BR OVC004 TEMPO 0912/0915 1200 RA BR BKN002",
- "motivering": "Sturup har sedan midnatt underkyld dimma med sikt 150–900 m och VV002–004, men dimman är fläckvis (BCFG, RVR ibland P2000) och VVIS runt flygplatsen visar allt från 150 m till 20 km. Ensemblen fångar inte dimman alls (medelsikten 06Z ca 800 m, men bara ca 25 % under 800 m och dessutom något för varm: +0,5 mot observerade −1). Jag lägger därför grundläget på 0300 FZFG VV002 utifrån observationerna och en TEMPO 0800 BCFG för de perioder då dimman glesnar. När sydostvinden ökar till omkring 8 kt och molnen från fronten i väster når Skåne bör dimman lätta till låga stratusmoln kring 08–10Z; där skriver jag BKN005 och 3000 BR, alltså nedre gränsen i intervallen 500–999 ft och 3000–4999 m. Radarn visar regnområdet över Västkusten och Själland på väg österut, och ensemblen ger 50–90 % sannolikhet för nederbörd från 10–12Z, med molnbas som sjunker till 300–400 ft (median) och sikt kring 2500 m i regn och dis. Den lägre delen av spridningen (bas under 200 ft för nästan hälften av grannrutorna, sikt under 1500 m för 20–45 %) läggs som TEMPO 1200 RA BR BKN002 från 12Z. Största osäkerheten är när dimman verkligen lättar, och hur lågt molnbasen går i regnet: 200 ft och 400 ft ligger i olika AMD-intervall, och här ligger ensemblen precis på gränsen. Regnets början kan också inledningsvis falla som underkylt om marken är kall, men temperaturen väntas stiga över 0 innan regnet når fram."
+ "motivering": "Sturup har sedan midnatt underkyld dimma med sikt 150–900 m och VV002–004, men dimman är fläckvis (BCFG, RVR ibland P2000) och VVIS runt flygplatsen visar allt från 150 m till 20 km. Ensemblen fångar inte dimman alls (medelsikten 06Z ca 800 m, men bara ca 25 % under 800 m och dessutom något för varm: +0,5 mot observerade −1). Jag lägger därför grundläget på 0300 FZFG VV002 utifrån observationerna och en TEMPO 0800 BCFG för de perioder då dimman glesnar. När sydostvinden ökar till omkring 8 kt och molnen från fronten i väster når Skåne bör dimman lätta till låga stratusmoln kring 08–10Z; där skriver jag BKN005 och 3000 BR, alltså nedre gränsen i intervallen 500–999 ft och 3000–4999 m. Radarn visar regnområdet över Västkusten och Själland på väg österut, och ensemblen ger 50–90 % sannolikhet för nederbörd från 10–12Z, med molnbas som sjunker till 300–400 ft (median) och sikt kring 2500 m i regn och dis. Den lägre delen av spridningen (bas under 200 ft för nästan hälften av grannrutorna, sikt under 1500 m för 20–45 %) läggs som TEMPO 1200 RA BR BKN002 från 12Z. Största osäkerheten är när dimman verkligen lättar, och hur lågt molnbasen går i regnet: 200 ft och 400 ft ligger i olika AMD-intervall, och här ligger ensemblen precis på gränsen. Regnets början kan också inledningsvis falla som underkylt om marken är kall, men temperaturen väntas stiga över 0 innan regnet når fram.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 18,
+   "amd": [
+    {
+     "metar": "METAR ESMS 090620Z 12003KT CAVOK M01/M01 Q1014",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090650Z 12003KT CAVOK M01/M01 Q1013",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090720Z 12004KT CAVOK 00/M00 Q1012",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090750Z 14005KT 9999 FEW012 BKN049 01/00 Q1012",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090820Z 14005KT 9000 OVC044 01/01 Q1011",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090850Z 14006KT 9999 FEW009 BKN040 02/01 Q1011",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090920Z 14006KT 9999 SCT008 BKN011 OVC038 02/01 Q1010",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090950Z 15007KT 9999 SCT008 BKN012 03/02 Q1010",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091020Z 16010KT 9999 -DZ SCT008 BKN017 03/02 Q1009",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091050Z 17010KT 9999 DZ BKN026 03/01 Q1009",
+     "skal": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091120Z 16009KT 9999 -RA FEW015 BKN031 02/01 Q1008",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091150Z 14007KT 9999 -RA BKN010 03/01 Q1008",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091220Z 14008KT 9000 -RA BKN017 03/01 Q1007",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091250Z 12008KT 7000 -RA BKN010 OVC015 03/02 Q1007",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091320Z 14008KT 9000 -RA BKN006 OVC012 03/02 Q1006",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091350Z 14008KT 9000 DZ BKN006 OVC013 03/03 Q1006",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091420Z 14007KT 8000 -RA OVC004 04/03 Q1006",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091450Z 13007KT 7000 -DZ OVC004 04/03 Q1005",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 0,
+   "tak": 2,
+   "vind": 18,
+   "vader": 0,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 18,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 16,
+   "missar": [
+    {
+     "metar": "METAR ESMS 090620Z 12003KT CAVOK M01/M01 Q1014",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090650Z 12003KT CAVOK M01/M01 Q1013",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090720Z 12004KT CAVOK 00/M00 Q1012",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090750Z 14005KT 9999 FEW012 BKN049 01/00 Q1012",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090820Z 14005KT 9000 OVC044 01/01 Q1011",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090850Z 14006KT 9999 FEW009 BKN040 02/01 Q1011",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090920Z 14006KT 9999 SCT008 BKN011 OVC038 02/01 Q1010",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 090950Z 15007KT 9999 SCT008 BKN012 03/02 Q1010",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091020Z 16010KT 9999 -DZ SCT008 BKN017 03/02 Q1009",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091050Z 17010KT 9999 DZ BKN026 03/01 Q1009",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091120Z 16009KT 9999 -RA FEW015 BKN031 02/01 Q1008",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091150Z 14007KT 9999 -RA BKN010 03/01 Q1008",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091220Z 14008KT 9000 -RA BKN017 03/01 Q1007",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091250Z 12008KT 7000 -RA BKN010 OVC015 03/02 Q1007",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091320Z 14008KT 9000 -RA BKN006 OVC012 03/02 Q1006",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091350Z 14008KT 9000 DZ BKN006 OVC013 03/03 Q1006",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091420Z 14007KT 8000 -RA OVC004 04/03 Q1006",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 091450Z 13007KT 7000 -DZ OVC004 04/03 Q1005",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 0,
+   "tak_proc": 11,
+   "vind_proc": 100,
+   "vader_proc": 0,
+   "amd_proc": 0,
+   "total_proc": 28
+  },
+  "kommentar": "Totalmiss: förslaget byggde grundläget på dimman som rådde vid utfärdandet (0450Z: 0450 m BCFG), men den lättade redan 05:20Z och det var CAVOK från 05:50Z. Därefter hängde förslaget hela tiden för lågt – stratus BKN005 och 2500 m RA BR kom aldrig, i stället 7000–9999 m med -RA/DZ och tak 1000–3000 ft, och först 14:20Z sjönk taket till 400 ft. Alla 18 METAR hade krävt AMD (sikt och tak, för pessimistiskt). Ensemblen hade rätt i att dimman var fläckvis (bara 25 % under 800 m) – att lägga obsen före modellen var här fel val; en kort TEMPO för dimman och grundläge 9999 BKN015 med BECMG till 5000 -RA BKN008 hade varit bättre."
+ }
 }
