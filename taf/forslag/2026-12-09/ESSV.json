@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-09",
+ "utfardad": "090500Z",
+ "korning": "20261209T00Z",
+ "taf": "TAF ESSV 090500Z 0906/0915 34010KT 9999 BKN015 PROB30 TEMPO 0906/0911 BKN010 BECMG 0908/0910 VRB03KT BECMG 0912/0914 SCT020 PROB30 TEMPO 0913/0915 1500 BR BKN004",
+ "motivering": "Visby ligger under stratocumulus från den nordnordvästliga vinden över Östersjön; natten har gett BKN–OVC med bas som sakta sjunkit från cirka 2200 till 1600 ft, och SMHI:s station anger bas kring 1700 ft. Ensemblen har baser 1500–2100 ft och 6–7 oktas låga moln fram till tidig eftermiddag, vilket stämmer väl, men den har något för svag vind på morgonen (8 kt mot observerade 11–13 kt). Grundläget blir därför 34010KT med BKN015 – 1500 ft är taktiskt vald som nedre gräns i intervallet ovanför AMD-gränsen, så att verkliga baser kring 1600–2000 ft hamnar rätt. Eftersom basen har sjunkit under natten lägger jag PROB30 TEMPO BKN010 för att täcka baser i intervallet 1000–1499 ft fram till förmiddagen. Vinden mojnar till variabel 2–3 kt under förmiddagen när högtrycket passerar, och molnen väntas spricka upp kring 13–14Z enligt ensemblen. Mot slutet ger grannrutorna i ensemblen 30–40 % för låga moln och sikt under 1500 m när det klarnar och luften kyls, så jag har PROB30 TEMPO 1500 BR BKN004. Största osäkerheten är just den eftermiddagen: om uppklarningen inte kommer blir det kvar BKN kring 1500–2000 ft, och om den kommer tidigt kan disrisken bli större."
+}
