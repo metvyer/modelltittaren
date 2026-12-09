@@ -376,8 +376,11 @@ function tafRita() { tafRitaTabell(); tafRitaKarta(); tafGrKarta(); }
 // 7/12: gränserna uppe till höger i kartan - standard och flygplatser med egna (◆)
 function tafGrKarta() {
   const e = $("tafGrKarta"); if (!e) return; e.hidden = lage !== "taf"; if (e.hidden) return;
-  const G = TAFS.gr, rad = g => '<span class="g">gul</span> ' + kmText(g.gulSikt) + " / " + g.gulBas + ' ft · <span class="r">röd</span> ' + kmText(g.rodSikt) + " / " + g.rodBas + " ft" + (TAFS.vind ? " · sidvind " + g.gulSv + "/" + g.rodSv + " kt" : "");
-  let h = "<b>Gränser</b> (sikt / molnbas)<br>" + rad(G);
+  // 9/12 (Jakob): molnbas först, sedan sikt, "<500/3" - gula värden först, sedan röda; färgen säger gul/röd
+  const km = m => String(Math.round(m / 100) / 10).replace(".", ",");
+  const G = TAFS.gr, rad = g => '<span class="g">&lt;' + g.gulBas + "/" + km(g.gulSikt) + '</span> <span class="r">&lt;' + g.rodBas + "/" + km(g.rodSikt) + "</span>" +
+    (TAFS.vind ? ' · sidvind <span class="g">' + g.gulSv + '</span>/<span class="r">' + g.rodSv + "</span> kt" : "");
+  let h = "<b>Gränser</b> [ft/km] " + rad(G);
   for (const ic of TAFS.lista.filter(tafHarEgen).sort()) h += "<br>◆ <b>" + ic + "</b>: " + rad(tafGr(ic));
   e.innerHTML = h;
 }
