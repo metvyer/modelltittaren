@@ -351,6 +351,8 @@ function ltSpar(lag) {   // lag[k] = lågtryck vid tid k (en medlem) -> spår [[
   }
   return spar.concat(aktiva);
 }
+// 9/12 (Jakob): prickens storlek efter trycket - djupare lågtryck större (1005 hPa 0,6 ... 960 hPa 1,7 gånger)
+const ltStorlek = v => Math.max(0.6, Math.min(1.7, 0.6 + (1005 - v) / 41));
 async function ltRita() {
   const g = $("kBrisL"); if (!g) return; const tok = ++LT.tok;
   const info = $("brisLtInfo");
@@ -378,7 +380,7 @@ async function ltRita() {
     for (const { m, q, lag } of per.values()) for (const p of lag[0] || []) { if (p.v >= gr) continue; antLag++;
       const j = grupp ? grupp[m + q] : null;
       const kl = j !== null && j !== undefined;   // 9/12 (Jakob): med kluster = fyllning i klustrets färg, ring = trycket
-      g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * (p.v < 980 ? 1.25 : 1), fill: kl ? KLF[j] : ltFarg(p.v), "fill-opacity": 0.85, stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.5 : fs * 0.2 })); }
+      g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), "fill-opacity": 0.85, stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.28 : fs * 0.15 })); }
     info.innerHTML = "Lågtryckscentra: " + antLag + " st från " + antMedl + " medlemmar" + (kalla.some(k => k.pre === "q") ? " (AIFS/IFS över ett större område än Bris)" : "") + (LT.gr ? " (bara under " + LT.gr + " hPa)" : "") + ". Färg = centrumtryck: " +
       LT_F.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + (k === 0 ? "&lt;970" : k === 4 ? "≥1000" : LT_F[k - 1][0] + "–" + v)).join(" ") + (grupp ? ". Med kluster: fyllning = kluster, ring = trycket (färgerna ovan)." : ".");
   } else {
@@ -396,7 +398,7 @@ async function ltRita() {
           const dx = C.X - B.X, dy = Y(C.Y) - Y(B.Y), L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, l = fs * 1.3, w = fs * 0.6, x = C.X, y = Y(C.Y);
           g.appendChild(el("polygon", { points: [x + ux * l * 0.3, y + uy * l * 0.3, x - ux * l * 0.7 - uy * w, y - uy * l * 0.7 + ux * w, x - ux * l * 0.7 + uy * w, y - uy * l * 0.7 - ux * w].map(q => q.toFixed(1)).join(" "), fill: fg, opacity: 0.9 })); }
         for (const p of s) if (p.k === 2) { const kl = j !== null && j !== undefined;
-          g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * 0.8, fill: kl ? KLF[j] : ltFarg(p.v), stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.4 : fs * 0.15 })); }
+          g.appendChild(el("circle", { cx: p.X, cy: Y(p.Y), r: fs * 0.8 * ltStorlek(p.v), fill: kl ? KLF[j] : ltFarg(p.v), stroke: kl ? ltFarg(p.v) : "#fff", "stroke-width": kl ? fs * 0.22 : fs * 0.12 })); }
         // punkter längs spåret var ~50 km
         const pkt = []; for (let a = 0; a < s.length; a++) { pkt.push(s[a]); if (a + 1 < s.length) { const b = s[a + 1], st = Math.ceil(Math.hypot(b.X - s[a].X, b.Y - s[a].Y) / 20); for (let k = 1; k < st; k++) pkt.push({ X: s[a].X + (b.X - s[a].X) * k / st, Y: s[a].Y + (b.Y - s[a].Y) * k / st }); } }
         for (const p of pkt) { const cx = (p.X - o.x0) / o.s, cy = (p.Y - o.y0) / o.s, rr = R / o.s;
