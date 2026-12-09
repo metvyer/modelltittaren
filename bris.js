@@ -189,6 +189,12 @@ const klFonsterBas = () => { const st = KLU.idx && KLU.idx.set[KLU.set], F = st 
   if (F && (KLU.t < 0 || KLU.t >= F.tider.length)) KLU.t = klBast(F); return F; };
 const klTkNyck = () => [KLU.set, KLU.f, KLU.t, KLU.idx && KLU.idx.skapad].join(":");
 const klFonster = () => { const F = klFonsterBas(); if (!F || !KLU.perTid) return F; const e = KLU.tk.get(klTkNyck()); return e && e.F ? { ...F, ...e.F } : F; };
+// 9/12 (Jakob): kluster där en modell är > 80 % - indelningen speglar då delvis modellskillnad, inte bara väder
+function klEnModell(c, F) {
+  const mods = (F.modeller || []).filter(m => F.kluster.some(x => (x.per_modell || {})[m])); if (mods.length < 2) return "";
+  const [m, k] = Object.entries(c.per_modell || {}).sort((a, b) => b[1] - a[1])[0] || []; if (!m || k / c.n <= 0.8) return "";
+  return "<br><span class='klEnMod' title='" + Math.round(k / c.n * 100) + " % av klustrets medlemmar är " + kluNamn(m) + ". Då speglar klustret delvis skillnaden mellan modellerna (t.ex. att " + kluNamn(m) + " har ett utfall de andra saknar, eller mindre spridning) snarare än bara olika väder. Silhuetten blir ofta hög av det.'>⚠ nästan bara " + kluNamn(m) + "</span>";
+}
 const silTx = x => x.toFixed(2).replace(".", ",");
 const KL_SILH_TIPS = "Silhuett: hur väl medlemmarna passar i sitt eget kluster jämfört med det närmaste andra (för varje medlem (b − a) / max(a, b), a = medelavstånd till det egna klustret, b = till närmaste andra; medel över medlemmarna). Nära 1 = tätt samlade grupper långt från varandra, över 0,5 tydliga, 0,25–0,5 måttliga, under 0,25 svaga, nära 0 = ingen gruppering, under 0 = passar bättre i ett annat kluster.";
 async function klBin(F) {
@@ -247,7 +253,7 @@ function klPanel() {
       n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" + (c.silh !== undefined ? " <span class='klSilh' title='" + KL_SILH_TIPS + "'>silh. " + silTx(c.silh) + "</span>" : "") + "<br><span class='dim' title='Representanten = medlemmen närmast klustrets mitt; det är den som ritas som isobarer'>★ " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span>" +
         // 9/12 (Jakob): flera modeller - hur många av varje modells medlemmar som hamnat i klustret (antal av modellens totalt)
         (klBas(s) === "alla" ? "<br><span class='klPerModell'>" + Object.entries(c.per_modell).map(([m, k]) => { const tot = n.F.kluster.reduce((a, x) => a + ((x.per_modell || {})[m] || 0), 0);
-          return "<b>" + kluNamn(m) + "</b> " + k + "/" + tot + " (" + Math.round(k / Math.max(1, tot) * 100) + " %)"; }).join(" · ") + "</span>" : "") + "</button>").join("");
+          return "<b>" + kluNamn(m) + "</b> " + k + "/" + tot + " (" + Math.round(k / Math.max(1, tot) * 100) + " %)"; }).join(" · ") + "</span>" + klEnModell(c, n.F) : "") + "</button>").join("");
     h += "</div>";
   }
   ruta.innerHTML = h;
