@@ -569,7 +569,7 @@ pre.taf[hidden] { display: none; }
   .frimModal { position: fixed; inset: 4vh 3vw; z-index: 60; background: #fff; color: #111; border: 1px solid #94a3b8; border-radius: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.35); display: flex; flex-direction: column; } .frimModal[hidden] { display: none; }
   .frimHuvud { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
   .frimRut { overflow: auto; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; } .frim { margin: 0; border: 2px solid #cbd5e1; border-radius: 5px; background: #f8fafc; } .frim svg { width: 100%; display: block; aspect-ratio: 47 / 54; }
-  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .metRut { overflow: auto; padding: 8px 10px; } .metSvg { width: 100%; height: auto; display: block; } .rosRad { font-size: 12px; margin: 8px 0 2px; } .rosRut { display: flex; flex-wrap: wrap; gap: 10px; } .rosSvg { width: 190px; height: auto; }
+  .frim figcaption { font-size: 11px; padding: 1px 4px; } .frimRut.frim5 { grid-template-columns: repeat(5, minmax(90px, 1fr)); } .frimRad { grid-column: 1 / -1; font-size: 12px; font-weight: 600; color: #334155; margin-top: 4px; } .frimKust { fill: none; stroke: #94a3b8; stroke-width: 1px; } .frimFel { grid-column: 1 / -1; font-size: 12px; color: #b91c1c; } .brisOm { font-size: 13px; margin: 6px 0; } .metRut { overflow: auto; padding: 8px 10px; } .metSvg { width: 100%; height: auto; display: block; } .rosRad { font-size: 12px; margin: 8px 0 2px; } .rosRut { display: flex; flex-wrap: wrap; gap: 10px; } .rosSvg { width: 190px; height: auto; }
   .fallLista { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .fallKort { text-align: left; max-width: 420px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #111; cursor: pointer; font-weight: 400; }
   .fallHuvud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; } .fallHuvud h3 { margin: 4px 0; } .fallNav { display: flex; align-items: center; gap: 8px; }
   .fallInl { background: #f8fafc; border-left: 3px solid #7c3aed; padding: 4px 10px; margin: 6px 0; font-size: 14px; }
@@ -3936,7 +3936,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261209-0730"></script>
+<script src="sannolikhet.js?v=20261209-1040"></script>
 <script src="kombo.js?v=20261208-2200"></script>
 <script src="smhitrosk.js?v=20261208-2350"></script>
 <script src="m0karta.js?v=20261207-0820"></script>
@@ -3946,7 +3946,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bild.js?v=20261130-1440"></script>
 <script src="obs.js?v=20261208-1140"></script>
 <script src="glob.js?v=20261208-1215"></script>
-<script src="bris.js?v=20261208-1640"></script>
+<script src="bris.js?v=20261209-1040"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>
 <script src="fjallvind.js?v=20261204-1415"></script>
 <script src="rymd.js?v=20261206-0925"></script>

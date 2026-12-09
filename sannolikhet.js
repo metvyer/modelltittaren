@@ -2480,7 +2480,14 @@ async function ensFrimVisa() {
   const farg = vfarg(v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const kv = Math.max(1, Math.floor(8 / o.s));   // canvaspixlar per ruta
   let html = "", antIso = 0;
-  for (let m = 0; m < ENS_MEDL; m++) {
+  // 9/12 (Jakob): ordnade efter körtid - nyaste 5 överst, äldsta 5 nederst (MEPS kör 5 medlemmar per timme = en rad per körning),
+  // märkta med ledtiden vid periodens slut. Fältet kan komma från 3-timmarskörningen (timkörning + fält som saknas i timfilen).
+  const L = ensKalla(P.dtg, v).kor, ordn = Array.from({ length: ENS_MEDL }, (_, m) => ({ m, kor: medlemKortid(m, L) })).sort((x, y) => y.kor - x.kor || x.m - y.m);
+  const tT = dtgDatum(P.dtg).getTime() / 3600e3 + T, tA = dtgDatum(P.dtg).getTime() / 3600e3 + S.a;
+  const ledT = k => S.a === S.b ? "+" + (tT - k) + " h" : "+" + (tA - k) + "–" + (tT - k) + " h";
+  for (let oi = 0; oi < ENS_MEDL; oi++) {
+    const m = ordn[oi].m;
+    if (oi % 5 === 0) html += "<div class='frimRad'>Körd " + p2(new Date(ordn[oi].kor * 3600e3).getUTCHours()) + "Z · ledtid " + ledT(ordn[oi].kor) + "</div>";
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const g = cv.getContext("2d"), im = g.createImageData(o.nx, o.ny);
     let mx = -Infinity, mn = Infinity, har = false;
     for (let iy = 0; iy < o.ny; iy++) for (let ix = 0; ix < o.nx; ix++) { const w = r.agg[m * n + iy * o.nx + ix]; if (!isFinite(w)) continue; har = true; if (w > mx) mx = w; if (w < mn) mn = w;
@@ -2493,13 +2500,20 @@ async function ensFrimVisa() {
       for (let w = Math.ceil(a1 / FRIM_ISO) * FRIM_ISO; w <= b1; w += FRIM_ISO) { const dd = isoSegment(f, oq, w); if (!dd) continue; antIso++;
         iso += "<path d='" + dd + "' fill='none' stroke='" + (w < 1000 ? "#b91c1c" : "#1e293b") + "' stroke-width='" + (w % 20 === 0 ? 1.5 : 0.8) + "' vector-effect='non-scaling-stroke'/>"; } }
     const ext = !har ? "ingen data" : pa.villkor === "<" ? "min " + fmtV(mn, pa) : "max " + fmtV(mx, pa);
-    html += "<figure class='frim'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><image href='" + skarpaRutor(cv) + "' x='" + (o.x0 - o.s / 2) + "' y='" + (KY - 1 - o.y1 - o.s / 2) + "' width='" + (o.nx * o.s) + "' height='" + (o.ny * o.s) + "' preserveAspectRatio='none'/>" +
-      "<use href='#frimKustDef'/>" + iso + "</svg><figcaption><b>" + (m === 0 ? "m0 ★" : "m" + m) + "</b> <span class='dim'>" + (m >= 15 ? "(" + dtgText(new Date(dtgDatum(P.dtg).getTime() - ENS_LAGG_H * 3600e3)).slice(9, 12) + ") " : "") + ext + "</span></figcaption></figure>";
+    html += "<figure class='frim' title='Medlem " + m + ", körd " + p2(new Date(ordn[oi].kor * 3600e3).getUTCHours()) + "Z, ledtid " + ledT(ordn[oi].kor) + "'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><image href='" + skarpaRutor(cv) + "' x='" + (o.x0 - o.s / 2) + "' y='" + (KY - 1 - o.y1 - o.s / 2) + "' width='" + (o.nx * o.s) + "' height='" + (o.ny * o.s) + "' preserveAspectRatio='none'/>" +
+      "<use href='#frimKustDef'/>" + iso + "</svg><figcaption><b>" + (m === 0 ? "m0 ★" : "m" + m) + "</b> " + ledT(ordn[oi].kor) + " <span class='dim'>" + ext + "</span></figcaption></figure>";
   }
-  rut.innerHTML = html;
+  rut.innerHTML = html; rut.classList.add("frim5");
   const per = S.a === S.b ? tidText(S.b) : tidText(S.a) + " – " + tidText(S.b);
   rub.textContent = "MEPS-ensemblen, 30 medlemmar · " + pa.namn.split(",")[0] + " (" + (pa.agg === "summa" ? "summa" : pa.agg === "max" ? "högsta" : "lägsta") + " i perioden " + per + ") · " +
-    (tryck ? "isobarer var " + FRIM_ISO + " hPa vid " + tidText(T) + " (röda under 1000 hPa)" : "lufttrycket kunde inte hämtas – inga isobarer") + " · m15–29 = förra körningen";
+    (tryck ? "isobarer var " + FRIM_ISO + " hPa vid " + tidText(T) + " (röda under 1000 hPa)" : "lufttrycket kunde inte hämtas – inga isobarer") + " · en rad per körning, nyaste överst";
+}
+// 9/12: timme (sedan 1970) då ensemblefilens index m kördes. Index i (0-14) = medlem i:s senaste körning sett från L,
+// 15+i = samma medlem 3 h tidigare. Rotation: 00/03/... medlem 0,1,2,9,12 · 01/04/... 3,4,7,10,13 · 02/05/... 5,6,8,11,14.
+const ENS_KLASS = [0, 0, 0, 1, 1, 2, 2, 1, 2, 0, 1, 2, 0, 1, 2];
+function medlemKortid(m, L) {
+  const hh = Math.round(dtgDatum(L).getTime() / 3600e3), i = m % ENS_NYA, k = hh - (((hh - ENS_KLASS[i]) % 3) + 3) % 3;
+  return m >= ENS_NYA ? k - ENS_LAGG_H : k;
 }
 const fmtV = (w, pa) => (pa.enhet === "m" && w >= 1000 ? (w / 1000).toFixed(w < 10000 ? 1 : 0).replace(".", ",") + " km" : (Math.abs(w) < 10 && pa.steg && pa.steg < 1 ? w.toFixed(1).replace(".", ",") : Math.round(w)) + " " + pa.enhet);
 (function ensFrimInit() { const b = $("pFrim"); if (b) b.addEventListener("click", ensFrimVisa);

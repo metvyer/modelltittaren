@@ -282,7 +282,7 @@ async function friMedl(U, T) {   // alla medlemmars fält vid giltig tid T -> [{
 }
 const KLF = ["#7c3aed", "#0891b2", "#d97706", "#16a34a", "#db2777"];
 async function friVisa() {
-  const d = $("brisFrim"), rut = $("brisFrimRut"), rub = $("brisFrimRub"); FRI.oppen = true; d.hidden = false; rut.innerHTML = ""; rub.textContent = "Hämtar …";
+  const d = $("brisFrim"), rut = $("brisFrimRut"), rub = $("brisFrimRub"); FRI.oppen = true; d.hidden = false; rut.innerHTML = ""; rut.classList.remove("frim5"); rub.textContent = "Hämtar …";
   const v = KLU.pa ? KLU.var : "p", U = await friUrval(v); if (U.fel) { rub.textContent = U.fel; return; }
   const { o, n, F, grupp, T } = U, bok = "ABCDE";
   const vbx = (o.x0 - o.s / 2) + " " + (KY - 1 - o.y1 - o.s / 2) + " " + (o.nx * o.s) + " " + (o.ny * o.s);
