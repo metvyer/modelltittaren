@@ -2450,63 +2450,170 @@ function bytLage(nytt) {
 //  område (30 fält) på samma sätt som andra fält (P.vOverride) och sparas som vanligt.
 // ===================================================================
 const FRIM_ISO = 5;
+// ===================================================================
+// FRIMÄRKEN (Ensemble): 30 kartor, en rad per körning (nyaste överst), isobarer var 5 hPa.
+// 9/12 (Jakob "Bygg allt i ett svep"): stega i tid (◀ ▶ / piltangenter), zooma/panorera alla 30 samtidigt (hjul, nyp,
+// dra, dubbelklick = hela), och val när trycket inte finns hämtat: 1 hämta (segare), 2 körning som har tryck, 3 utan.
+// Trycket (qff, alla 30 medlemmar, 10 km) förhämtas sedan 9/12 i Sverigeöversikten.
+// ===================================================================
+const FRIM = { seq: 0, t: null, dtg: null, vb: null, vb0: null, pek: new Map(), lage: +(lasa("mt:frimTryck") || 1) };
 async function ensFrimVisa() {
   const d = $("brisFrim"), rut = $("brisFrimRut"), rub = $("brisFrimRub"); if (!d) return;
   if (typeof FRI !== "undefined") FRI.oppen = true; d.hidden = false; rut.innerHTML = "";
-  const S = P.senVis; if (!S || !S.vis || !S.vis.length || S.dtg !== P.dtg) { rub.textContent = "Inget fält att visa – hämta ett fält först (Hämta fält)."; return; }
-  const v = S.v, pa = PPARAM[v], r = S.vis.reduce((x, y) => (y.o.nx * y.o.ny > x.o.nx * x.o.ny ? y : x)), o = r.o, n = o.nx * o.ny;
-  rub.textContent = "Hämtar lufttrycket för isobarerna …";
-  // tryck vid periodens slut för samma område
-  let tryck = null; const T = S.b;
-  try {
-    const yta = e => Math.max(0, Math.min(e.x1, o.x1) - Math.max(e.x0, o.x0)) * Math.max(0, Math.min(e.y1, o.y1) - Math.max(e.y0, o.y0));
-    const hitta = () => P.index.filter(e => e.dtg === P.dtg && e.v === "qff" && e.tider.includes(T) && yta(e) >= 0.8 * (o.x1 - o.x0) * (o.y1 - o.y0)).sort((x, y) => yta(y) - yta(x))[0];
-    if (!hitta()) { for (let i = 0; i < 60 && P.upptagen; i++) await new Promise(q => setTimeout(q, 500));
-      // samma område som frimärkena, men högst var 4:e ruta (10 km räcker gott för isobarer)
-      const s2 = Math.max(o.s, 4), fl = (x, mx) => Math.min(Math.floor(mx / s2) * s2, x);
-      const x0 = Math.floor(o.x0 / s2) * s2, y0 = Math.floor(o.y0 / s2) * s2, x1 = fl(Math.ceil(o.x1 / s2) * s2, LCC.nx - 1), y1 = fl(Math.ceil(o.y1 / s2) * s2, LCC.ny - 1);
-      P.omradeOverride = { s: s2, x0, x1, y0, y1, nx: (x1 - x0) / s2 + 1, ny: (y1 - y0) / s2 + 1, lat: 62, lon: 16 };
-      P.vOverride = "qff"; P.listaOverride = [T]; try { await probHamta(true, true); } finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; } }
-    const e = hitta(); if (e) { const oq = { ...e, ny: (e.y1 - e.y0) / e.s + 1, nx: (e.x1 - e.x0) / e.s + 1 }, dq = await timData(oq, T); if (dq) tryck = { o: oq, d: dq }; }
-  } catch (x) {}
-  if (d.hidden) return;   // stängd under tiden
+  const S = P.senVis; if (!S || !S.vis || !S.vis.length || S.dtg !== P.dtg) { rub.textContent = "Inget fält att visa – hämta ett fält först (Hämta fält)."; frimKontroll(false); return; }
+  const r = S.vis.reduce((x, y) => (y.o.nx * y.o.ny > x.o.nx * x.o.ny ? y : x));
+  Object.assign(FRIM, { S, r, o: r.o, v: S.v, pa: PPARAM[S.v], t: null, dtg: P.dtg, oppen: true });
+  FRIM.vb0 = [r.o.x0 - r.o.s / 2, KY - 1 - r.o.y1 - r.o.s / 2, r.o.nx * r.o.s, r.o.ny * r.o.s]; FRIM.vb = FRIM.vb0.slice();
+  frimKontroll(true); frimZoomInit(); await frimRita();
+}
+// kontrollraden i modalens huvud (bara för Ensemble - Bris-frimärkena döljer den)
+function frimKontroll(visa) {
+  let k = $("frimKontroll");
+  if (!k) { k = document.createElement("div"); k.id = "frimKontroll"; k.className = "frimKontroll";
+    k.innerHTML = "<button class='sek liten' id='frimFore' title='Timmen före (←)'>◀</button><span id='frimTid' class='frimTid'>–</span>" +
+      "<button class='sek liten' id='frimEfter' title='Timmen efter (→)'>▶</button><button class='sek liten' id='frimPer' title='Tillbaka till perioden (högsta/lägsta/summa i perioden)'>Perioden</button>" +
+      "<button class='sek liten' id='frimHel' title='Visa hela området (dubbelklick i en karta gör samma)'>⤢ Hela</button>" +
+      "<label class='dim' title='Vad som visas när lufttrycket för de senaste fälten inte finns hämtat (förhämtat eller tidigare hämtat)'>Saknas trycket: <select id='frimLage'>" +
+      "<option value='1'>1 hämta det (segare)</option><option value='2'>2 körning som har tryck</option><option value='3'>3 utan tryck</option></select></label>";
+    const h = $("brisFrim").querySelector(".frimHuvud"); h.insertBefore(k, $("brisFrimStang"));
+    $("frimFore").addEventListener("click", () => frimSteg(-1)); $("frimEfter").addEventListener("click", () => frimSteg(1));
+    $("frimPer").addEventListener("click", () => { FRIM.t = null; FRIM.dtg = P.dtg; frimRita(); });
+    $("frimHel").addEventListener("click", () => { FRIM.vb = FRIM.vb0.slice(); frimVb(); });
+    $("frimLage").addEventListener("change", e => { FRIM.lage = +e.target.value; lagra("mt:frimTryck", e.target.value); FRIM.dtg = P.dtg; frimRita(); });
+    document.addEventListener("keydown", e => { if (!FRIM.oppen || $("brisFrim").hidden || !$("frimKontroll") || $("frimKontroll").hidden) return;
+      if (e.key === "ArrowLeft") { e.preventDefault(); frimSteg(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); frimSteg(1); } });
+  }
+  k.hidden = !visa; if (visa) $("frimLage").value = String(FRIM.lage);
+}
+function frimSteg(r) {
+  if (!FRIM.S) return;
+  const ofs = Math.round((dtgDatum(P.dtg) - dtgDatum(FRIM.dtg)) / 3600e3);   // FRIM.dtg kan vara en äldre körning (läge 2)
+  let t = FRIM.t === null ? FRIM.S.b + ofs : FRIM.t;   // första steget utgår från periodens slut
+  const st = (x) => (x >= 36 ? 3 : 1);
+  t = r > 0 ? t + st(t) : t - st(t - 1); if (r > 0 && t > 36 && t % 3) t += 3 - (t % 3);
+  t = Math.max(0, Math.min(ENS_TIDER - 1, t)); FRIM.t = t; frimRita();
+}
+// fältets koder vid timme t (och t-1 för summor) för körningen dtg: minnet -> förhämtat -> met.no (bara aktuell körning)
+async function frimKoder(dtg, v, o, t, hamtaFran) {
+  const oo = { ...o, v, dtg }, pa = PPARAM[v], beh = pa.agg === "summa" && t > 0 ? [t - 1, t] : [t];
+  const las = async () => { const u = []; for (const x of beh) { const d = await timData(oo, x); if (!d) return null; u.push(d); } return u; };
+  let u = await las(); if (u) return u;
+  try { await svFas(oo, beh); } catch (e) {} u = await las(); if (u || !hamtaFran || dtg !== P.dtg) return u;
+  for (let i = 0; i < 60 && P.upptagen; i++) await new Promise(q => setTimeout(q, 500));
+  P.omradeOverride = { s: o.s, x0: o.x0, x1: o.x1, y0: o.y0, y1: o.y1, nx: o.nx, ny: o.ny, lat: 62, lon: 16 };
+  P.vOverride = v; P.listaOverride = beh;
+  try { await probHamta(true, true); } catch (e) {} finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; }
+  return await las();
+}
+// isobarernas område: samma som frimärkena, men högst var 4:e ruta (10 km räcker gott för isobarer)
+function frimTryckO(o) {
+  const s2 = Math.max(o.s, 4), fl = (x, mx) => Math.min(Math.floor(mx / s2) * s2, x);
+  const x0 = Math.floor(o.x0 / s2) * s2, y0 = Math.floor(o.y0 / s2) * s2, x1 = fl(Math.ceil(o.x1 / s2) * s2, LCC.nx - 1), y1 = fl(Math.ceil(o.y1 / s2) * s2, LCC.ny - 1);
+  return { s: s2, x0, x1, y0, y1, nx: (x1 - x0) / s2 + 1, ny: (y1 - y0) / s2 + 1 };
+}
+async function frimTryck(dtg, T, o, hamtaFran) {
+  const oq = frimTryckO(o), yta = e => Math.max(0, Math.min(e.x1, oq.x1) - Math.max(e.x0, oq.x0)) * Math.max(0, Math.min(e.y1, oq.y1) - Math.max(e.y0, oq.y0));
+  const hitta = () => P.index.filter(e => e.dtg === dtg && e.v === "qff" && e.tider.includes(T) && yta(e) >= 0.8 * (oq.x1 - oq.x0) * (oq.y1 - oq.y0)).sort((x, y) => yta(y) - yta(x))[0];
+  const las = async () => { const e = hitta(); if (!e) return null; const o2 = { ...e, ny: (e.y1 - e.y0) / e.s + 1, nx: (e.x1 - e.x0) / e.s + 1 }, d = await timData(o2, T); return d ? { o: o2, d } : null; };
+  let u = await las(); if (u) return u;
+  try { await svFas({ ...oq, v: "qff", dtg }, [T]); } catch (e) {} u = await las(); if (u || !hamtaFran || dtg !== P.dtg) return u;
+  for (let i = 0; i < 60 && P.upptagen; i++) await new Promise(q => setTimeout(q, 500));
+  P.omradeOverride = { ...oq, lat: 62, lon: 16 }; P.vOverride = "qff"; P.listaOverride = [T];
+  try { await probHamta(true, true); } catch (e) {} finally { P.vOverride = null; P.listaOverride = null; P.omradeOverride = null; }
+  return await las();
+}
+async function frimRita() {
+  const seq = ++FRIM.seq, rut = $("brisFrimRut"), rub = $("brisFrimRub"), { S, r, o, v, pa } = FRIM, n = o.nx * o.ny;
+  if (!S) return;
+  const timvy = FRIM.t !== null;
+  // läge 2: trycket saknas för aktuell körning -> den förhämtade körningen (har trycket) vid samma giltighetstid
+  let dtg = FRIM.dtg || P.dtg, t = FRIM.t;
+  const giltig = () => dtgDatum(dtg).getTime() / 3600e3 + (timvy ? t : S.b);
+  rub.textContent = "Hämtar " + (timvy ? pa.namn.split(",")[0].toLowerCase() + " och " : "") + "lufttrycket …";
+  let tryck = FRIM.lage === 3 ? null : await frimTryck(dtg, timvy ? t : S.b, o, FRIM.lage === 1);
+  if (seq !== FRIM.seq) return;
+  let byte = "";
+  if (!tryck && FRIM.lage === 2 && SVIDX && SVIDX.dtg && SVIDX.dtg !== dtg && (SVIDX.v || []).includes("qff")) {
+    const G = giltig(), d2 = SVIDX.dtg, t2 = Math.round(G - dtgDatum(d2).getTime() / 3600e3);
+    if (t2 >= 0 && t2 < ENS_TIDER) { const tr2 = await frimTryck(d2, t2, o, false); if (seq !== FRIM.seq) return;
+      if (tr2) { byte = "körning " + d2.slice(9, 12) + " (har tryck) i stället för " + dtg.slice(9, 12); tryck = tr2; dtg = d2; t = t2; FRIM.dtg = d2; FRIM.t = t2; } } }
+  const timvy2 = FRIM.t !== null;
+  // fältet: perioden (P.senVis) eller timmen t
+  let falt = null;
+  if (!timvy2) falt = r.agg;
+  else {
+    const u = await frimKoder(dtg, v, o, t, FRIM.lage !== 2 || dtg === P.dtg); if (seq !== FRIM.seq) return;
+    if (u) { const ms = SAKN[pa.bitar], T_ = pa.tabell; falt = new Float32Array(ENS_MEDL * n).fill(NaN);
+      for (let i = 0; i < falt.length; i++) { const k1 = u[u.length - 1][i]; if (k1 === ms) continue;
+        if (u.length === 2) { const k0 = u[0][i]; if (k0 === ms) continue; falt[i] = Math.max(0, k1 - k0) * pa.steg; }
+        else falt[i] = T_ ? T_[k1] : k1 * pa.steg; } }
+  }
+  if (seq !== FRIM.seq) return;
+  const tidS = timvy2 ? tidTextD(dtg, t) : (S.a === S.b ? tidText(S.b) : tidText(S.a) + " – " + tidText(S.b));
+  $("frimTid").textContent = tidS + (timvy2 ? " (+" + t + " h)" : " (perioden)");
+  if (!falt) { rut.innerHTML = "<div class='frimFel'>" + pa.namn.split(",")[0] + " för " + tidS + " finns inte hämtat" + (FRIM.lage === 2 ? " i körningen med tryck" : "") + ".</div>"; rub.textContent = "MEPS-ensemblen · " + tidS; return; }
   // kustlinjer (samma som Bris-frimärkena)
   if (!$("frimKustDef")) { const kk = ["kKust", "kKustEU"].flatMap(id => [...($(id) ? $(id).querySelectorAll("path") : [])]).filter(q => q.getAttribute("d"));
     const ns = "http://www.w3.org/2000/svg", sv = document.createElementNS(ns, "svg"); sv.setAttribute("width", 0); sv.setAttribute("height", 0); sv.style.position = "absolute";
     const g = document.createElementNS(ns, "g"); g.id = "frimKustDef";
     for (const q of kk) { const pp = document.createElementNS(ns, "path"); pp.setAttribute("d", q.getAttribute("d")); pp.setAttribute("style", "fill:none;stroke:#64748b;stroke-width:0.8px;vector-effect:non-scaling-stroke"); g.appendChild(pp); }
     const df = document.createElementNS(ns, "defs"); df.appendChild(g); sv.appendChild(df); document.body.appendChild(sv); }
-  const vbx = (o.x0 - o.s / 2) + " " + (KY - 1 - o.y1 - o.s / 2) + " " + (o.nx * o.s) + " " + (o.ny * o.s);
   const farg = vfarg(v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
-  const kv = Math.max(1, Math.floor(8 / o.s));   // canvaspixlar per ruta
-  let html = "", antIso = 0;
-  // 9/12 (Jakob): ordnade efter körtid - nyaste 5 överst, äldsta 5 nederst (MEPS kör 5 medlemmar per timme = en rad per körning),
-  // märkta med ledtiden vid periodens slut. Fältet kan komma från 3-timmarskörningen (timkörning + fält som saknas i timfilen).
-  const L = ensKalla(P.dtg, v).kor, ordn = Array.from({ length: ENS_MEDL }, (_, m) => ({ m, kor: medlemKortid(m, L) })).sort((x, y) => y.kor - x.kor || x.m - y.m);
-  const tT = dtgDatum(P.dtg).getTime() / 3600e3 + T, tA = dtgDatum(P.dtg).getTime() / 3600e3 + S.a;
-  const ledT = k => S.a === S.b ? "+" + (tT - k) + " h" : "+" + (tA - k) + "–" + (tT - k) + " h";
+  let html = "";
+  // en rad per körning (MEPS kör 5 medlemmar per timme), nyaste överst, märkt med ledtid vid giltighetstiden
+  const L = ensKalla(dtg, v).kor, ordn = Array.from({ length: ENS_MEDL }, (_, m) => ({ m, kor: medlemKortid(m, L) })).sort((x, y) => y.kor - x.kor || x.m - y.m);
+  const h0 = dtgDatum(dtg).getTime() / 3600e3, tT = h0 + (timvy2 ? t : S.b), tA = h0 + (timvy2 ? t : S.a);
+  const ledT = k => tA === tT ? "+" + (tT - k) + " h" : "+" + (tA - k) + "–" + (tT - k) + " h";
+  const vbS = FRIM.vb.join(" "), ix0 = o.x0 - o.s / 2, iy0 = KY - 1 - o.y1 - o.s / 2;
   for (let oi = 0; oi < ENS_MEDL; oi++) {
-    const m = ordn[oi].m;
-    if (oi % 5 === 0) html += "<div class='frimRad'>Körd " + p2(new Date(ordn[oi].kor * 3600e3).getUTCHours()) + "Z · ledtid " + ledT(ordn[oi].kor) + "</div>";
+    const m = ordn[oi].m, kh = p2(new Date(ordn[oi].kor * 3600e3).getUTCHours()) + "Z";
+    if (oi % 5 === 0) html += "<div class='frimRad'>Körd " + kh + " · ledtid " + ledT(ordn[oi].kor) + "</div>";
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny; const g = cv.getContext("2d"), im = g.createImageData(o.nx, o.ny);
     let mx = -Infinity, mn = Infinity, har = false;
-    for (let iy = 0; iy < o.ny; iy++) for (let ix = 0; ix < o.nx; ix++) { const w = r.agg[m * n + iy * o.nx + ix]; if (!isFinite(w)) continue; har = true; if (w > mx) mx = w; if (w < mn) mn = w;
+    for (let iy = 0; iy < o.ny; iy++) for (let ix = 0; ix < o.nx; ix++) { const w = falt[m * n + iy * o.nx + ix]; if (!isFinite(w)) continue; har = true; if (w > mx) mx = w; if (w < mn) mn = w;
       const k = vardeKlass(v, w); if (k < 0) continue; const q = ((o.ny - 1 - iy) * o.nx + ix) * 4, c = farg[k]; im.data[q] = c[0]; im.data[q + 1] = c[1]; im.data[q + 2] = c[2]; im.data[q + 3] = 230; }
     g.putImageData(im, 0, 0);
     let iso = "";
     if (tryck) { const oq = tryck.o, nq = oq.nx * oq.ny, f0 = new Float32Array(nq); const ms = SAKN[16];
       for (let j = 0; j < nq; j++) { const c = tryck.d[m * nq + j]; f0[j] = c === ms ? NaN : c * 0.1; }
       const f = typeof qffJamna === "function" ? qffJamna(f0, oq) : f0; let a1 = Infinity, b1 = -Infinity; for (const w of f) if (isFinite(w)) { if (w < a1) a1 = w; if (w > b1) b1 = w; }
-      for (let w = Math.ceil(a1 / FRIM_ISO) * FRIM_ISO; w <= b1; w += FRIM_ISO) { const dd = isoSegment(f, oq, w); if (!dd) continue; antIso++;
+      for (let w = Math.ceil(a1 / FRIM_ISO) * FRIM_ISO; w <= b1; w += FRIM_ISO) { const dd = isoSegment(f, oq, w); if (!dd) continue;
         iso += "<path d='" + dd + "' fill='none' stroke='" + (w < 1000 ? "#b91c1c" : "#1e293b") + "' stroke-width='" + (w % 20 === 0 ? 1.5 : 0.8) + "' vector-effect='non-scaling-stroke'/>"; } }
     const ext = !har ? "ingen data" : pa.villkor === "<" ? "min " + fmtV(mn, pa) : "max " + fmtV(mx, pa);
-    html += "<figure class='frim' title='Medlem " + m + ", körd " + p2(new Date(ordn[oi].kor * 3600e3).getUTCHours()) + "Z, ledtid " + ledT(ordn[oi].kor) + "'><svg viewBox='" + vbx + "' preserveAspectRatio='xMidYMid meet'><image href='" + skarpaRutor(cv) + "' x='" + (o.x0 - o.s / 2) + "' y='" + (KY - 1 - o.y1 - o.s / 2) + "' width='" + (o.nx * o.s) + "' height='" + (o.ny * o.s) + "' preserveAspectRatio='none'/>" +
+    html += "<figure class='frim' title='Medlem " + m + ", körd " + kh + ", ledtid " + ledT(ordn[oi].kor) + "'><svg viewBox='" + vbS + "' preserveAspectRatio='xMidYMid meet'><image href='" + skarpaRutor(cv) + "' x='" + ix0 + "' y='" + iy0 + "' width='" + (o.nx * o.s) + "' height='" + (o.ny * o.s) + "' preserveAspectRatio='none'/>" +
       "<use href='#frimKustDef'/>" + iso + "</svg><figcaption><b>" + (m === 0 ? "m0 ★" : "m" + m) + "</b> " + ledT(ordn[oi].kor) + " <span class='dim'>" + ext + "</span></figcaption></figure>";
   }
+  if (seq !== FRIM.seq) return;
   rut.innerHTML = html; rut.classList.add("frim5");
-  const per = S.a === S.b ? tidText(S.b) : tidText(S.a) + " – " + tidText(S.b);
-  rub.textContent = "MEPS-ensemblen, 30 medlemmar · " + pa.namn.split(",")[0] + " (" + (pa.agg === "summa" ? "summa" : pa.agg === "max" ? "högsta" : "lägsta") + " i perioden " + per + ") · " +
-    (tryck ? "isobarer var " + FRIM_ISO + " hPa vid " + tidText(T) + " (röda under 1000 hPa)" : "lufttrycket kunde inte hämtas – inga isobarer") + " · en rad per körning, nyaste överst";
+  const vad = timvy2 ? (pa.agg === "summa" ? "summa senaste timmen" : "vid " + tidS) : (pa.agg === "summa" ? "summa" : pa.agg === "max" ? "högsta" : "lägsta") + " i perioden " + tidS;
+  rub.textContent = "MEPS-ensemblen " + dtg.slice(9, 12) + (arTim(dtg) ? " (timkörning)" : "") + " · " + pa.namn.split(",")[0] + " (" + vad + ") · " +
+    (tryck ? "isobarer var " + FRIM_ISO + " hPa vid " + (timvy2 ? tidS : tidText(S.b)) + " (röda under 1000 hPa)" : FRIM.lage === 3 ? "utan tryck (val 3)" : "lufttrycket finns inte – inga isobarer") +
+    (byte ? " · " + byte : "") + " · en rad per körning, nyaste överst";
+}
+function tidTextD(dtg, t) { const d = new Date(dtgDatum(dtg).getTime() + t * 3600e3); return VECKODAG[d.getUTCDay()] + " " + p2(d.getUTCHours()) + "Z"; }
+// ---- zoom/panorering: samma viewBox i alla 30 kartor ----
+function frimVb() { const s = FRIM.vb.join(" "); for (const sv of $("brisFrimRut").querySelectorAll(".frim svg")) sv.setAttribute("viewBox", s); }
+function frimPunkt(sv, cx, cy) {   // skärmpunkt -> kartkoordinat i svg:n (preserveAspectRatio meet)
+  const R = sv.getBoundingClientRect(), [x, y, w, h] = FRIM.vb, k = Math.max(w / R.width, h / R.height);
+  return [x + (cx - R.left - (R.width - w / k) / 2) * k, y + (cy - R.top - (R.height - h / k) / 2) * k, k];
+}
+function frimZooma(sv, cx, cy, f) {
+  const [px, py] = frimPunkt(sv, cx, cy), [x, y, w, h] = FRIM.vb, w0 = FRIM.vb0[2];
+  const nw = Math.max(w0 / 40, Math.min(w0, w * f)), g = nw / w;
+  FRIM.vb = nw >= w0 ? FRIM.vb0.slice() : [px - (px - x) * g, py - (py - y) * g, nw, h * g]; frimVb();
+}
+function frimZoomInit() {
+  const rut = $("brisFrimRut"); if (rut.dataset.zoom) return; rut.dataset.zoom = "1";
+  const svAv = e => e.target.closest && e.target.closest(".frim svg");
+  rut.addEventListener("wheel", e => { const sv = svAv(e); if (!sv || !$("frimKontroll") || $("frimKontroll").hidden) return; e.preventDefault(); frimZooma(sv, e.clientX, e.clientY, Math.exp(e.deltaY * 0.0015)); }, { passive: false });
+  rut.addEventListener("dblclick", e => { if (!svAv(e) || $("frimKontroll").hidden) return; FRIM.vb = FRIM.vb0.slice(); frimVb(); });
+  rut.addEventListener("pointerdown", e => { const sv = svAv(e); if (!sv || $("frimKontroll").hidden) return; sv.setPointerCapture(e.pointerId); FRIM.pek.set(e.pointerId, { x: e.clientX, y: e.clientY, sv }); });
+  rut.addEventListener("pointermove", e => { const p = FRIM.pek.get(e.pointerId); if (!p) return;
+    if (FRIM.pek.size === 1) { const k = frimPunkt(p.sv, e.clientX, e.clientY)[2]; FRIM.vb[0] -= (e.clientX - p.x) * k; FRIM.vb[1] -= (e.clientY - p.y) * k; frimVb(); }
+    else if (FRIM.pek.size === 2) { const [a, b] = [...FRIM.pek.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY;
+      const [c, d] = [...FRIM.pek.values()], d1 = Math.hypot(c.x - d.x, c.y - d.y); if (d0 > 10 && d1 > 10) frimZooma(p.sv, (c.x + d.x) / 2, (c.y + d.y) / 2, d0 / d1); return; }
+    p.x = e.clientX; p.y = e.clientY; });
+  const slut = e => FRIM.pek.delete(e.pointerId); rut.addEventListener("pointerup", slut); rut.addEventListener("pointercancel", slut);
 }
 // 9/12: timme (sedan 1970) då ensemblefilens index m kördes. Index i (0-14) = medlem i:s senaste körning sett från L,
 // 15+i = samma medlem 3 h tidigare. Rotation: 00/03/... medlem 0,1,2,9,12 · 01/04/... 3,4,7,10,13 · 02/05/... 5,6,8,11,14.

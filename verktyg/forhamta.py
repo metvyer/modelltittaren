@@ -451,6 +451,8 @@ SV_PARAM = {
     # 3/12: precipitation_type finns INTE i ensemblefilerna (lagged) - bara i det-filen -> bara medlem 0 (övriga 255).
     #       Det fick hela förhämtningen att avbrytas (svar 400) från 2/12 kväll till 3/12 fm.
     "ptyp": {"var": "precipitation_type", "konv": lambda v: v, "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
+    # 9/12 (Jakob): lufttryck vid havsytan för frimärkenas isobarer, alla 30 medlemmar, 10 km, 0,1 hPa i 16 bitar (= PPARAM.qff)
+    "qff": {"var": "air_pressure_at_sea_level", "konv": lambda v: v / 100.0, "tabell": None, "steg": 0.1, "bitar": 16, "s": 4},
 }
 
 
@@ -741,7 +743,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
 # Skalet: ett timsteg hämtar ungefär 1/3 av vad en 3-timmarskörning gör idag (5 nya medlemmar mot 15).
 # ===================================================================
 TIM_FILN = lambda dtg: "meps_lagged_6_h_latest_2_5km_" + dtg + ".nc"
-TIM_V = {"by", "nb", "sno", "t2", "rh"}   # översiktens fält som finns i timfilen
+TIM_V = {"by", "nb", "sno", "t2", "rh", "qff"}   # översiktens fält som finns i timfilen
 ENS_ROT = {0: (0, 1, 2, 9, 12), 1: (3, 4, 7, 10, 13), 2: (5, 6, 8, 11, 14)}   # timme % 3 -> medlemmar som körs då
 ENS_KLASS = {m: c for c, ms in ENS_ROT.items() for m in ms}
 SV_SPEGEL = ("y0", "y1", "x0", "x1", "s")
