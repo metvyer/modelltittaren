@@ -70,13 +70,22 @@ async function vtRaster(o, typ) {
 
 // ---------- Ensemble: sannolikheten för gul/orange/röd nivå ----------
 // Timmar som behövs: varje dt-timme från (periodens start − 24 h) till slutet (fönstren kan börja före perioden).
+// 9/12 (Jakob: SMHI-snöfall gav HÖGRE sannolikhet än nederbörd >= 5 mm för samma period): fönstren fick börja före
+// perioden (upp till 24 h) och räknade då snö som föll före den valda perioden. Nu ligger fönstren INOM perioden:
+// start >= fran (timmen före Från, som summorna i Ensemble). Är perioden kortare än fönstret räknas hela perioden.
+function smhiPar(a, b, dt, w) {   // [[slut, start], ...] för fönsterlängden w
+  const fran = Math.max(0, a - 1);
+  if (b - fran < w) return [[b, fran]];
+  const u = []; for (let t = a; t <= b; t++) if ((t % dt === 0 || t === b) && t - w >= fran) u.push([t, t - w]);
+  return u.length ? u : [[b, b - w]];
+}
 function smhiTimmar(K, p) {
-  const [a, b, dt] = P.komboPer || komboPeriod(), L = [], slut = [];
+  const [a, b, dt] = P.komboPer || komboPeriod(), slut = [];
   for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
   if (K.smhi === "by") return slut;
-  const s = Math.max(0, a - 24);
-  for (let t = s - (s % dt); t <= b; t += dt) if (t >= 0) L.push(t);
-  for (const t of slut) { L.push(t); if (K.smhi === "sno") for (const w of [6, 12, 24]) L.push(Math.max(0, t - w)); }
+  const fran = Math.max(0, a - 1), L = [fran, b];
+  if (K.smhi === "sno") { for (const w of [6, 12, 24]) for (const [t1, t0] of smhiPar(a, b, dt, w)) L.push(t1, t0); }
+  else for (let t = fran; t <= b; t += dt) L.push(t);
   return [...new Set(L)].sort((x, y) => x - y);
 }
 const VT_MAX_MB = 150;
@@ -98,10 +107,10 @@ async function smhiOmrade(o, K, niva) {
         const w = d[i] * pa.steg; for (let l = 0; l < 3; l++) if (w >= tr[g][l] - 0.05) traff[l][i] = 1; } }
   } else if (typ === "sno") {
     const pa = PPARAM.sno, ms = SAKN[pa.bitar];
-    for (const t of slut) { const dB = await hamta("sno", t); if (!dB) return null;
-      for (let l = 0; l < 3; l++) {
-        // fönstret för nivån l (alla grupper har samma timmar för en nivå)
-        const w = T.niv[1][l][1], dA = await hamta("sno", t - w); if (!dA) return null;
+    for (let l = 0; l < 3; l++) {
+      // fönstren för nivån l (alla grupper har samma timmar för en nivå), alla inom perioden
+      for (const [t, t0] of smhiPar(a, b, dt, T.niv[1][l][1])) {
+        const dB = await hamta("sno", t), dA = await hamta("sno", t0); if (!dB || !dA) return null;
         for (let i = 0; i < N; i++) { if (dB[i] === ms || (dA && dA[i] === ms)) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
           if (Math.max(0, dB[i] - (dA ? dA[i] : 0)) * pa.steg >= tr[g][l] - 0.05) traff[l][i] = 1; }
       }
@@ -125,9 +134,9 @@ async function smhiOmrade(o, K, niva) {
       }
       Q.set(t, q); fore = s; foreQ = q;
       for (const k of [...Q.keys()]) if (k < t - W) Q.delete(k);
-      if (t >= a && t <= b && (t % dt === 0 || t === b)) {
-        let k0 = Infinity; for (const k of Q.keys()) if (k >= t - W && k < k0) k0 = k;   // äldsta tiden inom 24 h
-        const q0 = k0 < t ? Q.get(k0) : null;
+      const kort = b - tider[0] < W;   // perioden kortare än 24 h -> hela perioden är fönstret
+      if ((kort && t === b) || (!kort && t >= a && t - W >= tider[0] && Q.has(t - W))) {
+        const q0 = kort ? null : Q.get(t - W);
         for (let i = 0; i < N; i++) { const g = G[i % n]; if (!g) continue; const sum = (q[i] - (q0 ? q0[i] : 0)) * ps.steg;
           for (let l = 0; l < 3; l++) if (sum >= tr[g][l] - 0.05) traff[l][i] = 1; }
       }
