@@ -41,6 +41,7 @@ jobs:
           fi
           ls -R forhamtat | head -20
 
+      # 9/12: varv 0 bygger aven TIMKORNINGAR (met.no:s timfil, 5 nya medlemmar per timme) ur forra oversikten - se ens_steg i forhamta.py
       # NYTT 20/11: varv 0 = Sverigeoversikten (ensemblens byvind/sikt/molnbas, 5 km, +0..+36) - FORE tid-hojd
       - name: Numpy (for Sverigeöversikten)
         run: python3 -m pip install --quiet --break-system-packages numpy || python3 -m pip install --quiet numpy

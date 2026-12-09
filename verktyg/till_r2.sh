@@ -4,7 +4,7 @@
 # Laddar upp ens/<DTG>/ (+ en egen index.json for korningen), behaller de 8 senaste korningarna (ett dygn) och skriver
 # ens/index.json med listan "korningar". Sidan laser via mellanservern /r2/ens/...
 set -e
-E="https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B="s3://modelltittaren-data"; SPARA=8
+E="https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B="s3://modelltittaren-data"; SPARA=16   # 9/12: timvisa körningar - 16 h bakåt
 export AWS_DEFAULT_REGION=auto AWS_REQUEST_CHECKSUM_CALCULATION=when_required AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 if [ -z "$AWS_ACCESS_KEY_ID" ]; then echo "R2: ingen nyckel (R2_ID saknas) - hoppar over"; exit 0; fi
 DTG=$(python3 -c "import json;print(json.load(open('forhamtat/ens/index.json'))['dtg'])")

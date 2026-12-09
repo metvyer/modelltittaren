@@ -21,6 +21,13 @@ function timOk() {
   return K ? K.delar.every(d => TIMFIL_V.has(d)) : TIMFIL_V.has(v);
 }
 const treTim = dtg => dtgText(new Date(dtgDatum(dtg).getTime() - (+dtg.slice(9, 11) % 3) * 3600e3));   // närmast äldre 00/03/...
+// 9/12 (Jakob "Kör förhämtning"): alla fält går att välja i en timkörning. Det som inte finns i timfilen (sikt, molnbas,
+// moln i skikt, CAPE ...) läses ur närmast äldre 3-timmarskörning, tid + off - samma giltighetstid, samma medlemsordning
+// (index 15+i = index i 3 h tidigare gäller även där). Förhämtningen gör likadant (forhamta.py, ens_steg).
+function ensKalla(dtg, v) {
+  if (arTim(dtg) && !TIMFIL_V.has(v)) { const b = treTim(dtg); return { ens: ENS_FIL(b), det: DET_FIL(b), off: +dtg.slice(9, 11) % 3, kor: b }; }
+  return { ens: ENS_FIL(dtg), det: DET_FIL(dtg), off: 0, kor: dtg };
+}
 const ENS_MEDL = 30, ENS_TIDER = 62, ENS_BIT = 13;
 // NYTT 19/11 kvall (testkorning G): medlem 15-29 i en ensemblefil = medlem 0-14 i filen 3 h tidigare (samma
 // ordning, samma varden vid samma giltighetstid). Bara 0-14 ar nya. Finns forra korningens omrade sparat
@@ -549,12 +556,11 @@ function bytKorning(nyDtg) {
 function korningsListaP() {
   const sel = $("pKorningVal"), val = sel.value || lasa("mt:pKorningVal") || "senaste";
   const d = new Date(); d.setUTCMinutes(0, 0, 0);
-  sel.innerHTML = ""; sel.add(new Option("senaste (var 3:e timme)", "senaste")); sel.add(new Option("färskast (varje timme)", "tim"));
+  sel.innerHTML = ""; sel.add(new Option("senaste", "senaste"));
   for (let i = 0; i <= 24; i++) { const s = dtgText(new Date(d.getTime() - i * 3600e3)); sel.add(new Option(s + (arTim(s) ? " · timfil" : ""), s)); }
-  sel.title = "senaste = körningarna 00, 03 … 21Z (alla fält, förhämtade = snabbast). färskast = met.no:s timfil, upp till 2 h nyare, " +
-    "men bara byvind, nederbörd, snöfall, total molnmängd, dimma, temperatur, fukt och tryck – andra fält tas då från senaste 3-timmarskörningen. " +
-    "Timfilen hämtas alltid direkt från met.no (inte förhämtad), så stora områden tar längre tid.";
-  sel.value = val; if (!sel.value) sel.value = "senaste";
+  sel.title = "MEPS kör 5 medlemmar varje timme. En timkörning (· timfil) har byvind, nederbörd, snöfall, total molnmängd, dimma, " +
+    "temperatur, fukt och tryck nya; sikt, molnbas, molnskikt, nederbördstyp m.m. kommer från närmast äldre körning 00, 03 … 21Z.";
+  sel.value = val === "tim" ? "senaste" : val; if (!sel.value) sel.value = "senaste";
 }
 // Vilken korning ska anvandas nu? (hamtar listan over korningar fran servern vid behov)
 async function aktivKorning() {
@@ -562,13 +568,12 @@ async function aktivKorning() {
   // 6/12 (Jakob: Favoriter snurrar när thredds.met.no inte svarar): i Favoriter räcker den förhämtade körningen - fråga inte
   // thredds om den finns (det väntade i minuter och blockerade inläsningen av översikten)
   if (fav && SVIDX && SVIDX.dtg && (val === "senaste" || val === "tim" || val === SVIDX.dtg)) { if (P.dtg !== SVIDX.dtg) bytKorning(SVIDX.dtg); return SVIDX.dtg; }
-  if (val === "senaste" || val === "tim") { const s = await sokEnsKorning(val === "tim" && timOk());
+  if (val === "senaste" || val === "tim") { const s = await sokEnsKorning(true);
     // 5/12 (Jakob: Favoriter "står och tuggar"): sökningen tar en stund - har körningen valts om under tiden (Favoriter sätter
     // den förhämtade körningen) ska svaret inte skriva över valet. Förut kunde en nyare körning än den förhämtade vinna, och
     // Favoriter väntade då för evigt på en översikt som inte finns för den körningen.
     const nu = $("pKorningVal").value; if (nu !== val) { if (nu !== "senaste" && nu !== "tim") { if (P.dtg !== nu) bytKorning(nu); return nu; } return P.dtg; }
     if (s) bytKorning(s); return s; }
-  if (arTim(val) && !timOk()) throw new Error("Körningen " + val + " är en timfil – den har bara byvind, nederbörd, snöfall, total molnmängd, dimma, temperatur, fukt och tryck. Välj en körning 00, 03 … 21Z, eller \"färskast\".");
   if (!await ensFinns(val)) throw new Error(varforEj(val));
   bytKorning(val); return val;
 }
@@ -583,8 +588,7 @@ function fyllTider() {
   for (let i = 0; i < ENS_TIDER; i++) { f.add(new Option(tidText(i), i)); t.add(new Option(tidText(i), i)); }
   f.value = fv || "0"; t.value = tv || f.value;   // 21/11 natt: standard = en timme (perioden dras ut i tidslinjen)
   const k = $("pKorning"); k.textContent = P.dtg ? P.dtg + " (30 medlemmar, +0 till +" + (ENS_TIDER - 1) + " h) " : "–";
-  if (P.dtg && arTim(P.dtg)) k.insertAdjacentHTML("beforeend", '<span class="dim">– timfil (grundfälten) </span>');
-  else if (P.dtg && $("pKorningVal").value === "tim" && !timOk()) k.insertAdjacentHTML("beforeend", '<span class="dim">– fältet finns bara var 3:e timme </span>');
+  if (P.dtg && arTim(P.dtg)) k.insertAdjacentHTML("beforeend", '<span class="dim" title="MEPS kör 5 medlemmar i timmen. Byvind, nederbörd, snöfall, moln totalt, dimma, temperatur, fukt och tryck är från den här timmen; övriga fält från ' + treTim(P.dtg) + '.">– timkörning' + (timOk() ? "" : ", fältet från " + treTim(P.dtg).slice(9, 12)) + ' </span>');
   if (P.dtg && !["senaste", "tim"].includes($("pKorningVal").value)) k.insertAdjacentHTML("beforeend", '<span class="vald">– vald körning</span>');
   else if (P.dtg && P.ny) k.insertAdjacentHTML("beforeend", '<span class="ny">– NY KÖRNING</span>');
 }
@@ -791,13 +795,14 @@ async function svIndexKor(dtg) {
 // Da hamtas nya korningens falt fran met.no (segare), och just medan korningen skrivs kan thredds hanga en stund.
 function nyKorningInfo() {
   const e = $("nyKorning"); if (!e || fav) return;   // 7/12: Favoriter har egen rad (favNyRad)
-  const ny = P.senast, gh = SVIDX && SVIDX.dtg;
+  const ny = nyastKand(), gh = SVIDX && SVIDX.dtg;
   if (!ny || !gh || dtgDatum(ny) <= dtgDatum(gh)) { e.hidden = true; return; }
   e.hidden = false;
   e.textContent = "Ny körning " + ny.slice(9, 12) + " har kommit hos met.no. Den förhämtade översikten (Favoriter, snabba Sverigefält) är från " + gh.slice(9, 12) +
     " och uppdateras nu på GitHub – det brukar ta 10–45 min. Under tiden hämtas nya körningens fält från met.no och kan gå segare; just när en körning skrivs kan thredds dessutom hänga en stund (sidan försöker då igen). Du kan välja körning " + gh.slice(9, 12) + " under Körning för att få det förhämtade direkt.";
 }
-setInterval(() => { if (SVIDX && P.senast && dtgDatum(P.senast) > dtgDatum(SVIDX.dtg)) { SVT = 0; svIndex(); } }, 120e3);   // titta efter ny GitHub-korning
+function nyastKand() { return P.senastT && (!P.senast || dtgDatum(P.senastT) > dtgDatum(P.senast)) ? P.senastT : P.senast; }
+setInterval(() => { const ny = nyastKand(); if (SVIDX && ny && dtgDatum(ny) > dtgDatum(SVIDX.dtg)) { SVT = 0; svIndex(); } }, 120e3);   // titta efter ny GitHub-korning
 async function svFil(dtg, v, t, bas, m0) {
   // 8/12: filerna cachas ett dygn i webbläsaren - ?m0= skiljer filen före och efter att medlem 0 fyllts i
   try { let r = await fetch((bas || "forhamtat/ens/") + dtg + "/" + v + "_" + t + ".bin.gz" + (m0 ? "?m0=" + m0 : ""));
@@ -863,7 +868,8 @@ async function svFyllM0(o, r, lad, ms) {
     for (const [t, arr] of beh) { const k = t + dt - t0; for (let i = 0; i < n; i++) koda(pa, arr, m * n + i, v[k * n + i]); }
   };
   // 6/12: högst 25 s totalt - svarar inte thredds visas översikten ändå (medlem 0 saknas då för sikt/molnbas)
-  await Promise.race([(async () => { await fyll(0, o.dtg, 0); await fyll(ENS_NYA, dtgF, ENS_LAGG_H); })(), new Promise(r => setTimeout(r, 25000))]);
+  const KL = ensKalla(o.dtg, o.v), kF = dtgText(new Date(dtgDatum(KL.kor).getTime() - ENS_LAGG_H * 3600e3));   // 9/12: timkörning -> 3-timmarskörningens det
+  await Promise.race([(async () => { await fyll(0, KL.kor, KL.off); await fyll(ENS_NYA, kF, KL.off + ENS_LAGG_H); })(), new Promise(r => setTimeout(r, 25000))]);
   return kb0.kb;
 }
 // NYTT 20/11: autoladdning fran Sverigeoversikten (GitHub) nar kartan ar tom for vald period - inget fran met.no.
@@ -1026,12 +1032,15 @@ async function probHamta(auto, utanSnabb) {
     if (!e && grupper.length) { e = { dtg: o.dtg, v: o.v, s: o.s, y0: oH.y0, y1: oH.y1, x0: oH.x0, x1: oH.x1, tider: [] }; P.index.push(e); }
     let ateranvant = 0, detM0 = false;
     // ett anrop (eventuellt i rad-band) for timmarna i g och medlemmarna ma..mb, avkodat in i ut[k]
+    const KL = ensKalla(o.dtg, o.v);   // 9/12: timkörning + fält som saknas i timfilen -> 3-timmarskörningen, tid + off
     const hamtaDel = async (g, ma, mb_, ut) => {
-      const [g0, g1, st] = g, nt = (g1 - g0) / st + 1, nm = mb_ - ma + 1;
+      const [g0, g1_, st] = g, nm = mb_ - ma + 1;
+      let g1 = g1_; while (g1 + KL.off > ENS_TIDER - 1 && g1 >= g0) g1 -= st; if (g1 < g0) return;   // sista timmarna finns inte i källan
+      const nt = (g1 - g0) / st + 1;
       const radPerBand = Math.max(1, Math.floor(ENS_MAX_MB_ANROP[ensFormat] * 1048576 / (nt * nm * oH.nx * ENS_BYTE[ensFormat])));
       for (let r0 = 0; r0 < oH.ny; r0 += radPerBand) {
         const r1 = Math.min(oH.ny - 1, r0 + radPerBand - 1), nb = r1 - r0 + 1;
-        const fraga = enc(pa.var + "[" + g0 + ":" + st + ":" + g1 + "][0][" + ma + ":" + mb_ + "][" + (oH.y0 + r0 * o.s) + ":" + o.s + ":" + (oH.y0 + r1 * o.s) + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
+        const fraga = enc(pa.var + "[" + (g0 + KL.off) + ":" + st + ":" + (g1 + KL.off) + "][0][" + ma + ":" + mb_ + "][" + (oH.y0 + r0 * o.s) + ":" + o.s + ":" + (oH.y0 + r1 * o.s) + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
         const behov = nt * nm * nb * oH.nx, t1 = performance.now();
         let v = null; anrop++;
         // 1/12: ett avklippt svar kan ha fastnat i mellanserverns cache (sag 1/12: 164 kB i st f 50 MB, HIT) -
@@ -1039,14 +1048,14 @@ async function probHamta(auto, utanSnabb) {
         const fornya = () => VAG === "mellan" ? "&mtfornya=" + Date.now() : "";
         if (ensFormat === "bin") {
           for (let f = 0; f < 2 && !v; f++) {
-            const res = await hamta(BAS + ENS_FIL(o.dtg) + ".dods?" + fraga + (f ? fornya() : ""), false, true);
+            const res = await hamta(BAS + KL.ens + ".dods?" + fraga + (f ? fornya() : ""), false, true);
             if (res.st === 200 && res.buf) { v = lasDods(res.buf, behov); kb += res.buf.byteLength / 1024; if (res.cache === "HIT") cacheTraff++; }
             if (!v && f === 0 && res.st === 200) status("Svaret var ofullständigt – hämtar på nytt förbi cachen …"); else if (!v) break;
           }
           if (!v) { ensFormat = "txt"; status("Binärt format fungerade inte – hämtar som text i stället …"); }
         }
         for (let f = 0; f < 2 && !v; f++) {
-          const res = await hamta(BAS + ENS_FIL(o.dtg) + ".ascii?" + fraga + (f ? fornya() : ""));
+          const res = await hamta(BAS + KL.ens + ".ascii?" + fraga + (f ? fornya() : ""));
           if (res.st !== 200) throw new Error("Hämtningen av +" + g0 + " till +" + g1 + " h misslyckades (svar " + res.st + "). Tryck Hämta fält igen för att fortsätta.");
           kb += res.txt.length / 1024; v = tolka(res.txt)[pa.var];
           if (!v || v.length < behov) { v = null; if (f === 0) status("Svaret var ofullständigt – hämtar på nytt förbi cachen …"); else throw new Error("Oväntat svar från servern (för få värden)."); }
@@ -1079,10 +1088,11 @@ async function probHamta(auto, utanSnabb) {
         let tom = true;
         for (let k = 0; k < nt && tom; k++) for (let i = 0; i < n; i++) if (ut[k][i] !== ms) { tom = false; break; }
         if (tom) try {
-          const fr = enc(pa.var + "[" + g0 + ":" + st + ":" + g1 + "][0][" + oH.y0 + ":" + o.s + ":" + oH.y1 + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
-          const res = await hamta(BAS + DET_FIL(o.dtg) + ".dods?" + fr, false, true);
-          const v = res.st === 200 && res.buf ? lasDods(res.buf, nt * n) : null;
-          if (v) { kb += res.buf.byteLength / 1024; detM0 = true; for (let k = 0; k < nt; k++) for (let i = 0; i < n; i++) koda(pa, ut[k], i, v[k * n + i]); }
+          let g1d = g1; while (g1d + KL.off > ENS_TIDER - 1 && g1d >= g0) g1d -= st; const ntd = (g1d - g0) / st + 1;   // det-filen har +66, men håll samma tider
+          const fr = enc(pa.var + "[" + (g0 + KL.off) + ":" + st + ":" + (g1d + KL.off) + "][0][" + oH.y0 + ":" + o.s + ":" + oH.y1 + "][" + oH.x0 + ":" + o.s + ":" + oH.x1 + "]");
+          const res = ntd > 0 ? await hamta(BAS + KL.det + ".dods?" + fr, false, true) : { st: 0 };
+          const v = res.st === 200 && res.buf ? lasDods(res.buf, ntd * n) : null;
+          if (v) { kb += res.buf.byteLength / 1024; detM0 = true; for (let k = 0; k < ntd; k++) for (let i = 0; i < n; i++) koda(pa, ut[k], i, v[k * n + i]); }
         } catch (x) { if (stoppad) throw x; }
       }
       for (let k = 0; k < nt; k++) {
@@ -1619,20 +1629,19 @@ function probTips(e) {
 const METEO_TAK = { by: null, nb: null, sikt: 10000, bas: 5000, lag: 8, medel: 8, hog: 8, tot: 8, dimma: 100, noll: 10000 };   // y-axelns tak (m / ft) for sikt och bas
 const meteoCache = new Map();
 async function meteoHamta(dtg, v, iy, ix) {
-  if (arTim(dtg) && !TIMFIL_V.has(v)) throw new Error(PPARAM[v].namn.split(",")[0] + " finns inte i timfilen " + dtg.slice(9, 12) + " – välj körning 00, 03 … 21Z");
   const k = [dtg, v, iy, ix].join(":"); if (meteoCache.has(k)) return meteoCache.get(k);
-  const pa = PPARAM[v];
-  const fraga = enc(pa.var + "[0:1:" + (ENS_TIDER - 1) + "][0][0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
-  const res = await hamta(BAS + ENS_FIL(dtg) + ".ascii?" + fraga);
+  const pa = PPARAM[v], KL = ensKalla(dtg, v), nT = ENS_TIDER - KL.off;   // 9/12: timkörning -> fält ur 3-timmarskörningen, tid + off
+  const fraga = enc(pa.var + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "][0][0:" + (ENS_MEDL - 1) + "][" + iy + "][" + ix + "]");
+  const res = await hamta(BAS + KL.ens + ".ascii?" + fraga);
   if (res.st !== 200) throw new Error("Servern svarade " + res.st);
-  const raa = tolka(res.txt)[pa.var]; if (!raa || raa.length < ENS_TIDER * ENS_MEDL) throw new Error("Oväntat svar");
-  const d = new Float32Array(ENS_TIDER * ENS_MEDL);   // [t][m], i visningsenhet
-  for (let i = 0; i < d.length; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
+  const raa = tolka(res.txt)[pa.var]; if (!raa || raa.length < nT * ENS_MEDL) throw new Error("Oväntat svar");
+  const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN);   // [t][m], i visningsenhet (sista off timmarna saknas i en timkörnings 3-timmarskälla)
+  for (let i = 0; i < nT * ENS_MEDL; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
   // NYTT 19/11 kvall: medlem 0 saknar sikt/molnbas i ensemblefilen -> ur det-filen (samma korning)
-  if ((v === "sikt" || v === "bas") && !Array.from({ length: ENS_TIDER }, (_, t) => d[t * ENS_MEDL]).some(isFinite)) try {
-    const r2 = await hamta(BAS + DET_FIL(dtg) + ".ascii?" + enc(pa.var + "[0:1:" + (ENS_TIDER - 1) + "][0][" + iy + "][" + ix + "]"));
+  if ((v === "sikt" || v === "bas") && !Array.from({ length: nT }, (_, t) => d[t * ENS_MEDL]).some(isFinite)) try {
+    const r2 = await hamta(BAS + KL.det + ".ascii?" + enc(pa.var + "[" + KL.off + ":1:" + (ENS_TIDER - 1) + "][0][" + iy + "][" + ix + "]"));
     const w = r2.st === 200 ? tolka(r2.txt)[pa.var] : null;
-    if (w && w.length >= ENS_TIDER) for (let t = 0; t < ENS_TIDER; t++) d[t * ENS_MEDL] = isFinite(w[t]) ? pa.konv(w[t]) : NaN;
+    if (w && w.length >= nT) for (let t = 0; t < nT; t++) d[t * ENS_MEDL] = isFinite(w[t]) ? pa.konv(w[t]) : NaN;
   } catch (x) {}
   meteoCache.set(k, d); return d;
 }
@@ -2336,12 +2345,11 @@ function bytLage(nytt) {
   $("pStorlek").value = lasa("mt:pStorlek") || "150"; $("pUppl").value = lasa("mt:pUppl") || "2";
   P.senast = lasa("mt:ensSenast"); if (P.senast && Date.now() - dtgDatum(P.senast).getTime() > 864e5) P.senast = null;
   korningsListaP();
-  const kv = $("pKorningVal").value; P.dtg = kv === "senaste" ? P.senast : kv === "tim" ? null : kv;
+  const kv = $("pKorningVal").value; P.dtg = kv === "senaste" ? P.senast : kv;
   $("pKorningVal").addEventListener("change", async () => {
     lagra("mt:pKorningVal", $("pKorningVal").value); P.fragar = false;
     const kv = $("pKorningVal").value;
-    if (kv === "tim") { P.dtg = null; fyllTider(); }   // 8/12: letas fram vid hämtningen
-    else if (kv !== "senaste") bytKorning(kv);
+    if (kv !== "senaste") bytKorning(kv);
     else if (P.senast) bytKorning(P.senast);
     else { P.dtg = null; fyllTider(); }   // ingen kand senaste korning an - visa inte en gammal vald
     ritaOmrade(); await probVisa();

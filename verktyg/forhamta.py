@@ -625,16 +625,9 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas):
     return True
 
 
-def varv_ens(ut):
+def ens_3h(ut, endir, idxfil, gammal, dtg):
+    """3-timmarskörningen (subset-filen) som förut: medlem 0-14 nya, 15-29 ur förra 3-timmarskörningen."""
     import gzip
-    endir = os.path.join(ut, "ens"); os.makedirs(endir, exist_ok=True)
-    idxfil = os.path.join(endir, "index.json")
-    gammal = {}
-    try:
-        with open(idxfil, encoding="utf-8") as f: gammal = json.load(f)
-    except Exception: pass
-    dtg = senaste_ens()
-    if not dtg: print("Sverige: ingen komplett ensemblekorning hittad."); return 0
     vinter = vintersasong(dtg)
     params = dict(SV_PARAM); params.update(SV_VINTER if vinter else {})
     if gammal.get("dtg") == dtg and gammal.get("klar") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and gammal.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")} and gammal.get("lang") == SV_LANG:
@@ -726,7 +719,7 @@ def varv_ens(ut):
         if d != dtg and os.path.isdir(os.path.join(endir, d)):
             import shutil; shutil.rmtree(os.path.join(endir, d))
     s_ = SV["s"]
-    idx = {"dtg": dtg, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
+    idx = {"dtg": dtg, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
            "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vinter, "m0_saknas": sorted(m0_saknas),
            "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
@@ -735,6 +728,200 @@ def varv_ens(ut):
     print(f"Sverige klart: {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.0f} MB fran thredds, {mb:.0f} MB filer, {ateranvant} timmar medl. 15-29 fran forra")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
     return 0
+
+
+# ===================================================================
+# 9/12 (Jakob "Kör förhämtning"): TIMVIS ÖVERSIKT. MEPS kör 5 medlemmar varje timme (kontrollen var 3:e timme) och
+# met.no lägger en eftersläpande fil med alla 30 varje timme (TIM_FILN, ca 1 h 50 min efter körtiden), men bara med
+# grundfälten (TIM_V). Index i (0-14) = medlem i:s senaste körning, 15-29 = samma medlem 3 h tidigare (kontrollerat
+# värde för värde 8/12) - samma ordning som subset-filen.
+# Mellan två körningar G -> T (T = timme eller 3-timmarskörning) byts bara de medlemmar som körts sedan G: de hämtas,
+# resten kopieras ur G:s filer (tid + k timmar). Fält som inte finns i timfilen (sikt, molnbas, typ, T0) kopieras
+# oförändrade från 3-timmarskörningen ("bas3", tidsförskjutna) tills nästa 3-timmarskörning kommer.
+# Skalet: ett timsteg hämtar ungefär 1/3 av vad en 3-timmarskörning gör idag (5 nya medlemmar mot 15).
+# ===================================================================
+TIM_FILN = lambda dtg: "meps_lagged_6_h_latest_2_5km_" + dtg + ".nc"
+TIM_V = {"by", "nb", "sno", "t2", "rh"}   # översiktens fält som finns i timfilen
+ENS_ROT = {0: (0, 1, 2, 9, 12), 1: (3, 4, 7, 10, 13), 2: (5, 6, 8, 11, 14)}   # timme % 3 -> medlemmar som körs då
+ENS_KLASS = {m: c for c, ms in ENS_ROT.items() for m in ms}
+SV_SPEGEL = ("y0", "y1", "x0", "x1", "s")
+
+
+def _dt(dtg): return datetime.strptime(dtg, "%Y%m%dT%HZ").replace(tzinfo=timezone.utc)
+
+
+def _timmar(a, b): return int(round((_dt(b) - _dt(a)).total_seconds() / 3600))
+
+
+def _senaste_kor(i, L):
+    """Timmen (som timmar sedan 1970) då medlem i senast kördes, sett från körningen L."""
+    hh = int(_dt(L).timestamp() // 3600)
+    return hh - ((hh - ENS_KLASS[i]) % 3)
+
+
+def senaste_tim(efter):
+    """Nyaste timfil (inte 00/03/...) som är nyare än 'efter' och komplett (62 tider), annars None."""
+    nu = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+    for i in range(0, 4):
+        d = nu - timedelta(hours=i); dtg = d.strftime("%Y%m%dT%HZ")
+        if efter and d <= _dt(efter): return None
+        if d.hour % 3 == 0: continue
+        code, txt = hamta(BAS + TIM_FILN(dtg) + ".ascii?time", forsok=2, tidsgrans=60)
+        m = re.search(r"\ntime\[(\d+)\]", txt) if code == 200 else None
+        if m and int(m.group(1)) >= 62: return dtg
+        time.sleep(1)
+    return None
+
+
+def _grupper(idxlista):
+    """[3,4,7] -> [(3,4),(7,7)] (sammanhängande medlemsindex = ett anrop)."""
+    ut = []
+    for m in sorted(idxlista):
+        if ut and m == ut[-1][1] + 1: ut[-1] = (ut[-1][0], m)
+        else: ut.append((m, m))
+    return ut
+
+
+def ens_steg(ut, endir, idxfil, gammal, T, params):
+    """Bygger körningen T (timme eller 3-timmarskörning) ur förra översikten G = gammal['dtg']. Returnerar 0/1, eller
+    None om det inte går (då tar ens_3h över för en 3-timmarskörning)."""
+    import gzip
+    import numpy as np
+    G = gammal.get("dtg"); gbas = gammal.get("bas3", G); k = _timmar(G, T)
+    sub = _dt(T).hour % 3 == 0
+    if not (1 <= k <= 6): print(f"Sverige: {T} kan inte byggas ur {G} (k = {k})"); return None
+    if not sub and _timmar(gbas, T) > 2: print(f"Sverige: {T} - 3-timmarskörningen {gbas} är för gammal"); return None
+    t0 = time.time(); STAT["anrop"] = 0; STAT["byte"] = 0
+    y0, y1, x0, x1 = SV["y0"], SV["y1"], SV["x0"], SV["x1"]
+    gdir = os.path.join(endir, G); dirn = os.path.join(endir, T); os.makedirs(dirn, exist_ok=True)
+    glang = set(gammal.get("lang", {}).get("tider", [])) if gammal.get("lang") else set()
+    m0_saknas = set(); hamtade = 0; kopierade = 0
+    for v, pa in params.items():
+        s_ = pa.get("s", SV["s"]); b16 = pa.get("bitar") == 16; sakn = 65535 if b16 else 255
+        dt_ = np.dtype("<u2") if b16 else np.dtype(np.uint8)
+        nytt = sub or v in TIM_V   # får fältet nya data i T?
+        # källa för det som måste hämtas: fil, tidsförskjutning, det-fil (medlem 0)
+        if sub: fil, off, kor = ENS_FILN(T), 0, T
+        elif v in TIM_V: fil, off, kor = TIM_FILN(T), 0, T
+        else: fil, off, kor = ENS_FILN(gbas), _timmar(gbas, T), gbas
+        Lold = G if (not gammal.get("tim") or v in TIM_V) else gbas
+        Lnew = T if nytt else Lold
+        # plan per index: varifrån kommer index j (0-29)? ("G", j_i_G) eller ("F", j)
+        plan = {}
+        for i in range(ENS_NYA):
+            rO, rN = _senaste_kor(i, Lold), _senaste_kor(i, Lnew)
+            if rO == rN: plan[i] = ("G", i); plan[ENS_NYA + i] = ("G", ENS_NYA + i)
+            elif rN - 3 == rO: plan[i] = ("F", i); plan[ENS_NYA + i] = ("G", i)
+            else: plan[i] = ("F", i); plan[ENS_NYA + i] = ("F", ENS_NYA + i)
+        if pa.get("bara_m0"): plan = {j: (("G", j) if not nytt else ("F", j)) for j in range(ENS_MEDL)}
+        hamtas = sorted(j for j, (a, _) in plan.items() if a == "F")
+        for del_, tider in (("kort", SV_TIDER), ("lang", SV_LANG["tider"])):
+            ss = s_ if del_ == "kort" else SV_LANG["s"]
+            ny, nx = (y1 - y0) // ss + 1, (x1 - x0) // ss + 1; n = ny * nx; yx = f"[{y0}:{ss}:{y1}][{x0}:{ss}:{x1}]"
+            koder = {t: np.full(ENS_MEDL * n, sakn, dtype=dt_) for t in tider}
+            behov = {}   # t -> index som ska hämtas
+            for t in tider:
+                tg = t + k
+                gf = os.path.join(gdir, f"{v}_{tg}.bin.gz")
+                gok = (tg <= SV_TIDER[-1] if del_ == "kort" else tg in glang) and os.path.exists(gf)
+                g = None
+                if gok:
+                    with gzip.open(gf, "rb") as f: g = np.frombuffer(f.read(), dtype=dt_)
+                    if len(g) < ENS_MEDL * n: g = None
+                if g is None: behov[t] = list(range(ENS_MEDL)); continue
+                for j, (a, jg) in plan.items():
+                    if a == "G": koder[t][j * n:(j + 1) * n] = g[jg * n:(jg + 1) * n]
+                behov[t] = hamtas; kopierade += 1
+            # hämta: tider med samma behov i sammanhängande block (högst 13 tider per anrop)
+            tlista = [t for t in tider if behov[t] and t + off <= 61]
+            block = []
+            for t in tlista:
+                if block and tuple(behov[block[-1][-1]]) == tuple(behov[t]) and len(block[-1]) < 13 and t - block[-1][-1] == (1 if del_ == "kort" else 3): block[-1].append(t)
+                else: block.append([t])
+            for bl in block:
+                st = 1 if del_ == "kort" else 3; ta, tb = bl[0], bl[-1]; nt = len(bl); idx_ = behov[ta]
+                if pa.get("bara_m0"):
+                    if 0 not in idx_: continue
+                    vals = hamta_bin(BAS + FIL(kor) + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0]{yx}"), nt * n) if antal_tider(kor) > tb + off else None
+                    if vals is None: m0_saknas.add(v); continue
+                    kod = _koda_np(pa, vals)
+                    for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
+                    hamtade += 1; continue
+                for ma, mb in _grupper(idx_):
+                    nm = mb - ma + 1
+                    vals = hamta_bin(BAS + fil + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0][{ma}:{mb}]{yx}"), nt * nm * n)
+                    if vals is None: print(f"  {v} +{ta}..+{tb} medl {ma}-{mb}: misslyckades - avbryter"); return 1
+                    kod = _koda_np(pa, vals)
+                    for q, t in enumerate(bl): koder[t][ma * n:(mb + 1) * n] = kod[q * nm * n:(q + 1) * nm * n]
+                    hamtade += 1
+                # medlem 0:s sikt/molnbas saknas i ensemblefilerna -> det-filen för samma körning
+                if v in ("sikt", "bas") and 0 in idx_:
+                    vals = hamta_bin(BAS + FIL(kor) + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0]{yx}"), nt * n) if antal_tider(kor) > tb + off else None
+                    if vals is None: m0_saknas.add(v)
+                    else:
+                        kod = _koda_np(pa, vals)
+                        for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
+            if v in (gammal.get("m0_saknas") or []) and plan[0][0] == "G": m0_saknas.add(v)
+            for t in tider:
+                with gzip.open(os.path.join(dirn, f"{v}_{t}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[t].tobytes())
+        print(f"  {v}: {'nya ' + str(len(hamtas)) + ' medlemmar' if hamtas else 'kopierad (' + Lold[9:] + ')'} ({time.time() - t0:.0f} s)", flush=True)
+    # stickprov: en rad av byvinden vid +1 ur källfilen ska vara lika med det som byggts (annars är medlemsordningen fel)
+    if "by" in params:
+        yr = (y0 + y1) // 2 // SV["s"] * SV["s"]; ny, nx = (y1 - y0) // SV["s"] + 1, (x1 - x0) // SV["s"] + 1; n = ny * nx; ry = (yr - y0) // SV["s"]
+        vals = hamta_bin(BAS + (ENS_FILN(T) if sub else TIM_FILN(T)) + ".dods?" + enc(f"wind_speed_of_gust[1][0][0:{ENS_MEDL - 1}][{yr}][{x0}:{SV['s']}:{x1}]"), ENS_MEDL * nx)
+        if vals is not None:
+            kod = _koda_np(SV_PARAM["by"], vals).reshape(ENS_MEDL, nx)
+            with gzip.open(os.path.join(dirn, "by_1.bin.gz"), "rb") as f: g = np.frombuffer(f.read(), dtype=np.uint8).reshape(ENS_MEDL, ny, nx)[:, ry, :]
+            fel = int((np.abs(kod.astype(int) - g.astype(int)) > 1).sum())
+            print(f"  stickprov byvind +1: {fel} avvikande av {kod.size}", flush=True)
+            if fel > kod.size // 100:
+                print("Sverige: STICKPROVET STÄMMER INTE - medlemsordningen är inte som väntat. Sparar inte.")
+                import shutil; shutil.rmtree(dirn); return 1
+    for d in os.listdir(endir):
+        if d != T and os.path.isdir(os.path.join(endir, d)):
+            import shutil; shutil.rmtree(os.path.join(endir, d))
+    idx = {"dtg": T, "bas3": T if sub else gbas, "tim": not sub, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": SV["s"],
+           "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
+           "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vintersasong(T), "m0_saknas": sorted(m0_saknas),
+           "fran": G, "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
+           "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
+    with open(idxfil, "w", encoding="utf-8") as f: json.dump(idx, f, ensure_ascii=False)
+    print(f"Sverige {T} klart ur {G}: {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.0f} MB fran thredds, {hamtade} hämtade block, {kopierade} kopierade timmar")
+    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
+    return 0
+
+
+def varv_ens(ut):
+    endir = os.path.join(ut, "ens"); os.makedirs(endir, exist_ok=True)
+    idxfil = os.path.join(endir, "index.json")
+    def las():
+        try:
+            with open(idxfil, encoding="utf-8") as f: return json.load(f)
+        except Exception: return {}
+    gammal = las()
+    S = senaste_ens()
+    if not S: print("Sverige: ingen komplett ensemblekorning hittad."); return 0
+    params = dict(SV_PARAM); params.update(SV_VINTER if vintersasong(S) else {})
+    lika = lambda g: g.get("klar") and all(g.get(k) == SV[k] for k in SV_SPEGEL) and set(g.get("v", [])) == set(params) and g.get("lang") == SV_LANG \
+        and g.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")}
+    rv = 0
+    # 1) 3-timmarskörningen S (om översikten inte redan bygger på den)
+    gbas = gammal.get("bas3", gammal.get("dtg"))
+    if gammal.get("tim") and gbas and _dt(gbas) >= _dt(S) and lika(gammal):
+        print(f"Sverige: {S} finns redan (timöversikt {gammal['dtg']} bygger på den).")
+    elif gammal.get("tim") and lika(gammal) and 1 <= _timmar(gammal["dtg"], S) <= 6:
+        r = ens_steg(ut, endir, idxfil, gammal, S, params)
+        rv = ens_3h(ut, endir, idxfil, gammal, S) if r is None else r
+    else:
+        rv = ens_3h(ut, endir, idxfil, gammal, S)
+    if rv: return rv
+    # 2) timfil T nyare än det som finns
+    gammal = las()
+    if not lika(gammal) or gammal.get("m0_saknas"): return 0   # 3-timmarskörningen inte helt klar än - timmen tas nästa gång
+    T = senaste_tim(gammal["dtg"])
+    if not T: print("Sverige: ingen nyare timfil."); return 0
+    r = ens_steg(ut, endir, idxfil, gammal, T, params)
+    return 0 if r is None else r
 
 
 # NYTT 23/11 kvall: MARKTRYCK QFF for isobarerna (qff.js). HELA MEPS-omradet i 10 km (var 4:e ruta, 268 x 238) -
