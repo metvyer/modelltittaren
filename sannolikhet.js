@@ -20,6 +20,11 @@ function timOk() {
   const v = P.vOverride || (document.getElementById("pParam") || {}).value;
   return K ? K.delar.every(d => TIMFIL_V.has(d)) : TIMFIL_V.has(v);
 }
+// 9/12: förlängningen (10 km, var 3:e timme) i den förhämtade översikten. I en timkörning ligger den på
+// 3-timmarskörningens tider (t.ex. +38, +41 ... när timkörningen är 1 h nyare) - därför rest mod 3 mot förlängningens rutnät.
+function svLang() { if (typeof SVIDX === "undefined" || !SVIDX || !SVIDX.lang || !SVIDX.lang.tider.length) return null; const l = SVIDX.lang.tider;
+  return { L: Math.max(...SVIDX.tider.filter(t => !l.includes(t))), m: ((l[0] % 3) + 3) % 3 }; }
+const r3 = (t, m) => (((t - m) % 3) + 3) % 3;
 const treTim = dtg => dtgText(new Date(dtgDatum(dtg).getTime() - (+dtg.slice(9, 11) % 3) * 3600e3));   // närmast äldre 00/03/...
 // 9/12 (Jakob "Kör förhämtning"): alla fält går att välja i en timkörning. Det som inte finns i timfilen (sikt, molnbas,
 // moln i skikt, CAPE ...) läses ur närmast äldre 3-timmarskörning, tid + off - samma giltighetstid, samma medlemsordning
@@ -616,13 +621,13 @@ function periodTimmar() {
   const pa = PPARAM[$("pParam").value], dt = +$("pDt").value;
   // 3/12: i Favoriter finns +39..+60 bara var 3:e timme (förhämtad förlängning i 10 km)
   const favNu = (() => { try { return fav; } catch (e) { return false; } })();
-  const L = favNu && SVIDX && SVIDX.lang ? Math.min(...SVIDX.lang.tider) - 3 : Infinity, ok3 = t => t <= L || t % 3 === 0;
+  const LG = favNu ? svLang() : null, L = LG ? LG.L : Infinity, m3 = LG ? LG.m : 0, ok3 = t => t <= L || r3(t, m3) === 0;
   let fran = pa.agg === "summa" && a > 0 ? a - 1 : a;   // nederbord: summan = ack(b) - ack(a-1)
-  if (pa.agg === "summa" && !ok3(fran)) fran = Math.max(0, fran - (fran % 3));   // efter +36: närmaste 3-timmarstid före
-  if (pa.agg === "summa" && !ok3(b)) b = b - (b % 3);
+  if (pa.agg === "summa" && !ok3(fran)) fran = Math.max(0, fran - r3(fran, m3));   // efter +36: närmaste förlängningstid före
+  if (pa.agg === "summa" && !ok3(b)) b = b - r3(b, m3);
   let lista;
   if (pa.agg === "summa") lista = fran < b ? [fran, b] : [b];
-  else { lista = []; for (let t = a; t <= b; t++) if (t % dt === 0 && ok3(t)) lista.push(t); if (!lista.length) lista = [a]; }
+  else { lista = []; for (let t = a; t <= b; t++) if ((t % dt === 0 || t > L) && ok3(t)) lista.push(t); if (!lista.length) lista = [a]; }
   return { a, b, fran, lista, dt };
 }
 // NYTT 19/11 kvall - FASTA BLOCK (delad cache i mellanservern):
@@ -1248,7 +1253,7 @@ function sumVal(h) {
   } else if (h === "nu") { a = Math.min(nu + 1, max); if (b < a) b = Math.min(max, a + 5); }
   else { const L = +h; if (a === b && L > 1) b = Math.min(max, a + L - 1); a = Math.max(L > 1 ? 1 : 0, b - L + 1); if (L > 1 && b - a + 1 < L) b = Math.min(max, a + L - 1); if ($("pSteg").value === "per") $("pSteg").value = "1"; }
   // efter +36 i Favoriter: slut och start (a-1) på 3-timmarstider, så att längden blir den valda
-  if (fav && SVIDX && SVIDX.lang) { const G = Math.min(...SVIDX.lang.tider) - 3; if (b > G && b % 3) b -= b % 3; if (a - 1 > G && (a - 1) % 3) a -= (a - 1) % 3; }
+  if (fav && svLang()) { const { L: G, m } = svLang(); if (b > G && r3(b, m)) b -= r3(b, m); if (a - 1 > G && r3(a - 1, m)) a -= r3(a - 1, m); }
   if (b < a) b = a;
   $("pFran").value = a; $("pTill").value = b; probVisa(); autoHamta();
 }
@@ -1294,8 +1299,8 @@ function tidslinjeTimme(ev) {
 }
 // 3/12: i Favoriter finns timmarna efter +36 bara var 3:e timme (förlängningen) - snäpp dit
 function favSnapp(t, r) {
-  if (!fav || !SVIDX || !SVIDX.lang) return t; const L = Math.min(...SVIDX.lang.tider) - 3; if (t <= L || t % 3 === 0) return t;
-  return r > 0 ? t + (3 - t % 3) : r < 0 ? t - t % 3 : Math.round(t / 3) * 3;
+  const LG = fav ? svLang() : null; if (!LG) return t; const { L, m } = LG, q = r3(t, m); if (t <= L || q === 0) return t;
+  return r > 0 ? t + (3 - q) : r < 0 ? t - q : (q === 1 ? t - 1 : t + 1);
 }
 function tidslinjeSatt(a, b, klar) {
   if (b < a) [a, b] = [b, a]; a = favSnapp(a, 0); b = favSnapp(b, 0); if (+$("pFran").value === a && +$("pTill").value === b && !klar) return;
@@ -2192,8 +2197,8 @@ function favStall2(idx) {
 // finns en nyare körning hos met.no än den förhämtade? Fråga högst var 10:e minut, svar inom 12 s per körning.
 async function favKollaThredds(tvinga) {
   if (!fav || !SVIDX || (!tvinga && Date.now() - FAVNY.kontroll < 600e3)) return; FAVNY.kontroll = Date.now();
-  const bas = dtgDatum(SVIDX.dtg).getTime(), d = new Date(); d.setUTCMinutes(0, 0, 0); d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
-  let ny = null; for (let t = d.getTime(); t > bas; t -= 3 * 3600e3) { const c = dtgText(new Date(t)); try { if (await ensFinns(c)) { ny = c; break; } } catch (e) {} }
+  const bas = dtgDatum(SVIDX.dtg).getTime(), d = new Date(); d.setUTCMinutes(0, 0, 0);   // 9/12: timkörningar - kolla varje timme
+  let ny = null; for (let t = d.getTime(); t > bas; t -= 3600e3) { const c = dtgText(new Date(t)); try { if (await ensFinns(c)) { ny = c; break; } } catch (e) {} }
   favNyRad(ny);
 }
 function favNyRad(ny) {
@@ -2381,8 +2386,8 @@ function bytLage(nytt) {
   const flytta = r => { const a = Math.min(+$("pFran").value, +$("pTill").value), L = Math.abs(+$("pTill").value - +$("pFran").value),
     sv = $("pSteg").value, steg = sv === "per" ? Math.max(1, L) : +sv;
     // 5/12: summa (nederbörd/snö) efter +36 i Favoriter - flytta slutet till nästa 3-timmarstid och behåll längden
-    if (PPARAM[$("pParam").value].agg === "summa" && fav && SVIDX && SVIDX.lang && L > 0) { const G = Math.min(...SVIDX.lang.tider) - 3; let nb = a + L + r * steg;
-      if (nb > G && nb % 3) nb = r > 0 ? nb + 3 - nb % 3 : nb - nb % 3; let nf = nb - L; if (nf - 1 > G && (nf - 1) % 3) nf -= (nf - 1) % 3;
+    if (PPARAM[$("pParam").value].agg === "summa" && fav && svLang() && L > 0) { const { L: G, m } = svLang(); let nb = a + L + r * steg;
+      if (nb > G && r3(nb, m)) nb = r > 0 ? nb + 3 - r3(nb, m) : nb - r3(nb, m); let nf = nb - L; if (nf - 1 > G && r3(nf - 1, m)) nf -= r3(nf - 1, m);
       if (nf < 0 || nb > ENS_TIDER - 1) return; $("pFran").value = nf; $("pTill").value = nb; probVisa(); autoHamta(); return; }
     const na = favSnapp(a + r * steg, r);
     if (na < 0 || na + L > ENS_TIDER - 1) return; $("pFran").value = na; $("pTill").value = na + L; probVisa(); autoHamta(); };
@@ -2490,7 +2495,7 @@ function frimSteg(r) {
   const ofs = Math.round((dtgDatum(P.dtg) - dtgDatum(FRIM.dtg)) / 3600e3);   // FRIM.dtg kan vara en äldre körning (läge 2)
   let t = FRIM.t === null ? FRIM.S.b + ofs : FRIM.t;   // första steget utgår från periodens slut
   const st = (x) => (x >= 36 ? 3 : 1);
-  t = r > 0 ? t + st(t) : t - st(t - 1); if (r > 0 && t > 36 && t % 3) t += 3 - (t % 3);
+  t = r > 0 ? t + st(t) : t - st(t - 1); { const LG = svLang(); if (LG && FRIM.dtg === SVIDX.dtg && t > LG.L && r3(t, LG.m)) t = r > 0 ? t + 3 - r3(t, LG.m) : t - r3(t, LG.m); }
   t = Math.max(0, Math.min(ENS_TIDER - 1, t)); FRIM.t = t; frimRita();
 }
 // fältets koder vid timme t (och t-1 för summor) för körningen dtg: minnet -> förhämtat -> met.no (bara aktuell körning)

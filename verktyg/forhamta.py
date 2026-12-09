@@ -797,6 +797,8 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
     y0, y1, x0, x1 = SV["y0"], SV["y1"], SV["x0"], SV["x1"]
     gdir = os.path.join(endir, G); dirn = os.path.join(endir, T); os.makedirs(dirn, exist_ok=True)
     glang = set(gammal.get("lang", {}).get("tider", [])) if gammal.get("lang") else set()
+    off3 = 0 if sub else _timmar(gbas, T)
+    lang_tider = [t - off3 for t in SV_LANG["tider"]]   # timkörning: 3-timmarskörningens förlängningstider
     m0_saknas = set(); hamtade = 0; kopierade = 0
     for v, pa in params.items():
         s_ = pa.get("s", SV["s"]); b16 = pa.get("bitar") == 16; sakn = 65535 if b16 else 255
@@ -806,18 +808,27 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
         if sub: fil, off, kor = ENS_FILN(T), 0, T
         elif v in TIM_V: fil, off, kor = TIM_FILN(T), 0, T
         else: fil, off, kor = ENS_FILN(gbas), _timmar(gbas, T), gbas
+        def gor_plan(Lold, Lnew, ny_):
+            """plan per index: varifrån kommer index j (0-29)? ("G", j_i_G) eller ("F", j)"""
+            pl = {}
+            for i in range(ENS_NYA):
+                rO, rN = _senaste_kor(i, Lold), _senaste_kor(i, Lnew)
+                if rO == rN: pl[i] = ("G", i); pl[ENS_NYA + i] = ("G", ENS_NYA + i)
+                elif rN - 3 == rO: pl[i] = ("F", i); pl[ENS_NYA + i] = ("G", i)
+                else: pl[i] = ("F", i); pl[ENS_NYA + i] = ("F", ENS_NYA + i)
+            if pa.get("bara_m0"): pl = {j: (("G", j) if not ny_ else ("F", j)) for j in range(ENS_MEDL)}
+            return pl
         Lold = G if (not gammal.get("tim") or v in TIM_V) else gbas
-        Lnew = T if nytt else Lold
-        # plan per index: varifrån kommer index j (0-29)? ("G", j_i_G) eller ("F", j)
-        plan = {}
-        for i in range(ENS_NYA):
-            rO, rN = _senaste_kor(i, Lold), _senaste_kor(i, Lnew)
-            if rO == rN: plan[i] = ("G", i); plan[ENS_NYA + i] = ("G", ENS_NYA + i)
-            elif rN - 3 == rO: plan[i] = ("F", i); plan[ENS_NYA + i] = ("G", i)
-            else: plan[i] = ("F", i); plan[ENS_NYA + i] = ("F", ENS_NYA + i)
-        if pa.get("bara_m0"): plan = {j: (("G", j) if not nytt else ("F", j)) for j in range(ENS_MEDL)}
-        hamtas = sorted(j for j, (a, _) in plan.items() if a == "F")
-        for del_, tider in (("kort", SV_TIDER), ("lang", SV_LANG["tider"])):
+        plan_kort = gor_plan(Lold, T if nytt else Lold, nytt)
+        # 9/12 (Jakob: avlasta): förlängningen +39..+60 uppdateras bara var 3:e timme. I en timkörning kopieras den
+        # oförändrad (alla fält, 3-timmarskörningens medlemsordning) och ligger på 3-timmarskörningens tider (lang_tider).
+        Lold_l = gbas if gammal.get("tim") else G
+        plan_lang = gor_plan(Lold_l, T if sub else Lold_l, sub)
+        hamtas = sorted(j for j, (a, _) in plan_kort.items() if a == "F")
+        for del_, tider in (("kort", SV_TIDER), ("lang", lang_tider)):
+            plan = plan_kort if del_ == "kort" else plan_lang
+            hamtas_d = sorted(j for j, (a, _) in plan.items() if a == "F")
+            fil_d, off_d, kor_d = (ENS_FILN(gbas), off3, gbas) if (del_ == "lang" and not sub) else (fil, off, kor)
             ss = s_ if del_ == "kort" else SV_LANG["s"]
             ny, nx = (y1 - y0) // ss + 1, (x1 - x0) // ss + 1; n = ny * nx; yx = f"[{y0}:{ss}:{y1}][{x0}:{ss}:{x1}]"
             koder = {t: np.full(ENS_MEDL * n, sakn, dtype=dt_) for t in tider}
@@ -833,9 +844,9 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                 if g is None: behov[t] = list(range(ENS_MEDL)); continue
                 for j, (a, jg) in plan.items():
                     if a == "G": koder[t][j * n:(j + 1) * n] = g[jg * n:(jg + 1) * n]
-                behov[t] = hamtas; kopierade += 1
+                behov[t] = hamtas_d; kopierade += 1
             # hämta: tider med samma behov i sammanhängande block (högst 13 tider per anrop)
-            tlista = [t for t in tider if behov[t] and t + off <= 61]
+            tlista = [t for t in tider if behov[t] and t + off_d <= 61]
             block = []
             for t in tlista:
                 if block and tuple(behov[block[-1][-1]]) == tuple(behov[t]) and len(block[-1]) < 13 and t - block[-1][-1] == (1 if del_ == "kort" else 3): block[-1].append(t)
@@ -844,7 +855,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                 st = 1 if del_ == "kort" else 3; ta, tb = bl[0], bl[-1]; nt = len(bl); idx_ = behov[ta]
                 if pa.get("bara_m0"):
                     if 0 not in idx_: continue
-                    vals = hamta_bin(BAS + FIL(kor) + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0]{yx}"), nt * n) if antal_tider(kor) > tb + off else None
+                    vals = hamta_bin(BAS + FIL(kor_d) + ".dods?" + enc(f"{pa['var']}[{ta + off_d}:{st}:{tb + off_d}][0]{yx}"), nt * n) if antal_tider(kor_d) > tb + off_d else None
                     if vals is None: m0_saknas.add(v); continue
                     kod = _koda_np(pa, vals)
                     for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
@@ -855,7 +866,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                     grp.append((ma, mb))
                 for ma, mb in grp:
                     nm = mb - ma + 1
-                    vals = hamta_bin(BAS + fil + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0][{ma}:{mb}]{yx}"), nt * nm * n)
+                    vals = hamta_bin(BAS + fil_d + ".dods?" + enc(f"{pa['var']}[{ta + off_d}:{st}:{tb + off_d}][0][{ma}:{mb}]{yx}"), nt * nm * n)
                     if vals is None:
                         print(f"  {v} +{ta}..+{tb} medl {ma}-{mb}: misslyckades - avbryter {T} (översikten {G} ligger kvar, nästa körning provar igen)")
                         import shutil; shutil.rmtree(dirn, ignore_errors=True); return 0 if not sub else 1   # 9/12: en timme som misslyckas får inte stoppa resten av förhämtningen
@@ -864,7 +875,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                     hamtade += 1
                 # medlem 0:s sikt/molnbas saknas i ensemblefilerna -> det-filen för samma körning
                 if v in ("sikt", "bas") and 0 in idx_:
-                    vals = hamta_bin(BAS + FIL(kor) + ".dods?" + enc(f"{pa['var']}[{ta + off}:{st}:{tb + off}][0]{yx}"), nt * n) if antal_tider(kor) > tb + off else None
+                    vals = hamta_bin(BAS + FIL(kor_d) + ".dods?" + enc(f"{pa['var']}[{ta + off_d}:{st}:{tb + off_d}][0]{yx}"), nt * n) if antal_tider(kor_d) > tb + off_d else None
                     if vals is None: m0_saknas.add(v)
                     else:
                         kod = _koda_np(pa, vals)
@@ -889,7 +900,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
         if d != T and os.path.isdir(os.path.join(endir, d)):
             import shutil; shutil.rmtree(os.path.join(endir, d))
     idx = {"dtg": T, "bas3": T if sub else gbas, "tim": not sub, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": SV["s"],
-           "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
+           "tider": SV_TIDER + lang_tider, "lang": {"tider": lang_tider, "s": SV_LANG["s"]}, "v": list(params),
            "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vintersasong(T), "m0_saknas": sorted(m0_saknas),
            "fran": G, "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
@@ -910,7 +921,7 @@ def varv_ens(ut):
     S = senaste_ens()
     if not S: print("Sverige: ingen komplett ensemblekorning hittad."); return 0
     params = dict(SV_PARAM); params.update(SV_VINTER if vintersasong(S) else {})
-    lika = lambda g: g.get("klar") and all(g.get(k) == SV[k] for k in SV_SPEGEL) and set(g.get("v", [])) == set(params) and g.get("lang") == SV_LANG \
+    lika = lambda g: g.get("klar") and all(g.get(k) == SV[k] for k in SV_SPEGEL) and set(g.get("v", [])) == set(params) and (g.get("lang") or {}).get("s") == SV_LANG["s"] \
         and g.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")}
     rv = 0
     # 1) 3-timmarskörningen S (om översikten inte redan bygger på den)
