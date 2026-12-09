@@ -231,7 +231,7 @@ function klPanel() {
     { const rd = new Date(S.ref || 0); h += "<br><span class='dim'>körning " + ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][rd.getUTCDay()] + " " + String(rd.getUTCHours()).padStart(2, "0") + "Z</span>"; }   // 9/12: vilken körning klustret bygger på
     h += "<br><span class='dim'>" + KLU_F[n.F.nr] + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(n.F.silhuett) + "</span></div>";
     h += n.F.k === 1 ? "<button class='klKort" + (egen ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='0'><b>En huvudutveckling</b><br><span class='dim'>inga tydliga grupper</span></button>" :
-      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span>" +
+      n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span><br><span class='dim' title='Representanten = medlemmen närmast klustrets mitt; det är den som ritas som isobarer'>★ " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span>" +
         (klBas(s) === "alla" ? "<br>" + Object.entries(c.per_modell).map(([m, k]) => kluNamn(m) + " " + k).join(", ") : "") + "</button>").join("");
     h += "</div>";
   }
@@ -445,7 +445,7 @@ async function klRita(g) {
     g.appendChild(el("text", { x: X, y: Y, class: "brisHL", "font-size": fs, "font-weight": 800, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 7, "paint-order": "stroke" }, h.typ));
     g.appendChild(el("text", { x: X, y: Y + fs * 0.78, class: "brisHLv", "font-size": fs * 0.4, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", fill: fa, stroke: "#fff", "stroke-width": fs / 14, "paint-order": "stroke" }, String(Math.round(h.v)))); }
   const st = KLU.idx.set[KLU.set], kk = F.kluster[KLU.val] || F.kluster[0], bok = "ABCDE";
-  $("kartTidBris").textContent = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
+  $("kartTidBris").textContent = (F.k === 1 ? "Huvudutveckling" : "Kluster " + bok[KLU.val] + " " + Math.round(kk.andel * 100) + " %") + " · ★ " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " · " + KLU_SET[KLU.set].replace("Bara ", "").toLowerCase() + (z5 ? " · isohypser dam" : "") + " · " + brisTidTxt({ ref: st.ref }, F.tider[t]);
   $("brisStatus").textContent = "Kluster " + KLU_F[F.nr] + ": isobarerna = " + kluNamn(kk.rep[0]) + " medlem " + kk.rep[1] + " (representanten, närmast klustrets mitt – inte ett medel)";
 }
 
