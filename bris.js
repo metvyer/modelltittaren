@@ -232,7 +232,9 @@ function klPanel() {
     h += "<br><span class='dim'>" + KLU_F[n.F.nr] + (n.d ? " · " + (n.F.tider[n.i] > T ? "+" : "−") + Math.round(n.d / 3600e3) + " h" : "") + " · silh. " + sil(n.F.silhuett) + "</span></div>";
     h += n.F.k === 1 ? "<button class='klKort" + (egen ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='0'><b>En huvudutveckling</b><br><span class='dim'>inga tydliga grupper</span></button>" :
       n.F.kluster.map((c, j) => "<button class='klKort" + (egen && j === KLU.val ? " vald" : "") + "' data-s='" + s + "' data-f='" + n.F.nr + "' data-i='" + n.i + "' data-j='" + j + "' style='border-left:6px solid " + KLF[j] + "'><b><span style='color:" + KLF[j] + "'>●</span> " + bok[j] + " · " + Math.round(c.andel * 100) + " %</b> <span class='dim'>(" + c.n + ")</span><br><span class='dim' title='Representanten = medlemmen närmast klustrets mitt; det är den som ritas som isobarer'>★ " + kluNamn(c.rep[0]) + " medlem " + c.rep[1] + "</span>" +
-        (klBas(s) === "alla" ? "<br>" + Object.entries(c.per_modell).map(([m, k]) => kluNamn(m) + " " + k).join(", ") : "") + "</button>").join("");
+        // 9/12 (Jakob): flera modeller - hur många av varje modells medlemmar som hamnat i klustret (antal av modellens totalt)
+        (klBas(s) === "alla" ? "<br><span class='klPerModell'>" + Object.entries(c.per_modell).map(([m, k]) => { const tot = n.F.kluster.reduce((a, x) => a + ((x.per_modell || {})[m] || 0), 0);
+          return "<b>" + kluNamn(m) + "</b> " + k + "/" + tot + " (" + Math.round(k / Math.max(1, tot) * 100) + " %)"; }).join(" · ") + "</span>" : "") + "</button>").join("");
     h += "</div>";
   }
   ruta.innerHTML = h;
