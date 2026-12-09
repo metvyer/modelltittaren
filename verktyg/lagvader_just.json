@@ -131,6 +131,7 @@
    "motivering": "Dimman kring Kuusamo–Salla–Kemijärvi tätnar: Kuusamo 07:50Z FZFG 450 m VV001, Kemijärvi 300 m, Salla 1400 m"
   }
  ],
+ "2026-12-09T10Z": [],
  "2026-12-09T12Z": [
   {
    "fran": "2026-12-09T12Z",
@@ -162,7 +163,7 @@
      24.5
     ]
    ],
-   "motivering": "Dimman vid Oulu har legat hela natten i svag vind (07:50Z 1100 m VV002, hamnen 2240 m) och ingen front når dit före kvällen – i mörker räcker < 5000 m"
+   "motivering": "Dimman/stratus vid Oulu ligger kvar i svag vind (09:20Z 3200 m BR OVC002, hamnen 1500 m) och snöfronten når dit först mot kvällen – i mörker räcker < 5000 m"
   }
  ]
 }
