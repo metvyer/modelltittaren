@@ -75,6 +75,8 @@ function brisPagar() {
 // ---------- panelen ----------
 function brisLage() {
   const pa = brisPa(); document.body.classList.toggle("bris", pa);
+  // 9/12 (Jakob): förhämtade platser döljs i klustervyn - rita om markörerna när Bris-läget slås på/av (t.ex. byte av Modell)
+  if (typeof ritaMarkorer === "function" && BRI.mkPa !== (pa && KLU.pa)) { BRI.mkPa = pa && KLU.pa; setTimeout(ritaMarkorer, 0); }
   const bp = $("brisPanel"); if (bp) bp.hidden = !pa; const kt = $("kartTidBris"); if (kt) kt.hidden = !pa;
   if (!pa) { const g = $("kBris"); if (g) g.textContent = ""; const gl = $("kBrisL"); if (gl) gl.textContent = ""; LT.nyck = ""; BRI.nyckel = ""; clearTimeout(BRI.poll); BRI.poll = null; return; }
   const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning";
