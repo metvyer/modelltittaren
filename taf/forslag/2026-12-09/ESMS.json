@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-09",
+ "utfardad": "090500Z",
+ "korning": "20261209T00Z",
+ "taf": "TAF ESMS 090500Z 0906/0915 15005KT 0300 FZFG VV002 TEMPO 0906/0909 0800 BCFG BKN002 BECMG 0908/0910 16008KT 3000 BR BKN005 BECMG 0910/0912 2500 -RA BR OVC004 TEMPO 0912/0915 1200 RA BR BKN002",
+ "motivering": "Sturup har sedan midnatt underkyld dimma med sikt 150–900 m och VV002–004, men dimman är fläckvis (BCFG, RVR ibland P2000) och VVIS runt flygplatsen visar allt från 150 m till 20 km. Ensemblen fångar inte dimman alls (medelsikten 06Z ca 800 m, men bara ca 25 % under 800 m och dessutom något för varm: +0,5 mot observerade −1). Jag lägger därför grundläget på 0300 FZFG VV002 utifrån observationerna och en TEMPO 0800 BCFG för de perioder då dimman glesnar. När sydostvinden ökar till omkring 8 kt och molnen från fronten i väster når Skåne bör dimman lätta till låga stratusmoln kring 08–10Z; där skriver jag BKN005 och 3000 BR, alltså nedre gränsen i intervallen 500–999 ft och 3000–4999 m. Radarn visar regnområdet över Västkusten och Själland på väg österut, och ensemblen ger 50–90 % sannolikhet för nederbörd från 10–12Z, med molnbas som sjunker till 300–400 ft (median) och sikt kring 2500 m i regn och dis. Den lägre delen av spridningen (bas under 200 ft för nästan hälften av grannrutorna, sikt under 1500 m för 20–45 %) läggs som TEMPO 1200 RA BR BKN002 från 12Z. Största osäkerheten är när dimman verkligen lättar, och hur lågt molnbasen går i regnet: 200 ft och 400 ft ligger i olika AMD-intervall, och här ligger ensemblen precis på gränsen. Regnets början kan också inledningsvis falla som underkylt om marken är kall, men temperaturen väntas stiga över 0 innan regnet når fram."
+}

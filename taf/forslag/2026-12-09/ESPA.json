@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax",
+ "datum": "2026-12-09",
+ "utfardad": "090500Z",
+ "korning": "20261209T00Z",
+ "taf": "TAF ESPA 090500Z 0906/0915 33003KT 9999 FEW030 BECMG 0909/0911 18007KT SCT020 BECMG 0913/0915 18012KT PROB30 0910/0915 BKN010",
+ "motivering": "Luleå har klart väder, svag nordvästlig vind och −6 grader enligt METAR, SMHI och VVIS, och satellitbilden visar molnfritt över kustlandet medan det finns låga moln längre österut över Bottenviken och Finland. Ensemblen lägger redan från 06Z in låga moln med bas kring 1000–1700 ft, vilket alltså är för molnigt jämfört med läget nu, så jag nedtonar molnen till FEW030 i grundläget. Under dagen vrider vinden till syd och ökar, enligt ensemblen till 6–9 kt vid 11–12Z och 11–13 kt vid 14–15Z (byar upp mot 20–25 kt i övre delen av spridningen); eftersom ökningen från cirka 3 kt till 12 kt når ändringskriteriet på 10 kt har jag delat upp den i två BECMG. Med sydlig vind ökar risken att moln från havet förs in, och ensemblen ger 15–28 % för molnbas under 1500 ft och omkring 15 % under 1000 ft, med ännu högre siffror i grannrutorna. Det täcks av PROB30 BKN010, där 1000 ft valts som nedre gräns i intervallet 1000–1499 ft. Största osäkerheten är om de låga molnen kommer in alls, eftersom modellen redan nu felar åt det molniga hållet."
+}
