@@ -3552,6 +3552,8 @@ function banorFor(icao, lat, lon) {
 }
 const banText = (icao, lat, lon) => { const b = banorFor(icao, lat, lon); return b.length ? "\nBanor: " + b.map(x => x.namn + " (" + String(Math.round(x.sann)).padStart(3, "0") + "°" + (x.m ? "≈" : "") + ")").join(", ") : ""; };
 let visaFlyg = lasa("mt:visaFlyg") !== "nej";
+// 9/12 (Jakob): i klustervyn är flygplatsprickarna släckta varje gång man går in; knappen tänder dem för stunden
+let klFlyg = false, klVyForr = false;
 let vb = { x: 0, y: 0, w: KX, h: KY };
 const tillKarta = (lat, lon) => { const f = rutaF(lat, lon); return { x: f.fx, y: KY - 1 - f.fy }; };
 function egna() { try { return JSON.parse(lasa("mt:egna") || "[]"); } catch (e) { return []; } }
@@ -3600,6 +3602,8 @@ function ritaMarkorer() {
   const dtg = M ? M.dtg : lasa("mt:senast"), STAT = ["ej hämtad", "påbörjad", "hämtad"];
   // 9/12 (Jakob): i klustervyn (Bris/AIFS/IFS) visas inte de förhämtade platserna
   const klVy = typeof brisPa === "function" && typeof KLU !== "undefined" && brisPa() && KLU.pa;
+  if (klVy && !klVyForr) klFlyg = false; klVyForr = klVy;
+  const flygNu = klVy ? klFlyg : visaFlyg; if ($("visaFlyg")) $("visaFlyg").setAttribute("aria-pressed", String(flygNu));
   const lista = klVy ? [] : PUNKTER.map((p, i) => ({ id: "p" + i, namn: p[0] + " " + p[1], kort: p[1], lat: p[2], lon: p[3], fp: true }));
   egna().forEach((e, i) => lista.push({ id: "e" + i, namn: "Egen punkt " + e[0].toFixed(3) + ", " + e[1].toFixed(3), lat: e[0], lon: e[1] }));
   // NYTT 20/11: banorna som streck (under markorerna) nar man zoomat in
@@ -3623,7 +3627,7 @@ function ritaMarkorer() {
   const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   // 7/12 (Jakob): i TAF-fliken får standardflygplatserna (PUNKTER) samma vanliga prick som alla andra flygplatser
   const egnaICAO = obsL || tafL ? new Set() : new Set(PUNKTER.map(p => p[1])), smaOK = vb.w < SMA_FALT_BREDD;
-  if (visaFlyg) FLYG.forEach((f, i) => {
+  if (flygNu) FLYG.forEach((f, i) => {
     if (egnaICAO.has(f[0]) || (f[4] === 0 && !smaOK)) return;
     const k = tillKarta(f[2], f[3]); if (k.x < vb.x || k.x > vb.x + vb.w || k.y < vb.y || k.y > vb.y + vb.h) return;
     const r = ruta(f[2], f[3]); if (!r) return;
@@ -3635,7 +3639,7 @@ function ritaMarkorer() {
     g.appendChild(m);
   });
   // NYTT 21/11: TAF-fliken - aven flygplatserna utanfor MEPS-rutan (flygplatser_europa.json, bara ICAO-falt)
-  if (visaFlyg && (lage === "taf" || lage === "sat" || lage === "rad") && typeof FLYG_EU !== "undefined" && FLYG_EU.length) {
+  if (flygNu && (lage === "taf" || lage === "sat" || lage === "rad") && typeof FLYG_EU !== "undefined" && FLYG_EU.length) {
     const harF = new Set(FLYG.map(f => f[0]));
     FLYG_EU.forEach((f, i) => {
       if (harF.has(f[0]) || egnaICAO.has(f[0]) || (f[4] === 0 && !smaOK)) return;
@@ -3740,7 +3744,7 @@ function startaKarta() {
     if (lage === "sat" && KARTA_EU) { const G = KARTA_EU, a = kartAspekt(), w = Math.max(G.x1 - G.x0, (G.y1 - G.y0) / a); satVb((G.x0 + G.x1) / 2 - w / 2, (G.y0 + G.y1) / 2 - w * a / 2, w); return; }   // 25/11: Hela = Europa, zooma ut for Afrika
     satVb(0, 0, 1e9); });
   $("visaFlyg").setAttribute("aria-pressed", String(visaFlyg));
-  $("visaFlyg").addEventListener("click", e => { visaFlyg = !visaFlyg; lagra("mt:visaFlyg", visaFlyg ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaFlyg)); ritaMarkorer(); });
+  $("visaFlyg").addEventListener("click", e => { if (klVyForr) { klFlyg = !klFlyg; ritaMarkorer(); return; } visaFlyg = !visaFlyg; lagra("mt:visaFlyg", visaFlyg ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaFlyg)); ritaMarkorer(); });
   let skift = false;
   const friKlass = () => { svg.classList.toggle("fri", friPunkt || skift); if (friPunkt || skift) $("kTips").hidden = true; };
   // forklaring nar man hovrar over knappen Fri punkt
