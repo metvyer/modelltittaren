@@ -446,7 +446,7 @@ SV_PARAM = {
     "bas": {"var": "cloud_base_altitude", "konv": lambda v: v * FOT,
             "tabell": _trapp([[0, 200, 10], [250, 1000, 50], [1100, 5000, 100], [5500, 20000, 500], [25000, 25000, 1]])},
     # 25/11 (Jakob): nederbord ARET OM (forut bara i vintergruppen) - 5 km, ackumulerad summa i 16 bitar (0,1 mm)
-    "nb": {"var": "precipitation_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.1, "bitar": 16, "s": 2},
+    "nb": {"var": "precipitation_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.01, "bitar": 16, "s": 2},   # 10/12: 0,01 mm (0,1 gav rutmönster i summor)
     # 2/12 (Jakob): MEPS nederbördstyp som kod 0-7 (255 = ingen nederbörd), 5 km. Sidan gör om till regn/snöblandat/snö/underkylt.
     # 3/12: precipitation_type finns INTE i ensemblefilerna (lagged) - bara i det-filen -> bara medlem 0 (övriga 255).
     #       Det fick hela förhämtningen att avbrytas (svar 400) från 2/12 kväll till 3/12 fm.
@@ -460,11 +460,26 @@ SV_PARAM = {
 # Nederbord/snofall ackumulerat (summa) i 16 bitar (0,1 mm, little-endian, 65535 = saknas) - som PPARAM i sannolikhet.js.
 SV_VINTER = {
     # 23/11 em: nederbord och snofall i 5 km (s = 2) - skurar/snobyar syns battre. Lagras i R2.
-    "sno": {"var": "snowfall_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.1, "bitar": 16, "s": 2},
+    "sno": {"var": "snowfall_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.01, "bitar": 16, "s": 2},   # 10/12: 0,01 mm
     "t0": {"var": "air_temperature_0m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
     "t2": {"var": "air_temperature_2m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
     "rh": {"var": "relative_humidity_2m", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 4},
 }
+
+
+# 10/12 (Jakob "Kör", konstigt snöfall): ackumulerade fält lagras i 0,01 mm i stället för 0,1 mm. Summan i en period
+# = ack(slut) - ack(start); med 0,1 mm kunde den bli fel med 0,1 mm, och vid små mängder (snöfall 0,05-0,3 mm) gav det
+# rutmönster mellan klasserna. Indexet säger vilken upplösning filerna har ("vsteg"; saknas = 0,1 för 16-bitarsfält).
+# Gamla filer som återanvänds (förra körningen, timstegen) räknas om till den nya upplösningen (koder x 10).
+def vsteg(params): return {v: pa["steg"] for v, pa in params.items() if pa.get("bitar") == 16}
+def gsteg(g, v): return (g.get("vsteg") or {}).get(v, 0.1)
+def omkoda(a, fr, till):
+    """16-bitarskoder i upplösningen fr -> till (65535 = saknas står kvar)."""
+    import numpy as np
+    if abs(fr - till) < 1e-12: return a
+    f = fr / till; b = np.asarray(a, dtype=np.float64)
+    ut = np.where(b == 65535, 65535, np.clip(np.floor(b * f + 0.5), 0, 65534))
+    return ut.astype("<u2")
 
 
 def vintersasong(dtg):
@@ -581,7 +596,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
     return 0
 
 
-def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas):
+def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas, forra_steg=0.1):
     """3/12: +39..+60 var 3:e timme i 10 km för en parameter. Medlem 15-29 ur förra körningens filer vid t+3 om de finns."""
     import gzip
     import numpy as np
@@ -608,7 +623,10 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas):
         gf = os.path.join(endir, forra, f"{v}_{t + 3}.bin.gz") if forra else None
         if gf and os.path.exists(gf):
             with gzip.open(gf, "rb") as f: g = f.read()
-            if len(g) >= ENS_MEDL * n * dt_.itemsize: koders = np.frombuffer(g, dtype=dt_, count=ENS_NYA * n); koder[k][ENS_NYA * n:] = koders; continue
+            if len(g) >= ENS_MEDL * n * dt_.itemsize:
+                koders = np.frombuffer(g, dtype=dt_, count=ENS_NYA * n)
+                if b16: koders = omkoda(koders, forra_steg, pa["steg"])   # 10/12
+                koder[k][ENS_NYA * n:] = koders; continue
         saknas.append(k)
     if saknas:
         ka, kb = saknas[0], saknas[-1]
@@ -636,7 +654,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
         if gammal.get("m0_saknas"): return sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params)   # 30/11
         print(f"Sverige: {dtg} finns redan."); return 0
     # 3/12: körningen finns men utan förlängningen -> bara +39..+60 läggs till (inte hela körningen om)
-    if gammal.get("dtg") == dtg and gammal.get("klar") and not gammal.get("lang") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and os.path.isdir(os.path.join(endir, dtg)):
+    if gammal.get("dtg") == dtg and gammal.get("klar") and not gammal.get("lang") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and all(gsteg(gammal, v_) == pa_["steg"] for v_, pa_ in params.items() if pa_.get("bitar") == 16) and set(gammal.get("v", [])) == set(params) and os.path.isdir(os.path.join(endir, dtg)):
         t0 = time.time(); STAT["anrop"] = 0; STAT["byte"] = 0; m0 = set(gammal.get("m0_saknas", []))
         for v, pa in params.items():
             if not sv_lang(v, pa, dtg, os.path.join(endir, dtg), endir, None, m0): return 1
@@ -692,7 +710,9 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
                 if gf and os.path.exists(gf):
                     with gzip.open(gf, "rb") as f: g = f.read()
                     if len(g) >= ENS_MEDL * n * dt_.itemsize:
-                        koder[k][ENS_NYA * n:] = np.frombuffer(g, dtype=dt_, count=ENS_NYA * n); ateranvant += 1
+                        gk = np.frombuffer(g, dtype=dt_, count=ENS_NYA * n)
+                        if b16: gk = omkoda(gk, gsteg(gammal, v), pa["steg"])   # 10/12
+                        koder[k][ENS_NYA * n:] = gk; ateranvant += 1
                     else: saknas.append(k)
                 else: saknas.append(k)
             if saknas:
@@ -714,7 +734,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
                 with gzip.open(os.path.join(dirn, f"{v}_{a + k}.bin.gz"), "wb", compresslevel=6) as f: f.write(koder[k].tobytes())
             print(f"  {v} +{a}..+{b} klart ({time.time() - t0:.0f} s)", flush=True)
         # 3/12: förlängningen +39..+60 (var 3:e timme, 10 km)
-        if not sv_lang(v, pa, dtg, dirn, endir, forra if gammal.get("lang") == SV_LANG else None, m0_saknas): return 1
+        if not sv_lang(v, pa, dtg, dirn, endir, forra if gammal.get("lang") == SV_LANG else None, m0_saknas, gsteg(gammal, v)): return 1
         print(f"  {v} +{SV_LANG['tider'][0]}..+{SV_LANG['tider'][-1]} (10 km) klart ({time.time() - t0:.0f} s)", flush=True)
     # bara senaste korningen ligger kvar
     for d in os.listdir(endir):
@@ -722,7 +742,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
             import shutil; shutil.rmtree(os.path.join(endir, d))
     s_ = SV["s"]
     idx = {"dtg": dtg, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
-           "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vinter, "m0_saknas": sorted(m0_saknas),
+           "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vsteg": vsteg(params), "vinter": vinter, "m0_saknas": sorted(m0_saknas),
            "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     with open(idxfil, "w", encoding="utf-8") as f: json.dump(idx, f, ensure_ascii=False)
@@ -841,6 +861,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                 if gok:
                     with gzip.open(gf, "rb") as f: g = np.frombuffer(f.read(), dtype=dt_)
                     if len(g) < ENS_MEDL * n: g = None
+                    elif b16: g = omkoda(g, gsteg(gammal, v), pa["steg"])   # 10/12
                 if g is None: behov[t] = list(range(ENS_MEDL)); continue
                 for j, (a, jg) in plan.items():
                     if a == "G": koder[t][j * n:(j + 1) * n] = g[jg * n:(jg + 1) * n]
@@ -901,7 +922,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
             import shutil; shutil.rmtree(os.path.join(endir, d))
     idx = {"dtg": T, "bas3": T if sub else gbas, "tim": not sub, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": SV["s"],
            "tider": SV_TIDER + lang_tider, "lang": {"tider": lang_tider, "s": SV_LANG["s"]}, "v": list(params),
-           "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vinter": vintersasong(T), "m0_saknas": sorted(m0_saknas),
+           "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vsteg": vsteg(params), "vinter": vintersasong(T), "m0_saknas": sorted(m0_saknas),
            "fran": G, "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
     with open(idxfil, "w", encoding="utf-8") as f: json.dump(idx, f, ensure_ascii=False)

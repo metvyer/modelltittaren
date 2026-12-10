@@ -50,7 +50,7 @@ let ensFormat = "bin";                               // binart (.dods) forst, te
 const PPARAM = {
   // Lagring: heltal (kod) * steg i visningsenheten. 8 bitar for byvind (1 kt, 0-254), annars 16 bitar.
   by:   { namn: "Byvind", var: "wind_speed_of_gust", enhet: "kt", konv: v => v * KT, villkor: "≥", agg: "max", std: 32, snabb: [25, 27, 32, 35, 45, 50], bitar: 8, steg: 1 },
-  nb:   { namn: "Nederbörd, summa i perioden", var: "precipitation_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 5, snabb: [1, 5, 10, 20, 40], bitar: 16, steg: 0.1 },
+  nb:   { namn: "Nederbörd, summa i perioden", var: "precipitation_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 5, snabb: [1, 5, 10, 20, 40], bitar: 16, steg: 0.01 },
   sikt: { namn: "Sikt", var: "visibility_in_air", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 1500, snabb: [10000, 5000, 3000, 2000, 1500, 1000, 800, 500, 300, 100], bitar: 8,
           tabell: trappSkala([[0, 200, 10], [225, 500, 25], [550, 1000, 50], [1100, 5000, 100], [5200, 10000, 200], [11000, 75000, 1000]]) },
   bas:  { namn: "Molnbas", var: "cloud_base_altitude", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 1000, snabb: [1500, 1200, 1000, 500, 400, 300, 200, 100], bitar: 8,
@@ -78,7 +78,7 @@ const PPARAM = {
   // 20/11 kvall (test P): 0-gradersnivan finns BARA for medlem 0 i ensemblefilen - sidan visar da medlem 0 automatiskt
   noll:  { namn: "0-gradersnivå", baraM0: true, var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
            tabell: trappSkala([[0, 1000, 50], [1100, 5000, 100], [5500, 15000, 500], [16000, 20000, 1000]]) },
-  sno:   { namn: "Snöfall, summa i perioden (vatten)", var: "snowfall_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 2, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.1 },
+  sno:   { namn: "Snöfall, summa i perioden (vatten)", var: "snowfall_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 2, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.01 },
   // NYTT 20/11: medelvind 10 m (gitterriktad, m/s) - bara for riskpanelens sidvind, visas inte i parameterlistan
   u10:   { namn: "Vind 10 m (x)", var: "x_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 1, dold: true },
   v10:   { namn: "Vind 10 m (y)", var: "y_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 1, dold: true },
@@ -499,8 +499,18 @@ function minneSatt(k, arr) {
 }
 function minneHamta(k) { const a = P.data.get(k); if (a) { P.data.delete(k); P.data.set(k, a); } return a; }
 
+// 10/12 (Jakob "Kör", konstigt snöfall): nederbörd och snöfall lagras i 0,01 mm (förut 0,1 mm - summan ack(slut) -
+// ack(start) kunde bli fel med 0,1 mm och gav rutmönster vid små mängder). Sparat i gamla upplösningen tas bort en gång.
+const STEG_VER = 2, STEG_V = new Set(["nb", "sno"]);
+// förhämtade 16-bitarsfiler: indexets upplösning (vsteg, saknas = 0,1) -> PPARAM:s
+function svOmkoda(idx, v, d) {
+  const pa = PPARAM[v]; if (!pa || pa.bitar !== 16 || !d) return d;
+  const fr = (idx && idx.vsteg && idx.vsteg[v]) || 0.1, f = fr / pa.steg; if (Math.abs(f - 1) < 1e-9) return d;
+  const u = new Uint16Array(d.length); for (let i = 0; i < d.length; i++) u[i] = d[i] === 65535 ? 65535 : Math.min(65534, Math.round(d[i] * f)); return u;
+}
 async function laddaIndex() {
   P.index = (await DB.get("index")) || [];
+  if ((await DB.get("stegver")) !== STEG_VER) { for (const e of P.index.filter(x => STEG_V.has(x.v))) taBortE(e); await DB.put("index", P.index); await DB.put("stegver", STEG_VER); }
   await bestamLagerTak();
   await stadaLager(null);
 }
@@ -919,7 +929,7 @@ async function svFas(o, sakn) {
     const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
     let d0 = await svFil(o.dtg, KV, t, idx.bas, ["sikt", "bas", "ptyp"].includes(KV) ? ((idx.m0_saknas || []).includes(KV) ? "s" : "k") : ""); if (!d0) continue;
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
-    const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
+    const d = b16 ? svOmkoda(idx, KV, new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2))) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
     let arr = d;
     if (kt !== 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
@@ -1259,8 +1269,15 @@ async function beraknaOmrade(e, pa, a, b, fran, trosk, lista) {
   const agg = new Float32Array(ENS_MEDL * n).fill(pa.agg === "max" ? -Infinity : pa.agg === "min" ? Infinity : NaN);
   if (pa.agg === "summa") {
     if (!e.tider.includes(b) || (fran < b && !e.tider.includes(fran))) return null;
-    const ab = await timData(o, b), aa = fran < b ? await timData(o, fran) : null; if (!ab) return null;
+    const ab = await timData(o, b); let aa = fran < b ? await timData(o, fran) : null; if (!ab) return null;
     const ms = SAKN[pa.bitar];
+    // 10/12: slutet i förlängningen (10 km, varje värde fyller 2x2 rutor) men starten i 5 km -> starten tas i samma
+    // punkter som förlängningen (övre vänstra rutan i varje 2x2-block), annars blir skillnaden brus mellan upplösningarna
+    const L = typeof SVIDX !== "undefined" && SVIDX && SVIDX.lang && SVIDX.dtg === e.dtg ? SVIDX.lang : null;
+    if (aa && L && L.tider.includes(b) && !L.tider.includes(fran) && L.s > e.s && L.s % e.s === 0 && e.y0 === SVIDX.y0 && e.x0 === SVIDX.x0) {
+      const k = L.s / e.s, a2 = new aa.constructor(aa.length);
+      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < o.ny; y++) { const yy = y - y % k; for (let x = 0; x < o.nx; x++) a2[(m * o.ny + y) * o.nx + x] = aa[(m * o.ny + yy) * o.nx + x - x % k]; }
+      aa = a2; }
     for (let i = 0; i < agg.length; i++) { if (ab[i] === ms || (aa && aa[i] === ms)) continue;
       agg[i] = Math.max(0, ab[i] - (aa ? aa[i] : 0)) * pa.steg; }   // ackumulerat: slut minus start
   } else {

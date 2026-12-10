@@ -116,9 +116,11 @@ async function smhiOmrade(o, K, niva) {
       }
     }
   } else {   // snv: snöfall som faller när medelvinden (10 m) är minst 7 m/s, summerat över 24 h
-    const W = 24, steg = Math.max(1, Math.round(W / dt)), mb = N * 2 * (steg + 1) / 1048576;
-    if (mb > VT_MAX_MB) { status("Snöfall + vind: för stort område för " + (dt === 1 ? "varje timme" : "var " + dt + ":e timme") + " (" + Math.round(mb) + " MB) – välj var 3:e timme, grövre upplösning eller mindre område.", "fel"); P.fragar = true; return null; }
-    const tider = smhiTimmar(K, "sno"), ps = PPARAM.sno, ms = SAKN[ps.bitar], mu = SAKN[PPARAM.u10.bitar];
+    // 10/12 (Jakob "Hämtning fail"): bara de kumulativa summor som behövs som fönsterstart (t - 24 för slutet t i
+    // perioden) sparas - en kort period behöver då bara några få i minnet, inte 25 timmar för hela rutan
+    const W = 24, tider0 = smhiTimmar(K, "sno"), behov = new Set(tider0.filter(t => t >= a).map(t => t - W)), mb = N * 2 * (behov.size + 2) / 1048576;
+    if (mb > VT_MAX_MB) { status("Snöfall + vind: för stort område för en så lång period (" + Math.round(mb) + " MB i minnet) – välj kortare period, grövre upplösning eller mindre område.", "fel"); P.fragar = true; return null; }
+    const tider = tider0, ps = PPARAM.sno, ms = SAKN[ps.bitar], mu = SAKN[PPARAM.u10.bitar];
     const Q = new Map();   // t -> kvalificerad ackumulerad snö (tiondels mm, Uint16)
     let fore = null, foreQ = null;
     for (const t of tider) {
@@ -132,7 +134,7 @@ async function smhiOmrade(o, K, niva) {
           if (sp >= VT_MEDELVIND) inc = Math.max(0, s[i] - fore[i]); }
         q[i] = Math.min(65535, foreQ[i] + inc);
       }
-      Q.set(t, q); fore = s; foreQ = q;
+      if (behov.has(t)) Q.set(t, q); fore = s; foreQ = q;
       for (const k of [...Q.keys()]) if (k < t - W) Q.delete(k);
       const kort = b - tider[0] < W;   // perioden kortare än 24 h -> hela perioden är fönstret
       if ((kort && t === b) || (!kort && t >= a && t - W >= tider[0] && Q.has(t - W))) {

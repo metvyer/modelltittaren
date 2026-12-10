@@ -41,7 +41,7 @@ async function pfUppdatera() {
   try {
     const lang = idx.lang && idx.lang.tider.includes(t), S = lang ? idx.lang.s : svS(idx, KV);
     const NY = Math.floor((idx.y1 - idx.y0) / S) + 1, NX = Math.floor((idx.x1 - idx.x0) / S) + 1, n = NY * NX, b16 = pa.bitar === 16, ms = SAKN[pa.bitar];
-    const las = async tt => { const d0 = await svFil(idx.dtg, KV, tt, idx.bas); if (!d0) return null; const d = b16 ? new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)) : d0; return d.length >= ENS_MEDL * n ? d : null; };
+    const las = async tt => { const d0 = await svFil(idx.dtg, KV, tt, idx.bas); if (!d0) return null; const d = b16 ? svOmkoda(idx, KV, new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2))) : d0; return d.length >= ENS_MEDL * n ? d : null; };   // 10/12: 0,01 mm
     const d = await las(t); if (!d) { tx.hidden = false; tx.textContent = "Kunde inte läsa det förhämtade fältet (+" + t + " h)."; return; }
     // nederbörd: mängden sedan förra tillgängliga timmen (1 h, efter +36 h 3 h)
     let dFore = null, tFore = null; if (v === "nb") { const i = tider.indexOf(t); if (i > 0) { tFore = tider[i - 1]; dFore = await las(tFore); } }
