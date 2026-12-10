@@ -492,11 +492,12 @@ function tafTabellTips(tab) {
 function tafRitaKarta() {
   const g = $("kTaf"); if (!g) return; g.textContent = ""; if (lage !== "taf") return;
   const rekt = $("karta").getBoundingClientRect(); if (!rekt.width) return;
-  const ppu = rekt.width / vb.w, px = v => v / ppu, A = tafAxel(), L = 110, H = 9, tim = L / A.n;
+  // 10/12 (Jakob "Kör"): Storlek (skjutreglaget, TAFS.skala) gäller linjalerna, tiderna och METAR-cirklarna; px0 = oskalat
+  const sk = Math.min(2, Math.max(0.6, +TAFS.skala || 1)), ppu = rekt.width / vb.w, px0 = v => v / ppu, px = v => v * sk / ppu, A = tafAxel(), L = 110, H = 9, tim = L / A.n;
   // 21/11: sokt flygplats - rod ring och kod i 15 s
   if (TAFS.markerad && Date.now() - TAFS.markerad.t < 15000) { const [, la, lo] = tafPlats(TAFS.markerad.icao); if (isFinite(la)) { const k = tillKarta(la, lo);
-    g.appendChild(el("circle", { cx: k.x, cy: k.y, r: px(14), fill: "none", stroke: "#dc2626", "stroke-width": px(3) }));
-    g.appendChild(el("text", { x: k.x, y: k.y + px(28), "font-size": px(12), "font-weight": 700, "text-anchor": "middle", fill: "#dc2626", stroke: "#fff", "stroke-width": px(3), "paint-order": "stroke" }, TAFS.markerad.icao)); } }
+    g.appendChild(el("circle", { cx: k.x, cy: k.y, r: px0(14), fill: "none", stroke: "#dc2626", "stroke-width": px0(3) }));
+    g.appendChild(el("text", { x: k.x, y: k.y + px0(28), "font-size": px0(12), "font-weight": 700, "text-anchor": "middle", fill: "#dc2626", stroke: "#fff", "stroke-width": px0(3), "paint-order": "stroke" }, TAFS.markerad.icao)); } }
   // 21/11: "Visa ICAO" - koden bredvid varje flygplats i bilden (inte de bevakade, de har egen etikett)
   if (TAFS.icao) {
     const gi = el("g", { "pointer-events": "none" }); g.appendChild(gi);
@@ -506,7 +507,7 @@ function tafRitaKarta() {
       if (sett.has(ic)) continue; sett.add(ic);
       if (TAFS.lista.includes(ic) || !isFinite(la)) continue; const k = tillKarta(la, lo);
       if (k.x < vb.x || k.x > vb.x + vb.w || k.y < vb.y || k.y > vb.y + vb.h) continue;
-      gi.appendChild(el("text", { x: k.x + px(5), y: k.y - px(4), "font-size": px(8.5), fill: "#374151", stroke: "#fff", "stroke-width": px(2), "paint-order": "stroke" }, ic));
+      gi.appendChild(el("text", { x: k.x + px0(5), y: k.y - px0(4), "font-size": px0(8.5), fill: "#374151", stroke: "#fff", "stroke-width": px0(2), "paint-order": "stroke" }, ic));
     }
   }
   // NYTT 21/11: linjalerna glider isar. Varje flygplats ritas i tabellens ordning; krockar dess linjal (eller etikett/tider)
@@ -517,7 +518,7 @@ function tafRitaKarta() {
   const gLinjer = el("g", { "pointer-events": "none" }), gd = el("g", {}); g.appendChild(gLinjer);
   const lagda = [];
   for (const ic of ordning) { const [, la, lo] = tafPlats(ic); if (!isFinite(la)) continue; const q = tillKarta(la, lo);
-    lagda.push({ x: q.x - px(4), y: q.y - px(4), w: px(8), h: px(8), prick: true, ic }); }
+    lagda.push({ x: q.x - px(4), y: q.y - px(4), w: px(8), h: px(8), prick: true, ic }); }   // skalas med Storlek
   // 21/11 kvall: mindre forsiktig - en krock raknas bara om lapparna verkligen tacker varandra
   // (minst 40 % av den lagsta hojden och minst 6 px pa bredden); prickar raknas bara om de ligger inne i rutan
   const krock = (a, b) => { const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
@@ -528,9 +529,9 @@ function tafRitaKarta() {
   // (upprepas tills inga krockar finns kvar), och en linjal som täcker en annan flygplats prick skjuts av pricken.
   // Utzoomat över Europa flyttas inget.
   const nya = [];
-  const placera = (gp, k, x0, y0, ic) => {
+  const placera = (gp, k, x0, y0, ic, prick) => {
     let bb; try { bb = gp.getBBox(); } catch (e) { return; } if (!bb || !bb.width) return;
-    const m = px(0.5); nya.push({ gp, k, x0, y0, ic, x: bb.x - m, y: bb.y - m, w: bb.width + 2 * m, h: bb.height + 2 * m, dy: 0 });
+    const m = px(0.5); nya.push({ gp, k, x0, y0, ic, prick, x: bb.x - m, y: bb.y - m, w: bb.width + 2 * m, h: bb.height + 2 * m, dy: 0 });
   };
   const knuffa = () => {
     if (!(vb.w <= KX * 1.1) || !nya.length) return;
@@ -551,19 +552,24 @@ function tafRitaKarta() {
       if (mest < px(0.3) && !medPrick) break;
     }
   };
+  // 10/12 (Jakob "Kör"): METAR-cirkeln följer en flyttad linjal och sitter framför den; flygplatsen får en liten
+  // svart prick och ett streckat streck upp/ned till cirkeln
   const ritaFlytt = () => { for (const a of nya) { const dy = a.dy; if (Math.abs(dy) < px(0.5)) continue;
     a.gp.setAttribute("transform", "translate(0," + dy + ")");
-    gLinjer.appendChild(el("line", { x1: a.k.x + px(4), y1: a.k.y, x2: a.x0 - px(1), y2: a.y0 + dy + px(H / 2), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) })); } };
+    if (a.prick) { a.prick.setAttribute("cy", a.k.y + dy);
+      gLinjer.appendChild(el("line", { x1: a.k.x, y1: a.k.y, x2: a.k.x, y2: a.k.y + dy - Math.sign(dy) * px(5.5), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) }));
+      gLinjer.appendChild(el("circle", { cx: a.k.x, cy: a.k.y, r: px(2), fill: "#111" })); }
+    else gLinjer.appendChild(el("line", { x1: a.k.x + px(4), y1: a.k.y, x2: a.x0 - px(1), y2: a.y0 + dy + px(H / 2), stroke: "#6b7280", "stroke-width": px(0.9), "stroke-dasharray": px(2) + " " + px(1.5) })); } };
   for (const icao of ordning) {
     const [namn, lat, lon] = tafPlats(icao); if (!isFinite(lat)) continue;
     const T0 = tafNu(icao), T = T0 && !T0.ute ? T0 : null, k = tillKarta(lat, lon), Mo = TAFS.metar[icao], x0 = k.x + px(10), y0 = k.y - px(H / 2);
-    const gp = el("g", {}); g.appendChild(gp);
+    const gp = el("g", {}); g.appendChild(gp); let prick = null;
     do {   // do/while(false): "continue" nedan hoppar hit ut, sedan placeras gruppen
     // 23/11: egen hovringsruta (AMD rott, COR gult, foregaende TAF vid AMD) i stallet for <title>
     tafHovringPa(gp, icao);
     // METAR-prick pa flygplatsen: samma granser som TAF:en, svart om aldre an 40 min, vit om ingen METAR
     const km = metarKat(Mo, icao);   // pricken ligger i en egen grupp overst (flyttas aldrig)
-    const prick = el("circle", { cx: k.x, cy: k.y, r: px(5.5), fill: km < 0 ? "#fff" : [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][km], stroke: "#111", "stroke-width": px(1.2), ...(Mo && Mo.okand ? { "stroke-dasharray": px(2) + " " + px(1.5) } : {}) });   // 1/12: streckad = något ej mätt
+    prick = el("circle", { cx: k.x, cy: k.y, r: px(5.5), fill: km < 0 ? "#fff" : [TAF_FARG.gron, TAF_FARG.gul, TAF_FARG.rod, "#111"][km], stroke: "#111", "stroke-width": px(1.2), ...(Mo && Mo.okand ? { "stroke-dasharray": px(2) + " " + px(1.5) } : {}) });   // 1/12: streckad = något ej mätt
     tafHovringPa(prick, icao); gd.appendChild(prick);
     // 21/11: AMD i rott, COR i gult/brunt pa kartan
     const lab = el("text", { x: x0, y: y0 - px(3), "font-size": px(10), "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": px(2.5), "paint-order": "stroke" }, icao);
@@ -647,7 +653,7 @@ function tafRitaKarta() {
       satta.push([x, rad, bredd]); tidText(x, txt, "middle", fet, rad); };
     for (const b of bp) if (b.txt) lagg(b.t, b.fet);   /* 7/12: samma brytpunkter som skalan - normalt en rad */
     } while (false);
-    placera(gp, k, x0, y0, icao);
+    placera(gp, k, x0, y0, icao, prick);
   }
   knuffa(); ritaFlytt();
   g.appendChild(gd);
@@ -691,6 +697,9 @@ function tafGrRuta(icao, ank) {
 // ---------- Installningar ----------
 function tafInit() {
   const g = TAFS.gr;
+  { const r = $("tafSkala"), t = $("tafSkalaTxt"); if (r) { TAFS.skala = Math.min(2, Math.max(0.6, +(lasa("mt:tafSkala") || 1) || 1)); r.value = TAFS.skala;   // 10/12
+    const txt = () => { t.textContent = Math.round(TAFS.skala * 100) + " %"; }; txt();
+    r.addEventListener("input", () => { TAFS.skala = +r.value; lagra("mt:tafSkala", String(TAFS.skala)); txt(); tafRitaKarta(); }); } }
   // 21/11: sikt anges i km (0,1 = 100 m), sparas i meter
   for (const [id, k] of [["tafGulSikt", "gulSikt"], ["tafGulBas", "gulBas"], ["tafRodSikt", "rodSikt"], ["tafRodBas", "rodBas"], ["tafGulSv", "gulSv"], ["tafRodSv", "rodSv"]]) {
     const e = $(id), km = /Sikt$/.test(k); e.value = km ? g[k] / 1000 : g[k];

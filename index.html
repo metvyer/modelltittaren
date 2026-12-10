@@ -1182,6 +1182,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="tafBaraMed" aria-pressed="false" title="Släck flygplatser utan giltig TAF på kartan (TAF:en har gått ut, t.ex. stängt i helgen). Tabellen visar dem fortfarande.">Bara med TAF</button>
     <button class="sek liten" id="tafIcao" aria-pressed="false" title="Skriv ICAO-koden vid alla flygplatser på kartan (klicka på en för att lägga till den)">Visa ICAO</button>
     <span class="grp">Ordna efter <select id="tafOrdning"></select></span>
+    <span class="grp" title="Storlek på linjalerna och METAR-cirklarna på kartan (sparas)">Storlek <input type="range" id="tafSkala" min="0.6" max="2" step="0.1" style="width:110px;vertical-align:middle"> <span id="tafSkalaTxt" class="dim"></span></span>
     <button class="sek liten" id="tafNu">Uppdatera nu</button>
     <span class="grp"><button class="sek liten" id="bildSpara" title="Spara en bild (PNG) att ladda ner – välj karta, tabell eller båda (med rubrik, tid och gränser)">📷 Bild</button><select id="bildVal" title="Vad bilden ska innehålla"><option value="bada">Karta + tabell</option><option value="karta">Bara kartan</option><option value="tabell">Bara tabellen</option></select></span>
     <span class="lagetips" id="tafStatus"></span>
@@ -4062,7 +4063,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261209-1500"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>
-<script src="taf.js?v=20261210-1750"></script>
+<script src="taf.js?v=20261210-1840"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
