@@ -161,6 +161,10 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 #favPanel .favEns { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--mkhamt); }
 #favPanel .favEns[hidden], #favLinjeRad[hidden] { display: none; }
 #favPanel .favEns button.favChip, #favPtyp button { font-size: 12px; padding: 2px 8px; min-height: 28px; }
+#favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
+.komboInfo { flex-basis: 100%; max-width: 640px; font-size: 13px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
+.komboInfoText ul { margin: 4px 0 0 18px; padding: 0; } .nedisFormel { display: inline-block; margin: 4px 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px; font-family: Georgia, serif; font-size: 14px; }
+table.nedisTab { border-collapse: collapse; margin: 4px 0 6px; font-size: 12.5px; } table.nedisTab th, table.nedisTab td { padding: 1px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 #favSmhi { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favSmhi select { font-size: 13px; padding: 2px 4px; min-height: 30px; } #favSmhi .favSmhiNiv[hidden] { display: none; }
 #favPanel input.favEgenVald { border-color: #1d4ed8; box-shadow: 0 0 0 2px #bfdbfe; }
 .favskylt { display: none; } body.fav .favskylt { display: block; font-size: 12px; margin: 8px 0; padding-top: 6px; border-top: 1px solid var(--line); color: var(--dim); }
@@ -764,6 +768,8 @@ pre.taf[hidden] { display: none; }
     <div class="favrad" title="Kombinerad sannolikhet (per medlem och timme). Förhämtat i 10 km 15 okt–31 mars (laddas direkt). Utanför säsongen, i Detalj här eller längre än +36 h hämtas fälten från met.no."><b>Vinter</b><span id="favVinter"></span></div>
     <!-- 10/12 (Jakob "Kör"): SMHI:s varningströsklar - MBR0 = medlem 0:s högsta nivå, Ensemble = sannolikheten för vald nivå -->
     <div class="favrad" title="SMHI:s tröskelvärden för konsekvensbaserade vädervarningar (version 3.1), varje ruta efter sitt län. Räknat ur förhämtade fält. MBR0 = medlem 0:s högsta nivå i perioden, Ensemble = sannolikheten att vald nivå nås."><b>SMHI-varning</b><span id="favSmhi"></span></div>
+    <!-- 10/12 (Jakob "Kör"): fartygsnedisning av sjöstänk (Overland 1990) -->
+    <div class="favrad" title="Nedisning av sjöstänk på fartyg enligt Overland (1990) ur vind 10 m, temperatur 2 m och havsytans temperatur, med fryspunkt efter havsområdets salthalt. MBR0 = medlem 0:s värsta klass i perioden, Ensemble = sannolikheten att vald klass nås."><b>Fartygsnedisning</b><span id="favNedis"></span></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
@@ -774,6 +780,8 @@ pre.taf[hidden] { display: none; }
     <div class="falt ejFav"><label for="pKombo">Kombinera</label><select id="pKombo" title="Kombinerad sannolikhet: villkoren räknas per medlem och timme – en medlem räknas om allt är uppfyllt samtidigt någon gång i perioden"></select></div>
     <div class="falt" id="pKomboAFalt" hidden><label for="pKomboA" id="pKomboAEt">A</label><input id="pKomboA" class="koord" inputmode="decimal"></div>
     <div class="falt" id="pKomboBFalt" hidden><label for="pKomboB" id="pKomboBEt">B</label><input id="pKomboB" class="koord" inputmode="decimal"></div>
+    <!-- 10/12 (Jakob "Kör"): förklaring till kombinationen (nedisning: formel och antaganden) -->
+    <details class="falt komboInfo" id="pKomboInfo" hidden><summary>ⓘ Om beräkningen</summary><div class="komboInfoText"></div></details>
     <div class="falt"><label for="pMedl">Medlemmar</label><select id="pMedl" title="Vilka ensemblemedlemmar som räknas. 0–14 är de nyaste (MEPS kör 5 medlemmar i timmen, så de kommer från de 3 senaste timkörningarna), 15–29 är samma medlemmar 3 h tidigare. Skiljer sig nya och gamla mycket har modellen hoppat mellan körningarna. Med 15 medlemmar går sannolikheten i steg om ca 7 %."><option value="alla">Alla 30</option><option value="nya">15 nya (0–14)</option><option value="gamla">15 gamla (15–29, förra körningen)</option></select></div>
     <div class="falt"><label for="pVisa">Visa</label><select id="pVisa" title="Sannolikhet över tröskeln, eller värdet självt: medel/högsta/lägsta av medlemmarna eller en enskild medlem"></select></div>
     <div class="falt ejKombo ejFav"><label for="pTrosk" id="pTroskEtikett">Tröskel</label><div class="rad"><input id="pTrosk" class="koord" inputmode="decimal"><span id="pEnhet" class="enhet"></span></div></div>
@@ -4058,8 +4066,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261210-1710"></script>
-<script src="kombo.js?v=20261210-1700"></script>
+<script src="sannolikhet.js?v=20261210-1830"></script>
+<script src="kombo.js?v=20261210-1830"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261209-1500"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>
@@ -4067,7 +4075,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261210-1710"></script>
+<script src="obs.js?v=20261210-1830"></script>
 <script src="glob.js?v=20261208-1215"></script>
 <script src="bris.js?v=20261210-1830"></script>
 <script src="lib/astronomy.min.js?v=2.1.19"></script>

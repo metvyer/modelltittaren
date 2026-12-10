@@ -89,7 +89,7 @@ const PPARAM = {
            tabell: trappSkala([[-50, 40, 1]]) },
   // 20/11 kvall (test P): havsytans temperatur heter SFX_SST (SURFEX), finns for alla 30 medlemmar; saknas over land
   sst:   { namn: "Havsytans temperatur", var: "SFX_SST", enhet: "°C", konv: v => v - 273.15, villkor: "≥", agg: "max", std: 6, snabb: [0, 2, 4, 6, 8, 10], bitar: 8,
-           tabell: trappSkala([[-5, 35, 1]]) },
+           tabell: [-5, -4, -3, ...Array.from({ length: 241 }, (_, i) => Math.round(-20 + i) / 10), 23, 24, 25, 26, 27, 28, 30, 32, 35], konst: true, enTimme: true },   // 10/12: 0,1 °C mellan −2 och 22 (nedisningen), konst = samma hela prognosen
   t2:    { namn: "Temperatur 2 m", var: "air_temperature_2m", enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -5, -10, -20], bitar: 8,
            tabell: trappSkala([[-50, 40, 1]]) },
   // 21/11 (matprov S): relativ fukt 2 m finns for alla 30 medlemmar - anvands for daggpunkten (rimfrost) i kombinationerna
@@ -525,6 +525,7 @@ function svLikna(o, tB, tA, dA, dtg) {
 }
 async function laddaIndex() {
   P.index = (await DB.get("index")) || [];
+  if ((await DB.get("sstver")) !== 1) { for (const e of P.index.filter(x => x.v === "sst")) taBortE(e); await DB.put("index", P.index); await DB.put("sstver", 1); }   // 10/12: sst i 0,1 °C
   if ((await DB.get("stegver")) !== STEG_VER) { for (const e of P.index.filter(x => STEG_V.has(x.v))) taBortE(e); await DB.put("index", P.index); await DB.put("stegver", STEG_VER); }
   await bestamLagerTak();
   await stadaLager(null);
@@ -1328,7 +1329,8 @@ function ritaKartTid() {
     huvud = tidText(L[0]) + " – " + (s0.getUTCDate() === s1.getUTCDate() ? p2(s1.getUTCHours()) + "Z" : tidText(L[L.length - 1])); } }
   const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
-  const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
+  const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" :
+    K.klasser && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – värsta klass (lätt, måttlig, kraftig, extrem)" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
   e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
   // 7/12: Favoriter - visar äldre körning medan en nyare laddas (orange om körningen är över 12 h gammal)
   if (fav) { const gam = Date.now() - dtgDatum(P.dtg).getTime() > 12 * 3600e3; sm.classList.toggle("favGammal", gam || !!FAVNY.laddar);
@@ -1671,9 +1673,8 @@ function ritaIsoForkl(f) {
 }
 function ritaPForklaring() {
   const f = $("pForkl"); f.textContent = "";
-  if (fav && P.smhiM0 && typeof komboAktiv === "function" && komboAktiv() && komboAktiv().smhi) {   // 10/12: SMHI MBR0
-    const T = VT_TYP[komboAktiv().smhi];
-    VT_NIVA.forEach((n, i) => { if (!T.niv[1][i]) return; const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = VT_NIVAFARG[i]; sp.append(r, "MBR0 " + n + " nivå"); f.append(sp); });
+  if (typeof komboM0Lage === "function" && komboM0Lage()) {   // 10/12: MBR0 för SMHI-varning eller nedisning
+    for (const k of komboKlassLista(komboM0Lage())) { if (!k) continue; const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = k.farg; sp.append(r, "MBR0 " + k.namn); f.append(sp); }
     return; }
   ritaIsoForkl(f);
   if (linjeAktiv() && visaLage() === "sannolikhet" && !(typeof komboAktiv === "function" && komboAktiv())) { const sp = document.createElement("span"), pa = PPARAM[$("pParam").value] || {};
@@ -2157,7 +2158,7 @@ function favVinter(k) {
     if (b > mx) { status((KOMBO[k] ? KOMBO[k].namn : k) + ": Favoriter går till +" + mx + " h – välj en tidigare period (längre fram: fliken Ensemble).", "fel"); P.fragar = true; return; } }
   // 23/11: vinterfalten forhamtas 15/10-31/3 - utanfor sasongen hamtas de fran met.no (och det sags)
   if (!P.detalj && SVIDX && SVIDX.dtg && KOMBO[k] && !KOMBO[k].delar.every(p => (SVIDX.v || []).includes(p)))
-    $("favDetaljInfo").textContent = "Vinterfälten förhämtas bara 15 okt–31 mars – nu hämtas de från met.no (tar en stund).";
+    $("favDetaljInfo").textContent = k === "nedis" ? "Havsytans temperatur förhämtas inte – den hämtas från met.no (en timme, ligger fast hela prognosen)." : "Vinterfälten förhämtas bara 15 okt–31 mars – nu hämtas de från met.no (tar en stund).";
   // 22/11: P.komboTom i stallet for !P.varden, och vanta tills en pagaende hamtning (bytet till 10 km startar en) ar klar
   // - annars gjorde forsta trycket ingenting.
   // 23/11: tydlig status under vantan, och sager till om vantan tar slut (forut stod "behover ... hamtas ..." kvar)
@@ -2185,7 +2186,7 @@ function favKnappar() {
     const k = document.createElement("button"); k.className = "sek liten"; k.dataset.m0 = "ptKod"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp här i kartan (regn, snöblandat, snö, underkylt …). Över flera timmar visas den allvarligaste typen (underkylt före snö före regn).";
     k.addEventListener("click", () => favM0("ptKod"));
     pt.appendChild(k); }
-  favSmhiKnappar();
+  favSmhiKnappar(); favNedisKnappar();
   for (const [v, id] of [["by", "favBy"], ["sikt", "favSikt"], ["bas", "favBas"], ["nb", "favNb"]]) {
     const box = $(id); if (!box) continue; box.textContent = "";
     // 25/11 (Jakob): MBR0 forst - medlem 000:s varden som farg (forhamtat, laddas direkt)
@@ -2243,6 +2244,30 @@ function favSmhi(lage) {
   P.smhiM0 = lage === "m0";   // komboVal nollställer inte, men sätt igen för säkerhets skull
   favVinter(k);
 }
+// 10/12 (Jakob "Kör"): Fartygsnedisning (Overland) i Favoriter - [MBR0] [Ensemble], klass och ⓘ
+const favNedisKlass = () => Math.min(4, Math.max(1, +(lasa("mt:favNedisKlass") || 2) || 2));
+function favNedisKnappar() {
+  const box = $("favNedis"); if (!box) return;
+  if (typeof KOMBO === "undefined" || !KOMBO.nedis) { setTimeout(favNedisKnappar, 150); return; }   // kombo.js laddas efter denna fil
+  box.textContent = "";
+  const m = document.createElement("button"); m.className = "sek liten"; m.dataset.nedis = "m0"; m.textContent = "MBR0";
+  m.title = "Medlem 0 (det-körningen): värsta nedisningsklass någon gång i perioden (lätt, måttlig, kraftig, extrem)"; m.addEventListener("click", () => favNedis("m0"));
+  const e = document.createElement("button"); e.className = "sek liten"; e.dataset.nedis = "ens"; e.textContent = "Ensemble";
+  e.title = "Ensemblens sannolikhet att vald klass (eller värre) nås någon gång i perioden"; e.addEventListener("click", () => favNedis("ens"));
+  const kl = document.createElement("span"); kl.className = "favNedisKl"; kl.hidden = true;
+  KOMBO.nedis.klasser.forEach((k, i) => { const b = document.createElement("button"); b.className = "sek liten favChip"; b.dataset.nedisklass = String(i + 1);
+    b.textContent = k.namn[0].toUpperCase() + k.namn.slice(1); b.title = k.namn + " eller värre (PPR > " + String(k.ppr).replace(".", ",") + ", ca " + k.cm + " cm/h)"; b.style.borderLeft = "4px solid " + k.farg;
+    b.addEventListener("click", () => { lagra("mt:favNedisKlass", String(i + 1)); favNedis("ens"); }); kl.appendChild(b); });
+  const inf = document.createElement("button"); inf.className = "sek liten"; inf.textContent = "ⓘ"; inf.title = "Formeln och antagandena";
+  inf.addEventListener("click", () => { if ($("pKombo").value !== "nedis") favNedis("m0"); const d = $("pKomboInfo"); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); } });
+  box.append(m, e, kl, inf);
+}
+function favNedis(lage) {
+  P.smhiM0 = lage === "m0";
+  komboVal("nedis", undefined, P.smhiM0 ? 1 : favNedisKlass());
+  P.smhiM0 = lage === "m0";
+  favVinter("nedis");
+}
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const kb = $("pKombo") ? $("pKombo").value : "";
   const sann = $("pVisa").value === "sannolikhet";
@@ -2260,7 +2285,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = $("pParam").value, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
+    const pv = $("pParam").value, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
   if (typeof VT_TYP !== "undefined") { const sm = /^smhi/.test(kb || ""), m0 = sm && !!P.smhiM0;   // 10/12: SMHI-raden
@@ -2269,6 +2294,10 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     const T = VT_TYP[favSmhiTyp()], nv = favSmhiNiva();
     document.querySelectorAll("#favSmhi button[data-smhiniva]").forEach(b => { const l = +b.dataset.smhiniva; b.hidden = !T.niv[1][l - 1]; b.setAttribute("aria-pressed", String(sm && !m0 && l === nv)); });
     const s = $("favSmhiTyp"); if (s && document.activeElement !== s) s.value = favSmhiTyp(); }
+  { const ne = kb === "nedis", m0 = ne && !!P.smhiM0, nk = favNedisKlass();   // 10/12: nedisningsraden
+    document.querySelectorAll("#favNedis button[data-nedis]").forEach(b => b.setAttribute("aria-pressed", String(ne && (b.dataset.nedis === "m0") === m0)));
+    const ut = document.querySelector("#favNedis .favNedisKl"); if (ut) ut.hidden = !(ne && !m0);
+    document.querySelectorAll("#favNedis button[data-nedisklass]").forEach(b => b.setAttribute("aria-pressed", String(ne && !m0 && +b.dataset.nedisklass === nk))); }
 }
 function favVal(v, g) {
   if (typeof komboVal === "function" && $("pKombo").value) komboVal("");   // 21/11: vanlig favorit = ingen kombination
