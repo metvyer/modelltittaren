@@ -5,5 +5,55 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESIB 100500Z 1006/1015 32010KT 9999 BKN010 BECMG 1007/1009 30006KT SCT015 TEMPO 1009/1013 BKN010",
- "motivering": "Kallfronten passerade Såtenäs runt 03Z: vinden vred från syd till nordväst 12–13 KT, duggregnet upphörde och molnbasen lyfte från 300 ft till BKN010–014. Ensemblen torkar snabbt upp efter frontpassagen och har i stort sett molnfritt från 07Z, med daggpunkten sjunkande mot –3 till –4 °C och avtagande vind mot 4–5 KT. Observationerna bakom fronten (ESGT OVC011, SMHI-stationer runt Vänern 200–400 m bas) visar dock att stratocumulusen ligger kvar längre än modellen tror, så jag behåller BKN010 i grundläget och låter uppklarningen komma först 07–09Z. Med nordvästlig vind över den relativt varma Vänern kan sjöeffektsmoln drivas in mot Såtenäs; grannrutorna i ensemblen ger också hög sannolikhet för bas under 1000 ft 08–10Z, därför TEMPO BKN010 under förmiddagen. Taktiskt skrivs 1000 ft (intervallets nedre gräns) så att baser 1000–1400 ft inte kräver AMD, och SCT015 i BECMG gör att spridda eller brutna moln över 1500 ft inte heller ger AMD. Vindändringen är under 10 KT och kräver ingen egen grupp. Största osäkerheten är hur länge och hur lågt molnen ligger kvar över Vänern; går basen under 1000 ft blir det AMD."
+ "motivering": "Kallfronten passerade Såtenäs runt 03Z: vinden vred från syd till nordväst 12–13 KT, duggregnet upphörde och molnbasen lyfte från 300 ft till BKN010–014. Ensemblen torkar snabbt upp efter frontpassagen och har i stort sett molnfritt från 07Z, med daggpunkten sjunkande mot –3 till –4 °C och avtagande vind mot 4–5 KT. Observationerna bakom fronten (ESGT OVC011, SMHI-stationer runt Vänern 200–400 m bas) visar dock att stratocumulusen ligger kvar längre än modellen tror, så jag behåller BKN010 i grundläget och låter uppklarningen komma först 07–09Z. Med nordvästlig vind över den relativt varma Vänern kan sjöeffektsmoln drivas in mot Såtenäs; grannrutorna i ensemblen ger också hög sannolikhet för bas under 1000 ft 08–10Z, därför TEMPO BKN010 under förmiddagen. Taktiskt skrivs 1000 ft (intervallets nedre gräns) så att baser 1000–1400 ft inte kräver AMD, och SCT015 i BECMG gör att spridda eller brutna moln över 1500 ft inte heller ger AMD. Vindändringen är under 10 KT och kräver ingen egen grupp. Största osäkerheten är hur länge och hur lågt molnen ligger kvar över Vänern; går basen under 1000 ft blir det AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESIB 100620Z 31005KT 9999 -SN FEW030 SCT060 01/M00 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 100650Z 31007KT CAVOK 01/M01 Q0996",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 16,
+   "vind": 18,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 2,
+   "missar": [
+    {
+     "metar": "METAR ESIB 100620Z 31005KT 9999 -SN FEW030 SCT060 01/M00 Q0996",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 100650Z 31007KT CAVOK 01/M01 Q0996",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 89,
+   "vind_proc": 100,
+   "vader_proc": 94,
+   "amd_proc": 89,
+   "total_proc": 96
+  },
+  "kommentar": "Prognosen träffade väl på sikt och vind, men taket var för pessimistiskt: molnen sprack upp redan vid 06Z och det var CAVOK från 0650Z hela dagen, medan förslaget hade BKN010 06–09Z och TEMPO BKN010 till 13Z. Två AMD-behov vid 06Z (tak); att börja med SCT015 och lägga BKN010 i TEMPO 06–08Z hade undvikit dem."
+ }
 }

@@ -5,5 +5,53 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESMS 100500Z 1006/1015 29015G27KT 9999 BKN015 TEMPO 1006/1008 BKN010 BECMG 1008/1010 29010KT SCT030",
- "motivering": "Fronten har passerat Sturup under natten: dimma och dugg med bas 200 ft har ersatts av 30017KT, 9999 och FEW005 SCT008 BKN014 kl 0350Z. Ensemblen ger västnordvästlig vind 10–13 kt med byar 26–31 kt de första timmarna, avtagande till kring 9 kt till 10Z och svag vind mot kvällen, och molnbaser på 2600–3200 ft med noll sannolikhet för bas under 1500 ft. Observationerna visar att det ännu finns lägre molnrester (BKN014, Falsterbo bas ca 1500 ft), så modellen är något för optimistisk de första timmarna; därför en TEMPO BKN010 som täcker 1000–1499 ft fram till 08Z. Grundläget BKN015 är taktiskt valt – allt från 1500 ft och uppåt, inklusive Sturups grannars OVC026, ligger i samma AMD-intervall. Byarna har jag lagt något under ensemblens median eftersom METAR mest visat byar kring 25 kt; när medelvinden understiger 15 kt spelar byarna ingen roll för ändringskriterierna. Under förmiddagen spricker molnen upp enligt både ensemble och satellit (lågmolnsmängd 2–4 oktas), vilket beskrivs med SCT030. Största osäkerheten är hur länge de låga molnflakarna bakom fronten ligger kvar."
+ "motivering": "Fronten har passerat Sturup under natten: dimma och dugg med bas 200 ft har ersatts av 30017KT, 9999 och FEW005 SCT008 BKN014 kl 0350Z. Ensemblen ger västnordvästlig vind 10–13 kt med byar 26–31 kt de första timmarna, avtagande till kring 9 kt till 10Z och svag vind mot kvällen, och molnbaser på 2600–3200 ft med noll sannolikhet för bas under 1500 ft. Observationerna visar att det ännu finns lägre molnrester (BKN014, Falsterbo bas ca 1500 ft), så modellen är något för optimistisk de första timmarna; därför en TEMPO BKN010 som täcker 1000–1499 ft fram till 08Z. Grundläget BKN015 är taktiskt valt – allt från 1500 ft och uppåt, inklusive Sturups grannars OVC026, ligger i samma AMD-intervall. Byarna har jag lagt något under ensemblens median eftersom METAR mest visat byar kring 25 kt; när medelvinden understiger 15 kt spelar byarna ingen roll för ändringskriterierna. Under förmiddagen spricker molnen upp enligt både ensemble och satellit (lågmolnsmängd 2–4 oktas), vilket beskrivs med SCT030. Största osäkerheten är hur länge de låga molnflakarna bakom fronten ligger kvar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 4,
+   "amd": [
+    {
+     "metar": "METAR ESMS 100620Z 29013KT 9999 OVC033 04/M01 Q0999",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 100650Z 27014KT 9999 OVC034 04/M01 Q0999",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 100720Z 27012KT 9999 OVC036 04/M00 Q0999",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESMS 100750Z 28012KT 9999 FEW024 BKN036 04/M00 Q0999",
+     "skal": [
+      "vind"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 78,
+   "total_proc": 100
+  },
+  "kommentar": "Alla element låg i rätt klass, men vinden var svagare än förslaget: 12–14 kt utan byar mot 29015G27KT, vilket ger AMD-behov på vind i fyra METAR 06–08Z eftersom byarna i TAF:en avviker mer än 10 kt från observerad vind. Moln och sikt stämde (BKN015/SCT030 räcker eftersom taket låg över 1500 ft). Att utelämna byarna i grundläget och lägga dem i TEMPO hade varit det taktiskt rätta."
+ }
 }

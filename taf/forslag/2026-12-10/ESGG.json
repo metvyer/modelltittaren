@@ -5,5 +5,54 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESGG 100500Z 1006/1015 30008KT 9999 SCT040 PROB30 TEMPO 1006/1010 3000 BR BKN004 BECMG 1011/1013 VRB03KT PROB30 1013/1015 4000 BR",
- "motivering": "Fronten passerade Landvetter redan vid 02Z med kraftig förbättring från dimma VV002 till 9999 SCT045 och nordvästlig vind 6–10 KT; satelliten visar klart över Kattegatt och västkusten. Ensemblen ligger efter i tid och har fortfarande låga moln 06–08Z (median 300–800 ft), vilket jag bedömer som en fasförskjutning – observationerna och torrare luft bakom fronten (Td sjunker mot –3 °C) talar för fortsatt bra väder. Grundläget blir därför 9999 SCT040 utan tak. Risken är att lätt vind och klar himmel över blöt mark ger dis eller lokala låga stratus under morgonen; grannrutorna ger 40–50 % för sikt under 5000 m 08–09Z, så jag lägger PROB30 TEMPO 3000 BR BKN004 till 10Z. Efter middag avtar vinden till variabel, och med temperatur kring –1 till –2 °C på kvällen ökar risken för dis igen (PROB30 4000 BR från 13Z). Taktiskt skrivs 3000 respektive 4000 m så att sikter i intervallen 3000–4999 m täcks. Största osäkerheten är dis- och stratusbildning i den fuktiga, vindsvaga luften mot slutet av perioden."
+ "motivering": "Fronten passerade Landvetter redan vid 02Z med kraftig förbättring från dimma VV002 till 9999 SCT045 och nordvästlig vind 6–10 KT; satelliten visar klart över Kattegatt och västkusten. Ensemblen ligger efter i tid och har fortfarande låga moln 06–08Z (median 300–800 ft), vilket jag bedömer som en fasförskjutning – observationerna och torrare luft bakom fronten (Td sjunker mot –3 °C) talar för fortsatt bra väder. Grundläget blir därför 9999 SCT040 utan tak. Risken är att lätt vind och klar himmel över blöt mark ger dis eller lokala låga stratus under morgonen; grannrutorna ger 40–50 % för sikt under 5000 m 08–09Z, så jag lägger PROB30 TEMPO 3000 BR BKN004 till 10Z. Efter middag avtar vinden till variabel, och med temperatur kring –1 till –2 °C på kvällen ökar risken för dis igen (PROB30 4000 BR från 13Z). Taktiskt skrivs 3000 respektive 4000 m så att sikter i intervallen 3000–4999 m täcks. Största osäkerheten är dis- och stratusbildning i den fuktiga, vindsvaga luften mot slutet av perioden.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESGG 100620Z 33007KT 9999 BKN008 OVC011 00/M01 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 100650Z 33007KT 300V360 9999 OVC009 00/M01 Q0997",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 16,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 2,
+   "missar": [
+    {
+     "metar": "METAR ESGG 100620Z 33007KT 9999 BKN008 OVC011 00/M01 Q0997",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 100650Z 33007KT 300V360 9999 OVC009 00/M01 Q0997",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 89,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 89,
+   "total_proc": 97
+  },
+  "kommentar": "Mycket bra prognos: torrt, god sikt och svag vind som sedan blev variabel stämde hela dagen, och PROB30-dimman blev aldrig av men kostar inget i AMD-kollen. Det enda som missades var det kvarliggande taket BKN008/OVC009 06–07Z, där förslaget hade SCT040 i grundläget. Två AMD-behov; en TEMPO 1006/1008 BKN008 hade tagit bort dem."
+ }
 }

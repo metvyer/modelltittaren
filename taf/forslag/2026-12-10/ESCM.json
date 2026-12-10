@@ -5,5 +5,190 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESCM 100500Z 1006/1015 VRB03KT 1000 -SN OVC001 TEMPO 1006/1011 0700 SN OVC001 BECMG 1007/1009 34008KT 1500 -SN BKN004 BECMG 1010/1012 33012KT 4000 -SN BKN008 BECMG 1012/1014 32013G23KT 9999 NSW BKN025",
- "motivering": "Ett lågtryck passerar österut över Svealand och ensemblen ger fortsatt snöfall över Uppsala på förmiddagen med sikt 500–900 m fram till 08Z och successiv förbättring till 1500–2000 m vid 11–12Z, då snön avtar och nordvästvinden ökar till 12–13 kt. Molnbasen ligger enligt ensemblen på 350–650 ft under morgonen, men Uppsala har rapporterat OVC001 i över två timmar med sikt 900–2000 m och SMHI-stationen ger bas runt 200 ft, så modellen är tydligt för hög med molnbasen just nu. Därför börjar prognosen med OVC001 och 1000 m, och en TEMPO 0700 SN OVC001 får täcka perioderna med tätare snö och fortsatt mycket lågt tak även efter att grundläget lyfts. När vinden vrider till nord 07–09Z bedöms basen lyfta till intervallet 200–499 ft och sikten till 1500 m, sedan 500–999 ft och 4000 m runt 10–12Z. Från 12–14Z torkar luften upp (daggpunkten faller enligt alla medlemmar) och ensemblen ger under 20 % risk för tak under 1500 ft, så BKN025 och 9999 väljs för att hamna i det översta AMD-intervallet. Största osäkerheten är hur länge det mycket låga taket ligger kvar – om det dröjer till efter 09Z blir det en AMD."
+ "motivering": "Ett lågtryck passerar österut över Svealand och ensemblen ger fortsatt snöfall över Uppsala på förmiddagen med sikt 500–900 m fram till 08Z och successiv förbättring till 1500–2000 m vid 11–12Z, då snön avtar och nordvästvinden ökar till 12–13 kt. Molnbasen ligger enligt ensemblen på 350–650 ft under morgonen, men Uppsala har rapporterat OVC001 i över två timmar med sikt 900–2000 m och SMHI-stationen ger bas runt 200 ft, så modellen är tydligt för hög med molnbasen just nu. Därför börjar prognosen med OVC001 och 1000 m, och en TEMPO 0700 SN OVC001 får täcka perioderna med tätare snö och fortsatt mycket lågt tak även efter att grundläget lyfts. När vinden vrider till nord 07–09Z bedöms basen lyfta till intervallet 200–499 ft och sikten till 1500 m, sedan 500–999 ft och 4000 m runt 10–12Z. Från 12–14Z torkar luften upp (daggpunkten faller enligt alla medlemmar) och ensemblen ger under 20 % risk för tak under 1500 ft, så BKN025 och 9999 väljs för att hamna i det översta AMD-intervallet. Största osäkerheten är hur länge det mycket låga taket ligger kvar – om det dröjer till efter 09Z blir det en AMD.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 12,
+   "amd": [
+    {
+     "metar": "METAR ESCM 100620Z AUTO 32005KT 4800 -SN VV011 M00/M01 Q0991",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100650Z 32005KT 6000 -SN SCT005 BKN017 BKN024 OVC030 M00/M01 Q0991",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100720Z 31006KT 7000 2900// -SN BKN006 BKN032 OVC049 M01/M01 Q0991",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100750Z 33007KT 1300 1200// R03/1900N R21/P2000N -SN VV012 M01/M01 Q0990",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100820Z 33008KT 2200 -SN VV015 M00/M01 Q0990",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100850Z 33007KT 1300 1200// R03/1700N R21/1900N -SN VV014 M00/M01 Q0990",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100920Z 33011KT 2500 -SN OVC006 00/00 Q0990",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100950Z 32011KT 8000 -SN BKN007 BKN013 OVC019 01/00 Q0990",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101020Z 32009KT 9999 FEW002 BKN009 OVC068 01/01 Q0989",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101050Z 31012KT 9999 BKN009 OVC070 01/00 Q0989",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101120Z 32009KT 9999 SCT009 BKN011 01/00 Q0989",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101150Z 31013KT 9999 FEW012 SCT059 00/M01 Q0989",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 10,
+   "tak": 8,
+   "vind": 18,
+   "vader": 14,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 8,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 10,
+   "missar": [
+    {
+     "metar": "METAR ESCM 100620Z AUTO 32005KT 4800 -SN VV011 M00/M01 Q0991",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100650Z 32005KT 6000 -SN SCT005 BKN017 BKN024 OVC030 M00/M01 Q0991",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100720Z 31006KT 7000 2900// -SN BKN006 BKN032 OVC049 M01/M01 Q0991",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100750Z 33007KT 1300 1200// R03/1900N R21/P2000N -SN VV012 M01/M01 Q0990",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100820Z 33008KT 2200 -SN VV015 M00/M01 Q0990",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100850Z 33007KT 1300 1200// R03/1700N R21/1900N -SN VV014 M00/M01 Q0990",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100920Z 33011KT 2500 -SN OVC006 00/00 Q0990",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 100950Z 32011KT 8000 -SN BKN007 BKN013 OVC019 01/00 Q0990",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101020Z 32009KT 9999 FEW002 BKN009 OVC068 01/01 Q0989",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101050Z 31012KT 9999 BKN009 OVC070 01/00 Q0989",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101120Z 32009KT 9999 SCT009 BKN011 01/00 Q0989",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 101150Z 31013KT 9999 FEW012 SCT059 00/M01 Q0989",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 56,
+   "tak_proc": 44,
+   "vind_proc": 100,
+   "vader_proc": 78,
+   "amd_proc": 33,
+   "total_proc": 70
+  },
+  "kommentar": "Förslaget var klart för pessimistiskt: OVC001 och 1000 m i grundläget när verkligheten var 4800–7000 m och tak kring 1000–1200 ft (VV011–015) på morgonen, och snöbyarna gav som lägst 1300 m. Uppklarningen kom också tidigare (CAVOK från 12Z, mot BECMG 1012/1014). Tolv av arton METAR hade krävt AMD, främst på tak; ensemblens mycket låga molnbas borde ha vägts mot observationerna redan 05Z, och ett grundläge 3000 m BKN008 med TEMPO 1200 SN BKN004 hade klarat de flesta."
+ }
 }

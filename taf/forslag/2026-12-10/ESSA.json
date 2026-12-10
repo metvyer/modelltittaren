@@ -5,5 +5,92 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESSA 100500Z 1006/1015 18007KT 2000 -SN BKN005 TEMPO 1006/1012 0900 SN BKN004 BECMG 1007/1009 33009KT BECMG 1011/1013 32012G22KT 4000 -SN BKN010 BECMG 1013/1015 9999 NSW BKN015",
- "motivering": "Radarn visar att Stockholmsområdet ligger mitt i lågtryckets snöområde, och ensemblen ger fortsatt snö till 12–13Z med 73 % risk för minst 1 mm per timme vid 06Z. Ensemblens median för sikten ligger kring 800 m på morgonen, vilket är något pessimistiskt jämfört med Arlandas METAR (2500–4000 m) men stämmer med SMHI:s sikt 800 m och Bromma/Stockholm-Bromma under 1000 m, så grundläget sätts till 2000 m med TEMPO 0900 SN för de tätare snöbyarna. Molnbasen rapporteras BKN005 medan ensemblen ger 200–350 ft; jag följer observationerna och lägger BKN005 i grundläget och BKN004 i TEMPO. Vinden vrider från syd till nordväst 07–09Z när lågcentrum passerar och ökar till 12 kt med byar kring 22 kt efter 11Z. Uppklarningen kommer från väster under eftermiddagen: 4000 m och BKN010 mellan 11 och 13Z, sedan 9999 och BKN015 till 15Z – båda valda på intervallens nedre gräns så att en snabbare förbättring inte kräver AMD. Största osäkerheten är snöintensiteten 06–09Z, där sikten lika gärna kan växla mellan 1000 och 4000 m."
+ "motivering": "Radarn visar att Stockholmsområdet ligger mitt i lågtryckets snöområde, och ensemblen ger fortsatt snö till 12–13Z med 73 % risk för minst 1 mm per timme vid 06Z. Ensemblens median för sikten ligger kring 800 m på morgonen, vilket är något pessimistiskt jämfört med Arlandas METAR (2500–4000 m) men stämmer med SMHI:s sikt 800 m och Bromma/Stockholm-Bromma under 1000 m, så grundläget sätts till 2000 m med TEMPO 0900 SN för de tätare snöbyarna. Molnbasen rapporteras BKN005 medan ensemblen ger 200–350 ft; jag följer observationerna och lägger BKN005 i grundläget och BKN004 i TEMPO. Vinden vrider från syd till nordväst 07–09Z när lågcentrum passerar och ökar till 12 kt med byar kring 22 kt efter 11Z. Uppklarningen kommer från väster under eftermiddagen: 4000 m och BKN010 mellan 11 och 13Z, sedan 9999 och BKN015 till 15Z – båda valda på intervallens nedre gräns så att en snabbare förbättring inte kräver AMD. Största osäkerheten är snöintensiteten 06–09Z, där sikten lika gärna kan växla mellan 1000 och 4000 m.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESSA 100650Z 32004KT 2100 SN VV020 M01/M01 Q0990 TEMPO 1200 SN BKN004",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 100820Z 33007KT 3400 -SN VV007 M02/M03 Q0989 NOSIG",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101050Z 31009KT 5000 -SN BKN007 M01/M02 Q0988 TEMPO 2500",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101120Z 32010KT 9999 BKN008 M01/M01 Q0988 TEMPO 2500",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101250Z 30010KT 9999 BKN009 M02/M02 Q0987 TEMPO SCT006 BKN015",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 14,
+   "tak": 17,
+   "vind": 18,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 4,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 1,
+   "missar": [
+    {
+     "metar": "METAR ESSA 100650Z 32004KT 2100 SN VV020 M01/M01 Q0990 TEMPO 1200 SN BKN004",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 100820Z 33007KT 3400 -SN VV007 M02/M03 Q0989 NOSIG",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101050Z 31009KT 5000 -SN BKN007 M01/M02 Q0988 TEMPO 2500",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101120Z 32010KT 9999 BKN008 M01/M01 Q0988 TEMPO 2500",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 101250Z 30010KT 9999 BKN009 M02/M02 Q0987 TEMPO SCT006 BKN015",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 78,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 89,
+   "amd_proc": 72,
+   "total_proc": 90
+  },
+  "kommentar": "Snön och nordvästvridningen stämde bra, vinden träffade i alla METAR och taket låg i rätt klass nästan hela dagen. Däremot klarnade sikten upp tidigare än väntat: redan 10–13Z var det 5000–9999 m medan förslaget höll 4000 m till 13Z, och 0820Z-observationen med 3400 m föll mellan grundläget 2000 m och TEMPO 0900. Fem METAR hade krävt AMD (fyra på sikt, en på VV020 vid 0650Z); en TEMPO 3000–5000 m eller ett tidigare BECMG mot 9999 från 10Z hade tagit bort de flesta."
+ }
 }

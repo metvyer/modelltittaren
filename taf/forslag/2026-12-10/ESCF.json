@@ -5,5 +5,84 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESCF 100500Z 1006/1015 21007KT 4000 -SN BKN005 TEMPO 1006/1008 1200 SN BKN003 BECMG 1007/1009 30010KT 9999 NSW BKN012 BECMG 1009/1011 SCT020",
- "motivering": "Nederbördsområdets västra kant ligger över Östergötland och radarn visar ett kraftigare band strax väster om Linköping, medan det redan klarnat upp i västra Götaland med nordvästvind (Örebro, Karlsborg, Jönköping). Ensemblen ger snabb förbättring efter 07–08Z: nederbördssannolikheten sjunker under 15 % från 08Z och från 10–11Z är det i stort sett molnfritt med nordvästlig vind 8–10 kt. Ensemblen har dock för låg molnbas just nu (median under 100 ft och 43 % dimrisk vid 06Z) medan Malmen rapporterar OVC006 och 4300 m i snö, så grundläget följer observationerna med BKN005 och 4000 m. TEMPO 1200 SN BKN003 fram till 08Z täcker att bandet från väster passerar. Vindvridningen till nordväst och uppklarningen läggs 07–09Z, och BKN012 väljs som nedre gräns i intervallet 1000–1499 ft innan molnen bryts upp till SCT020. Största osäkerheten är tidpunkten för uppklarningen – det kraftigare bandet kan ge en timme längre med låg sikt."
+ "motivering": "Nederbördsområdets västra kant ligger över Östergötland och radarn visar ett kraftigare band strax väster om Linköping, medan det redan klarnat upp i västra Götaland med nordvästvind (Örebro, Karlsborg, Jönköping). Ensemblen ger snabb förbättring efter 07–08Z: nederbördssannolikheten sjunker under 15 % från 08Z och från 10–11Z är det i stort sett molnfritt med nordvästlig vind 8–10 kt. Ensemblen har dock för låg molnbas just nu (median under 100 ft och 43 % dimrisk vid 06Z) medan Malmen rapporterar OVC006 och 4300 m i snö, så grundläget följer observationerna med BKN005 och 4000 m. TEMPO 1200 SN BKN003 fram till 08Z täcker att bandet från väster passerar. Vindvridningen till nordväst och uppklarningen läggs 07–09Z, och BKN012 väljs som nedre gräns i intervallet 1000–1499 ft innan molnen bryts upp till SCT020. Största osäkerheten är tidpunkten för uppklarningen – det kraftigare bandet kan ge en timme längre med låg sikt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 4,
+   "amd": [
+    {
+     "metar": "METAR ESCF 100620Z COR 30010KT 9999 OVC009 01/00 Q0992",
+     "skal": [
+      "sikt",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100650Z 31012KT 9999 BKN011 00/M00 Q0992",
+     "skal": [
+      "sikt",
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100820Z 30011KT 9999 SCT014 BKN020 00/M01 Q0993",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100850Z 30010KT 9999 FEW013 SCT025 00/M01 Q0993",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 16,
+   "tak": 15,
+   "vind": 18,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 2,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 3,
+   "missar": [
+    {
+     "metar": "METAR ESCF 100620Z COR 30010KT 9999 OVC009 01/00 Q0992",
+     "miss": [
+      "sikt",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100650Z 31012KT 9999 BKN011 00/M00 Q0992",
+     "miss": [
+      "sikt",
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100820Z 30011KT 9999 SCT014 BKN020 00/M01 Q0993",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 100850Z 30010KT 9999 FEW013 SCT025 00/M01 Q0993",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 89,
+   "tak_proc": 83,
+   "vind_proc": 100,
+   "vader_proc": 89,
+   "amd_proc": 78,
+   "total_proc": 90
+  },
+  "kommentar": "Förslaget räknade med kvardröjande snö och låga moln de första timmarna, men fronten hade redan passerat vid 06Z: 9999 och tak 900–1200 ft med nordvästvind 10–12 kt redan i första METAR. Uppklarningen till SCT/CAVOK kom också runt 08Z i stället för 09–11Z. Fyra METAR hade krävt AMD (sikt/vind 06Z, tak 08Z); att starta grundläget på 9999 BKN009 med TEMPO för snön hade varit taktiskt bättre eftersom observationerna redan visade uppklarning på morgonen."
+ }
 }

@@ -5,5 +5,186 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESSV 100500Z 1006/1015 18012KT 4000 -RA BKN006 TEMPO 1006/1010 2000 RA BKN004 BECMG 1008/1010 26016G27KT BECMG 1010/1012 30018G30KT 9999 NSW BKN008 BECMG 1012/1013 BKN012 BECMG 1014/1015 BKN015",
- "motivering": "Gotland ligger i lågtryckets varma sektor med regn som just nått Visby (OVC006 och 4300 m), och ensemblen ger regn med över 60 % risk för minst 1 mm per timme 07–09Z, mest kring 4000 m sikt och molnbas 450–650 ft. Det stämmer väl med observationerna nu, så grundläget blir 4000 m -RA BKN006 och en TEMPO 2000 RA BKN004 för de kraftigare perioderna fram till 10Z. Vinden är den viktigaste parametern: ensemblen vrider den från syd via sydväst till nordväst 08–12Z och ökar medelvinden till 16–19 kt med byar 27–35 kt, vilket ger två BECMG-grupper eftersom riktningsändringen är över 60° och byarna ökar mer än 10 kt. Efter kallfrontspassagen kring 10Z bedöms sikten bli god och molnbasen lyfta stegvis; BKN008, BKN012 och BKN015 är satta på intervallgränserna 500, 1000 och 1500 ft så att en något snabbare lyftning inte kräver AMD. Största osäkerheten är frontens tidpunkt och om byarna i nordvästvinden blir starkare än 30 kt."
+ "motivering": "Gotland ligger i lågtryckets varma sektor med regn som just nått Visby (OVC006 och 4300 m), och ensemblen ger regn med över 60 % risk för minst 1 mm per timme 07–09Z, mest kring 4000 m sikt och molnbas 450–650 ft. Det stämmer väl med observationerna nu, så grundläget blir 4000 m -RA BKN006 och en TEMPO 2000 RA BKN004 för de kraftigare perioderna fram till 10Z. Vinden är den viktigaste parametern: ensemblen vrider den från syd via sydväst till nordväst 08–12Z och ökar medelvinden till 16–19 kt med byar 27–35 kt, vilket ger två BECMG-grupper eftersom riktningsändringen är över 60° och byarna ökar mer än 10 kt. Efter kallfrontspassagen kring 10Z bedöms sikten bli god och molnbasen lyfta stegvis; BKN008, BKN012 och BKN015 är satta på intervallgränserna 500, 1000 och 1500 ft så att en något snabbare lyftning inte kräver AMD. Största osäkerheten är frontens tidpunkt och om byarna i nordvästvinden blir starkare än 30 kt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 17,
+   "amd": [
+    {
+     "metar": "METAR ESSV 100620Z 19014KT 7000 DZ OVC006 04/03 Q0992",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100720Z 24016KT 2100 RA BKN005 OVC011 03/02 Q0991",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100750Z 24016KT 4700 -RA BKN005 BKN007 OVC009 04/03 Q0990",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100820Z 25014KT 3900 -RA BKN005 OVC009 04/03 Q0990",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100850Z 27014KT 5000 -DZ OVC006 04/03 Q0990",
+     "skal": [
+      "sikt",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100920Z 29014KT 9000 -DZ SCT006 OVC009 03/02 Q0989",
+     "skal": [
+      "sikt",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100950Z 29015KT 9999 -DZ BKN006 OVC009 03/01 Q0989",
+     "skal": [
+      "sikt",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101020Z 30017KT 9999 BKN007 OVC012 02/01 Q0989",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101050Z 30020KT 5000 DZ SCT006 OVC009 02/00 Q0989",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101120Z 31018KT 9999 FEW006 BKN010 BKN015 02/M00 Q0989",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101150Z 32019KT 9999 FEW006 BKN015 02/M00 Q0989",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101220Z 31019KT 9999 BKN013 02/M00 Q0989",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101250Z 30019KT 9999 BKN014 02/M01 Q0989",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101320Z 31019KT 9999 BKN017 02/M01 Q0989",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101350Z 30018KT 9999 BKN017 02/M01 Q0989",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101420Z 29017KT 9999 BKN016 02/M01 Q0990",
+     "skal": [
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101450Z 30017KT 9999 BKN019 02/M02 Q0990",
+     "skal": [
+      "vind"
+     ]
+    }
+   ],
+   "sikt": 14,
+   "tak": 14,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 4,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 4,
+   "missar": [
+    {
+     "metar": "METAR ESSV 100620Z 19014KT 7000 DZ OVC006 04/03 Q0992",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100850Z 27014KT 5000 -DZ OVC006 04/03 Q0990",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100920Z 29014KT 9000 -DZ SCT006 OVC009 03/02 Q0989",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 100950Z 29015KT 9999 -DZ BKN006 OVC009 03/01 Q0989",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101120Z 31018KT 9999 FEW006 BKN010 BKN015 02/M00 Q0989",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101150Z 32019KT 9999 FEW006 BKN015 02/M00 Q0989",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101320Z 31019KT 9999 BKN017 02/M01 Q0989",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 101350Z 30018KT 9999 BKN017 02/M01 Q0989",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 78,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 6,
+   "total_proc": 89
+  },
+  "kommentar": "Regnet och vridningen mot väst stämde i stort, men vinden låg hela tiden 3–6 kt under förslagets byar: 26016G27KT och 30018G30KT gav AMD-behov på vind eftersom inga byar observerades. Taket var högre än väntat efter 11Z (BKN013–019 mot BKN008–012) och sikten förbättrades i duggregn snabbare än 4000 m. Sjutton av arton METAR hade krävt AMD; byarna borde ha legat i TEMPO, och taket på eftermiddagen satts på BKN015 tidigare."
+ }
 }

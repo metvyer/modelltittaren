@@ -5,5 +5,216 @@
  "utfardad": "100500Z",
  "korning": "20261210T00Z",
  "taf": "TAF ESPE 100500Z 1006/1015 VRB02KT 2000 -SN BKN012 BECMG 1009/1011 1500 -SN BKN006 TEMPO 1010/1015 0900 SN BKN004 BECMG 1012/1014 09007KT",
- "motivering": "Vidsel har i natt haft lätt snö i svag vind med sikt 1400–3100 m och växlande moln (VV017–029, SCT013, ibland NCD), och temperaturen ligger stadigt kring -4 °C; rapporterna om PL bedömer jag som felklassad snö från automatstationen. Ensemblen ökar snösannolikheten från ca 50 % vid 06Z till 80–90 % från 09Z när lågtrycket närmar sig, vinden vrider till ostlig 5–7 kt under eftermiddagen och molnbasen sjunker till 450–650 ft (i grannrutorna är sannolikheten för bas under 500 ft 80–90 %). Modellen är just nu något för pessimistisk både med bas och sikt jämfört med observationerna (modellen 1300 ft/1700 m, verkligheten högre), så grundläget får 2000 m och BKN012 under morgonen. Radarn visar snöbandet från kusten breda ut sig inåt landet, och jag lägger försämringen som BECMG 09–11 till 1500 m och BKN006, vilket ligger mitt i intervallen 1500–2999 m och 500–999 ft. Snöbyarna i natt gav kortvarigt 650 m, och ensemblens grannrutor visar en del lägre baser, så TEMPO 0900 SN BKN004 täcker perioderna med tätare snö efter 10Z. Största osäkerheten är hur snabbt och hur långt inåt landet det tätare snöfallet når – kommer det tidigare blir grundläget för optimistiskt."
+ "motivering": "Vidsel har i natt haft lätt snö i svag vind med sikt 1400–3100 m och växlande moln (VV017–029, SCT013, ibland NCD), och temperaturen ligger stadigt kring -4 °C; rapporterna om PL bedömer jag som felklassad snö från automatstationen. Ensemblen ökar snösannolikheten från ca 50 % vid 06Z till 80–90 % från 09Z när lågtrycket närmar sig, vinden vrider till ostlig 5–7 kt under eftermiddagen och molnbasen sjunker till 450–650 ft (i grannrutorna är sannolikheten för bas under 500 ft 80–90 %). Modellen är just nu något för pessimistisk både med bas och sikt jämfört med observationerna (modellen 1300 ft/1700 m, verkligheten högre), så grundläget får 2000 m och BKN012 under morgonen. Radarn visar snöbandet från kusten breda ut sig inåt landet, och jag lägger försämringen som BECMG 09–11 till 1500 m och BKN006, vilket ligger mitt i intervallen 1500–2999 m och 500–999 ft. Snöbyarna i natt gav kortvarigt 650 m, och ensemblens grannrutor visar en del lägre baser, så TEMPO 0900 SN BKN004 täcker perioderna med tätare snö efter 10Z. Största osäkerheten är hur snabbt och hur långt inåt landet det tätare snöfallet når – kommer det tidigare blir grundläget för optimistiskt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 15,
+   "amd": [
+    {
+     "metar": "METAR ESPE 100620Z AUTO 31001KT 2900 -SN FEW010/// M05/M05 Q0991",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100650Z 00000KT 3300 -SN VV039 M05/M05 Q0991",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100820Z AUTO 29001KT 2500 -SN VV016 M05/M05 Q0991",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100850Z AUTO VRB01KT 2200 -SN SCT011/// BKN022/// M05/M05 Q0991",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100920Z AUTO 31001KT 1000 0900// R11/P2000N R29/1800D -SN VV014 M05/M05 Q0992",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101020Z AUTO 32002KT 0650 0600// R11/1200U R29/0900V1400U SN VV015 M05/M05 Q0992",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101050Z AUTO 00000KT 1000 R11/1600U R29/1400V1900U -PL VV015 M05/M05 Q0992 RESN",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101120Z AUTO 30002KT 0700 R11/1600D R29/1500D SN BKN011/// BKN015/// M05/M05 Q0992",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101150Z VRB01KT 1500 -SN VV013 M05/M05 Q0993",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101220Z VRB01KT 2300 -SN VV016 M04/M05 Q0993 RESN",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101250Z AUTO 10008KT 2100 -SN VV012 M02/M02 Q0993",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101320Z 09009KT 1500 SN VV012 M02/M02 Q0993",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101350Z 10009KT 1700 SN VV014 M02/M02 Q0993",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101420Z 10010KT 1400 SN VV015 M02/M02 Q0994",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101450Z 10009KT 1800 SN VV012 M02/M02 Q0994",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 14,
+   "tak": 4,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 3,
+   "sikt_pessimistisk": 1,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 14,
+   "missar": [
+    {
+     "metar": "METAR ESPE 100620Z AUTO 31001KT 2900 -SN FEW010/// M05/M05 Q0991",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100650Z 00000KT 3300 -SN VV039 M05/M05 Q0991",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100820Z AUTO 29001KT 2500 -SN VV016 M05/M05 Q0991",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100850Z AUTO VRB01KT 2200 -SN SCT011/// BKN022/// M05/M05 Q0991",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 100920Z AUTO 31001KT 1000 0900// R11/P2000N R29/1800D -SN VV014 M05/M05 Q0992",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101020Z AUTO 32002KT 0650 0600// R11/1200U R29/0900V1400U SN VV015 M05/M05 Q0992",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101050Z AUTO 00000KT 1000 R11/1600U R29/1400V1900U -PL VV015 M05/M05 Q0992 RESN",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101120Z AUTO 30002KT 0700 R11/1600D R29/1500D SN BKN011/// BKN015/// M05/M05 Q0992",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101150Z VRB01KT 1500 -SN VV013 M05/M05 Q0993",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101220Z VRB01KT 2300 -SN VV016 M04/M05 Q0993 RESN",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101250Z AUTO 10008KT 2100 -SN VV012 M02/M02 Q0993",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101320Z 09009KT 1500 SN VV012 M02/M02 Q0993",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101350Z 10009KT 1700 SN VV014 M02/M02 Q0993",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101420Z 10010KT 1400 SN VV015 M02/M02 Q0994",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 101450Z 10009KT 1800 SN VV012 M02/M02 Q0994",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 78,
+   "tak_proc": 22,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 17,
+   "total_proc": 75
+  },
+  "kommentar": "Snön och sikten 1000–2500 m stämde i stora drag, men taket låg hela dagen lägre än i förslaget: VV012–016 (1200–1600 ft) räknas, men grundläget BKN012 gav i klassen 1000–1499 ft medan observationerna ofta låg på 1500 ft eller mer, och efter 10Z var förslaget med BKN006/BKN004 alldeles för lågt. Femton av arton METAR hade krävt AMD på tak; ett tak runt 1200–1500 ft hela dagen med TEMPO BKN006 hade passat mycket bättre. Ostvridningen kom ungefär som väntat kring 12–13Z."
+ }
 }
