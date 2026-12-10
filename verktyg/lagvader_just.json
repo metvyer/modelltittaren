@@ -216,31 +216,35 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     66.9,
-     24.8
+     65.5,
+     27.4
     ],
     [
-     66.9,
-     27.0
+     66.0,
+     27.2
+    ],
+    [
+     66.6,
+     27.8
+    ],
+    [
+     66.7,
+     29.0
     ],
     [
      66.4,
-     29.5
+     29.8
     ],
     [
-     65.8,
-     29.5
+     65.6,
+     29.8
     ],
     [
-     65.9,
-     27.0
-    ],
-    [
-     66.1,
-     25.0
+     65.3,
+     28.8
     ]
    ],
-   "motivering": "Stratus i ostsydostlig vind Rovaniemi–Kuusamo har legat kvar hela dagen och modellen missar den: 13:50Z Rovaniemi BKN009, Kuusamo OVC005 (sjunkande); mörker (< 1200 ft). Kemi har lättat (OVC033) och Oulu CAVOK, utanför"
+   "motivering": "Stratus i sydostlig vind kring Kuusamo ligger kvar och modellen missar den (0 %): 16:50Z Kuusamo OVC007, oförändrat hela dagen; mörker (< 1200 ft). Rovaniemi har lättat (OVC016), Oulu CAVOK – utanför"
   }
  ],
  "2026-12-10T16Z": [
@@ -360,5 +364,6 @@
    ],
    "motivering": "Stratus i sydostlig vind Kemi–Kuusamo, mörker (< 1200 ft): 15:50Z Kuusamo OVC006 (oförändrat i flera timmar), Kemi BKN008, rgb_fog visar platt lågt molnfält; Rovaniemi har lättat till BKN021"
   }
- ]
+ ],
+ "2026-12-11T00Z": []
 }
