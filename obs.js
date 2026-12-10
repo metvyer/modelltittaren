@@ -501,7 +501,7 @@ function kartLegend() {
   const linjer = kalla ? [...kalla.children].filter(sp => sp.querySelector("svg") || (!sp.querySelector("i") && /^Linjer:/.test(sp.textContent))) : [];
   if (!rader.length && !linjer.length) { L.hidden = true; return; }
   let rub = "";
-  if (lage === "p") { const pa = PPARAM[$("pParam").value]; rub = typeof visaLage === "function" && visaLage() === "sannolikhet" ? "Sannolikhet" : pa ? pa.namn.split(",")[0] : ""; }
+  if (lage === "p") { const pa = PPARAM[$("pParam").value]; rub = typeof fav !== "undefined" && fav && P.smhiM0 && typeof komboAktiv === "function" && komboAktiv() && komboAktiv().smhi ? "SMHI-nivå MBR0" : typeof visaLage === "function" && visaLage() === "sannolikhet" ? "Sannolikhet" : pa ? pa.namn.split(",")[0] : ""; }   // 10/12
   else if (lage === "th" || lage === "taf") { const pa = PPARAM[PF.v]; rub = pa ? pa.namn.split(",")[0].split(":")[0] + (PF.v === "bas" ? " (hft)" : "") : ""; }
   else if (typeof M0P !== "undefined" && M0P[M0F.v]) rub = M0P[M0F.v].namn;
   L.textContent = ""; const b = document.createElement("b"); b.textContent = rub; L.appendChild(b);

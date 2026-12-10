@@ -10,20 +10,25 @@ const VT_NIVA = ["gul", "orange", "röd"], VT_NIVAFARG = ["#facc15", "#f97316", 
 const VT_TYP = {
   sno: { namn: "Snöfall", kort: "snöfall", enh: "mm", niv: { 1: [[10, 6], [25, 12], [60, 24]], 2: [[7, 6], [20, 12], [40, 24]], 3: [[5, 6], [15, 12], [30, 24]] } },
   snv: { namn: "Snöfall + vind (medelvind ≥ 7 m/s)", kort: "snöfall + vind", enh: "mm", niv: { 1: [[10, 24], [25, 24], [50, 24]], 2: [[7, 24], [20, 24], [30, 24]], 3: [[5, 24], [15, 24], [25, 24]] } },
-  by: { namn: "Byvind (lågterräng)", kort: "byvind", enh: "m/s", niv: { 1: [25, 30, 33], 2: [23, 27, 30], 3: [21, 25, 30] } }
+  by: { namn: "Byvind (lågterräng)", kort: "byvind", enh: "m/s", niv: { 1: [25, 30, 33], 2: [23, 27, 30], 3: [21, 25, 30] } },
+  // 10/12 (Jakob "Kör"): samma i hela landet (riks) - null = SMHI har ingen sådan nivå
+  regn: { namn: "Regn", kort: "regn", enh: "mm", riks: true, falt: "nb", niv: { 1: [[70, 24], null, null] } },
+  skyf: { namn: "Skyfallsliknande regn", kort: "skyfall", enh: "mm", riks: true, falt: "nb", niv: { 1: [[35, 3], [70, 6], null] } }
 };
+VT_TYP.sno.falt = "sno";
+for (const k in VT_TYP) if (VT_TYP[k].riks) VT_TYP[k].niv[2] = VT_TYP[k].niv[3] = VT_TYP[k].niv[1];
 const VT_GRUPPFARG = { 1: "#60a5fa", 2: "#fbbf24", 3: "#ef4444" };
 const VT_MEDELVIND = 7;   // m/s, villkoret för snöfall + vind
 const VT_RIKS = "Samma i hela landet: regn gul 70 mm/24 h · skyfall gul 35 mm/3 h, orange 70 mm/6 h · " +
   "ishalka gul ≥ 1 mm regn/6 h på frusen väg, orange ≥ 3 mm underkylt regn/6 h · höga temperaturer gul ≥ 30 °C 3–4 dygn i följd.";
 const VT_FJALL = "Kalfjäll (egna trösklar): medelvind 18/25/33 m/s; vind + snö per 12 h 14 m/s & 5 mm / 18 m/s & 10 mm / 25 m/s & 25 mm.";
 let VT = { typ: (typeof lasa === "function" && lasa("mt:vtTyp")) || "sno", data: null, laddar: null, raster: new Map() };
-if (!VT_TYP[VT.typ]) VT.typ = "sno";
+if (!VT_TYP[VT.typ] || VT_TYP[VT.typ].riks) VT.typ = "sno";
 
 // "gul 5 mm/6 h · orange 15 mm/12 h · röd 30 mm/24 h"
 function vtNivaText(typ, g) {
   const T = VT_TYP[typ], n = T.niv[g]; if (!n) return "";
-  return n.map((x, i) => VT_NIVA[i] + " " + (Array.isArray(x) ? x[0] + " mm/" + x[1] + " h" : x + " m/s")).join(" · ");
+  return n.map((x, i) => x == null ? "" : VT_NIVA[i] + " " + (Array.isArray(x) ? x[0] + " mm/" + x[1] + " h" : x + " m/s")).filter(x => x).join(" · ");
 }
 async function vtLadda() {
   if (VT.data) return VT.data;
@@ -59,6 +64,7 @@ function vtOmrade(lat, lon, typ) {
 // grupp per ruta för ett rutnät o (0 = utanför Sverige)
 async function vtRaster(o, typ) {
   await vtLadda();
+  if (VT_TYP[typ] && VT_TYP[typ].riks) { const r = await vtRaster(o, "by"), g = new Uint8Array(r.g.length); for (let i = 0; i < g.length; i++) g[i] = r.g[i] ? 1 : 0; return { g, idx: r.idx }; }
   const k = [typ, o.s, o.y0, o.x0, o.ny, o.nx].join(":"); if (VT.raster.has(k)) return VT.raster.get(k);
   const ut = new Uint8Array(o.ny * o.nx), idx = new Int16Array(o.ny * o.nx).fill(-1);
   for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
@@ -84,7 +90,8 @@ function smhiTimmar(K, p) {
   for (let t = a; t <= b; t++) if (t % dt === 0) slut.push(t); if (!slut.length) slut.push(b);
   if (K.smhi === "by") return slut;
   const fran = Math.max(0, a - 1), L = [fran, b];
-  if (K.smhi === "sno") { for (const w of [6, 12, 24]) for (const [t1, t0] of smhiPar(a, b, dt, w)) L.push(t1, t0); }
+  const T = VT_TYP[K.smhi];
+  if (T.falt) { for (const x of T.niv[1]) if (x) for (const [t1, t0] of smhiPar(a, b, dt, x[1])) L.push(t1, t0); }
   else for (let t = fran; t <= b; t += dt) L.push(t);
   return [...new Set(L)].sort((x, y) => x - y);
 }
@@ -99,20 +106,21 @@ async function smhiOmrade(o, K, niva) {
   // fönster som börjar före +0 räknas från +0 (äldre medlemmar i den eftersläpande filen har redan ackumulerat vid +0)
   const hamta = async (p, t) => { t = Math.max(0, t); const d = await timData({ ...o, v: p }, t); if (!d) P.komboSakn = { p, t, s: o.s }; return d; };
   // tröskel per grupp och nivå i lagringsenheten
-  const tr = {}; for (const g of [1, 2, 3]) tr[g] = T.niv[g].map(x => Array.isArray(x) ? x[0] : x * KT);
+  const tr = {}; for (const g of [1, 2, 3]) tr[g] = T.niv[g].map(x => x == null ? null : Array.isArray(x) ? x[0] : x * KT);
   if (typ === "by") {
     const pa = PPARAM.by, ms = SAKN[pa.bitar];
     for (const t of slut) { const d = await hamta("by", t); if (!d) return null;
       for (let i = 0; i < N; i++) { if (d[i] === ms) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
         const w = d[i] * pa.steg; for (let l = 0; l < 3; l++) if (w >= tr[g][l] - 0.05) traff[l][i] = 1; } }
-  } else if (typ === "sno") {
-    const pa = PPARAM.sno, ms = SAKN[pa.bitar];
-    for (let l = 0; l < 3; l++) {
+  } else if (T.falt) {   // snöfall, regn, skyfall: summa i glidande fönster
+    const F = T.falt, pa = PPARAM[F], ms = SAKN[pa.bitar];
+    for (let l = 0; l < 3; l++) { if (!T.niv[1][l]) continue;   // 10/12: nivå som SMHI inte har
       // fönstren för nivån l (alla grupper har samma timmar för en nivå), alla inom perioden
       for (const [t, t0] of smhiPar(a, b, dt, T.niv[1][l][1])) {
-        const dB = await hamta("sno", t), dA = await hamta("sno", t0); if (!dB || !dA) return null;
+        const dB = await hamta(F, t); let dA = await hamta(F, t0); if (!dB || !dA) return null;
+        dA = svLikna(o, t, Math.max(0, t0), dA, P.dtg);   // 10/12: samma punkter över gränsen 5/10 km
         for (let i = 0; i < N; i++) { if (dB[i] === ms || (dA && dA[i] === ms)) continue; const m = (i / n) | 0, g = G[i - m * n]; harData[m] = 1; if (!g) continue;
-          if (Math.max(0, dB[i] - (dA ? dA[i] : 0)) * pa.steg >= tr[g][l] - 0.05) traff[l][i] = 1; }
+          if (Math.max(0, dB[i] - (dA ? dA[i] : 0)) * pa.steg >= tr[g][l] - 0.005) traff[l][i] = 1; }
       }
     }
   } else {   // snv: snöfall som faller när medelvinden (10 m) är minst 7 m/s, summerat över 24 h
@@ -125,12 +133,13 @@ async function smhiOmrade(o, K, niva) {
     let fore = null, foreQ = null;
     for (const t of tider) {
       const s = await hamta("sno", t); if (!s) return null;
+      if (fore) fore = svLikna(o, t, tider[tider.indexOf(t) - 1], fore, P.dtg);   // 10/12: gränsen 5/10 km
       const forst = fore === null, u = forst ? null : await hamta("u10", t), v = forst ? null : await hamta("v10", t); if (!forst && (!u || !v)) return null;
       const q = new Uint16Array(N);
       if (!forst) for (let i = 0; i < N; i++) {
         let inc = 0;
         if (s[i] !== ms && fore[i] !== ms && u[i] !== mu && v[i] !== mu) { harData[(i / n) | 0] = 1;
-          const sp = Math.hypot(u[i] * PPARAM.u10.steg, v[i] * PPARAM.v10.steg);
+          const sp = Math.hypot(u[i] * PPARAM.u10.steg - (PPARAM.u10.off || 0), v[i] * PPARAM.v10.steg - (PPARAM.v10.off || 0));   // 10/12: off
           if (sp >= VT_MEDELVIND) inc = Math.max(0, s[i] - fore[i]); }
         q[i] = Math.min(65535, foreQ[i] + inc);
       }
@@ -140,19 +149,23 @@ async function smhiOmrade(o, K, niva) {
       if ((kort && t === b) || (!kort && t >= a && t - W >= tider[0] && Q.has(t - W))) {
         const q0 = kort ? null : Q.get(t - W);
         for (let i = 0; i < N; i++) { const g = G[i % n]; if (!g) continue; const sum = (q[i] - (q0 ? q0[i] : 0)) * ps.steg;
-          for (let l = 0; l < 3; l++) if (sum >= tr[g][l] - 0.05) traff[l][i] = 1; }
+          for (let l = 0; l < 3; l++) if (sum >= tr[g][l] - 0.005) traff[l][i] = 1; }
       }
     }
   }
   const ute = new Set(); for (let m = 0; m < ENS_MEDL; m++) if (!iUrval(m) || !harData[m]) ute.add(m);
   const nAnv = Math.max(1, ENS_MEDL - ute.size), p3 = [0, 1, 2].map(() => new Float32Array(n));
   for (let l = 0; l < 3; l++) for (let p = 0; p < n; p++) { if (!G[p]) continue; let c = 0; for (let m = 0; m < ENS_MEDL; m++) if (!ute.has(m) && traff[l][m * n + p]) c++; p3[l][p] = c / nAnv; }
+  // 10/12: MBR0 (Favoriter) - medlem 0:s högsta nivå per ruta (0 = ingen, 1 gul, 2 orange, 3 röd); null utan data
+  let m0niv = null; if (harData[0]) { m0niv = new Uint8Array(n); for (let l = 0; l < 3; l++) for (let p = 0; p < n; p++) if (G[p] && traff[l][p]) m0niv[p] = l + 1; }
   const lv = Math.min(3, Math.max(1, niva | 0)) - 1, agg = new Float32Array(N);
   for (let i = 0; i < N; i++) agg[i] = ute.has((i / n) | 0) ? NaN : traff[lv][i];
-  return { o, agg, prob: p3[lv], p3, grp: rs, utan: [...ute].filter(m => iUrval(m)), nAnv, timmar: slut.length, smhi: true };
+  return { o, agg, prob: p3[lv], p3, m0niv, grp: rs, utan: [...ute].filter(m => iUrval(m)), nAnv, timmar: slut.length, smhi: true };
 }
 function smhiText(typ, niva) {
   const T = VT_TYP[typ], l = Math.min(3, Math.max(1, niva | 0)) - 1;
+  if (!T.niv[1][l]) return VT_NIVA[l] + " nivå för " + T.kort + " finns inte hos SMHI (" + vtNivaText(typ, 1) + ")";
+  if (T.riks) return VT_NIVA[l] + " nivå för " + T.kort + " enligt SMHI – " + T.niv[1][l][0] + " mm på " + T.niv[1][l][1] + " h, samma i hela landet";
   const g = [1, 2, 3].map(x => { const v = T.niv[x][l]; return Array.isArray(v) ? v[0] : v; }).join("/");
   const w = Array.isArray(T.niv[1][l]) ? " mm på " + T.niv[1][l][1] + " h" : " m/s";
   return VT_NIVA[l] + " nivå för " + T.kort + " enligt SMHI – " + g + w + " i grupp 1/2/3, varje ruta efter sitt län" +
@@ -162,9 +175,10 @@ function smhiTips(e, r, i) {
   const V = P.varden, K = V.kombo, o = r.o, n = o.ny * o.nx, x = i % o.nx, y = (i / o.nx) | 0, ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s);
   const ai = r.grp.idx[i], A = ai >= 0 && VT.data ? VT.data[ai] : null;
   if (!A) { visaKTips("Utanför Sverige – ingen SMHI-tröskel här.\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E", e.clientX + 14, e.clientY + 14); return; }
-  const g = A[K.smhi];
-  let t = A.n + " – " + VT_TYP[K.smhi].namn.toLowerCase() + ", grupp " + g + "\n" + vtNivaText(K.smhi, g) + "\n";
-  for (let l = 0; l < 3; l++) t += "\n" + VT_NIVA[l] + ": " + Math.round(r.p3[l][i] * 100) + " %";
+  const T = VT_TYP[K.smhi], g = T.riks ? 1 : A[K.smhi];
+  let t = A.n + " – " + T.namn.toLowerCase() + (T.riks ? " (samma i hela landet)" : ", grupp " + g) + "\n" + vtNivaText(K.smhi, g) + "\n";
+  if (fav && P.smhiM0 && r.m0niv) t += "\nMBR0 (medlem 0): " + (r.m0niv[i] ? VT_NIVA[r.m0niv[i] - 1] + " nivå" : "ingen nivå") + "\n";
+  for (let l = 0; l < 3; l++) if (T.niv[1][l]) t += "\n" + VT_NIVA[l] + ": " + Math.round(r.p3[l][i] * 100) + " %";
   t += " (av " + r.nAnv + " medlemmar)\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E (rutnät " + (o.s * 2.5).toLocaleString("sv-SE") + " km)";
   if (A.del) t += "\nDelområde: " + A.del;
   visaKTips(t, e.clientX + 14, e.clientY + 14);

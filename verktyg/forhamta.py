@@ -464,6 +464,10 @@ SV_VINTER = {
     "t0": {"var": "air_temperature_0m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
     "t2": {"var": "air_temperature_2m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
     "rh": {"var": "relative_humidity_2m", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 4},
+    # 10/12 (Jakob "Kör"): medelvind 10 m för SMHI snöfall + vind (Favoriter). Komponenterna kan vara negativa:
+    # lagras som (v + 64) / 0,5 i 8 bitar = samma som sidans PPARAM u10/v10 (off 64, steg 0,5).
+    "u10": {"var": "x_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
+    "v10": {"var": "y_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
 }
 
 

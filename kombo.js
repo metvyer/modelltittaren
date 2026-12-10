@@ -24,7 +24,10 @@ const KOMBO = {
   // 8/12 (Jakob "Kör"): SMHI:s varningströsklar - tröskel och tidsfönster efter rutans län (smhitrosk.js). B = nivå 1-3.
   smhiSno: { namn: "SMHI: snöfall", smhi: "sno", delar: ["sno"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("sno", B) },
   smhiSnv: { namn: "SMHI: snöfall + vind", smhi: "snv", delar: ["sno", "u10", "v10"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("snv", B) },
-  smhiBy: { namn: "SMHI: byvind", smhi: "by", delar: ["by"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("by", B) }
+  smhiBy: { namn: "SMHI: byvind", smhi: "by", delar: ["by"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("by", B) },
+  // 10/12 (Jakob "Kör"): regn och skyfallsliknande regn - samma trösklar i hela landet
+  smhiRegn: { namn: "SMHI: regn", smhi: "regn", delar: ["nb"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("regn", B) },
+  smhiSkyf: { namn: "SMHI: skyfallsliknande regn", smhi: "skyf", delar: ["nb"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("skyf", B) }
 };
 const tal = v => String(v).replace(".", ",");
 // Daggpunkt (°C) ur temperatur (°C) och relativ fukt (%) - Magnus-formeln (a = 17,62, b = 243,12 °C)
@@ -94,7 +97,8 @@ async function komboOmrade(e, K, A, B) {
       const d = await timData({ ...o, v: p }, t); if (!d) { P.komboSakn = { p, t, s: o.s }; return null; }
       const v = new Float32Array(N);
       if (pa.agg === "summa") {   // mangd per timme = (ack(t) - ack(t - dt)) / dt
-        const f = t - dt >= 0 ? await timData({ ...o, v: p }, t - dt) : null; if (t - dt >= 0 && !f) { P.komboSakn = { p, t: t - dt, s: o.s }; return null; }
+        let f = t - dt >= 0 ? await timData({ ...o, v: p }, t - dt) : null; if (t - dt >= 0 && !f) { P.komboSakn = { p, t: t - dt, s: o.s }; return null; }
+        f = svLikna(o, t, t - dt, f, P.dtg);   // 10/12: samma punkter över gränsen 5/10 km
         for (let i = 0; i < N; i++) v[i] = d[i] === ms || (f && f[i] === ms) ? NaN : Math.max(0, d[i] - (f ? f[i] : 0)) * pa.steg / (f ? dt : 1);
       } else for (let i = 0; i < N; i++) v[i] = d[i] === ms ? NaN : T ? T[d[i]] : d[i] * pa.steg;
       h[p] = v;
@@ -143,7 +147,11 @@ async function komboVisa(g, rensa) {
     const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
     const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data;
     const fin = isoFinare(vis, r);   // 1/12: grova rutor ritas inte under ett finare omrade (Detalj)
+    const m0 = fav && P.smhiM0 && r.smhi ? r.m0niv : null;   // 10/12: Favoriter MBR0 - medlem 0:s högsta SMHI-nivå
+    if (fav && P.smhiM0 && r.smhi && !m0) continue;
     for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) {
+      if (m0) { const l = m0[y * o.nx + x]; if (!l || (fin.length && tacktAvFinare(o, x, y, fin))) continue; komboRitade++; const c = VT_NIVAFARG[l - 1], i = ((o.ny - 1 - y) * o.nx + x) * 4;
+        px[i] = parseInt(c.slice(1, 3), 16); px[i + 1] = parseInt(c.slice(3, 5), 16); px[i + 2] = parseInt(c.slice(5, 7), 16); px[i + 3] = 255; continue; }
       const p = prob[y * o.nx + x]; if (p > pmax) pmax = p; if (fin.length && tacktAvFinare(o, x, y, fin)) continue;
       const pr = p * 100; if (pr < rgb[0][0]) continue; komboRitade++;
       let f = rgb[0]; for (const k of rgb) if (pr >= k[0]) f = k;
@@ -153,9 +161,10 @@ async function komboVisa(g, rensa) {
     g.appendChild(el("image", { href: typeof skarpaRutor === "function" ? skarpaRutor(cv) : cv.toDataURL(), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
       preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
   }
-  P.siffKalla = vis.map(r => ({ o: r.o, fin: isoFinare(vis, r), d: r.prob, proc: true, lagre: false, enh: "%" }));
+  const m0lage = fav && P.smhiM0 && K.smhi;
+  P.siffKalla = m0lage ? [] : vis.map(r => ({ o: r.o, fin: isoFinare(vis, r), d: r.prob, proc: true, lagre: false, enh: "%" }));
   setTimeout(ritaSiffror, 0);
-  if (visaIso) for (const r of vis) for (const nv of isoProbNivaer()) {
+  if (visaIso && !m0lage) for (const r of vis) for (const nv of isoProbNivaer()) {
     const d = isoSegment(r.prob, r.o, nv.v, undefined, isoFinare(vis, r)); if (!d) continue;
     g.appendChild(el("path", { d, fill: "none", stroke: c_isoKant(), "stroke-width": nv.bredd + 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
     g.appendChild(el("path", { d, fill: "none", stroke: c_iso(), "stroke-width": nv.bredd + 0.4, "stroke-dasharray": nv.streck, "vector-effect": "non-scaling-stroke", "stroke-linecap": nv.streck ? "butt" : "round" }));
@@ -169,6 +178,11 @@ async function komboVisa(g, rensa) {
       " för perioden – tryck " + (fav ? K.namn : "Hämta fält") + ".", "");
     $("pSam").textContent = ""; return;
   }
+  if (m0lage) {   // 10/12: Favoriter MBR0 för SMHI-varning
+    const T = VT_TYP[K.smhi], harM0 = vis.some(r => r.m0niv);
+    if (!komboRitade && typeof kartTomSkylt === "function") kartTomSkylt(harM0 ? "MBR0 (medlem 0) når ingen SMHI-nivå för " + T.kort + " " + tidText(a) + " – " + tidText(b) + "." : "Medlem 0 saknas i den här körningen – välj Ensemble.");
+    $("pSam").textContent = "MBR0 (medlem 0): högsta SMHI-nivå för " + T.kort + " någon gång " + tidText(a) + " – " + tidText(b) + (T.riks ? " (" + vtNivaText(K.smhi, 1) + ")" : " (tröskel efter rutans län)") + ". Hovra för ensemblens sannolikhet.";
+    return; }
   if (!komboRitade && typeof kartTomSkylt === "function") kartTomSkylt("Fältet är inläst – ingen ruta når " + PKLASS[0][0] + " % för " + K.namn.toLowerCase() + " (" + K.text(A, B) + "). Högsta sannolikhet " + Math.round(pmax * 100) + " %. Prova andra trösklar A/B.");
   $("pSam").textContent = K.namn + ": " + K.text(A, B) + " någon gång " + tidText(a) + " – " + tidText(b) + ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %." + (K.smhi ? " Räknat per medlem med glidande fönster. Hovra för alla tre nivåerna. Länsgränserna: Områden ▾ → SMHI varningströsklar." : " Räknat per medlem och timme.");
 }
@@ -206,6 +220,7 @@ function komboSynka() {
 }
 function komboVal(nyckel, A, B) {   // anvands av vinterknapparna i Favoriter och av Dela
   $("pKombo").value = nyckel || ""; const K = komboAktiv();
+  if (!K || !K.smhi) P.smhiM0 = false;   // 10/12: MBR0-läget gäller bara SMHI-varningen i Favoriter
   if (K) { $("pKomboA").value = A !== undefined ? A : K.A ? K.A.std : ""; $("pKomboB").value = B !== undefined ? B : K.B.std; }
   if (!fav) lagra("mt:pKombo", $("pKombo").value);   // 23/11: Favoriternas vinterknappar ska inte folja med till Sannolikhet
   komboSynka();

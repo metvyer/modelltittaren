@@ -80,8 +80,10 @@ const PPARAM = {
            tabell: trappSkala([[0, 1000, 50], [1100, 5000, 100], [5500, 15000, 500], [16000, 20000, 1000]]) },
   sno:   { namn: "Snöfall, summa i perioden (vatten)", var: "snowfall_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 2, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.01 },
   // NYTT 20/11: medelvind 10 m (gitterriktad, m/s) - bara for riskpanelens sidvind, visas inte i parameterlistan
-  u10:   { namn: "Vind 10 m (x)", var: "x_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 1, dold: true },
-  v10:   { namn: "Vind 10 m (y)", var: "y_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 1, dold: true },
+  // 10/12: vindkomponenterna kan vara negativa - lagras med förskjutning (off) 64 m/s och steg 0,5 (förut klipptes
+  // negativa till 0, så snöfall + vind räknade fel medelvind för vind från norr eller öster)
+  u10:   { namn: "Vind 10 m (x)", var: "x_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 0.5, off: 64, dold: true },
+  v10:   { namn: "Vind 10 m (y)", var: "y_wind_10m", enhet: "m/s", konv: v => v, villkor: "≥", agg: "max", std: 0, snabb: [], bitar: 8, steg: 0.5, off: 64, dold: true },
   // 20/11 kvall: yttemperatur (air_temperature_0m = modellens marktemperatur/hudtemperatur, alla 30 medlemmar enligt test P)
   t0:    { namn: "Yttemperatur (0 m)", var: "air_temperature_0m", enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [2, 0, -2, -5, -10], bitar: 8,
            tabell: trappSkala([[-50, 40, 1]]) },
@@ -160,7 +162,7 @@ function koda(pa, ut, i, raa) {
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (T[m] <= v) lo = m; else hi = m; }
     ut[i] = lo; return;
   }
-  const k = Math.round(v / pa.steg); ut[i] = Math.max(0, Math.min(SAKN[pa.bitar] - 1, k));
+  const k = Math.round((v + (pa.off || 0)) / pa.steg); ut[i] = Math.max(0, Math.min(SAKN[pa.bitar] - 1, k));   // 10/12: off
 }
 // Sannolikhetsklasser (%) och farger
 const PKLASS = [[5, "#fde68a"], [10, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"], [70, "#9f1239"], [90, "#581c87"]];
@@ -501,12 +503,25 @@ function minneHamta(k) { const a = P.data.get(k); if (a) { P.data.delete(k); P.d
 
 // 10/12 (Jakob "Kör", konstigt snöfall): nederbörd och snöfall lagras i 0,01 mm (förut 0,1 mm - summan ack(slut) -
 // ack(start) kunde bli fel med 0,1 mm och gav rutmönster vid små mängder). Sparat i gamla upplösningen tas bort en gång.
-const STEG_VER = 2, STEG_V = new Set(["nb", "sno"]);
+const STEG_VER = 3, STEG_V = new Set(["nb", "sno", "u10", "v10"]);   // 3: vindkomponenter med förskjutning
 // förhämtade 16-bitarsfiler: indexets upplösning (vsteg, saknas = 0,1) -> PPARAM:s
 function svOmkoda(idx, v, d) {
   const pa = PPARAM[v]; if (!pa || pa.bitar !== 16 || !d) return d;
   const fr = (idx && idx.vsteg && idx.vsteg[v]) || 0.1, f = fr / pa.steg; if (Math.abs(f - 1) < 1e-9) return d;
   const u = new Uint16Array(d.length); for (let i = 0; i < d.length; i++) u[i] = d[i] === 65535 ? 65535 : Math.min(65534, Math.round(d[i] * f)); return u;
+}
+// 10/12: start (tA) och slut (tB) för en summa på olika upplösning - slutet i förhämtningens förlängning (10 km, varje
+// värde fyller 2x2 rutor), starten i 5 km -> starten tas i samma punkter som förlängningen (övre vänstra rutan i
+// blocket), annars blir skillnaden brus mellan upplösningarna. o = rutnätet (y0, x0, s, ny, nx).
+function svLikna(o, tB, tA, dA, dtg) {
+  const I = typeof SVIDX !== "undefined" ? SVIDX : null, L = I && I.lang;
+  if (!dA || !L || (dtg && I.dtg !== dtg) || !L.tider.includes(tB) || L.tider.includes(tA) || !(L.s > o.s) || L.s % o.s) return dA;
+  const n = o.ny * o.nx, nm = Math.round(dA.length / n), a2 = new dA.constructor(dA.length);
+  const yr = new Int32Array(o.ny), xr = new Int32Array(o.nx);
+  for (let y = 0; y < o.ny; y++) { const gy = o.y0 + y * o.s, ry = I.y0 + Math.floor((gy - I.y0) / L.s) * L.s; yr[y] = Math.max(0, Math.round((ry - o.y0) / o.s)); }
+  for (let x = 0; x < o.nx; x++) { const gx = o.x0 + x * o.s, rx = I.x0 + Math.floor((gx - I.x0) / L.s) * L.s; xr[x] = Math.max(0, Math.round((rx - o.x0) / o.s)); }
+  for (let m = 0; m < nm; m++) for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) a2[(m * o.ny + y) * o.nx + x] = dA[(m * o.ny + yr[y]) * o.nx + xr[x]];
+  return a2;
 }
 async function laddaIndex() {
   P.index = (await DB.get("index")) || [];
@@ -1271,13 +1286,7 @@ async function beraknaOmrade(e, pa, a, b, fran, trosk, lista) {
     if (!e.tider.includes(b) || (fran < b && !e.tider.includes(fran))) return null;
     const ab = await timData(o, b); let aa = fran < b ? await timData(o, fran) : null; if (!ab) return null;
     const ms = SAKN[pa.bitar];
-    // 10/12: slutet i förlängningen (10 km, varje värde fyller 2x2 rutor) men starten i 5 km -> starten tas i samma
-    // punkter som förlängningen (övre vänstra rutan i varje 2x2-block), annars blir skillnaden brus mellan upplösningarna
-    const L = typeof SVIDX !== "undefined" && SVIDX && SVIDX.lang && SVIDX.dtg === e.dtg ? SVIDX.lang : null;
-    if (aa && L && L.tider.includes(b) && !L.tider.includes(fran) && L.s > e.s && L.s % e.s === 0 && e.y0 === SVIDX.y0 && e.x0 === SVIDX.x0) {
-      const k = L.s / e.s, a2 = new aa.constructor(aa.length);
-      for (let m = 0; m < ENS_MEDL; m++) for (let y = 0; y < o.ny; y++) { const yy = y - y % k; for (let x = 0; x < o.nx; x++) a2[(m * o.ny + y) * o.nx + x] = aa[(m * o.ny + yy) * o.nx + x - x % k]; }
-      aa = a2; }
+    aa = svLikna(o, b, fran, aa, e.dtg);   // 10/12: start och slut i samma punkter över gränsen 5/10 km
     for (let i = 0; i < agg.length; i++) { if (ab[i] === ms || (aa && aa[i] === ms)) continue;
       agg[i] = Math.max(0, ab[i] - (aa ? aa[i] : 0)) * pa.steg; }   // ackumulerat: slut minus start
   } else {
@@ -1319,7 +1328,7 @@ function ritaKartTid() {
     huvud = tidText(L[0]) + " – " + (s0.getUTCDate() === s1.getUTCDate() ? p2(s1.getUTCHours()) + "Z" : tidText(L[L.length - 1])); } }
   const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
-  const vadK = K ? K.namn + ": " + K.text(komboA(), komboB()) : vad;
+  const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
   e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
   // 7/12: Favoriter - visar äldre körning medan en nyare laddas (orange om körningen är över 12 h gammal)
   if (fav) { const gam = Date.now() - dtgDatum(P.dtg).getTime() > 12 * 3600e3; sm.classList.toggle("favGammal", gam || !!FAVNY.laddar);
@@ -1661,8 +1670,13 @@ function ritaIsoForkl(f) {
     if (!fav && isFinite(tr) && !isoValen(v).includes(tr)) isoForkl(f, ISO_TROSK.streck, ISO_TROSK.bredd, "egen " + tr.toLocaleString("sv-SE") + " " + pa.enhet); }
 }
 function ritaPForklaring() {
-  const f = $("pForkl"); f.textContent = ""; ritaIsoForkl(f);
-  if (linjeAktiv() && visaLage() === "sannolikhet") { const sp = document.createElement("span"), pa = PPARAM[$("pParam").value] || {};
+  const f = $("pForkl"); f.textContent = "";
+  if (fav && P.smhiM0 && typeof komboAktiv === "function" && komboAktiv() && komboAktiv().smhi) {   // 10/12: SMHI MBR0
+    const T = VT_TYP[komboAktiv().smhi];
+    VT_NIVA.forEach((n, i) => { if (!T.niv[1][i]) return; const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = VT_NIVAFARG[i]; sp.append(r, "MBR0 " + n + " nivå"); f.append(sp); });
+    return; }
+  ritaIsoForkl(f);
+  if (linjeAktiv() && visaLage() === "sannolikhet" && !(typeof komboAktiv === "function" && komboAktiv())) { const sp = document.createElement("span"), pa = PPARAM[$("pParam").value] || {};
     const tr = parseFloat($("pTrosk").value.replace(",", ".")), lt = linjeTrosk(tr), per = +$("pFran").value !== +$("pTill").value;
     const txt = (fav ? "MBR0 " : "medlem 0 ") + (isFinite(lt) ? (pa.villkor || "") + " " + lt.toLocaleString("sv-SE") + " " + (pa.enhet || "") : "vid tröskeln") +
       (per ? (pa.agg === "summa" ? " (summa över perioden)" : " (någon gång under perioden)") : "");
@@ -2132,7 +2146,10 @@ const FAV_VINTER = [["snofok", "Snödrev"], ["ishalka", "Ishalka"], ["rimfrost",
 function favVinter(k) {
   // 22/11: Favoriter galler hela Sverige - kombinationerna hamtas fran met.no (3 falt x 30 medlemmar), sa i 10 km
   // (5 km for hela Sverige blir for stort, ca 400 MB for en halv dag). Perioden = den valda i tidslinjen.
-  if (!P.detalj && +$("pUppl").value < 4) { $("pUppl").value = "4"; $("pUppl").dispatchEvent(new Event("change")); }
+  // 10/12: SMHI-varningar ur förhämtade fält behåller upplösningen (grövsta förhämtade delen räcker), annars 10 km
+  { const delar = KOMBO[k] ? KOMBO[k].delar : [], allt = KOMBO[k] && KOMBO[k].smhi && SVIDX && delar.every(p => (SVIDX.v || []).includes(p));
+    const min = allt ? Math.max(2, ...delar.map(p => (SVIDX.vs && SVIDX.vs[p]) || 2)) : 4;
+    if (!P.detalj && +$("pUppl").value < min) { $("pUppl").value = String(min); $("pUppl").dispatchEvent(new Event("change")); } }
   if (P.detalj) favDetaljAv();   // 25/11: ny favorit avslutar detaljlaget
   komboVal(k); favMarkera();
   // 23/11: i Favoriter galler samma grans som ovriga favoriter (forhamtat till +36) - langre fram: fliken Ensemble
@@ -2168,6 +2185,7 @@ function favKnappar() {
     const k = document.createElement("button"); k.className = "sek liten"; k.dataset.m0 = "ptKod"; k.textContent = "Typkarta MBR0"; k.title = "Medlem 0:s nederbördstyp här i kartan (regn, snöblandat, snö, underkylt …). Över flera timmar visas den allvarligaste typen (underkylt före snö före regn).";
     k.addEventListener("click", () => favM0("ptKod"));
     pt.appendChild(k); }
+  favSmhiKnappar();
   for (const [v, id] of [["by", "favBy"], ["sikt", "favSikt"], ["bas", "favBas"], ["nb", "favNb"]]) {
     const box = $(id); if (!box) continue; box.textContent = "";
     // 25/11 (Jakob): MBR0 forst - medlem 000:s varden som farg (forhamtat, laddas direkt)
@@ -2195,6 +2213,36 @@ function favKnappar() {
     box.appendChild(ut);
   }
 }
+// 10/12 (Jakob "Kör"): SMHI-varning i Favoriter - typ, [MBR0] [Ensemble] och nivå (gul/orange/röd)
+const FAV_SMHI = [["by", "smhiBy", "Byvind"], ["sno", "smhiSno", "Snöfall"], ["snv", "smhiSnv", "Snöfall + vind"], ["regn", "smhiRegn", "Regn"], ["skyf", "smhiSkyf", "Skyfall"]];
+const favSmhiTyp = () => { const t = lasa("mt:favSmhiTyp"); return FAV_SMHI.some(x => x[0] === t) ? t : "sno"; };
+const favSmhiNiva = () => Math.min(3, Math.max(1, +(lasa("mt:favSmhiNiva") || 1) || 1));
+function favSmhiKnappar() {
+  const box = $("favSmhi"); if (!box) return;
+  if (typeof VT_NIVA === "undefined") { setTimeout(favSmhiKnappar, 150); return; }   // smhitrosk.js laddas efter denna fil
+  box.textContent = "";
+  const sel = document.createElement("select"); sel.id = "favSmhiTyp"; sel.title = "Vilken av SMHI:s varningstyper";
+  for (const [t, , n] of FAV_SMHI) sel.add(new Option(n, t)); sel.value = favSmhiTyp();
+  sel.addEventListener("change", () => { lagra("mt:favSmhiTyp", sel.value); const k = $("pKombo").value; if (k && KOMBO[k] && KOMBO[k].smhi) favSmhi(P.smhiM0 ? "m0" : "ens"); else favMarkera(); });
+  const m = document.createElement("button"); m.className = "sek liten"; m.dataset.smhi = "m0"; m.textContent = "MBR0";
+  m.title = "Medlem 0 (det-körningen): högsta SMHI-nivå (gul, orange, röd) någon gång i perioden, tröskel efter rutans län";
+  m.addEventListener("click", () => favSmhi("m0"));
+  const e = document.createElement("button"); e.className = "sek liten"; e.dataset.smhi = "ens"; e.textContent = "Ensemble";
+  e.title = "Ensemblens sannolikhet att vald SMHI-nivå nås någon gång i perioden";
+  e.addEventListener("click", () => favSmhi("ens"));
+  const niv = document.createElement("span"); niv.className = "favSmhiNiv favEns"; niv.hidden = true;
+  VT_NIVA.forEach((n, i) => { const b = document.createElement("button"); b.className = "sek liten favChip"; b.dataset.smhiniva = String(i + 1);
+    b.textContent = n[0].toUpperCase() + n.slice(1); b.style.borderLeft = "4px solid " + VT_NIVAFARG[i];
+    b.addEventListener("click", () => { lagra("mt:favSmhiNiva", String(i + 1)); favSmhi("ens"); }); niv.appendChild(b); });
+  box.append(sel, m, e, niv);
+}
+function favSmhi(lage) {
+  const t = favSmhiTyp(), k = FAV_SMHI.find(x => x[0] === t)[1];
+  P.smhiM0 = lage === "m0";
+  if (typeof komboVal === "function") komboVal(k, undefined, P.smhiM0 ? 1 : favSmhiNiva());
+  P.smhiM0 = lage === "m0";   // komboVal nollställer inte, men sätt igen för säkerhets skull
+  favVinter(k);
+}
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const kb = $("pKombo") ? $("pKombo").value : "";
   const sann = $("pVisa").value === "sannolikhet";
@@ -2212,9 +2260,15 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = $("pParam").value, radId = kb ? "favVinter" : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
+    const pv = $("pParam").value, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
+  if (typeof VT_TYP !== "undefined") { const sm = /^smhi/.test(kb || ""), m0 = sm && !!P.smhiM0;   // 10/12: SMHI-raden
+    document.querySelectorAll("#favSmhi button[data-smhi]").forEach(b => b.setAttribute("aria-pressed", String(sm && (b.dataset.smhi === "m0") === m0)));
+    const ut = document.querySelector("#favSmhi .favSmhiNiv"); if (ut) ut.hidden = !(sm && !m0);
+    const T = VT_TYP[favSmhiTyp()], nv = favSmhiNiva();
+    document.querySelectorAll("#favSmhi button[data-smhiniva]").forEach(b => { const l = +b.dataset.smhiniva; b.hidden = !T.niv[1][l - 1]; b.setAttribute("aria-pressed", String(sm && !m0 && l === nv)); });
+    const s = $("favSmhiTyp"); if (s && document.activeElement !== s) s.value = favSmhiTyp(); }
 }
 function favVal(v, g) {
   if (typeof komboVal === "function" && $("pKombo").value) komboVal("");   // 21/11: vanlig favorit = ingen kombination

@@ -139,7 +139,7 @@ function omrMenyStatus() {
     lb.append(cb, pr, L.namn, s); m.appendChild(lb);
     if (L.k === "VARN") {   // typval + färgförklaring direkt under kryssrutan
       const r = document.createElement("div"); r.className = "omrvarn"; const sel = document.createElement("select");
-      for (const ty in VT_TYP) sel.add(new Option(VT_TYP[ty].namn, ty)); sel.value = VT.typ;
+      for (const ty in VT_TYP) if (!VT_TYP[ty].riks) sel.add(new Option(VT_TYP[ty].namn, ty));   // 10/12: regn/skyfall är samma i hela landet sel.value = VT.typ;
       sel.addEventListener("change", () => { VT.typ = sel.value; lagra("mt:vtTyp", sel.value); OMR.nyckel = ""; omrRita(); });
       const f = document.createElement("span"); f.className = "dim";
       f.innerHTML = ' <i style="background:#60a5fa"></i>grupp 1 (högst trösklar) <i style="background:#fbbf24"></i>2 <i style="background:#ef4444"></i>3 (lägst). Hovra/tryck för nivåerna.';
