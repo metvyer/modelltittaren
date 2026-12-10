@@ -452,7 +452,7 @@ function tafRitaTabell() {
         } else {   /* 8/12 (Jakob): sluttiden skrivs på linjen där TAF:en slutar (bara på siktraden) */
           if (kForra !== null && rad === "sv" && !bytForra) {   /* byte sista timmen: sluttiden syns ändå */ const sp = document.createElement("span"); sp.className = "byt"; sp.textContent = p2(new Date(t).getUTCHours()); td.appendChild(sp); }
           kForra = null; bytForra = false; }
-        if (A.nu >= t && A.nu < t + 3600e3) td.classList.add("nu");
+        if (A.nu >= t && A.nu < t + 3600e3) { td.classList.add("nu"); td.style.setProperty("--nu", ((A.nu - t) / 3600e3).toFixed(3)); }   // 10/12 (Jakob): nu-strecket vandrar över timmen
         if (new Date(t).getUTCHours() === 0) td.classList.add("dygn");
         tr.appendChild(td);
       }

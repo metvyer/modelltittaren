@@ -268,7 +268,7 @@ body.obs #kProb, body.obs #kM0, body.obs #kSiff, body.obs #kOmr, body.obs .vagva
 .taftab td.cell { min-width: 9px; border-left: 1px solid var(--panel); border-right: 1px solid var(--panel); background-clip: padding-box; }
 .taftab tr:not(.vindrad) td.cell { border-top: 2px solid var(--panel); border-bottom: 2px solid var(--panel); }
 .taftab td.cell.dygn, .taftab th.dygn { border-left: 2px dashed var(--grid); }   /* 21/11: svagare midnattsstreck */
-.taftab td.cell.nu { box-shadow: inset 2px 0 0 #111; }
+.taftab td.cell.nu::after { content: ""; position: absolute; top: -2px; bottom: -2px; left: calc(var(--nu, 0) * 100% - 1px); width: 2px; background: #111; pointer-events: none; z-index: 3; }   /* 10/12: vandrar över timmen */
 .taftab tr { border-top: 1px solid var(--grid); }
 .taftab tr.vindrad { border-top: 0; } .taftab tr.vindrad td.cell { height: 10px; }
 .taftab tr.larm td.namn { background: #fee2e2; }
@@ -4056,7 +4056,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261209-1500"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>
-<script src="taf.js?v=20261209-1555"></script>
+<script src="taf.js?v=20261210-1750"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
