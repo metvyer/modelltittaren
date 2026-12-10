@@ -185,8 +185,8 @@ m0AckSatt();
 // Ett falt for en timme: Float32Array i visningsenheten
 // 30/11: hela modellomradet var 5 km (for falt med hela: true, t.ex. isbildningen)
 function m0Hela() { const s = M0_S, y1 = Math.floor((KY - 1) / s) * s, x1 = Math.floor((KX - 1) / s) * s; return { y0: 0, y1, x0: 0, x1, s, ny: y1 / s + 1, nx: x1 / s + 1 }; }
-async function m0Falt(v, t) {
-  const pa = M0P[v], o = pa.hela ? m0Hela() : m0Omrade(), nyckel = [M0F.dtg, v + (pa.diff && M0_ACK > 1 ? "@" + M0_ACK : ""), t, o.y0, o.y1, o.x0, o.x1].join(":");
+async function m0Falt(v, t, oo) {   // 10/12 kväll: oo = eget område (Favoriters Detalj här)
+  const pa = M0P[v], o = pa.hela ? m0Hela() : oo || m0Omrade(), nyckel = [M0F.dtg, v + (pa.diff && M0_ACK > 1 ? "@" + M0_ACK : ""), t, o.y0, o.y1, o.x0, o.x1].join(":");
   if (m0Cache.has(nyckel)) return { d: m0Cache.get(nyckel), o, nyckel };
   const ni = m0NivIndex(pa); if (ni === -1) throw new Error("tryckytan finns inte");
   const rum = (ni === null ? "" : "[" + ni + "]") + "[" + o.y0 + ":" + o.s + ":" + o.y1 + "][" + o.x0 + ":" + o.s + ":" + o.x1 + "]", n = o.ny * o.nx;
@@ -270,9 +270,11 @@ async function m0Isbildning(o, t, d, fl) {
 }
 
 async function m0Uppdatera() {
-  if (lage !== "m0") return;
+  const fo = typeof favOvrPa === "function" && favOvrPa();   // 10/12 kväll: Övriga fält i Favoriter
+  if (lage !== "m0" && !fo) return;
   $("m0Param").value = M0F.v; $("m0Linjer").value = M0F.v2;
   if (!await m0Korning()) return;
+  if (fo && FOVR.giltig && M0F.t0) M0F.t = Math.round((FOVR.giltig - M0F.t0) / 3600e3);   // Favoriters tid (Till)
   M0F.t = Math.max(0, Math.min(M0F.nt - 1, M0F.t)); $("m0Tid").textContent = m0TidText(M0F.t); m0KartTid(); $("m0Reglage").max = M0F.nt - 1; $("m0Reglage").value = M0F.t;
   $("m0Korn").textContent = reservText("m0", M0F.dtg) + M0F.dtg + " (MEPS medlem 0, det-körningen)";
   m0Forklaring();
@@ -286,6 +288,11 @@ async function m0Uppdatera() {
     M0F.data = a.d; M0F.o = a.o; M0F.nyckel = a.nyckel; m0Rita();
     if (M0F.v2 === "=") { M0F.data2 = M0F.data; M0F.nyckel2 = M0F.nyckel; }
     else if (M0F.v2) { const b = await m0Falt(M0F.v2, t); if (hamtnr !== M0F.hamtar) return; M0F.data2 = b.d; M0F.nyckel2 = b.nyckel; } else M0F.data2 = null;
+    M0F.det = null;   // 10/12 kväll: Detalj här i Favoriter - samma fält i 2,5 km ovanpå
+    if (fo && FOVR.detalj && !M0P[M0F.v].hela) { m0Rita(); M0F.laddar = "hämtar detaljen (2,5 km) …"; m0KartTid();
+      const a2 = await m0Falt(M0F.v, t, FOVR.detalj); if (hamtnr !== M0F.hamtar) return;
+      const d2 = M0F.v2 === "=" ? a2.d : M0F.v2 ? (await m0Falt(M0F.v2, t, FOVR.detalj)).d : null; if (hamtnr !== M0F.hamtar) return;
+      M0F.det = { o: a2.o, d: a2.d, d2 }; }
     m0Rita(); m0Status(""); klar();
     // nasta timme i forvag (sa att stegning gar fort)
     if (t + 1 < M0F.nt) setTimeout(() => { if (hamtnr === M0F.hamtar) { m0Falt(M0F.v, t + 1).catch(() => {}); if (M0F.v2 && M0F.v2 !== "=") m0Falt(M0F.v2, t + 1).catch(() => {}); } }, 300);
@@ -306,10 +313,8 @@ function m0Visdata() {
   for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const i = y * o.nx + x, th = terrH(o.x0 + x * o.s, o.y0 + y * o.s); u[i] = isFinite(d[i]) && isFinite(th) ? d[i] + th * 3.28084 : NaN; }
   M0F.mslAv = d; M0F.msl = u; return u;
 }
-function m0Rita() {
-  if (typeof VV !== "undefined" && VV.pa && VV.par === "jmf" && typeof vvRita === "function") setTimeout(vvRita, 0);   // 23/11: VViS − modell foljer faltet
-  const g = $("kM0"); g.textContent = ""; const o = M0F.o, d = m0Visdata(); if (lage !== "m0" || !o || !d) return;
-  { const p0 = M0P[M0F.v]; if (p0.auto && typeof m0AutoKlass === "function") { const nk = m0AutoKlass(d); if (nk.join() !== p0.klass.join()) { p0.klass = nk; setTimeout(m0Forklaring, 0); } } }   // 9/12: alla fält - automatisk skala
+// 10/12 kväll: ett lager (färg + linjer) - översikten och Favoriters detaljruta ritas likadant
+function m0RitaLager(g, o, d, data2, utom, alfa = 210) {
   const pa = M0P[M0F.v], K = pa.klass, F = m0Farger(M0F.v).map(c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   const cv = document.createElement("canvas"); cv.width = o.nx; cv.height = o.ny;
   const cx = cv.getContext("2d"), img = cx.createImageData(o.nx, o.ny), px = img.data, stigande = K[K.length - 1] > K[0];
@@ -317,14 +322,14 @@ function m0Rita() {
     const w = d[y * o.nx + x]; if (!isFinite(w)) continue; let k = -1;
     for (let i = 0; i < K.length; i++) if (pa.lagre ? w < K[i] : w >= K[i]) k = i;
     if (k < 0) { if ((pa.pal === PAL_TEMP || pa.pal === PAL_TEMP1) && w < K[0]) k = 0; else continue; }
-    const i = ((o.ny - 1 - y) * o.nx + x) * 4; px[i] = F[k][0]; px[i + 1] = F[k][1]; px[i + 2] = F[k][2]; px[i + 3] = 210;
+    const i = ((o.ny - 1 - y) * o.nx + x) * 4; px[i] = F[k][0]; px[i + 1] = F[k][1]; px[i + 2] = F[k][2]; px[i + 3] = alfa;
   }
   cx.putImageData(img, 0, 0);
   g.appendChild(el("image", { href: skarpaRutor(cv), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
     preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" }));
   // isolinjer fran det andra faltet
-  if (M0F.v2 && M0F.data2) {
-    const lv = m0Lv(), p2_ = M0P[lv], f2 = M0F.data2, oo = { ...o, ny: o.ny, nx: o.nx };
+  if (M0F.v2 && data2) {
+    const lv = m0Lv(), p2_ = M0P[lv], f2 = data2, oo = { ...o, ny: o.ny, nx: o.nx };
     let nivaer;
     if (p2_.isoSteg) { let mn = Infinity, mx = -Infinity; for (const w of f2) if (isFinite(w)) { if (w < mn) mn = w; if (w > mx) mx = w; }
       nivaer = []; for (let v = Math.ceil(mn / p2_.isoSteg) * p2_.isoSteg; v <= mx; v += p2_.isoSteg) nivaer.push(v); }
@@ -332,19 +337,28 @@ function m0Rita() {
     const tr = m0TrVal(lv);
     nivaer.forEach((nv, i) => {
       if (tr.includes(nv)) return;   // ritas som egen linje nedan
-      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv]); if (!dd) return;
+      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv], utom); if (!dd) return;
       const st = p2_.isoSteg ? { streck: "", bredd: 1.4 } : ISO_STIL[isoStilIndex(i, nivaer.length)];
       g.appendChild(el("path", { d: dd, fill: "none", stroke: c_isoKant(), "stroke-width": st.bredd + 2.6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.85 }));
       g.appendChild(el("path", { d: dd, fill: "none", stroke: c_iso(), "stroke-width": st.bredd + 0.2, "stroke-dasharray": st.streck, "vector-effect": "non-scaling-stroke", "stroke-linecap": st.streck ? "butt" : "round" }));
       isoEtiketter(g, dd, String(nv).replace(".", ","));
     });
     for (const nv of tr) {   // egna troskellinjer - linje 1 magenta, linje 2 turkos (23/11), tjockare
-      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv]); if (!dd) continue;
+      const dd = isoSegment(f2, oo, nv, ISO_SAKNAS[lv], utom); if (!dd) continue;
       g.appendChild(el("path", { d: dd, fill: "none", stroke: "#ffffff", "stroke-width": 6, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round", opacity: 0.9 }));
       g.appendChild(el("path", { d: dd, fill: "none", stroke: m0TrFarg(lv, nv), "stroke-width": 3, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
       isoEtiketter(g, dd, String(nv).replace(".", ","));
     }
   }
+}
+function m0Rita() {
+  if (typeof VV !== "undefined" && VV.pa && VV.par === "jmf" && typeof vvRita === "function") setTimeout(vvRita, 0);   // 23/11: VViS − modell foljer faltet
+  const g = $("kM0"); g.textContent = ""; const o = M0F.o, d = m0Visdata(); if ((lage !== "m0" && !(typeof favOvrPa === "function" && favOvrPa())) || !o || !d) return;
+  { const p0 = M0P[M0F.v]; if (p0.auto && typeof m0AutoKlass === "function") { const nk = m0AutoKlass(d); if (nk.join() !== p0.klass.join()) { p0.klass = nk; setTimeout(m0Forklaring, 0); } } }   // 9/12: alla fält - automatisk skala
+  const det = M0F.det && (typeof favOvrPa === "function" && favOvrPa()) ? M0F.det : null;
+  m0RitaLager(g, o, d, M0F.data2, det ? [det.o] : null);
+  if (det) { m0RitaLager(g, det.o, det.d, det.d2, null, 255);
+    g.appendChild(el("rect", { x: det.o.x0 - 0.5, y: KY - 1 - det.o.y1 - 0.5, width: det.o.nx, height: det.o.ny, fill: "none", stroke: "#111827", "stroke-width": 1.5, "stroke-dasharray": "6 3", "vector-effect": "non-scaling-stroke" })); }
   g.appendChild(el("rect", { x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, fill: "none", stroke: "var(--dim)", "stroke-width": 1, "stroke-dasharray": "4 3", "vector-effect": "non-scaling-stroke" }));
   if (typeof ritaSiffror === "function") setTimeout(ritaSiffror, 0);
 }

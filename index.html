@@ -161,6 +161,10 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 #favPanel .favEns { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--mkhamt); }
 #favPanel .favEns[hidden], #favLinjeRad[hidden] { display: none; }
 #favPanel .favEns button.favChip, #favPtyp button { font-size: 12px; padding: 2px 8px; min-height: 28px; }
+/* 10/12 kväll: Övriga fält i Favoriter - MBR0-lagret syns, sannolikhetslagret och Favoriters kartrubrik döljs */
+body.favOvr:not(.m0) #kM0 { display: inline; } body.favOvr #kProb, body.favOvr #kSiff, body.favOvr #kartTid, body.favOvr #kartLegend, body.favOvr #kartBland { display: none !important; }
+body.favOvr:not(.m0) #kartTidM0.baraM0 { display: block !important; } body.favOvr #pForkl { display: none; } body.favOvr .favpanel + .pkontroller { display: none; }
+.favOvrBox { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 2px 0 6px; } .favOvrBox .pkontroller { margin: 0; } .favOvrEj { font-size: 12px; margin-left: 6px; font-style: italic; }
 #favNbVal { font-size: 13px; padding: 2px 4px; min-height: 30px; margin-right: 4px; }
 #favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
 .komboInfo { flex-basis: 100%; max-width: 640px; font-size: 13px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
@@ -771,6 +775,9 @@ pre.taf[hidden] { display: none; }
     <div class="favrad" title="SMHI:s tröskelvärden för konsekvensbaserade vädervarningar (version 3.1), varje ruta efter sitt län. Räknat ur förhämtade fält. MBR0 = medlem 0:s högsta nivå i perioden, Ensemble = sannolikheten att vald nivå nås."><b>SMHI-varning</b><span id="favSmhi"></span></div>
     <!-- 10/12 (Jakob "Kör"): fartygsnedisning av sjöstänk (Overland 1990) -->
     <div class="favrad" title="Nedisning av sjöstänk på fartyg enligt Overland (1990) ur vind 10 m, temperatur 2 m och havsytans temperatur, med fryspunkt efter havsområdets salthalt. Ingen nedisning när vattnet är minst 6 °C eller vinden under 5 m/s. MBR0 = medlem 0:s värsta klass i perioden, Ensemble = sannolikheten att vald klass nås."><b>Fartygsnedisning</b><span id="favNedis"></span></div>
+    <!-- 10/12 kväll (Jakob "Kör"): MBR0-flikens alla fält i Favoriter (favovr.js) -->
+    <div class="favrad" title="Alla fält ur medlem 0 (det-körningen) – ett i färg och ett som linjer ovanpå, för tiden i tidslinjen (periodens slut). Inte förhämtade: hämtas från met.no."><b>Övriga fält</b><span id="favOvr"></span></div>
+    <div class="favOvrBox" id="favOvrBox" hidden></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
@@ -3907,6 +3914,7 @@ function kartTips(e) {
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;
   if (!mk && lage === "exp" && e.pointerType !== "touch" && typeof lagTips === "function" && lagTips(e)) return;   /* 4/12: Lågväder (lagvader.js) */   /* 28/11: ledskiktskartan (led.js) */
   if (!mk && lage === "p" && e.pointerType !== "touch" && typeof brisPa === "function" && brisPa() && brisTips(e)) return;   /* 1/12 kväll: Bris */
+  if (!mk && lage === "p" && e.pointerType !== "touch" && typeof favOvrPa === "function" && favOvrPa()) { if (!m0Tips(e)) $("kTips").hidden = true; return; }   /* 10/12 kväll: Övriga fält */
   if (!mk && lage === "p" && e.pointerType !== "touch") { probTips(e); return; }
   if (!mk && lage === "m0" && e.pointerType !== "touch" && !friPunkt && m0Tips(e)) return;
   if (!mk || friPunkt || e.shiftKey || e.pointerType === "touch") { $("kTips").hidden = true; return; }
@@ -4067,10 +4075,10 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261210-2010"></script>
+<script src="sannolikhet.js?v=20261210-2215"></script>
 <script src="kombo.js?v=20261210-1850"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
-<script src="m0karta.js?v=20261209-1500"></script>
+<script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261210-2200"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>
 <script src="taf.js?v=20261210-1840"></script>
 <script src="rita.js?v=20261121-1300"></script>
@@ -4099,7 +4107,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="brand.js?v=20261124-1450"></script>
 <script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script><script src="tafsnitt.js?v=20261205-2310"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261205-2310"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261210-2200"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

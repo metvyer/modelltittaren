@@ -11,12 +11,13 @@
     ["Särskilt", ["flikBrand", "flikRymd", "flikLjus", "flikKlim"]],
     ["Labb", ["flikExp", "flikTS", "flikFall"]]
   ];
-  const STANDARD = ["flikF", "flikTH", "flikP", "flikM0", "flikRad", "flikSat", "flikObsv", "flikTAF"];
+  const STANDARD = ["flikF", "flikTH", "flikP", "flikRad", "flikSat", "flikObsv", "flikTAF"];   // 10/12 kväll: MBR0 till Mer ▾ (fälten finns i Favoriter → Övriga fält)
   const alla = GRUPPER.flatMap(g => g[1]).filter(id => $(id));
   // flikar som finns i raden men inte i någon grupp (nya i framtiden) hamnar i Labb och är alltid fästa tills de sorterats in
   for (const b of rad.querySelectorAll('button[role="tab"]')) if (!alla.includes(b.id)) { GRUPPER[3][1].push(b.id); alla.push(b.id); STANDARD.push(b.id); }
   let nal = STANDARD.slice(); try { const x = JSON.parse(lasa("mt:flikNal") || "null"); if (Array.isArray(x)) nal = x.filter(id => alla.includes(id)); } catch (e) {}
   const spara = () => lagra("mt:flikNal", JSON.stringify(nal));
+  if (!lasa("mt:flikM0Ut")) { nal = nal.filter(id => id !== "flikM0"); spara(); lagra("mt:flikM0Ut", "1"); }   // 10/12 kväll: en gång - MBR0 lossas från raden
   const namn = id => $(id).textContent.trim();
 
   const mk = (tag, attr, txt) => { const e = document.createElement(tag); for (const k in attr) e.setAttribute(k, attr[k]); if (txt !== undefined) e.textContent = txt; return e; };

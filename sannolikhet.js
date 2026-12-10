@@ -1474,6 +1474,7 @@ async function probVisa() {
   if (typeof m0LinjeKnapp === "function") m0LinjeKnapp();
   svM0Rensa().then(b => { if (b) probVisa(); }).catch(() => {});
   const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
+  if (typeof favOvrPa === "function" && favOvrPa()) { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; favOvrTid(); return; }   // 10/12 kväll: Övriga fält
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== (P.meteoV || $("pParam").value) || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
   const rensa = () => { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; };
@@ -2168,6 +2169,7 @@ const FAV_FALT = ["pKorningVal", "pParam", "pVisa", "pTrosk", "pStorlek", "pUppl
 // 21/11: vintergruppen - kombinerad sannolikhet, hamtas fran met.no nar man trycker (inte forhamtat)
 const FAV_VINTER = [["snofok", "Snödrev"], ["ishalka", "Ishalka"], ["rimfrost", "Rimfrost/frost"]];
 function favVinter(k) {
+  if (typeof favOvrAv === "function") favOvrAv();
   // 22/11: Favoriter galler hela Sverige - kombinationerna hamtas fran met.no (3 falt x 30 medlemmar), sa i 10 km
   // (5 km for hela Sverige blir for stort, ca 400 MB for en halv dag). Perioden = den valda i tidslinjen.
   // 10/12: SMHI-varningar ur förhämtade fält behåller upplösningen (grövsta förhämtade delen räcker), annars 10 km
@@ -2313,8 +2315,9 @@ function favNbValLista() {
   return s;
 }
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
+  const ovr = typeof favOvrPa === "function" && favOvrPa();   // 10/12 kväll: Övriga fält - inga andra rader valda
   const kb = $("pKombo") ? $("pKombo").value : "";
-  const sann = $("pVisa").value === "sannolikhet";
+  const sann = $("pVisa").value === "sannolikhet" && !ovr;
   const fv = favRadV($("pParam").value);   // 10/12 kväll: regn/snö = nederbördsraden
   document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === fv && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
   { const tr = parseFloat($("pTrosk").value.replace(",", ".")), oppen = !kb && sann ? fv : "";   // 5/12: bara vald parameters rad utfälld
@@ -2322,7 +2325,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     document.querySelectorAll("#favPanel button[data-ens]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ens === oppen)));
     document.querySelectorAll("#favPanel input[data-egen]").forEach(i => { const v = i.dataset.egen, vald = v === oppen && isFinite(tr);
       if (document.activeElement !== i) i.value = vald ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", vald && !FAV_KNAPPAR[v].includes(tr)); }); }
-  document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && (b.dataset.m0 === "nb" ? fv === "nb" : b.dataset.m0 === $("pParam").value))));
+  document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && !ovr && $("pVisa").value === "m0" && (b.dataset.m0 === "nb" ? fv === "nb" : b.dataset.m0 === $("pParam").value))));
   { const nv = $("favNbVal"); if (nv && document.activeElement !== nv) nv.value = favNbVal(); }
   favLinjeRad();
   // 5/12 kväll (Jakob): MBR0-linjen som egen rad under trösklarna i den utfällda ensemble-raden, och vald parameters rad
@@ -2331,7 +2334,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = fv, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
+    const pv = fv, radId = typeof favOvrPa === "function" && favOvrPa() ? "favOvr" : kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
   if (typeof VT_TYP !== "undefined") { const sm = /^smhi/.test(kb || ""), m0 = sm && !!P.smhiM0;   // 10/12: SMHI-raden
@@ -2346,6 +2349,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     document.querySelectorAll("#favNedis button[data-nedisklass]").forEach(b => b.setAttribute("aria-pressed", String(ne && !m0 && +b.dataset.nedisklass === nk))); }
 }
 function favVal(v, g) {
+  if (typeof favOvrAv === "function") favOvrAv();   // 10/12 kväll: vanlig favorit avslutar Övriga fält
   if (typeof komboVal === "function" && $("pKombo").value) komboVal("");   // 21/11: vanlig favorit = ingen kombination
   const sel = $("pParam"); if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event("change")); }
   // 25/11 (Jakob): nytt falt avslutar detaljlaget - vill man ha detalj for det nya faltet trycker man Detalj igen
@@ -2357,6 +2361,7 @@ function favVal(v, g) {
 }
 // 25/11 (Jakob): MBR0-knappen - medlem 000:s varden for faltet som farg
 function favM0(v) {
+  if (typeof favOvrAv === "function") favOvrAv();
   if (typeof komboVal === "function" && $("pKombo").value) komboVal("");
   const sel = $("pParam"); if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event("change")); }
   const varDetalj = !!P.detalj; if (varDetalj) favDetaljAv();
@@ -2370,7 +2375,7 @@ const m0LinjeKnapp = () => { const k = $("m0Linje"); if (k) k.setAttribute("aria
 const linjeTrosk = trosk => fav && isFinite(P.linjeTrosk) ? P.linjeTrosk : trosk;
 function favLinjeRad() {
   const b = $("favLinje"), i = $("favLinjeTr"), e = $("favLinjeEnh"); if (!b) return;
-  const v = $("pParam").value, pa = PPARAM[v], sann = $("pVisa").value === "sannolikhet" && !($("pKombo") && $("pKombo").value);
+  const v = $("pParam").value, pa = PPARAM[v], sann = $("pVisa").value === "sannolikhet" && !($("pKombo") && $("pKombo").value) && !(typeof favOvrPa === "function" && favOvrPa());
   $("favLinjeRad").hidden = !sann;
   b.setAttribute("aria-pressed", String(favLinjePa)); m0LinjeKnapp();
   if (document.activeElement !== i) i.value = isFinite(P.linjeTrosk) ? String(P.linjeTrosk).replace(".", ",") : "";
@@ -2473,6 +2478,7 @@ function favDetaljKlick(e) {
   if (!fav || !favDetaljVantar) return false;
   const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y);
   favDetaljVantar = false;
+  if (typeof favOvrPa === "function" && favOvrPa()) { favDetaljKnappar(); return favOvrDetalj(ll.lat, ll.lon); }   // 10/12 kväll: Övriga fält
   if (!P.detalj) P.detaljSpar = { pStorlek: $("pStorlek").value, pUppl: $("pUppl").value };
   P.detalj = { lat: ll.lat, lon: ll.lon };
   $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4); $("punkt").value = "egen";
@@ -2519,7 +2525,7 @@ function favUtInre() {
 function bytLage(nytt) {
   if (nytt !== (fav ? "f" : lage) && typeof visaTestskylt === "function") visaTestskylt();   // testskylt vid flikbyte (19/11 kvall)
   const varFav = fav; fav = nytt === "f"; if (fav) nytt = "p";
-  if (varFav && !fav) favUt();
+  if (varFav && !fav) { if (typeof favOvrAv === "function") favOvrAv(); favUt(); }   // 10/12 kväll: kontrollerna tillbaka till MBR0-fliken
   lage = nytt; document.body.classList.toggle("p", nytt === "p"); document.body.classList.toggle("fav", fav); document.body.classList.toggle("taf", nytt === "taf"); document.body.classList.toggle("m0", nytt === "m0"); document.body.classList.toggle("exp", nytt === "exp"); document.body.classList.toggle("sat", nytt === "sat"); document.body.classList.toggle("rad", nytt === "rad"); document.body.classList.toggle("obs", nytt === "sat" || nytt === "rad");
   $("flikTH").setAttribute("aria-selected", String(nytt === "th")); $("flikP").setAttribute("aria-selected", String(nytt === "p" && !fav)); $("flikF").setAttribute("aria-selected", String(fav));
   $("flikTAF").setAttribute("aria-selected", String(nytt === "taf")); $("flikSat").setAttribute("aria-selected", String(nytt === "sat")); $("flikRad").setAttribute("aria-selected", String(nytt === "rad")); $("vyObs").hidden = nytt !== "sat" && nytt !== "rad"; $("flikM0").setAttribute("aria-selected", String(nytt === "m0"));
