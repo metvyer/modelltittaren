@@ -307,7 +307,15 @@ const BY_SKALOR = {
   // 8/12 (Jakob): ofärgat under 20 kt, grått 20-32 (mörknar), rött 32-45 (mörknar), lila från 45
   gra:  { namn: "Grå–röd–lila: från 20, gräns 32 och 45", gr: [20, 24, 28, 32, 36, 40, 45, 50, 55],
           f: ["#e5e7eb", "#c4c8cf", "#9ca3af", "#fca5a5", "#ef4444", "#b91c1c", "#d8b4fe", "#a855f7", "#6b21a8"] },
+  // 10/12 kväll (Jakob): m/s efter Beaufort från frisk bris, grått först. Gränserna lagras i kt (fältet är i kt).
+  ms:   { namn: "m/s (Beaufort): från frisk bris, kuling 13,9, storm 24,5", ms: [8, 10.8, 13.9, 17.2, 20.8, 24.5, 28.5, 32.7],
+          bf: ["frisk bris", "hård bris", "styv kuling", "hård kuling", "halv storm", "storm", "svår storm", "orkan"],
+          f: ["#d1d5db", "#9ca3af", "#fde047", "#f59e0b", "#ef4444", "#b91c1c", "#a855f7", "#4c1d95"] },
 };
+BY_SKALOR.ms.gr = BY_SKALOR.ms.ms.map(x => x * 1.943844);
+// m/s-text för ett byvindsvärde i kt när m/s-skalan är vald ("" annars)
+function byMsText(kt) { const s = BY_SKALOR[bySkalaNamn()]; if (!s.ms || !isFinite(kt)) return ""; const m = kt / 1.943844; let n = "under frisk bris";
+  s.ms.forEach((g, i) => { if (m >= g) n = s.bf[i]; }); return (m.toFixed(1)).replace(".", ",") + " m/s, " + n; }
 const bySkalaNamn = () => { const k = typeof lasa === "function" ? lasa("mt:bySkala") : null; return BY_SKALOR[k] ? k : "flyg"; };
 function bySkalaSatt() { const s = BY_SKALOR[bySkalaNamn()]; VKLASS.by = s.gr; VPAL.by = s.f; }
 bySkalaSatt();
@@ -1398,8 +1406,11 @@ function ritaTidslinje() {
   // vald tid/period skriven ovanfor markeringen
   const tv = $("tidsVald");
   if (tv) { tv.textContent = ""; if (P.dtg) { const sp = document.createElement("span"); sp.style.left = ((a + b + 1) / 2 / ENS_TIDER * 100) + "%";
-    sp.textContent = a === b ? tidText(a) : tidText(a) + " – " + p2(new Date(dtgDatum(P.dtg).getTime() + b * 3600e3).getUTCHours()) + "Z";
-    { const pa_ = PPARAM[$("pParam").value]; if (pa_ && pa_.agg === "summa" && !P.listaOverride) { const L = periodTimmar().lista; if (L.length > 1) sp.textContent = tidText(L[0]) + " – " + p2(new Date(dtgDatum(P.dtg).getTime() + L[L.length - 1] * 3600e3).getUTCHours()) + "Z"; } }
+    // 10/12 kväll (Jakob): sluttiden får veckodag när den är en annan dag än starten ("Fre 10Z – Lör 15Z")
+    const slutT = (t0, t1) => { const d0 = new Date(dtgDatum(P.dtg).getTime() + t0 * 3600e3), d1 = new Date(dtgDatum(P.dtg).getTime() + t1 * 3600e3);
+      return d0.getUTCDate() === d1.getUTCDate() ? p2(d1.getUTCHours()) + "Z" : VECKODAG[d1.getUTCDay()] + " " + p2(d1.getUTCHours()) + "Z"; };
+    sp.textContent = a === b ? tidText(a) : tidText(a) + " – " + slutT(a, b);
+    { const pa_ = PPARAM[$("pParam").value]; if (pa_ && pa_.agg === "summa" && !P.listaOverride) { const L = periodTimmar().lista; if (L.length > 1) sp.textContent = tidText(L[0]) + " – " + slutT(L[0], L[L.length - 1]); } }
     tv.appendChild(sp); requestAnimationFrame(() => { const r = sp.getBoundingClientRect(), R = tv.getBoundingClientRect(); if (r.left < R.left) sp.style.transform = "translateX(" + (-50 + (R.left - r.left) / r.width * 100) + "%)"; else if (r.right > R.right) sp.style.transform = "translateX(" + (-50 - (r.right - R.right) / r.width * 100) + "%)"; }); } }
   const har = new Set();
   if (o && P.dtg) for (const e of P.index) if (innehaller(e, { ...o, dtg: P.dtg })) e.tider.forEach(t => har.add(t));
@@ -1725,6 +1736,10 @@ function ritaPForklaring() {
         for (const c of [vfarg("nb")[i], NB_TYPPAL.sno[i], NB_TYPPAL.bland[i], NB_TYPPAL.under[i]]) { const r = document.createElement("i"); r.className = "pruta"; r.style.background = c; r.style.marginRight = "1px"; sp.append(r); }
         sp.append(" " + (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
       return; }
+    { const bs = v === "by" ? BY_SKALOR[bySkalaNamn()] : null;   // 10/12 kväll: m/s-skalan - gränser i m/s med Beaufortnamn
+      if (bs && bs.ms) { bs.ms.forEach((g, i) => { const sp = document.createElement("span"), r = document.createElement("i"); r.className = "pruta"; r.style.background = vfarg(v)[i];
+          sp.append(r, "≥ " + String(g).replace(".", ",") + " m/s " + bs.bf[i]); f.append(sp); });
+        byForklaringVal(f, () => probVisa()); return; } }
     K.forEach((g, i) => { const n = K[i + 1], sp = document.createElement("span"), r = document.createElement("i");
       r.className = "pruta"; r.style.background = vfarg(v)[i];
       sp.append(r, lv ? (n !== undefined ? ft(n) + "–" + ft(g) : "< " + ft(g)) + " " + enh : (n !== undefined ? ft(g) + "–" + ft(n) : "≥ " + ft(g)) + " " + enh); f.append(sp); });
@@ -1754,7 +1769,7 @@ function probTips(e) {
     const rund = v => V.pa.kat ? V.pa.kat[Math.round(v)] || String(v) : V.pa.enhet === "m" || V.pa.enhet === "ft" ? Math.round(v / 10) * 10 : v.toFixed(1);   // 2/12: kategori (nederbördstyp) som text
     const aggNamn = { max: "högsta", min: "lägsta", summa: "summa" }[V.pa.agg];
     const vRad = V.visa === "m0rang" && r.val ? "Medlem 0:s rang: " + (isFinite(r.val[i]) ? Math.round(r.val[i]) + " % (" + (r.val[i] < 40 ? "lägre än de flesta" : r.val[i] > 60 ? "högre än de flesta" : "mitt i") + ")" : "inget värde") + "\n"
-      : V.visa !== "sannolikhet" && r.val ? visaNamn(V.visa) + ": " + (isFinite(r.val[i]) ? rund(r.val[i]) + " " + V.pa.enhet : "inget värde") + "\n" : "";
+      : V.visa !== "sannolikhet" && r.val ? visaNamn(V.visa) + ": " + (isFinite(r.val[i]) ? rund(r.val[i]) + " " + V.pa.enhet + (V.pa === PPARAM.by && byMsText(r.val[i]) ? " (" + byMsText(r.val[i]) + ")" : "") : "inget värde") + "\n" : "";
     // 20/11 kvall: min (bla), median (fet), max (rod) + vilken korning/medlem som ger min och max
     const iMax = med.indexOf(Math.max(...med)), iMin = med.indexOf(Math.min(...med)), urv = medlemmar().length;
     const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");

@@ -19,6 +19,8 @@ const VVIS_URL = "https://modelltittaren.metvyer.workers.dev/vvis";
 let VV = { pa: lasa("mt:vvis") === "ja", par: lasa("mt:vvisPar") || "halka", h: [6, 24, 72].includes(+lasa("mt:vvisH")) ? +lasa("mt:vvisH") : 24,
   lista: [], t: 0, tim: 0, tipsId: null, tipsTim: 0, tipsXY: [0, 0], hist: new Map(), mod: new Map() };
 const vvEsc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// 10/12 kväll: symboler (som på väderkartor): regn ●, snö ✱, snöblandat ●✱, underkylt ~●, okänd typ ?
+const VV_NB_SYM = { rain: ["●", "#16a34a"], snow: ["✱", "#2563eb"], sleet: ["●✱", "#9333ea"], freezing_rain: ["~●", "#dc2626"], yes: ["?", "#4b5563"] };
 const VV_NB = { no: "ingen", rain: "regn", freezing_rain: "underkylt regn", snow: "snö", sleet: "snöblandat regn", yes: "nederbörd (okänd typ)" };
 const VV_PAR = {
   halka: { namn: "Halkrisk", enh: "" },
@@ -103,7 +105,8 @@ function vvText(s, J) {   // kort siffra bredvid punkten (inzoomat)
   if (p === "jmf") { if (!J || !J.ok) return ""; const d = vvDiff(s, J); return d ? (d.d > 0 ? "+" : "") + d.d.toFixed(1) : ""; }
   const x = p === "halka" ? s.ty : vvVarde(s, p);
   if (p === "nb" || x == null) return "";
-  return p === "s" ? (x >= 10000 ? "10k" : x >= 1000 ? (x / 1000).toFixed(1) + "k" : String(Math.round(x))) : String(Math.round(x));
+  // 10/12 kväll (Jakob): sikt i km utan "k" efter (10 = 10 km eller mer)
+  return p === "s" ? (x >= 10000 ? "10" : (x / 1000).toFixed(1).replace(".", ",")) : String(Math.round(x));
 }
 async function vvHamta(tvinga) {
   if (!VV.pa) return;
@@ -118,10 +121,15 @@ function vvRita() {
   const svg = $("karta"), bw = svg && svg.getBoundingClientRect().width || 800, vw = typeof vb !== "undefined" ? vb.w : 949;
   const enh = vw / bw, r = 5.5 * enh, fs = 12 * enh, J = VV.par === "jmf" ? vvJmfLage() : null, visaText = vw / 949 < 0.6 || (J && J.ok && vw / 949 < 0.85);
   // ritordning: lagst risk/minst skillnad forst sa de viktigaste hamnar overst
-  const vikt = s => VV.par === "halka" ? vvHalka(s)[0] : J && J.ok ? Math.abs((vvDiff(s, J) || { d: 0 }).d) : 0;
+  const vikt = s => VV.par === "nb" ? (VV_NB_SYM[s.nb] ? 1 : 0) : VV.par === "halka" ? vvHalka(s)[0] : J && J.ok ? Math.abs((vvDiff(s, J) || { d: 0 }).d) : 0;
   const ord = VV.lista.map((s, i) => [i, vikt(s)]).sort((a, b) => a[1] - b[1]);
   for (const [i] of ord) { const s = VV.lista[i], p = tillKarta(s.lat, s.lon);
     const c = el("g", { class: "vvis", "data-i": i, transform: "translate(" + p.x.toFixed(1) + "," + p.y.toFixed(1) + ")", style: "cursor:pointer" });
+    if (VV.par === "nb") {   // 10/12 kväll (Jakob): nederbördstyp som väderssymbol i stället för färgruta
+      const sy = VV_NB_SYM[s.nb];
+      if (!sy) c.appendChild(el("circle", { r: r * 0.45, fill: "#fff", stroke: "#9ca3af", "stroke-width": r * 0.16 }));   // ingen nederbörd / ingen givare
+      else c.appendChild(el("text", { x: 0, y: fs * 0.42, "text-anchor": "middle", "font-size": fs * 1.45, "font-weight": 700, fill: sy[1], stroke: "#fff", "stroke-width": fs * 0.2, "paint-order": "stroke" }, sy[0]));
+    } else
     c.appendChild(el("rect", { x: -r, y: -r, width: 2 * r, height: 2 * r, rx: r * 0.3, fill: vvFarg(s, J), stroke: "#111827", "stroke-width": r * 0.16 }));
     const tx = visaText ? vvText(s, J) : "";
     if (tx) c.appendChild(el("text", { x: r * 1.25, y: fs * 0.36, "font-size": fs, "font-weight": 600, fill: "#111827", stroke: "#fff", "stroke-width": fs * 0.22, "paint-order": "stroke" }, tx));
@@ -129,6 +137,7 @@ function vvRita() {
   const k = $("vvisKnapp"), tid = VV.lista.reduce((m, s) => s.t > m ? s.t : m, "");
   if (k) k.title = "Vägväder från Trafikverkets VViS-stationer: " + VV.lista.length + " stationer" + (tid ? ", senaste mätning " + vvTid(tid) : "") +
     ". Observationer – gäller nu, inte kartans prognostid. Hovra/tryck på en station för värden och diagram." +
+    (VV.par === "nb" ? "\nSymboler: ● regn · ✱ snö · ●✱ snöblandat · ~● underkylt · ? okänd typ · ○ ingen nederbörd/ingen typgivare." : "") +
     (VV.par === "jmf" ? "\nVViS − modell: " + (J.ok ? J.text + " (blått = verkligheten kallare än modellen, rött = varmare, vitt = inom ±1°)." : J.varfor) : "");
 }
 function vvTid(t) { const d = new Date(t); return isNaN(d) ? "" : p2(d.getUTCHours()) + p2(d.getUTCMinutes()) + "Z " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); }
