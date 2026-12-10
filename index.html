@@ -769,7 +769,7 @@ pre.taf[hidden] { display: none; }
     <!-- 10/12 (Jakob "Kör"): SMHI:s varningströsklar - MBR0 = medlem 0:s högsta nivå, Ensemble = sannolikheten för vald nivå -->
     <div class="favrad" title="SMHI:s tröskelvärden för konsekvensbaserade vädervarningar (version 3.1), varje ruta efter sitt län. Räknat ur förhämtade fält. MBR0 = medlem 0:s högsta nivå i perioden, Ensemble = sannolikheten att vald nivå nås."><b>SMHI-varning</b><span id="favSmhi"></span></div>
     <!-- 10/12 (Jakob "Kör"): fartygsnedisning av sjöstänk (Overland 1990) -->
-    <div class="favrad" title="Nedisning av sjöstänk på fartyg enligt Overland (1990) ur vind 10 m, temperatur 2 m och havsytans temperatur, med fryspunkt efter havsområdets salthalt. MBR0 = medlem 0:s värsta klass i perioden, Ensemble = sannolikheten att vald klass nås."><b>Fartygsnedisning</b><span id="favNedis"></span></div>
+    <div class="favrad" title="Nedisning av sjöstänk på fartyg enligt Overland (1990) ur vind 10 m, temperatur 2 m och havsytans temperatur, med fryspunkt efter havsområdets salthalt. Ingen nedisning när vattnet är minst 6 °C eller vinden under 5 m/s. MBR0 = medlem 0:s värsta klass i perioden, Ensemble = sannolikheten att vald klass nås."><b>Fartygsnedisning</b><span id="favNedis"></span></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
     <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
@@ -4066,8 +4066,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261210-1830"></script>
-<script src="kombo.js?v=20261210-1830"></script>
+<script src="sannolikhet.js?v=20261210-1850"></script>
+<script src="kombo.js?v=20261210-1850"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261209-1500"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>

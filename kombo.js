@@ -30,10 +30,11 @@ const KOMBO = {
   smhiSkyf: { namn: "SMHI: skyfallsliknande regn", smhi: "skyf", delar: ["nb"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("skyf", B) },
   // 10/12 (Jakob "Kör"): fartygsnedisning av sjöstänk enligt Overland (1990). B = lägsta klass 1-4. sst läses EN gång
   // (MEPS håller havstemperaturen fast under prognosen). Fryspunkten Tf ur ungefärlig salthalt per havsområde (NEDIS_OMR).
-  nedis: { namn: "Fartygsnedisning (Overland)", delar: ["t2", "u10", "v10", "sst"], B: { namn: "Klass", enhet: "", std: 2 },
-    klasser: [{ namn: "lätt", farg: "#86efac", ppr: 0, cm: "< 0,7" }, { namn: "måttlig", farg: "#facc15", ppr: 22.4, cm: "0,7–2" },
-      { namn: "kraftig", farg: "#f97316", ppr: 53.3, cm: "2–4" }, { namn: "extrem", farg: "#b91c1c", ppr: 83, cm: "> 4" }],
-    text: (A, B) => { const k = KOMBO.nedis.klasser[Math.min(4, Math.max(1, B | 0)) - 1]; return "nedisning av sjöstänk minst " + k.namn + " (PPR > " + tal(k.ppr) + ", ca " + k.cm + " cm/h)"; },
+  // 10/12 kväll (Jakob): "mycket lätt" (PPR 0-10) som egen klass; ingen nedisning om vattnet är minst 6 °C eller vinden under 5 m/s
+  nedis: { namn: "Fartygsnedisning (Overland)", delar: ["t2", "u10", "v10", "sst"], B: { namn: "Klass", enhet: "", std: 3 },
+    klasser: [{ namn: "mycket lätt", farg: "#dcfce7", ppr: 0, cm: "ca 0–0,3" }, { namn: "lätt", farg: "#86efac", ppr: 10, cm: "ca 0,3–0,7" },
+      { namn: "måttlig", farg: "#facc15", ppr: 22.4, cm: "0,7–2" }, { namn: "kraftig", farg: "#f97316", ppr: 53.3, cm: "2–4" }, { namn: "extrem", farg: "#b91c1c", ppr: 83, cm: "> 4" }],
+    text: (A, B) => { const k = KOMBO.nedis.klasser[Math.min(5, Math.max(1, B | 0)) - 1]; return "nedisning av sjöstänk minst " + k.namn + " (PPR > " + tal(k.ppr) + ", " + k.cm + " cm/h)"; },
     forbered: o => nedisTfRaster(o), get info() { return NEDIS_INFO; } }
 };
 // ---------- Fartygsnedisning (Overland 1990) ----------
@@ -62,6 +63,9 @@ function nedisTfRaster(o) {
 }
 // PPR och klass (0 ingen, 1 lätt, 2 måttlig, 3 kraftig, 4 extrem). Havet kallare än fryspunkten räknas som fryspunkten.
 function nedisPpr(va, ta, tw, tf) { return va * (tf - ta) / (1 + 0.3 * Math.max(0, tw - tf)); }
+const NEDIS_MAX_HAV = 6, NEDIS_MIN_VIND = 5;   // °C och m/s - vattnet minst så varmt eller vinden svagare: ingen nedisning
+// 0 = räknas, 1 = vattnet för varmt, 2 = för svag vind
+const nedisSparr = (va, tw) => tw >= NEDIS_MAX_HAV ? 1 : va < NEDIS_MIN_VIND ? 2 : 0;
 function nedisKlass(p) { const K = KOMBO.nedis.klasser; let k = 0; if (p > 0) k = 1; for (let i = 1; i < K.length; i++) if (p > K[i].ppr) k = i + 1; return k; }
 // Favoriter MBR0-läge (medlem 0:s högsta klass/nivå): SMHI-varningarna och nedisningen
 function komboM0Lage() { const K = komboAktiv(); return fav && P.smhiM0 && K && (K.smhi || K.klasser) ? K : null; }
@@ -74,8 +78,10 @@ const NEDIS_INFO = '<b>Fartygsnedisning av sjöstänk – Overland (1990)</b><br
   'V<sub>a</sub> = vind 10 m (m/s), T<sub>a</sub> = temperatur 2 m, T<sub>w</sub> = havsytans temperatur, T<sub>f</sub> = havsvattnets fryspunkt (°C). ' +
   'Täljaren: blåsigt och luften kallare än fryspunkten. Nämnaren: varmare hav dämpar.<br>' +
   '<table class="nedisTab"><tr><th>PPR</th><th>Klass</th><th>Isbildning</th></tr><tr><td>≤ 0</td><td>ingen</td><td>0</td></tr>' +
-  '<tr><td>0–22,4</td><td>lätt</td><td>&lt; 0,7 cm/h</td></tr><tr><td>22,4–53,3</td><td>måttlig</td><td>0,7–2 cm/h</td></tr>' +
+  '<tr><td>0–10</td><td>mycket lätt *</td><td>ca 0–0,3 cm/h</td></tr><tr><td>10–22,4</td><td>lätt *</td><td>ca 0,3–0,7 cm/h</td></tr><tr><td>22,4–53,3</td><td>måttlig</td><td>0,7–2 cm/h</td></tr>' +
   '<tr><td>53,3–83</td><td>kraftig</td><td>2–4 cm/h</td></tr><tr><td>&gt; 83</td><td>extrem</td><td>&gt; 4 cm/h</td></tr></table>' +
+  '* Overland har en klass "lätt" för 0–22,4. Delningen vid 10 och cm/h-värdena under 0,7 är våra egna (cm/h ungefär i proportion till PPR).<br>' +
+  '<b>Ingen nedisning</b> räknas när <b>vattnet är minst 6 °C</b> eller <b>vinden är under 5 m/s</b> (för lite stänk) – egna gränser, inte Overlands.<br>' +
   '<b>Fryspunkten</b> T<sub>f</sub> = −0,054 × salthalt. Östersjön är bräckt och fryser nära 0 °C – det ger betydligt högre PPR än i världshavet (−1,8 °C). ' +
   'Salthalten är en grov, fast indelning per havsområde: Bottenviken 3,5 · Bottenhavet 5,5 · Finska viken 5 · Rigabukten 6 · Egentliga Östersjön 7 · ' +
   'Bälthavet/Öresund 15 · Kattegatt 22 · Skagerrak 30 · norska kusten 33 · Nordsjön/Atlanten 34,5 psu. Vänern, Vättern och övriga insjöar: sötvatten (T<sub>f</sub> = 0).<br>' +
@@ -84,8 +90,8 @@ const NEDIS_INFO = '<b>Fartygsnedisning av sjöstänk – Overland (1990)</b><br
   '<li>Havsytans temperatur (SFX_SST) sätts när MEPS startar och ligger fast hela prognosen – läses en gång per körning.</li>' +
   '<li>Bara sjöstänk – inte underkylt regn, dimma eller snö. Havsis räknas inte (is dämpar vågorna).</li>' +
   '<li>Formeln är anpassad till observationer från mindre fartyg (fiskebåtar) – verklig isbildning beror på fartygets storlek, fribord, fart och kurs.</li>' +
-  '<li>Över ca 7 °C i havet blir det sällan nedisning. Nära fryspunkten (havet under 2–3 °C) kan stänket underkylas och isbildningen bli extrem.</li>' +
-  '<li>Lätt nedisning börjar så fort luften är kallare än fryspunkten och det blåser – i Östersjön alltså redan strax under 0 °C.</li>' +
+  '<li>Varmt vatten dämpar kraftigt: vid 7 °C delas PPR med ca 3,2, vid 1 °C med ca 1,4. De flesta nedisningstillfällen har skett vid vatten ca 1 °C eller kallare. Nära fryspunkten (havet under 2–3 °C) kan stänket underkylas och isbildningen bli extrem.</li>' +
+  '<li>Formeln ger nedisning så fort luften är kallare än fryspunkten – i Östersjön alltså redan strax under 0 °C. Därför spärrarna för varmt vatten och svag vind, och klassen mycket lätt.</li>' +
   '<li>Klassen räknas varje timme. Sannolikhet = andelen medlemmar som når vald klass någon gång i perioden. MBR0 = medlem 0:s värsta timme.</li>' +
   '<li>Salthalten ska bytas mot Copernicus Marines havsmodell (riktig ytsalthalt per dygn) när kontot är klart.</li></ul>' +
   '<span class="dim">Källa: Overland, J. E. (1990): Prediction of vessel icing for near-freezing sea temperatures. Weather and Forecasting 5, 62–77. ' +
@@ -154,7 +160,7 @@ async function komboOmrade(e, K, A, B) {
   const traff = new Uint16Array(N), harData = new Uint8Array(ENS_MEDL);
   // 10/12: klasskombination (nedisning) - högsta klass per medlem och ruta, medlem 0:s värsta timme sparas för hovringen
   const pre = K.forbered ? K.forbered(o) : null, maxKl = K.klasser ? new Uint8Array(N) : null, konst = {};
-  const m0 = K.klasser ? { ppr: new Float32Array(n).fill(-Infinity), va: new Float32Array(n), ta: new Float32Array(n), tw: new Float32Array(n), t: new Int16Array(n) } : null;
+  const m0 = K.klasser ? { ppr: new Float32Array(n).fill(-Infinity), raa: new Float32Array(n), sp: new Uint8Array(n), va: new Float32Array(n), ta: new Float32Array(n), tw: new Float32Array(n), t: new Int16Array(n) } : null;
   for (const t of L) {
     const h = {}, sakn = {};
     for (const p of K.delar) {
@@ -176,9 +182,10 @@ async function komboOmrade(e, K, A, B) {
       if (!ok) continue;
       harData[Math.floor(i / n)] = 1;
       if (K.klasser) {
-        const q = i % n, va = Math.hypot(rad.u10, rad.v10), r = nedisPpr(va, rad.t2, rad.sst, pre[q]), kl = nedisKlass(r);
+        const q = i % n, va = Math.hypot(rad.u10, rad.v10), r = nedisPpr(va, rad.t2, rad.sst, pre[q]), sp = nedisSparr(va, rad.sst), kl = sp ? 0 : nedisKlass(r);
         if (kl > maxKl[i]) maxKl[i] = kl; if (kl >= B) traff[i]++;
-        if (i < n && r > m0.ppr[i]) { m0.ppr[i] = r; m0.va[i] = va; m0.ta[i] = rad.t2; m0.tw[i] = rad.sst; m0.t[i] = t; }
+        const eff = sp ? Math.min(r, 0) : r;   // värsta timmen väljs på den PPR som räknas (spärrade timmar högst 0)
+        if (i < n && eff > m0.ppr[i]) { m0.ppr[i] = eff; m0.raa[i] = r; m0.sp[i] = sp; m0.va[i] = va; m0.ta[i] = rad.t2; m0.tw[i] = rad.sst; m0.t[i] = t; }
       } else if (K.villkor(rad, A, B)) traff[i]++;
     }
   }
@@ -294,8 +301,9 @@ function nedisTips(e, r, i) {
   if (r.m0niv && !isFinite(r.m0.ppr[i])) { visaKTips(t + "Land – ingen havstemperatur här.\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E", e.clientX + 14, e.clientY + 14); return; }
   K.klasser.forEach((k, l) => { t += "\n" + k.namn + ": " + Math.round(r.pk[l][i] * 100) + " %"; });
   t += " (av " + r.nAnv + " medlemmar, någon gång i perioden)\n";
-  if (r.m0 && isFinite(r.m0.ppr[i])) { const p = r.m0.ppr[i], kl = nedisKlass(p);
-    t += "\nMBR0 värsta timme " + tidText(r.m0.t[i]) + ": PPR " + Math.round(p) + " (" + (kl ? K.klasser[kl - 1].namn : "ingen") + ")\nvind " + d(r.m0.va[i]) + " m/s · luft " + d(r.m0.ta[i]) + " °C · hav " + d(r.m0.tw[i]) + " °C\n"; }
+  if (r.m0 && isFinite(r.m0.ppr[i])) { const p = r.m0.raa[i], sp = r.m0.sp[i], kl = sp ? 0 : nedisKlass(p);
+    const vf = sp === 1 ? ", vattnet ≥ " + NEDIS_MAX_HAV + " °C" : sp === 2 ? ", vind < " + NEDIS_MIN_VIND + " m/s" : "";
+    t += "\nMBR0 värsta timme " + tidText(r.m0.t[i]) + ": PPR " + Math.round(p) + " (" + (kl ? K.klasser[kl - 1].namn : "ingen" + vf) + ")\nvind " + d(r.m0.va[i]) + " m/s · luft " + d(r.m0.ta[i]) + " °C · hav " + d(r.m0.tw[i]) + " °C\n"; }
   t += ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E (rutnät " + (o.s * 2.5).toLocaleString("sv-SE") + " km)";
   visaKTips(t, e.clientX + 14, e.clientY + 14);
 }

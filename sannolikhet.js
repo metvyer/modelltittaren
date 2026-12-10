@@ -1330,7 +1330,7 @@ function ritaKartTid() {
   const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
   const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" :
-    K.klasser && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – värsta klass (lätt, måttlig, kraftig, extrem)" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
+    K.klasser && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – värsta klass (mycket lätt – extrem)" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
   e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
   // 7/12: Favoriter - visar äldre körning medan en nyare laddas (orange om körningen är över 12 h gammal)
   if (fav) { const gam = Date.now() - dtgDatum(P.dtg).getTime() > 12 * 3600e3; sm.classList.toggle("favGammal", gam || !!FAVNY.laddar);
@@ -2245,7 +2245,7 @@ function favSmhi(lage) {
   favVinter(k);
 }
 // 10/12 (Jakob "Kör"): Fartygsnedisning (Overland) i Favoriter - [MBR0] [Ensemble], klass och ⓘ
-const favNedisKlass = () => Math.min(4, Math.max(1, +(lasa("mt:favNedisKlass") || 2) || 2));
+const favNedisKlass = () => Math.min(5, Math.max(1, +(lasa("mt:favNedisKl5") || 3) || 3));   // 10/12: 5 klasser (mycket lätt ny), nytt namn så gamla val inte pekar fel
 function favNedisKnappar() {
   const box = $("favNedis"); if (!box) return;
   if (typeof KOMBO === "undefined" || !KOMBO.nedis) { setTimeout(favNedisKnappar, 150); return; }   // kombo.js laddas efter denna fil
@@ -2256,8 +2256,8 @@ function favNedisKnappar() {
   e.title = "Ensemblens sannolikhet att vald klass (eller värre) nås någon gång i perioden"; e.addEventListener("click", () => favNedis("ens"));
   const kl = document.createElement("span"); kl.className = "favNedisKl"; kl.hidden = true;
   KOMBO.nedis.klasser.forEach((k, i) => { const b = document.createElement("button"); b.className = "sek liten favChip"; b.dataset.nedisklass = String(i + 1);
-    b.textContent = k.namn[0].toUpperCase() + k.namn.slice(1); b.title = k.namn + " eller värre (PPR > " + String(k.ppr).replace(".", ",") + ", ca " + k.cm + " cm/h)"; b.style.borderLeft = "4px solid " + k.farg;
-    b.addEventListener("click", () => { lagra("mt:favNedisKlass", String(i + 1)); favNedis("ens"); }); kl.appendChild(b); });
+    b.textContent = k.namn[0].toUpperCase() + k.namn.slice(1); b.title = k.namn + " eller värre (PPR > " + String(k.ppr).replace(".", ",") + ", " + k.cm + " cm/h)"; b.style.borderLeft = "4px solid " + k.farg;
+    b.addEventListener("click", () => { lagra("mt:favNedisKl5", String(i + 1)); favNedis("ens"); }); kl.appendChild(b); });
   const inf = document.createElement("button"); inf.className = "sek liten"; inf.textContent = "ⓘ"; inf.title = "Formeln och antagandena";
   inf.addEventListener("click", () => { if ($("pKombo").value !== "nedis") favNedis("m0"); const d = $("pKomboInfo"); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); } });
   box.append(m, e, kl, inf);
