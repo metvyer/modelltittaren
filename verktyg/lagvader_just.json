@@ -1,63 +1,4 @@
 {
- "2026-12-09T08Z": [
-  {
-   "fran": "2026-12-09T08Z",
-   "till": "2026-12-09T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     24.9
-    ],
-    [
-     64.7,
-     26.3
-    ],
-    [
-     65.3,
-     26.8
-    ],
-    [
-     66.1,
-     26.3
-    ],
-    [
-     66.1,
-     24.3
-    ],
-    [
-     65.6,
-     24.2
-    ]
-   ],
-   "motivering": "Dimman kring Oulu–Kemi ligger kvar i svag vind: Oulu 07:50Z BCFG 1100 m VV002, Kemi 2800 m OVC002 – modellen släpper den för tidigt"
-  },
-  {
-   "fran": "2026-12-09T08Z",
-   "till": "2026-12-09T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.7,
-     27.0
-    ],
-    [
-     65.7,
-     29.5
-    ],
-    [
-     67.0,
-     29.5
-    ],
-    [
-     67.0,
-     27.0
-    ]
-   ],
-   "motivering": "Dimman kring Kuusamo–Salla–Kemijärvi tätnar: Kuusamo 07:50Z FZFG 450 m VV001, Kemijärvi 300 m, Salla 1400 m"
-  }
- ],
- "2026-12-09T10Z": [],
  "2026-12-09T16Z": [
   {
    "fran": "2026-12-09T16Z",
@@ -165,40 +106,6 @@
   }
  ],
  "2026-12-09T20Z": [],
- "2026-12-10T00Z": [
-  {
-   "fran": "2026-12-10T00Z",
-   "till": "2026-12-10T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     25.3
-    ],
-    [
-     64.7,
-     27.5
-    ],
-    [
-     65.4,
-     29.8
-    ],
-    [
-     66.4,
-     29.8
-    ],
-    [
-     66.4,
-     27.0
-    ],
-    [
-     65.4,
-     25.3
-    ]
-   ],
-   "motivering": "Stratus i sydlig vind Oulu–Kuusamo–Rovaniemi ligger kvar i natt: 23:20–23:50Z Oulu OVC007, Kuusamo OVC006, Rovaniemi OVC003 – modellen släpper molnen för tidigt (mörker, < 1200 ft); Kajaani CAVOK utanför"
-  }
- ],
  "2026-12-09T22Z": [
   {
    "fran": "2026-12-09T22Z",
@@ -275,6 +182,48 @@
     ]
    ],
    "motivering": "Låga moln i sydlig vind Oulu–Kemi ligger kvar: 21:50Z Oulu OVC006, Kemi OVC004 (mörker, < 1200 ft); Kajaani har lättat (CAVOK) och är borttaget"
+  }
+ ],
+ "2026-12-10T02Z": [
+  {
+   "fran": "2026-12-10T02Z",
+   "till": "2026-12-10T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     25.0
+    ],
+    [
+     64.7,
+     27.0
+    ],
+    [
+     65.3,
+     28.2
+    ],
+    [
+     66.4,
+     28.2
+    ],
+    [
+     66.9,
+     26.8
+    ],
+    [
+     66.4,
+     24.8
+    ],
+    [
+     65.6,
+     24.3
+    ],
+    [
+     65.0,
+     24.6
+    ]
+   ],
+   "motivering": "Stratus i sydostlig vind Oulu–Kemi–Rovaniemi ligger kvar: 01:20–01:50Z Oulu OVC008, Kemi OVC006, Rovaniemi OVC004 (mörker, < 1200 ft); Kuusamo (FEW100) och Kajaani har lättat och är borttagna"
   }
  ],
  "2026-12-10T06Z": []
