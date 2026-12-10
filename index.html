@@ -165,6 +165,7 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 body.favOvr:not(.m0) #kM0 { display: inline; } body.favOvr #kProb, body.favOvr #kSiff, body.favOvr #kartTid, body.favOvr #kartLegend, body.favOvr #kartBland { display: none !important; }
 body.favOvr:not(.m0) #kartTidM0.baraM0 { display: block !important; } body.favOvr #pForkl { display: none; } body.favOvr .favpanel + .pkontroller { display: none; }
 .favOvrBox { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 2px 0 6px; } .favOvrBox .pkontroller { margin: 0; } .favOvrEj { font-size: 12px; margin-left: 6px; font-style: italic; }
+.favStopp { margin-left: 4px; padding: 0 6px; min-height: 22px; font-size: 12px; color: #b91c1c; border-color: #fca5a5; } .favStopp[hidden] { display: none; }
 #favNbVal { font-size: 13px; padding: 2px 4px; min-height: 30px; margin-right: 4px; }
 #favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
 .komboInfo { flex-basis: 100%; max-width: 640px; font-size: 13px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
@@ -864,7 +865,7 @@ pre.taf[hidden] { display: none; }
   <dl class="info">
     <dt>Körning</dt><dd id="pKorning">–</dd>
     <dt>Område</dt><dd id="pOmrade">–</dd>
-    <dt>Status</dt><dd id="pStatus">Klicka på kartan för områdets mitt, välj parameter och tryck Hämta fält.</dd>
+    <dt>Status <button class="sek liten favStopp" id="favStopp" hidden title="Stoppa hämtningen (Favoriter)">■ Stopp</button></dt><dd id="pStatus">Klicka på kartan för områdets mitt, välj parameter och tryck Hämta fält.</dd>
   </dl>
   <div class="forlopp" id="pForlopp" hidden><div class="stapel" id="pStapel"></div><div class="forlopptext" id="pForloppText" aria-live="polite"></div></div>
   <p class="psam" id="pSam"></p>
@@ -4075,7 +4076,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261210-2300"></script>
+<script src="sannolikhet.js?v=20261210-2310"></script>
 <script src="kombo.js?v=20261210-1850"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261210-2200"></script>

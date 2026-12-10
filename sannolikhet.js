@@ -2518,6 +2518,20 @@ function favDetaljAv() {
   if (P.detalj && P.detaljSpar) { $("pStorlek").value = P.detaljSpar.pStorlek; $("pUppl").value = P.detaljSpar.pUppl; }
   P.detalj = null; P.detaljSpar = null; favDetaljKnappar();
 }
+// 10/12 kväll (Jakob): Stopp i Favoriter, vid Status - syns medan något hämtas/väntar. Avbryter pågående anrop,
+// Övriga fält-hämtningen och kombinationernas väntan; ny favorit eller ny tid hämtar igen.
+function favStoppa() {
+  stoppad = true; if (avbryt) avbryt.abort();
+  P.komboVantar = false; P.autoVantar = false; svAutoPagar = false; svAutoSenast = "";
+  if (typeof M0F !== "undefined") { M0F.hamtar++; M0F.laddar = ""; if (typeof m0KartTid === "function") m0KartTid(); }
+  setTimeout(() => { status("Stoppat – välj en favorit eller tid igen för att hämta.", ""); P.fragar = true; }, 300);
+}
+(function favStoppInit() {
+  const b = $("favStopp"); if (!b) return; b.addEventListener("click", favStoppa);
+  setInterval(() => { const st = $("pStatus"), pa = typeof fav !== "undefined" && fav && lage === "p" &&
+      (P.upptagen || P.komboVantar || (st && /stVant/.test(st.className)) || (typeof favOvrPa === "function" && favOvrPa() && M0F.laddar));
+    if (b.hidden === !!pa) b.hidden = !pa; }, 400);
+})();
 (function favLinjeInit() {
   const b = $("favLinje"), i = $("favLinjeTr"); if (!b) return;
   b.addEventListener("click", () => { favLinjePa = !favLinjePa; lagra("mt:favLinje", favLinjePa ? "ja" : "nej"); favLinjeRad(); probVisa(); });
