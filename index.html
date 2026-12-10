@@ -1547,7 +1547,7 @@ function valjVag() {
 // Forvantat antal varden raknas ur fragan (var[a:s:b][i]...). Bara fragor med index kontrolleras. Ascii: varje
 // variabel maste ha minst sa manga varden. Dods: minst 8 + 4 byte per varde och variabel efter "Data:".
 function dapForvantat(url) {
-  const q = decodeURIComponent((url.split("?")[1] || "").replace(/[?&]mt(dold|fornya)=\d+/g, "")), ut = {};
+  const q = decodeURIComponent((url.split("?")[1] || "").replace(/[?&]mt(dold|fornya|par)=\d+/g, "")), ut = {};
   for (const del of q.split(/,(?![^\[]*\])/)) {
     const m = del.match(/^([A-Za-z0-9_.]+)((?:\[[^\]]*\])+)$/); if (!m) continue;
     let n = 1; for (const [, ix] of m[2].matchAll(/\[([^\]]*)\]/g)) { const t = ix.split(":").map(Number);
@@ -1566,8 +1566,10 @@ function dapHel(url, txt, buf) {
   return namn.every(k => d[k] && d[k].length >= fv[k]);
 }
 async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) {   // 24/11: sig = egen AbortSignal (avbryt just denna hamtning)
+  // 10/12: "&mtpar=jiji" (parvis tid-höjd) följer bara med via mellanservern, som fyller cachen per punkt
+  let mtpar = ""; { const m = url.match(/&mtpar=\d{4}$/); if (m) { mtpar = m[0]; url = url.slice(0, -mtpar.length); } }
   const orig = url; let helForsok = 0;
-  if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length); if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
+  if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length) + mtpar; if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
   for (let f = 1; f <= 4; f++) {
     if (stoppad) throw new Error("stoppad");
     if (sig && sig.aborted) throw new Error("avbruten");
@@ -3286,10 +3288,13 @@ async function hamtaAllt() {
     else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.tq && idx.dtg === M.dtg) await hamtaForhamtat(); }   // T + q har kommit sedan sist
     thOppning(r, dtg, hadeLokalt, franGH);   // 23/11: statistik - varifran tid-hojd-datat kom
     M.lat = lat; M.lon = lon; M.ny = ny; M.vald = val !== "senaste";
+    // 10/12 (Jakob "Kör"): parhäst - en ort från parhastar.json (eller standardortens par) följer med i samma anrop
+    PARH.p = null; try { PARH.p = await parValj(dtg, r); } catch (e) { PARH.p = null; }
+    if (PARH.p && !(await THDB.get(PARH.p.k + "static")) && M.stat) { const ok = await parStatik(dtg, null); if (!ok) PARH.p = null; }
     if (!M.stat) {
       F.fas = "Hämtar fasta data (tider, nivåer, markhöjd) …"; status("Hämtar fasta data …"); visaForlopp();
       const yx = "[" + r.iy + "][" + r.ix + "]";
-      const s = await hamta(BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx + ",surface_geopotential[0][0]" + yx));
+      const s = await parStatik(dtg, BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx + ",surface_geopotential[0][0]" + yx));
       if (s.st !== 200 || !lasStatik(s.txt)) { if (val === "senaste") { try { localStorage.removeItem("mt:senast"); } catch (e) {} } throw new Error("Kunde inte hämta fasta data (svar " + s.st + ")."); }
       await THDB.put(nyckel() + "static", s.txt); lagra(nyckel() + "har", "1"); kb += s.txt.length / 1024;   // fasta data räknas inte som "något kom" (små anrop går ofta fast fälten hänger)
     }
@@ -3311,17 +3316,18 @@ async function hamtaAllt() {
         for (let a = a0; a <= slut; a += SKEW_BIT) {
           const b = Math.min(a + SKEW_BIT - 1, slut), bu = skewBitUrl(a, b); if (!bu) continue;
           status("Hämtar skew-T +" + a + " till +" + b + " h …"); F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
-          const res = await hamta(bu.url);
+          const res = await parHamta(bu.url);
           if (res.st !== 200) throw new Error("Hämtningen av skew-T +" + a + " till +" + b + " h misslyckades (svar " + res.st + "). Tryck Hämta igen för att fortsätta.");
           thData = true;
           const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
-          await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); rita();
+          await sparaBit(a, b, bu.etikett, res.txt); await parSpara(a, b, bu.etikett, res.partner); laggIn(res.txt, a, b, bu.etikett); rita();
           if ($("skewRuta").hidden || skewT === null) { const nu = Math.round((Date.now() - M.tid[0] * 1000) / 3600e3); oppnaSkewT(nu >= a && nu <= b ? nu : a, true); }
           else if (skewT >= a && skewT <= b) oppnaSkewT(skewT);
           visaForlopp();
         }
       }
       const tot = ((performance.now() - t0) / 1000).toFixed(0); let kvarH = 0; for (let t = 0; t < nt; t++) if (skewBehov(t).nagot) kvarH++;
+      if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /klart/i.test(e.textContent)) e.textContent += " " + pt; }, 0); }
       status(reservText("th", dtg) + (tider.length ? "Skew-T klart: " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." + (kvarH ? (baraBit ? " Bara biten +" + a0 + " till +" + slut + " h (vald timme). Tryck Hämta för resten av dygnet." : " Tryck Hämta för nästa dygn.") : "") : "Skew-T: allt fanns redan i webbläsaren."));
       if (!tider.length && ($("skewRuta").hidden || skewT === null)) oppnaSkewT(Math.max(0, Math.min(nt - 1, Math.round((Date.now() - M.tid[0] * 1000) / 3600e3))), true);
       return;
@@ -3335,15 +3341,16 @@ async function hamtaAllt() {
         const bu = bitUrl(a, b); if (!bu) continue;
         nagot = true; status("Hämtar +" + a + " till +" + b + " h …");
         F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
-        const res = await hamta(bu.url);
+        const res = await parHamta(bu.url);
         if (res.st !== 200) throw new Error("Hämtningen av +" + a + " till +" + b + " h misslyckades (svar " + res.st + "). Tryck Hämta igen för att fortsätta.");
         thData = true;
         const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; F.fas = "Ritar och förbereder nästa bit …";
         tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
-        await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); rita(); visaForlopp();
+        await sparaBit(a, b, bu.etikett, res.txt); await parSpara(a, b, bu.etikett, res.partner); laggIn(res.txt, a, b, bu.etikett); rita(); visaForlopp();
       }
       if (!nagot) break;
     }
+    if (PARH.p && PARH.p.n) lagra(PARH.p.k + "parth", "1");   // 10/12: parhästen har fått tid-höjd -> nästa ort i listan nästa gång
     if (bf && BEST.skew) for (let a = Math.floor(bf[0] / SKEW_BIT) * SKEW_BIT; a <= bf[1]; a += SKEW_BIT) {   // 8/12: skew-T i fönstret
       const b = Math.min(a + SKEW_BIT - 1, nt - 1), bu = skewBitUrl(a, b); if (!bu) continue;
       status("Hämtar skew-T +" + a + " till +" + b + " h …"); F.skew = true; F.slut = bf[1]; F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
@@ -3354,6 +3361,7 @@ async function hamtaAllt() {
     F.skew = false;
     if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
+    if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /Klart/.test(e.textContent)) e.textContent += " " + pt; }, 0); }
     status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från GitHub (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
   } catch (e) {
     try { rita(); } catch (e2) {}
@@ -3375,9 +3383,91 @@ async function hamtaAllt() {
   }
 }
 // ===================================================================
+//  PARVIS HÄMTNING (10/12, Jakob "Kör")
+// ===================================================================
+// Thredds kostnad sitter i uppackningen av fältet, inte i antalet punkter (förhämtningen tar de 12 orterna parvis
+// sedan 21/11). När man hämtar en punkt följer en "parhäst" med i samma anrop: standardortens par (samma par som
+// förhämtningen, om man hämtar en av de 12 innan GitHub hunnit) annars nästa ort i parhastar.json som inte redan
+// finns (förhämtad, i mellanserverns cache eller redan fått tid-höjd här). Parhästen får exakt samma fråga (tider,
+// nivåer) som punkten man valt; när man sedan väljer den hämtar sidan bara det som saknas. Svaret delas upp i ett
+// vanligt enpunktssvar per punkt (delaPar = forhamta.dela_par). Via mellanservern fylls dess cache per punkt
+// (grön ring och cacheträff för kollegor). Misslyckas ett paranrop tas resten utan parhäst. Av/på: mt:parPa.
+const PAR_STD = [["ESDF", "ESMS"], ["ESIB", "ESIA"], ["ESPA", "ESPE"], ["ESCM", "ESSA"], ["ESSV", "ESCF"], ["ESGG", "ESMV"]];   // = PAR i forhamta.py
+const PARH = { pa: lasa("mt:parPa") !== "nej", lista: null, p: null };
+async function parhLista() { if (PARH.lista) return PARH.lista; try { PARH.lista = await (await fetch("parhastar.json?v=20261210")).json(); } catch (e) { PARH.lista = []; } return PARH.lista; }
+function delaPar(txt, j, i, ny, nx) {
+  if (ny === 1 && nx === 1) return txt;
+  const ut = []; let akt = null, start = false;
+  for (const rad of txt.split("\n")) {
+    if (!start) { if (rad.startsWith("----------")) { start = true; ut.push(rad); continue; }
+      ut.push(rad.replace(/\[y = \d+\]/g, "[y = 1]").replace(/\[x = \d+\]/g, "[x = 1]")); continue; }
+    let r = rad.replace(/\r$/, ""); const m = /^([\w.]+)((?:\[\d+\])+)$/.exec(r.trim());
+    if (m) { const namn = m[1], dims = m[2].match(/\d+/g);
+      if (namn.endsWith(".y") && dims.length === 1 && +dims[0] === ny) { akt = "y"; r = namn + "[1]"; }
+      else if (namn.endsWith(".x") && dims.length === 1 && +dims[0] === nx) { akt = "x"; r = namn + "[1]"; }
+      else if (dims.length >= 2 && +dims[dims.length - 2] === ny && +dims[dims.length - 1] === nx) { akt = "falt"; dims[dims.length - 2] = "1"; dims[dims.length - 1] = "1"; r = namn + dims.map(d => "[" + d + "]").join(""); }
+      else akt = null;
+      ut.push(r); continue; }
+    if (!r.trim() || akt === null) { ut.push(r); continue; }
+    if (akt === "y" || akt === "x") { const v = r.split(",").map(x => x.trim()); ut.push(v[akt === "y" ? j : i]); continue; }
+    const p = r.indexOf(","), pre = r.slice(0, p), v = r.slice(p + 1).split(",").map(x => x.trim()), idx = pre.match(/\[(\d+)\]/g).map(x => x.slice(1, -1));
+    if (+idx[idx.length - 1] !== j) continue;
+    idx[idx.length - 1] = "0"; ut.push(idx.map(d => "[" + d + "]").join("") + ", " + v[i]);
+  }
+  return ut.join("\n");
+}
+// enpunktsadress för r1 -> paradress för r1 + r2 ({ url, pos, ny, nx }) eller null (samma ruta / okänd form)
+function parAdress(url, r1, r2) {
+  const e1 = enc("[" + r1.iy + "][" + r1.ix + "]"); if (!url.includes(e1) || (r1.iy === r2.iy && r1.ix === r2.ix)) return null;
+  const ys = [...new Set([r1.iy, r2.iy])].sort((a, b) => a - b), xs = [...new Set([r1.ix, r2.ix])].sort((a, b) => a - b);
+  const dim = v => v.length === 1 ? "[" + v[0] + "]" : "[" + v[0] + ":" + (v[1] - v[0]) + ":" + v[1] + "]", pos = [r1, r2].map(r => [ys.indexOf(r.iy), xs.indexOf(r.ix)]);
+  return { url: url.split(e1).join(enc(dim(ys) + dim(xs))) + "&mtpar=" + pos.flat().join(""), pos, ny: ys.length, nx: xs.length };
+}
+async function parValj(dtg, rEgen) {
+  if (!PARH.pa) return null;
+  let idx = null; try { idx = await forhamtatIndex(); } catch (e) {}
+  const kand = [], rr = p => ruta(p[2], p[3]);
+  const egen = PUNKTER.find(p => { const r = rr(p); return r && r.iy === rEgen.iy && r.ix === rEgen.ix; });
+  if (egen) { const par = PAR_STD.find(x => x.includes(egen[1])); if (par) { const ma = PUNKTER.find(p => p[1] === (par[0] === egen[1] ? par[1] : par[0])); if (ma) kand.push({ namn: ma[0] + " " + ma[1], lat: ma[2], lon: ma[3] }); } }
+  kand.push(...(await parhLista()));
+  for (const c of kand) { const r = ruta(c.lat, c.lon); if (!r || (r.iy === rEgen.iy && r.ix === rEgen.ix)) continue;
+    const k = "mt:" + dtg + ":" + r.iy + ":" + r.ix + ":", nk = r.iy + ":" + r.ix;
+    if (idx && idx.dtg === dtg && idx.punkter && idx.punkter[nk]) continue;   // förhämtad
+    if (typeof REGP !== "undefined" && REGP.dtg === dtg && REGP.set && REGP.set.has(nk)) continue;   // i mellanserverns cache
+    if (lasa(k + "parth")) continue;   // redan fått tid-höjd som parhäst
+    return { namn: c.namn, r, k, n: 0 }; }
+  return null;
+}
+// fasta data: egen + parhäst i samma anrop (url = egen fråga) eller bara parhästens (url = null). Ger egen svar / true.
+async function parStatik(dtg, url) {
+  const p = PARH.p, behP = p && !(await THDB.get(p.k + "static"));
+  const yxP = p ? "[" + p.r.iy + "][" + p.r.ix + "]" : "", fP = () => BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yxP + ",longitude" + yxP + ",surface_geopotential[0][0]" + yxP);
+  const sparaP = async t => { if (/surface_geopotential/.test(t)) { await THDB.put(p.k + "static", t); lagra(p.k + "har", "1"); return true; } return false; };
+  if (!url) { if (!behP) return true; const s = await hamta(fP()); return s.st === 200 && await sparaP(s.txt); }
+  const pa = behP ? parAdress(url, M, p.r) : null;
+  if (pa) { const s = await hamta(pa.url); if (s.st === 200) { await sparaP(delaPar(s.txt, pa.pos[1][0], pa.pos[1][1], pa.ny, pa.nx)); return { ...s, txt: delaPar(s.txt, pa.pos[0][0], pa.pos[0][1], pa.ny, pa.nx) }; }
+    PARH.p = null; }
+  else if (p && behP) { const s = await hamta(fP()); if (!(s.st === 200 && await sparaP(s.txt))) PARH.p = null; }
+  return hamta(url);
+}
+// en bit: med parhäst om det går (svar.partner = parhästens del), annars vanlig hämtning
+async function parHamta(url) {
+  const p = PARH.p, pa = p && parAdress(url, M, p.r);
+  if (pa) { const res = await hamta(pa.url);
+    if (res.st === 200) return { ...res, txt: delaPar(res.txt, pa.pos[0][0], pa.pos[0][1], pa.ny, pa.nx), partner: delaPar(res.txt, pa.pos[1][0], pa.pos[1][1], pa.ny, pa.nx) };
+    PARH.p = null; status("Parhämtningen misslyckades – fortsätter med bara din punkt …"); }
+  return hamta(url);
+}
+async function parSpara(a, b, e, txt, p = PARH.p) {
+  if (!p || !txt) return; await THDB.put(p.k + "t" + a + "-" + b + ":" + e, txt);
+  const l = JSON.parse(lasa(p.k + "bitar") || "[]"); l.push([a, b, e]); lagra(p.k + "bitar", JSON.stringify(l)); p.n++;
+}
+function parText() { const p = PARH.p; return p ? "· " + p.namn + " följde med (" + p.n + " anrop delade)." : ""; }
+
+// ===================================================================
 //  BESTÄLL PUNKTER (8/12, Jakob "Kör")
 // ===================================================================
-// Upp till 8 punkter hämtas en i taget med vanliga hämtningen (hamtaAllt), men bara bitarna inom valt tidsfönster
+// Upp till 8 punkter hämtas en i taget (10/12: nästa punkt följer med i samma anrop) med vanliga hämtningen (hamtaAllt), men bara bitarna inom valt tidsfönster
 // (absoluta tider, standard nu till nu+24 h), med vald topp (standard FL150) och skew-T (temperatur/fukt/vind på
 // alla nivåer) för samma tider. Allt går via mellanservern som vanligt (om inte inställningen säger annat), så
 // punkterna hamnar i Cloudflare-cachen och får gröna ringar även hos kollegor. Klickar man en annan punkt under
@@ -3418,7 +3508,8 @@ function bestMed(Mb, fn) { const sM = M, sT = $("topp").value; M = Mb; $("topp")
 // 8/12 (Jakob: "väljer man FL150 får 150 räcka"): skew-T i beställningen bara upp till vald topp (standardatmosfär, lite marginal)
 function bestToppP() { return 1013.25 * (1 - 2.25577e-5 * BEST.topp * 30.48) ** 5.25588 * 0.95; }
 async function bestHamta(url) {
-  if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length); if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
+  let mtpar = ""; { const m = url.match(/&mtpar=\d{4}$/); if (m) { mtpar = m[0]; url = url.slice(0, -mtpar.length); } }   // 10/12: parvis
+  if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length) + mtpar; if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
   for (let f = 1; f <= 4; f++) {
     if (BEST.stopp) throw new Error("stoppad");
     BEST.ctl = new AbortController(); const tid = setTimeout(() => BEST.ctl.abort(), TIMEOUT_S * 1000);
@@ -3430,19 +3521,30 @@ async function bestHamta(url) {
   }
   throw new Error("thredds/mellanservern svarade inte efter 4 försök");
 }
-async function bestPunkt(q) {
+async function bestPunkt(q, q2) {
   const r = ruta(q.lat, q.lon); if (!r) throw new Error("utanför MEPS-området");
+  // 10/12 (Jakob "Kör"): nästa punkt i listan följer med i samma anrop (parvis) - den får samma frågor och hämtar
+  // sedan bara det som saknas när det blir dess tur
+  const r2 = q2 && ruta(q2.lat, q2.lon); let pp = r2 && !(r2.iy === r.iy && r2.ix === r.ix) ? { r: r2, k: "mt:" + BEST.dtg + ":" + r2.iy + ":" + r2.ix + ":", n: 0 } : null;
   const Mb = bestMed(null, () => nyModell(BEST.dtg, BEST.nt, r.iy, r.ix)), k = "mt:" + BEST.dtg + ":" + r.iy + ":" + r.ix + ":";
   // det som redan finns i webbläsaren
   const st = await THDB.get(k + "static"); if (st) bestMed(Mb, () => lasStatik(st));
   if (Mb.stat) for (const [a, b, e] of JSON.parse(lasa(k + "bitar") || "[]")) { const t = await THDB.get(k + "t" + a + "-" + b + ":" + e); if (t) bestMed(Mb, () => laggIn(t, a, b, e)); }
-  if (!Mb.stat) { const yx = "[" + r.iy + "][" + r.ix + "]";
-    const txt = await bestHamta(BAS + FIL(BEST.dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx + ",surface_geopotential[0][0]" + yx));
+  const statUrl = rr => { const yx = "[" + rr.iy + "][" + rr.ix + "]"; return BAS + FIL(BEST.dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx + ",surface_geopotential[0][0]" + yx); };
+  const sparaP2 = async t => { if (/surface_geopotential/.test(t)) { await THDB.put(pp.k + "static", t); lagra(pp.k + "har", "1"); } else pp = null; };
+  const behP2 = pp && !(await THDB.get(pp.k + "static"));
+  if (pp && behP2 && Mb.stat) { try { await sparaP2(await bestHamta(statUrl(r2))); } catch (e) { pp = null; } }
+  if (!Mb.stat) { let txt;
+    const pa = pp && behP2 ? parAdress(statUrl(r), r, r2) : null;
+    if (pa) { try { const t = await bestHamta(pa.url); await sparaP2(delaPar(t, pa.pos[1][0], pa.pos[1][1], pa.ny, pa.nx)); txt = delaPar(t, pa.pos[0][0], pa.pos[0][1], pa.ny, pa.nx); } catch (e) { if (BEST.stopp) throw e; pp = null; } }
+    if (!txt) txt = await bestHamta(statUrl(r));
     if (!bestMed(Mb, () => lasStatik(txt))) throw new Error("fasta data gick inte att läsa"); await THDB.put(k + "static", txt); lagra(k + "har", "1"); }
   const b0 = Mb.tid[0] * 1000, ta = Math.max(0, Math.floor((BEST.t0 - b0) / 3600e3)), tb = Math.min(Mb.nt - 1, Math.ceil((BEST.t1 - b0) / 3600e3));
   if (tb < ta) return;
   const visad = () => M && M.dtg === BEST.dtg && M.iy === r.iy && M.ix === r.ix;   // tittar man på just den punkten ritas den på
-  const ta_in = async (a, b, bu) => { const txt = await bestHamta(bu.url); await bestMed(Mb, () => sparaBit(a, b, bu.etikett, txt)); bestMed(Mb, () => laggIn(txt, a, b, bu.etikett));
+  const ta_in = async (a, b, bu) => { let txt = null; const pa = pp && parAdress(bu.url, r, pp.r);
+    if (pa) { try { const t = await bestHamta(pa.url); await parSpara(a, b, bu.etikett, delaPar(t, pa.pos[1][0], pa.pos[1][1], pa.ny, pa.nx), pp); txt = delaPar(t, pa.pos[0][0], pa.pos[0][1], pa.ny, pa.nx); } catch (e) { if (BEST.stopp) throw e; pp = null; } }
+    if (txt === null) txt = await bestHamta(bu.url); await bestMed(Mb, () => sparaBit(a, b, bu.etikett, txt)); bestMed(Mb, () => laggIn(txt, a, b, bu.etikett));
     if (visad()) { laggIn(txt, a, b, bu.etikett); try { rita(); } catch (e) {} } q.bitar = (q.bitar || 0) + 1; bestStatusPa(); };
   // 8/12 (Jakob: "det hämtas från modellens start, inte från nu+6 h"): bitarna börjar exakt vid fönstrets början
   for (let varv = 0; varv < 3; varv++) { let nagot = false;
@@ -3470,7 +3572,7 @@ async function bestKorAlla() {
     for (let i = 0; i < BEST.lista.length; i++) { const q = BEST.lista[i]; if (q.klar) continue;
       BEST.i = i; delete q.fel; q.fas = ""; bestRita(); ritaMarkorer(); bestStatusPa();
       bestSpara();
-      try { await bestPunkt(q); q.klar = true; BEST.klaraNu = (BEST.klaraNu || 0) + 1; }
+      try { await bestPunkt(q, BEST.lista.slice(i + 1).find(x => !x.klar && !x.fel)); q.klar = true; BEST.klaraNu = (BEST.klaraNu || 0) + 1; }
       catch (e) { if (BEST.stopp) break; q.fel = e.message; }
       bestSpara();
       bestRita(); ritaMarkorer(); try { laddaSnabbPunkter(BEST.dtg, true); } catch (e) {} }

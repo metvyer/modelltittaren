@@ -135,11 +135,66 @@ async function bokfor(db, fil, sok, byte, tid) {
   } catch (e) {}
 }
 
+// ---- 10/12 (Jakob "Kör"): PARVIS HÄMTNING AV TID-HÖJD ----
+// Sidan kan hämta två punkter i ett anrop: alla fält slutar med "[y0:sy:y1][x0:sx:x1]" (rutan vars hörn är de två
+// punkterna) och adressen har "&mtpar=jiji" (punkternas läge i rutan). Thredds kostnad sitter i uppackningen av
+// fältet, inte i antalet punkter, så två punkter tar ungefär samma tid som en. Ingången tar bort mtpar (paret cachas
+// som vanligt) och fyller sedan cachen med en vanlig enpunktsfråga per punkt (parFyll): Kalla får frågan med
+// X-Mt-Par = paradressen, läser paret UR CACHEN (X-Mt-BaraCache - aldrig thredds) och delar upp svaret (delaPar,
+// samma som forhamta.dela_par). Kollegor som klickar en av punkterna får då cacheträff och punkten grön ring.
+// Går något fel (paret inte i cachen än, CPU-gräns) blir det bara ingen fyllning - sidan har redan sitt svar.
+function delaPar(txt, j, i, ny, nx) {
+  if (ny === 1 && nx === 1) return txt;
+  const ut = []; let akt = null, start = false;
+  for (const rad of txt.split("\n")) {
+    if (!start) { if (rad.startsWith("----------")) { start = true; ut.push(rad); continue; }
+      ut.push(rad.replace(/\[y = \d+\]/g, "[y = 1]").replace(/\[x = \d+\]/g, "[x = 1]")); continue; }
+    let r = rad.replace(/\r$/, ""); const m = /^([\w.]+)((?:\[\d+\])+)$/.exec(r.trim());
+    if (m) { const namn = m[1], dims = m[2].match(/\d+/g);
+      if (namn.endsWith(".y") && dims.length === 1 && +dims[0] === ny) { akt = "y"; r = namn + "[1]"; }
+      else if (namn.endsWith(".x") && dims.length === 1 && +dims[0] === nx) { akt = "x"; r = namn + "[1]"; }
+      else if (dims.length >= 2 && +dims[dims.length - 2] === ny && +dims[dims.length - 1] === nx) { akt = "falt"; dims[dims.length - 2] = "1"; dims[dims.length - 1] = "1"; r = namn + dims.map(d => "[" + d + "]").join(""); }
+      else akt = null;
+      ut.push(r); continue; }
+    if (!r.trim() || akt === null) { ut.push(r); continue; }
+    if (akt === "y" || akt === "x") { const v = r.split(",").map(x => x.trim()); ut.push(v[akt === "y" ? j : i]); continue; }
+    const p = r.indexOf(","), pre = r.slice(0, p), v = r.slice(p + 1).split(",").map(x => x.trim()), idx = pre.match(/\[(\d+)\]/g).map(x => x.slice(1, -1));
+    if (+idx[idx.length - 1] !== j) continue;
+    idx[idx.length - 1] = "0"; ut.push(idx.map(d => "[" + d + "]").join("") + ", " + v[i]);
+  }
+  return ut.join("\n");
+}
+const encB = x => x.replace(/\[/g, "%5B").replace(/\]/g, "%5D");
+async function parFyll(ctx, vidare, par, klar) {
+  try {
+    await klar; await new Promise(r => setTimeout(r, 1500));   // låt cachen skriva klart paret
+    const u = new URL(vidare), q = decodeURIComponent(u.search.slice(1).replace(/&mtfornya=\d+$/, ""));
+    const m = q.split(",")[0].match(/\[(\d+)(?::(\d+):(\d+))?\]\[(\d+)(?::(\d+):(\d+))?\]$/); if (!m) return;
+    const ys = m[2] ? [+m[1], +m[3]] : [+m[1]], xs = m[5] ? [+m[4], +m[6]] : [+m[4]], ny = ys.length, nx = xs.length;
+    if (ny * nx < 2 || !q.split(",").every(d => d.endsWith(m[0]))) return;
+    for (const [j, i] of par) { if (j >= ny || i >= nx) continue;
+      const enkel = u.origin + u.pathname + "?" + encB(q.split(m[0]).join("[" + ys[j] + "][" + xs[i] + "]"));
+      const r = await ctx.exports.Kalla.fetch(new Request(enkel, { headers: { "X-Mt-Par": vidare, "X-Mt-Pos": [j, i, ny, nx].join(",") } }));
+      await r.arrayBuffer(); }
+  } catch (e) { console.log("parFyll", e); }
+}
+
 // ---- Delen med cache: hämtar från källan ----
 // Körs BARA när cachen saknar svaret -> varje körning här är en verklig hämtning från met.no/aviationweather.
 export class Kalla extends WorkerEntrypoint {
   async fetch(req) {
     const url = new URL(req.url), start = Date.now();
+    // 10/12: parvis hämtning - se parFyll. BaraCache: körs Kalla alls finns paret inte i cachen -> inget thredds-anrop.
+    if (req.headers.get("X-Mt-BaraCache") === "1") return new Response("finns inte i cachen", { status: 503, headers: { "Cache-Control": "no-store" } });
+    const parUrl = req.headers.get("X-Mt-Par");
+    if (parUrl && /^\/mepslatest\/meps_det/.test(url.pathname)) {
+      const r = await this.ctx.exports.Kalla.fetch(new Request(parUrl, { headers: { "X-Mt-BaraCache": "1" } }));
+      if (r.status !== 200) { await r.arrayBuffer().catch(() => {}); return new Response("paret finns inte i cachen", { status: 503, headers: { "Cache-Control": "no-store" } }); }
+      const [j, i, ny, nx] = (req.headers.get("X-Mt-Pos") || "").split(",").map(Number), txt = delaPar(await r.text(), j, i, ny, nx);
+      const fil = url.pathname.replace(/^\/mepslatest\//, ""), tid = cachetid(fil, url.search);
+      this.ctx.waitUntil(bokfor(this.env.DB, fil, url.search, txt.length, tid));
+      return new Response(txt, { status: 200, headers: { "Content-Type": r.headers.get("Content-Type") || "text/plain; charset=utf-8", "Cache-Control": "public, max-age=" + tid } });
+    }
     // NYTT 21/11 kvall: "osynligt" val i sidan - hamtningen bokfors inte i cachereg och syns inte i statistiken
     const dold = req.headers.get("X-Mt-Dold") === "1";
     let kalla, tid;
@@ -1097,6 +1152,8 @@ export default {
       if (!ok) return new Response("Bara från metvyer.github.io", { status: 403, headers: cors });
       vidare = url.origin + url.pathname + url.search;
     }
+    // 10/12: parvis tid-höjd - "&mtpar=jiji" tas bort (paret cachas utan den), cachen fylls per punkt efteråt (parFyll)
+    let par = null; { const mp = vidare.match(/&mtpar=(\d)(\d)(\d)(\d)/); if (mp) { vidare = vidare.replace(mp[0], ""); if (/\/mepslatest\/meps_det/.test(vidare)) par = [[+mp[1], +mp[2]], [+mp[3], +mp[4]]]; } }
     // 21/11 kvall: sidans "osynliga" lage skickar mtdold=1 sist i adressen - tas bort innan cachen (samma cachenyckel)
     let dold = false;
     if (/[?&]mtdold=1$/.test(vidare)) { dold = true; vidare = vidare.replace(/[?&]mtdold=1$/, ""); }
@@ -1113,7 +1170,9 @@ export default {
     const hm = new Headers(svar.headers);
     for (const [k, v] of Object.entries(cors)) hm.set(k, v);
     hm.set("Cache-Control", "no-store");   // webbläsaren sparar själv i sin egen databas
-    return new Response(svar.body, { status: svar.status, headers: hm });
+    let kropp = svar.body;
+    if (par && !dold && svar.status === 200 && kropp) { const [a, b] = kropp.tee(); kropp = a; ctx.waitUntil(parFyll(ctx, vidare, par, new Response(b).arrayBuffer())); }
+    return new Response(kropp, { status: svar.status, headers: hm });
   }
 };
 

@@ -1,0 +1,16 @@
+[
+ {"namn": "NÖ Bornholm", "lat": 55.40, "lon": 15.40},
+ {"namn": "Malexander", "lat": 58.07, "lon": 15.22},
+ {"namn": "Gotska Sandön", "lat": 58.37, "lon": 19.22},
+ {"namn": "Rångedala", "lat": 57.78, "lon": 13.12},
+ {"namn": "N Östersjön", "lat": 59.40, "lon": 21.00},
+ {"namn": "Värmland/Dalarna", "lat": 60.40, "lon": 13.60},
+ {"namn": "V Väderöarna", "lat": 58.58, "lon": 10.85},
+ {"namn": "Gotland–Baltikum", "lat": 57.40, "lon": 20.20},
+ {"namn": "Bottenviken", "lat": 64.70, "lon": 23.00},
+ {"namn": "Bottenhavet", "lat": 62.00, "lon": 19.50},
+ {"namn": "Kattegatt", "lat": 57.00, "lon": 11.60},
+ {"namn": "Höga kusten", "lat": 63.00, "lon": 18.30},
+ {"namn": "Kilsbergen", "lat": 59.25, "lon": 14.85},
+ {"namn": "Frösön ESNZ", "lat": 63.194, "lon": 14.500}
+]
