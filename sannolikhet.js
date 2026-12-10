@@ -1351,7 +1351,10 @@ function ritaKartTid() {
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
   const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" :
     K.klasser && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – värsta klass (mycket lätt – extrem)" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
-  e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12); e.appendChild(sm);
+  // 10/12 kväll (Jakob): medlem 0 körs bara var 3:e timme - i en timkörning (t.ex. 17Z) är medlem 0 från 15Z, skriv det
+  const m0Vis = visaLage() === "m0" || (visaLage() === "sannolikhet" && !K && linjeAktiv()) || (typeof komboM0Lage === "function" && komboM0Lage());
+  const m0Fran = m0Vis && arTim(P.dtg) ? " (medlem 0 från " + treTim(P.dtg).slice(9, 12) + ")" : "";
+  e.textContent = huvud; const sm = document.createElement("small"); sm.textContent = vadK + " · körning " + P.dtg.slice(9, 12) + m0Fran; e.appendChild(sm);
   // 7/12: Favoriter - visar äldre körning medan en nyare laddas (orange om körningen är över 12 h gammal)
   if (fav) { const gam = Date.now() - dtgDatum(P.dtg).getTime() > 12 * 3600e3; sm.classList.toggle("favGammal", gam || !!FAVNY.laddar);
     if (FAVNY.laddar) sm.append(" · nyare " + FAVNY.laddar.slice(9, 12) + " laddas …"); else if (FAVNY.direkt === P.dtg) sm.append(" (direkt från met.no)"); }
