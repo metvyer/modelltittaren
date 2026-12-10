@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESCM 100500Z 1006/1015 VRB03KT 1000 -SN OVC001 TEMPO 1006/1011 0700 SN OVC001 BECMG 1007/1009 34008KT 1500 -SN BKN004 BECMG 1010/1012 33012KT 4000 -SN BKN008 BECMG 1012/1014 32013G23KT 9999 NSW BKN025",
+ "motivering": "Ett lågtryck passerar österut över Svealand och ensemblen ger fortsatt snöfall över Uppsala på förmiddagen med sikt 500–900 m fram till 08Z och successiv förbättring till 1500–2000 m vid 11–12Z, då snön avtar och nordvästvinden ökar till 12–13 kt. Molnbasen ligger enligt ensemblen på 350–650 ft under morgonen, men Uppsala har rapporterat OVC001 i över två timmar med sikt 900–2000 m och SMHI-stationen ger bas runt 200 ft, så modellen är tydligt för hög med molnbasen just nu. Därför börjar prognosen med OVC001 och 1000 m, och en TEMPO 0700 SN OVC001 får täcka perioderna med tätare snö och fortsatt mycket lågt tak även efter att grundläget lyfts. När vinden vrider till nord 07–09Z bedöms basen lyfta till intervallet 200–499 ft och sikten till 1500 m, sedan 500–999 ft och 4000 m runt 10–12Z. Från 12–14Z torkar luften upp (daggpunkten faller enligt alla medlemmar) och ensemblen ger under 20 % risk för tak under 1500 ft, så BKN025 och 9999 väljs för att hamna i det översta AMD-intervallet. Största osäkerheten är hur länge det mycket låga taket ligger kvar – om det dröjer till efter 09Z blir det en AMD."
+}

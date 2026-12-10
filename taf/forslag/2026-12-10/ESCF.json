@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESCF 100500Z 1006/1015 21007KT 4000 -SN BKN005 TEMPO 1006/1008 1200 SN BKN003 BECMG 1007/1009 30010KT 9999 NSW BKN012 BECMG 1009/1011 SCT020",
+ "motivering": "Nederbördsområdets västra kant ligger över Östergötland och radarn visar ett kraftigare band strax väster om Linköping, medan det redan klarnat upp i västra Götaland med nordvästvind (Örebro, Karlsborg, Jönköping). Ensemblen ger snabb förbättring efter 07–08Z: nederbördssannolikheten sjunker under 15 % från 08Z och från 10–11Z är det i stort sett molnfritt med nordvästlig vind 8–10 kt. Ensemblen har dock för låg molnbas just nu (median under 100 ft och 43 % dimrisk vid 06Z) medan Malmen rapporterar OVC006 och 4300 m i snö, så grundläget följer observationerna med BKN005 och 4000 m. TEMPO 1200 SN BKN003 fram till 08Z täcker att bandet från väster passerar. Vindvridningen till nordväst och uppklarningen läggs 07–09Z, och BKN012 väljs som nedre gräns i intervallet 1000–1499 ft innan molnen bryts upp till SCT020. Största osäkerheten är tidpunkten för uppklarningen – det kraftigare bandet kan ge en timme längre med låg sikt."
+}

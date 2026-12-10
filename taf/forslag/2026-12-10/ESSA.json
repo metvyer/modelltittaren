@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESSA 100500Z 1006/1015 18007KT 2000 -SN BKN005 TEMPO 1006/1012 0900 SN BKN004 BECMG 1007/1009 33009KT BECMG 1011/1013 32012G22KT 4000 -SN BKN010 BECMG 1013/1015 9999 NSW BKN015",
+ "motivering": "Radarn visar att Stockholmsområdet ligger mitt i lågtryckets snöområde, och ensemblen ger fortsatt snö till 12–13Z med 73 % risk för minst 1 mm per timme vid 06Z. Ensemblens median för sikten ligger kring 800 m på morgonen, vilket är något pessimistiskt jämfört med Arlandas METAR (2500–4000 m) men stämmer med SMHI:s sikt 800 m och Bromma/Stockholm-Bromma under 1000 m, så grundläget sätts till 2000 m med TEMPO 0900 SN för de tätare snöbyarna. Molnbasen rapporteras BKN005 medan ensemblen ger 200–350 ft; jag följer observationerna och lägger BKN005 i grundläget och BKN004 i TEMPO. Vinden vrider från syd till nordväst 07–09Z när lågcentrum passerar och ökar till 12 kt med byar kring 22 kt efter 11Z. Uppklarningen kommer från väster under eftermiddagen: 4000 m och BKN010 mellan 11 och 13Z, sedan 9999 och BKN015 till 15Z – båda valda på intervallens nedre gräns så att en snabbare förbättring inte kräver AMD. Största osäkerheten är snöintensiteten 06–09Z, där sikten lika gärna kan växla mellan 1000 och 4000 m."
+}

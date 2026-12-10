@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESSV 100500Z 1006/1015 18012KT 4000 -RA BKN006 TEMPO 1006/1010 2000 RA BKN004 BECMG 1008/1010 26016G27KT BECMG 1010/1012 30018G30KT 9999 NSW BKN008 BECMG 1012/1013 BKN012 BECMG 1014/1015 BKN015",
+ "motivering": "Gotland ligger i lågtryckets varma sektor med regn som just nått Visby (OVC006 och 4300 m), och ensemblen ger regn med över 60 % risk för minst 1 mm per timme 07–09Z, mest kring 4000 m sikt och molnbas 450–650 ft. Det stämmer väl med observationerna nu, så grundläget blir 4000 m -RA BKN006 och en TEMPO 2000 RA BKN004 för de kraftigare perioderna fram till 10Z. Vinden är den viktigaste parametern: ensemblen vrider den från syd via sydväst till nordväst 08–12Z och ökar medelvinden till 16–19 kt med byar 27–35 kt, vilket ger två BECMG-grupper eftersom riktningsändringen är över 60° och byarna ökar mer än 10 kt. Efter kallfrontspassagen kring 10Z bedöms sikten bli god och molnbasen lyfta stegvis; BKN008, BKN012 och BKN015 är satta på intervallgränserna 500, 1000 och 1500 ft så att en något snabbare lyftning inte kräver AMD. Största osäkerheten är frontens tidpunkt och om byarna i nordvästvinden blir starkare än 30 kt."
+}
