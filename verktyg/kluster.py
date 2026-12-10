@@ -76,12 +76,26 @@ def silhuett(X, lab, per=False):
     return np.array(s) if per else float(np.mean(s))
 
 
-def klustra(delar, namn, base, G=KL, skala=0.1):
+# 10/12 (Jakob "Kör"): vad klustringen jämför. "tryck" = fälten som de är (en medlem med 2 hPa högre överallt är
+# 2 hPa från en annan - halva skillnaden mellan IFS-medlemmarna dag 6-8 10/12 var sådan ren nivå), "monster" =
+# varje medlems medel över området dras bort vid varje tid (bara mönstret), "gradient" = fältets lutning i x och y
+# (geostrofisk vind, nivån försvinner av sig själv, styrkan räknas). Set-namn: <set>, <set>_m, <set>_g.
+METODER = {"tryck": "", "monster": "_m", "gradient": "_g"}
+def drag(P2, metod, G):
+    """P2 = (tider, punkter) för en medlem -> den vektor som jämförs."""
+    if metod == "monster": return (P2 - P2.mean(1, keepdims=True)).ravel()
+    if metod == "gradient":
+        F = P2.reshape(len(P2), G["ny"], G["nx"]); gy, gx = np.gradient(F, axis=(1, 2))
+        return np.concatenate([gx.reshape(len(P2), -1), gy.reshape(len(P2), -1)], 1).ravel()
+    return P2.ravel()
+
+
+def klustra(delar, namn, base, G=KL, skala=0.1, metod="tryck"):
     """delar = lista av modeller (las_modell); base = referenstid (ms) för fönstren."""
     ut_f, binar = [], {}
     for nr, h0, h1 in FONSTER:
         giltiga = [base + h * 3600000 for h in range(h0, h1 + 1, 12)]
-        rader, vem, nb = [], [], []
+        rader, vem, nb, falt = [], [], [], []
         for d in delar:
             idx = [d["tider"].index(t) if t in d["tider"] else -1 for t in giltiga]
             if min(idx) < 0 or any(i not in d["p"] for i in idx): continue
@@ -90,7 +104,7 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
             ok = ~np.isnan(P).any(axis=(0, 2))
             N = np.stack([d["n"][i] if i in d["n"] else np.full_like(d["p"][i], 65535) for i in idx]).astype(float) if d["n"] else None
             for mm in np.where(ok)[0]:
-                rader.append(P[:, mm, :].ravel()); vem.append((d["m"], int(mm)))
+                rader.append(drag(P[:, mm, :], metod, G)); falt.append(P[:, mm, :].ravel()); vem.append((d["m"], int(mm)))
                 nb.append(N[:, mm, :] if N is not None else None)
         if len(rader) < 10: print(f"  {namn} fönster {nr}: för få medlemmar ({len(rader)})"); continue
         X = np.array(rader); X = X - X.mean(0)
@@ -119,7 +133,7 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
             for q in med: per[vem[q][0]] = per.get(vem[q][0], 0) + 1; vilka.setdefault(vem[q][0], []).append(vem[q][1])
             kl.append({"n": int(len(med)), "andel": round(len(med) / len(Y), 3), "rep": list(vem[rep]), "per_modell": per, "vilka": vilka,
                        "silh": round(float(sm[med].mean()), 3), "ordning": [list(vem[q]) for q in med[np.argsort(avst)]]})   # ordning = mest typisk först
-            repf = np.array(rader[rep]).reshape(len(giltiga), -1)
+            repf = np.array(falt[rep]).reshape(len(giltiga), -1)   # representantens eget fält (inte måttet)
             fp = np.where(np.isfinite(repf), np.clip(np.round(repf / skala), 0, 65534), 65535).astype("<u2")
             nbs = [nb[q] for q in med if nb[q] is not None]
             if nbs:
@@ -127,7 +141,7 @@ def klustra(delar, namn, base, G=KL, skala=0.1):
                 frac = np.where(np.isnan(A).all(0), 255, np.round(100 * np.nansum(A >= 1.0, axis=0) / np.maximum(1, np.sum(np.isfinite(A), axis=0)))).astype(np.uint8)
             else: frac = np.full((len(giltiga), G["nx"] * G["ny"]), 255, np.uint8)
             blob.append(fp.tobytes() + frac.tobytes())
-        ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y),
+        ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y), "metod": metod,
                      "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl, "silh_t": silh_t})
         binar[f"{namn}_{nr}"] = b"".join(blob)
         print(f"  {namn} fönster {nr} (+{h0}..+{h1} h): {len(Y)} medlemmar, {nk} EOF, k = {k}, silhuett {s:.2f}, storlekar {[x['n'] for x in kl]}", flush=True)
@@ -155,18 +169,23 @@ def main():
         try: gammal = json.load(open("ut/kl_gammal.json", encoding="utf-8"))
         except Exception: gammal = {}
     nya = vilka_modeller(gammal, delar)
-    print("Räknar om:", sorted(nya) or "inget (ingen ny data)", "· behåller:", sorted(set(gammal.get("set", {})) - nya - {"alla", "allaz", "aifsz", "ifsz"}), flush=True)
+    print("Räknar om:", sorted(nya) or "inget (ingen ny data)", "· behåller:", sorted(x for x in set(gammal.get("set", {})) if x.split("_")[0].rstrip("z") not in nya and not x.startswith("alla")), flush=True)
     index = {"skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": dict(gammal.get("korningar", {})), "set": dict(gammal.get("set", {}))}
     alla_bin = {}; omraknade = set()   # set som räknas om (deras gamla .bin tas bort)
     for d in delar:
         if d["m"] not in nya: continue
-        f, b = klustra([d], d["m"], d["ref"]); index["set"][d["m"]] = {"ref": d["ref"], "fonster": f}; alla_bin.update(b); omraknade.add(d["m"]); index["korningar"][d["m"]] = d["dtg"]
+        for met, suf in METODER.items():
+            f, b = klustra([d], d["m"] + suf, d["ref"], metod=met); index["set"][d["m"] + suf] = {"ref": d["ref"], "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + suf)
+        index["korningar"][d["m"]] = d["dtg"]
     # 2/12 (Jakob): "alla" bara med körningar inom 12 h från den nyaste - annars delar klustren på körningsskillnad
     # 9/12: "alla" räknas om bara när någon av dess modeller räknats om
     base = max(d["ref"] for d in delar); nara = [d for d in delar if base - d["ref"] <= 12 * 3600e3]
     if nya and len(nara) > 1:
-        f, b = klustra(nara, "alla", base); index["set"]["alla"] = {"ref": base, "fonster": f}; alla_bin.update(b); omraknade.add("alla")
-    elif nya: print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar]); index["set"].pop("alla", None); omraknade.add("alla")
+        for met, suf in METODER.items():
+            f, b = klustra(nara, "alla" + suf, base, metod=met); index["set"]["alla" + suf] = {"ref": base, "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add("alla" + suf)
+    elif nya:
+        print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar])
+        for suf in METODER.values(): index["set"].pop("alla" + suf, None); omraknade.add("alla" + suf)
     # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
     # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
     gammalt = gammal.get("frimarken", {}); gammalt_serier = gammal.get("serier", {})
@@ -201,10 +220,12 @@ def main():
     dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
     for d in dz:
         if d["m"] not in nya: continue   # 9/12: bara modeller med ny data
-        f, b = klustra([d], d["m"] + "z", d["ref"], K5, 1.0); index["set"][d["m"] + "z"] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b); omraknade.add(d["m"] + "z")
+        for met, suf in METODER.items():
+            f, b = klustra([d], d["m"] + "z" + suf, d["ref"], K5, 1.0, met); index["set"][d["m"] + "z" + suf] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + "z" + suf)
     base = max(d["ref"] for d in dz) if dz else 0; dz_n = [d for d in dz if base - d["ref"] <= 12 * 3600e3]
     if len(dz_n) > 1 and nya & {"aifs", "ifs"}:
-        f, b = klustra(dz_n, "allaz", base, K5, 1.0); index["set"]["allaz"] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5}; alla_bin.update(b); omraknade.add("allaz")
+        for met, suf in METODER.items():
+            f, b = klustra(dz_n, "allaz" + suf, base, K5, 1.0, met); index["set"]["allaz" + suf] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add("allaz" + suf)
     index["rutnat5"] = K5; index["frimarkenz"] = {}
     gammalz = {}
     if os.path.exists("ut/kl_gammal.json"):
