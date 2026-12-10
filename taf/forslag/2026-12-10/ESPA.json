@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESPA 100500Z 1006/1015 16019KT 1200 -SN BKN005 OVC012 TEMPO 1006/1015 2500 -SN PROB30 TEMPO 1006/1010 0700 SN BKN004 BECMG 1012/1014 15014KT",
+ "motivering": "Luleå ligger i ett ihållande snöfallsområde på en låg söderifrån: radarn visar ett sammanhängande snöband längs Norrbottenskusten och alla VViS-stationer rapporterar snö med sikt 700–2400 m. Ensemblen är mycket samstämmig – snö hela perioden, sydostlig vind 15–18 kt som avtar till ca 12 kt mot 15Z, sikt med median 1000–1200 m som långsamt ökar till ca 1500 m på eftermiddagen. Modellen lägger dock molnbasen vid 900–1000 ft, medan METAR konsekvent visat BKN005–006 under hela natten (SMHI bas 180 m), så jag har sänkt basen till BKN005 vilket ligger mitt i intervallet 500–999 ft. Sikten har i METAR växlat mellan 1000 och 2000 m; grundläget 1200 m täcker intervallet 800–1499 m och en TEMPO 2500 fångar perioderna med 1500–2999 m. Med tanke på kraftigare ekon i bandet och att grannar som Skellefteå och Umeå haft sikt under 1000 m i måttlig snö lägger jag PROB30 TEMPO 0700 SN BKN004 på förmiddagen. Ensemblens byar på 30 kt syns inte i METAR trots 20 kt medelvind, så jag utelämnar byar. Största osäkerheten är sikten i snön – den ligger nära 1500-gränsen och kan pendla över den, framför allt på eftermiddagen."
+}

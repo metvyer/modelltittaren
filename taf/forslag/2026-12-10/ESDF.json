@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESDF 100500Z 1006/1015 25008KT 4000 BR BKN005 TEMPO 1006/1008 2000 BR BKN002 BECMG 1007/1009 28008KT 9999 NSW BKN020 BECMG 1012/1014 SCT030",
+ "motivering": "Ensemblen har kvar låg stratus och dis vid starten (P för bas under 500 ft 44 %, i grannrutorna 66 %) men lyfter molnen snabbt till 2000–2500 ft när vinden vrider mot väst och torrare luft kommer in; daggpunkten sjunker från +2 till -1 °C till 08–09Z och sannolikheten för bas under 1500 ft är nära noll efter 09Z. Kl 0350Z rapporterar Kallinge OVC005 och 2400 m i BR, och under natten har basen pendlat 100–600 ft och sikten 2400–9999 m, så modellens median kring 200 ft vid 06Z är något för pessimistisk men inte långt fel. SMHI- och VViS-stationerna runt omkring ger sikt 2500–3600 m och bas kring 300–500 ft, medan Kristianstad västerut redan har BKN013 och Skåne klarnar på satellitbilden – upptorkningen är alltså på väg. Jag lägger grundläget i intervallet 500–999 ft och sikt 3000–4999 m (BKN005, 4000 BR) och fångar de lägsta värdena (200–499 ft, 1500–2999 m) i en TEMPO de första timmarna. Upplyftningen tas med BECMG 07–09; BKN020 är valt så att allt från 1500 ft och uppåt hamnar i samma AMD-intervall. Efter middag ger ensemblen uppsprickning (lågmolnsmängden faller till 0–4 oktas), vilket jag beskriver med SCT030 utan AMD-betydelse. Största osäkerheten är tidpunkten för upplyftningen – dröjer den till efter 09Z behövs AMD."
+}
