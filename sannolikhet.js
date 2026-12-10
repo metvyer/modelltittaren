@@ -994,7 +994,7 @@ async function svAuto() {
     if (!P.dtg) return;
     // 1/12: Favoriter med Detalj - oversikten (forhamtad) far ocksa de nya timmarna, inte bara detaljrutan
     if (fav && P.detalj && P.detaljSpar) { const oO = medOversikt(berakna), idx0 = await svIndex();
-      if (oO && idx0 && idx0.v.includes(PPARAM[oO.v].kalla || oO.v) && idx0.dtg === P.dtg) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
+      if (oO && idx0 && idx0.v.includes(PPARAM[oO.v].kalla || oO.v) && (idx0.dtg === P.dtg || (idx0.korningar || []).includes(P.dtg))) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
         if (sk.length) { const r = await medOversikt(() => svFas(oo, sk)); if (r && r.antal) { await probVisa(); ritaOmrade(); } } } }
     const o0 = berakna(); if (!o0) return;
     const o = { ...o0, dtg: P.dtg }, { lista } = periodTimmar(), nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1, lista.join(",")].join(":");
@@ -1003,7 +1003,13 @@ async function svAuto() {
     let ut = "";
     // 1) Sverigeoversikten (GitHub)
     const idx = await svIndex();
-    if (idx && idx.v.includes(PPARAM[o.v].kalla || o.v) && idx.dtg === P.dtg) { const r = await svFas(o, sakn);   // 3/12: kalla (ptyp) för nederbördstyperna
+    // 10/12 kväll (Jakob: "Laddar nederbörd ... (körning 15Z)" stod still): en ny förhämtad körning (16Z) kom medan
+    // Favoriter var öppen. Då hoppades översikten över (krävde idx.dtg === P.dtg) och Favoriter hämtar aldrig från
+    // met.no - inget hände. Nu: äldre körning läses ur R2 (idx.korningar, svFas tar rätt index) och Favoriter byter
+    // till den nyare förhämtade i bakgrunden (som när man går in i fliken).
+    if (fav && idx && idx.dtg && dtgDatum(idx.dtg) > dtgDatum(P.dtg) && FAVNY.direkt !== P.dtg) favBytBakgrund(idx);
+    const svHar = idx && (idx.dtg === P.dtg || (idx.korningar || []).includes(P.dtg));
+    if (svHar && idx.v.includes(PPARAM[o.v].kalla || o.v)) { const r = await svFas(o, sakn);   // 3/12: kalla (ptyp) för nederbördstyperna
       if (r.antal) { ut = "Hämtat från den förhämtade översikten (GitHub) – " + r.antal + " timmar, " + Math.round(r.kb || 0) + " kB"; sakn = saknadeTimmar(o, lista); } }
     // 2) 30/11 (Jakob "Kör"): omraden som andra redan hamtat (mellanserverns cache) - samma parameter, korning och
     //    upplosning, overlappar ditt omrade, under storleksgransen (snabbFas) - utan att fraga, inget fran met.no
