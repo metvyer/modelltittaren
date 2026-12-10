@@ -180,6 +180,10 @@ body.taf .baraTH, body.taf .baraP, body.taf .ejTaf { display: none !important; }
 body.taf .arbete { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1.2fr); }
 /* 4/12: TAF-kartan som de andra - egen form via hörnet (formbar), panelen lika hög som kartan */
 body.taf .kartpanel { align-self: start; }
+/* 10/12 (Jakob "Taf-kartan saknar storleksjusterare"): kartan var högre än skärmen -> panelen fick rullist och hörnet
+   hamnade under kanten. Nu som övriga flikar: kartan fyller skärmhöjden, och en sparad egen form får aldrig bli högre än skärmen. */
+body.taf #karta { width: 100%; height: 78vh; aspect-ratio: auto; margin: 0 auto; }
+@media (min-width: 861px) { body.formbar .kartram { max-height: calc(100vh - 110px); } }
 body:not(.taf) #kTaf { display: none; }
 body.taf #kProb, body.taf #kM0, body.taf #kSiff, body.taf #kOmr { display: none; }
 /* 21/11 kvall: satellit- och radarflikarna */
