@@ -2335,6 +2335,8 @@ function favNbValLista() {
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const ovr = typeof favOvrPa === "function" && favOvrPa();   // 10/12 kväll: Övriga fält - inga andra rader valda
   const kb = $("pKombo") ? $("pKombo").value : "";
+  // 10/12 kväll (Jakob): MBR0 vald - raden Medlemmar/Visa behövs inte (döljs med CSS body.favM0)
+  document.body.classList.toggle("favM0", !!fav && !ovr && ((!kb && /^m\d+$/.test(visaLage())) || (!!kb && !!P.smhiM0)));
   const sann = $("pVisa").value === "sannolikhet" && !ovr;
   const fv = favRadV($("pParam").value);   // 10/12 kväll: regn/snö = nederbördsraden
   document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === fv && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
