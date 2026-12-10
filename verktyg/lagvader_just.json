@@ -1,47 +1,4 @@
 {
- "2026-12-10T08Z": [
-  {
-   "fran": "2026-12-10T08Z",
-   "till": "2026-12-10T10Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.15,
-     17.2
-    ],
-    [
-     60.15,
-     18.4
-    ],
-    [
-     59.8,
-     18.9
-    ],
-    [
-     59.1,
-     18.6
-    ],
-    [
-     58.65,
-     17.6
-    ],
-    [
-     58.6,
-     16.8
-    ],
-    [
-     59.0,
-     16.6
-    ],
-    [
-     59.7,
-     16.9
-    ]
-   ],
-   "motivering": "Snöband i svag nordvästlig vind över Mälardalen: 07:20Z Bromma 1000 m SN VV005, Arlanda 2000 m -SN VV007 TEMPO 1200 BKN004, Uppsala 1300 m, Skavsta 3400 -SN BKN004 (BKN003 06:50Z); ensemblen har 70–90 % per timme 08–10Z men under 50 % för perioden"
-  }
- ],
- "2026-12-10T10Z": [],
  "2026-12-10T12Z": [
   {
    "fran": "2026-12-10T12Z",
@@ -373,38 +330,72 @@
    "polygon": [
     [
      65.55,
-     23.8
+     22.6
     ],
     [
      66.3,
-     23.8
+     22.6
     ],
     [
      66.9,
+     23.8
+    ],
+    [
+     67.0,
      25.5
     ],
     [
      66.9,
-     27.0
+     27.5
     ],
     [
-     66.4,
-     29.5
+     66.2,
+     28.2
     ],
     [
      65.7,
-     29.5
-    ],
-    [
-     65.9,
      27.0
     ],
     [
      65.5,
-     25.4
+     25.0
     ]
    ],
-   "motivering": "Stratus i ostlig vind Haparanda–Kemi–Rovaniemi–Kuusamo har legat kvar hela dagen och modellen har 0 %: 21Z Haparanda OVC 230 ft, Storön 230 ft, Ylinenjärvi 250 ft, Rovaniemi OVC003, Kuusamo BKN005; rgb_fog visar platt lågt molnfält över norra Finland; mörker (< 1200 ft)"
+   "motivering": "Stratus i svag ostlig vind Haparanda–Tornedalen–Rovaniemi ligger kvar sedan i morse, modellen 0–20 %: 23:50Z Rovaniemi OVC003, 23Z Överkalix 560 ft, Storön 690 ft, Haparanda 750 ft, Ylinenjärvi 750 ft, Kittilä OVC010; rgb_fog visar platt lågt molnfält; mörker (< 1200 ft). Kuusamo har lättat (SCT005 OVC031) – österut borttaget"
+  }
+ ],
+ "2026-12-11T06Z": [
+  {
+   "fran": "2026-12-11T06Z",
+   "till": "2026-12-11T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.6,
+     22.8
+    ],
+    [
+     66.3,
+     22.8
+    ],
+    [
+     66.9,
+     24.0
+    ],
+    [
+     66.9,
+     26.5
+    ],
+    [
+     66.4,
+     27.0
+    ],
+    [
+     65.7,
+     25.5
+    ]
+   ],
+   "motivering": "Ihållande stratus Haparanda–Rovaniemi (Rovaniemi OVC003 sedan kvällen, Överkalix 560 ft) i oförändrad svag ostlig vind väntas ligga kvar åtminstone under mörkret 06–08Z (< 1200 ft); modellen har 0 %"
   }
  ]
 }
