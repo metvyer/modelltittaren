@@ -166,5 +166,81 @@
    ],
    "motivering": "Stratus i sydostlig vind Kemi–Rovaniemi–Kittilä–Kuusamo, mörker (< 1200 ft): 11:50Z Kemi OVC010, Rovaniemi OVC009, Kittilä OVC011, Kuusamo OVC007, stabilt de senaste 3 h"
   }
+ ],
+ "2026-12-10T14Z": [
+  {
+   "fran": "2026-12-10T14Z",
+   "till": "2026-12-10T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.3,
+     17.3
+    ],
+    [
+     66.3,
+     20.3
+    ],
+    [
+     65.6,
+     21.3
+    ],
+    [
+     64.6,
+     21.3
+    ],
+    [
+     63.7,
+     20.6
+    ],
+    [
+     63.7,
+     19.4
+    ],
+    [
+     64.0,
+     17.2
+    ],
+    [
+     65.0,
+     17.0
+    ]
+   ],
+   "motivering": "Låga moln och snö i inre Västerbotten/södra Norrbotten, mörker hela perioden (< 1200 ft): 13:20Z Arvidsjaur OVC008, Lycksele OVC006 (OVC002 tidigare), Arjeplog 890 ft, Petisträsk 520 ft, Åsele 490 ft, Umeå 1900 m BKN004, Skellefteå 1100 m SN; ensemblen har 70–100 % per timme men obs-rättningen kl 13 använde dagergränserna"
+  }
+ ],
+ "2026-12-10T18Z": [
+  {
+   "fran": "2026-12-10T18Z",
+   "till": "2026-12-11T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.9,
+     24.8
+    ],
+    [
+     66.9,
+     27.0
+    ],
+    [
+     66.4,
+     29.5
+    ],
+    [
+     65.8,
+     29.5
+    ],
+    [
+     65.9,
+     27.0
+    ],
+    [
+     66.1,
+     25.0
+    ]
+   ],
+   "motivering": "Stratus i ostsydostlig vind Rovaniemi–Kuusamo har legat kvar hela dagen och modellen missar den: 13:50Z Rovaniemi BKN009, Kuusamo OVC005 (sjunkande); mörker (< 1200 ft). Kemi har lättat (OVC033) och Oulu CAVOK, utanför"
+  }
  ]
 }
