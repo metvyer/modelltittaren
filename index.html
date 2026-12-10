@@ -161,6 +161,7 @@ body.fav .ejFav { display: none !important; } body.fav #pChipsFalt.favIso { disp
 #favPanel .favEns { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; padding-left: 8px; border-left: 2px solid var(--mkhamt); }
 #favPanel .favEns[hidden], #favLinjeRad[hidden] { display: none; }
 #favPanel .favEns button.favChip, #favPtyp button { font-size: 12px; padding: 2px 8px; min-height: 28px; }
+#favNbVal { font-size: 13px; padding: 2px 4px; min-height: 30px; margin-right: 4px; }
 #favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
 .komboInfo { flex-basis: 100%; max-width: 640px; font-size: 13px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
 .komboInfoText ul { margin: 4px 0 0 18px; padding: 0; } .nedisFormel { display: inline-block; margin: 4px 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px; font-family: Georgia, serif; font-size: 14px; }
@@ -760,7 +761,7 @@ pre.taf[hidden] { display: none; }
     <div class="favrad"><b>Byvind ≥</b><span id="favBy"></span></div>
     <div class="favrad"><b>Sikt &lt;</b><span id="favSikt"></span></div>
     <div class="favrad"><b>Molnbas &lt;</b><span id="favBas"></span></div>
-    <div class="favrad" title="Nederbörd summerad över perioden (Från–Till). Förhämtat året om i 5 km. Timnederbörd är brusig – dra gärna ut perioden till 3–12 h."><b>Nederbörd ≥</b><span id="favNb"></span></div>
+    <div class="favrad" title="Nederbörd summerad över perioden (Från–Till). Förhämtat året om i 5 km. Timnederbörd är brusig – dra gärna ut perioden till 3–12 h. Typvalet: Regn = nederbörd − snöfall, Snö = snöfall (fast nederbörd) – båda per medlem, regn och snö förhämtas 15 okt–31 mars. Snöblandat finns bara som MEPS typ för medlem 0: i MBR0 visar Snö + snöblandat all nederbörd där medlem 0:s typ är snö eller snöblandat, i ensemblen samma som Snö."><b>Nederbörd ≥</b><span id="favNb"></span></div>
     <div class="favrad" title="MEPS egen nederbördstyp – finns bara för medlem 0 (det-körningen), inte i ensemblen. Knapparna: var medlem 0 har den typen någon gång i perioden. Typkartan: alla typer för medlem 0."><b>Nederbördstyp</b><span id="favPtyp"></span></div>
     <!-- 25/11: MBR0-linjen - tands vid vald troskel och foljer med; egen troskel i rutan -->
     <div class="favrad" id="favLinjeRad"><b>MBR0-linje</b><button class="sek liten" id="favLinje" aria-pressed="true" title="Medlem 000:s linje (blå) ovanpå sannolikheten. Följer den valda tröskeln – skriv ett annat värde i rutan för att flytta linjen. Över en period: där MBR0 når värdet någon gång (nederbörd: summan).">Visa</button>
@@ -4066,7 +4067,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261210-1940"></script>
+<script src="sannolikhet.js?v=20261210-2010"></script>
 <script src="kombo.js?v=20261210-1850"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261209-1500"></script>

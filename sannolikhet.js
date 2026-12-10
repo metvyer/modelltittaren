@@ -13,7 +13,7 @@
 // Tidsaxeln börjar på filens timme. Körningar som inte är 00/03/.../21Z läses ur timfilen.
 const arTim = dtg => !!dtg && +String(dtg).slice(9, 11) % 3 !== 0;
 const ENS_FIL = dtg => arTim(dtg) ? "meps_lagged_6_h_latest_2_5km_" + dtg + ".nc" : "meps_lagged_6_h_subset_2_5km_" + dtg + ".ncml";
-const TIMFIL_V = new Set(["by", "nb", "sno", "tot", "dimma", "t2", "rh", "qff", "u10", "v10"]);
+const TIMFIL_V = new Set(["by", "nb", "sno", "regn", "tot", "dimma", "t2", "rh", "qff", "u10", "v10"]);
 // Finns allt som behövs nu (parametern eller kombinationens delar) i timfilen?
 function timOk() {
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;
@@ -78,6 +78,8 @@ const PPARAM = {
   // 20/11 kvall (test P): 0-gradersnivan finns BARA for medlem 0 i ensemblefilen - sidan visar da medlem 0 automatiskt
   noll:  { namn: "0-gradersnivå", baraM0: true, var: "altitude_of_0_degree_isotherm", enhet: "ft", konv: v => v * FOT, villkor: "<", agg: "min", std: 2000, snabb: [5000, 3000, 2000, 1000, 500], bitar: 8,
            tabell: trappSkala([[0, 1000, 50], [1100, 5000, 100], [5500, 15000, 500], [16000, 20000, 1000]]) },
+  // 10/12 kväll (Jakob "Kör"): regn = nederbörd − snöfall per medlem (härledd, bara ur det förhämtade + meteogrammet)
+  regn:  { gomd: true, harled: ["nb", "sno"], namn: "Regn (nederbörd − snöfall), summa i perioden", var: "precipitation_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 1, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.01 },
   sno:   { namn: "Snöfall, summa i perioden (vatten)", var: "snowfall_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 2, snabb: [0.5, 1, 2, 5, 10], bitar: 16, steg: 0.01 },
   // NYTT 20/11: medelvind 10 m (gitterriktad, m/s) - bara for riskpanelens sidvind, visas inte i parameterlistan
   // 10/12: vindkomponenterna kan vara negativa - lagras med förskjutning (off) 64 m/s och steg 0,5 (förut klipptes
@@ -173,6 +175,7 @@ const PKLASS = [[5, "#fde68a"], [10, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"
 const VKLASS = {
   by:   [10, 15, 20, 25, 32, 35, 45, 50],
   nb:   [0.1, 0.5, 1, 5, 10, 20, 40],
+  regn: [0.1, 0.5, 1, 5, 10, 20, 40],
   ptRegn: [1], ptBland: [1], ptSno: [1], ptUnder: [1], ptKod: [0, 1, 2, 3, 4, 5, 6, 7],
   sikt: [10000, 5000, 3000, 1500, 800, 300],
   bas:  [1500, 1000, 500, 300, 200, 100],
@@ -255,7 +258,9 @@ const VFARG_ALLA = ["#dbeafe", "#93c5fd", "#fde68a", "#fbbf24", "#f97316", "#dc2
 const PAL_NB = ["#dcfce7", "#bbf7d0", "#86efac", "#22c55e", "#15803d", "#14532d", "#a21caf"];
 // 22/11 kvall: snofall likadant men i blatt (ljust = lite, morkt = mycket, mest = lila)
 const PAL_SNO = ["#e0f2fe", "#bae6fd", "#7dd3fc", "#38bdf8", "#0284c7", "#1e3a8a", "#a21caf"];
-const VPAL = { nb: PAL_NB, sno: PAL_SNO };
+const VPAL = { nb: PAL_NB, regn: PAL_NB, sno: PAL_SNO };
+// 10/12 kväll: finns parametern i den förhämtade översikten? Härledda (regn) kräver alla sina delar.
+const svHarV = (idx, v) => !!idx && (PPARAM[v].harled ? PPARAM[v].harled.every(x => idx.v.includes(x)) : idx.v.includes(PPARAM[v].kalla || v));
 // 7/12 (Jakob "Kör"): Favoriter, Nederbörd MBR0 - samma mm-klasser, men färgen efter medlem 0:s nederbördstyp i rutan.
 // Typkod (precipitation_type): 0/1 regn/duggregn, 2 snöblandat, 3 snö (6 graupel, 7 hagel räknas som snö), 4/5 underkylt.
 // Över flera timmar: den typ som gav mest av mängden. Knappen "Typfärg" i raden slår av/på (mt:favNbTyp).
@@ -924,8 +929,9 @@ async function svFas(o, sakn) {
   let idx = await svIndex();
   if (idx && idx.dtg !== o.dtg && (idx.korningar || []).includes(o.dtg)) idx = await svIndexKor(o.dtg);   // 23/11: aldre korning ur R2
   const KV = PPARAM[o.v].kalla || o.v, IND = PPARAM[o.v].ind;   // 2/12: nederbördstypen ligger i en gemensam fil (ptyp)
-  if (!idx || idx.dtg !== o.dtg || !idx.v.includes(KV) || o.s % svS(idx, KV)) return { antal: 0 };
-  const S = svS(idx, KV), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
+  const HL = PPARAM[o.v].harled, KS = HL ? HL[0] : KV;   // 10/12 kväll: härledd parameter - rutnätet från första delen
+  if (!idx || idx.dtg !== o.dtg || !svHarV(idx, o.v) || o.s % svS(idx, KS)) return { antal: 0 };
+  const S = svS(idx, KS), b16 = PPARAM[o.v].bitar === 16;   // 16 bitar (nederbord/snofall): tva byte per varde, little-endian
   const r = svRektangel(o.s, idx);
   // 20/11 kvall: som snabbfasen - overlappar omradet rutan bara delvis tas den delen harifran (andelen = tackt)
   if (o.y1 < r.y0 || o.y0 > r.y1 || o.x1 < r.x0 || o.x0 > r.x1) return { antal: 0 };
@@ -943,9 +949,16 @@ async function svFas(o, sakn) {
     // 3/12: förlängningen (+39..+60) ligger i egen upplösning (idx.lang.s, 10 km) - annan rutstorlek för de timmarna
     const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St && St % o.s) continue;   // 10 km-timmar i 5 km-vy: varje värde fyller 2x2 rutor
     const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
-    let d0 = await svFil(o.dtg, KV, t, idx.bas, ["sikt", "bas", "ptyp"].includes(KV) ? ((idx.m0_saknas || []).includes(KV) ? "s" : "k") : ""); if (!d0) continue;
+    let d0;
+    if (HL) {   // 10/12 kväll: regn = nb − sno (båda omkodade till sidans steg, saknas om någon saknas)
+      const a = await svFil(o.dtg, HL[0], t, idx.bas, ""), b = await svFil(o.dtg, HL[1], t, idx.bas, ""); if (!a || !b) continue;
+      const A = svOmkoda(idx, HL[0], new Uint16Array(a.buffer, 0, a.byteLength >> 1)), B = svOmkoda(idx, HL[1], new Uint16Array(b.buffer, 0, b.byteLength >> 1)); if (A.length !== B.length) continue;
+      const u = new Uint16Array(A.length); for (let j = 0; j < u.length; j++) u[j] = A[j] === 65535 || B[j] === 65535 ? 65535 : Math.max(0, A[j] - B[j]);
+      d0 = new Uint8Array(u.buffer); d0.gzKb = (a.gzKb || 0) + (b.gzKb || 0); d0.klar = true;
+    } else d0 = await svFil(o.dtg, KV, t, idx.bas, ["sikt", "bas", "ptyp"].includes(KV) ? ((idx.m0_saknas || []).includes(KV) ? "s" : "k") : "");
+    if (!d0) continue;
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
-    const d = b16 ? svOmkoda(idx, KV, new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2))) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
+    const d = b16 ? (d0.klar ? new Uint16Array(d0.buffer, 0, d0.byteLength >> 1) : svOmkoda(idx, KV, new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)))) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
     let arr = d;
     if (kt !== 1) { arr = b16 ? new Uint16Array(ENS_MEDL * ny * nx) : new Uint8Array(ENS_MEDL * ny * nx);
@@ -994,7 +1007,7 @@ async function svAuto() {
     if (!P.dtg) return;
     // 1/12: Favoriter med Detalj - oversikten (forhamtad) far ocksa de nya timmarna, inte bara detaljrutan
     if (fav && P.detalj && P.detaljSpar) { const oO = medOversikt(berakna), idx0 = await svIndex();
-      if (oO && idx0 && idx0.v.includes(PPARAM[oO.v].kalla || oO.v) && (idx0.dtg === P.dtg || (idx0.korningar || []).includes(P.dtg))) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
+      if (oO && idx0 && svHarV(idx0, oO.v) && (idx0.dtg === P.dtg || (idx0.korningar || []).includes(P.dtg))) { const oo = { ...oO, dtg: P.dtg }, sk = saknadeTimmar(oo, periodTimmar().lista);
         if (sk.length) { const r = await medOversikt(() => svFas(oo, sk)); if (r && r.antal) { await probVisa(); ritaOmrade(); } } } }
     const o0 = berakna(); if (!o0) return;
     const o = { ...o0, dtg: P.dtg }, { lista } = periodTimmar(), nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1, lista.join(",")].join(":");
@@ -1009,11 +1022,11 @@ async function svAuto() {
     // till den nyare förhämtade i bakgrunden (som när man går in i fliken).
     if (fav && idx && idx.dtg && dtgDatum(idx.dtg) > dtgDatum(P.dtg) && FAVNY.direkt !== P.dtg) favBytBakgrund(idx);
     const svHar = idx && (idx.dtg === P.dtg || (idx.korningar || []).includes(P.dtg));
-    if (svHar && idx.v.includes(PPARAM[o.v].kalla || o.v)) { const r = await svFas(o, sakn);   // 3/12: kalla (ptyp) för nederbördstyperna
+    if (svHar && svHarV(idx, o.v)) { const r = await svFas(o, sakn);   // 3/12: kalla (ptyp) för nederbördstyperna
       if (r.antal) { ut = "Hämtat från den förhämtade översikten (GitHub) – " + r.antal + " timmar, " + Math.round(r.kb || 0) + " kB"; sakn = saknadeTimmar(o, lista); } }
     // 2) 30/11 (Jakob "Kör"): omraden som andra redan hamtat (mellanserverns cache) - samma parameter, korning och
     //    upplosning, overlappar ditt omrade, under storleksgransen (snabbFas) - utan att fraga, inget fran met.no
-    if (sakn.length && VAG === "mellan") {
+    if (sakn.length && VAG === "mellan" && !PPARAM[o.v].harled) {   // 10/12 kväll: härledd (regn) finns inte hos met.no
       const snapp = (a, b, max) => { const g = ENS_SNAPP * o.s, maxA = Math.floor(max / o.s) * o.s; let lo = Math.floor(a / g) * g, hi = Math.ceil((b + o.s) / g) * g - o.s; if (hi > maxA) hi = maxA; return [lo, hi]; };
       const [hy0, hy1] = snapp(o.y0, o.y1, LCC.ny - 1), [hx0, hx1] = snapp(o.x0, o.x1, LCC.nx - 1);
       const oH = { ...o, y0: hy0, y1: hy1, x0: hx0, x1: hx1, ny: (hy1 - hy0) / o.s + 1, nx: (hx1 - hx0) / o.s + 1 };
@@ -1078,6 +1091,7 @@ async function probHamta(auto, utanSnabb) {
   auto = auto === true; utanSnabb = utanSnabb === true;
   if (P.upptagen) return;
   const o0 = berakna(); if (!o0) { status("Klicka på kartan eller ange lat/lon för områdets mitt.", "fel"); return; }
+  { const pv = PPARAM[P.vOverride || $("pParam").value]; if (pv && pv.harled) { status(pv.namn.split(",")[0] + " räknas bara ur det förhämtade (inte i Detalj eller direkt från met.no) – välj Total.", "fel"); P.fragar = true; return; } }
   P.fragar = false; P.upptagen = true; stoppad = false; $("pHamta").disabled = true; $("pStopp").disabled = false;
   const t0 = performance.now(); let kb = 0; const tider = []; let cacheTraff = 0, anrop = 0;
   let resDtg = null, reservIgen = false;   // 5/12: reservkörning
@@ -1333,7 +1347,7 @@ function ritaKartTid() {
   // 5/12 (Jakob): summa = ackumulerat från periodens START (timmen före Från) till slutet - skriv så (06–06, inte 07–06)
   if (pa.agg === "summa" && !P.listaOverride) { const pt = periodTimmar(), L = pt.lista; if (L.length > 1) { const s0 = d(L[0]), s1 = d(L[L.length - 1]);
     huvud = tidText(L[0]) + " – " + (s0.getUTCDate() === s1.getUTCDate() ? p2(s1.getUTCHours()) + "Z" : tidText(L[L.length - 1])); } }
-  const vad = pa.namn.split(",")[0].split(" (")[0] + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
+  const vad = pa.namn.split(",")[0].split(" (")[0] + (typeof favNbFilter === "function" && favNbFilter() ? " – snö + snöblandat (medlem 0:s typ)" : "") + (visa === "sannolikhet" ? " " + pa.villkor + " " + $("pTrosk").value + " " + pa.enhet + (a === b ? "" : pa.agg === "summa" ? ", summa" : ", någon gång") : ", " + visaNamn(visa).toLowerCase());
   const K = typeof komboAktiv === "function" ? komboAktiv() : null;   // 30/11: kombinerad (Snödrev m.fl.) - visa den, inte parametern under
   const vadK = K ? (K.smhi && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – högsta nivå (gul, orange, röd) enligt SMHI:s trösklar" :
     K.klasser && fav && P.smhiM0 ? K.namn + ": MBR0 (medlem 0) – värsta klass (mycket lätt – extrem)" : K.namn + ": " + K.text(komboA(), komboB())) : vad;   // 10/12
@@ -1508,7 +1522,8 @@ async function probVisa() {
   const vrgb = vfarg($("pParam").value).map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
   let visa = visaLage(); if (visa === "m0" && m0Ers) visa = "m" + m0Idx;   // 30/11: forra korningens medlem 0
   // 7/12: typfärg för nederbörd MBR0 i Favoriter
-  const typPa = fav && v === "nb" && /^m\d+$/.test(visa) && favNbTypPa(), typRgb = {};
+  const nbFilt = v === "nb" && /^m\d+$/.test(visa) && favNbFilter();   // 10/12 kväll: MBR0 snö + snöblandat
+  const typPa = fav && v === "nb" && /^m\d+$/.test(visa) && (favNbTypPa() || nbFilt), typRgb = {};
   if (typPa) { for (const [k, pal] of Object.entries(NB_TYPPAL)) typRgb[k] = pal.map(c => [0, parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]);
     const tl = lista.filter(t => t >= Math.max(1, fran)); let saknas = false;
     for (const r of vis) { r.typ = await nbTypGrid(r.o, tl.length ? tl : lista, +visa.slice(1)); if (!r.typ) saknas = true; }
@@ -1538,7 +1553,8 @@ async function probVisa() {
         else {
         if (isFinite(w) && (vext === null || (pa.villkor === "<" ? w < vext : w > vext))) vext = w;
         const k = vardeKlass(v, w); if (k < 0) continue; f = vrgb[k];
-        if (typPa && r.typ) { const ty = r.typ[y * o.nx + x]; if (ty === 2) f = typRgb.sno[k]; else if (ty === 3) f = typRgb.bland[k]; else if (ty === 4) f = typRgb.under[k]; } }
+        if (nbFilt) { const ty = r.typ ? r.typ[y * o.nx + x] : 0; if (ty !== 2 && ty !== 3) { r.val[y * o.nx + x] = NaN; continue; } }
+        if (typPa && r.typ && favNbTypPa()) { const ty = r.typ[y * o.nx + x]; if (ty === 2) f = typRgb.sno[k]; else if (ty === 3) f = typRgb.bland[k]; else if (ty === 4) f = typRgb.under[k]; } }
       }
       const i = ((o.ny - 1 - y) * o.nx + x) * 4;   // bildens rad 0 = norra kanten
       px[i] = f[1]; px[i + 1] = f[2]; px[i + 2] = f[3]; px[i + 3] = 255; ritade++;
@@ -1764,6 +1780,7 @@ async function meteoHamta(dtg, v, iy, ix) {
     if (nmH === ENS_MEDL) return r_; const u = new Array(nT * ENS_MEDL).fill(NaN); for (let t = 0; t < nT; t++) u[t * ENS_MEDL] = r_[t]; return u; };
   let raa;
   if (pa.vind) { const a_ = await hVn(pa.vind[0]), b_ = await hVn(pa.vind[1]); raa = Array.from(a_, (x, i) => Math.hypot(x, b_[i])); }   // 9/12: vind på tryckyta
+  else if (pa.harled) { const a_ = await hVn(PPARAM[pa.harled[0]].var), b_ = await hVn(PPARAM[pa.harled[1]].var); raa = Array.from(a_, (x, i) => isFinite(x) && isFinite(b_[i]) ? Math.max(0, x - b_[i]) : NaN); }   // 10/12 kväll: regn
   else raa = await hVn(pa.var);
   const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN);   // [t][m], i visningsenhet (sista off timmarna saknas i en timkörnings 3-timmarskälla)
   for (let i = 0; i < nT * ENS_MEDL; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
@@ -2198,7 +2215,8 @@ function favKnappar() {
     // 25/11 (Jakob): MBR0 forst - medlem 000:s varden som farg (forhamtat, laddas direkt)
     const m = document.createElement("button"); m.className = "sek liten"; m.dataset.m0 = v; m.textContent = "MBR0";
     m.title = "Medlem 000 (det-körningen): " + PPARAM[v].namn.split(",")[0].toLowerCase() + " som färg" + (PPARAM[v].agg === "summa" ? ", summa över perioden" : "");
-    m.addEventListener("click", () => favM0(v)); box.appendChild(m);
+    if (v === "nb") box.appendChild(favNbValLista());   // 10/12 kväll: Total / Regn / Snö / Snö + snöblandat
+    m.addEventListener("click", () => favM0(favNbP(v, "m0"))); box.appendChild(m);
     if (v === "nb") { const tf = document.createElement("button"); tf.className = "sek liten favTyp"; tf.id = "favNbTyp"; tf.title = "Färga MBR0-nederbörden efter typ (regn, snö, snöblandat, underkylt) – samma mm-gränser";
       const satt = () => { tf.textContent = "Typfärg: " + (favNbTypPa() ? "på" : "av"); tf.setAttribute("aria-pressed", String(favNbTypPa())); }; satt();
       tf.addEventListener("click", () => { lagra("mt:favNbTyp", favNbTypPa() ? "av" : "pa"); satt(); probVisa(); }); box.appendChild(tf);
@@ -2207,16 +2225,16 @@ function favKnappar() {
       tk.addEventListener("click", () => favM0("ptKod")); box.appendChild(tk); }
     const en_ = document.createElement("button"); en_.className = "sek liten"; en_.dataset.ens = v; en_.textContent = "Ensemble";
     en_.title = "Ensemblens sannolikhet för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " – visar senast valda tröskel och fäller ut fler trösklar";
-    en_.addEventListener("click", () => favVal(v, favEnsTrosk(v))); box.appendChild(en_);
+    en_.addEventListener("click", () => favVal(favNbP(v, "ens"), favEnsTrosk(v))); box.appendChild(en_);
     const ut = document.createElement("span"); ut.className = "favEns"; ut.dataset.ensut = v; ut.hidden = true;
     const eg = document.createElement("input"); eg.className = "koord favEgen"; eg.dataset.egen = v; eg.inputMode = "decimal";
     eg.style.width = "4.5em"; eg.title = "Tröskel för " + PPARAM[v].namn.split(",")[0].toLowerCase() + " (" + PPARAM[v].enhet + ") – skriv ett värde och tryck Enter";
-    const gor = () => { const g = parseFloat(eg.value.replace(",", ".")); if (isFinite(g) && !(PPARAM[v].villkor === "<" && g <= 0) && g !== parseFloat($("pTrosk").value.replace(",", "."))) favVal(v, g); };
+    const gor = () => { const g = parseFloat(eg.value.replace(",", ".")); if (isFinite(g) && !(PPARAM[v].villkor === "<" && g <= 0) && g !== parseFloat($("pTrosk").value.replace(",", "."))) favVal(favNbP(v, "ens"), g); };
     eg.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gor(); eg.blur(); } });
     eg.addEventListener("change", gor);
     const enh = document.createElement("span"); enh.className = "enhet"; enh.textContent = PPARAM[v].enhet; ut.append(eg, enh);
     for (const g of FAV_KNAPPAR[v]) { const b = document.createElement("button"); b.className = "sek liten favChip"; b.dataset.v = v; b.dataset.g = g;
-      b.textContent = g.toLocaleString("sv-SE"); b.title = g.toLocaleString("sv-SE") + " " + PPARAM[v].enhet; b.addEventListener("click", () => favVal(v, g)); ut.appendChild(b); }
+      b.textContent = g.toLocaleString("sv-SE"); b.title = g.toLocaleString("sv-SE") + " " + PPARAM[v].enhet; b.addEventListener("click", () => favVal(favNbP(v, "ens"), g)); ut.appendChild(b); }
     box.appendChild(ut);
   }
 }
@@ -2274,24 +2292,46 @@ function favNedis(lage) {
   P.smhiM0 = lage === "m0";
   favVinter("nedis");
 }
+// 10/12 kväll (Jakob "Kör"): nederbördsraden får typval. Ensemble: total = nb, regn = nb − sno (härledd), snö = sno,
+// snö + snöblandat = sno (snöblandat går inte att skilja ut i ensemblen). MBR0: samma, men snö + snöblandat = total
+// nederbörd där medlem 0:s typ (mest av mängden i perioden) är snö eller snöblandat.
+const FAV_NBVAL = [["tot", "Total"], ["regn", "Regn"], ["sno", "Snö"], ["snobl", "Snö + snöblandat"]];
+const favNbVal = () => { const x = lasa("mt:favNbVal"); return FAV_NBVAL.some(f => f[0] === x) ? x : "tot"; };
+function favNbP(v, lage) {   // vilken parameter radens knappar väljer
+  if (v !== "nb") return v;
+  const x = favNbVal(); return x === "regn" ? "regn" : x === "sno" ? "sno" : x === "snobl" ? (lage === "m0" ? "nb" : "sno") : "nb";
+}
+const favRadV = pv => pv === "regn" || pv === "sno" ? "nb" : pv;   // regn/snö hör till nederbördsraden
+const favNbFilter = () => fav && favNbVal() === "snobl" && $("pParam").value === "nb" && /^m\d+$/.test(visaLage());
+function favNbValLista() {
+  const s = document.createElement("select"); s.id = "favNbVal";
+  s.title = "Typ av nederbörd. Ensemble: regn = nederbörd − snöfall, snö = snöfall (fast nederbörd). Snöblandat kan inte skiljas ut i ensemblen – där är Snö + snöblandat = snöfallet. MBR0 Snö + snöblandat = all nederbörd där medlem 0:s typ är snö eller snöblandat.";
+  for (const [k, n] of FAV_NBVAL) s.add(new Option(n, k)); s.value = favNbVal();
+  s.addEventListener("change", () => { lagra("mt:favNbVal", s.value);
+    const pv = $("pParam").value, kb = $("pKombo") && $("pKombo").value;
+    if (!kb && favRadV(pv) === "nb") { if (visaLage() === "m0") favM0(favNbP("nb", "m0")); else if (visaLage() === "sannolikhet") favVal(favNbP("nb", "ens"), parseFloat($("pTrosk").value.replace(",", ".")) || favEnsTrosk("nb")); else probVisa(); } });
+  return s;
+}
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
   const kb = $("pKombo") ? $("pKombo").value : "";
   const sann = $("pVisa").value === "sannolikhet";
-  document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === $("pParam").value && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
-  { const tr = parseFloat($("pTrosk").value.replace(",", ".")), oppen = !kb && sann ? $("pParam").value : "";   // 5/12: bara vald parameters rad utfälld
+  const fv = favRadV($("pParam").value);   // 10/12 kväll: regn/snö = nederbördsraden
+  document.querySelectorAll("#favPanel button[data-v]").forEach(b => b.setAttribute("aria-pressed", String(!kb && sann && b.dataset.v === fv && +b.dataset.g === parseFloat($("pTrosk").value.replace(",", ".")))));
+  { const tr = parseFloat($("pTrosk").value.replace(",", ".")), oppen = !kb && sann ? fv : "";   // 5/12: bara vald parameters rad utfälld
     document.querySelectorAll("#favPanel [data-ensut]").forEach(u => { u.hidden = u.dataset.ensut !== oppen; });
     document.querySelectorAll("#favPanel button[data-ens]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ens === oppen)));
     document.querySelectorAll("#favPanel input[data-egen]").forEach(i => { const v = i.dataset.egen, vald = v === oppen && isFinite(tr);
       if (document.activeElement !== i) i.value = vald ? tr.toLocaleString("sv-SE") : ""; i.classList.toggle("favEgenVald", vald && !FAV_KNAPPAR[v].includes(tr)); }); }
-  document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && b.dataset.m0 === $("pParam").value)));
+  document.querySelectorAll("#favPanel button[data-m0]").forEach(b => b.setAttribute("aria-pressed", String(!kb && $("pVisa").value === "m0" && (b.dataset.m0 === "nb" ? fv === "nb" : b.dataset.m0 === $("pParam").value))));
+  { const nv = $("favNbVal"); if (nv && document.activeElement !== nv) nv.value = favNbVal(); }
   favLinjeRad();
   // 5/12 kväll (Jakob): MBR0-linjen som egen rad under trösklarna i den utfällda ensemble-raden, och vald parameters rad
   // markerad (ljus bakgrund) medan övriga rader tonas ner
-  { const lr = $("favLinjeRad"), oppen = !kb && sann ? $("pParam").value : "", ut = oppen && document.querySelector('#favPanel [data-ensut="' + oppen + '"]');
+  { const lr = $("favLinjeRad"), oppen = !kb && sann ? fv : "", ut = oppen && document.querySelector('#favPanel [data-ensut="' + oppen + '"]');
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = $("pParam").value, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
+    const pv = fv, radId = kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
   if (typeof VT_TYP !== "undefined") { const sm = /^smhi/.test(kb || ""), m0 = sm && !!P.smhiM0;   // 10/12: SMHI-raden
@@ -2357,7 +2397,7 @@ function favStall(dtg, idx) {
   const nu = Math.max(0, Math.min(maxT, Math.round((Date.now() - dtgDatum(dtg).getTime()) / 3600e3)));
   $("pFran").value = nu; $("pTill").value = nu; $("pSteg").value = "1";
   const [v, g] = (lasa("mt:favVal") || "by:27").split(":");
-  if (!PPARAM[v] || (idx && !idx.v.includes(PPARAM[v].kalla || v))) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
+  if (!PPARAM[v] || (idx && !svHarV(idx, v))) favVal("by", 27); else if (g === "m0") favM0(v); else favVal(v, +g);
   if (idx) { lagra("mt:favDtg", dtg); lagra("mt:favS", idx.s + "|" + maxT); }
   ritaOmrade(); probVisa();
 }
@@ -2379,7 +2419,7 @@ async function favBytBakgrund(idx) {
   try {
     const flytt = (dtgDatum(P.dtg) - dtgDatum(idx.dtg)) / 3600e3, o = { ...berakna(), dtg: idx.dtg };
     const lista = periodTimmar().lista.map(t => t + flytt).filter(t => t >= 0), sakn = saknadeTimmar(o, lista);
-    if (sakn.length && idx.v.includes(PPARAM[o.v].kalla || o.v)) await svFas(o, sakn);
+    if (sakn.length && svHarV(idx, o.v)) await svFas(o, sakn);
   } catch (e) {}
   if (!fav) { FAVNY.laddar = null; return; }
   FAVNY.laddar = null; favStall2(idx);
