@@ -124,7 +124,7 @@
  "2026-12-10T08Z": [
   {
    "fran": "2026-12-10T08Z",
-   "till": "2026-12-10T12Z",
+   "till": "2026-12-10T10Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -163,5 +163,6 @@
    "motivering": "Snöband i svag nordvästlig vind över Mälardalen: 07:20Z Bromma 1000 m SN VV005, Arlanda 2000 m -SN VV007 TEMPO 1200 BKN004, Uppsala 1300 m, Skavsta 3400 -SN BKN004 (BKN003 06:50Z); ensemblen har 70–90 % per timme 08–10Z men under 50 % för perioden"
   }
  ],
- "2026-12-10T12Z": []
+ "2026-12-10T12Z": [],
+ "2026-12-10T10Z": []
 }
