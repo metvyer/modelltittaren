@@ -364,5 +364,47 @@
    "motivering": "Stratus i sydostlig vind Kemi–Rovaniemi–Kuusamo ligger kvar sedan morgonen, modellen 0–20 %: 19:50Z Rovaniemi OVC006, Kuusamo BKN006, Kemi OVC007, Kittilä OVC008; mörker (< 1200 ft)"
   }
  ],
- "2026-12-11T00Z": []
+ "2026-12-10T22Z": [],
+ "2026-12-11T00Z": [
+  {
+   "fran": "2026-12-11T00Z",
+   "till": "2026-12-11T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.55,
+     23.8
+    ],
+    [
+     66.3,
+     23.8
+    ],
+    [
+     66.9,
+     25.5
+    ],
+    [
+     66.9,
+     27.0
+    ],
+    [
+     66.4,
+     29.5
+    ],
+    [
+     65.7,
+     29.5
+    ],
+    [
+     65.9,
+     27.0
+    ],
+    [
+     65.5,
+     25.4
+    ]
+   ],
+   "motivering": "Stratus i ostlig vind Haparanda–Kemi–Rovaniemi–Kuusamo har legat kvar hela dagen och modellen har 0 %: 21Z Haparanda OVC 230 ft, Storön 230 ft, Ylinenjärvi 250 ft, Rovaniemi OVC003, Kuusamo BKN005; rgb_fog visar platt lågt molnfält över norra Finland; mörker (< 1200 ft)"
+  }
+ ]
 }
