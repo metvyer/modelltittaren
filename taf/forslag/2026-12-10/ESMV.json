@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESMV 100500Z 1006/1015 22006KT 3000 -RA BR BKN003 TEMPO 1006/1008 1200 BR BKN002 BECMG 1007/1009 30008KT 9999 NSW BKN010 BECMG 1009/1011 SCT015 PROB30 1013/1015 4000 BR",
+ "motivering": "Hagshult ligger fortfarande framför kallfronten med sydvästlig vind, dis och regn/snöblandat regn; under natten har sikten pendlat 1300–2100 m med VV002–004, och senast 6000 m BKN003 OVC005. Radarn visar nederbördsbandet över östra Götaland på väg österut, ESGJ i norr har börjat förbättras och fronten bör passera Hagshult 07–09Z, vilket stämmer bra med ensemblen (median bas 550 ft kl 06, 1300 ft kl 08 och 1700 ft kl 09, sikt 4 km kl 06 och 8 km kl 08). Jag lägger grundläget på 3000 m -RA BR BKN003 och en TEMPO med 1200 m och BKN002 för de lägsta värden som observerats under natten – här försöker jag pricka de låga värdena så exakt som möjligt. Efter frontpassagen vrider vinden till nordväst och molnbasen lyfter; BKN010 skrivs som intervallets nedre gräns så att 1000–1400 ft täcks, och från 09–11Z klarnar det upp till SCT015 när torrare luft (Td ner mot –3 °C) kommer in. Mot kvällen ger lätt vind, klar himmel och fuktig mark risk för dis, därför PROB30 4000 BR efter 13Z. Största osäkerheten är exakt tid för frontpassagen – dröjer den blir förmiddagen sämre än prognosen."
+}

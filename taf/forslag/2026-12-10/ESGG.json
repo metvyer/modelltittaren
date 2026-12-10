@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Göteborg/Landvetter",
+ "datum": "2026-12-10",
+ "utfardad": "100500Z",
+ "korning": "20261210T00Z",
+ "taf": "TAF ESGG 100500Z 1006/1015 30008KT 9999 SCT040 PROB30 TEMPO 1006/1010 3000 BR BKN004 BECMG 1011/1013 VRB03KT PROB30 1013/1015 4000 BR",
+ "motivering": "Fronten passerade Landvetter redan vid 02Z med kraftig förbättring från dimma VV002 till 9999 SCT045 och nordvästlig vind 6–10 KT; satelliten visar klart över Kattegatt och västkusten. Ensemblen ligger efter i tid och har fortfarande låga moln 06–08Z (median 300–800 ft), vilket jag bedömer som en fasförskjutning – observationerna och torrare luft bakom fronten (Td sjunker mot –3 °C) talar för fortsatt bra väder. Grundläget blir därför 9999 SCT040 utan tak. Risken är att lätt vind och klar himmel över blöt mark ger dis eller lokala låga stratus under morgonen; grannrutorna ger 40–50 % för sikt under 5000 m 08–09Z, så jag lägger PROB30 TEMPO 3000 BR BKN004 till 10Z. Efter middag avtar vinden till variabel, och med temperatur kring –1 till –2 °C på kvällen ökar risken för dis igen (PROB30 4000 BR från 13Z). Taktiskt skrivs 3000 respektive 4000 m så att sikter i intervallen 3000–4999 m täcks. Största osäkerheten är dis- och stratusbildning i den fuktiga, vindsvaga luften mot slutet av perioden."
+}
