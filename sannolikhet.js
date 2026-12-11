@@ -273,6 +273,20 @@ const NB_TYPNAMN = { regn: "regn", sno: "snö", bland: "snöblandat", under: "un
 const nbTypKlass = k => k === 0 || k === 1 ? "regn" : k === 2 ? "bland" : k === 3 || k === 6 || k === 7 ? "sno" : k === 4 || k === 5 ? "under" : null;
 const favNbTypPa = () => lasa("mt:favNbTyp") !== "av";
 // typkarta (medlem m) för ett område och perioden: 0 = ingen/okänd, 1 regn, 2 snö, 3 snöblandat, 4 underkylt
+// 11/12: medlem m:s typkod för ett fint område (2,5 km) ur en grövre sparad typ (5 km) - närmaste grova ruta
+async function nbTypGrov(o, t, m) {
+  for (const vv of ["ptKod", "ptyp"]) {
+    const e = P.index.find(x => x.dtg === o.dtg && x.v === vv && x.s > 1 && x.tider.includes(t) && x.y0 <= o.y0 && x.y1 >= o.y1 && x.x0 <= o.x0 && x.x1 >= o.x1); if (!e) continue;
+    const S = e.s, r = v => Math.round(v / S) * S, yc0 = e.y0 + r(o.y0 - e.y0), yc1 = e.y0 + r(o.y1 - e.y0), xc0 = e.x0 + r(o.x0 - e.x0), xc1 = e.x0 + r(o.x1 - e.x0);
+    const oc = { ...o, v: vv, s: S, y0: yc0, y1: yc1, x0: xc0, x1: xc1, ny: (yc1 - yc0) / S + 1, nx: (xc1 - xc0) / S + 1 };
+    const dc = await timData(oc, t); if (!dc) continue;
+    const n = o.ny * o.nx, nc = oc.ny * oc.nx, ut = new dc.constructor((m + 1) * n);
+    for (let y = 0; y < o.ny; y++) { const yy = Math.min(oc.ny - 1, Math.max(0, Math.round((o.y0 + y * o.s - yc0) / S)));
+      for (let x = 0; x < o.nx; x++) { const xx = Math.min(oc.nx - 1, Math.max(0, Math.round((o.x0 + x * o.s - xc0) / S))); ut[m * n + y * o.nx + x] = dc[m * nc + yy * oc.nx + xx]; } }
+    return ut;
+  }
+  return null;
+}
 async function nbTypGrid(o, lista, m) {
   // 8/12 (Jakob "ja"): saknas medlem 0:s typ i körningen (det-körningen var inte klar vid förhämtningen) tas typen
   // från förra körningens medlem 0 (ENS_LAGG_H h äldre, samma giltighetstid). Typen sparas bara för medlem 0
@@ -283,7 +297,11 @@ async function nbTypGrid(o, lista, m) {
     const sk = saknadeTimmar({ ...ot, v: "ptKod" }, lista.map(t => t + dt)); if (sk.length) await svFas({ ...ot, v: "ptKod" }, sk); } } catch (e) {} }
   const n = o.ny * o.nx, vikt = new Float32Array(n * 5); let fanns = false;
   for (const t of lista) {
-    let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...ot, v: vv }, t + dt); if (d) break; } if (!d) continue; fanns = true;
+    let d = null; for (const vv of ["ptKod", "ptyp"]) { d = await timData({ ...ot, v: vv }, t + dt); if (d) break; }
+    // 11/12 (Jakob felrapport 2: "ingen snö i 2,5 km-området"): typen finns bara förhämtad i 5 km - detaljrutan (2,5 km)
+    // tar då typen från närmaste 5 km-ruta i översikten (förut: ingen typ alls -> allt ritades som regn)
+    if (!d && ot.s === 1) d = await nbTypGrov(ot, t + dt, m);
+    if (!d) continue; fanns = true;
     const a1 = await timData({ ...o, v: "nb" }, t), a0 = t > 0 ? await timData({ ...o, v: "nb" }, t - 1) : null, ms = SAKN[16];
     for (let p = 0; p < n; p++) { const k = nbTypKlass(d[m * n + p]); if (!k) continue;
       let w = 1; if (a1 && a0 && a1[m * n + p] !== ms && a0[m * n + p] !== ms) w = Math.max(0.001, a1[m * n + p] - a0[m * n + p]);
@@ -2190,7 +2208,7 @@ const favEnsTrosk = v => { const x = parseFloat(lasa("mt:favEns:" + v)); return 
 const FAV_FALT = ["pKorningVal", "pParam", "pVisa", "pTrosk", "pStorlek", "pUppl", "pDt", "pFran", "pTill", "pSteg", "pKombo", "pKomboA", "pKomboB"];
 // 21/11: vintergruppen - kombinerad sannolikhet, hamtas fran met.no nar man trycker (inte forhamtat)
 const FAV_VINTER = [["snofok", "Snödrev"], ["ishalka", "Ishalka"], ["rimfrost", "Rimfrost/frost"]];
-function favVinter(k) {
+function favVinter(k, B) {   // 11/12: B = vald nivå/klass (SMHI, nedisning) - förut nollställdes den till standard
   if (typeof favOvrAv === "function") favOvrAv();
   // 22/11: Favoriter galler hela Sverige - kombinationerna hamtas fran met.no (3 falt x 30 medlemmar), sa i 10 km
   // (5 km for hela Sverige blir for stort, ca 400 MB for en halv dag). Perioden = den valda i tidslinjen.
@@ -2199,7 +2217,7 @@ function favVinter(k) {
     const min = allt ? Math.max(2, ...delar.map(p => (SVIDX.vs && SVIDX.vs[p]) || 2)) : 4;
     if (!P.detalj && +$("pUppl").value < min) { $("pUppl").value = String(min); $("pUppl").dispatchEvent(new Event("change")); } }
   if (P.detalj) favDetaljAv();   // 25/11: ny favorit avslutar detaljlaget
-  komboVal(k); favMarkera();
+  komboVal(k, undefined, B); favMarkera();   // 11/12 (Jakob felrapport 5): utan B blev alla klasser "måttlig"
   // 23/11: i Favoriter galler samma grans som ovriga favoriter (forhamtat till +36) - langre fram: fliken Ensemble
   { const mx = SVIDX && SVIDX.tider ? Math.max(...SVIDX.tider) : 36; let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
     if (b > mx) { status((KOMBO[k] ? KOMBO[k].namn : k) + ": Favoriter går till +" + mx + " h – välj en tidigare period (längre fram: fliken Ensemble).", "fel"); P.fragar = true; return; } }
@@ -2290,7 +2308,7 @@ function favSmhi(lage) {
   P.smhiM0 = lage === "m0";
   if (typeof komboVal === "function") komboVal(k, undefined, P.smhiM0 ? 1 : favSmhiNiva());
   P.smhiM0 = lage === "m0";   // komboVal nollställer inte, men sätt igen för säkerhets skull
-  favVinter(k);
+  favVinter(k, P.smhiM0 ? 1 : favSmhiNiva());
 }
 // 10/12 (Jakob "Kör"): Fartygsnedisning (Overland) i Favoriter - [MBR0] [Ensemble], klass och ⓘ
 const favNedisKlass = () => Math.min(5, Math.max(1, +(lasa("mt:favNedisKl5") || 3) || 3));   // 10/12: 5 klasser (mycket lätt ny), nytt namn så gamla val inte pekar fel
@@ -2314,7 +2332,7 @@ function favNedis(lage) {
   P.smhiM0 = lage === "m0";
   komboVal("nedis", undefined, P.smhiM0 ? 1 : favNedisKlass());
   P.smhiM0 = lage === "m0";
-  favVinter("nedis");
+  favVinter("nedis", P.smhiM0 ? 1 : favNedisKlass());
 }
 // 10/12 kväll (Jakob "Kör"): nederbördsraden får typval. Ensemble: total = nb, regn = nb − sno (härledd), snö = sno,
 // snö + snöblandat = sno (snöblandat går inte att skilja ut i ensemblen). MBR0: samma, men snö + snöblandat = total

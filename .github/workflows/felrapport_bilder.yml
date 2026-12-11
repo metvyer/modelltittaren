@@ -1,0 +1,31 @@
+# 11/12: hämtar felrapporternas kartbilder från R2 (felrapport/*.jpg, kopierade av mellanservern var 5:e minut)
+# som en artefakt som bara ligger kvar ett dygn - så att Claude kan titta på dem. Startas för hand.
+name: Felrapport-bilder
+on:
+  workflow_dispatch:
+    inputs:
+      fran:
+        description: "Från rapport nr (tom = alla)"
+        required: false
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hämta från R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          mkdir -p bilder
+          aws s3 cp --recursive s3://modelltittaren-data/felrapport/ bilder/ --endpoint-url https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com --only-show-errors
+          F="${{ github.event.inputs.fran }}"
+          if [ -n "$F" ]; then for f in bilder/*; do n=$(basename "$f" | cut -d. -f1); [ "$n" -lt "$F" ] && rm "$f"; done; fi
+          ls -la bilder
+      - uses: actions/upload-artifact@v4
+        with:
+          name: felbilder
+          path: bilder/
+          retention-days: 1

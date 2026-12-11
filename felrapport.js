@@ -39,7 +39,7 @@ function frLage() {
   try { if (typeof M0F !== "undefined") L.m0 = { v: M0F.v, v2: M0F.v2, t: M0F.t, dtg: M0F.dtg, favOvr: typeof FOVR !== "undefined" && FOVR.pa }; } catch (e) {}
   try { if (typeof OBS !== "undefined" && OBS.lage) L.obs = { lage: OBS.lage, i: OBS.i, n: OBS.ramar.length, t: OBS.ramar[OBS.i] && OBS.ramar[OBS.i].t, modNb: typeof RMOD !== "undefined" && RMOD.pa }; } catch (e) {}
   L.texter = { kartTid: txt("kartTid"), kartTidM0: txt("kartTidM0"), status: txt("pStatus"), sam: txt("pSam"), obsStatus: txt("obsStatus"), m0Status: txt("m0Status") };
-  try { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^mt:/.test(k)) ls[k] = frKort(localStorage.getItem(k), 120); } L.inst = ls; } catch (e) {}
+  try { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^mt:/.test(k) && !/nyckel|delning|losen|token/i.test(k)) ls[k] = frKort(localStorage.getItem(k), 120); }   // 11/12: aldrig Sändningens nycklar L.inst = ls; } catch (e) {}
   return L;
 }
 // ---------- kartbild: kartans SVG med de lager som syns, som JPEG (externa radar-/satellitbilder kommer inte med) ----------

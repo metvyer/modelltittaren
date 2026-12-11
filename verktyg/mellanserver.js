@@ -475,12 +475,28 @@ async function tafStart(env) {
   return ut.join(", ");
 }
 
+// 11/12: felrapporternas kartbilder kopieras till R2 (felrapport/<id>.jpg) så att ett GitHub-flöde med R2-nyckeln kan
+// hämta dem åt Claude (D1-frågan blir för stor för bilder). Högst 20 per körning; felbild_r2 håller reda på vilka.
+async function felbilderTillR2(env) {
+  if (!env.DB || !env.R2) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS felbild_r2 (id INTEGER PRIMARY KEY)").run();
+  const rader = (await env.DB.prepare("SELECT b.id, b.bild FROM felbilder b WHERE b.id NOT IN (SELECT id FROM felbild_r2) ORDER BY b.id LIMIT 20").all()).results || [];
+  for (const r of rader) {
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(r.bild || ""); if (m) {
+      const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      await env.R2.put("felrapport/" + r.id + (m[1] === "png" ? ".png" : ".jpg"), bin, { httpMetadata: { contentType: "image/" + m[1] } }); }
+    await env.DB.prepare("INSERT OR IGNORE INTO felbild_r2 (id) VALUES (?)").bind(r.id).run();
+  }
+  return rader.length;
+}
+
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(smhiSamla(env).catch(e => console.log("smhiSamla", e)));
     ctx.waitUntil(obsSamla(env).then(x => console.log("obsSamla", x)).catch(e => console.log("obsSamla", e)));   // 30/11: observationer varje timme
     ctx.waitUntil(ghForhamta(env).catch(e => console.log("ghForhamta", e)));
     ctx.waitUntil(tafStart(env).then(x => x && console.log("tafStart", x)).catch(e => console.log("tafStart", e)));   // 30/11: TAF-förslag
+    ctx.waitUntil(felbilderTillR2(env).catch(e => console.log("felbilder", e)));   // 11/12: felrapporternas bilder -> R2 (Claude hämtar via GitHub)
   },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
