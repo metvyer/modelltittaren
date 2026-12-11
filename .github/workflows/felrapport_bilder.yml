@@ -24,7 +24,7 @@ jobs:
           F="${{ github.event.inputs.fran }}"
           if [ -n "$F" ]; then for f in bilder/*; do n=$(basename "$f" | cut -d. -f1); [ "$n" -lt "$F" ] && rm "$f"; done; fi
           ls -la bilder
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: felbilder
           path: bilder/

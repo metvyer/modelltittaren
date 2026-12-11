@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Hämta koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Playwright (för skärmbilderna)
         if: inputs.del == 'underlag'
         run: |
@@ -50,7 +50,7 @@ jobs:
         run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
       - name: Spara artefakt (officiell / dag)
         if: inputs.del == 'officiell' || inputs.del == 'dag'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: taf-${{ inputs.del }}-${{ steps.d.outputs.datum }}
           path: ut/privat

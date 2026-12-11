@@ -705,6 +705,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="fri" aria-pressed="false" title="Klick sätter alltid en ny punkt, även på en flygplats eller hämtad punkt (samma som Skift-klick)">Fri punkt</button>
     <button class="sek liten" id="visaFlyg" aria-pressed="true" title="Visa eller dölj de små flygplatsprickarna">Flygplatser</button>
     <button class="sek liten" id="visaForh" aria-pressed="false" title="Visa alla platser med förhämtad tid-höjd (flygplatserna, gittret ca 650 punkter och punkter i mellanserverns cache) som gröna prickar">Förhämtat</button>
+    <select id="gitterMaxVal" class="liten" title="Klick i tid-höjd flyttas till närmaste förhämtade punkt inom så här långt avstånd (då kommer datat direkt). Av = alltid exakt den plats du klickar på."><option value="8">Flytta klick: 20 km</option><option value="4">Flytta klick: 10 km</option><option value="0">Flytta klick: av</option></select>
     <button class="sek liten" id="visaVarn" aria-pressed="false" title="SMHI:s vädervarningar på kartan. Fylld yta = gäller vid kartans tid, streckad kant = börjar inom 48 h. Hovra över en yta eller tryck på symbolen för info – hela texten i listan under kartan. Hämtas via mellanservern, var 5:e minut.">⚠ Varningar</button>
     <span class="omrvalj"><button class="sek liten" id="visaOmr" aria-pressed="false" title="Visa gränser på kartan: militära övningsområden (TRA), R- och D-områden, CTR, TMA, ATZ (LFV) samt sjöväderområden och län (SMHI), sjöövnings-, lågflygnings- och MSA-områden m.m. (Försvarsmakten, öppna riksintressen). Gränser – inte aktivering. Inte för navigering.">Områden ▾</button>
       <div class="omrmeny" id="omrMeny" hidden></div></span>
@@ -1900,13 +1901,16 @@ async function forhamtatIndex() {
   if (FORH && Date.now() - FORH.t < 10 * 60e3) return FORH.idx;
   let idx = null;
   try { const r = await fetch("forhamtat/th/index.json", { cache: "no-store" }); if (r.ok) idx = await r.json(); } catch (e) {}
+  if (idx && idx.gitterUte === false) idx.gitter = [];   // 11/12 kväll: gitterfilerna ligger inte i R2 än (laddas upp efter varv 2)
   FORH = { t: Date.now(), idx }; return idx;
 }
 // 11/12 (Jakob "Kör"): GITTER - förhämtningen hämtar hela gitter genom flygplatsparen (ca 650 punkter, idx.gitter =
 // [[iy, ix, lat, lon]]). De ligger i R2 (via mellanservern), flygplatserna som förut på github.io. En vald plats som
 // inte är förhämtad flyttas till närmaste gitterpunkt inom GITTER_MAX rutor (8 = 20 km) - då slipper man vänta på
 // thredds. Knappen "Exakt punkt" i statusraden hämtar den exakta platsen i stället (THEX).
-const GITTER_MAX = 8, GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
+// 11/12 kväll: gränsen är valbar (Lager ▾ → Förhämtat: 20 km / 10 km / av), mt:gitterMax = rutor (8, 4 eller 0)
+let GITTER_MAX = ["8", "4", "0"].includes(lasa("mt:gitterMax")) ? +lasa("mt:gitterMax") : 8;
+const GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
 let THEX = null;   // {lat, lon}: nästa hämtning ska inte flyttas till gittret
 function gitterHar(idx, iy, ix) {
   if (!idx || !idx.gitter) return false;
@@ -1920,7 +1924,7 @@ function gitterNarmast(idx, r) {
     for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon]); }
   }
   for (const g of (idx && idx._alla) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
-  return bast && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5 } : null;
+  return bast && GITTER_MAX > 0 && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5 } : null;
 }
 function gitterVisa(g) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
@@ -1929,6 +1933,17 @@ function gitterVisa(g) {
   const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
   b.title = "Hämtar platsen du valde från met.no (tar längre tid)."; b.addEventListener("click", () => { THEX = { lat: g.lat0, lon: g.lon0 }; hamtaAllt(); });
   dd.append(b);
+  // 11/12 kväll: modellterrängens höjd i vald ruta och i den förhämtade - stor skillnad (berg, kust) = välj exakt punkt
+  if (typeof terrLadda === "function") terrLadda().then(ok => {
+    if (!ok || dd.hidden || !dd.contains(b)) return;
+    const r0 = ruta(g.lat0, g.lon0); if (!r0) return;
+    const h0 = terrH(r0.ix, r0.iy), h1 = terrH(g.ix, g.iy), l0 = terrL(r0.ix, r0.iy), l1 = terrL(g.ix, g.iy); if (!isFinite(h0) || !isFinite(h1)) return;
+    const hav = x => isFinite(x) && x < 50, s = document.createElement("span"), d = Math.round(h1 - h0);
+    s.textContent = " Modellterräng: vald plats " + Math.round(h0) + " m, förhämtad " + Math.round(h1) + " m (" + (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d) + " m)" +
+      (hav(l0) !== hav(l1) ? "; den ena ligger över hav, den andra över land" : "") + ".";
+    if (Math.abs(d) >= 150 || hav(l0) !== hav(l1)) s.style.cssText = "color:var(--red);font-weight:600";
+    dd.append(s);
+  });
 }
 async function hamtaForhamtat() {
   const idx = await forhamtatIndex(); if (!idx || idx.dtg !== M.dtg || !idx.punkter) return false;
@@ -3443,7 +3458,7 @@ async function hamtaAllt() {
     if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
     if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /Klart/.test(e.textContent)) e.textContent += " " + pt; }, 0); }
-    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (gFlytt || (FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix)) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
+    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
@@ -3986,6 +4001,8 @@ function startaKarta() {
     satVb(0, 0, 1e9); });
   $("visaFlyg").setAttribute("aria-pressed", String(visaFlyg));
   $("visaForh").setAttribute("aria-pressed", String(visaForh));
+  $("gitterMaxVal").value = String(GITTER_MAX);
+  $("gitterMaxVal").addEventListener("change", e => { GITTER_MAX = +e.target.value; lagra("mt:gitterMax", e.target.value); if (typeof hovGitter === "function") hovGitter(null); });
   $("visaForh").addEventListener("click", e => { visaForh = !visaForh; lagra("mt:visaForh", visaForh ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaForh));
     const d = M ? M.dtg : lasa("mt:senast"); if (visaForh && d) laddaSnabbPunkter(d, true); forhamtatIndex().then(() => ritaMarkorer()); });
   $("visaFlyg").addEventListener("click", e => { if (klVyForr) { klFlyg = !klFlyg; ritaMarkorer(); return; } visaFlyg = !visaFlyg; lagra("mt:visaFlyg", visaFlyg ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaFlyg)); ritaMarkorer(); });
@@ -4200,7 +4217,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261211-1325"></script>
+<script src="sannolikhet.js?v=20261211-2230"></script>
 <script src="kombo.js?v=20261211-1910"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
@@ -4212,13 +4229,13 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="obs.js?v=20261210-1830"></script><script src="radmod.js?v=20261211-0930"></script>
 <script src="glob.js?v=20261208-1215"></script>
 <script src="bris.js?v=20261211-1200"></script>
-<script src="lib/astronomy.min.js?v=2.1.19"></script>
-<script src="fjallvind.js?v=20261204-1415"></script>
+
+
 <script src="rymd.js?v=20261206-0925"></script>
 <script src="satrgb.js?v=20261208-1140"></script>
 <script src="hav.js?v=20261205-2310"></script>
-<script src="kartmeny.js?v=20261211-1600"></script>
-<script src="ljus.js?v=20261203-1430"></script>
+<script src="kartmeny.js?v=20261211-2230"></script>
+
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261204-1905"></script>
 <script src="extra.js?v=20261208-1610"></script>
@@ -4229,10 +4246,10 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="qff.js?v=20261206-1600"></script>
 <script src="bildspel.js?v=20261205-2310"></script>
 <script src="konrad.js?v=20261124-2110"></script>
-<script src="brand.js?v=20261124-1450"></script>
-<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script><script src="tafsnitt.js?v=20261205-2310"></script>
+
+<script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261210-2200"></script><script src="klimat.js?v=20261130-1520"></script><script src="tafforslag.js?v=20261202-1700"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261210-2200"></script><script src="tafforslag.js?v=20261202-1700"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

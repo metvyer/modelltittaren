@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Hämta koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Testa mot thredds
         env:
@@ -173,7 +173,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fm-data
       - name: FM-omraden artefakt
         if: contains(inputs.delar, '99')
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: fm_omraden
           path: fm/ut/
@@ -198,7 +198,7 @@ jobs:
 
       - name: Spara resultatet
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: testresultat
           path: |

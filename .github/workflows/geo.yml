@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Hämta geodata
         run: pip install --quiet pyshp && python3 verktyg/geo.py
       - name: Lägg i repot

@@ -293,9 +293,9 @@ def gitter_yx(g):
     return dim(rad) + dim(kol), rr, pos, len(rad), len(kol)
 
 
-def hamta_gitter_delad(url, pos, ny, nx, namn):
+def hamta_gitter_delad(url, pos, ny, nx, namn, forsok=3):
     """Som hamta_delad men med dela_alla."""
-    for f in range(3):
+    for f in range(forsok):
         st, txt = hamta(url, tidsgrans=600)
         if st != 200:
             print(f"  {namn}: svar {st}", flush=True)
@@ -303,55 +303,79 @@ def hamta_gitter_delad(url, pos, ny, nx, namn):
         try:
             return dela_alla(txt, pos, ny, nx)
         except (IndexError, ValueError) as e:
-            print(f"  {namn}: trasigt svar ({e}) - forsok {f + 1}/3, vantar 20 s", flush=True)
+            print(f"  {namn}: trasigt svar ({e}) - forsok {f + 1}/{forsok}, vantar 20 s", flush=True)
             time.sleep(20)
     return None
 
 
+def hamta_gitter_bit(dtg, g, fraga, namn, djup=0):
+    """11/12 kvall (Jakob "gor 1-7"): en fraga for hela gittret; blir svaret trasigt eller uteblir (thredds seg, som 11/12
+    kvall: 22 min for ett gitter och sedan inget) delas gittret i tva halvor radvis och varje halva hamtas for sig
+    (hogst tva delningar). fraga(yx) -> variabellistan. Ger {(iy, ix): text} eller None."""
+    yx, rr, pos, ny, nx = gitter_yx(g)
+    kan_delas = len(g[1]) > 1 and djup < 2
+    delar = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc(fraga(yx)), pos, ny, nx, namn, forsok=2 if kan_delas else 3)
+    if delar is not None:
+        return dict(zip(rr, delar))
+    if not kan_delas:
+        return None
+    h = len(g[1]) // 2
+    print(f"  {namn}: delar gittret ({len(g[1])} rader -> {h} + {len(g[1]) - h})", flush=True)
+    ut = {}
+    for halva in (g[1][:h], g[1][h:]):
+        d = hamta_gitter_bit(dtg, (g[0], halva, g[2]), fraga, namn + "/del", djup + 1)
+        if d is None:
+            return None
+        ut.update(d)
+    return ut
+
+
 def gitter_varv1(dtg, nt, g):
     """Fasta data + varv 1 for ett helt gitter. {(iy, ix): {"static", "bitar"}} eller None."""
-    yx, rr, pos, ny, nx = gitter_yx(g)
-    stat = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx +
-                                                              ",surface_geopotential[0][0]" + yx), pos, ny, nx, "fasta data")
+    _, rr, _, _, _ = gitter_yx(g)
+    stat = hamta_gitter_bit(dtg, g, lambda yx: "time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx +
+                            ",surface_geopotential[0][0]" + yx, "fasta data")
     if not stat:
         return None
-    ks = min(lagsta_niva(s_) for s_ in stat)
-    ut = {r: {"static": s_, "bitar": []} for r, s_ in zip(rr, stat)}
+    ks = min(lagsta_niva(stat[r]) for r in rr)
+    ut = {r: {"static": stat[r], "bitar": []} for r in rr}
     for a in range(0, nt, BIT):
         b = min(a + BIT - 1, nt - 1)
         tt, t3 = f"[{a}:{b}]", f"[{a}:{VIND_DT}:{b}]"
-        v = [n + tt + "[0]" + yx for n in YTA]
-        v.append("cloud_base_altitude" + tt + "[0]" + yx)
-        v.append("cloud_area_fraction_ml" + tt + f"[{ks}:{NIV - 1}]" + yx)
-        v.append("geopotential_pl" + tt + f"[0:{NTRYCK - 1}]" + yx)
-        v.append("icing_index" + tt + f"[0:{NIS - 1}]" + yx)
-        v += [n + t3 + f"[{ks}:{VIND_DK}:{NIV - 1}]" + yx for n in ("x_wind_ml", "y_wind_ml")]
-        v += [n + t3 + f"[0:{NTRYCK - 1}]" + yx for n in ("x_wind_pl", "y_wind_pl")]
+
+        def fraga(yx, tt=tt, t3=t3):
+            v = [n + tt + "[0]" + yx for n in YTA]
+            v.append("cloud_base_altitude" + tt + "[0]" + yx)
+            v.append("cloud_area_fraction_ml" + tt + f"[{ks}:{NIV - 1}]" + yx)
+            v.append("geopotential_pl" + tt + f"[0:{NTRYCK - 1}]" + yx)
+            v.append("icing_index" + tt + f"[0:{NIS - 1}]" + yx)
+            v += [n + t3 + f"[{ks}:{VIND_DK}:{NIV - 1}]" + yx for n in ("x_wind_ml", "y_wind_ml")]
+            v += [n + t3 + f"[0:{NTRYCK - 1}]" + yx for n in ("x_wind_pl", "y_wind_pl")]
+            return ",".join(v)
         etikett = ".".join(["s", "b", f"c{ks}-{NIV - 1}", f"g0-{NTRYCK - 1}", f"i0-{NIS - 1}", f"u{ks}-{NIV - 1}", f"v0-{NTRYCK - 1}"])
-        delar = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"+{a}..+{b}")
+        delar = hamta_gitter_bit(dtg, g, fraga, f"+{a}..+{b}")
         if delar is None:
             return None
-        for r, d in zip(rr, delar):
-            ut[r]["bitar"].append([a, b, etikett, d])
+        for r in rr:
+            ut[r]["bitar"].append([a, b, etikett, delar[r]])
     return ut
 
 
 def gitter_tq(dtg, nt, g, ks):
     """Varv 2 for ett helt gitter. {(iy, ix): [bitar]} eller None."""
-    yx, rr, pos, ny, nx = gitter_yx(g)
+    _, rr, _, _, _ = gitter_yx(g)
     ut = {r: [] for r in rr}
     for a, b, st in TQ_DELAR:
         b = min(b, nt - 1)
         if a > b:
             continue
         tt = f"[{a}:{b}]" if st == 1 else f"[{a}:{st}:{b}]"
-        v = [n + tt + f"[{ks}:{NIV - 1}]" + yx for n in TQ_VAR]
         etikett = f"T{ks}-{NIV - 1}" + ("" if st == 1 else f".x{st}")
-        delar = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"T+q +{a}..+{b}")
+        delar = hamta_gitter_bit(dtg, g, lambda yx, tt=tt: ",".join(n + tt + f"[{ks}:{NIV - 1}]" + yx for n in TQ_VAR), f"T+q +{a}..+{b}")
         if delar is None:
             return None
-        for r, d in zip(rr, delar):
-            ut[r].append([a, b, etikett, d])
+        for r in rr:
+            ut[r].append([a, b, etikett, delar[r]])
     return ut
 
 
@@ -506,8 +530,10 @@ def varv_tq(ut):
     print(f"Varv 2 (T + fukt): {dtg}, {len(idx['punkter'])} punkter", flush=True)
     t0, ok = time.time(), 0
     # 11/12: per gitter. Flygplatsfilerna ligger i th/<DTG>/, ovriga i GITTER_UT/<DTG>/ (bara om varv 1 kordes i samma jobb).
-    gny = os.path.join(GITTER_UT, dtg); gok = set(); fok = set()   # 11/12: mängder - en flygplats kan ligga i två gitter
-    for g in GITTER:
+    gny = os.path.join(GITTER_UT, dtg); fok = set()   # 11/12: mängd - en flygplats kan ligga i två gitter
+    tqg = set(idx.get("gitterTqG", []))               # gitter (index i GITTER) vars gitterpunkter har T + q i R2
+    budget = float(os.environ.get("TIDSBUDGET", "2100"))
+    for gi, g in enumerate(GITTER):
         _, rr, _, _, _ = gitter_yx(g)
         filer = {}
         for r in rr:
@@ -519,9 +545,13 @@ def varv_tq(ut):
         for r, path in filer.items():
             with open(path, encoding="utf-8") as f:
                 data[r] = json.load(f)
+        harg = any(f"{r[0]}:{r[1]}" not in idx["punkter"] for r in filer)   # gitterfilerna finns (samma jobb som varv 1)
         if all(any(str(b[2]).startswith("T") for b in d["bitar"]) for d in data.values()):
             fok |= {f"{r[0]}:{r[1]}" for r in filer if f"{r[0]}:{r[1]}" in idx["punkter"]}
-            gok |= {f"{r[0]}:{r[1]}" for r in filer if f"{r[0]}:{r[1]}" not in idx["punkter"]}; continue
+            if harg: tqg.add(gi)
+            continue
+        if time.time() - t0 > budget:
+            print(f"Varv 2: tidsbudgeten ({budget:.0f} s) slut - resten tas i nasta korning.", flush=True); break
         t1 = time.time()
         ks = min(lagsta_niva(d["static"]) for d in data.values())
         tq = gitter_tq(dtg, nt, g, ks)
@@ -532,11 +562,13 @@ def varv_tq(ut):
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
             if f"{r[0]}:{r[1]}" in idx["punkter"]: fok.add(f"{r[0]}:{r[1]}")
-            else: gok.add(f"{r[0]}:{r[1]}")
+        if harg: tqg.add(gi)
         print(f"{'+'.join(g[0])}: T+q {len(filer)} punkter, {time.time() - t1:.0f} s", flush=True)
     ok = len(fok)
-    if os.path.isdir(gny):   # gitterfilerna finns bara i jobbet som körde varv 1 - annars behålls flaggan
-        idx["gitterTq"] = len(gok) > 0 and all(f"{g[0]}:{g[1]}" in gok for g in idx.get("gitter", []))
+    idx["gitterTqG"] = sorted(tqg)
+    gkl = idx.get("gitterKlara")
+    if gkl is not None:
+        idx["gitterTq"] = bool(idx.get("gitter")) and set(gkl) <= tqg
     if ok == 0:
         print("Varv 2: ingen punkt fick T+q."); return 0
     idx["tq"] = ok == len(idx["punkter"])          # alla klara -> inte igen; annars forsoker nasta korning av skriptet
@@ -1472,22 +1504,44 @@ def main():
     if not dtg:
         print("Ingen komplett korning hittad (eller ingen kontakt) - inget gors.")
         return 0
-    if gammal.get("dtg") == dtg and gammal.get("klar"):
+    # 11/12 kvall: STEGVIS. Indexet skrivs efter VARJE gitter ("gitterKlara" = index i GITTER), sa att det som hunnit
+    # hamtas finns kvar om thredds ar seg och tiden tar slut (TIDSBUDGET sekunder, kollas fore varje gitter) eller steget
+    # avbryts. Nasta korning av skriptet fortsatter med de gitter som saknas for samma korning.
+    alla = set(range(len(GITTER)))
+    samma = gammal.get("dtg") == dtg and gammal.get("klar")
+    klara = (set(gammal["gitterKlara"]) & alla if "gitterKlara" in gammal else set(alla)) if samma else set()
+    if samma and klara == alla:
         print(f"{dtg} finns redan - inget gors.")
         return 0
-    print(f"Hamtar {dtg} ({nt} tider) for {len(PUNKTER)} punkter", flush=True)
+    budget = float(os.environ.get("TIDSBUDGET", "2700"))
+    print(f"Hamtar {dtg} ({nt} tider): gitter {sorted(alla - klara)} av {len(GITTER)}" + (" (fortsatter)" if samma else ""), flush=True)
     ny = os.path.join(thdir, dtg)
     os.makedirs(ny, exist_ok=True)
-    punkter, t0 = {}, time.time()
-    # 11/12: ett helt gitter per flygplatspar (GITTER). Flygplatserna -> th/<DTG>/ (grenen data), ovriga -> GITTER_UT/<DTG>/ (R2)
+    punkter = dict(gammal.get("punkter", {})) if samma else {}
+    gitter = list(gammal.get("gitter", [])) if samma else []
+    gset = {(g[0], g[1]) for g in gitter}
+    t0 = time.time()
     flyg = {}
     for namn, icao, lat, lon in PUNKTER:
         r = ruta(lat, lon)
         if r: flyg[r] = icao
     gny = os.path.join(GITTER_UT, dtg)
     shutil.rmtree(GITTER_UT, ignore_errors=True); os.makedirs(gny, exist_ok=True)
-    gitter = []
-    for g in GITTER:
+    nya = 0
+
+    def spara_idx():
+        idx = {"dtg": dtg, "nt": nt, "klar": True, "topp": TOPP_FL, "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+               "punkter": punkter, "tq": False, "gitter": gitter, "gitterTq": False, "gitterKlara": sorted(klara), "gitterUte": bool(samma and gammal.get("gitterUte")),
+               "gitterTqG": [x for x in (gammal.get("gitterTqG", []) if samma else []) if x in klara]}
+        with open(idxfil, "w", encoding="utf-8") as f:
+            json.dump(idx, f, ensure_ascii=False, indent=1)
+
+    for gi, g in enumerate(GITTER):
+        if gi in klara:
+            continue
+        if time.time() - t0 > budget:
+            print(f"Tidsbudgeten ({budget:.0f} s) slut - gitter {sorted(alla - klara)} tas i nasta korning.", flush=True)
+            break
         t1 = time.time()
         res = gitter_varv1(dtg, nt, g)
         if not res:
@@ -1502,24 +1556,25 @@ def main():
             else:
                 with open(os.path.join(gny, fil), "w", encoding="utf-8") as f:
                     json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
-                gitter.append([iy, ix, *latlon_ruta(iy, ix)])
+                if (iy, ix) not in gset:
+                    gset.add((iy, ix)); gitter.append([iy, ix, *latlon_ruta(iy, ix)])
+        klara.add(gi); nya += 1
+        if nya == 1:   # forst nu vet vi att den nya korningen ger nagot: bara senaste korningen sparas
+            for namn in os.listdir(thdir):
+                p = os.path.join(thdir, namn)
+                if os.path.isdir(p) and namn != dtg:
+                    shutil.rmtree(p, ignore_errors=True)
+            with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f:
+                f.write("andrat=ja\n")
+        spara_idx()
         print(f"{'+'.join(g[0])}: {len(res)} punkter, {time.time() - t1:.0f} s", flush=True)
     saknas = [icao for r, icao in flyg.items() if f"{r[0]}:{r[1]}" not in punkter]
-    if saknas: print("Flygplatser utanfor gittren/misslyckade:", saknas, flush=True)
-    if not punkter:
-        print("Inga punkter kunde hamtas - behaller den gamla korningen.")
-        shutil.rmtree(ny, ignore_errors=True)
+    if saknas: print("Flygplatser som saknas an:", saknas, flush=True)
+    if not nya:
+        print("Inget gitter kunde hamtas - behaller det som finns.")
+        if not samma: shutil.rmtree(ny, ignore_errors=True)
         return 0
-    # bara senaste korningen sparas
-    for namn in os.listdir(thdir):
-        p = os.path.join(thdir, namn)
-        if os.path.isdir(p) and namn != dtg:
-            shutil.rmtree(p, ignore_errors=True)
-    idx = {"dtg": dtg, "nt": nt, "klar": True, "topp": TOPP_FL, "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "punkter": punkter, "tq": False, "gitter": gitter, "gitterTq": False}
-    with open(idxfil, "w", encoding="utf-8") as f:
-        json.dump(idx, f, ensure_ascii=False, indent=1)
-    print(f"Gitter: {len(gitter)} punkter till R2 ({GITTER_UT}/{dtg})", flush=True)
+    print(f"Gitter: {len(os.listdir(gny))} punkter till R2 ({GITTER_UT}/{dtg}), totalt {len(gitter)}; gitter klara {sorted(klara)} av {len(GITTER)}", flush=True)
     print(f"Klart: {len(punkter)} punkter pa {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.1f} MB")
     # logg over forhamtningarna (visas pa statistik.html)
     sfil = os.path.join(ut, "statistik.json")

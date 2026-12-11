@@ -641,8 +641,8 @@ function ritaOmrade() {
 // 11/12 (felrapport 9): bara när OMRÅDET är nytt - inte vid varje hämtning när man stegar i tiden (då hoppade kartan ut
 // till hela Sverige om man zoomat in på en del som inte innehöll Sveriges mitt). Hela Sverige: ingen automatisk zoom alls.
 function zoomaTillOmrade(o) {
+  if ($("pStorlek").value === "sv" || fav) return;   // 11/12 kväll: FÖRE nyckeln - annars "förbrukades" området i Favoriter och Ensemble zoomade inte in
   const nyck = [o.y0, o.x0, o.y1, o.x1, o.s].join(","); if (nyck === zoomaTillOmrade.senast) return; zoomaTillOmrade.senast = nyck;
-  if ($("pStorlek").value === "sv" || fav) return;
   const w = (o.x1 - o.x0 + o.s) * 1.8, h = (o.y1 - o.y0 + o.s) * 1.8, cx = (o.x0 + o.x1) / 2, cy = KY - 1 - (o.y0 + o.y1) / 2;
   const asp = typeof kartAspekt === "function" ? kartAspekt() : KY / KX, bredd = Math.max(w, h / asp), utanfor = cx < vb.x || cx > vb.x + vb.w || cy < vb.y || cy > vb.y + vb.h;
   if (utanfor || bredd < vb.w * 0.5) satVb(cx - bredd / 2, cy - bredd * asp / 2, bredd);
@@ -930,7 +930,8 @@ async function svIndex() {
   if (SVIDX !== null && Date.now() - SVT < 300e3) return SVIDX;
   let r2 = null, gh = null;
   if (svR2ok()) try { const r = await fetch(SV_R2 + "index.json", { cache: "no-store" }); if (r.ok) { r2 = await r.json(); r2.bas = SV_R2; } } catch (e) {}
-  try { const r = await fetch("forhamtat/ens/index.json", { cache: "no-store" }); if (r.ok) { gh = await r.json(); gh.bas = "forhamtat/ens/"; } } catch (e) {}
+  // 11/12 kväll: översikten publiceras inte längre på GitHub Pages (520 MB per publicering) - bara R2. Med inställningen "Av"
+  // (ingen mellanserver) finns därför ingen förhämtad översikt; fälten hämtas då från met.no som för andra områden.
   // nyast vinner (R2 och GitHub skrivs i samma korning, men en av dem kan ligga efter)
   SVIDX = r2 && (!gh || r2.dtg >= gh.dtg) ? r2 : gh || false;
   if (SVIDX && r2 && SVIDX !== r2) SVIDX.korningar = r2.korningar;   // aldre korningar finns bara i R2
@@ -958,7 +959,7 @@ setInterval(() => { const ny = nyastKand(); if (SVIDX && ny && dtgDatum(ny) > dt
 async function svFil(dtg, v, t, bas, m0) {
   // 8/12: filerna cachas ett dygn i webbläsaren - ?m0= skiljer filen före och efter att medlem 0 fyllts i
   try { let r = await fetch((bas || "forhamtat/ens/") + dtg + "/" + v + "_" + t + ".bin.gz" + (m0 ? "?m0=" + m0 : ""));
-    if (!r.ok && bas && bas !== "forhamtat/ens/") r = await fetch("forhamtat/ens/" + dtg + "/" + v + "_" + t + ".bin.gz");   // R2 svarade inte -> GitHub
+
     if (!r.ok) return null;
     const gz = await r.arrayBuffer(), ds = new Blob([gz]).stream().pipeThrough(new DecompressionStream("gzip"));
     const d = new Uint8Array(await new Response(ds).arrayBuffer()); d.gzKb = gz.byteLength / 1024; return d; } catch (e) { return null; }
@@ -2600,7 +2601,28 @@ function favUtInre() {
   favSpar = null; sattParam(true); if (typeof komboSynka === "function") komboSynka();
   lagra("mt:pKombo", $("pKombo").value);   // 23/11: det som galler i Sannolikhet sparas (inte Favoriternas val)
 }
+// 11/12 kväll (Jakob "gör 1-7"): LATA MODULER - de här flikarnas skript (ca 390 kB av sidans 2 MB) laddas först när
+// fliken öppnas. Flikknappens klick kopplas här (modulens egen koppling tar över när den är laddad). Efter laddningen
+// anropas modulens ...Lage(nytt) som bytLage annars gör. Versionerna (?v=) byts HÄR, inte i index.html.
+const LATA = {
+  fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261204-1415"] },
+  klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261130-1520"] },
+  tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261205-2310"] },
+  ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
+  brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }
+};
+function lataLadda(l) {
+  const L = LATA[l]; if (!L) return Promise.resolve(true);
+  if (!L.lofte) L.lofte = (async () => {
+    for (const f of L.filer) await new Promise((ok, fel) => { const s = document.createElement("script"); s.src = f; s.onload = ok; s.onerror = () => fel(new Error(f)); document.head.appendChild(s); });
+    L.klar = true; return true;
+  })().catch(e => { L.lofte = null; if (typeof status === "function") status("Kunde inte ladda flikens skript (" + e.message + ") – kontrollera nätet och försök igen.", "fel"); return false; });
+  return L.lofte;
+}
+for (const [l, L] of Object.entries(LATA)) { const b = $(L.knapp); if (b) b.addEventListener("click", () => { if (!L.klar) bytLage(l); }); }
 function bytLage(nytt) {
+  if (LATA[nytt] && !LATA[nytt].klar) lataLadda(nytt).then(ok => { const L = LATA[nytt];   // fliken visas tom ett ögonblick tills skriptet kommit
+    if (ok && lage === nytt && !fav) { if (!L.egenStart && typeof window[L.lage] === "function") window[L.lage](nytt); ritaMarkorer(); } });
   if (nytt !== (fav ? "f" : lage) && typeof visaTestskylt === "function") visaTestskylt();   // testskylt vid flikbyte (19/11 kvall)
   const varFav = fav; fav = nytt === "f"; if (fav) nytt = "p";
   if (varFav && !fav) { if (typeof favOvrAv === "function") favOvrAv(); favUt(); }   // 10/12 kväll: kontrollerna tillbaka till MBR0-fliken

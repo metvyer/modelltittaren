@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Hämta koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Bygg och ladda upp
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}

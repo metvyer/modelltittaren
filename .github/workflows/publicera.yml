@@ -20,7 +20,7 @@ permissions:
 
 concurrency:
   group: publicera
-  cancel-in-progress: true
+  cancel-in-progress: false   # 11/12 kväll: en påbörjad publicering får gå klart (tar nu under en minut); nästa väntar på tur
 
 jobs:
   publicera:
@@ -30,7 +30,7 @@ jobs:
       name: github-pages
     steps:
       - name: Hämta koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
 
@@ -47,9 +47,12 @@ jobs:
       - name: Bygg sidan
         run: |
           mkdir -p _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' ./ _site/
+          # 11/12 kväll: Sverigeöversikten (forhamtat/ens, ca 520 MB) publiceras INTE längre - sidan läser den från R2 via
+          # mellanservern. Förut laddades den upp vid varje publicering (91 ggr/dygn, 5-10 min, krockar och avbrott).
+          rsync -a --exclude '.git' --exclude '.github' --exclude '_site' --exclude 'forhamtat/ens' ./ _site/
+          du -sh _site | cut -f1
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -59,7 +62,7 @@ jobs:
       - name: Publicera (forsok 1)
         id: forsok1
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: Vanta en minut
         if: steps.forsok1.outcome == 'failure'
@@ -67,4 +70,4 @@ jobs:
 
       - name: Publicera (forsok 2)
         if: steps.forsok1.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

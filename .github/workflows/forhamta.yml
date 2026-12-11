@@ -26,10 +26,10 @@ concurrency:
 jobs:
   forhamta:
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 210   # 11/12: stegen har egna gränser och tidsbudgetar; 210 = alla i värsta fall
     steps:
       - name: Hämta koden
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Hämta tidigare förhämtat data (grenen data)
         run: |
@@ -69,6 +69,7 @@ jobs:
         id: ens
         if: steps.koll.outputs.ok == 'ja'
         timeout-minutes: 40
+        continue-on-error: true   # 11/12 kväll: seg thredds får inte stoppa QFF, gittret m.m. (sista steget markerar jobbet som fel)
         run: python3 verktyg/forhamta.py forhamtat ens
 
       - name: Spara datat på grenen data (varv 0)
@@ -89,12 +90,6 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
         run: bash verktyg/till_r2.sh || echo "R2-uppladdningen misslyckades (sidan anvander GitHub)"
-
-      - name: Publicera Sverigeöversikten direkt
-        if: steps.ens.outputs.andrat == 'ja'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run publicera.yml -R "${{ github.repository }}" --ref main || echo "Kunde inte starta Publicera"
 
       # NYTT 23/11 kvall: marktryck QFF (hela MEPS-omradet, 10 km, +0..+36) for isobarerna - bara till R2
       - name: Hämta QFF
@@ -160,7 +155,10 @@ jobs:
       - name: Förhämta ny körning (varv 1, moln och vind)
         id: hamta
         if: steps.koll.outputs.ok == 'ja'
-        timeout-minutes: 40
+        timeout-minutes: 75
+        continue-on-error: true
+        env:
+          TIDSBUDGET: "2700"   # s: inget nytt gitter påbörjas efter 45 min - resten tas i nästa körning (indexet sparas per gitter)
         run: python3 verktyg/forhamta.py forhamtat
 
       - name: Spara datat på grenen data (varv 1)
@@ -174,13 +172,6 @@ jobs:
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
           rm -rf .git
 
-      - name: Gitterpunkterna till R2 (varv 1)
-        if: steps.hamta.outputs.andrat == 'ja'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
-        run: bash verktyg/gitter_till_r2.sh || echo "Gittret till R2 misslyckades (sidan hamtar sjalv)"
-
       - name: Publicera molnen direkt
         if: steps.hamta.outputs.andrat == 'ja'
         env:
@@ -190,11 +181,25 @@ jobs:
       - name: Temperatur och fukt (varv 2)
         id: tq
         if: steps.koll.outputs.ok == 'ja'
-        timeout-minutes: 40
+        timeout-minutes: 50
+        continue-on-error: true
+        env:
+          TIDSBUDGET: "2100"
         run: python3 verktyg/forhamta.py forhamtat tq
 
+      # 11/12 kväll: gitterpunkterna laddas upp EN gång per jobb (efter varv 2, med det som finns) - halverar antalet
+      # skrivningar i R2. Skriptet sätter "gitterUte": true i th/index.json när filerna ligger i R2; sidan flyttar inte
+      # klick till gitterpunkter förrän dess. Därför FÖRE "Spara datat (varv 2)".
+      - name: Gitterpunkterna till R2
+        id: gitter
+        if: always() && (steps.hamta.outputs.andrat == 'ja' || steps.tq.outputs.andrat == 'ja')
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+        run: bash verktyg/gitter_till_r2.sh || echo "Gittret till R2 misslyckades (sidan hamtar sjalv)"
+
       - name: Spara datat på grenen data (varv 2)
-        if: steps.tq.outputs.andrat == 'ja'
+        if: always() && (steps.tq.outputs.andrat == 'ja' || steps.gitter.outputs.andrat == 'ja')
         run: |
           cd forhamtat
           git init -q
@@ -203,13 +208,6 @@ jobs:
           git -c user.name="modelltittaren-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Förhämtat data + T/q $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
           rm -rf .git
-
-      - name: Gitterpunkterna till R2 (varv 2, med T + q)
-        if: steps.tq.outputs.andrat == 'ja'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
-        run: bash verktyg/gitter_till_r2.sh || echo "Gittret till R2 misslyckades (sidan hamtar sjalv)"
 
       # NYTT 28/11 (Ledskikt paket C): ledskiktskartan (hela MEPS, 10 km, nivaer till ca 3 km, var 3:e timme) - SIST,
       # sa att den aldrig forsenar tid-hojd. Bara till R2 (led/<DTG>/ + led/index.json).
@@ -225,3 +223,10 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
         run: bash verktyg/led_till_r2.sh || echo "Ledskiktskartan till R2 misslyckades"
+
+      # 11/12 kväll: stegen ovan får misslyckas utan att stoppa resten - här blir jobbet rött om något av dem gjorde det
+      - name: Gick något steg fel?
+        if: always() && (steps.ens.outcome == 'failure' || steps.hamta.outcome == 'failure' || steps.tq.outcome == 'failure')
+        run: |
+          echo "Sverigeöversikt: ${{ steps.ens.outcome }}, varv 1: ${{ steps.hamta.outcome }}, varv 2: ${{ steps.tq.outcome }}"
+          exit 1
