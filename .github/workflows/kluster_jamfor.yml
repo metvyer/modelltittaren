@@ -1,0 +1,43 @@
+# 11/12: felsökning (Jakob felrapport 7) - jämför klusterfilerna för Värden (tryck) och Mönster (_m) i R2:
+# representanter och hur mycket representanternas tryckfält skiljer. Startas för hand.
+name: Kluster-jämför
+on:
+  workflow_dispatch:
+    inputs:
+      set:
+        description: "Set (t.ex. ifs)"
+        default: "ifs"
+jobs:
+  jamfor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hämta och jämför
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          SET: ${{ github.event.inputs.set }}
+        run: |
+          E=https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com
+          mkdir k && aws s3 cp --recursive s3://modelltittaren-data/kluster/ k/ --endpoint-url $E --only-show-errors --exclude "*" --include "index.json" --include "${SET}_*"
+          ls k | head -40
+          python3 - <<'PY'
+          import json, gzip, os, numpy as np
+          S = os.environ["SET"]; I = json.load(open("k/index.json"))
+          for suf in ["", "_m", "_g"]:
+              st = I["set"].get(S + suf)
+              if not st: print("saknas set", S + suf); continue
+              print("SET", S + suf, "fönster", [(f["nr"], f["k"], [c["rep"] for c in f["kluster"]]) for f in st["fonster"]])
+          G = I["set"][S].get("rutnat") or I.get("rutnat"); 
+          for f in I["set"][S]["fonster"]:
+              nr = f["nr"]; filer = {suf: f"k/{S}{suf}_{nr}.bin.gz" for suf in ["", "_m"]}
+              if not all(os.path.exists(p) for p in filer.values()): continue
+              fm = next(x for x in I["set"][S + "_m"]["fonster"] if x["nr"] == nr)
+              b = {suf: gzip.open(p).read() for suf, p in filer.items()}
+              nt = len(f["tider"]); n = (len(b[""]) // max(1, f["k"])) // (3 * nt)
+              P0 = np.frombuffer(b[""][: nt * n * 2], "<u2").astype(float); Pm = np.frombuffer(b["_m"][: nt * n * 2], "<u2").astype(float)
+              ok = (P0 < 65535) & (Pm < 65535)
+              print(f"fönster {nr}: A tryck rep {f['kluster'][0]['rep']} / mönster rep {fm['kluster'][0]['rep']}; max skillnad i A-representantens tryck {np.abs(P0[ok]-Pm[ok]).max()*0.1:.1f} hPa, medel {np.abs(P0[ok]-Pm[ok]).mean()*0.1:.2f} hPa, identiska bytes: {b[''][:nt*n*2]==b['_m'][:nt*n*2]}")
+          PY
