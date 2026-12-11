@@ -1915,13 +1915,17 @@ function gitterHar(idx, iy, ix) {
 }
 function gitterNarmast(idx, r) {
   let bast = null, bd = Infinity;
-  for (const g of (idx && idx.gitter) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
+  if (idx && !idx._alla) {   // 11/12: flygplatserna (idx.punkter) räknas också - klick nära ESCM ger ESCM:s data
+    idx._alla = ((idx.gitter) || []).slice();
+    for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon]); }
+  }
+  for (const g of (idx && idx._alla) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
   return bast && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5 } : null;
 }
 function gitterVisa(g) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
   dd.hidden = dt.hidden = !g; dd.textContent = ""; if (!g) return;
-  dd.append("Visar närmaste förhämtade gitterpunkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
+  dd.append("Visar närmaste förhämtade punkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
   const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
   b.title = "Hämtar platsen du valde från met.no (tar längre tid)."; b.addEventListener("click", () => { THEX = { lat: g.lat0, lon: g.lon0 }; hamtaAllt(); });
   dd.append(b);
@@ -3787,7 +3791,9 @@ function hovGitter(e) {
   const p = kartPunkt(e), mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
   let r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) };
   if (mk) { const id = mk.dataset.id || "", f = id[0] === "f" ? FLYG[+id.slice(1)] : null;   // över en prick: klicket tar prickens plats
-    if (f) { const q = ruta(f[2], f[3]); if (q) r = q; } else if (id[0] === "g" || id[0] === "r") { const [iy, ix] = id.slice(1).split(":").map(Number); r = { iy, ix }; } }
+    if (f) { let ff = f; if (PUNKTER.some(q => q[1] === f[0])) { let bd = Infinity;   // som klicket: närmaste standardort
+        for (const q of PUNKTER) { const k = tillKarta(q[2], q[3]), d = Math.hypot(k.x - p.x, k.y - p.y); if (d < bd) { bd = d; ff = [q[1], q[0], q[2], q[3]]; } } }
+      const q = ruta(ff[2], ff[3]); if (q) r = q; } else if (id[0] === "g" || id[0] === "r") { const [iy, ix] = id.slice(1).split(":").map(Number); r = { iy, ix }; } }
   const nk = r.iy + ":" + r.ix;
   if (r.iy < 0 || r.ix < 0 || r.iy >= KY || r.ix >= KX) return;
   const svg = $("karta"), s = vb.w / Math.max(1, svg.clientWidth);
@@ -3851,7 +3857,7 @@ function ritaMarkorer() {
     const st = dtg && !obsL && !tafL ? hamtStatus(dtg, r.iy, r.ix) : 0;
     const m = el("g", { class: "mk", "data-id": "f" + i, transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")" });
     m.dataset.tips = f[1] + " " + f[0] + banText(f[0], f[2], f[3]) + (obsL ? "" : "\n" + STAT[st] + (dtg ? " (" + dtg + ")" : ""));
-    m.appendChild(el("circle", { r: 5, style: "fill:transparent" }));
+    m.appendChild(el("circle", { r: stdICAO.has(f[0]) && !obsL && !tafL ? 11 : 5, style: "fill:transparent" }));   // 11/12: standardorterna lätta att träffa
     m.appendChild(el("circle", { r: fk === 2 ? 2.4 : fk === 1 ? 2 : 1.6, style: "fill:" + (st ? "var(--mkhamt)" : "var(--mkfg)") + ";opacity:" + (fk === 0 && !st ? .55 : .8) }));
     // 11/12 (Jakob: ESCM/ESDF gick inte att välja): förhämtad flygplats får ringen på sin EGEN prick - förut ritades en
     // separat förhämtad-prick ovanpå, och klicket valde den (Egen punkt) i stället för flygplatsen
@@ -4065,6 +4071,9 @@ function kartKlick(e, mal) {
     // 11/12: en prick i samma modellruta som en standardort väljer standardorten (vilken prick som än låg överst)
     if (id[0] === "r" || id[0] === "g") { const [iy, ix] = id.slice(1).split(":").map(Number), pi = PUNKTER.findIndex(q => { const rr = ruta(q[2], q[3]); return rr && rr.iy === iy && rr.ix === ix; });
       if (pi >= 0) id = "p" + pi; }
+    // 11/12: utzoomat överlappar standardorternas träffytor (ESCM/ESSA) - välj den standardort vars prick ligger närmast klicket
+    if (id[0] === "f" && PUNKTER.some(q => q[1] === (FLYG[+id.slice(1)] || [])[0])) { const kp = kartPunkt(e); let bi = -1, bd = Infinity;
+      PUNKTER.forEach((q, i) => { const k = tillKarta(q[2], q[3]), d = Math.hypot(k.x - kp.x, k.y - kp.y); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) id = "p" + bi; }
     if (id[0] === "p") { sel.value = id.slice(1); sattPunkt(); }
     else if (id[0] === "f") { const f = FLYG[+id.slice(1)]; if (!f) return; const pi = PUNKTER.findIndex(q => q[1] === f[0]);   // 11/12: standardorterna är vanliga prickar nu
       if (pi >= 0) { sel.value = String(pi); sattPunkt(); } else { $("lat").value = f[2]; $("lon").value = f[3]; sel.value = "egen"; } }
