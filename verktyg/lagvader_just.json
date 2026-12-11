@@ -1,50 +1,4 @@
 {
- "2026-12-11T06Z": [
-  {
-   "fran": "2026-12-11T06Z",
-   "till": "2026-12-11T08Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.4,
-     17.8
-    ],
-    [
-     66.4,
-     17.6
-    ],
-    [
-     67.9,
-     18.8
-    ],
-    [
-     68.0,
-     21.0
-    ],
-    [
-     67.5,
-     23.5
-    ],
-    [
-     66.6,
-     24.4
-    ],
-    [
-     65.8,
-     24.4
-    ],
-    [
-     65.45,
-     22.3
-    ],
-    [
-     65.35,
-     19.5
-    ]
-   ],
-   "motivering": "Stratus över Norrbotten ligger kvar i svag nordlig–ostlig vind under mörkret 06–08Z (< 1200 ft), modellen har bara fläckar: 05:20Z Luleå OVC007, Vidsel OVC006, Arvidsjaur BKN005 (OVC003 kl 04), Gällivare OVC009, Kiruna BKN010, Arvidsjaur A 390 ft, Överkalix 520 ft, Haparanda 750 ft. Finska delen borttagen – Rovaniemi har lättat (BKN037), Kemi CAVOK, Kittilä OVC013; rgb_fog-fältet över norra Finland ligger ovanför 1200 ft"
-  }
- ],
  "2026-12-11T08Z": [
   {
    "fran": "2026-12-11T08Z",
@@ -196,5 +150,6 @@
    ],
    "motivering": "Kuopio–Varkaus: modellen har lågväder av snösikt (siktmedian ~1–5 km, 80–90 %), men sikten är god och molnbasen över gränsen – 19:50Z Kuopio 9999 -SN BKN015, Kuopio 14–19 km, Varkaus 50 km. Joensuu (3,9–5,8 km i snö) och Savonlinna (3 km) lämnas kvar"
   }
- ]
+ ],
+ "2026-12-11T22Z": []
 }
