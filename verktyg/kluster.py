@@ -19,7 +19,7 @@ Ut till R2 kluster/:
   <set>_<nr>.bin.gz = för varje kluster och tid: representantens tryck (uint16 0,1 hPa, 47x54) + andel av
                  klustrets medlemmar med >= 1 mm/6 h (uint8 %, 255 = ingen nederbörd hämtad)
 """
-import gzip, io, json, os, sys
+import time, gzip, io, json, os, sys
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -299,14 +299,25 @@ def main():
             finns.add(i)
         index["frimarkenq"][m] = {"dtg": d["dtg"], "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": int(next(iter(d["p"].values())).shape[0])}
         print(f"  marktryck K5 {m} {d['dtg']}: {len(finns)} tider ({ant} nya)", flush=True)
-    # 9/12: ta bara bort de omräknade setens filer (<set>_<fönster>.bin.gz) - övriga set ligger kvar
-    for namn in sorted(omraknade):
-        aws("rm", "--recursive", B + "kluster/", "--exclude", "*", "--include", namn + "_*.bin.gz")
+    # 11/12 (felrapport 7): filerna får körningens tagg i namnet (<set>_<fönster>.<tagg>.bin.gz) och index["set"][x]["bin"] = tagg.
+    # Ordning: nya filer upp -> index upp -> SIST bort med omräknade sets gamla filer. Förr togs de gamla bort FÖRE uppladdningen,
+    # så en sida som bytte metod mitt i en körning fick 404 och behöll de gamla isobarerna (korten bytte, kartan inte).
+    # Det otaggade namnet skrivs också (äldre sidor i cache) - tas bort i en senare version.
+    tagg = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    for k in omraknade:
+        if k in index["set"]: index["set"][k]["bin"] = tagg
     for namn, data in alla_bin.items():
         with gzip.open(f"ut/kluster/{namn}.bin.gz", "wb", compresslevel=6) as fh: fh.write(data)
+        aws("cp", f"ut/kluster/{namn}.bin.gz", B + "kluster/" + namn + "." + tagg + ".bin.gz", "--content-type", "application/octet-stream")
         aws("cp", f"ut/kluster/{namn}.bin.gz", B + "kluster/" + namn + ".bin.gz", "--content-type", "application/octet-stream")
     with open("ut/kluster/index.json", "w", encoding="utf-8") as fh: json.dump(index, fh, ensure_ascii=False)
     aws("cp", "ut/kluster/index.json", B + "kluster/index.json", "--content-type", "application/json", "--cache-control", "no-store")
+    # gamla taggade filer för omräknade set bort först nu (sidor med äldre index hinner byta). Mönstret <set>_<siffror>.<tagg> -
+    # "ifs_*" skulle annars även träffa "ifs_m_*", därför exakt fönsternummer-mönster.
+    time.sleep(60)
+    for namn in sorted(omraknade):
+        aws("rm", "--recursive", B + "kluster/", "--exclude", "*", "--include", namn + "_[0-9].*.bin.gz", "--include", namn + "_[0-9][0-9].*.bin.gz",
+            "--exclude", namn + "_*." + tagg + ".bin.gz")
     print("Kluster klara:", {k: [(x["nr"], x["k"]) for x in v["fonster"]] for k, v in index["set"].items()})
     return 0
 

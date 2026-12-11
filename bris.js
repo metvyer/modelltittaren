@@ -222,9 +222,11 @@ function klEnModell(c, F) {
 const silTx = x => x.toFixed(2).replace(".", ",");
 const KL_SILH_TIPS = "Silhuett: hur väl medlemmarna passar i sitt eget kluster jämfört med det närmaste andra (för varje medlem (b − a) / max(a, b), a = medelavstånd till det egna klustret, b = till närmaste andra; medel över medlemmarna). Nära 1 = tätt samlade grupper långt från varandra, över 0,5 tydliga, 0,25–0,5 måttliga, under 0,25 svaga, nära 0 = ingen gruppering, under 0 = passar bättre i ett annat kluster.";
 async function klBin(F) {
-  const fil = ((KLU.idx.set[KLU.set] || {}).nyck || KLU.set) + "_" + F.nr;   // 10/12: <set>[_m|_g]_<fönster>
-  const k = fil + ":" + (KLU.idx.skapad || ""); if (KLU.bin.has(k)) return KLU.bin.get(k);
-  const r = await fetch(BRIS_MS + "r2/kluster/" + fil + ".bin.gz?t=" + encodeURIComponent(KLU.idx.skapad || ""), { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("klusterfil saknas (" + r.status + ")");
+  const st = KLU.idx.set[KLU.set] || {}, fil = (st.nyck || KLU.set) + "_" + F.nr;   // 10/12: <set>[_m|_g]_<fönster>
+  // 11/12 (felrapport 7): taggat filnamn (<fil>.<tagg>.bin.gz) hör ihop med just detta index - kan inte skrivas över mitt i en klusterkörning
+  const tagg = st.bin || "";   // klVy kopierar metodsetets egen post, så st.bin är rätt tagg
+  const k = fil + ":" + (tagg || KLU.idx.skapad || ""); if (KLU.bin.has(k)) return KLU.bin.get(k);
+  const r = await fetch(BRIS_MS + "r2/kluster/" + fil + (tagg ? "." + tagg + ".bin.gz" : ".bin.gz?t=" + encodeURIComponent(KLU.idx.skapad || "")), { signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error("klusterfil saknas (" + r.status + ")");
   let buf = await r.arrayBuffer(); if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   const G = klO(KLU.set), n = G.nx * G.ny, nt = F.tider.length, per = nt * n * 3, ut = [];
   for (let c = 0; c < F.kluster.length; c++) { const o = c * per; ut.push({ P: new Uint16Array(buf.slice(o, o + nt * n * 2)), F: new Uint8Array(buf, o + nt * n * 2, nt * n) }); }
@@ -566,9 +568,10 @@ async function klRita(g) {
   // isobarer: vald medlem > (klustrat på vald tid: representantens eget fält) > representanten ur klusterfilen
   const vm = klMedlAktuell(); let iso = null, isoO = o, mfel = "", c = null;
   if (vm) { try { const r = await klMedlFalt(vm); iso = r.f; isoO = r.o; } catch (e) { mfel = e.message; KLU.visaMedlem = null; } }
-  const nyck = [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), F.perTid ? 1 : 0].join(":"), andrad = () => nyck !== [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), (klFonster() || {}).perTid ? 1 : 0].join(":");
-  if (!iso && F.perTid) { try { const r = await klMedlFalt({ m: kk.rep[0], q: kk.rep[1] }); iso = r.f; isoO = r.o; } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; } }
-  if (!F.perTid) { let d; try { d = await klBin(klFonsterBas()); } catch (e) { $("brisStatus").textContent = "Kluster: " + e.message; return; } c = d[KLU.val] || d[0];
+  const nyck = [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), F.perTid ? 1 : 0, KLU.metod].join(":"), andrad = () => nyck !== [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), (klFonster() || {}).perTid ? 1 : 0, KLU.metod].join(":");
+  const felRensa = (e) => { if (andrad()) return; g.textContent = ""; BRI.et = []; $("brisStatus").textContent = "Kluster: " + e.message + " – isobarerna borttagna (de gamla hörde till förra valet). Klusterfilerna kan räknas om just nu – försök igen om en minut."; };   // 11/12 felrapport 7
+  if (!iso && F.perTid) { try { const r = await klMedlFalt({ m: kk.rep[0], q: kk.rep[1] }); iso = r.f; isoO = r.o; } catch (e) { felRensa(e); return; } }
+  if (!F.perTid) { let d; try { d = await klBin(klFonsterBas()); } catch (e) { felRensa(e); return; } c = d[KLU.val] || d[0];
     if (!iso) { iso = new Float32Array(n); for (let j = 0; j < n; j++) { const v = c.P[t * n + j]; iso[j] = v === 65535 ? NaN : v * 0.1; } } }
   // färgytan: vald medlems nederbörd (mm/6 h) > klustrets andel med >= 1 mm/6 h
   let sk = null;
