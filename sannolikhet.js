@@ -23,7 +23,7 @@ function timOk() {
 // 9/12: förlängningen (10 km, var 3:e timme) i den förhämtade översikten. I en timkörning ligger den på
 // 3-timmarskörningens tider (t.ex. +38, +41 ... när timkörningen är 1 h nyare) - därför rest mod 3 mot förlängningens rutnät.
 function svLang() { if (typeof SVIDX === "undefined" || !SVIDX || !SVIDX.lang || !SVIDX.lang.tider.length) return null; const l = SVIDX.lang.tider;
-  return { L: Math.max(...SVIDX.tider.filter(t => !l.includes(t))), m: ((l[0] % 3) + 3) % 3 }; }
+  return { L: Math.max(...SVIDX.tider.filter(t => !l.includes(t))), m: ((l[0] % 3) + 3) % 3, sist: Math.max(...l) }; }   // 11/12: sist = sista förlängningstiden
 const r3 = (t, m) => (((t - m) % 3) + 3) % 3;
 const treTim = dtg => dtgText(new Date(dtgDatum(dtg).getTime() - (+dtg.slice(9, 11) % 3) * 3600e3));   // närmast äldre 00/03/...
 // 9/12 (Jakob "Kör förhämtning"): alla fält går att välja i en timkörning. Det som inte finns i timfilen (sikt, molnbas,
@@ -547,6 +547,10 @@ function svOmkoda(idx, v, d) {
 function svLikna(o, tB, tA, dA, dtg) {
   const I = typeof SVIDX !== "undefined" ? SVIDX : null, L = I && I.lang;
   if (!dA || !L || (dtg && I.dtg !== dtg) || !L.tider.includes(tB) || L.tider.includes(tA) || !(L.s > o.s) || L.s % o.s) return dA;
+  // 11/12 (Jakob felrapport 4: lodräta ränder i detaljrutan vid +37): justera bara när sluttimmens data verkligen kom ur
+  // förlängningen (10 km utsmetad). Detaljrutan (2,5 km) och annat som hämtats från met.no har riktiga värden i varje ruta.
+  { const ev = typeof P !== "undefined" && P.index ? P.index.find(x => innehaller(x, o) && x.tider.includes(tB) && (!o.v || x.v === o.v)) : null;
+    if (!ev || (ev.lang ? !ev.lang.includes(tB) : ev.s < 2)) return dA; }   // äldre sparade (utan lang) i 5/10 km: som förut
   const n = o.ny * o.nx, nm = Math.round(dA.length / n), a2 = new dA.constructor(dA.length);
   const yr = new Int32Array(o.ny), xr = new Int32Array(o.nx);
   for (let y = 0; y < o.ny; y++) { const gy = o.y0 + y * o.s, ry = I.y0 + Math.floor((gy - I.y0) / L.s) * L.s; yr[y] = Math.max(0, Math.round((ry - o.y0) / o.s)); }
@@ -755,8 +759,14 @@ function periodTimmar() {
   const favNu = (() => { try { return fav; } catch (e) { return false; } })();
   const LG = favNu ? svLang() : null, L = LG ? LG.L : Infinity, m3 = LG ? LG.m : 0, ok3 = t => t <= L || r3(t, m3) === 0;
   let fran = pa.agg === "summa" && a > 0 ? a - 1 : a;   // nederbord: summan = ack(b) - ack(a-1)
-  if (pa.agg === "summa" && !ok3(fran)) fran = Math.max(0, fran - r3(fran, m3));   // efter +36: närmaste förlängningstid före
-  if (pa.agg === "summa" && !ok3(b)) b = b - r3(b, m3);
+  if (pa.agg === "summa" && !ok3(fran)) fran = Math.max(0, Math.max(L, fran - r3(fran, m3)));   // efter +36: närmaste tid före (11/12: sista timvärdet om det ligger närmare)
+  // 11/12 (Jakob felrapport 4 och Bild 1 10/12): sluttiden i luckan mellan sista timvärdet och första förlängningstiden
+  // flyttades BAKÅT - förbi starten (t.ex. +37 -> +35 med start +36). Då saknades starten och hela summan sedan
+  // körningens start ritades (31 mm "på en timme", ränder av skurbanden). Nu flyttas sluttiden FRAMÅT till närmaste
+  // förlängningstid (+37 -> +38, summan +36..+38) - och bakåt bara om den framåt inte finns.
+  if (pa.agg === "summa" && !ok3(b)) { const upp = b + (3 - r3(b, m3)) % 3, sist = LG && LG.sist ? LG.sist : Infinity;
+    b = upp <= sist ? upp : b - r3(b, m3); }
+  if (pa.agg === "summa" && fran >= b && b > 0) fran = Math.max(0, ok3(b - 1) ? b - 1 : Math.max(L, b - 1 - r3(b - 1, m3)));   // aldrig start efter slut
   let lista;
   if (pa.agg === "summa") lista = fran < b ? [fran, b] : [b];
   else { lista = []; for (let t = a; t <= b; t++) if ((t % dt === 0 || t > L) && ok3(t)) lista.push(t); if (!lista.length) lista = [a]; }
@@ -872,7 +882,7 @@ async function snabbFasInre(o, oH, sakn, pa) {
     }
     for (const d of delar) { ut.kb += d.kb; if (d.cache === "HIT") ut.traff++; }
     let e = P.index.find(x => x.dtg === o.dtg && x.v === o.v && x.s === o.s && x.y0 === b.y0 && x.y1 === b.y1 && x.x0 === b.x0 && x.x1 === b.x1);
-    if (!e) { e = { ...e0, tider: [] }; P.index.push(e); }
+    if (!e) { e = { ...e0, tider: [], lang: [] }; P.index.push(e); }   // 11/12: från met.no - riktiga värden varje timme
     for (const [t, arr] of kodat) { await DB.put(nyckelE(e, t), arr); minneSatt(nyckelE(e, t), arr); if (!e.tider.includes(t)) e.tider.push(t); }
     e.anv = Date.now(); ut.antal++;
   }
@@ -893,7 +903,7 @@ async function snabbFasInre(o, oH, sakn, pa) {
       }
     }
     let c = 0; for (let i = 0; i < n; i++) c += fylld[i]; fyllda += c; mojliga += n;
-    if (c === n) { if (!eH) { eH = { dtg: o.dtg, v: o.v, s: o.s, y0: oH.y0, y1: oH.y1, x0: oH.x0, x1: oH.x1, tider: [] }; P.index.push(eH); }
+    if (c === n) { if (!eH) { eH = { dtg: o.dtg, v: o.v, s: o.s, y0: oH.y0, y1: oH.y1, x0: oH.x0, x1: oH.x1, tider: [], lang: [] }; P.index.push(eH); }
       await DB.put(nyckelE(eH, t), arr); minneSatt(nyckelE(eH, t), arr); if (!eH.tider.includes(t)) eH.tider.push(t); }
   }
   ut.tackt = mojliga ? fyllda / mojliga : 0;
@@ -983,6 +993,7 @@ async function svFas(o, sakn) {
       d0 = new Uint8Array(u.buffer); d0.gzKb = (a.gzKb || 0) + (b.gzKb || 0); d0.klar = true;
     } else d0 = await svFil(o.dtg, KV, t, idx.bas, ["sikt", "bas", "ptyp"].includes(KV) ? ((idx.m0_saknas || []).includes(KV) ? "s" : "k") : "");
     if (!d0) continue;
+    if (lang) { e.lang = e.lang || []; if (!e.lang.includes(t)) e.lang.push(t); }   // 11/12: timmen kom ur förlängningen (10 km, utsmetad)
     if (IND) { const kb_ = d0.gzKb, u = new Uint8Array(d0.length); for (let j = 0; j < d0.length; j++) u[j] = IND.includes(d0[j]) ? 1 : 0; d0 = u; d0.gzKb = kb_; }
     const d = b16 ? (d0.klar ? new Uint16Array(d0.buffer, 0, d0.byteLength >> 1) : svOmkoda(idx, KV, new Uint16Array(d0.buffer, 0, Math.floor(d0.byteLength / 2)))) : d0; if (d.length < ENS_MEDL * NYt * NXt) continue;
     kb += d0.gzKb || 0;
@@ -1182,7 +1193,7 @@ async function probHamta(auto, utanSnabb) {
       for (let i = 0; i < n; i++) if (d[i] !== ms) return d; return null;
     };
     let e = P.index.find(x => x.dtg === o.dtg && x.v === o.v && x.s === o.s && x.y0 === oH.y0 && x.y1 === oH.y1 && x.x0 === oH.x0 && x.x1 === oH.x1);
-    if (!e && grupper.length) { e = { dtg: o.dtg, v: o.v, s: o.s, y0: oH.y0, y1: oH.y1, x0: oH.x0, x1: oH.x1, tider: [] }; P.index.push(e); }
+    if (!e && grupper.length) { e = { dtg: o.dtg, v: o.v, s: o.s, y0: oH.y0, y1: oH.y1, x0: oH.x0, x1: oH.x1, tider: [], lang: [] }; P.index.push(e); }
     let ateranvant = 0, detM0 = false;
     // ett anrop (eventuellt i rad-band) for timmarna i g och medlemmarna ma..mb, avkodat in i ut[k]
     const KL = ensKalla(o.dtg, o.v);   // 9/12: timkörning + fält som saknas i timfilen -> 3-timmarskörningen, tid + off
@@ -1513,6 +1524,7 @@ async function probVisa() {
   if (lage !== "p" || !P.dtg) { rensa(); if (lage === "p") svAuto(); return; }
   if (typeof komboAktiv === "function" && komboAktiv()) return komboVisa(g, rensa);   // 21/11: kombinerad sannolikhet
   const v = $("pParam").value, pa = PPARAM[v], { a, b, fran, lista, dt } = periodTimmar();
+  const pTxt = () => tidText(pa.agg === "summa" ? fran : a) + " – " + tidText(b);   // 11/12: summan gäller fran..b (kan ha flyttats vid +36/+38)
   // 5/12 (Jakob): tom ruta (man håller på att skriva ett nytt värde) släckte kartan - använd senaste giltiga värdet tills ett tal står där
   let trosk = parseFloat($("pTrosk").value.replace(",", "."));
   if (isFinite(trosk)) P.sistaTrosk = { v, t: trosk }; else if (P.sistaTrosk && P.sistaTrosk.v === v) trosk = P.sistaTrosk.t; else { rensa(); return; }
@@ -1664,18 +1676,18 @@ async function probVisa() {
   }
   if (visa === "m0rang") {
     const aggT = { max: "högsta", min: "lägsta", summa: "summa" }[pa.agg];
-    $("pSam").textContent = "Medlem 0:s rang: " + pa.namn.split(",")[0].toLowerCase() + ", " + aggT + " i perioden " + tidText(a) + " – " + tidText(b) +
+    $("pSam").textContent = "Medlem 0:s rang: " + pa.namn.split(",")[0].toLowerCase() + ", " + aggT + " i perioden " + pTxt() +
       ". 50 % = mitt i ensemblen, 0 % = lägst av alla, 100 % = högst. Blått: medlem 0 lägre än de flesta, rött: högre; 40–60 % lämnas ofärgat." + utanText;
     return;
   }
   if (visa !== "sannolikhet") {
     const aggT = { max: "högsta", min: "lägsta", summa: "summa" }[pa.agg];
-    $("pSam").textContent = visaNamn(visa) + ": " + pa.namn.split(",")[0].toLowerCase() + ", " + aggT + " i perioden " + tidText(a) + " – " + tidText(b) +
+    $("pSam").textContent = visaNamn(visa) + ": " + pa.namn.split(",")[0].toLowerCase() + ", " + aggT + " i perioden " + pTxt() +
       (pa.agg !== "summa" && dt > 1 && b > a ? " (var " + dt + ":e timme)" : "") + ". " + (pa.villkor === "<" ? "Lägsta" : "Högsta") + " värde i bilden: " +
       (vext === null ? "–" : (pa.enhet === "m" || pa.enhet === "ft" ? Math.round(vext) : vext.toFixed(1)).toLocaleString("sv-SE") + " " + pa.enhet) + "." + (aktuell ? "" : " Ramen är inte hämtad med vald upplösning – tryck Hämta fält.") + utanText;
     return;
   }
-  $("pSam").textContent = pa.namn + " " + pa.villkor + " " + trosk.toLocaleString("sv-SE") + " " + pa.enhet + (pa.agg === "summa" ? "" : " någon gång") + " " + tidText(a) + " – " + tidText(b) + (pa.agg !== "summa" && dt > 1 && b > a ? " (var " + dt + ":e timme)" : "") +
+  $("pSam").textContent = pa.namn + " " + pa.villkor + " " + trosk.toLocaleString("sv-SE") + " " + pa.enhet + (pa.agg === "summa" ? "" : " någon gång") + " " + pTxt() + (pa.agg !== "summa" && dt > 1 && b > a ? " (var " + dt + ":e timme)" : "") +
     ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %." + (aktuell ? "" : " Ramen (ditt valda område) är inte hämtad med vald upplösning – tryck Hämta fält.") + utanText;
 }
 
