@@ -704,6 +704,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" hidden id="zHem" title="Visa hela MEPS-området">Hela</button>
     <button class="sek liten" id="fri" aria-pressed="false" title="Klick sätter alltid en ny punkt, även på en flygplats eller hämtad punkt (samma som Skift-klick)">Fri punkt</button>
     <button class="sek liten" id="visaFlyg" aria-pressed="true" title="Visa eller dölj de små flygplatsprickarna">Flygplatser</button>
+    <button class="sek liten" id="visaForh" aria-pressed="false" title="Visa alla platser med förhämtad tid-höjd (flygplatserna, gittret ca 650 punkter och punkter i mellanserverns cache) som gröna prickar">Förhämtat</button>
     <button class="sek liten" id="visaVarn" aria-pressed="false" title="SMHI:s vädervarningar på kartan. Fylld yta = gäller vid kartans tid, streckad kant = börjar inom 48 h. Hovra över en yta eller tryck på symbolen för info – hela texten i listan under kartan. Hämtas via mellanservern, var 5:e minut.">⚠ Varningar</button>
     <span class="omrvalj"><button class="sek liten" id="visaOmr" aria-pressed="false" title="Visa gränser på kartan: militära övningsområden (TRA), R- och D-områden, CTR, TMA, ATZ (LFV) samt sjöväderområden och län (SMHI), sjöövnings-, lågflygnings- och MSA-områden m.m. (Försvarsmakten, öppna riksintressen). Gränser – inte aktivering. Inte för navigering.">Områden ▾</button>
       <div class="omrmeny" id="omrMeny" hidden></div></span>
@@ -3730,6 +3731,7 @@ function banorFor(icao, lat, lon) {
 }
 const banText = (icao, lat, lon) => { const b = banorFor(icao, lat, lon); return b.length ? "\nBanor: " + b.map(x => x.namn + " (" + String(Math.round(x.sann)).padStart(3, "0") + "°" + (x.m ? "≈" : "") + ")").join(", ") : ""; };
 let visaFlyg = lasa("mt:visaFlyg") !== "nej";
+let visaForh = lasa("mt:visaForh") === "ja";   // 11/12 (Jakob "kör"): knappen Förhämtat
 // 9/12 (Jakob): i klustervyn är flygplatsprickarna släckta varje gång man går in; knappen tänder dem för stunden
 let klFlyg = false, klVyForr = false;
 let vb = { x: 0, y: 0, w: KX, h: KY };
@@ -3773,6 +3775,38 @@ function kartPunkt(ev) {
   const r = $("karta").getBoundingClientRect();
   return { x: vb.x + (ev.clientX - r.left) / r.width * vb.w, y: vb.y + (ev.clientY - r.top) / r.height * vb.h };
 }
+// 11/12 (Jakob "kör"): HOVRING i tid-höjd - punkten som ett klick skulle hämta lyser upp: den förhämtade/cachade punkten
+// där man står, annars närmaste gitterpunkt inom GITTER_MAX (grön ring + streckad linje + avstånd). Inget lyser = ny punkt
+// från met.no. Samma regel som flytten i hamtaAllt. Inte i Favoriter, satellit/radar, TAF; inte på pekskärm.
+function hovGitter(e) {
+  let g = $("kHov");
+  if (!g) { g = el("g", { id: "kHov", style: "pointer-events:none" }); $("kMark").after(g); }
+  g.textContent = "";
+  if (!e || lage === "p" || lage === "sat" || lage === "rad" || lage === "taf" || (typeof klVyForr !== "undefined" && klVyForr)) return;
+  const idx = FORH && FORH.idx, dtg = M ? M.dtg : lasa("mt:senast"); if (!dtg) return;
+  const p = kartPunkt(e), mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
+  let r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) };
+  if (mk) { const id = mk.dataset.id || "", f = id[0] === "f" ? FLYG[+id.slice(1)] : null;   // över en prick: klicket tar prickens plats
+    if (f) { const q = ruta(f[2], f[3]); if (q) r = q; } else if (id[0] === "g" || id[0] === "r") { const [iy, ix] = id.slice(1).split(":").map(Number); r = { iy, ix }; } }
+  const nk = r.iy + ":" + r.ix;
+  if (r.iy < 0 || r.ix < 0 || r.iy >= KY || r.ix >= KX) return;
+  const svg = $("karta"), s = vb.w / Math.max(1, svg.clientWidth);
+  const ring = (x, y, txt) => {
+    const v = el("g", { transform: "translate(" + x + "," + y + ") scale(" + s + ")" });
+    v.appendChild(el("circle", { r: 7.5, style: "fill:none;stroke:var(--mkbg);stroke-width:4.5;opacity:.85" }));
+    v.appendChild(el("circle", { r: 7.5, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.6" }));
+    if (txt) v.appendChild(el("text", { x: 11, y: -9, "font-size": 11, "font-weight": 700, fill: "var(--mkhamt)", stroke: "var(--mkbg)", "stroke-width": 3, "paint-order": "stroke" }, txt));
+    g.appendChild(v);
+  };
+  const ok = idx && idx.dtg === dtg;
+  if ((ok && ((idx.punkter && idx.punkter[nk]) || gitterHar(idx, r.iy, r.ix))) || lasa("mt:" + dtg + ":" + nk + ":har") || (REGP.dtg === dtg && REGP.set.has(nk))) {
+    ring(r.ix, KY - 1 - r.iy, ""); return; }
+  if (!ok || !idx.gitter) return;
+  const n = gitterNarmast(idx, r); if (!n) return;
+  const b = tillKarta(n.lat, n.lon);
+  g.appendChild(el("line", { x1: p.x, y1: p.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3", "vector-effect": "non-scaling-stroke" }));
+  ring(b.x, b.y, "förhämtad, " + n.km.toFixed(0) + " km");
+}
 function ritaMarkorer() {
   if (typeof ledMarkor === "function") ledMarkor();   // 24/11: Ledskikt-punkten (fast skarmstorlek)
   const svg = $("karta"), g = $("kMark"); if (!svg) return; g.textContent = "";
@@ -3782,7 +3816,8 @@ function ritaMarkorer() {
   const klVy = typeof brisPa === "function" && typeof KLU !== "undefined" && brisPa() && KLU.pa;
   if (klVy && !klVyForr) klFlyg = false; klVyForr = klVy;
   const flygNu = klVy ? klFlyg : visaFlyg; if ($("visaFlyg")) $("visaFlyg").setAttribute("aria-pressed", String(flygNu));
-  const lista = klVy ? [] : PUNKTER.map((p, i) => ({ id: "p" + i, namn: p[0] + " " + p[1], kort: p[1], lat: p[2], lon: p[3], fp: true }));
+  // 11/12 (Jakob): de 12 standardflygplatserna ritas som vanliga flygplatsprickar - vad som är förhämtat visar knappen Förhämtat
+  const lista = [];
   egna().forEach((e, i) => lista.push({ id: "e" + i, namn: "Egen punkt " + e[0].toFixed(3) + ", " + e[1].toFixed(3), lat: e[0], lon: e[1] }));
   // NYTT 20/11: banorna som streck (under markorerna) nar man zoomat in
   if (vb.w < BAN_BREDD) for (const icao in BANOR) for (const b of BANOR[icao]) {
@@ -3804,16 +3839,17 @@ function ritaMarkorer() {
   // 21/11 kvall: i satellit/radar bara flygplatserna (knappen Flygplatser) - inga hamtstatus, ringar eller egna orter
   const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   // 7/12 (Jakob): i TAF-fliken får standardflygplatserna (PUNKTER) samma vanliga prick som alla andra flygplatser
-  const egnaICAO = obsL || tafL ? new Set() : new Set(PUNKTER.map(p => p[1])), smaOK = vb.w < SMA_FALT_BREDD;
+  const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
   if (flygNu) FLYG.forEach((f, i) => {
-    if (egnaICAO.has(f[0]) || (f[4] === 0 && !smaOK)) return;
+    const fk = stdICAO.has(f[0]) && !obsL && !tafL ? Math.max(1, f[4]) : f[4];
+    if (egnaICAO.has(f[0]) || (fk === 0 && !smaOK)) return;
     const k = tillKarta(f[2], f[3]); if (k.x < vb.x || k.x > vb.x + vb.w || k.y < vb.y || k.y > vb.y + vb.h) return;
     const r = ruta(f[2], f[3]); if (!r) return;
     const st = dtg && !obsL && !tafL ? hamtStatus(dtg, r.iy, r.ix) : 0;
     const m = el("g", { class: "mk", "data-id": "f" + i, transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")" });
     m.dataset.tips = f[1] + " " + f[0] + banText(f[0], f[2], f[3]) + (obsL ? "" : "\n" + STAT[st] + (dtg ? " (" + dtg + ")" : ""));
     m.appendChild(el("circle", { r: 5, style: "fill:transparent" }));
-    m.appendChild(el("circle", { r: f[4] === 2 ? 2.4 : f[4] === 1 ? 2 : 1.6, style: "fill:" + (st ? "var(--mkhamt)" : "var(--mkfg)") + ";opacity:" + (f[4] === 0 && !st ? .55 : .8) }));
+    m.appendChild(el("circle", { r: fk === 2 ? 2.4 : fk === 1 ? 2 : 1.6, style: "fill:" + (st ? "var(--mkhamt)" : "var(--mkfg)") + ";opacity:" + (fk === 0 && !st ? .55 : .8) }));
     g.appendChild(m);
   });
   // NYTT 21/11: TAF-fliken - aven flygplatserna utanfor MEPS-rutan (flygplatser_europa.json, bara ICAO-falt)
@@ -3830,7 +3866,8 @@ function ritaMarkorer() {
     });
   }
   // NYTT 19/11 natt: grona ringar = snabbdata (forhamtad eller i mellanserverns cache)
-  const snabb = lage !== "p" && !obsL && !tafL && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
+  const forhNu = visaForh && lage !== "p" && !obsL && !tafL && !klVy; if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
+  const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
   const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   for (const p of obsL || tafL ? [] : lista) {   // 7/12: i TAF-fliken ritas inga punktmarkörer - TAF-lagret har egna prickar
     const r = ruta(p.lat, p.lon); if (!r) continue;
@@ -3852,7 +3889,24 @@ function ritaMarkorer() {
     m.dataset.tips = "Punkt " + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E";
     m.appendChild(el("circle", { r: 8, style: "fill:transparent" })); m.appendChild(el("circle", { r: 2.4, style: "fill:var(--mkhamt)" }));
     ring(m, k); g.appendChild(m); }
+  // 11/12: gitterpunkterna (förhämtade, R2) som små gröna prickar när Förhämtat är på
+  const fidx = FORH && FORH.idx;
+  if (forhNu && fidx && fidx.dtg === dtg && fidx.gitter) for (const gp of fidx.gitter) {
+    const k = gp[0] + ":" + gp[1]; if (ritade.has(k) || snabb.has(k)) continue;
+    const kk = tillKarta(gp[2], gp[3]); if (kk.x < vb.x || kk.x > vb.x + vb.w || kk.y < vb.y || kk.y > vb.y + vb.h) continue;
+    const m = el("g", { class: "mk", "data-id": "g" + k, transform: "translate(" + kk.x + "," + kk.y + ") scale(" + s + ")" });
+    m.dataset.tips = "Förhämtad gitterpunkt " + gp[2].toFixed(2) + "N " + gp[3].toFixed(2) + "E\n" + dtg + (fidx.gitterTq ? ", med temperatur" : "");
+    m.appendChild(el("circle", { r: 6, style: "fill:transparent" })); m.appendChild(el("circle", { r: 1.9, style: "fill:var(--mkhamt);opacity:.85" }));
+    g.appendChild(m);
+  }
   const lat = parseFloat($("lat").value.replace(",", ".")), lon = parseFloat($("lon").value.replace(",", "."));
+  // 11/12: flyttad till gitterpunkt -> grön ring där datat kommer ifrån + streckad linje från vald plats
+  if (!obsL && !tafL && lage !== "p" && M && $("gitterNot") && !$("gitterNot").hidden && isFinite(lat) && isFinite(lon)) {
+    const a = tillKarta(lat, lon), b = tillKarta(M.lat, M.lon);
+    g.appendChild(el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3;pointer-events:none", "vector-effect": "non-scaling-stroke" }));
+    const v = el("g", { transform: "translate(" + b.x + "," + b.y + ") scale(" + s + ")", style: "pointer-events:none" });
+    v.appendChild(el("circle", { r: 6, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.4" })); g.appendChild(v);
+  }
   if (!obsL && !tafL && isFinite(lat) && isFinite(lon) && ruta(lat, lon)) {
     const k = tillKarta(lat, lon), v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")", style: "pointer-events:none" });
     v.appendChild(el("circle", { r: 7, style: "fill:none;stroke:var(--red);stroke-width:2" }));
@@ -3892,7 +3946,7 @@ function startaKarta() {
     else if (pek.size === 2 && drag) { const [a, b] = [...pek.values()]; drag.nyp = { d: Math.hypot(a.x - b.x, a.y - b.y), w: vb.w }; drag.flyttat = true; }
   });
   svg.addEventListener("pointermove", e => {
-    kartTips(e);
+    kartTips(e); if (e.pointerType !== "touch" && !pek.size) hovGitter(e);
     const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y);
     // 1/12: modellens markhöjd (terrang.js) efter koordinaten - "hav" i havsrutor
     const th = typeof terrH === "function" ? terrH(p.x, KY - 1 - p.y) : NaN, tl = isFinite(th) ? terrL(p.x, KY - 1 - p.y) : NaN;
@@ -3916,12 +3970,15 @@ function startaKarta() {
     else if (drag) { const [a] = [...pek.values()]; drag.sx = a.x; drag.sy = a.y; drag.vb = { ...vb }; drag.nyp = null; }
   };
   svg.addEventListener("pointerup", slut); svg.addEventListener("pointercancel", slut);
-  svg.addEventListener("pointerleave", () => { if (!pek.size) $("kartPos").textContent = ""; $("kTips").hidden = true; });
+  svg.addEventListener("pointerleave", () => { if (!pek.size) $("kartPos").textContent = ""; $("kTips").hidden = true; hovGitter(null); });
   $("zIn").addEventListener("click", () => zooma(0.67)); $("zUt").addEventListener("click", () => zooma(1.5));
   $("zHem").addEventListener("click", () => { if (lage === "taf" && typeof tafHela === "function" && tafHela()) return;
     if (lage === "sat" && KARTA_EU) { const G = KARTA_EU, a = kartAspekt(), w = Math.max(G.x1 - G.x0, (G.y1 - G.y0) / a); satVb((G.x0 + G.x1) / 2 - w / 2, (G.y0 + G.y1) / 2 - w * a / 2, w); return; }   // 25/11: Hela = Europa, zooma ut for Afrika
     satVb(0, 0, 1e9); });
   $("visaFlyg").setAttribute("aria-pressed", String(visaFlyg));
+  $("visaForh").setAttribute("aria-pressed", String(visaForh));
+  $("visaForh").addEventListener("click", e => { visaForh = !visaForh; lagra("mt:visaForh", visaForh ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaForh));
+    const d = M ? M.dtg : lasa("mt:senast"); if (visaForh && d) laddaSnabbPunkter(d, true); forhamtatIndex().then(() => ritaMarkorer()); });
   $("visaFlyg").addEventListener("click", e => { if (klVyForr) { klFlyg = !klFlyg; ritaMarkorer(); return; } visaFlyg = !visaFlyg; lagra("mt:visaFlyg", visaFlyg ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaFlyg)); ritaMarkorer(); });
   let skift = false;
   const friKlass = () => { svg.classList.toggle("fri", friPunkt || skift); if (friPunkt || skift) $("kTips").hidden = true; };
@@ -4003,7 +4060,10 @@ function kartKlick(e, mal) {
   if (mk) {
     const id = mk.dataset.id;
     if (id[0] === "p") { sel.value = id.slice(1); sattPunkt(); }
-    else if (id[0] === "f") { const f = FLYG[+id.slice(1)]; if (!f) return; $("lat").value = f[2]; $("lon").value = f[3]; sel.value = "egen"; }
+    else if (id[0] === "f") { const f = FLYG[+id.slice(1)]; if (!f) return; const pi = PUNKTER.findIndex(q => q[1] === f[0]);   // 11/12: standardorterna är vanliga prickar nu
+      if (pi >= 0) { sel.value = String(pi); sattPunkt(); } else { $("lat").value = f[2]; $("lon").value = f[3]; sel.value = "egen"; } }
+    else if (id[0] === "g") { const [iy, ix] = id.slice(1).split(":").map(Number), gp = ((FORH && FORH.idx && FORH.idx.gitter) || []).find(q => q[0] === iy && q[1] === ix);   // 11/12: gitterpunkt
+      const ll = gp ? { lat: gp[2], lon: gp[3] } : franRuta(ix, iy); $("lat").value = (+ll.lat).toFixed(4); $("lon").value = (+ll.lon).toFixed(4); sel.value = "egen"; }
     else if (id[0] === "r") { const [iy, ix] = id.slice(1).split(":").map(Number), ll = franRuta(ix, iy); $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4); sel.value = "egen"; }
     else { const p = egna()[+id.slice(1)]; if (!p) return; $("lat").value = p[0]; $("lon").value = p[1]; sel.value = "egen"; }
   } else {
@@ -4142,7 +4202,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261206-0925"></script>
 <script src="satrgb.js?v=20261208-1140"></script>
 <script src="hav.js?v=20261205-2310"></script>
-<script src="kartmeny.js?v=20261204-2030"></script>
+<script src="kartmeny.js?v=20261211-1600"></script>
 <script src="ljus.js?v=20261203-1430"></script>
 <script src="exp.js?v=20261202-1700"></script>
 <script src="lagvader.js?v=20261204-1905"></script>

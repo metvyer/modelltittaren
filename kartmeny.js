@@ -8,6 +8,7 @@
   // lagren: nyckel, namn i etiketten, element som flyttas, hur man ser att det är på, hur man stänger av
   const LAGER = [
     { k: "flyg", namn: "Flygplatser", el: ["visaFlyg"], knapp: "visaFlyg", standard: true },   // på från början - ingen etikett
+    { k: "forh", namn: "Förhämtat", el: ["visaForh"], knapp: "visaForh" },   // 11/12: förhämtade platser (gittret) i tid-höjd
     { k: "varn", namn: "⚠ Varningar", el: ["visaVarn"], knapp: "visaVarn" },
     { k: "omr", namn: "Områden", el: [omr("visaOmr")], knapp: "visaOmr" },
     { k: "geo", namn: "🗺 Geodata", el: [omr("geoKnapp")], knapp: "geoKnapp" },
