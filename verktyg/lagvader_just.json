@@ -285,7 +285,52 @@
      22.6
     ]
    ],
-   "motivering": "Norrbottenskusten: stratusen på 600–800 ft har legat kvar sedan i går i svag nordlig vind och blir lågväder när mörkret kommer ca 14Z (< 1200 ft); modellen har 0 % vid kusten – 07:20Z Luleå BKN008, Haparanda 650 ft, Storön 590 ft, Rödkallen 620 ft, Pite-Rönnskär 590 ft, Överkalix 620 ft"
+   "motivering": "Norrbottenskusten: stratusen på 600–900 ft ligger kvar i svag nordlig vind och blir lågväder i mörkret från ca 14Z (< 1200 ft); modellen har bara delvis med kusten – 09:20Z Luleå BKN007 (oförändrat sedan morgonen), Storön 590 ft, Överkalix 690 ft, Älvsbyn 890 ft, Lakaträsk 590 ft"
+  },
+  {
+   "fran": "2026-12-11T14Z",
+   "till": "2026-12-11T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.35,
+     12.0
+    ],
+    [
+     57.9,
+     12.0
+    ],
+    [
+     58.1,
+     12.7
+    ],
+    [
+     58.15,
+     14.4
+    ],
+    [
+     58.2,
+     15.4
+    ],
+    [
+     57.6,
+     15.5
+    ],
+    [
+     56.85,
+     15.0
+    ],
+    [
+     56.8,
+     13.8
+    ],
+    [
+     57.1,
+     12.6
+    ]
+   ],
+   "motivering": "Stratus 500–900 ft breder ut sig söderut över Västergötland och norra Småland i nordlig vind, modellen 0 % – 09:50Z Göteborg BKN006 (CAVOK kl 08), Jönköping BKN007, Säve OVC009, Växjö BKN009 (ny), Rångedala 330 ft, Hagshult 690 ft, Malexander 790 ft, Kettstaka 760 ft; blir lågväder i mörkret från ca 14Z (< 1200 ft)"
   }
- ]
+ ],
+ "2026-12-11T10Z": []
 }
