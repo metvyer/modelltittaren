@@ -5,5 +5,216 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESCM 110500Z 1106/1115 01013KT 9999 -SN BKN010 TEMPO 1106/1112 2500 -SN BKN007 PROB40 TEMPO 1111/1115 01017G27KT",
- "motivering": "Ensemblen ger nordlig vind 12–17 kt, svag snö med hög sannolikhet (80–97 %) fram till 10–11Z och därefter avtagande, molnbas kring 1900–2300 ft och sikt 1500–2500 m. Mot observationerna är modellen tydligt för hög med molnbasen: METAR har legat på BKN009–013 hela natten och SMHI Uppsala anger bas 360 m, medan Arlanda ligger ännu lägre. Sikten är i stället för pessimistisk i modellen – METAR visar mest 9999 i -SN med kortare dippar till 2600–4900 m, vilket också VViS-stationerna runt Uppsala bekräftar (9–14 km, en station 2,8 km). Jag har därför sänkt taket till BKN010 som grundläge, taktiskt på nedre gränsen av intervallet 1000–1400 ft, och lagt snöbyarna som TEMPO 2500 m med BKN007 under förmiddagen när radarns snöband över Uppland ligger kvar. Efter lunch ökar vinden något och ensemblen ger 30–60 % för byar över 25 kt, därför PROB40 TEMPO med G27. Största osäkerheten är hur länge snöbandet ligger kvar och om taket sjunker under 1000 ft längre stunder, som det gjort på Arlanda."
+ "motivering": "Ensemblen ger nordlig vind 12–17 kt, svag snö med hög sannolikhet (80–97 %) fram till 10–11Z och därefter avtagande, molnbas kring 1900–2300 ft och sikt 1500–2500 m. Mot observationerna är modellen tydligt för hög med molnbasen: METAR har legat på BKN009–013 hela natten och SMHI Uppsala anger bas 360 m, medan Arlanda ligger ännu lägre. Sikten är i stället för pessimistisk i modellen – METAR visar mest 9999 i -SN med kortare dippar till 2600–4900 m, vilket också VViS-stationerna runt Uppsala bekräftar (9–14 km, en station 2,8 km). Jag har därför sänkt taket till BKN010 som grundläge, taktiskt på nedre gränsen av intervallet 1000–1400 ft, och lagt snöbyarna som TEMPO 2500 m med BKN007 under förmiddagen när radarns snöband över Uppland ligger kvar. Efter lunch ökar vinden något och ensemblen ger 30–60 % för byar över 25 kt, därför PROB40 TEMPO med G27. Största osäkerheten är hur länge snöbandet ligger kvar och om taket sjunker under 1000 ft längre stunder, som det gjort på Arlanda.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 15,
+   "amd": [
+    {
+     "metar": "METAR ESCM 110620Z AUTO 35013KT 3000 -SN FEW002/// SCT007/// BKN016/// OVC024/// 00/M01 Q0994",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110650Z 34011KT 9999 -SN FEW002 SCT012 BKN021 OVC096 00/M01 Q0994",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110720Z 34011KT 9999 FEW031 SCT047 BKN064 OVC094 00/M01 Q0994",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110750Z 36014KT 5000 -SN SCT002 BKN019 OVC037 01/M01 Q0995",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110820Z AUTO 35014KT 2100 -SN FEW002/// SCT007/// OVC017/// 00/M01 Q0995",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110850Z AUTO 34013KT 3400 -SN VV016 01/M00 Q0996",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110920Z 35014KT 9999 -SN SCT015 01/M01 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110950Z 35014KT 1800 1300// R03/1900N R21/1300VP2000D -SN FEW002 SCT011 BKN026 01/M00 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111120Z AUTO 35011KT 2400 -SN FEW002/// SCT009/// BKN016/// OVC021/// 02/00 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111150Z AUTO 36016KT 9999 -SN FEW007/// BKN016/// BKN042/// OVC053/// 02/M00 Q0998",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111220Z AUTO 35016KT 6000 -SN FEW005/// SCT012/// BKN025/// OVC051/// 01/M00 Q0998",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111250Z AUTO 35015KT 5000 -SN SCT008/// BKN021/// BKN029/// OVC045/// 00/M01 Q0998",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111350Z AUTO 35014KT 9999 -SN SCT010/// BKN022/// BKN044/// OVC053/// 01/M01 Q0999",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111420Z AUTO 35015KT 9999 OVC047/// 01/M01 Q1000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111450Z AUTO 34015KT 9999 -SN OVC045/// 01/M01 Q1000",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 16,
+   "tak": 3,
+   "vind": 18,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 2,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 15,
+   "missar": [
+    {
+     "metar": "METAR ESCM 110620Z AUTO 35013KT 3000 -SN FEW002/// SCT007/// BKN016/// OVC024/// 00/M01 Q0994",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110650Z 34011KT 9999 -SN FEW002 SCT012 BKN021 OVC096 00/M01 Q0994",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110720Z 34011KT 9999 FEW031 SCT047 BKN064 OVC094 00/M01 Q0994",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110750Z 36014KT 5000 -SN SCT002 BKN019 OVC037 01/M01 Q0995",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110820Z AUTO 35014KT 2100 -SN FEW002/// SCT007/// OVC017/// 00/M01 Q0995",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110850Z AUTO 34013KT 3400 -SN VV016 01/M00 Q0996",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110920Z 35014KT 9999 -SN SCT015 01/M01 Q0996",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 110950Z 35014KT 1800 1300// R03/1900N R21/1300VP2000D -SN FEW002 SCT011 BKN026 01/M00 Q0996",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111120Z AUTO 35011KT 2400 -SN FEW002/// SCT009/// BKN016/// OVC021/// 02/00 Q0997",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111150Z AUTO 36016KT 9999 -SN FEW007/// BKN016/// BKN042/// OVC053/// 02/M00 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111220Z AUTO 35016KT 6000 -SN FEW005/// SCT012/// BKN025/// OVC051/// 01/M00 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111250Z AUTO 35015KT 5000 -SN SCT008/// BKN021/// BKN029/// OVC045/// 00/M01 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111350Z AUTO 35014KT 9999 -SN SCT010/// BKN022/// BKN044/// OVC053/// 01/M01 Q0999",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111420Z AUTO 35015KT 9999 OVC047/// 01/M01 Q1000",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 111450Z AUTO 34015KT 9999 -SN OVC045/// 01/M01 Q1000",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 89,
+   "tak_proc": 17,
+   "vind_proc": 100,
+   "vader_proc": 89,
+   "amd_proc": 17,
+   "total_proc": 74
+  },
+  "kommentar": "För pessimistiskt med taket: BKN010 med TEMPO BKN007, men under nästan hela perioden låg första BKN/OVC-skiktet på 1500–2100 ft med bara spridda låga moln (FEW002/SCT007) under. Förslaget styrdes av nattens BKN009–013, men molnen lyfte direkt efter 06Z. Eftersom 1500 ft är en AMD-gräns gav BKN010 AMD-behov i 15 av 18 METAR; BKN015–018 som grund med TEMPO BKN008 hade undvikit nästan alla. Sikt och svag snö (TEMPO 2500) stämde i huvudsak."
+ }
 }

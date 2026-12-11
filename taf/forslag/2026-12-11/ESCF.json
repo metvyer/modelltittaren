@@ -5,5 +5,144 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESCF 110500Z 1106/1115 34007KT 9999 BKN004 TEMPO 1106/1109 SCT004 BECMG 1109/1111 34010KT BKN007 TEMPO 1111/1115 BKN015",
- "motivering": "Ensemblen ger klart väder hela förmiddagen med svag nordvästlig vind och moln först efter 10Z kring 2500 ft – den missar helt det låga stratus som just nu ligger över Östergötland. Kl 0350Z kom OVC004 in över Malmen efter en natt med NCD, Skavsta har OVC003 och SMHI-stationerna Kolmården och Kettstaka anger baser 80–120 m, så låga moln från nordost/norr breder ut sig i den kalla luften (–4 till –5 °C). Jag lägger därför BKN004 som grundläge och TEMPO SCT004 de första timmarna eftersom molntäcket kan vara trasigt i kanten. När vinden ökar mot 10 kt och dagsuppvärmningen blandar om bör basen lyfta, därför BECMG 09–11Z till BKN007 (intervallet 500–999 ft). Modellen har moln kring 2500 ft vid 11Z och torrare luft därefter, så TEMPO BKN015 täcker att molnen lyfter eller spricker upp under eftermiddagen. Största osäkerheten är hur länge stratuset ligger kvar – i decembersol kan det mycket väl ligga hela dagen, och vid –4 °C finns en liten risk för FZDZ som jag inte tagit med."
+ "motivering": "Ensemblen ger klart väder hela förmiddagen med svag nordvästlig vind och moln först efter 10Z kring 2500 ft – den missar helt det låga stratus som just nu ligger över Östergötland. Kl 0350Z kom OVC004 in över Malmen efter en natt med NCD, Skavsta har OVC003 och SMHI-stationerna Kolmården och Kettstaka anger baser 80–120 m, så låga moln från nordost/norr breder ut sig i den kalla luften (–4 till –5 °C). Jag lägger därför BKN004 som grundläge och TEMPO SCT004 de första timmarna eftersom molntäcket kan vara trasigt i kanten. När vinden ökar mot 10 kt och dagsuppvärmningen blandar om bör basen lyfta, därför BECMG 09–11Z till BKN007 (intervallet 500–999 ft). Modellen har moln kring 2500 ft vid 11Z och torrare luft därefter, så TEMPO BKN015 täcker att molnen lyfter eller spricker upp under eftermiddagen. Största osäkerheten är hur länge stratuset ligger kvar – i decembersol kan det mycket väl ligga hela dagen, och vid –4 °C finns en liten risk för FZDZ som jag inte tagit med.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 9,
+   "amd": [
+    {
+     "metar": "METAR ESCF 110620Z 35006KT 9999 OVC007 M03/M03 Q0995",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110650Z 36007KT 9999 OVC008 M02/M03 Q0995",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110720Z 35007KT 9999 OVC008 M02/M03 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110750Z 35007KT 9999 SCT010 BKN013 M02/M03 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110820Z 34009KT 9999 SCT011 BKN014 M02/M03 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110920Z COR 35009KT 9999 SCT012 M02/M03 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110950Z 34009KT 9999 FEW016 M02/M03 Q0998",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 111020Z 35012KT 9999 SCT016 BKN022 M01/M03 Q0998",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 111050Z 35012KT 9999 BKN020 M01/M03 Q0998",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 9,
+   "vind": 18,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 9,
+   "missar": [
+    {
+     "metar": "METAR ESCF 110620Z 35006KT 9999 OVC007 M03/M03 Q0995",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110650Z 36007KT 9999 OVC008 M02/M03 Q0995",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110720Z 35007KT 9999 OVC008 M02/M03 Q0996",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110750Z 35007KT 9999 SCT010 BKN013 M02/M03 Q0996",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110820Z 34009KT 9999 SCT011 BKN014 M02/M03 Q0997",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110920Z COR 35009KT 9999 SCT012 M02/M03 Q0997",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 110950Z 34009KT 9999 FEW016 M02/M03 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 111020Z 35012KT 9999 SCT016 BKN022 M01/M03 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 111050Z 35012KT 9999 BKN020 M01/M03 Q0998",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 111220Z 34014KT 9999 -SN FEW017 BKN028 M01/M02 Q0999",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 50,
+   "vind_proc": 100,
+   "vader_proc": 94,
+   "amd_proc": 50,
+   "total_proc": 86
+  },
+  "kommentar": "Taket sattes för lågt: grundtillståndet BKN004 med höjning till BKN007 först 09–11Z, medan stratus låg på 700–800 ft redan vid 06Z och lyfte till 1000–2000 ft från 08Z. Det var rätt att ta med de låga molnen som modellen missade, men vi överskattade hur lågt de skulle ligga. Taktiskt hade BKN007 som grund (i stället för 004) och BECMG till BKN012–015 redan 07–09Z undvikit i stort sett alla 9 AMD-behov. Den korta snöbyn 12:20Z missades."
+ }
 }

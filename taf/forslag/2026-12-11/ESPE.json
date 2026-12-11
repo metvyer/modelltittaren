@@ -5,5 +5,170 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESPE 110500Z 1106/1115 VRB03KT 6000 -SN OVC005 TEMPO 1106/1115 3000 -SN BKN004",
- "motivering": "Vidsel ligger under ett tjockt, låghängande stratustäcke med lätt snö och snökorn: METAR har visat OVC005–006 sedan midnatt med sikt 6000–9999 m, SMHI anger bas 150 m och sikt 8 km, och grannstationen Arvidsjaur har bas 120 m. Ensemblen har heltäckande moln (8 oktas) men placerar basen vid 1300–2000 ft, vilket är minst 800 ft för högt – modellen har genomgående missat det låga stratusskiktet i Norrbotten, så jag lägger grundläget på observationerna med OVC005. Vinden är svag och nordlig enligt ensemblen (ca 3 kt), och observationerna visar likaså VRB-005 kt, varför jag skriver VRB03KT. Lätt snö med sikt 5000 m eller mer är det vanliga; sikten 6000 ligger i samma AMD-intervall som 9999, så valet är bara beskrivande. Ensemblen ökar sannolikheten för sikt under 5000 m till 20–40 % mot eftermiddagen, och under gårdagskvällen gav snöbyarna 1700–3800 m med vertikalsikt kring 1000–1900 ft. Därför TEMPO 3000 -SN BKN004 som täcker sikt 3000–4999 m och att basen tillfälligt sjunker under 500 ft, som i Arvidsjaur och Lycksele. Största osäkerheten är om basen sjunker till 200–400 ft i längre perioder; den ligger nära 500-gränsen, vilket gör AMD-risken störst just där."
+ "motivering": "Vidsel ligger under ett tjockt, låghängande stratustäcke med lätt snö och snökorn: METAR har visat OVC005–006 sedan midnatt med sikt 6000–9999 m, SMHI anger bas 150 m och sikt 8 km, och grannstationen Arvidsjaur har bas 120 m. Ensemblen har heltäckande moln (8 oktas) men placerar basen vid 1300–2000 ft, vilket är minst 800 ft för högt – modellen har genomgående missat det låga stratusskiktet i Norrbotten, så jag lägger grundläget på observationerna med OVC005. Vinden är svag och nordlig enligt ensemblen (ca 3 kt), och observationerna visar likaså VRB-005 kt, varför jag skriver VRB03KT. Lätt snö med sikt 5000 m eller mer är det vanliga; sikten 6000 ligger i samma AMD-intervall som 9999, så valet är bara beskrivande. Ensemblen ökar sannolikheten för sikt under 5000 m till 20–40 % mot eftermiddagen, och under gårdagskvällen gav snöbyarna 1700–3800 m med vertikalsikt kring 1000–1900 ft. Därför TEMPO 3000 -SN BKN004 som täcker sikt 3000–4999 m och att basen tillfälligt sjunker under 500 ft, som i Arvidsjaur och Lycksele. Största osäkerheten är om basen sjunker till 200–400 ft i längre perioder; den ligger nära 500-gränsen, vilket gör AMD-risken störst just där.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 8,
+   "amd": [
+    {
+     "metar": "METAR ESPE 111050Z AUTO VRB02KT 9999 -SN OVC010/// M08/M09 Q1010",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111120Z AUTO 33003KT 9999 -SN SCT008/// OVC010/// M08/M09 Q1010",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111220Z AUTO 02004KT 9999 -SN FEW009/// OVC013/// M08/M09 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111250Z AUTO 01003KT 340V050 9999 -SN SCT013/// OVC086/// M08/M09 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111320Z AUTO 01003KT 9999 SCT013/// BKN084/// M08/M09 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111350Z AUTO VRB02KT 9999 -IC SCT084/// M09/M10 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111420Z AUTO 34003KT 8000 -SN FEW019/// M09/M10 Q1012",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111450Z AUTO 30003KT 8000 -SN VV033 M09/M10 Q1012",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 10,
+   "vind": 18,
+   "vader": 9,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 8,
+   "missar": [
+    {
+     "metar": "METAR ESPE 110620Z AUTO 34005KT 9999 OVC009/// M07/M08 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110650Z AUTO 34004KT 9999 OVC009/// M07/M08 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110720Z AUTO 34004KT 9999 OVC009/// M07/M08 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110820Z AUTO 33003KT 9999 OVC008/// M07/M08 Q1009",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110850Z AUTO 34003KT 9999 OVC008/// M08/M08 Q1009",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110920Z AUTO 01003KT 330V040 9999 OVC008/// M08/M09 Q1010",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 110950Z AUTO 01002KT 9999 OVC008/// M08/M09 Q1010",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111050Z AUTO VRB02KT 9999 -SN OVC010/// M08/M09 Q1010",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111120Z AUTO 33003KT 9999 -SN SCT008/// OVC010/// M08/M09 Q1010",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111220Z AUTO 02004KT 9999 -SN FEW009/// OVC013/// M08/M09 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111250Z AUTO 01003KT 340V050 9999 -SN SCT013/// OVC086/// M08/M09 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111320Z AUTO 01003KT 9999 SCT013/// BKN084/// M08/M09 Q1011",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111350Z AUTO VRB02KT 9999 -IC SCT084/// M09/M10 Q1011",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111420Z AUTO 34003KT 8000 -SN FEW019/// M09/M10 Q1012",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 111450Z AUTO 30003KT 8000 -SN VV033 M09/M10 Q1012",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 56,
+   "vind_proc": 100,
+   "vader_proc": 50,
+   "amd_proc": 56,
+   "total_proc": 76
+  },
+  "kommentar": "Grundtaket OVC005 var för lågt: METAR visade OVC008–010 hela förmiddagen och därefter höjning till SCT013/BKN084. Snön kom bara periodvis, så -SN i grundtillståndet gav många väder-missar. OVC008 och TEMPO -SN hade varit bättre för förmiddagen, och ett BECMG 1010/1012 BKN015 hade tagit upphöjningen och undvikit de 8 AMD-behoven."
+ }
 }

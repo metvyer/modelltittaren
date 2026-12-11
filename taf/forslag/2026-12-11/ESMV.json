@@ -5,5 +5,42 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESMV 110500Z 1106/1115 VRB02KT CAVOK BECMG 1110/1112 35006KT 9999 BKN020 PROB30 TEMPO 1112/1115 3000 -SN BKN010",
- "motivering": "Hagshult har stiltje, NCD och –10 °C efter en klar natt, och ensemblen har klart och nästan stilla väder till förmiddagen. Satelliten visar molnen runt lågtrycket öster om Vättern, och ensemblen låter dem svänga in från nord–nordost med 8 oktas låga moln från 12Z, medianbas runt 2000 ft och 15–20 % sannolikhet under 1500 ft. Vinden blir nordlig 5–7 KT. Mot slutet av perioden har ensemblen lätt snöfall i ca 10 % av medlemmarna på punkten men 60–90 % sannolikhet för sikt under 5000 m i grannrutorna, så jag har lagt till PROB30 TEMPO med 3000 m i lätt snö och BKN010, nedre gränserna för de intervall jag tror på om snön kommer. Modellen är 3–4 grader för varm jämfört med observationerna, vilket talar för att molnen kan komma något senare. Daggpunktsdifferensen är bara en grad i kylan, så några timmar runt soluppgången finns en liten risk för underkyld dimma som inte syns i ensemblen; den har jag inte tagit med. Största osäkerheten är när molntäcket når fram och om snöområdet når Hagshult före 15Z."
+ "motivering": "Hagshult har stiltje, NCD och –10 °C efter en klar natt, och ensemblen har klart och nästan stilla väder till förmiddagen. Satelliten visar molnen runt lågtrycket öster om Vättern, och ensemblen låter dem svänga in från nord–nordost med 8 oktas låga moln från 12Z, medianbas runt 2000 ft och 15–20 % sannolikhet under 1500 ft. Vinden blir nordlig 5–7 KT. Mot slutet av perioden har ensemblen lätt snöfall i ca 10 % av medlemmarna på punkten men 60–90 % sannolikhet för sikt under 5000 m i grannrutorna, så jag har lagt till PROB30 TEMPO med 3000 m i lätt snö och BKN010, nedre gränserna för de intervall jag tror på om snön kommer. Modellen är 3–4 grader för varm jämfört med observationerna, vilket talar för att molnen kan komma något senare. Daggpunktsdifferensen är bara en grad i kylan, så några timmar runt soluppgången finns en liten risk för underkyld dimma som inte syns i ensemblen; den har jag inte tagit med. Största osäkerheten är när molntäcket når fram och om snöområdet når Hagshult före 15Z.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 1,
+   "amd": [
+    {
+     "metar": "METAR ESMV 110850Z AUTO 00000KT 9999 BKN006/// M11/M12 Q0997",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 17,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 1,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESMV 110850Z AUTO 00000KT 9999 BKN006/// M11/M12 Q0997",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 94,
+   "total_proc": 98
+  },
+  "kommentar": "Mycket bra: CAVOK på morgonen och molnökning efter 10Z med BKN012–020 stämde. Den enda missen var ett kort stratusflak BKN006 08:50Z som inget i underlaget visade. Snön (PROB30) kom först 14:50Z."
+ }
 }

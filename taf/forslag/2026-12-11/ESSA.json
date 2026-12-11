@@ -5,5 +5,204 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESSA 110500Z 1106/1115 36012KT 9999 -SN BKN008 TEMPO 1106/1111 2000 -SN TEMPO 1111/1115 BKN012 PROB40 TEMPO 1112/1115 01016G27KT",
- "motivering": "Ensemblen har nordlig vind 12–15 kt, svag snö 50–60 % fram till ca 10Z och därefter under 25 %, molnbas 2100–2600 ft och sikt 2000–4000 m. Observationerna visar att modellen ligger omkring 1300 ft för högt med taket: METAR har haft BKN006–010 i tolv timmar (senast BKN008) och SMHI anger bas 240 m. Sikten har växlat mellan 9999 och 1300–4700 m i snön, och radarn visar ett snöband längs Upplandskusten och Stockholms skärgård som Arlanda ligger i kanten av. Grundläget blir därför BKN008 (intervallet 500–999 ft) med TEMPO 2000 m i snö under förmiddagen; jag tror inte på BKN006 som eget läge eftersom det ligger i samma intervall. När snön avtar efter 11Z kan taket lyfta till 1000–1400 ft och det läggs som TEMPO BKN012. Byarna ökar mot eftermiddagen (P≥25 kt 43–70 % 12–15Z), därför PROB40 TEMPO G27. Största osäkerheten är om snöbandet driver in över fältet med sikt under 1500 m, som i går kväll."
+ "motivering": "Ensemblen har nordlig vind 12–15 kt, svag snö 50–60 % fram till ca 10Z och därefter under 25 %, molnbas 2100–2600 ft och sikt 2000–4000 m. Observationerna visar att modellen ligger omkring 1300 ft för högt med taket: METAR har haft BKN006–010 i tolv timmar (senast BKN008) och SMHI anger bas 240 m. Sikten har växlat mellan 9999 och 1300–4700 m i snön, och radarn visar ett snöband längs Upplandskusten och Stockholms skärgård som Arlanda ligger i kanten av. Grundläget blir därför BKN008 (intervallet 500–999 ft) med TEMPO 2000 m i snö under förmiddagen; jag tror inte på BKN006 som eget läge eftersom det ligger i samma intervall. När snön avtar efter 11Z kan taket lyfta till 1000–1400 ft och det läggs som TEMPO BKN012. Byarna ökar mot eftermiddagen (P≥25 kt 43–70 % 12–15Z), därför PROB40 TEMPO G27. Största osäkerheten är om snöbandet driver in över fältet med sikt under 1500 m, som i går kväll.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 14,
+   "amd": [
+    {
+     "metar": "METAR ESSA 110620Z 33011KT 9999 SCT008 M02/M03 Q0992 TEMPO 3000 BKN012",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110650Z 34013KT 9999 BKN012 M02/M03 Q0992 TEMPO 3000 BKN020",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110720Z 34012KT 9999 -SN SCT010 BKN041 M02/M03 Q0993 TEMPO 3000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110820Z 35011KT 4100 -SN VV009 M02/M03 Q0994 TEMPO 3000",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110850Z 35013KT 9999 -SN FEW007 BKN011 M02/M03 Q0994 TEMPO 3000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110950Z 36013KT 9999 -SN BKN010 BKN016 M02/M03 Q0995 TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111020Z 36012KT 9999 BKN010 M02/M03 Q0995 RESN TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111050Z 36013KT 3700 -SN BKN010 OVC014 M01/M03 Q0996 TEMPO 9000",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111220Z 36014KT 3300 -SN BKN012 M02/M03 Q0997 TEMPO 3000",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111250Z 36014KT 8000 -SN SCT012 BKN028 M01/M03 Q0997 TEMPO 3000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111320Z 35015KT 9999 -SN FEW018 BKN031 M02/M04 Q0997 TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111350Z 35013KT 9999 VCSH SCT017 SCT034 BKN044 M02/M04 Q0998 TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111420Z 35015KT 9999 -SN FEW016 BKN039 M02/M04 Q0998 TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111450Z 35014KT 9999 -SN SCT017 BKN038 M02/M04 Q0999 TEMPO 4000",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 6,
+   "vind": 18,
+   "vader": 14,
+   "sikt_optimistisk": 1,
+   "sikt_pessimistisk": 2,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 12,
+   "missar": [
+    {
+     "metar": "METAR ESSA 110620Z 33011KT 9999 SCT008 M02/M03 Q0992 TEMPO 3000 BKN012",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110650Z 34013KT 9999 BKN012 M02/M03 Q0992 TEMPO 3000 BKN020",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110720Z 34012KT 9999 -SN SCT010 BKN041 M02/M03 Q0993 TEMPO 3000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110820Z 35011KT 4100 -SN VV009 M02/M03 Q0994 TEMPO 3000",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110850Z 35013KT 9999 -SN FEW007 BKN011 M02/M03 Q0994 TEMPO 3000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 110950Z 36013KT 9999 -SN BKN010 BKN016 M02/M03 Q0995 TEMPO 4000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111020Z 36012KT 9999 BKN010 M02/M03 Q0995 RESN TEMPO 4000",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111050Z 36013KT 3700 -SN BKN010 OVC014 M01/M03 Q0996 TEMPO 9000",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111220Z 36014KT 3300 -SN BKN012 M02/M03 Q0997 TEMPO 3000",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111250Z 36014KT 8000 -SN SCT012 BKN028 M01/M03 Q0997 TEMPO 3000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111320Z 35015KT 9999 -SN FEW018 BKN031 M02/M04 Q0997 TEMPO 4000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111350Z 35013KT 9999 VCSH SCT017 SCT034 BKN044 M02/M04 Q0998 TEMPO 4000",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111420Z 35015KT 9999 -SN FEW016 BKN039 M02/M04 Q0998 TEMPO 4000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 111450Z 35014KT 9999 -SN SCT017 BKN038 M02/M04 Q0999 TEMPO 4000",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 33,
+   "vind_proc": 100,
+   "vader_proc": 78,
+   "amd_proc": 22,
+   "total_proc": 74
+  },
+  "kommentar": "Grundtaket BKN008 var för lågt: observerat var oftast BKN009–012, och från 12:50Z låg taket på 2800–4400 ft. Eftersom 1000 ft är en AMD-gräns hade BKN010 som grund varit taktiskt rätt under förmiddagen, och BECMG 1111/1113 BKN025 hade tagit eftermiddagen. Sikten i snöbyarna låg på 3300–5000 m, inte 2000 m, så TEMPO 3000 hade passat bättre. Totalt 14 av 18 METAR med AMD-behov."
+ }
 }

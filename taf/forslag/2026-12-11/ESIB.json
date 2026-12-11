@@ -5,5 +5,86 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESIB 110500Z 1106/1115 VRB03KT 9999 FEW020 BECMG 1108/1110 01010KT TEMPO 1108/1115 BKN010 PROB30 TEMPO 1110/1115 3000 -SHSN BKN010",
- "motivering": "Ensemblen vrider vinden till nordnordost–nord 10–12 KT under förmiddagen när lågtrycket drar bort österut och trycket stiger, och den har 6–8 oktas låga moln med bas 1200–1500 ft redan 07–09Z. Modellen stämmer dåligt med nuläget: Såtenäs har stiltje, NCD och –6 °C, medan modellen har –1,5 °C, 7 KT och moln – den underskattar markinversionen och lägger molnen för tidigt. Satelliten visar klart över västra Vänerområdet, men med nordlig vind över den öppna och betydligt varmare Vänern (Naven –0,4 °C mot –6 på land) ligger Såtenäs i lä av sjön, och sjöeffektmoln och enstaka snöbyar är en verklig risk från förmiddagen. Jag har därför skrivit grundläget utan tak och lagt molnen som TEMPO BKN010 i stället för modellens 1300 ft, så att hela intervallet 1000–1400 ft ryms utan AMD. Snöbyarna ligger som PROB30 med 3000 m, nedre gränsen för det sikt­intervall jag tror på. Vinden har jag tagit ned till 10 KT eftersom modellen överdriver omblandningen; byarna på 25 KT i ensemblen tror jag inte når fram över inversionen och de saknar betydelse för AMD vid medelvind under 15 KT. Största osäkerheten är om sjöeffekten alls tar sig in över land och hur låg basen blir i den."
+ "motivering": "Ensemblen vrider vinden till nordnordost–nord 10–12 KT under förmiddagen när lågtrycket drar bort österut och trycket stiger, och den har 6–8 oktas låga moln med bas 1200–1500 ft redan 07–09Z. Modellen stämmer dåligt med nuläget: Såtenäs har stiltje, NCD och –6 °C, medan modellen har –1,5 °C, 7 KT och moln – den underskattar markinversionen och lägger molnen för tidigt. Satelliten visar klart över västra Vänerområdet, men med nordlig vind över den öppna och betydligt varmare Vänern (Naven –0,4 °C mot –6 på land) ligger Såtenäs i lä av sjön, och sjöeffektmoln och enstaka snöbyar är en verklig risk från förmiddagen. Jag har därför skrivit grundläget utan tak och lagt molnen som TEMPO BKN010 i stället för modellens 1300 ft, så att hela intervallet 1000–1400 ft ryms utan AMD. Snöbyarna ligger som PROB30 med 3000 m, nedre gränsen för det sikt­intervall jag tror på. Vinden har jag tagit ned till 10 KT eftersom modellen överdriver omblandningen; byarna på 25 KT i ensemblen tror jag inte når fram över inversionen och de saknar betydelse för AMD vid medelvind under 15 KT. Största osäkerheten är om sjöeffekten alls tar sig in över land och hur låg basen blir i den.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 4,
+   "amd": [
+    {
+     "metar": "METAR ESIB 110620Z 03009KT 9999 BKN012 M00/M02 Q0996",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110650Z 04011KT 9999 -SN FEW006 BKN010 M00/M02 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110720Z 03010G21KT 9999 FEW007 BKN009 M00/M01 Q0997",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110750Z 03011KT 9999 -SN SCT007 BKN009 M00/M01 Q0998",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 14,
+   "vind": 18,
+   "vader": 15,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 4,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESIB 110620Z 03009KT 9999 BKN012 M00/M02 Q0996",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110650Z 04011KT 9999 -SN FEW006 BKN010 M00/M02 Q0997",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110720Z 03010G21KT 9999 FEW007 BKN009 M00/M01 Q0997",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110750Z 03011KT 9999 -SN SCT007 BKN009 M00/M01 Q0998",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 110820Z 04014KT 010V070 9999 -SN BKN010 M00/M01 Q0999",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 83,
+   "amd_proc": 78,
+   "total_proc": 90
+  },
+  "kommentar": "Vindökningen och vridningen till nordnordost stämde. Men taket BKN009–012 låg redan över flygplatsen vid 06Z medan förslaget började med FEW020 och lade TEMPO BKN010 först från 08Z, så de fyra första METAR hade krävt AMD. Den svaga snön 06–08Z missades också. Att börja med BKN012 och TEMPO BKN008 hade undvikit AMD."
+ }
 }

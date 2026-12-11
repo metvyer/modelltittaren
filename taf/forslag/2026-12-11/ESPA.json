@@ -5,5 +5,90 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESPA 110500Z 1106/1115 02007KT 9999 OVC006 TEMPO 1106/1115 3000 -SN BKN004 PROB30 1110/1115 BKN010",
- "motivering": "Luleå ligger i en kall nordostlig pålandsvind från Bottenviken bakom gårdagens snöområde. METAR har visat OVC006–007 hela natten med sikt 9999 och enstaka -SG/-SHSN, och SMHI anger molnbas 180 m vid Kallax, 210 m vid Rödkallen och 170 m vid Storön – ett samstämmigt stratustäcke kring 600 ft. Ensemblen har molnen (6–7 oktas låga moln) men lägger basen vid 2500–3000 ft, alltså ett tydligt fel på ca 2000 ft, så jag bygger grundläget på observationerna: OVC006 mitt i intervallet 500–999 ft. Radarn visar snöbyar längs kusten söder om Luleå i den pålandsdrivna luften, så TEMPO 3000 -SN BKN004 täcker perioder med lätt snö, sikt 3000–4999 m och tillfälligt sänkt bas under 500 ft. Ensemblen minskar de låga molnen efter 09–10Z och sänker sin bas mot 1300 ft; justerat för biasen tolkar jag det som en möjlig lyftning eller uppluckring och har tagit med PROB30 BKN010, där 1000 är nedre gränsen i intervallet 1000–1499 ft. Vinden 020/7–9 kt är stabil enligt både ensemble och observationer. Största osäkerheten är om stratusen ligger kvar hela dagen, vilket i december med pålandsvind är det mest sannolika."
+ "motivering": "Luleå ligger i en kall nordostlig pålandsvind från Bottenviken bakom gårdagens snöområde. METAR har visat OVC006–007 hela natten med sikt 9999 och enstaka -SG/-SHSN, och SMHI anger molnbas 180 m vid Kallax, 210 m vid Rödkallen och 170 m vid Storön – ett samstämmigt stratustäcke kring 600 ft. Ensemblen har molnen (6–7 oktas låga moln) men lägger basen vid 2500–3000 ft, alltså ett tydligt fel på ca 2000 ft, så jag bygger grundläget på observationerna: OVC006 mitt i intervallet 500–999 ft. Radarn visar snöbyar längs kusten söder om Luleå i den pålandsdrivna luften, så TEMPO 3000 -SN BKN004 täcker perioder med lätt snö, sikt 3000–4999 m och tillfälligt sänkt bas under 500 ft. Ensemblen minskar de låga molnen efter 09–10Z och sänker sin bas mot 1300 ft; justerat för biasen tolkar jag det som en möjlig lyftning eller uppluckring och har tagit med PROB30 BKN010, där 1000 är nedre gränsen i intervallet 1000–1499 ft. Vinden 020/7–9 kt är stabil enligt både ensemble och observationer. Största osäkerheten är om stratusen ligger kvar hela dagen, vilket i december med pålandsvind är det mest sannolika.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 5,
+   "amd": [
+    {
+     "metar": "METAR ESPA 111250Z 35007KT 9999 SCT009 BKN049 M09/M10 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111320Z 36006KT CAVOK M09/M10 Q1011",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111350Z 36005KT 330V040 CAVOK M09/M10 Q1012",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111420Z 36007KT CAVOK M09/M10 Q1012",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111450Z 36007KT 9999 BKN048 M09/M10 Q1012",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 13,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 5,
+   "missar": [
+    {
+     "metar": "METAR ESPA 111250Z 35007KT 9999 SCT009 BKN049 M09/M10 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111320Z 36006KT CAVOK M09/M10 Q1011",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111350Z 36005KT 330V040 CAVOK M09/M10 Q1012",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111420Z 36007KT CAVOK M09/M10 Q1012",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESPA 111450Z 36007KT 9999 BKN048 M09/M10 Q1012",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 72,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 72,
+   "total_proc": 93
+  },
+  "kommentar": "Grundtaket OVC006 och TEMPO BKN004 stämde bra under förmiddagen (BKN006–008). Däremot sprack stratuset upp 12:50Z till CAVOK/BKN048, vilket förslaget inte hade med; PROB30 BKN010 räckte inte eftersom molnen försvann helt. Ett BECMG 1112/1114 SCT020 hade undvikit de 5 AMD-behoven."
+ }
 }

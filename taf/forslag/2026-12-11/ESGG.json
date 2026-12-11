@@ -5,5 +5,105 @@
  "utfardad": "110500Z",
  "korning": "20261211T00Z",
  "taf": "TAF ESGG 110500Z 1106/1115 VRB03KT CAVOK BECMG 1110/1112 34006KT 9999 BKN015 TEMPO 1111/1115 BKN010",
- "motivering": "Landvetter har CAVOK, svag vind och –5 °C, i linje med ensemblen som håller det klart och nästan stilla till omkring 10Z. Därefter vrider vinden mot nordnordväst 5–6 KT och ensemblen för in 7–8 oktas låga moln 12–14Z med medianbas runt 1500 ft (75 % under 1500 ft kl 12Z, ca 30 % under 1000 ft i grannrutorna). Molnen kommer troligen som stratocumulus från Vänernområdet i den nordliga vinden. Modellen var för tidig med molnen vid Såtenäs i morse och är 1–2 grader för varm, så tidpunkten är osäker. Taktiskt skriver jag BKN015 i BECMG – det ligger i samma AMD-intervall som CAVOK/högre baser, så ingen AMD krävs om molnen uteblir – och TEMPO BKN010 för de lägre baserna, så att 1000–1400 ft täcks. Ensemblen har ingen nederbörd och ingen dimma, och jag har inte lagt till någon. Största osäkerheten är om molnbasen går under 1000 ft i en eventuell sjöeffektstrimma."
+ "motivering": "Landvetter har CAVOK, svag vind och –5 °C, i linje med ensemblen som håller det klart och nästan stilla till omkring 10Z. Därefter vrider vinden mot nordnordväst 5–6 KT och ensemblen för in 7–8 oktas låga moln 12–14Z med medianbas runt 1500 ft (75 % under 1500 ft kl 12Z, ca 30 % under 1000 ft i grannrutorna). Molnen kommer troligen som stratocumulus från Vänernområdet i den nordliga vinden. Modellen var för tidig med molnen vid Såtenäs i morse och är 1–2 grader för varm, så tidpunkten är osäker. Taktiskt skriver jag BKN015 i BECMG – det ligger i samma AMD-intervall som CAVOK/högre baser, så ingen AMD krävs om molnen uteblir – och TEMPO BKN010 för de lägre baserna, så att 1000–1400 ft täcks. Ensemblen har ingen nederbörd och ingen dimma, och jag har inte lagt till någon. Största osäkerheten är om molnbasen går under 1000 ft i en eventuell sjöeffektstrimma.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 6,
+   "amd": [
+    {
+     "metar": "METAR ESGG 110850Z 03014KT 9999 -SN BKN005 M03/M04 Q0998",
+     "skal": [
+      "tak",
+      "vind"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 110920Z 03010KT 9999 OVC005 M02/M03 Q0999",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 110950Z 02012KT 9999 BKN006 M02/M03 Q1000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111020Z 03014KT 9999 BKN007 BKN009 M02/M02 Q1000",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111050Z 03013KT 9999 BKN009 M02/M03 Q1001",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111120Z 03011KT 9999 OVC009 M01/M02 Q1001",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 12,
+   "vind": 17,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 6,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESGG 110850Z 03014KT 9999 -SN BKN005 M03/M04 Q0998",
+     "miss": [
+      "tak",
+      "vind",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 110920Z 03010KT 9999 OVC005 M02/M03 Q0999",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 110950Z 02012KT 9999 BKN006 M02/M03 Q1000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111020Z 03014KT 9999 BKN007 BKN009 M02/M02 Q1000",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111050Z 03013KT 9999 BKN009 M02/M03 Q1001",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESGG 111120Z 03011KT 9999 OVC009 M01/M02 Q1001",
+     "miss": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 67,
+   "vind_proc": 94,
+   "vader_proc": 94,
+   "amd_proc": 67,
+   "total_proc": 89
+  },
+  "kommentar": "CAVOK på morgonen stämde, men stratus från nordost kom redan 08:50Z med BKN005 och låg kvar under 1000 ft till 11:20Z. Förslaget hade BKN015 och TEMPO BKN010 först från 10–11Z, alltså två timmar för sent och 500–1000 ft för högt. Vinden 13–14 kt underskattades något. Ett BECMG 1107/1109 BKN006 hade undvikit de 6 AMD-behoven."
+ }
 }
