@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESDF 110500Z 1106/1115 31005KT CAVOK BECMG 1110/1112 34008KT",
+ "motivering": "Blekinge ligger i klar, torr nordvästlig luft bakom lågtrycket över Baltikum: satellitbilden visar molnfritt över sydöstra Sverige, radarn är tom och METAR har rapporterat NCD/CAVOK hela natten med 9999. Ensemblen är helt samstämmig – noll sannolikhet för molnbas under 1500 ft, sikt under 5000 m eller nederbörd fram till 14Z, och bara 17 % för en bas runt 3000 ft mot slutet av perioden när lite stratocumulus kan driva in från Östersjön. Modellen är något för varm i jämförelse med observationerna (-4 till -5 °C mot modellens -2), men daggpunktsdifferensen är 1–2 grader och sikten 20 km vid alla VViS-stationer, så dimrisken bedömer jag som försumbar i den fläktande vinden. Vinden vrider enligt ensemblen till nordnordväst och ökar till 6–8 kt under dagen, vilket jag lagt som BECMG; ändringen är under 10 kt och utlöser inga AMD-kriterier. Eventuella spridda moln kring 3000 ft på eftermiddagen påverkar inte AMD-bedömningen, så jag har behållit CAVOK. Största osäkerheten är om ett stratocumulusfält från havet hinner in före 15Z, men även då ligger basen troligen över 1500 ft."
+}

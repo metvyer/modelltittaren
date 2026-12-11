@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESMS 110500Z 1106/1115 27005KT 9999 FEW030 PROB30 TEMPO 1107/1113 BKN008 BECMG 1111/1113 33008KT",
+ "motivering": "Sturup har haft CAVOK eller FEW kring 2500 ft hela natten i svag västlig vind, och satellitbilden visar klart över Skåne medan det finns molnfält över Kattegatt och västkusten. Ensemblen ger dock en tydlig signal för låg stratus under förmiddagen: sannolikheten för molnbas under 1000 ft är runt 50 % 08–11Z och 40–50 % för grannrutorna fram till 13Z, men låga molnmängder i medianen är små. Modellen är 2–3 grader för varm och för fuktig jämfört med observationerna (-4/-5 °C mot modellens -1/-2), så jag tonar ned stratusrisken till PROB30. Om stratus bildas tror jag på baser kring 500–900 ft och har därför valt BKN008, som ligger mitt i intervallet 500–999 ft. Det tillfälliga siktfallet till 550 m vid midnatt var en kortvarig AUTO-observation och ensemblen ger bara 3–7 % för sikt under 1500 m, så dimma har jag inte tagit med. Vinden vrider mot nordväst och ökar till ca 8 kt efter middag, en ändring under AMD-gränserna. Största osäkerheten är just om den fuktiga luften från Öresund ger ett stratustäcke eller om det förblir FEW/SCT."
+}

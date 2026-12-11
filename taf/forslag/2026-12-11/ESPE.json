@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESPE 110500Z 1106/1115 VRB03KT 6000 -SN OVC005 TEMPO 1106/1115 3000 -SN BKN004",
+ "motivering": "Vidsel ligger under ett tjockt, låghängande stratustäcke med lätt snö och snökorn: METAR har visat OVC005–006 sedan midnatt med sikt 6000–9999 m, SMHI anger bas 150 m och sikt 8 km, och grannstationen Arvidsjaur har bas 120 m. Ensemblen har heltäckande moln (8 oktas) men placerar basen vid 1300–2000 ft, vilket är minst 800 ft för högt – modellen har genomgående missat det låga stratusskiktet i Norrbotten, så jag lägger grundläget på observationerna med OVC005. Vinden är svag och nordlig enligt ensemblen (ca 3 kt), och observationerna visar likaså VRB-005 kt, varför jag skriver VRB03KT. Lätt snö med sikt 5000 m eller mer är det vanliga; sikten 6000 ligger i samma AMD-intervall som 9999, så valet är bara beskrivande. Ensemblen ökar sannolikheten för sikt under 5000 m till 20–40 % mot eftermiddagen, och under gårdagskvällen gav snöbyarna 1700–3800 m med vertikalsikt kring 1000–1900 ft. Därför TEMPO 3000 -SN BKN004 som täcker sikt 3000–4999 m och att basen tillfälligt sjunker under 500 ft, som i Arvidsjaur och Lycksele. Största osäkerheten är om basen sjunker till 200–400 ft i längre perioder; den ligger nära 500-gränsen, vilket gör AMD-risken störst just där."
+}
