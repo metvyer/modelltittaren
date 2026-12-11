@@ -638,7 +638,11 @@ function ritaOmrade() {
 }
 
 // Zooma kartan sa att omradet syns med lite marginal (bara om det ar litet i bild eller utanfor)
+// 11/12 (felrapport 9): bara när OMRÅDET är nytt - inte vid varje hämtning när man stegar i tiden (då hoppade kartan ut
+// till hela Sverige om man zoomat in på en del som inte innehöll Sveriges mitt). Hela Sverige: ingen automatisk zoom alls.
 function zoomaTillOmrade(o) {
+  const nyck = [o.y0, o.x0, o.y1, o.x1, o.s].join(","); if (nyck === zoomaTillOmrade.senast) return; zoomaTillOmrade.senast = nyck;
+  if ($("pStorlek").value === "sv" || fav) return;
   const w = (o.x1 - o.x0 + o.s) * 1.8, h = (o.y1 - o.y0 + o.s) * 1.8, cx = (o.x0 + o.x1) / 2, cy = KY - 1 - (o.y0 + o.y1) / 2;
   const asp = typeof kartAspekt === "function" ? kartAspekt() : KY / KX, bredd = Math.max(w, h / asp), utanfor = cx < vb.x || cx > vb.x + vb.w || cy < vb.y || cy > vb.y + vb.h;
   if (utanfor || bredd < vb.w * 0.5) satVb(cx - bredd / 2, cy - bredd * asp / 2, bredd);
@@ -2736,10 +2740,14 @@ function bytLage(nytt) {
   document.addEventListener("keydown", ev => {
     if (lage !== "p" || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const tag = (document.activeElement && document.activeElement.tagName) || "";
+    // 11/12 (felrapport 8): upp/ner byter inte heller val efter att man valt - listan släpper fokus när valet gjorts (se change nedan)
+    // 11/12 (felrapport 8): vänster/höger i en (stängd) rullista stegar tiden i stället för att byta val i listan
+    if (tag === "SELECT" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) { ev.preventDefault(); document.activeElement.blur(); flytta(ev.key === "ArrowLeft" ? -1 : 1); return; }
     if (["INPUT", "SELECT", "TEXTAREA"].includes(tag)) return;
     if (ev.key === "ArrowLeft") { ev.preventDefault(); flytta(-1); }
     else if (ev.key === "ArrowRight") { ev.preventDefault(); flytta(1); }
   });
+  document.addEventListener("change", ev => { if (lage === "p" && ev.target.tagName === "SELECT") setTimeout(() => { if (document.activeElement === ev.target) ev.target.blur(); }, 0); });
   // 2,5 km bara upp till MAX_KM_25: valen som inte gar ihop gras ut (och ett omojligt sparat val rattas)
   const sparrUppl = () => {
     const fin = $("pUppl").value === "1", stor = $("pStorlek").value === "sv" || +$("pStorlek").value > MAX_KM_25;
