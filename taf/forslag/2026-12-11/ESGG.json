@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESGG 110500Z 1106/1115 VRB03KT CAVOK BECMG 1110/1112 34006KT 9999 BKN015 TEMPO 1111/1115 BKN010",
+ "motivering": "Landvetter har CAVOK, svag vind och –5 °C, i linje med ensemblen som håller det klart och nästan stilla till omkring 10Z. Därefter vrider vinden mot nordnordväst 5–6 KT och ensemblen för in 7–8 oktas låga moln 12–14Z med medianbas runt 1500 ft (75 % under 1500 ft kl 12Z, ca 30 % under 1000 ft i grannrutorna). Molnen kommer troligen som stratocumulus från Vänernområdet i den nordliga vinden. Modellen var för tidig med molnen vid Såtenäs i morse och är 1–2 grader för varm, så tidpunkten är osäker. Taktiskt skriver jag BKN015 i BECMG – det ligger i samma AMD-intervall som CAVOK/högre baser, så ingen AMD krävs om molnen uteblir – och TEMPO BKN010 för de lägre baserna, så att 1000–1400 ft täcks. Ensemblen har ingen nederbörd och ingen dimma, och jag har inte lagt till någon. Största osäkerheten är om molnbasen går under 1000 ft i en eventuell sjöeffektstrimma."
+}

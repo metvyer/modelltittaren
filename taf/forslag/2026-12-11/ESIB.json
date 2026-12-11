@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESIB 110500Z 1106/1115 VRB03KT 9999 FEW020 BECMG 1108/1110 01010KT TEMPO 1108/1115 BKN010 PROB30 TEMPO 1110/1115 3000 -SHSN BKN010",
+ "motivering": "Ensemblen vrider vinden till nordnordost–nord 10–12 KT under förmiddagen när lågtrycket drar bort österut och trycket stiger, och den har 6–8 oktas låga moln med bas 1200–1500 ft redan 07–09Z. Modellen stämmer dåligt med nuläget: Såtenäs har stiltje, NCD och –6 °C, medan modellen har –1,5 °C, 7 KT och moln – den underskattar markinversionen och lägger molnen för tidigt. Satelliten visar klart över västra Vänerområdet, men med nordlig vind över den öppna och betydligt varmare Vänern (Naven –0,4 °C mot –6 på land) ligger Såtenäs i lä av sjön, och sjöeffektmoln och enstaka snöbyar är en verklig risk från förmiddagen. Jag har därför skrivit grundläget utan tak och lagt molnen som TEMPO BKN010 i stället för modellens 1300 ft, så att hela intervallet 1000–1400 ft ryms utan AMD. Snöbyarna ligger som PROB30 med 3000 m, nedre gränsen för det sikt­intervall jag tror på. Vinden har jag tagit ned till 10 KT eftersom modellen överdriver omblandningen; byarna på 25 KT i ensemblen tror jag inte når fram över inversionen och de saknar betydelse för AMD vid medelvind under 15 KT. Största osäkerheten är om sjöeffekten alls tar sig in över land och hur låg basen blir i den."
+}
