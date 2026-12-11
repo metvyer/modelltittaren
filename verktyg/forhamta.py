@@ -41,6 +41,21 @@ PUNKTER = [
 # vanligt enpunktssvar per ort (dela_par), sa sidan laser det som forut. Kalmar kom med "gratis" (par med Visby).
 # 22/11 (Jakob): Kalmar ut, Karlsborg ESIA in. Paren omgjorda (avstandet spelar ingen roll for kostnaden).
 PAR = [("ESDF", "ESMS"), ("ESIB", "ESIA"), ("ESPA", "ESPE"), ("ESCM", "ESSA"), ("ESSV", "ESCF"), ("ESGG", "ESMV")]
+# 11/12 (Jakob "Kor") - GITTER: varje par hamtas som ett helt gitter (rader x kolumner med jamna steg) som gar exakt
+# genom bada flygplatserna. Matt 11/12: 198 punkter tar lika lang tid i thredds som 9 (ca 55 s per bit) - kostnaden
+# sitter i uppackningen av faltet, inte i antalet punkter. Gittren ar valda (ILP) sa att alla Jakobs 43 onskepunkter
+# (bilderna Punkter.png + 8 nya 11/12) har en gitterpunkt inom 20 km. Flygplatserna sparas som forut (grenen data ->
+# github.io); ovriga gitterpunkter (ca 650, ca 200 MB) laggs i GITTER_UT och laddas upp till R2 (thg/<DTG>/), sidan
+# laser dem via mellanservern. (par, rader iy, kolumner ix) i MEPS-rutnatet.
+GITTER = [
+    (('ESDF', 'ESMS'), [171, 187, 203, 219, 235, 251, 267, 283], [287, 311, 335, 359, 383, 407, 431, 455, 479, 503, 527, 551]),
+    (('ESCF', 'ESPA'), [315, 340, 365, 390, 415, 440, 465, 490, 515, 540, 565, 590, 615, 640, 665, 690, 715, 740], [436, 453, 470, 487, 504, 521, 538, 555, 572, 589, 606]),
+    (('ESIB', 'ESSA'), [317, 372, 427, 482, 537, 592, 647], [371, 388, 405, 422, 439, 456, 473, 490, 507, 524]),
+    (('ESPE', 'ESGG'), [145, 168, 191, 214, 237, 260, 283, 306, 329, 352, 375, 398, 421, 444, 467, 490, 513, 536, 559, 582, 605, 628, 651, 674, 697, 720], [359, 412, 465, 518, 571, 624]),
+    (('ESCM', 'ESMV'), [265, 324, 383], [324, 403, 482]),
+    (('ESSV', 'ESIA'), [248, 266, 284, 302, 320, 338, 356, 374, 392, 410], [348, 361, 374, 387, 400, 413, 426, 439, 452, 465, 478, 491, 504]),
+]
+GITTER_UT = os.environ.get("GITTER_UT", "gitterut")
 # Molnen och vinden pa modellnivaer hamtas upp till TOPP_FL (det tunga). Tryckytor och
 # isbildning hamtas hela vagen (litet). Valjer man hogre topp pa sidan hamtar den sjalv resten.
 TOPP_FL = 450   # 18/11: tillbaka till FL450 (FL200 sparade lite tid)
@@ -219,6 +234,135 @@ def dela_par(txt, j, i, ny, nx):
     return "\n".join(ut)
 
 
+def dela_alla(txt, pos, ny, nx):
+    """11/12: som dela_par men for ALLA punkter i ett genomlopp (ett gitter-svar kan vara 6 MB och 200 punkter -
+    dela_par en gang per punkt vore 200 genomlopp). pos = [(j, i)] i rutan. Ger en text per punkt, exakt som dela_par."""
+    if ny == 1 and nx == 1:
+        return [txt]
+    np_ = len(pos)
+    ut = [[] for _ in range(np_)]
+    per_rad = {}
+    for k, (j, i) in enumerate(pos):
+        per_rad.setdefault(j, []).append((k, i))
+    akt, start = None, False
+    for rad in txt.split("\n"):
+        if not start:
+            if rad.startswith("----------"):
+                start = True
+            else:
+                rad = re.sub(r"\[y = \d+\]", "[y = 1]", re.sub(r"\[x = \d+\]", "[x = 1]", rad))
+            for u in ut: u.append(rad)
+            continue
+        r = rad.rstrip("\r")
+        m = _HUV.match(r.strip())
+        if m:
+            namn, dims = m.group(1), re.findall(r"\d+", m.group(2))
+            if namn.endswith(".y") and dims == [str(ny)]: akt = ("y", None); r = namn + "[1]"
+            elif namn.endswith(".x") and dims == [str(nx)]: akt = ("x", None); r = namn + "[1]"
+            elif len(dims) >= 2 and dims[-2:] == [str(ny), str(nx)]:
+                akt = ("falt", len(dims)); dims[-2:] = ["1", "1"]
+                r = namn + "".join(f"[{d}]" for d in dims)
+            else: akt = None
+            for u in ut: u.append(r)
+            continue
+        if not r.strip() or akt is None:
+            for u in ut: u.append(r)
+            continue
+        if akt[0] in ("y", "x"):
+            v = [x.strip() for x in r.split(",")]
+            for k, (j, i) in enumerate(pos): ut[k].append(v[j if akt[0] == "y" else i])
+            continue
+        p = r.index(","); pre = r[:p]
+        b = pre.rindex("["); jj = int(pre[b + 1:-1])
+        mott = per_rad.get(jj)
+        if not mott:
+            continue
+        v = r[p + 1:].split(",")
+        pre0 = pre[:b] + "[0]"
+        for k, i in mott:
+            ut[k].append(pre0 + ", " + v[i].strip())
+    return ["\n".join(u) for u in ut]
+
+
+def gitter_yx(g):
+    """("[y0:sy:y1][x0:sx:x1]", [(iy, ix)], [(j, i)], ny, nx) for ett gitter (par, rader, kol)."""
+    _, rad, kol = g
+    dim = lambda v: f"[{v[0]}]" if len(v) == 1 else f"[{v[0]}:{v[1] - v[0]}:{v[-1]}]"
+    rr = [(y, x) for y in rad for x in kol]
+    pos = [(rad.index(y), kol.index(x)) for y, x in rr]
+    return dim(rad) + dim(kol), rr, pos, len(rad), len(kol)
+
+
+def hamta_gitter_delad(url, pos, ny, nx, namn):
+    """Som hamta_delad men med dela_alla."""
+    for f in range(3):
+        st, txt = hamta(url, tidsgrans=600)
+        if st != 200:
+            print(f"  {namn}: svar {st}", flush=True)
+            return None
+        try:
+            return dela_alla(txt, pos, ny, nx)
+        except (IndexError, ValueError) as e:
+            print(f"  {namn}: trasigt svar ({e}) - forsok {f + 1}/3, vantar 20 s", flush=True)
+            time.sleep(20)
+    return None
+
+
+def gitter_varv1(dtg, nt, g):
+    """Fasta data + varv 1 for ett helt gitter. {(iy, ix): {"static", "bitar"}} eller None."""
+    yx, rr, pos, ny, nx = gitter_yx(g)
+    stat = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx +
+                                                              ",surface_geopotential[0][0]" + yx), pos, ny, nx, "fasta data")
+    if not stat:
+        return None
+    ks = min(lagsta_niva(s_) for s_ in stat)
+    ut = {r: {"static": s_, "bitar": []} for r, s_ in zip(rr, stat)}
+    for a in range(0, nt, BIT):
+        b = min(a + BIT - 1, nt - 1)
+        tt, t3 = f"[{a}:{b}]", f"[{a}:{VIND_DT}:{b}]"
+        v = [n + tt + "[0]" + yx for n in YTA]
+        v.append("cloud_base_altitude" + tt + "[0]" + yx)
+        v.append("cloud_area_fraction_ml" + tt + f"[{ks}:{NIV - 1}]" + yx)
+        v.append("geopotential_pl" + tt + f"[0:{NTRYCK - 1}]" + yx)
+        v.append("icing_index" + tt + f"[0:{NIS - 1}]" + yx)
+        v += [n + t3 + f"[{ks}:{VIND_DK}:{NIV - 1}]" + yx for n in ("x_wind_ml", "y_wind_ml")]
+        v += [n + t3 + f"[0:{NTRYCK - 1}]" + yx for n in ("x_wind_pl", "y_wind_pl")]
+        etikett = ".".join(["s", "b", f"c{ks}-{NIV - 1}", f"g0-{NTRYCK - 1}", f"i0-{NIS - 1}", f"u{ks}-{NIV - 1}", f"v0-{NTRYCK - 1}"])
+        delar = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"+{a}..+{b}")
+        if delar is None:
+            return None
+        for r, d in zip(rr, delar):
+            ut[r]["bitar"].append([a, b, etikett, d])
+    return ut
+
+
+def gitter_tq(dtg, nt, g, ks):
+    """Varv 2 for ett helt gitter. {(iy, ix): [bitar]} eller None."""
+    yx, rr, pos, ny, nx = gitter_yx(g)
+    ut = {r: [] for r in rr}
+    for a, b, st in TQ_DELAR:
+        b = min(b, nt - 1)
+        if a > b:
+            continue
+        tt = f"[{a}:{b}]" if st == 1 else f"[{a}:{st}:{b}]"
+        v = [n + tt + f"[{ks}:{NIV - 1}]" + yx for n in TQ_VAR]
+        etikett = f"T{ks}-{NIV - 1}" + ("" if st == 1 else f".x{st}")
+        delar = hamta_gitter_delad(BAS + FIL(dtg) + ".ascii?" + enc(",".join(v)), pos, ny, nx, f"T+q +{a}..+{b}")
+        if delar is None:
+            return None
+        for r, d in zip(rr, delar):
+            ut[r].append([a, b, etikett, d])
+    return ut
+
+
+def latlon_ruta(iy, ix):
+    """Rutans mitt i lat/lon (omvand till ruta())."""
+    x = ix * LCC["dx"] + LCC["x0"]; y = LCC["rho0"] - (iy * LCC["dx"] + LCC["y0"])
+    rho = math.hypot(x, y) * (1 if LCC["n"] > 0 else -1); th = math.atan2(x, y)
+    lat = 2 * math.atan((LCC["RF"] / rho) ** (1 / LCC["n"])) - math.pi / 2
+    return round(lat / _rad, 4), round(th / LCC["n"] / _rad + 15, 4)
+
+
 def punkt(dtg, nt, iy, ix):
     """Fasta data + alla bitar for en punkt. None om nagot misslyckas."""
     yx = f"[{iy}][{ix}]"
@@ -361,30 +505,35 @@ def varv_tq(ut):
     dtg, nt = idx["dtg"], idx["nt"]
     print(f"Varv 2 (T + fukt): {dtg}, {len(idx['punkter'])} punkter", flush=True)
     t0, ok = time.time(), 0
-    for grp in grupper():   # 21/11: parvis
-        rr, paths, data = [], [], []
-        for namn, icao, lat, lon in grp:
-            r = ruta(lat, lon)
-            fil = idx["punkter"].get(f"{r[0]}:{r[1]}") if r else None
-            if not fil: continue
-            path = os.path.join(thdir, dtg, fil)
+    # 11/12: per gitter. Flygplatsfilerna ligger i th/<DTG>/, ovriga i GITTER_UT/<DTG>/ (bara om varv 1 kordes i samma jobb).
+    gny = os.path.join(GITTER_UT, dtg); gok = 0
+    for g in GITTER:
+        _, rr, _, _, _ = gitter_yx(g)
+        filer = {}
+        for r in rr:
+            k = f"{r[0]}:{r[1]}"
+            if k in idx["punkter"]: filer[r] = os.path.join(thdir, dtg, idx["punkter"][k])
+            elif os.path.exists(os.path.join(gny, f"{r[0]}_{r[1]}.json")): filer[r] = os.path.join(gny, f"{r[0]}_{r[1]}.json")
+        if not filer: continue
+        data = {}
+        for r, path in filer.items():
             with open(path, encoding="utf-8") as f:
-                d = json.load(f)
-            if any(str(b[2]).startswith("T") for b in d["bitar"]):
-                ok += 1; continue
-            rr.append(r); paths.append(path); data.append(d)
-        if not rr: continue
+                data[r] = json.load(f)
+        if all(any(str(b[2]).startswith("T") for b in d["bitar"]) for d in data.values()):
+            ok += sum(1 for r in filer if f"{r[0]}:{r[1]}" in idx["punkter"]); continue
         t1 = time.time()
-        ks = min(lagsta_niva(d["static"]) for d in data)
-        tq = par_tq(dtg, nt, rr, ks)
+        ks = min(lagsta_niva(d["static"]) for d in data.values())
+        tq = gitter_tq(dtg, nt, g, ks)
         if not tq:
-            print(f"{'+'.join(p[1] for p in grp)}: T+q misslyckades", flush=True); continue
-        for d, path, bt in zip(data, paths, tq):
-            d["bitar"] += bt
+            print(f"{'+'.join(g[0])}: T+q misslyckades", flush=True); continue
+        for r, path in filer.items():
+            d = data[r]; d["bitar"] = [b for b in d["bitar"] if not str(b[2]).startswith("T")] + tq[r]
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
-            ok += 1
-        print(f"{'+'.join(p[1] for p in grp)}: T+q {time.time() - t1:.0f} s", flush=True)
+            if f"{r[0]}:{r[1]}" in idx["punkter"]: ok += 1
+            else: gok += 1
+        print(f"{'+'.join(g[0])}: T+q {len(filer)} punkter, {time.time() - t1:.0f} s", flush=True)
+    idx["gitterTq"] = gok > 0 and gok >= len(idx.get("gitter", []))
     if ok == 0:
         print("Varv 2: ingen punkt fick T+q."); return 0
     idx["tq"] = ok == len(idx["punkter"])          # alla klara -> inte igen; annars forsoker nasta korning av skriptet
@@ -1327,26 +1476,33 @@ def main():
     ny = os.path.join(thdir, dtg)
     os.makedirs(ny, exist_ok=True)
     punkter, t0 = {}, time.time()
-    for grp in grupper():   # 21/11: tva orter per fraga
+    # 11/12: ett helt gitter per flygplatspar (GITTER). Flygplatserna -> th/<DTG>/ (grenen data), ovriga -> GITTER_UT/<DTG>/ (R2)
+    flyg = {}
+    for namn, icao, lat, lon in PUNKTER:
+        r = ruta(lat, lon)
+        if r: flyg[r] = icao
+    gny = os.path.join(GITTER_UT, dtg)
+    shutil.rmtree(GITTER_UT, ignore_errors=True); os.makedirs(gny, exist_ok=True)
+    gitter = []
+    for g in GITTER:
         t1 = time.time()
-        rr, stats = [], []
-        for namn, icao, lat, lon in grp:
-            r = ruta(lat, lon)
-            s_ = stat_punkt(dtg, *r) if r else None
-            if s_: rr.append(r); stats.append(s_)
-            else: print(f"{icao}: fasta data saknas", flush=True)
-        if not rr: continue
-        ks = min(lagsta_niva(s_) for s_ in stats)   # molnen och vinden fran denna niva och nedat (lagsta av de tva)
-        bt = par_bitar(dtg, nt, rr, ks)
-        if not bt:
-            print(f"{'+'.join(p[1] for p in grp)}: misslyckades", flush=True)
+        res = gitter_varv1(dtg, nt, g)
+        if not res:
+            print(f"{'+'.join(g[0])}: gittret misslyckades", flush=True)
             continue
-        for (iy, ix), s_, b_ in zip(rr, stats, bt):
+        for (iy, ix), d in res.items():
             fil = f"{iy}_{ix}.json"
-            with open(os.path.join(ny, fil), "w", encoding="utf-8") as f:
-                json.dump({"static": s_, "bitar": b_}, f, ensure_ascii=False, separators=(",", ":"))
-            punkter[f"{iy}:{ix}"] = fil
-        print(f"{'+'.join(p[1] for p in grp)}: {time.time() - t1:.0f} s", flush=True)
+            if (iy, ix) in flyg:
+                with open(os.path.join(ny, fil), "w", encoding="utf-8") as f:
+                    json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+                punkter[f"{iy}:{ix}"] = fil
+            else:
+                with open(os.path.join(gny, fil), "w", encoding="utf-8") as f:
+                    json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+                gitter.append([iy, ix, *latlon_ruta(iy, ix)])
+        print(f"{'+'.join(g[0])}: {len(res)} punkter, {time.time() - t1:.0f} s", flush=True)
+    saknas = [icao for r, icao in flyg.items() if f"{r[0]}:{r[1]}" not in punkter]
+    if saknas: print("Flygplatser utanfor gittren/misslyckade:", saknas, flush=True)
     if not punkter:
         print("Inga punkter kunde hamtas - behaller den gamla korningen.")
         shutil.rmtree(ny, ignore_errors=True)
@@ -1357,9 +1513,10 @@ def main():
         if os.path.isdir(p) and namn != dtg:
             shutil.rmtree(p, ignore_errors=True)
     idx = {"dtg": dtg, "nt": nt, "klar": True, "topp": TOPP_FL, "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "punkter": punkter, "tq": False}
+           "punkter": punkter, "tq": False, "gitter": gitter, "gitterTq": False}
     with open(idxfil, "w", encoding="utf-8") as f:
         json.dump(idx, f, ensure_ascii=False, indent=1)
+    print(f"Gitter: {len(gitter)} punkter till R2 ({GITTER_UT}/{dtg})", flush=True)
     print(f"Klart: {len(punkter)} punkter pa {time.time() - t0:.0f} s, {STAT['anrop']} anrop, {STAT['byte'] / 1e6:.1f} MB")
     # logg over forhamtningarna (visas pa statistik.html)
     sfil = os.path.join(ut, "statistik.json")

@@ -1224,6 +1224,7 @@ pre.taf[hidden] { display: none; }
   <dt>Körning</dt><dd id="iKorning">–</dd>
   <dt>Modellruta</dt><dd id="iRuta">–</dd>
   <dt>Status</dt><dd id="iStatus">Välj punkt och tryck Hämta, eller klicka på kartan.</dd>
+  <dt id="gitterNotDt" hidden>Punkt</dt><dd id="gitterNot" hidden></dd>
 </dl>
 
 <div class="forlopp" id="forlopp" hidden>
@@ -1900,12 +1901,36 @@ async function forhamtatIndex() {
   try { const r = await fetch("forhamtat/th/index.json", { cache: "no-store" }); if (r.ok) idx = await r.json(); } catch (e) {}
   FORH = { t: Date.now(), idx }; return idx;
 }
+// 11/12 (Jakob "Kör"): GITTER - förhämtningen hämtar hela gitter genom flygplatsparen (ca 650 punkter, idx.gitter =
+// [[iy, ix, lat, lon]]). De ligger i R2 (via mellanservern), flygplatserna som förut på github.io. En vald plats som
+// inte är förhämtad flyttas till närmaste gitterpunkt inom GITTER_MAX rutor (8 = 20 km) - då slipper man vänta på
+// thredds. Knappen "Exakt punkt" i statusraden hämtar den exakta platsen i stället (THEX).
+const GITTER_MAX = 8, GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
+let THEX = null;   // {lat, lon}: nästa hämtning ska inte flyttas till gittret
+function gitterHar(idx, iy, ix) {
+  if (!idx || !idx.gitter) return false;
+  if (!idx._gset) idx._gset = new Set(idx.gitter.map(g => g[0] + ":" + g[1]));
+  return idx._gset.has(iy + ":" + ix);
+}
+function gitterNarmast(idx, r) {
+  let bast = null, bd = Infinity;
+  for (const g of (idx && idx.gitter) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
+  return bast && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5 } : null;
+}
+function gitterVisa(g) {
+  const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
+  dd.hidden = dt.hidden = !g; dd.textContent = ""; if (!g) return;
+  dd.append("Visar närmaste förhämtade gitterpunkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
+  const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
+  b.title = "Hämtar platsen du valde från met.no (tar längre tid)."; b.addEventListener("click", () => { THEX = { lat: g.lat0, lon: g.lon0 }; hamtaAllt(); });
+  dd.append(b);
+}
 async function hamtaForhamtat() {
   const idx = await forhamtatIndex(); if (!idx || idx.dtg !== M.dtg || !idx.punkter) return false;
-  const fil = idx.punkter[M.iy + ":" + M.ix]; if (!fil) return false;
+  const fil = idx.punkter[M.iy + ":" + M.ix], gitt = !fil && gitterHar(idx, M.iy, M.ix); if (!fil && !gitt) return false;
   try {
-    status("Hämtar förberäknad data (GitHub) …");
-    const r = await fetch("forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) return false;
+    status(gitt ? "Hämtar förberäknad gitterpunkt (R2) …" : "Hämtar förberäknad data (GitHub) …");
+    const r = await fetch(gitt ? GITTER_URL + idx.dtg + "/" + M.iy + "_" + M.ix + ".json" : "forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) return false;
     const d = await r.json(), m = M, k = nyckel(); if (!d.static || !d.bitar) return false;
     if (d.bitar.some(x => String(x[2]).startsWith("T"))) lagra(k + "tq", "1");
     // NYTT 19/11 em: punkten finns redan (moln hamtade forut) -> lagg bara till T + q, rör inte resten
@@ -3317,6 +3342,17 @@ async function hamtaAllt() {
     }
     else { dtg = val; nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); }
     thDtg = dtg;
+    // 11/12: flytta till närmaste förhämtade gitterpunkt (om platsen inte redan finns förhämtad, i cachen eller lokalt)
+    let gFlytt = null;
+    if (THEX && Math.abs(THEX.lat - lat) < 1e-6 && Math.abs(THEX.lon - lon) < 1e-6) THEX = null;
+    else {
+      const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix;
+      if (idx && idx.dtg === dtg && idx.gitter && !(idx.punkter && idx.punkter[nk]) && !gitterHar(idx, r.iy, r.ix) && !lasa("mt:" + dtg + ":" + nk + ":har")
+          && !(REGP.dtg === dtg && REGP.set.has(nk))) {
+        gFlytt = gitterNarmast(idx, r);
+        if (gFlytt) { r.iy = gFlytt.iy; r.ix = gFlytt.ix; gFlytt.lat0 = lat; gFlytt.lon0 = lon; }
+      }
+    }
     if (!M || M.dtg !== dtg || M.iy !== r.iy || M.ix !== r.ix || M.nt !== nt) {
       // 6/12 (Jakob): öppet skew-T från förra punkten tonas ner med "Laddar …" tills nya punkten finns - samma tid väljs sedan
       if (SKL.tid !== null) skewLaddar(SKL.tid); else if (M && M.stat && skewT !== null && !$("skewRuta").hidden) skewLaddar(M.tid[skewT] * 1000);
@@ -3324,9 +3360,10 @@ async function hamtaAllt() {
     let franGH = false; const hadeLokalt = !!M.stat;
     if (!M.stat) franGH = await hamtaForhamtat();
     if (franGH) thData = true;
-    else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.tq && idx.dtg === M.dtg) await hamtaForhamtat(); }   // T + q har kommit sedan sist
+    else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.dtg === M.dtg && (idx.punkter[M.iy + ":" + M.ix] ? idx.tq : idx.gitterTq && gitterHar(idx, M.iy, M.ix))) await hamtaForhamtat(); }   // T + q har kommit sedan sist
     thOppning(r, dtg, hadeLokalt, franGH);   // 23/11: statistik - varifran tid-hojd-datat kom
-    M.lat = lat; M.lon = lon; M.ny = ny; M.vald = val !== "senaste";
+    M.lat = gFlytt ? gFlytt.lat : lat; M.lon = gFlytt ? gFlytt.lon : lon; M.ny = ny; M.vald = val !== "senaste";
+    gitterVisa(gFlytt);
     // 10/12 (Jakob "Kör"): parhäst - en ort från parhastar.json (eller standardortens par) följer med i samma anrop
     PARH.p = null; try { PARH.p = await parValj(dtg, r); } catch (e) { PARH.p = null; }
     if (PARH.p && !(await THDB.get(PARH.p.k + "static")) && M.stat) { const ok = await parStatik(dtg, null); if (!ok) PARH.p = null; }
@@ -3401,7 +3438,7 @@ async function hamtaAllt() {
     if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
     if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /Klart/.test(e.textContent)) e.textContent += " " + pt; }, 0); }
-    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från GitHub (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
+    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (gFlytt || (FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix)) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
@@ -3471,7 +3508,7 @@ async function parValj(dtg, rEgen) {
   kand.push(...(await parhLista()));
   for (const c of kand) { const r = ruta(c.lat, c.lon); if (!r || (r.iy === rEgen.iy && r.ix === rEgen.ix)) continue;
     const k = "mt:" + dtg + ":" + r.iy + ":" + r.ix + ":", nk = r.iy + ":" + r.ix;
-    if (idx && idx.dtg === dtg && idx.punkter && idx.punkter[nk]) continue;   // förhämtad
+    if (idx && idx.dtg === dtg && ((idx.punkter && idx.punkter[nk]) || gitterHar(idx, r.iy, r.ix))) continue;   // förhämtad (11/12: även gittret)
     if (typeof REGP !== "undefined" && REGP.dtg === dtg && REGP.set && REGP.set.has(nk)) continue;   // i mellanserverns cache
     if (lasa(k + "parth")) continue;   // redan fått tid-höjd som parhäst
     return { namn: c.namn, r, k, n: 0 }; }

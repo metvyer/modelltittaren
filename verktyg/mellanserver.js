@@ -1119,16 +1119,18 @@ export default {
       return new Response(svar.body, { headers: h });
     }
 
+    // 11/12 (Jakob "Kor"): thg/<DTG>/<iy>_<ix>.json = forhamtade gitterpunkter (tid-hojd). Skrivs over med T + q i varv 2
+    // -> ingen Cloudflare-cache (behandlas som index).
     // 11/12 (felrapport 7): kluster/<set>[_m|_g]_<nr>[.<tagg>].bin.gz - mönster/gradient-filerna (_m/_g) nekades förut av regexen,
     // så kartan behöll tryckmetodens isobarer när man bytte metod.
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+(?:_[mg])?_\d{1,2}(?:\.\d{14})?\.bin\.gz)|lagvader\/(?:index\.json|\d{8}T\d{2}Z_\d{4}\.bin\.gz)|sst\/(?:index\.json|\d{8}T\d{4}Z\.bin\.gz)|sat\/(?:index\.json|\d{8}T\d{4}Z\/[a-z0-9]{2,8}\.bin\.gz)|fjall\/(?:index\.json|\d{8}T\d{2}Z\/[yh]_[a-z]{3,6}(?:_\d{1,2})?\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[A-Za-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|thg\/\d{8}T\d{2}Z\/\d{1,4}_\d{1,4}\.json|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+(?:_[mg])?_\d{1,2}(?:\.\d{14})?\.bin\.gz)|lagvader\/(?:index\.json|\d{8}T\d{2}Z_\d{4}\.bin\.gz)|sst\/(?:index\.json|\d{8}T\d{4}Z\.bin\.gz)|sat\/(?:index\.json|\d{8}T\d{4}Z\/[a-z0-9]{2,8}\.bin\.gz)|fjall\/(?:index\.json|\d{8}T\d{2}Z\/[yh]_[a-z]{3,6}(?:_\d{1,2})?\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[A-Za-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
-      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/") || r2m[1].startsWith("fall/") || r2m[1].startsWith("lagvader/") || r2m[1] === "fjall/index.json" || r2m[1] === "sat/index.json" || r2m[1] === "sst/index.json"   /* 2/12: sparade fall fylls på under dagen */   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
+      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/") || r2m[1].startsWith("thg/") || r2m[1].startsWith("fall/") || r2m[1].startsWith("lagvader/") || r2m[1] === "fjall/index.json" || r2m[1] === "sat/index.json" || r2m[1] === "sst/index.json"   /* 2/12: sparade fall fylls på under dagen */   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
       let svar = idx ? null : await caches.default.match(ck);
       if (!svar) {
         const o = await env.R2.get(r2m[1]); if (!o) return new Response("Finns inte", { status: 404, headers: cors });
