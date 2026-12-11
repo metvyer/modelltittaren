@@ -433,11 +433,22 @@ function fjSkikt(Fr, M) {
     else if (x < 1.7) h = rot(bb, true);
     else { if (!hopp) { const h1 = H[H.length - 1], F1 = q / Math.pow(h1, 1.5); hopp = { x, h2: h1 / 2 * (Math.sqrt(1 + 8 * F1 * F1) - 1) }; } h = hopp.h2; }
     xs.push(x); H.push(h); B.push(bb); }
-  return { xs, H, B, Mc, trans, q, hc, hopp };
+  return { xs, H, B, Mc, trans, q, hc, hopp, hk: trans && Fr < 1 ? fjHK(Fr, M) : null };
+}
+// 11/12 kväll: Houghton & Kasahara (1968) - slutläget när fjället är högre än den kritiska höjden och inflödet underkritiskt.
+// En uppdämningsvåg (bore) går uppströms; bakom den är skiktet djupare (hu) och långsammare (uu) så att flödet blir precis
+// kritiskt på krönet. Bore mellan (1, Fr) och (hu, uu): (Fr − c)² = hu(hu + 1)/2, massa ger uu. Krön: uu²/2 + hu = M + 1,5 (uu hu)^(2/3).
+// Ger { hu, uu, q = andelen som kommer över × Fr } eller q = 0 (helt blockerat).
+function fjHK(Fr, M) {
+  const f = hu => { const rel = Math.sqrt(hu * (hu + 1) / 2), c = Fr - rel, uu = c + rel / hu; return uu <= 0 ? null : { hu, uu, q: uu * hu, r: uu * uu / 2 + hu - (M + 1.5 * Math.pow(uu * hu, 2 / 3)) }; };
+  let lo = 1 + 1e-9, hi = 1 + 1e-9; const a = f(lo); if (!a || a.r >= 0) return { hu: 1, uu: Fr, q: Fr };
+  for (let k = 0; k < 400; k++) { hi += 0.01; const b = f(hi); if (!b) return { hu: hi, uu: 0, q: 0 }; if (b.r >= 0) break; lo = hi; }
+  for (let k = 0; k < 60; k++) { const m = (lo + hi) / 2, b = f(m); if (!b || b.r >= 0) hi = m; else lo = m; }
+  return f(lo) || { hu: lo, uu: 0, q: 0 };
 }
 // 3/12 kväll (Jakob "Kör"): TIDSBEROENDE grundvattenflöde i stället för bara jämviktslösningen. Finita volymer (HLL-flöde,
-// hydrostatisk rekonstruktion så att vila över berg är i balans), g = 1, ostört djup 1. Inflöde (vänster): genomströmning q = Fr
-// fast (vid överkritiskt inflöde även djupet), utflöde fritt. Ändras reglagen fortsätter beräkningen från nuvarande läge:
+// hydrostatisk rekonstruktion så att vila över berg är i balans), g = 1, ostört djup 1. Inflöde (vänster): genomsläpplig rand
+// (11/12, se fjSimL; vid överkritiskt inflöde fast djup och genomströmning), utflöde fritt. Ändras reglagen fortsätter beräkningen från nuvarande läge:
 // uppdämningen vandrar uppströms, fallvind och hopp byggs upp, och i energidiagrammet lämnar punkten kurvan (lokal
 // genomströmning ≠ uppströms) och går tillbaka när flödet blivit stabilt. Tiden är dimensionslös och uppsnabbad.
 const FJS = { x0: -8, x1: 10, dx: 0.05, vx0: -6, vx1: 5, kor: false, paus: false, fg: "fart", ex: "E", t: 0, spar: [] };
@@ -455,10 +466,15 @@ function fjSimL(h, q, dh, dq) {
   const n = FJS.N, b = FJS.b, Fr = FJS.Fr, G = 2, m = n + 2 * G;
   // utökade fält med två spökceller i varje ände: inflöde vänster (fast genomströmning), fritt utflöde höger
   const H = new Float64Array(m), E = new Float64Array(m), U = new Float64Array(m);
-  const hin = Fr < 1 ? h[0] : 1;
+  // 11/12 kväll (Jakob "Kör"): GENOMSLÄPPLIG inflödesrand vid underkritiskt inflöde. Förut hölls genomströmningen q = Fr fast;
+  // när uppdämningen (boren) nådde randen tvingades hela flödet över fjället och slutläget blev fel (för djupt uppströms,
+  // för stark fallvind, aldrig blockering). Nu: inkommande Riemann-invariant u + 2c = Fr + 2 från det ostörda läget långt
+  // uppströms, utgående u − 2c från första cellen. Boren lämnar området och slutläget blir Houghton & Kasaharas.
+  let hin = 1, qin = Fr;
+  if (Fr < 1) { const Rp = Fr + 2, Rm = q[0] / Math.max(h[0], 1e-6) - 2 * Math.sqrt(Math.max(h[0], 1e-6)), c = Math.max(0.05, (Rp - Rm) / 4), u = (Rp + Rm) / 2; hin = c * c; qin = u * hin; }
   for (let j = 0; j < m; j++) { const i = j - G;
     let hh, qq, bb;
-    if (i < 0) { hh = hin; qq = Fr; bb = b[0]; } else if (i >= n) { hh = h[n - 1]; qq = q[n - 1]; bb = b[n - 1]; } else { hh = h[i]; qq = q[i]; bb = b[i]; }
+    if (i < 0) { hh = hin; qq = qin; bb = b[0]; } else if (i >= n) { hh = h[n - 1]; qq = q[n - 1]; bb = b[n - 1]; } else { hh = h[i]; qq = q[i]; bb = b[i]; }
     H[j] = hh; E[j] = hh + bb; U[j] = qq / Math.max(hh, 1e-6); }
   const lim = (a_, c) => { const t = 1.3; if (a_ * c <= 0) return 0; const s_ = Math.sign(a_); return s_ * Math.min(t * Math.abs(a_), t * Math.abs(c), 0.5 * Math.abs(a_ + c)); };
   // kantvärden per cell: L = vänsterkant (i−½+), R = högerkant (i+½−)
@@ -561,7 +577,10 @@ s += "<line x1='" + X(xp) + "' x2='" + X(xp) + "' y1='40' y2='" + (fg === "bada"
   if (S.trans) typ = "<b style='color:#dc2626'>Mot övergång – fallvind och hydrauliskt hopp.</b> Fjället är högre än den kritiska höjden (" + S.Mc.toFixed(2).replace(".", ",") + "). När flödet har stabiliserats är det kritiskt (Fr = 1) på toppen och överkritiskt nedför läsidan: skiktet blir allt tunnare och vinden allt starkare ända ner, sedan ett hydrauliskt hopp med kraftig turbulens. Uppströms dämmer luften upp – skiktet blir tjockare än den ostörda höjden (streckad linje) och uppdämningen vandrar uppströms." ;
   else if (Fr < 1) typ = "<b>Underkritiskt (Fr &lt; 1).</b> Skiktet tunnas över toppen och vinden är starkast just där; på läsidan tjocknar skiktet igen och vinden avtar. Höj fjället eller sänk Fr tills det slår över.";
   else typ = "<b>Överkritiskt (Fr &gt; 1).</b> Skiktet tjocknar över toppen och vinden är svagast där; den tar fart igen på läsidan.";
-  $("fjLaraFig").innerHTML = s + "<div style='font-size:13px;margin-top:4px'>" + typ + " Störst vind just nu: " + uMax.toFixed(1).replace(".", ",") + " × uppströms.</div>";
+  // 11/12 kväll: hur mycket av det ostörda flödet som kommer över krönet (resten däms upp uppströms), och vad teorin ger till slut
+  const pc = v => Math.round(Math.max(0, v) * 100) + " %";
+  const over = Fr < 1 ? " <b>Över fjället just nu: " + pc(qk / Fr) + " av det ostörda flödet</b>" + (S.hk ? " (teorins slutläge, Houghton &amp; Kasahara: " + (S.hk.q <= 0 ? "helt blockerat" : pc(S.hk.q / Fr) + ", uppströmsdjup " + S.hk.hu.toFixed(2).replace(".", ",")) + "). Resten däms upp – uppdämningsvågen vandrar uppströms ut ur bilden." : ".") : "";
+  $("fjLaraFig").innerHTML = s + "<div style='font-size:13px;margin-top:4px'>" + typ + " Störst vind just nu: " + uMax.toFixed(1).replace(".", ",") + " × uppströms." + over + "</div>";
   fjLaraEnergi(Fr, ip, stabil, qk);
 }
 // Specifika energikurvan för uppströms genomströmning q = Fr: E(h) = h + q²/(2h²). Punkten = lokalt läge (h, h + u²/2) med den
@@ -602,7 +621,7 @@ function fjLara() {
   const box = $("fjLara"); if (!box || box.dataset.klar) return; box.dataset.klar = "1";
   box.innerHTML = `
   <p><b>Vad styr?</b> Tre saker uppströms: hur hårt det blåser tvärs fjällen (<i>U</i>), hur stabil luften är (<i>N</i> – syns som hur tätt isentroperna ligger i tvärsnittet) och hur högt fjället reser sig över terrängen uppströms (<i>h</i>). De vägs ihop i <b>Froudetalet Fr = U/(N·h)</b>: vindens fart jämfört med hur fort en tyngdvåg kan gå i den stabila luften. <b>Utan stabilitet inget lågt Froudetal:</b> är luften omblandad (neutral) blir N = 0 och Fr går mot oändligheten – då finns ingen tyngdvåg som kan hålla emot och luften strömmar fritt över. Det är stabiliteten som gör det möjligt för Fr att bli lågt, så att luften kan dämmas upp, blockeras eller slå över i fallvind. Samma sak som när vatten rinner över en sten i en bäck – där lugnt, strömmande vatten kan slå över i forsande vatten och ett vattensprång.</p>
-  <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge. <b>Tänk dig figuren som vatten i en kanal</b> – den kalla luften under inversionen beter sig likadant, bara med svagare tyngdkraft (g′).</p>
+  <p><b>Prova själv.</b> Ett stabilt luftskikt under en inversion strömmar över ett fjäll. Dra i reglagen eller välj ett läge. Reglagets Froudetal är <i>skiktets</i>: vinden delad med farten hos en våg på inversionen, Fr = U/√(g′·H) där H är skiktets tjocklek – inte samma tal som lägesanalysens Fr = U/(N·h) ovan, som bygger på fjällets höjd och gäller luft som är stabil hela vägen upp. Fjällhöjden anges som andel av skiktets tjocklek. <b>Tänk dig figuren som vatten i en kanal</b> – den kalla luften under inversionen beter sig likadant, bara med svagare tyngdkraft (g′).</p>
   <p class="dim" style="font-size:13px"><b>Så tänker modellen i figuren:</b> luften ses som ett stort antal <b>lodräta kolumner</b> som färdas högerut. Varje kolumn <b>står kvar upprätt</b> hela vägen – den lutar inte och vrids inte. Inne i en kolumn går luften <b>lika fort på alla höjder</b>, från marken upp till inversionen. Det enda som ändras när kolumnen passerar fjället är <b>hur tjock den är</b> och <b>hur fort den rör sig högerut</b>. Därför räcker en färg per kolumn. Det hänger ihop: lika mycket luft ska passera varje punkt, så när kolumnen pressas ihop till ett tunnt skikt måste den gå fortare (tjocklek × fart = genomströmning). I verkligheten bromsar friktionen nära marken och vinden ändras med höjden – därför ser de riktiga tvärsnitten ovan mer komplicerade ut. Figuren visar mekanismen, inte hela verkligheten. Formlerna, energikurvan och den vågräta energilinjen beskriver dessutom ett <b>idealiserat stabilt flöde</b>; under omställningen (röd text i figuren) gäller de bara ungefär.</p>
   <p class="dim" style="font-size:13px"><b>Varifrån kommer energin?</b> Allt nedan gäller det <b>idealiserade fallet med stabilt flöde</b> – när omställningen är över och flödet ser likadant ut från minut till minut (grön text i figuren). Då är <b>den totala energin densamma i hela flödet</b>, uppströms, över krönet och nedströms (fram till ett hopp). För varje luftdel gäller: <b>fart²/2 + g′ · (takets höjd) = konstant</b>, där taket är skiktets överkant. Det är <i>takets</i> höjd som räknas, inte luftdelens egen. En luftdel nära marken har låg lägesenergi men mycket luft ovanför sig – högt tryck. Lyfts den av fjället samtidigt som kolumnen tunnas, minskar trycket ovanför den lika mycket som lägesenergin ökar. Lägesenergi och tryck byter med varandra, och summan blir densamma i hela kolumnen – därför går hela kolumnen lika fort, och därför är det bara taket som avgör. När luften ska över fjället måste energi gå över från en form till en annan, och det finns två fall:</p>
   <ul class="dim" style="font-size:13px;margin-top:0">
