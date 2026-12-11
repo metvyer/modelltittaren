@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESCM 110500Z 1106/1115 01013KT 9999 -SN BKN010 TEMPO 1106/1112 2500 -SN BKN007 PROB40 TEMPO 1111/1115 01017G27KT",
+ "motivering": "Ensemblen ger nordlig vind 12–17 kt, svag snö med hög sannolikhet (80–97 %) fram till 10–11Z och därefter avtagande, molnbas kring 1900–2300 ft och sikt 1500–2500 m. Mot observationerna är modellen tydligt för hög med molnbasen: METAR har legat på BKN009–013 hela natten och SMHI Uppsala anger bas 360 m, medan Arlanda ligger ännu lägre. Sikten är i stället för pessimistisk i modellen – METAR visar mest 9999 i -SN med kortare dippar till 2600–4900 m, vilket också VViS-stationerna runt Uppsala bekräftar (9–14 km, en station 2,8 km). Jag har därför sänkt taket till BKN010 som grundläge, taktiskt på nedre gränsen av intervallet 1000–1400 ft, och lagt snöbyarna som TEMPO 2500 m med BKN007 under förmiddagen när radarns snöband över Uppland ligger kvar. Efter lunch ökar vinden något och ensemblen ger 30–60 % för byar över 25 kt, därför PROB40 TEMPO med G27. Största osäkerheten är hur länge snöbandet ligger kvar och om taket sjunker under 1000 ft längre stunder, som det gjort på Arlanda."
+}

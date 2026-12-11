@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESSA 110500Z 1106/1115 36012KT 9999 -SN BKN008 TEMPO 1106/1111 2000 -SN TEMPO 1111/1115 BKN012 PROB40 TEMPO 1112/1115 01016G27KT",
+ "motivering": "Ensemblen har nordlig vind 12–15 kt, svag snö 50–60 % fram till ca 10Z och därefter under 25 %, molnbas 2100–2600 ft och sikt 2000–4000 m. Observationerna visar att modellen ligger omkring 1300 ft för högt med taket: METAR har haft BKN006–010 i tolv timmar (senast BKN008) och SMHI anger bas 240 m. Sikten har växlat mellan 9999 och 1300–4700 m i snön, och radarn visar ett snöband längs Upplandskusten och Stockholms skärgård som Arlanda ligger i kanten av. Grundläget blir därför BKN008 (intervallet 500–999 ft) med TEMPO 2000 m i snö under förmiddagen; jag tror inte på BKN006 som eget läge eftersom det ligger i samma intervall. När snön avtar efter 11Z kan taket lyfta till 1000–1400 ft och det läggs som TEMPO BKN012. Byarna ökar mot eftermiddagen (P≥25 kt 43–70 % 12–15Z), därför PROB40 TEMPO G27. Största osäkerheten är om snöbandet driver in över fältet med sikt under 1500 m, som i går kväll."
+}

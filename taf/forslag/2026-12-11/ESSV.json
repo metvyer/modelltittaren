@@ -1,0 +1,9 @@
+{
+ "icao": "ESSV",
+ "namn": "Visby",
+ "datum": "2026-12-11",
+ "utfardad": "110500Z",
+ "korning": "20261211T00Z",
+ "taf": "TAF ESSV 110500Z 1106/1115 34018G28KT 9999 BKN020 TEMPO 1106/1115 3000 -SHRASN BKN012 BECMG 1111/1113 35021G35KT PROB40 TEMPO 1112/1115 1500 SHSN BKN008",
+ "motivering": "Ensemblen ger frisk nordlig–nordnordvästlig vind 16–21 kt med byar 27–39 kt (sannolikhet för byar över 25 kt 90–100 %), molnbas 1700–2100 ft och tilltagande skurar av snöblandat regn mot eftermiddagen med sikt kring 2000–3000 m. Vindstyrkan stämmer bra mot METAR (33017KT) och SMHI Visby (9 m/s, by 13 m/s), medan Fårösund redan har byar på 18 m/s. Molnen har växlat mellan OVC008 och BKN023 under natten och radarn visar skurar kring Gotland, så modellens bas är rimlig men något hög i skurarna. Grundläget blir BKN020 med en lång TEMPO 3000 m -SHRASN BKN012 för skurarna, och vinden ökar till 21 kt med byar 35 kt efter 11Z. Eftersom ensemblen ger 40–67 % nederbörd och sikt under 3000 m runt 13–14Z läggs PROB40 TEMPO med måttliga snöbyar 1500 m och BKN008, så att en kraftigare by inte kräver ändring. Största osäkerheten är skurintensiteten och om nederbörden blir snö eller regn vid +1 °C."
+}
