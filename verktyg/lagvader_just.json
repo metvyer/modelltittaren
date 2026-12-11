@@ -1,85 +1,4 @@
 {
- "2026-12-10T18Z": [
-  {
-   "fran": "2026-12-10T18Z",
-   "till": "2026-12-11T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.5,
-     27.4
-    ],
-    [
-     66.0,
-     27.2
-    ],
-    [
-     66.6,
-     27.8
-    ],
-    [
-     66.7,
-     29.0
-    ],
-    [
-     66.4,
-     29.8
-    ],
-    [
-     65.6,
-     29.8
-    ],
-    [
-     65.3,
-     28.8
-    ]
-   ],
-   "motivering": "Stratus i sydostlig vind kring Kuusamo ligger kvar och modellen missar den (0 %): 16:50Z Kuusamo OVC007, oförändrat hela dagen; mörker (< 1200 ft). Rovaniemi har lättat (OVC016), Oulu CAVOK – utanför"
-  }
- ],
- "2026-12-10T20Z": [
-  {
-   "fran": "2026-12-10T20Z",
-   "till": "2026-12-11T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.6,
-     24.3
-    ],
-    [
-     66.3,
-     24.3
-    ],
-    [
-     66.9,
-     25.5
-    ],
-    [
-     66.9,
-     27.0
-    ],
-    [
-     66.4,
-     29.5
-    ],
-    [
-     65.7,
-     29.5
-    ],
-    [
-     65.9,
-     27.0
-    ],
-    [
-     65.6,
-     25.4
-    ]
-   ],
-   "motivering": "Stratus i sydostlig vind Kemi–Rovaniemi–Kuusamo ligger kvar sedan morgonen, modellen 0–20 %: 19:50Z Rovaniemi OVC006, Kuusamo BKN006, Kemi OVC007, Kittilä OVC008; mörker (< 1200 ft)"
-  }
- ],
- "2026-12-10T22Z": [],
  "2026-12-11T04Z": [
   {
    "fran": "2026-12-11T04Z",
@@ -257,16 +176,28 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     65.1,
-     21.2
+     64.5,
+     21.4
     ],
     [
-     65.5,
-     20.8
+     64.9,
+     19.8
     ],
     [
-     66.2,
-     21.5
+     65.4,
+     18.6
+    ],
+    [
+     65.9,
+     17.5
+    ],
+    [
+     66.4,
+     18.6
+    ],
+    [
+     66.5,
+     21.0
     ],
     [
      66.5,
@@ -281,11 +212,47 @@
      24.4
     ],
     [
-     65.4,
-     22.6
+     65.1,
+     22.0
     ]
    ],
-   "motivering": "Norrbottenskusten: stratusen på 600–900 ft ligger kvar i svag nordlig vind och blir lågväder i mörkret från ca 14Z (< 1200 ft); modellen har bara delvis med kusten – 09:20Z Luleå BKN007 (oförändrat sedan morgonen), Storön 590 ft, Överkalix 690 ft, Älvsbyn 890 ft, Lakaträsk 590 ft"
+   "motivering": "Stratus 400–900 ft över hela Norrbottens kustland och inland, oförändrad sedan morgonen i svag nordlig vind; mörker från ca 13Z (< 1200 ft), modellen 0–10 % utom vid Luleå – 11Z Arvidsjaur BKN007, Luleå BKN007, Vidsel 890 ft, Arjeplog 590 ft, Tjåkaape 390 ft, Lakaträsk 690 ft, Storön 690 ft, Pite-Rönnskär 620 ft, Skellefteå 490 ft/1200 m; rgb_fog visar platt lågt molnfält"
+  },
+  {
+   "fran": "2026-12-11T15Z",
+   "till": "2026-12-11T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.2,
+     17.2
+    ],
+    [
+     59.3,
+     18.4
+    ],
+    [
+     59.7,
+     19.0
+    ],
+    [
+     60.05,
+     18.8
+    ],
+    [
+     60.1,
+     17.6
+    ],
+    [
+     59.9,
+     16.9
+    ],
+    [
+     59.5,
+     16.9
+    ]
+   ],
+   "motivering": "Snöbyar i nordlig vind från havet ger molnbas 300–1000 ft och nedsatt sikt kring Stockholm–Uppsala, blir lågväder i mörkret från ca 15Z (< 1200 ft / 5000 m); modellen 1–20 % – 11Z Arlanda BKN010 3700 m -SN, Bromma 890 ft, Svanberga 300 ft, Uppsala 1180 ft/3000 m, Enköping 1180 ft"
   },
   {
    "fran": "2026-12-11T14Z",
@@ -301,36 +268,138 @@
      12.0
     ],
     [
-     58.1,
-     12.7
-    ],
-    [
-     58.15,
-     14.4
-    ],
-    [
      58.2,
-     15.4
+     12.8
+    ],
+    [
+     58.6,
+     14.0
+    ],
+    [
+     58.95,
+     14.3
+    ],
+    [
+     58.85,
+     16.4
+    ],
+    [
+     58.3,
+     16.4
     ],
     [
      57.6,
      15.5
     ],
     [
-     56.85,
-     15.0
+     56.75,
+     14.9
     ],
     [
-     56.8,
-     13.8
-    ],
-    [
-     57.1,
-     12.6
+     56.75,
+     13.6
     ]
    ],
-   "motivering": "Stratus 500–900 ft breder ut sig söderut över Västergötland och norra Småland i nordlig vind, modellen 0 % – 09:50Z Göteborg BKN006 (CAVOK kl 08), Jönköping BKN007, Säve OVC009, Växjö BKN009 (ny), Rångedala 330 ft, Hagshult 690 ft, Malexander 790 ft, Kettstaka 760 ft; blir lågväder i mörkret från ca 14Z (< 1200 ft)"
+   "motivering": "Stratus 550–1100 ft ligger kvar över Västergötland, Småland och södra Östergötland i nordlig vind, blir lågväder i mörkret från ca 14Z (< 1200 ft); modellen 0 % – 11Z Göteborg BKN009, Landvetter 690 ft, Jönköping BKN011, Tomtabacken 560 ft, Ljungby 560 ft, Kettstaka 820 ft, Gårdsjö 1080 ft, Kolmården 1080 ft"
   }
  ],
- "2026-12-11T10Z": []
+ "2026-12-11T10Z": [],
+ "2026-12-11T18Z": [
+  {
+   "fran": "2026-12-11T18Z",
+   "till": "2026-12-12T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.5,
+     21.4
+    ],
+    [
+     64.9,
+     19.8
+    ],
+    [
+     65.4,
+     18.6
+    ],
+    [
+     65.9,
+     17.5
+    ],
+    [
+     66.4,
+     18.6
+    ],
+    [
+     66.5,
+     21.0
+    ],
+    [
+     66.5,
+     23.0
+    ],
+    [
+     66.2,
+     24.2
+    ],
+    [
+     65.8,
+     24.4
+    ],
+    [
+     65.1,
+     22.0
+    ]
+   ],
+   "motivering": "Fortsättning: stratusen i Norrbotten (400–900 ft hela dagen) väntas ligga kvar; modellen har inlandet men missar kusten (Luleå 21 %)"
+  },
+  {
+   "fran": "2026-12-11T18Z",
+   "till": "2026-12-12T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.35,
+     12.0
+    ],
+    [
+     57.9,
+     12.0
+    ],
+    [
+     58.2,
+     12.8
+    ],
+    [
+     58.6,
+     14.0
+    ],
+    [
+     58.95,
+     14.3
+    ],
+    [
+     58.85,
+     16.4
+    ],
+    [
+     58.3,
+     16.4
+    ],
+    [
+     57.6,
+     15.5
+    ],
+    [
+     56.75,
+     14.9
+    ],
+    [
+     56.75,
+     13.6
+    ]
+   ],
+   "motivering": "Fortsättning: stratusen 550–1100 ft i södra Sverige har legat kvar sedan morgonen i nordlig vind; modellen 0 %"
+  }
+ ]
 }
