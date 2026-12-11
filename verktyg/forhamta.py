@@ -506,7 +506,7 @@ def varv_tq(ut):
     print(f"Varv 2 (T + fukt): {dtg}, {len(idx['punkter'])} punkter", flush=True)
     t0, ok = time.time(), 0
     # 11/12: per gitter. Flygplatsfilerna ligger i th/<DTG>/, ovriga i GITTER_UT/<DTG>/ (bara om varv 1 kordes i samma jobb).
-    gny = os.path.join(GITTER_UT, dtg); gok = 0
+    gny = os.path.join(GITTER_UT, dtg); gok = set(); fok = set()   # 11/12: mängder - en flygplats kan ligga i två gitter
     for g in GITTER:
         _, rr, _, _, _ = gitter_yx(g)
         filer = {}
@@ -520,7 +520,8 @@ def varv_tq(ut):
             with open(path, encoding="utf-8") as f:
                 data[r] = json.load(f)
         if all(any(str(b[2]).startswith("T") for b in d["bitar"]) for d in data.values()):
-            ok += sum(1 for r in filer if f"{r[0]}:{r[1]}" in idx["punkter"]); continue
+            fok |= {f"{r[0]}:{r[1]}" for r in filer if f"{r[0]}:{r[1]}" in idx["punkter"]}
+            gok |= {f"{r[0]}:{r[1]}" for r in filer if f"{r[0]}:{r[1]}" not in idx["punkter"]}; continue
         t1 = time.time()
         ks = min(lagsta_niva(d["static"]) for d in data.values())
         tq = gitter_tq(dtg, nt, g, ks)
@@ -530,10 +531,12 @@ def varv_tq(ut):
             d = data[r]; d["bitar"] = [b for b in d["bitar"] if not str(b[2]).startswith("T")] + tq[r]
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
-            if f"{r[0]}:{r[1]}" in idx["punkter"]: ok += 1
-            else: gok += 1
+            if f"{r[0]}:{r[1]}" in idx["punkter"]: fok.add(f"{r[0]}:{r[1]}")
+            else: gok.add(f"{r[0]}:{r[1]}")
         print(f"{'+'.join(g[0])}: T+q {len(filer)} punkter, {time.time() - t1:.0f} s", flush=True)
-    idx["gitterTq"] = gok > 0 and gok >= len(idx.get("gitter", []))
+    ok = len(fok)
+    if os.path.isdir(gny):   # gitterfilerna finns bara i jobbet som körde varv 1 - annars behålls flaggan
+        idx["gitterTq"] = len(gok) > 0 and all(f"{g[0]}:{g[1]}" in gok for g in idx.get("gitter", []))
     if ok == 0:
         print("Varv 2: ingen punkt fick T+q."); return 0
     idx["tq"] = ok == len(idx["punkter"])          # alla klara -> inte igen; annars forsoker nasta korning av skriptet
