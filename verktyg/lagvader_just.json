@@ -169,105 +169,97 @@
    "motivering": "Dagsljus 08–12Z: Jämtland har molnbas 600–1300 ft och god sikt – Östersund OVC006, Hallhåxåsen 1050 ft, Föllinge 1080 ft, Hunge 1180 ft, Krångede 1280 ft; modellen 0 %. Området kom från mörkergränserna i 07Z-obsen"
   }
  ],
- "2026-12-11T12Z": [
-  {
-   "fran": "2026-12-11T14Z",
-   "till": "2026-12-11T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.5,
-     21.4
-    ],
-    [
-     64.9,
-     19.8
-    ],
-    [
-     65.4,
-     18.6
-    ],
-    [
-     65.9,
-     17.5
-    ],
-    [
-     66.4,
-     18.6
-    ],
-    [
-     66.6,
-     21.0
-    ],
-    [
-     67.3,
-     22.8
-    ],
-    [
-     67.3,
-     23.9
-    ],
-    [
-     66.2,
-     24.2
-    ],
-    [
-     65.1,
-     22.0
-    ]
-   ],
-   "motivering": "Stratus ligger kvar i Norrbotten i mörkret (< 1200 ft), Luleå har klarnat men runt omkring är det mulet lågt – 13Z Arvidsjaur BKN007, Skellefteå 8/8 490 ft, Pite-Rönnskär 8/8 620 ft, Älvsbyn 8/8 890 ft, Rödkallen 8/8 750 ft, Överkalix 8/8 620 ft, Pajala 8/8 490 ft, Tjåkaape 8/8 390 ft. Tilläggen för Stockholm–Uppsala och Götaland borttagna – molnbasen har lyft (Landvetter BKN019, Jönköping BKN022, Skövde BKN019, Arlanda BKN031), blandade synopstationer får obs-rättningen avgöra"
-  }
- ],
  "2026-12-11T10Z": [],
  "2026-12-11T18Z": [
   {
    "fran": "2026-12-11T18Z",
    "till": "2026-12-12T00Z",
-   "typ": "lagg_till",
+   "typ": "ta_bort",
    "polygon": [
     [
-     64.5,
-     21.4
-    ],
-    [
-     64.9,
-     19.8
-    ],
-    [
      65.4,
-     18.6
+     21.3
     ],
     [
      65.9,
-     17.5
+     20.9
     ],
     [
-     66.4,
-     18.6
+     66.15,
+     21.6
     ],
     [
-     66.6,
-     21.0
+     66.5,
+     22.6
     ],
     [
-     67.3,
-     22.8
-    ],
-    [
-     67.3,
-     23.9
+     66.75,
+     23.6
     ],
     [
      66.2,
-     24.2
+     24.3
     ],
     [
-     65.1,
-     22.0
+     65.8,
+     24.4
+    ],
+    [
+     65.5,
+     23.3
+    ],
+    [
+     65.35,
+     22.6
     ]
    ],
-   "motivering": "Fortsättning: stratusen i Norrbotten (400–900 ft hela dagen, svag nordlig vind) väntas ligga kvar; modellen täcker bara delar. Götalandstillägget borttaget – molnbasen har lyft till 1600–2200 ft vid flygplatserna"
+   "motivering": "Fortsättning: kustlandet Luleå–Kalix–Haparanda har molnbas 3600–5100 ft och svag nordlig vind från ett område som också är högt (Överkalix, Ylinenjärvi, Pello) – ingen återkommande stratus väntas"
+  }
+ ],
+ "2026-12-11T16Z": [
+  {
+   "fran": "2026-12-11T16Z",
+   "till": "2026-12-11T18Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     65.4,
+     21.3
+    ],
+    [
+     65.9,
+     20.9
+    ],
+    [
+     66.15,
+     21.6
+    ],
+    [
+     66.5,
+     22.6
+    ],
+    [
+     66.75,
+     23.6
+    ],
+    [
+     66.2,
+     24.3
+    ],
+    [
+     65.8,
+     24.4
+    ],
+    [
+     65.5,
+     23.3
+    ],
+    [
+     65.35,
+     22.6
+    ]
+   ],
+   "motivering": "Stratusen runt Luleå–Kalix–Haparanda har lyft/spruckit upp (15Z Luleå BKN048, Storön 4900 ft, Älvsbyn 4700 ft, Överkalix 4300 ft, Ylinenjärvi 3600 ft, Haparanda 5100 ft, god sikt). Tillägget för Norrbotten borttaget – i inlandet (Kiruna, Gällivare, Pajala, Arjeplog, Tjåkaape) och vid Skellefteå (OVC006) har modellen redan lågväder"
   }
  ]
 }
