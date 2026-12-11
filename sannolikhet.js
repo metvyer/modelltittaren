@@ -1578,10 +1578,14 @@ async function probVisa() {
     const bild = el("image", { href: skarpaRutor(cv), x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s,
       preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges" });
     if (fin.length) {   // 2/12: grova rutor syns bara utanfor de finare omradenas yttre kanter
-      const id = "finMask" + (++probVisa.maskNr || (probVisa.maskNr = 1)), mk = el("mask", { id, maskUnits: "userSpaceOnUse" });
-      mk.appendChild(el("rect", { x: o.x0 - o.s / 2, y: KY - 1 - o.y1 - o.s / 2, width: o.nx * o.s, height: o.ny * o.s, fill: "#fff" }));
-      for (const q of fin) mk.appendChild(el("rect", { x: q.x0 - q.s / 2, y: KY - 1 - (q.y0 + (q.ny - 1) * q.s) - q.s / 2, width: q.nx * q.s, height: q.ny * q.s, fill: "#000" }));
-      g.appendChild(mk); bild.setAttribute("mask", "url(#" + id + ")");
+      // 11/12 (Jakob: "olika zoom ger att kartan blir trasig"): SVG-masken ritades inte alls vid vissa zoomnivåer i Chrome
+      // (översikten försvann, bara detaljrutan syntes). Nu clip-path: yttre rektangel medsols, de finare rutorna motsols (hål).
+      const id = "finKlipp" + (++probVisa.maskNr || (probVisa.maskNr = 1)), cp = el("clipPath", { id, clipPathUnits: "userSpaceOnUse" });
+      const rekt = (x, y, w, h, mot) => mot ? `M${x} ${y}v${h}h${w}v${-h}z` : `M${x} ${y}h${w}v${h}h${-w}z`;
+      let dd = rekt(o.x0 - o.s / 2, KY - 1 - o.y1 - o.s / 2, o.nx * o.s, o.ny * o.s, false);
+      for (const q of fin) dd += rekt(q.x0 - q.s / 2, KY - 1 - (q.y0 + (q.ny - 1) * q.s) - q.s / 2, q.nx * q.s, q.ny * q.s, true);
+      cp.appendChild(el("path", { d: dd, "clip-rule": "nonzero" }));
+      g.appendChild(cp); bild.setAttribute("clip-path", "url(#" + id + ")");
     }
     g.appendChild(bild);
   }
