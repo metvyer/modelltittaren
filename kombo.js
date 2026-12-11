@@ -270,10 +270,25 @@ async function komboVisa(g, rensa) {
   if (m0lage) {   // 10/12: Favoriter MBR0 för SMHI-varning
     const T = VT_TYP[K.smhi], harM0 = vis.some(r => r.m0niv);
     if (!komboRitade && typeof kartTomSkylt === "function") kartTomSkylt(harM0 ? "MBR0 (medlem 0) når ingen SMHI-nivå för " + T.kort + " " + tidText(a) + " – " + tidText(b) + "." : "Medlem 0 saknas i den här körningen – välj Ensemble.");
-    $("pSam").textContent = "MBR0 (medlem 0): högsta SMHI-nivå för " + T.kort + " någon gång " + tidText(a) + " – " + tidText(b) + (T.riks ? " (" + vtNivaText(K.smhi, 1) + ")" : " (tröskel efter rutans län)") + ". Hovra för ensemblens sannolikhet.";
+    const fT = smhiFonsterText(K, a, b, [0, 1, 2]);
+    $("pSam").textContent = "MBR0 (medlem 0): högsta SMHI-nivå för " + T.kort + (fT ? "" : " någon gång " + tidText(a) + " – " + tidText(b)) + (T.riks ? " (" + vtNivaText(K.smhi, 1) + ")" : " (tröskel efter rutans län)") + (fT ? ". " + fT : "") + ". Hovra för ensemblens sannolikhet.";
     return; }
   if (!komboRitade && typeof kartTomSkylt === "function") kartTomSkylt("Fältet är inläst – ingen ruta når " + PKLASS[0][0] + " % för " + K.namn.toLowerCase() + " (" + K.text(A, B) + "). Högsta sannolikhet " + Math.round(pmax * 100) + " %. Prova andra trösklar A/B.");
-  $("pSam").textContent = K.namn + ": " + K.text(A, B) + " någon gång " + tidText(a) + " – " + tidText(b) + ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %." + (K.smhi ? " Räknat per medlem med glidande fönster. Hovra för alla tre nivåerna. Länsgränserna: Områden ▾ → SMHI varningströsklar." : K.klasser ? " Räknat per medlem och timme. Hovra för alla klasser och MBR0:s värden. ⓘ Om beräkningen förklarar formeln." : " Räknat per medlem och timme.");
+  const fT = K.smhi ? smhiFonsterText(K, a, b, [Math.min(2, Math.max(0, Math.round(B) - 1))]) : null;
+  $("pSam").textContent = K.namn + ": " + K.text(A, B) + (fT ? ". " + fT : " någon gång " + tidText(a) + " – " + tidText(b)) + ". Högsta sannolikhet: " + Math.round(pmax * 100) + " %." + (K.smhi ? " Räknat per medlem med glidande fönster. Hovra för alla tre nivåerna. Länsgränserna: Områden ▾ → SMHI varningströsklar." : K.klasser ? " Räknat per medlem och timme. Hovra för alla klasser och MBR0:s värden. ⓘ Om beräkningen förklarar formeln." : " Räknat per medlem och timme.");
+}
+
+// 11/12 (Jakob "Kör"): vilka summeringsfönster en SMHI-nederbördsvarning räknar över - perioden a..b är de timmar
+// fönstren får SLUTA på, så den täckta tiden är a - H .. b. null för byvind (ingen summa).
+function smhiFonsterText(K, a, b, nivaer) {
+  const T = typeof VT_TYP !== "undefined" ? VT_TYP[K.smhi] : null; if (!T || T.niv == null) return null;
+  const n1 = T.niv[1]; if (!n1 || !n1.some(x => Array.isArray(x))) return null;
+  const rad = [];
+  for (const l of nivaer) { const x = n1[l]; if (!Array.isArray(x)) continue; const H = x[1], st = Math.max(0, a - H);
+    rad.push(VT_NIVA[l][0].toUpperCase() + VT_NIVA[l].slice(1) + ": " + H + " h-fönster" +
+      (a === b ? " " + tidText(st) + " – " + tidText(b) : " som slutar " + tidText(a) + " – " + tidText(b) + ", täcker " + tidText(st) + " – " + tidText(b)) +
+      (a - H < 0 ? " (från körningens start)" : "")); }
+  return rad.length ? rad.join(" · ") : null;
 }
 
 function komboTips(e) {
