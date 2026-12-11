@@ -707,6 +707,42 @@ export default {
       return json((await DB.prepare("SELECT id, tid, namn, text, flik FROM ideer ORDER BY id DESC LIMIT 300").all()).results);
     }
 
+    // 11/12 (Jakob "Kör"): FELRAPPORTER från sidans knapp "Rapportera fel". Text + sidans läge, klicklogg, fel och
+    // statusrader (JSON) i tabellen felrapporter; kartbilden (JPEG, data-URL, högst ca 1,5 MB) i felbilder.
+    // Claude läser dem direkt i D1. Samma skydd som /ide: bara sidans ursprung, högst 6/h per avsändare och 60/dygn.
+    //  POST /felrapport {text, namn?, flik, lage, klick, fel, status, ver, ua, skarm, bild?}  -> {ok, id}
+    //  GET  /felrapport (X-Mt-Nyckel = STAT_NYCKEL) -> senaste 100 utan bild
+    if (url.pathname === "/felrapport") {
+      const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+      if (!env.DB) return json({ fel: "ingen databas" }, 500);
+      const DB = env.DB, nu = Date.now();
+      await DB.prepare("CREATE TABLE IF NOT EXISTS felrapporter (id INTEGER PRIMARY KEY AUTOINCREMENT, tid INTEGER, namn TEXT, text TEXT, flik TEXT, lage TEXT, klick TEXT, fel TEXT, status TEXT, ver TEXT, ua TEXT, skarm TEXT, harbild INTEGER, iph TEXT, klar INTEGER DEFAULT 0)").run();
+      await DB.prepare("CREATE TABLE IF NOT EXISTS felbilder (id INTEGER PRIMARY KEY, bild TEXT)").run();
+      if (req.method === "POST") {
+        if (!ok) return json({ fel: "fel ursprung" }, 403);
+        const raa = await req.text(); if (raa.length > 2200000) return json({ fel: "för stor (högst ca 1,5 MB bild)" }, 413);
+        let b; try { b = JSON.parse(raa); } catch (e) { return json({ fel: "trasig" }, 400); }
+        const ren = (t, n) => String(t || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, n);
+        const js = (o, n) => { try { return JSON.stringify(o === undefined ? null : o).slice(0, n); } catch (e) { return "null"; } };
+        const text = ren(b.text, 4000), namn = ren(b.namn, 60), flik = ren(b.flik, 20);
+        if (text.length < 3) return json({ fel: "beskriv felet (minst några ord)" }, 400);
+        const ip = req.headers.get("CF-Connecting-IP") || "", h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + (env.STAT_NYCKEL || "mt")));
+        const iph = [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+        const egen = await DB.prepare("SELECT COUNT(*) n FROM felrapporter WHERE iph = ? AND tid > ?").bind(iph, nu - 3600e3).first();
+        const alla = await DB.prepare("SELECT COUNT(*) n FROM felrapporter WHERE tid > ?").bind(nu - 86400e3).first();
+        if ((egen && egen.n >= 6) || (alla && alla.n >= 60)) return json({ fel: "för många rapporter just nu – försök senare" }, 429);
+        const bild = typeof b.bild === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(b.bild) && b.bild.length < 2000000 ? b.bild : "";
+        const r = await DB.prepare("INSERT INTO felrapporter (tid, namn, text, flik, lage, klick, fel, status, ver, ua, skarm, harbild, iph) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+          .bind(nu, namn, text, flik, js(b.lage, 30000), js(b.klick, 20000), js(b.fel, 20000), js(b.status, 10000), ren(b.ver, 200), ren(b.ua, 300), ren(b.skarm, 60), bild ? 1 : 0, iph).run();
+        const id = r && r.meta && r.meta.last_row_id;
+        if (bild && id) await DB.prepare("INSERT INTO felbilder (id, bild) VALUES (?, ?)").bind(id, bild).run();
+        return json({ ok: true, id });
+      }
+      const rn = x => String(x || "").replace(/[^\x21-\x7e]/g, ""), ratt = rn(env.STAT_NYCKEL);
+      if (!ratt || rn(req.headers.get("X-Mt-Nyckel")) !== ratt) return json({ fel: "nyckel krävs" }, 403);
+      return json((await DB.prepare("SELECT id, tid, namn, text, flik, lage, klick, fel, status, ver, ua, skarm, harbild, klar FROM felrapporter ORDER BY id DESC LIMIT 100").all()).results);
+    }
+
     if (req.method !== "GET") return new Response("Bara GET", { status: 405, headers: cors });
 
     // SMHI-radarn: lista med tider och bilderna (se smhiSamla)
