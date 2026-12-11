@@ -23,6 +23,7 @@ jobs:
           E=https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com
           mkdir k && aws s3 cp --recursive s3://modelltittaren-data/kluster/ k/ --endpoint-url $E --only-show-errors --exclude "*" --include "index.json" --include "${SET}_*"
           ls k | head -40
+          pip install -q numpy
           python3 - <<'PY'
           import json, gzip, os, numpy as np
           S = os.environ["SET"]; I = json.load(open("k/index.json"))
@@ -41,3 +42,6 @@ jobs:
               ok = (P0 < 65535) & (Pm < 65535)
               print(f"fönster {nr}: A tryck rep {f['kluster'][0]['rep']} / mönster rep {fm['kluster'][0]['rep']}; max skillnad i A-representantens tryck {np.abs(P0[ok]-Pm[ok]).max()*0.1:.1f} hPa, medel {np.abs(P0[ok]-Pm[ok]).mean()*0.1:.2f} hPa, identiska bytes: {b[''][:nt*n*2]==b['_m'][:nt*n*2]}")
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: kluster, path: k, retention-days: 1 }
