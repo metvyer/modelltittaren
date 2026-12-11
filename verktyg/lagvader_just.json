@@ -120,40 +120,6 @@
   }
  ],
  "2026-12-11T10Z": [],
- "2026-12-11T18Z": [
-  {
-   "fran": "2026-12-11T18Z",
-   "till": "2026-12-12T00Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     62.25,
-     26.8
-    ],
-    [
-     63.3,
-     26.8
-    ],
-    [
-     63.3,
-     29.5
-    ],
-    [
-     63.0,
-     30.8
-    ],
-    [
-     62.25,
-     30.6
-    ],
-    [
-     62.15,
-     28.6
-    ]
-   ],
-   "motivering": "Insjöplatån Kuopio–Varkaus–Joensuu: modellen har lågväder enbart av snösikt (80–95 %, avtagande under perioden), men sikten är god – 17:50Z Joensuu 7000 m FEW013 OVC039, Kuopio 9999 OVC044, Kuopio 17–30 km, Varkaus 23 km, Joensuu 8–18 km. Sydöstra Finland (Savonlinna 1800 m, stratus/snö från Ryssland i ostlig vind) lämnas kvar"
-  }
- ],
  "2026-12-11T16Z": [
   {
    "fran": "2026-12-11T16Z",
@@ -200,5 +166,35 @@
    "motivering": "Stratusen runt Luleå–Kalix–Haparanda har lyft/spruckit upp (15Z Luleå BKN048, Storön 4900 ft, Älvsbyn 4700 ft, Överkalix 4300 ft, Ylinenjärvi 3600 ft, Haparanda 5100 ft, god sikt). Tillägget för Norrbotten borttaget – i inlandet (Kiruna, Gällivare, Pajala, Arjeplog, Tjåkaape) och vid Skellefteå (OVC006) har modellen redan lågväder"
   }
  ],
- "2026-12-12T00Z": []
+ "2026-12-12T00Z": [],
+ "2026-12-11T20Z": [
+  {
+   "fran": "2026-12-11T20Z",
+   "till": "2026-12-12T00Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     62.25,
+     26.8
+    ],
+    [
+     63.3,
+     26.8
+    ],
+    [
+     63.3,
+     29.2
+    ],
+    [
+     62.25,
+     29.2
+    ],
+    [
+     62.15,
+     28.0
+    ]
+   ],
+   "motivering": "Kuopio–Varkaus: modellen har lågväder av snösikt (siktmedian ~1–5 km, 80–90 %), men sikten är god och molnbasen över gränsen – 19:50Z Kuopio 9999 -SN BKN015, Kuopio 14–19 km, Varkaus 50 km. Joensuu (3,9–5,8 km i snö) och Savonlinna (3 km) lämnas kvar"
+  }
+ ]
 }
