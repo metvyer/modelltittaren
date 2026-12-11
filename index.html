@@ -790,7 +790,7 @@ pre.taf[hidden] { display: none; }
     <div class="favrad" title="Alla fält ur medlem 0 (det-körningen) – ett i färg och ett som linjer ovanpå, för tiden i tidslinjen (periodens slut). Inte förhämtade: hämtas från met.no."><b>Övriga fält</b><span id="favOvr"></span></div>
     <div class="favOvrBox" id="favOvrBox" hidden></div>
     <!-- 23/11: Detalj har - en ruta 400 x 400 km i 2,5 km runt en punkt man klickar (lika mycket data som hela Sverige i 10 km) -->
-    <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><span id="favDetaljInfo" class="dim"></span></div>
+    <div class="favrad"><b>Detalj</b><button class="sek liten" id="favDetalj" aria-pressed="false" title="Tryck, klicka sedan på kartan: valt fält hämtas för 400 × 400 km i 2,5 km runt punkten (från met.no, ca 15–60 s). Detaljrutan ritas ovanpå översikten.">🔍 Detalj här</button><button class="sek liten" id="favDetaljStang" hidden title="Stäng detaljrutan – tillbaka till översikten (5/10 km), så att du kan stega i tiden utan att vänta på met.no.">✕ Stäng detalj</button><span id="favDetaljInfo" class="dim"></span></div>
   </div>
   <div class="pkontroller">
     <div class="falt ejFav" id="pModellFalt"><label for="pModell">Modell</label><select id="pModell" title="MEPS: sannolikheter för byvind, sikt, molnbas m.m. (2,5 km, 30 medlemmar, +0–61 h). Bris: MET Norways AI-ensemble – marktryck, 50 medlemmar, var 6:e timme i 10 dygn."><option value="meps">MEPS</option><option value="bris">Bris / AIFS / IFS – tryck och nederbörd 10–15 dygn</option></select></div>
@@ -4088,10 +4088,10 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261211-1130"></script>
+<script src="sannolikhet.js?v=20261211-1230"></script>
 <script src="kombo.js?v=20261210-1850"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
-<script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261210-2200"></script>
+<script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>
 <script src="taf.js?v=20261210-1840"></script>
 <script src="rita.js?v=20261121-1300"></script>

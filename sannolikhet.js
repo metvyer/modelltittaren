@@ -2525,6 +2525,7 @@ function favDetaljKnappar() {
   const b = $("favDetalj"); if (!b) return;   // 1/12: knappen Hela Sverige borttagen (Jakob)
   b.setAttribute("aria-pressed", String(favDetaljVantar));
   $("karta").classList.toggle("valjDetalj", favDetaljVantar);
+  const st = $("favDetaljStang"); if (st) st.hidden = !(P.detalj || (typeof FOVR !== "undefined" && FOVR.detalj));   // 11/12 felrapport 3
   $("favDetaljInfo").textContent = favDetaljVantar ? "Klicka på kartan där du vill ha detalj …" :
     P.detalj ? "400 × 400 km i 2,5 km runt " + P.detalj.lat.toFixed(2) + "N " + P.detalj.lon.toFixed(2) + "E" : "";
 }
@@ -2578,6 +2579,11 @@ function favStoppa() {
   const b = $("favDetalj"); if (!b) return;
   b.addEventListener("click", () => { favDetaljVantar = !favDetaljVantar; favDetaljKnappar();
     if (favDetaljVantar) status("Klicka på kartan där du vill ha detalj (400 × 400 km i 2,5 km).", ""); });
+  // 11/12 (felrapport 3): stäng detaljrutan och gå tillbaka till översikten
+  const s = $("favDetaljStang"); if (s) s.addEventListener("click", () => {
+    if (typeof FOVR !== "undefined" && FOVR.detalj) { FOVR.detalj = null; if (typeof M0F !== "undefined") M0F.det = null; favDetaljKnappar(); favOvrTid(true); status("Detalj avslutad.", ""); return; }
+    if (!P.detalj) { favDetaljKnappar(); return; }
+    favDetaljAv(); ritaMarkorer(); ritaOmrade(); probVisa(); status("Detalj avslutad – översikten visas.", ""); });
 })();
 function favUt() {
   if (!favSpar) return;

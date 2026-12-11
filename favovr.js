@@ -34,7 +34,7 @@ function favOvrIn() {
 }
 function favOvrAv() {
   if (!FOVR.pa) return;
-  FOVR.pa = false; FOVR.detalj = null; M0F.det = null;
+  FOVR.pa = false; FOVR.detalj = null; M0F.det = null; if (typeof favDetaljKnappar === "function") favDetaljKnappar();
   document.body.classList.remove("favOvr"); $("favOvrBox").hidden = true; $("kM0").textContent = "";
   favOvrFlytta(false); favOvrKnapp();
 }
@@ -56,6 +56,7 @@ function favOvrDetalj(lat, lon) {
   const y0 = Math.max(0, r.iy - FOVR_RUTA), y1 = Math.min(KY - 1, r.iy + FOVR_RUTA), x0 = Math.max(0, r.ix - FOVR_RUTA), x1 = Math.min(KX - 1, r.ix + FOVR_RUTA);
   FOVR.detalj = { y0, y1, x0, x1, s: 1, ny: y1 - y0 + 1, nx: x1 - x0 + 1 };
   $("favDetaljInfo").textContent = "Detalj: övriga fält i 2,5 km runt " + lat.toFixed(2) + "N " + lon.toFixed(2) + "E (hämtas från met.no).";
+  if (typeof favDetaljKnappar === "function") { const t = $("favDetaljInfo").textContent; favDetaljKnappar(); $("favDetaljInfo").textContent = t; }
   favOvrTid(true); return true;
 }
 (function favOvrInit() {
