@@ -3840,6 +3840,9 @@ function ritaMarkorer() {
   const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   // 7/12 (Jakob): i TAF-fliken får standardflygplatserna (PUNKTER) samma vanliga prick som alla andra flygplatser
   const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
+  const forhNu = visaForh && lage !== "p" && !obsL && !tafL && !klVy; if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
+  const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
+  const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   if (flygNu) FLYG.forEach((f, i) => {
     const fk = stdICAO.has(f[0]) && !obsL && !tafL ? Math.max(1, f[4]) : f[4];
     if (egnaICAO.has(f[0]) || (fk === 0 && !smaOK)) return;
@@ -3850,6 +3853,9 @@ function ritaMarkorer() {
     m.dataset.tips = f[1] + " " + f[0] + banText(f[0], f[2], f[3]) + (obsL ? "" : "\n" + STAT[st] + (dtg ? " (" + dtg + ")" : ""));
     m.appendChild(el("circle", { r: 5, style: "fill:transparent" }));
     m.appendChild(el("circle", { r: fk === 2 ? 2.4 : fk === 1 ? 2 : 1.6, style: "fill:" + (st ? "var(--mkhamt)" : "var(--mkfg)") + ";opacity:" + (fk === 0 && !st ? .55 : .8) }));
+    // 11/12 (Jakob: ESCM/ESDF gick inte att välja): förhämtad flygplats får ringen på sin EGEN prick - förut ritades en
+    // separat förhämtad-prick ovanpå, och klicket valde den (Egen punkt) i stället för flygplatsen
+    const fkey = r.iy + ":" + r.ix; ring(m, fkey); ritade.add(fkey);
     g.appendChild(m);
   });
   // NYTT 21/11: TAF-fliken - aven flygplatserna utanfor MEPS-rutan (flygplatser_europa.json, bara ICAO-falt)
@@ -3866,9 +3872,6 @@ function ritaMarkorer() {
     });
   }
   // NYTT 19/11 natt: grona ringar = snabbdata (forhamtad eller i mellanserverns cache)
-  const forhNu = visaForh && lage !== "p" && !obsL && !tafL && !klVy; if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
-  const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
-  const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   for (const p of obsL || tafL ? [] : lista) {   // 7/12: i TAF-fliken ritas inga punktmarkörer - TAF-lagret har egna prickar
     const r = ruta(p.lat, p.lon); if (!r) continue;
     const st = dtg && !tafL ? hamtStatus(dtg, r.iy, r.ix) : 0; if (!p.fp && !st) continue;
@@ -4058,7 +4061,10 @@ function kartKlick(e, mal) {
   if (lage === "led") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof ledKartKlick === "function") ledKartKlick(ll.lat, ll.lon); return; }   // 24/11: Ledskikt
   if (lage === "brand") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof brandKartKlick === "function") brandKartKlick(ll.lat, ll.lon); return; }   // 24/11: Brandrisk   // 22/11: Experiment
   if (mk) {
-    const id = mk.dataset.id;
+    let id = mk.dataset.id;
+    // 11/12: en prick i samma modellruta som en standardort väljer standardorten (vilken prick som än låg överst)
+    if (id[0] === "r" || id[0] === "g") { const [iy, ix] = id.slice(1).split(":").map(Number), pi = PUNKTER.findIndex(q => { const rr = ruta(q[2], q[3]); return rr && rr.iy === iy && rr.ix === ix; });
+      if (pi >= 0) id = "p" + pi; }
     if (id[0] === "p") { sel.value = id.slice(1); sattPunkt(); }
     else if (id[0] === "f") { const f = FLYG[+id.slice(1)]; if (!f) return; const pi = PUNKTER.findIndex(q => q[1] === f[0]);   // 11/12: standardorterna är vanliga prickar nu
       if (pi >= 0) { sel.value = String(pi); sattPunkt(); } else { $("lat").value = f[2]; $("lon").value = f[3]; sel.value = "egen"; } }
