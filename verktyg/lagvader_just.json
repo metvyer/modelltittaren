@@ -1,122 +1,4 @@
 {
- "2026-12-10T16Z": [
-  {
-   "fran": "2026-12-10T16Z",
-   "till": "2026-12-10T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.1,
-     19.0
-    ],
-    [
-     68.1,
-     22.0
-    ],
-    [
-     67.6,
-     24.0
-    ],
-    [
-     66.4,
-     24.0
-    ],
-    [
-     66.2,
-     23.0
-    ],
-    [
-     66.8,
-     21.5
-    ],
-    [
-     67.3,
-     19.5
-    ]
-   ],
-   "motivering": "Låga moln ligger kvar i svag ostlig vind i Malmfälten/Tornedalen, mörker (< 1200 ft): 15:20Z Kiruna OVC006, Pajala OVC006, Nikkaluokta 690 ft, Pajala A 750 ft, Gällivare 2100 m"
-  },
-  {
-   "fran": "2026-12-10T16Z",
-   "till": "2026-12-10T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.3,
-     17.3
-    ],
-    [
-     66.3,
-     20.3
-    ],
-    [
-     65.6,
-     21.3
-    ],
-    [
-     64.6,
-     21.3
-    ],
-    [
-     63.7,
-     20.6
-    ],
-    [
-     63.7,
-     19.4
-    ],
-    [
-     64.0,
-     17.2
-    ],
-    [
-     65.0,
-     17.0
-    ]
-   ],
-   "motivering": "Låga moln och snö i Västerbotten, mörker (< 1200 ft): 15:20Z Lycksele OVC003, Arvidsjaur 690 ft, Petisträsk 330 ft, Fredrika 490 ft, Umeå BKN005 3800 m, Skellefteå 690 ft 2400 m, Örnsköldsvik OVC004"
-  },
-  {
-   "fran": "2026-12-10T16Z",
-   "till": "2026-12-10T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.6,
-     24.3
-    ],
-    [
-     66.3,
-     24.3
-    ],
-    [
-     66.9,
-     25.5
-    ],
-    [
-     66.9,
-     27.0
-    ],
-    [
-     66.4,
-     29.5
-    ],
-    [
-     65.7,
-     29.5
-    ],
-    [
-     65.9,
-     27.0
-    ],
-    [
-     65.6,
-     25.4
-    ]
-   ],
-   "motivering": "Stratus i sydostlig vind Kemi–Kuusamo, mörker (< 1200 ft): 15:50Z Kuusamo OVC006 (oförändrat i flera timmar), Kemi BKN008, rgb_fog visar platt lågt molnfält; Rovaniemi har lättat till BKN021"
-  }
- ],
  "2026-12-10T18Z": [
   {
    "fran": "2026-12-10T18Z",
@@ -251,7 +133,7 @@
  "2026-12-11T06Z": [
   {
    "fran": "2026-12-11T06Z",
-   "till": "2026-12-11T12Z",
+   "till": "2026-12-11T08Z",
    "typ": "lagg_till",
    "polygon": [
     [
@@ -292,6 +174,118 @@
     ]
    ],
    "motivering": "Stratus över Norrbotten ligger kvar i svag nordlig–ostlig vind under mörkret 06–08Z (< 1200 ft), modellen har bara fläckar: 05:20Z Luleå OVC007, Vidsel OVC006, Arvidsjaur BKN005 (OVC003 kl 04), Gällivare OVC009, Kiruna BKN010, Arvidsjaur A 390 ft, Överkalix 520 ft, Haparanda 750 ft. Finska delen borttagen – Rovaniemi har lättat (BKN037), Kemi CAVOK, Kittilä OVC013; rgb_fog-fältet över norra Finland ligger ovanför 1200 ft"
+  }
+ ],
+ "2026-12-11T08Z": [
+  {
+   "fran": "2026-12-11T08Z",
+   "till": "2026-12-11T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     64.9,
+     17.3
+    ],
+    [
+     65.6,
+     17.3
+    ],
+    [
+     66.2,
+     18.5
+    ],
+    [
+     66.2,
+     24.3
+    ],
+    [
+     65.8,
+     24.6
+    ],
+    [
+     65.2,
+     22.5
+    ],
+    [
+     64.9,
+     21.3
+    ]
+   ],
+   "motivering": "Dagsljus 08–12Z (gränser 2000 m / 400 ft): stratusen i södra Norrbotten ligger på 500–900 ft och sikten är god – 07:20Z Luleå BKN008, Arvidsjaur BKN005, Vidsel 890 ft, Älvsbyn 890 ft, Överkalix 620 ft, Haparanda 650 ft, Rödkallen 620 ft, Pite-Rönnskär 590 ft; modellen 0 %. Området kom från nattens mörkergränser"
+  },
+  {
+   "fran": "2026-12-11T08Z",
+   "till": "2026-12-11T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     62.8,
+     12.5
+    ],
+    [
+     63.0,
+     12.3
+    ],
+    [
+     64.2,
+     12.6
+    ],
+    [
+     64.3,
+     14.5
+    ],
+    [
+     64.0,
+     16.4
+    ],
+    [
+     63.0,
+     16.4
+    ],
+    [
+     62.7,
+     14.5
+    ]
+   ],
+   "motivering": "Dagsljus 08–12Z: Jämtland har molnbas 600–1300 ft och god sikt – Östersund OVC006, Hallhåxåsen 1050 ft, Föllinge 1080 ft, Hunge 1180 ft, Krångede 1280 ft; modellen 0 %. Området kom från mörkergränserna i 07Z-obsen"
+  }
+ ],
+ "2026-12-11T12Z": [
+  {
+   "fran": "2026-12-11T14Z",
+   "till": "2026-12-11T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.1,
+     21.2
+    ],
+    [
+     65.5,
+     20.8
+    ],
+    [
+     66.2,
+     21.5
+    ],
+    [
+     66.5,
+     23.0
+    ],
+    [
+     66.2,
+     24.2
+    ],
+    [
+     65.8,
+     24.4
+    ],
+    [
+     65.4,
+     22.6
+    ]
+   ],
+   "motivering": "Norrbottenskusten: stratusen på 600–800 ft har legat kvar sedan i går i svag nordlig vind och blir lågväder när mörkret kommer ca 14Z (< 1200 ft); modellen har 0 % vid kusten – 07:20Z Luleå BKN008, Haparanda 650 ft, Storön 590 ft, Rödkallen 620 ft, Pite-Rönnskär 590 ft, Överkalix 620 ft"
   }
  ]
 }
