@@ -1,128 +1,4 @@
 {
- "2026-12-10T12Z": [
-  {
-   "fran": "2026-12-10T12Z",
-   "till": "2026-12-10T16Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.1,
-     19.0
-    ],
-    [
-     68.1,
-     22.0
-    ],
-    [
-     67.6,
-     24.0
-    ],
-    [
-     66.4,
-     24.0
-    ],
-    [
-     66.2,
-     23.0
-    ],
-    [
-     66.8,
-     21.5
-    ],
-    [
-     67.3,
-     19.5
-    ]
-   ],
-   "motivering": "Ihållande låga moln i svag ostlig vind i Malmfälten/Tornedalen, mörker större delen av perioden (< 1200 ft): Kiruna OVC006–007 sedan 09:50Z, Gällivare OVC009–011, Pajala 560 ft, Parkalompolo 620 ft, Överkalix 820 ft"
-  },
-  {
-   "fran": "2026-12-10T12Z",
-   "till": "2026-12-10T16Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.6,
-     24.2
-    ],
-    [
-     66.4,
-     24.0
-    ],
-    [
-     67.8,
-     24.3
-    ],
-    [
-     67.8,
-     25.6
-    ],
-    [
-     66.9,
-     27.5
-    ],
-    [
-     66.2,
-     29.5
-    ],
-    [
-     65.7,
-     29.5
-    ],
-    [
-     65.9,
-     27.0
-    ],
-    [
-     65.6,
-     25.4
-    ]
-   ],
-   "motivering": "Stratus i sydostlig vind Kemi–Rovaniemi–Kittilä–Kuusamo, mörker (< 1200 ft): 11:50Z Kemi OVC010, Rovaniemi OVC009, Kittilä OVC011, Kuusamo OVC007, stabilt de senaste 3 h"
-  }
- ],
- "2026-12-10T14Z": [
-  {
-   "fran": "2026-12-10T14Z",
-   "till": "2026-12-10T16Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.3,
-     17.3
-    ],
-    [
-     66.3,
-     20.3
-    ],
-    [
-     65.6,
-     21.3
-    ],
-    [
-     64.6,
-     21.3
-    ],
-    [
-     63.7,
-     20.6
-    ],
-    [
-     63.7,
-     19.4
-    ],
-    [
-     64.0,
-     17.2
-    ],
-    [
-     65.0,
-     17.0
-    ]
-   ],
-   "motivering": "Låga moln och snö i inre Västerbotten/södra Norrbotten, mörker hela perioden (< 1200 ft): 13:20Z Arvidsjaur OVC008, Lycksele OVC006 (OVC002 tidigare), Arjeplog 890 ft, Petisträsk 520 ft, Åsele 490 ft, Umeå 1900 m BKN004, Skellefteå 1100 m SN; ensemblen har 70–100 % per timme men obs-rättningen kl 13 använde dagergränserna"
-  }
- ],
  "2026-12-10T16Z": [
   {
    "fran": "2026-12-10T16Z",
@@ -396,19 +272,15 @@
     ],
     [
      67.5,
-     24.0
+     23.5
     ],
     [
-     66.8,
-     26.3
+     66.6,
+     24.4
     ],
     [
-     66.3,
-     26.3
-    ],
-    [
-     65.75,
-     24.6
+     65.8,
+     24.4
     ],
     [
      65.45,
@@ -419,7 +291,7 @@
      19.5
     ]
    ],
-   "motivering": "Stratus över Norrbotten/Tornedalen har legat sedan i går i oförändrad svag ostlig vind och väntas ligga kvar åtminstone under mörkret 06–08Z (< 1200 ft), modellen har bara fläckar: 03:20Z Arvidsjaur OVC003, Kiruna OVC004–006, Luleå OVC006, Rovaniemi OVC004, Vidsel 490 ft, Arjeplog 690 ft, Pajala 750 ft, Haparanda 750 ft. Söderut höjer sig molnbasen (Rödkallen, Skellefteå > 2700 ft)"
+   "motivering": "Stratus över Norrbotten ligger kvar i svag nordlig–ostlig vind under mörkret 06–08Z (< 1200 ft), modellen har bara fläckar: 05:20Z Luleå OVC007, Vidsel OVC006, Arvidsjaur BKN005 (OVC003 kl 04), Gällivare OVC009, Kiruna BKN010, Arvidsjaur A 390 ft, Överkalix 520 ft, Haparanda 750 ft. Finska delen borttagen – Rovaniemi har lättat (BKN037), Kemi CAVOK, Kittilä OVC013; rgb_fog-fältet över norra Finland ligger ovanför 1200 ft"
   }
  ]
 }
