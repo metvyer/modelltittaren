@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESCF 120500Z 1206/1215 34009KT 9999 BKN016 TEMPO 1206/1212 3000 SHSN BKN012 BECMG 1211/1213 33006KT SCT020 BKN050",
+ "motivering": "Ensemblen är helt torr över Malmen med 5–7 kt nordvästlig vind och moln kring 2000–5000 ft som snabbt glesnar. Det stämmer dåligt med läget nu: METAR har haft OVC016–020 i tolv timmar med återkommande lätta snöbyar, och radarn visar snöbyar över Östergötland. Jag behåller därför ett tak kring 1600 ft, vilket ligger i samma AMD-intervall (minst 1500 ft) som både observationerna och modellens högre baser, så en uppluckring kräver ingen ändring. Vinden sätts något starkare än modellen, 9 kt, efter observationerna. TEMPO 3000 SHSN BKN012 till 12Z täcker byar som sänker sikten till 3000–4999 m och taket under 1500 ft; hittills har sikten hållit 9999. Mot eftermiddagen bedöms skurarna avta i takt med att torrare luft från nordväst (Kalmar har OVC056 utan nederbörd) når fram, därav BECMG SCT020 BKN050. Största osäkerheten är om stratocumulus kring 1400–1500 ft ligger kvar, vilket skulle ligga precis på AMD-gränsen."
+}

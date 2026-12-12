@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESSA 120500Z 1206/1215 34009KT 9999 -SN BKN035 TEMPO 1206/1215 3000 -SN BKN012 PROB30 TEMPO 1206/1212 1500 SN BKN008",
+ "motivering": "Nordvästlig–nordlig vind 8–10 kt hela perioden enligt ensemblen, med svag snö 20–45 % per timme och molnbas med median kring 2000 ft. Observationerna visar högre tak: BKN037–049 hela natten med enstaka FEW007–016, så grundläget blir BKN035 och 9999. Radarn har ett sammanhängande område med lätt snö över Uppland–Stockholm som rör sig långsamt söderut i den nordliga strömningen, och kl 0250 gav en snöby 1900 m. Snöbyarnas sikt bedöms oftast hamna i 3000–4999 m, därför TEMPO 3000 (inte 2000 eller 4000) och tak BKN012 för intervallet 1000–1499 ft. Grannrutorna ger 40–55 % för sikt under 1500 m, vilket jag tycker är i överkant, men en PROB30 TEMPO 1500 SN BKN008 täcker de kraftigaste byarna under förmiddagen. Största osäkerheten är snöbältets läge – om det ligger kvar över Arlanda blir sikten oftare under 3000 m."
+}

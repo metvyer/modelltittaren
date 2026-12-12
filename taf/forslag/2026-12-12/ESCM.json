@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESCM 120500Z 1206/1215 34011KT 9999 -SN BKN030 TEMPO 1206/1215 3000 -SN BKN012 PROB30 TEMPO 1206/1211 1500 SN",
+ "motivering": "Nordnordvästlig vind kring 11 kt och ett snöbälte över Uppland som radarn visar ligga kvar över området. Ensemblen ger svag snö med 40–60 % sannolikhet på morgonen och sjunkande mot middag, molnbas 1500–2500 ft och mediansikt runt 3000 m. Observationerna är bättre än modellen: METAR har 9999 i lätt snö och lägsta tak BKN029–OVC055, och SMHI Uppsala anger bas 870 m, så jag har lagt grundläget på BKN030 och 9999. Temperaturen 03/01 i den automatiska METAR:en avviker kraftigt från grannstationerna (−2 °C) och har inte använts. Snöskurarnas sikt ligger troligen i intervallet 3000–4999 m, så TEMPO skrivs taktiskt med 3000; taket i skurarna sätts till BKN012 för att täcka intervallet 1000–1499 ft som grannstationerna (Arlanda FEW007, Nyköping BKN012) visar är möjligt. Grannrutorna ger 40–60 % för sikt under 1500 m på morgonen, därför PROB30 TEMPO 1500 SN fram till 11Z. Största osäkerheten är hur länge snöbältet ligger kvar och om det ger tätare snö än modellen tror."
+}
