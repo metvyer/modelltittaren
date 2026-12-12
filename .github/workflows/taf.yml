@@ -56,7 +56,8 @@ jobs:
           path: ut/privat
           retention-days: 90
       - name: Till grenen taf-data
-        if: inputs.del != 'officiell' && inputs.del != 'dag'
+        # 12/12: utfallet sparas även när steget Utfall blev rött (någon grupp saknas) - det som kom in ska inte gå förlorat
+        if: inputs.del != 'officiell' && inputs.del != 'dag' && (success() || (failure() && inputs.del == 'utfall'))
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
