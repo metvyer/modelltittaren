@@ -1927,6 +1927,7 @@ async function forhamtatIndex() {
 let GITTER_MAX = ["8", "4", "0"].includes(lasa("mt:gitterMax")) ? +lasa("mt:gitterMax") : 8;
 const GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
 let THEX = null;   // {lat, lon}: nästa hämtning ska inte flyttas till gittret
+let GFLYTT = null; // 12/12: senaste flytten {lat, lon, lat0, lon0, ...} - linjen i kartan ritas bara när vald plats är den som flyttades
 function gitterHar(idx, iy, ix) {
   if (!idx || !idx.gitter) return false;
   if (!idx._gset) idx._gset = new Set(idx.gitter.map(g => g[0] + ":" + g[1]));
@@ -1943,6 +1944,7 @@ function gitterNarmast(idx, r) {
 }
 function gitterVisa(g) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
+  GFLYTT = g || null;
   dd.hidden = dt.hidden = !g; dd.textContent = ""; if (!g) return;
   dd.append("Visar närmaste förhämtade punkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
   const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
@@ -3363,6 +3365,8 @@ async function hamtaAllt() {
   if (!isFinite(lat) || !isFinite(lon)) { status("Ange lat och lon (decimalgrader).", "fel"); return; }
   const r = ruta(lat, lon); if (!r) { status("Punkten ligger utanför MEPS-området.", "fel"); return; }
   upptagen = true; flikTimglas(true); stoppad = false; $("hamta").disabled = true; $("stopp").disabled = false; rensaGammalCache();
+  // 12/12: raden "Punkt" (flyttad till förhämtad punkt) gäller förra platsen - släcks när en annan plats börjar hämtas
+  if (GFLYTT && (Math.abs(lat - GFLYTT.lat0) > 1e-4 || Math.abs(lon - GFLYTT.lon0) > 1e-4)) { gitterVisa(null); if (typeof ritaMarkorer === "function") ritaMarkorer(); }
   if ($("punkt").value === "egen") laggTillEgen(lat, lon, r);
   const t0 = performance.now(); const tider = []; let kb = 0;
   forloppStart("Letar senaste körningen …");
@@ -3940,8 +3944,11 @@ function ritaMarkorer() {
   }
   const lat = parseFloat($("lat").value.replace(",", ".")), lon = parseFloat($("lon").value.replace(",", "."));
   // 11/12: flyttad till gitterpunkt -> grön ring där datat kommer ifrån + streckad linje från vald plats
-  if (!obsL && !tafL && lage !== "p" && M && $("gitterNot") && !$("gitterNot").hidden && isFinite(lat) && isFinite(lon)) {
-    const a = tillKarta(lat, lon), b = tillKarta(M.lat, M.lon);
+  // 12/12 (Jakob: linje från ett nytt klick söder om Gotland upp till Visby): raden "Punkt" låg kvar från förra platsen medan
+  // den nya hämtades - linjen ritas nu bara när vald plats är just den som flyttades (GFLYTT.lat0/lon0), till flyttens punkt.
+  if (!obsL && !tafL && lage !== "p" && M && GFLYTT && $("gitterNot") && !$("gitterNot").hidden && isFinite(lat) && isFinite(lon)
+      && Math.abs(lat - GFLYTT.lat0) < 1e-4 && Math.abs(lon - GFLYTT.lon0) < 1e-4) {
+    const a = tillKarta(lat, lon), b = tillKarta(GFLYTT.lat, GFLYTT.lon);
     g.appendChild(el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3;pointer-events:none", "vector-effect": "non-scaling-stroke" }));
     const v = el("g", { transform: "translate(" + b.x + "," + b.y + ") scale(" + s + ")", style: "pointer-events:none" });
     v.appendChild(el("circle", { r: 6, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.4" })); g.appendChild(v);
@@ -4233,7 +4240,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 })();
 </script>
 <script src="sannolikhet.js?v=20261211-2300"></script>
-<script src="kombo.js?v=20261211-1910"></script>
+<script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
 <script src="meteopanel.js?v=20261209-1500"></script>

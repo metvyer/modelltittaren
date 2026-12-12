@@ -29,13 +29,14 @@ const KOMBO = {
   smhiRegn: { namn: "SMHI: regn", smhi: "regn", delar: ["nb"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("regn", B) },
   smhiSkyf: { namn: "SMHI: skyfallsliknande regn", smhi: "skyf", delar: ["nb"], B: { namn: "Nivå", enhet: "", std: 1 }, text: (A, B) => smhiText("skyf", B) },
   // 10/12 (Jakob "Kör"): fartygsnedisning av sjöstänk enligt Overland (1990). B = lägsta klass 1-4. sst läses EN gång
-  // (MEPS håller havstemperaturen fast under prognosen). Fryspunkten Tf ur ungefärlig salthalt per havsområde (NEDIS_OMR).
+  // (MEPS håller havstemperaturen fast under prognosen). Fryspunkten Tf ur ytsalthalten: Copernicus Marines havsmodell
+  // (NEDIS_SALT, 12/12) där den finns, annars ungefärlig salthalt per havsområde (NEDIS_OMR).
   // 10/12 kväll (Jakob): "mycket lätt" (PPR 0-10) som egen klass; ingen nedisning om vattnet är minst 6 °C eller vinden under 5 m/s
   nedis: { namn: "Fartygsnedisning (Overland)", delar: ["t2", "u10", "v10", "sst"], B: { namn: "Klass", enhet: "", std: 3 },
     klasser: [{ namn: "mycket lätt", farg: "#dcfce7", ppr: 0, cm: "ca 0–0,3" }, { namn: "lätt", farg: "#86efac", ppr: 10, cm: "ca 0,3–0,7" },
       { namn: "måttlig", farg: "#facc15", ppr: 22.4, cm: "0,7–2" }, { namn: "kraftig", farg: "#f97316", ppr: 53.3, cm: "2–4" }, { namn: "extrem", farg: "#b91c1c", ppr: 83, cm: "> 4" }],
     text: (A, B) => { const k = KOMBO.nedis.klasser[Math.min(5, Math.max(1, B | 0)) - 1]; return "nedisning av sjöstänk minst " + k.namn + " (PPR > " + tal(k.ppr) + ", " + k.cm + " cm/h)"; },
-    forbered: o => nedisTfRaster(o), get info() { return NEDIS_INFO; } }
+    forbered: async o => { await nedisSaltLadda(); return nedisTfRaster(o); }, get info() { return NEDIS_INFO; } }
 };
 // ---------- Fartygsnedisning (Overland 1990) ----------
 // PPR = Va (Tf − Ta) / (1 + 0,3 (Tw − Tf)). Va vind 10 m (m/s), Ta temp 2 m, Tw havsytans temp, Tf havsvattnets fryspunkt (°C).
@@ -50,15 +51,52 @@ const NEDIS_OMR = [
   ["Nordsjön/Atlanten", 34.5, 40, 75, -40, 9.6], ["Norska kusten", 33, 59.6, 65.8, -40, 12.5],
   ["Norska havet/Barents hav", 34, 65.8, 80, -40, 15.5], ["Barents hav", 34, 69.6, 80, 15.5, 50]
 ];
-function nedisOmrade(lat, lon) {
-  for (const [n, s, la0, la1, lo0, lo1] of NEDIS_OMR) if (lat >= la0 && lat < la1 && lon >= lo0 && lon < lo1) return { namn: n, salt: s, tf: -0.054 * s };
-  return { namn: "insjö/inland (sötvatten)", salt: 0, tf: 0 };
+// 12/12 (Jakob "Kör"): RIKTIG YTSALTHALT från Copernicus Marines havsmodell för Östersjön (dygnsmedel, översta nivån),
+// lagd om till MEPS-rutnätet 5 km av verktyg/salthalt.py -> R2 salt/<ÅÅÅÅMMDD>.bin.gz (en byte per ruta, salthalt / steg,
+// 255 = saknas, rad 0 = söder) + salt/index.json. Täcker 53-65,9N 9-30,2E (Skagerrak-Bottenviken). Där filen saknar värde
+// (väster om 9E, norska kusten, insjöar) eller inte går att hämta gäller lådorna i NEDIS_OMR som förut.
+const NEDIS_SALT_URL = "https://modelltittaren.metvyer.workers.dev/r2/salt/";
+const NEDIS_SALT_OM = 3 * 3600e3;   // ms - så ofta sidan frågar efter ett nyare dygn (filen byts en gång per dygn)
+const NEDIS_SALT = { a: null, dag: null, nx: 0, ny: 0, s: 2, steg: 0.2, saknas: 255, t: 0, lofte: null };
+function nedisSaltLadda() {
+  const S = NEDIS_SALT;
+  if (S.lofte) return S.lofte;
+  if (Date.now() - S.t < NEDIS_SALT_OM) return Promise.resolve(!!S.a);
+  S.lofte = (async () => {
+    try {
+      const r = await fetch(NEDIS_SALT_URL + "index.json?x=" + Date.now(), { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error("index " + r.status);
+      const I = await r.json(), dag = I.dagar && I.dagar[I.dagar.length - 1]; if (!dag) throw new Error("inget dygn");
+      if (dag !== S.dag) {
+        const f = await fetch(NEDIS_SALT_URL + dag + ".bin.gz", { signal: AbortSignal.timeout(30000) }); if (!f.ok) throw new Error("fil " + f.status);
+        let buf = await f.arrayBuffer(); if (new Uint8Array(buf, 0, 2)[0] === 0x1f) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+        const a = new Uint8Array(buf); if (a.length !== I.nx * I.ny) throw new Error("fel storlek");
+        S.a = a; S.dag = dag; S.nx = I.nx; S.ny = I.ny; S.s = I.s || 2; S.steg = I.steg || 0.2; S.saknas = I.saknas ?? 255; NEDIS_TF.clear();
+      }
+    } catch (e) { console.warn("Salthalten kunde inte hämtas - fasta värden per havsområde används:", e.message); }
+    finally { S.t = Date.now(); S.lofte = null; }
+    return !!S.a;
+  })();
+  return S.lofte;
+}
+// salthalten i MEPS-rutan (fx, fy) ur Copernicus-fältet, NaN om fältet saknas eller inte har värde där
+function nedisSaltRuta(fx, fy) {
+  const S = NEDIS_SALT; if (!S.a) return NaN;
+  const x = Math.round(fx / S.s), y = Math.round(fy / S.s); if (x < 0 || y < 0 || x >= S.nx || y >= S.ny) return NaN;
+  const v = S.a[y * S.nx + x]; return v === S.saknas ? NaN : v * S.steg;
+}
+// fx, fy (MEPS-rutan) är valfria: med dem tas salthalten ur Copernicus-fältet när det har värde där (cm: true)
+function nedisOmrade(lat, lon, fx, fy) {
+  let om = { namn: "insjö/inland (sötvatten)", salt: 0, tf: 0, cm: false, inland: true };
+  for (const [n, s, la0, la1, lo0, lo1] of NEDIS_OMR) if (lat >= la0 && lat < la1 && lon >= lo0 && lon < lo1) { om = { namn: n, salt: s, tf: -0.054 * s, cm: false }; break; }
+  const v = fx === undefined || om.salt === 0 && !om.inland ? NaN : nedisSaltRuta(fx, fy);   // Vänern/Vättern förblir sötvatten
+  if (isFinite(v)) om = { namn: om.inland ? "kustvatten" : om.namn, salt: v, tf: -0.054 * v, cm: true };
+  return om;
 }
 const NEDIS_TF = new Map();
 function nedisTfRaster(o) {
-  const k = [o.s, o.y0, o.x0, o.ny, o.nx].join(":"); if (NEDIS_TF.has(k)) return NEDIS_TF.get(k);
+  const k = [o.s, o.y0, o.x0, o.ny, o.nx, NEDIS_SALT.dag || "fast"].join(":"); if (NEDIS_TF.has(k)) return NEDIS_TF.get(k);
   const tf = new Float32Array(o.ny * o.nx);
-  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s); tf[y * o.nx + x] = nedisOmrade(ll.lat, ll.lon).tf; }
+  for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const fx = o.x0 + x * o.s, fy = o.y0 + y * o.s, ll = franRuta(fx, fy); tf[y * o.nx + x] = nedisOmrade(ll.lat, ll.lon, fx, fy).tf; }
   if (NEDIS_TF.size > 20) NEDIS_TF.clear(); NEDIS_TF.set(k, tf); return tf;
 }
 // PPR och klass (0 ingen, 1 lätt, 2 måttlig, 3 kraftig, 4 extrem). Havet kallare än fryspunkten räknas som fryspunkten.
@@ -83,7 +121,9 @@ const NEDIS_INFO = '<b>Fartygsnedisning av sjöstänk – Overland (1990)</b><br
   '* Overland har en klass "lätt" för 0–22,4. Delningen vid 10 och cm/h-värdena under 0,7 är våra egna (cm/h ungefär i proportion till PPR).<br>' +
   '<b>Ingen nedisning</b> räknas när <b>vattnet är minst 6 °C</b> eller <b>vinden är under 5 m/s</b> (för lite stänk) – egna gränser, inte Overlands.<br>' +
   '<b>Fryspunkten</b> T<sub>f</sub> = −0,054 × salthalt. Östersjön är bräckt och fryser nära 0 °C – det ger betydligt högre PPR än i världshavet (−1,8 °C). ' +
-  'Salthalten är en grov, fast indelning per havsområde: Bottenviken 3,5 · Bottenhavet 5,5 · Finska viken 5 · Rigabukten 6 · Egentliga Östersjön 7 · ' +
+  '<b>Salthalten</b> tas ur Copernicus Marines havsmodell för Östersjön (ytan, senaste dygnsmedel, ca 2 km, lagd på 5 km-rutnät; hämtas en gång per dygn) ' +
+  'från Skagerrak till Bottenviken (öster om 9°E). Hovra över kartan för värdet och dygnet. ' +
+  'Utanför det området, och om fältet inte går att hämta, används en grov, fast indelning per havsområde: Bottenviken 3,5 · Bottenhavet 5,5 · Finska viken 5 · Rigabukten 6 · Egentliga Östersjön 7 · ' +
   'Bälthavet/Öresund 15 · Kattegatt 22 · Skagerrak 30 · norska kusten 33 · Nordsjön/Atlanten 34,5 psu. Vänern, Vättern och övriga insjöar: sötvatten (T<sub>f</sub> = 0).<br>' +
   '<b>Antaganden och begränsningar</b><ul>' +
   '<li>Modellens vind 10 m – inte fartygets relativa vind (fart och kurs mot vinden ökar stänket).</li>' +
@@ -93,9 +133,10 @@ const NEDIS_INFO = '<b>Fartygsnedisning av sjöstänk – Overland (1990)</b><br
   '<li>Varmt vatten dämpar kraftigt: vid 7 °C delas PPR med ca 3,2, vid 1 °C med ca 1,4. De flesta nedisningstillfällen har skett vid vatten ca 1 °C eller kallare. Nära fryspunkten (havet under 2–3 °C) kan stänket underkylas och isbildningen bli extrem.</li>' +
   '<li>Formeln ger nedisning så fort luften är kallare än fryspunkten – i Östersjön alltså redan strax under 0 °C. Därför spärrarna för varmt vatten och svag vind, och klassen mycket lätt.</li>' +
   '<li>Klassen räknas varje timme. Sannolikhet = andelen medlemmar som når vald klass någon gång i perioden. MBR0 = medlem 0:s värsta timme.</li>' +
-  '<li>Salthalten ska bytas mot Copernicus Marines havsmodell (riktig ytsalthalt per dygn) när kontot är klart.</li></ul>' +
+  '<li>Salthalten är havsmodellens, inte uppmätt. Nära älvmynningar och i fronterna i Kattegatt och Bälten ändras den snabbt – där är fryspunkten osäkrast (0,1 °C per ca 2 psu).</li></ul>' +
   '<span class="dim">Källa: Overland, J. E. (1990): Prediction of vessel icing for near-freezing sea temperatures. Weather and Forecasting 5, 62–77. ' +
-  'Används bl.a. i NOAA:s Freezing Spray Guidance och av norska prognosmeteorologer.</span>';
+  'Används bl.a. i NOAA:s Freezing Spray Guidance och av norska prognosmeteorologer.<br>' +
+  'Salthalt: E.U. Copernicus Marine Service Information, Baltic Sea Physics Analysis and Forecast, <a href="https://doi.org/10.48670/moi-00010" target="_blank" rel="noopener">doi:10.48670/moi-00010</a>.</span>';
 const tal = v => String(v).replace(".", ",");
 // Daggpunkt (°C) ur temperatur (°C) och relativ fukt (%) - Magnus-formeln (a = 17,62, b = 243,12 °C)
 function daggpunkt(t, rh) { if (!isFinite(t) || !(rh > 0)) return NaN; const g = Math.log(Math.min(100, rh) / 100) + 17.62 * t / (243.12 + t); return 243.12 * g / (17.62 - g); }
@@ -159,7 +200,7 @@ async function komboOmrade(e, K, A, B) {
   const dt = +$("pDt").value || 1, L = []; for (let t = a; t <= b; t++) if (t % dt === 0 || t === a) L.push(t);
   const traff = new Uint16Array(N), harData = new Uint8Array(ENS_MEDL);
   // 10/12: klasskombination (nedisning) - högsta klass per medlem och ruta, medlem 0:s värsta timme sparas för hovringen
-  const pre = K.forbered ? K.forbered(o) : null, maxKl = K.klasser ? new Uint8Array(N) : null, konst = {};
+  const pre = K.forbered ? await K.forbered(o) : null, maxKl = K.klasser ? new Uint8Array(N) : null, konst = {};
   const m0 = K.klasser ? { ppr: new Float32Array(n).fill(-Infinity), raa: new Float32Array(n), sp: new Uint8Array(n), va: new Float32Array(n), ta: new Float32Array(n), tw: new Float32Array(n), t: new Int16Array(n) } : null;
   for (const t of L) {
     const h = {}, sakn = {};
@@ -311,8 +352,10 @@ function komboTips(e) {
 
 // 10/12: hovring för nedisningen - område, fryspunkt, sannolikhet per klass och medlem 0:s värsta timme
 function nedisTips(e, r, i) {
-  const K = KOMBO.nedis, o = r.o, x = i % o.nx, y = (i / o.nx) | 0, ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s), om = nedisOmrade(ll.lat, ll.lon), d = v => v.toFixed(1).replace(".", ",").replace("-", "−");
-  let t = K.namn + " – " + om.namn + "\nSalthalt ≈ " + tal(om.salt) + " → fryspunkt " + d(om.tf) + " °C\n";
+  const K = KOMBO.nedis, o = r.o, x = i % o.nx, y = (i / o.nx) | 0, ll = franRuta(o.x0 + x * o.s, o.y0 + y * o.s), om = nedisOmrade(ll.lat, ll.lon, o.x0 + x * o.s, o.y0 + y * o.s), d = v => v.toFixed(1).replace(".", ",").replace("-", "−");
+  // 12/12: salthalten ur Copernicus Marine (med dygn) eller, där den saknas, det fasta värdet för havsområdet
+  const sd = NEDIS_SALT.dag, st = om.cm ? "Salthalt " + d(om.salt) + " (Copernicus Marine" + (sd ? " " + +sd.slice(6, 8) + "/" + +sd.slice(4, 6) : "") + ")" : "Salthalt ≈ " + tal(om.salt) + " (fast värde för området)";
+  let t = K.namn + " – " + om.namn + "\n" + st + " → fryspunkt " + d(om.tf) + " °C\n";
   if (r.m0niv && !isFinite(r.m0.ppr[i])) { visaKTips(t + "Land – ingen havstemperatur här.\n" + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E", e.clientX + 14, e.clientY + 14); return; }
   K.klasser.forEach((k, l) => { t += "\n" + k.namn + ": " + Math.round(r.pk[l][i] * 100) + " %"; });
   t += " (av " + r.nAnv + " medlemmar, någon gång i perioden)\n";
