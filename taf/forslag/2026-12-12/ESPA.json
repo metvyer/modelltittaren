@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax (Luleå)",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESPA 120500Z 1206/1215 01009KT 9999 BKN050 PROB40 TEMPO 1206/1215 3000 -SHSN BKN010",
+ "motivering": "Nordlig till nordnordostlig vind runt 10 kt enligt hela ensemblen, med låg spridning; observationerna visar 7–8 kt från 350–360°, så jag valde 01009KT. Just nu OVC058 och god sikt, vilket stämmer bra med modellens molntäcke på mellannivå. Modellen har dock 33–43 % sannolikhet för molnbas under 1500 ft i början av perioden, Rödkallen har moln på ca 1000 ft och radarn visar snöbyar utmed Norrbottenskusten söder om Luleå; i går kväll hade Kallax också -SHSN med VV033 och FEW011. Därför en PROB40 TEMPO för snöbyar med sikt 3000 m och tak 1000 ft – taktiskt på intervallens nedre gränser så att 3000–4900 m och 1000–1400 ft ryms. Takets huvudvärde 5000 ft är ofarligt eftersom baser över 1500 ft inte ger AMD. Största osäkerheten är om havseffektstratus (som ger OVC005 vid Skellefteå) når så långt norrut som Kallax; i så fall blir taket lägre än TEMPO-gruppen."
+}

@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESMS 120500Z 1206/1215 31010KT CAVOK PROB30 TEMPO 1206/1212 9999 SCT020",
+ "motivering": "Klart och torrt i nordvästlig vind. Ensemblen ger CAVOK-liknande förhållanden hela perioden men bara 4–6 kt vind, medan METAR i natt envist visar 11–14 kt från 310–320° och SMHI Sturup 6 m/s. Modellen underskattar alltså vinden; jag lade 31010KT, vilket täcker allt mellan ungefär 1 och 19 kt utan AMD även om vinden avtar mot modellens nivå under dagen. Sikten är 9999 i både modell och observationer, och inga nederbördssignaler finns. Ett snöbyband från Kattegatt syns på radarn över Själland, och Falsterbo hade moln på ca 2500 ft, så jag lade en PROB30 TEMPO för spridda moln kring 2000 ft på förmiddagen – det påverkar inte AMD-kriterierna. Största osäkerheten är om bybandet driver in över sydvästra Skåne och ger kortvarigt sämre sikt i -SHSN."
+}

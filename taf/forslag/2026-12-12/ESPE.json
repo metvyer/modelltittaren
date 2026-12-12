@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESPE 120500Z 1206/1215 30005KT 9999 -SN OVC015 TEMPO 1206/1215 3000 -SN BKN010 PROB30 TEMPO 1206/1210 1500 -SN PROB30 TEMPO 1209/1215 BKN007",
+ "motivering": "Vidsel har haft lätt snöfall i över tolv timmar med OVC015–017 och sikt mellan 2800 m och 9999, medan ensemblen nästan helt saknar nederbörd och lägger baserna på 2000–3000 ft – modellen är alltså för torr och för hög just här. Grannrutorna ger däremot 64–90 % sannolikhet för bas under 1000 ft, Arvidsjaur rapporterar moln på ca 700 ft och SMHI Vidsel 1500 ft, och modellens egen bas sjunker mot 1100–1500 ft mitt på dagen. Huvudläget blir därför OVC015 med -SN, och eftersom taket ligger precis på 1500-gränsen täcker en TEMPO hela perioden 1000–1400 ft samt sikt 3000–4900 m. En PROB30 TEMPO för 1500 m tar hand om de tätare snöbyarna (likt 2800 m i natt) under förmiddagen, och en PROB30 TEMPO för BKN007 täcker risken att de lägre molnen från grannområdet når flygplatsen under eftermiddagen. Vinden är svag nordvästlig, 4–5 kt, i både modell och observationer. Största osäkerheten är molnbasens exakta nivå runt 1000–1500 ft, där små förändringar slår över AMD-gränser."
+}
