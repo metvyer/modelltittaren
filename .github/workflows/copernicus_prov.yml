@@ -1,0 +1,30 @@
+# Modelltittaren - COPERNICUS-PROV (engångsprov 12/12, startas bara för hand).
+# Provar inloggningen till Copernicus Marine (JIn:s privata konto, secrets COPERNICUS_ANVANDARE / COPERNICUS_LOSEN)
+# och hämtar ytsalthalten för Östersjön ett par dygn. Sparar ingenting - resultatet står i loggen.
+# Tas bort när den riktiga hämtningen är byggd.
+name: Copernicus-prov
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prov:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Hämta koden
+        uses: actions/checkout@v5
+      - name: Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Installera copernicusmarine
+        run: python3 -m pip install -q copernicusmarine
+      - name: Prov
+        env:
+          COPERNICUSMARINE_SERVICE_USERNAME: ${{ secrets.COPERNICUS_ANVANDARE }}
+          COPERNICUSMARINE_SERVICE_PASSWORD: ${{ secrets.COPERNICUS_LOSEN }}
+        run: python3 verktyg/copernicus_prov.py
