@@ -11,13 +11,19 @@ Metod (som ECMWF:s klustring men för vårt område och marktryck):
   1. avvikelse från alla medlemmars medel, tiderna i fönstret efter varandra
   2. EOF/PCA (SVD), behåll komponenter till 85 % förklarad varians (3-8 st)
   3. k-means för k = 2..5 (k-means++ med fast frö, 30 omstarter)
-  4. välj k med bäst silhuett där varje kluster har minst max(4, 8 %) medlemmar; silhuett < 0,15 -> "en huvudutveckling"
+  4. SLUMPTEST (12/12, Jakob "Kör A-E"): silhuetten säger inget ensam - en ensemble UTAN grupper (normalfördelad) ger
+     0,15-0,40 och nästan alltid k = 2. Därför jämförs varje k med NOLL slumpade ensembler med samma antal medlemmar och
+     samma EOF-varianser. k väljs som det k vars silhuett ligger högst över slumpen (z = (s - medel) / std), bland k
+     där varje kluster har minst max(4, 8 %) medlemmar. "p" = andel slumpensembler vars bästa z är minst lika högt;
+     "verklig" = p <= 0,05. Är grupperna inte verkliga visas klustren ändå (som ytterligheter i spridningen).
   5. representant = medlemmen närmast klustrets mitt (ett riktigt modellfält, inte ett utsmetat medel)
 Ut till R2 kluster/:
   index.json  = {"skapad", "korningar": {modell: dtg}, "set": {namn: {"fonster": [{"nr", "fran", "till", "tider", "k",
                  "silhuett", "medl", "kluster": [{"n", "andel", "rep": [modell, medlem], "per_modell": {...}}]}]}}}
   <set>_<nr>.bin.gz = för varje kluster och tid: representantens tryck (uint16 0,1 hPa, 47x54) + andel av
-                 klustrets medlemmar med >= 1 mm/6 h (uint8 %, 255 = ingen nederbörd hämtad)
+                 klustrets medlemmar med >= 1 mm/6 h (uint8 %, 255 = ingen nederbörd hämtad) + (12/12, fönstret har
+                 "std") spridningen inom klustret (uint8, enhet = fönstrets "std": 0,2 hPa resp. 2 m; 255 = saknas)
+Set-namn: <modell>[z][_m|_g][_t]; _t = varje tid i fönstret väger lika (tidsnormerat, 12/12).
 """
 import time, gzip, io, json, os, sys
 from datetime import datetime, timezone
@@ -45,6 +51,39 @@ def las_modell(m, typ="p"):
         print(f"{m} {dtg}: tryck {len(ut['p'])} tider, nederbörd {len(ut['n'])} tider", flush=True)
         return ut
     return None
+
+
+def silhuett_snabb(X, lab, k):
+    """Samma som silhuett() men utan slinga (för slumptestet). Kluster med en medlem ger 0."""
+    D = np.sqrt(np.maximum(0, (X ** 2).sum(1)[:, None] + (X ** 2).sum(1)[None] - 2 * X @ X.T))
+    H = np.eye(k)[lab]; ant = H.sum(0); S = D @ H                       # S[i, j] = summa avstånd från i till kluster j
+    egen = ant[lab]; a = S[np.arange(len(X)), lab] / np.maximum(1, egen - 1)
+    M = S / np.maximum(1, ant)[None]; M[np.arange(len(X)), lab] = np.inf; M[:, ant == 0] = np.inf
+    b = M.min(1); s = np.where(egen > 1, (b - a) / np.maximum(np.maximum(a, b), 1e-12), 0.0)
+    return float(s.mean())
+
+
+NOLL = int(os.environ.get("KL_NOLL", "100"))   # antal slumpensembler per fönster
+def _noll_del(arg):
+    n, var, minst, frö, antal = arg
+    rng = np.random.default_rng(frö); ut = np.full((antal, 4), np.nan)
+    for r in range(antal):
+        Y = rng.standard_normal((n, len(var))) * np.sqrt(var); Y -= Y.mean(0)
+        for k in range(2, 6):
+            lab, _ = kmeans(Y, k, frö * 100 + r * 7 + k, omstarter=6, varv=40)
+            if np.bincount(lab, minlength=k).min() >= minst: ut[r, k - 2] = silhuett_snabb(Y, lab, k)
+    return ut
+
+
+def nolltest(n, var, minst, pool=None):
+    """Silhuetten för k = 2..5 i NOLL slumpade ensembler (n medlemmar, oberoende normalfördelade EOF-koordinater med
+    varianserna var) -> (medel per k, std per k, bästa z per slumpensemble). nan = inget giltigt k."""
+    delar = [(n, var, minst, 11 + i, NOLL // 4 + (1 if i < NOLL % 4 else 0)) for i in range(4)]
+    R = np.vstack(pool.map(_noll_del, delar) if pool else [_noll_del(d) for d in delar])
+    with np.errstate(all="ignore"):
+        mu = np.nanmean(R, 0); sd = np.maximum(0.01, np.nanstd(R, 0))
+        z0 = np.nanmax(np.where(np.isfinite(R), (R - mu) / sd, -np.inf), axis=1)
+    return mu, sd, z0, R
 
 
 def kmeans(X, k, frö, omstarter=30, varv=100):
@@ -90,8 +129,8 @@ def drag(P2, metod, G):
     return P2.ravel()
 
 
-def klustra(delar, namn, base, G=KL, skala=0.1, metod="tryck"):
-    """delar = lista av modeller (las_modell); base = referenstid (ms) för fönstren."""
+def klustra(delar, namn, base, G=KL, skala=0.1, metod="tryck", tnorm=False, pool=None):
+    """delar = lista av modeller (las_modell); base = referenstid (ms) för fönstren. tnorm = varje tid väger lika."""
     ut_f, binar = [], {}
     for nr, h0, h1 in FONSTER:
         giltiga = [base + h * 3600000 for h in range(h0, h1 + 1, 12)]
@@ -108,17 +147,28 @@ def klustra(delar, namn, base, G=KL, skala=0.1, metod="tryck"):
                 nb.append(N[:, mm, :] if N is not None else None)
         if len(rader) < 10: print(f"  {namn} fönster {nr}: för få medlemmar ({len(rader)})"); continue
         X = np.array(rader); X = X - X.mean(0)
+        if tnorm:   # 12/12 (D): annars styr fönstrets sista tider (störst spridning) indelningen
+            Xb = X.reshape(len(X), len(giltiga), -1); X = (Xb / np.maximum(1e-9, np.sqrt((Xb ** 2).mean(axis=(0, 2), keepdims=True)))).reshape(len(X), -1)
         U, Sv, Vt = np.linalg.svd(X, full_matrices=False); v = Sv ** 2 / (Sv ** 2).sum()
         nk = int(np.clip(np.searchsorted(np.cumsum(v), 0.85) + 1, 3, 8)); Y = U[:, :nk] * Sv[:nk]
-        bast = None; minst = max(4, int(np.ceil(0.08 * len(Y))))
+        minst = max(4, int(np.ceil(0.08 * len(Y))))
+        mu, sd, z0, _ = nolltest(len(Y), (Sv[:nk] ** 2) / len(Y), minst, pool)
+        bast = None; noll = {}; perk = {}
         for k in range(2, 6):
             lab, c = kmeans(Y, k, 1000 + k)
             if np.bincount(lab, minlength=k).min() < minst: continue
             s = silhuett(Y, lab)
-            if bast is None or s > bast[0]: bast = (s, k, lab, c)
-        if bast is None or bast[0] < 0.15:
-            lab = np.zeros(len(Y), int); c = Y.mean(0, keepdims=True); k = 1; s = bast[0] if bast else 0.0
-        else: s, k, lab, c = bast
+            m0 = mu[k - 2] if np.isfinite(mu[k - 2]) else np.nanmean(mu); z = (s - m0) / sd[k - 2]
+            noll[str(k)] = [round(float(s), 3), round(float(m0), 3), round(float(z), 2)]     # [silhuett, slumpens medel, z]
+            perk[k] = (z, k, lab, c, s)
+            if bast is None or z > bast[0]: bast = (z, k, lab, c, s)
+        if bast is None:
+            lab = np.zeros(len(Y), int); c = Y.mean(0, keepdims=True); k = 1; s = 0.0; pv = 1.0; zv = 0.0
+        else:
+            zv, k, lab, c, s = bast; pv = float((1 + np.sum(z0 >= zv)) / (len(z0) + 1))
+        verklig = bool(k > 1 and pv <= 0.05)
+        if k > 1 and not verklig:   # inga verkliga grupper: visa den enklaste delningen (lägsta giltiga k) som ytterligheter
+            zv2, k, lab, c, s = perk[min(perk)]
         ordning = np.argsort(-np.bincount(lab, minlength=k))            # störst först
         # 9/12 (Jakob "Kör"): silhuett per medlem (-> per kluster) och per tid i fönstret (hela fältet vid den tiden,
         # samma indelning) - sidan öppnar på den tid där grupperna syns tydligast
@@ -140,11 +190,16 @@ def klustra(delar, namn, base, G=KL, skala=0.1, metod="tryck"):
                 A = np.stack(nbs); A[A >= 65535] = np.nan; A *= 0.1                  # (medl, tider, punkter) mm
                 frac = np.where(np.isnan(A).all(0), 255, np.round(100 * np.nansum(A >= 1.0, axis=0) / np.maximum(1, np.sum(np.isfinite(A), axis=0)))).astype(np.uint8)
             else: frac = np.full((len(giltiga), G["nx"] * G["ny"]), 255, np.uint8)
-            blob.append(fp.tobytes() + frac.tobytes())
+            # 12/12 (E): spridningen inom klustret (std av medlemmarnas fält per tid och punkt), uint8 i enheten 2 x skala
+            Fm = np.array([falt[q] for q in med]).reshape(len(med), len(giltiga), -1)
+            sdm = np.nanstd(Fm, axis=0) if len(med) > 1 else np.zeros(Fm.shape[1:])
+            sb = np.where(np.isfinite(sdm), np.clip(np.round(sdm / (2 * skala)), 0, 254), 255).astype(np.uint8)
+            blob.append(fp.tobytes() + frac.tobytes() + sb.tobytes())
         ut_f.append({"nr": nr, "fran": h0, "till": h1, "tider": giltiga, "k": int(k), "silhuett": round(float(s), 3), "medl": len(Y), "metod": metod,
-                     "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl, "silh_t": silh_t})
+                     "modeller": sorted(set(x[0] for x in vem)), "eof": nk, "kluster": kl, "silh_t": silh_t,
+                     "p": round(pv, 3), "verklig": verklig, "z": round(float(zv), 2), "noll": noll, "std": 2 * skala, "tnorm": bool(tnorm)})
         binar[f"{namn}_{nr}"] = b"".join(blob)
-        print(f"  {namn} fönster {nr} (+{h0}..+{h1} h): {len(Y)} medlemmar, {nk} EOF, k = {k}, silhuett {s:.2f}, storlekar {[x['n'] for x in kl]}", flush=True)
+        print(f"  {namn} fönster {nr} (+{h0}..+{h1} h): {len(Y)} medlemmar, {nk} EOF, k = {k}, silhuett {s:.2f}, z {zv:.1f}, p {pv:.2f}{" VERKLIG" if verklig else ""}, storlekar {[x['n'] for x in kl]}", flush=True)
     return ut_f, binar
 
 
@@ -160,8 +215,12 @@ def vilka_modeller(gammal, delar):
     return {d["m"] for d in delar if gk.get(d["m"]) != d["dtg"] or d["m"] not in gammal.get("set", {})}
 
 
+VER = 2   # 12/12: slumptest, spridning i filerna, _t-set - äldre index räknas om helt
+NORMER = {"": False, "_t": True}
 def main():
     os.makedirs("ut/kluster", exist_ok=True)
+    from multiprocessing import Pool
+    pool = Pool(4)
     delar = [d for d in (las_modell(m) for m in MODELLER) if d]
     if not delar: print("Inga medlemsfält att klustra."); return 0
     gammal = {}
@@ -169,23 +228,29 @@ def main():
         try: gammal = json.load(open("ut/kl_gammal.json", encoding="utf-8"))
         except Exception: gammal = {}
     nya = vilka_modeller(gammal, delar)
+    if gammal.get("ver") != VER: nya = {d["m"] for d in delar}; print("Äldre klusterindex - alla modeller räknas om.", flush=True)
     print("Räknar om:", sorted(nya) or "inget (ingen ny data)", "· behåller:", sorted(x for x in set(gammal.get("set", {})) if x.split("_")[0].rstrip("z") not in nya and not x.startswith("alla")), flush=True)
-    index = {"skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": dict(gammal.get("korningar", {})), "set": dict(gammal.get("set", {}))}
+    index = {"ver": VER, "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "rutnat": KL, "korningar": dict(gammal.get("korningar", {})), "set": dict(gammal.get("set", {}))}
     alla_bin = {}; omraknade = set()   # set som räknas om (deras gamla .bin tas bort)
     for d in delar:
         if d["m"] not in nya: continue
-        for met, suf in METODER.items():
-            f, b = klustra([d], d["m"] + suf, d["ref"], metod=met); index["set"][d["m"] + suf] = {"ref": d["ref"], "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + suf)
+        for met, suf0 in METODER.items():
+          for tsuf, tn in NORMER.items():
+            suf = suf0 + tsuf
+            f, b = klustra([d], d["m"] + suf, d["ref"], metod=met, tnorm=tn, pool=pool); index["set"][d["m"] + suf] = {"ref": d["ref"], "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + suf)
         index["korningar"][d["m"]] = d["dtg"]
     # 2/12 (Jakob): "alla" bara med körningar inom 12 h från den nyaste - annars delar klustren på körningsskillnad
     # 9/12: "alla" räknas om bara när någon av dess modeller räknats om
     base = max(d["ref"] for d in delar); nara = [d for d in delar if base - d["ref"] <= 12 * 3600e3]
     if nya and len(nara) > 1:
-        for met, suf in METODER.items():
-            f, b = klustra(nara, "alla" + suf, base, metod=met); index["set"]["alla" + suf] = {"ref": base, "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add("alla" + suf)
+        for met, suf0 in METODER.items():
+          for tsuf, tn in NORMER.items():
+            suf = suf0 + tsuf
+            f, b = klustra(nara, "alla" + suf, base, metod=met, tnorm=tn, pool=pool); index["set"]["alla" + suf] = {"ref": base, "fonster": f, "metod": met}; alla_bin.update(b); omraknade.add("alla" + suf)
     elif nya:
         print("  alla: färre än två körningar inom 12 h -", [(d["m"], d["dtg"]) for d in delar])
-        for suf in METODER.values(): index["set"].pop("alla" + suf, None); omraknade.add("alla" + suf)
+        for suf0 in METODER.values():
+            for tsuf in NORMER: index["set"].pop("alla" + suf0 + tsuf, None); omraknade.add("alla" + suf0 + tsuf)
     # Frimärken (2/12): alla medlemmars marktryck per tid, <modell>/<dtg>/s_<i>.bin.gz = uint16 0,1 hPa (medlemmar x KL-punkter).
     # Filerna ändras aldrig för en given körning och tid, så bara nya tider laddas upp.
     gammalt = gammal.get("frimarken", {}); gammalt_serier = gammal.get("serier", {})
@@ -220,12 +285,16 @@ def main():
     dz = [d for d in (las_modell(m, "z") for m in ("aifs", "ifs")) if d]
     for d in dz:
         if d["m"] not in nya: continue   # 9/12: bara modeller med ny data
-        for met, suf in METODER.items():
-            f, b = klustra([d], d["m"] + "z" + suf, d["ref"], K5, 1.0, met); index["set"][d["m"] + "z" + suf] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + "z" + suf)
+        for met, suf0 in METODER.items():
+          for tsuf, tn in NORMER.items():
+            suf = suf0 + tsuf
+            f, b = klustra([d], d["m"] + "z" + suf, d["ref"], K5, 1.0, met, tn, pool); index["set"][d["m"] + "z" + suf] = {"ref": d["ref"], "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add(d["m"] + "z" + suf)
     base = max(d["ref"] for d in dz) if dz else 0; dz_n = [d for d in dz if base - d["ref"] <= 12 * 3600e3]
     if len(dz_n) > 1 and nya & {"aifs", "ifs"}:
-        for met, suf in METODER.items():
-            f, b = klustra(dz_n, "allaz" + suf, base, K5, 1.0, met); index["set"]["allaz" + suf] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add("allaz" + suf)
+        for met, suf0 in METODER.items():
+          for tsuf, tn in NORMER.items():
+            suf = suf0 + tsuf
+            f, b = klustra(dz_n, "allaz" + suf, base, K5, 1.0, met, tn, pool); index["set"]["allaz" + suf] = {"ref": base, "fonster": f, "var": "z", "rutnat": K5, "metod": met}; alla_bin.update(b); omraknade.add("allaz" + suf)
     index["rutnat5"] = K5; index["frimarkenz"] = {}
     gammalz = {}
     if os.path.exists("ut/kl_gammal.json"):
