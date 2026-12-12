@@ -1,5 +1,4 @@
 {
- "2026-12-12T12Z": [],
  "2026-12-12T08Z": [
   {
    "fran": "2026-12-12T08Z",
@@ -64,7 +63,7 @@
    "motivering": "Joensuu–Ilomantsi: dagsljus (gräns 2000 m/400 ft) och snöbyarna ger inte lågväder – 09:50Z EFJO 6000 -SN BKN015, Joensuu Linnunlahti 3,8 km, Ilomantsi 5,7 km, Rautavaara 4,2 km. Savonlinna och Mikkeli (1,3–1,9 km) lämnas kvar"
   }
  ],
- "2026-12-12T18Z": [],
+ "2026-12-12T12Z": [],
  "2026-12-12T14Z": [],
  "2026-12-12T16Z": [
   {
@@ -148,6 +147,90 @@
    "motivering": "Gästrikland–Uppland: snöbyar från Bottenhavet, mörkergränserna gäller – 15Z Gävle 1,2 km OVC 850 ft, Kerstinbo 2,7 km, Film 2,1 km, Uppsala 3,1 km, Arlanda 2,3 km, ESSA 15:20Z TEMPO 2000 BKN009"
   }
  ],
- "2026-12-13T00Z": [],
- "2026-12-12T20Z": []
+ "2026-12-12T18Z": [],
+ "2026-12-12T20Z": [],
+ "2026-12-12T22Z": [
+  {
+   "fran": "2026-12-12T22Z",
+   "till": "2026-12-13T00Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     63.9,
+     24.4
+    ],
+    [
+     64.6,
+     24.2
+    ],
+    [
+     65.5,
+     24.9
+    ],
+    [
+     66.2,
+     25.6
+    ],
+    [
+     66.2,
+     27.6
+    ],
+    [
+     65.4,
+     28.5
+    ],
+    [
+     64.4,
+     28.4
+    ],
+    [
+     63.9,
+     27.2
+    ]
+   ],
+   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 21:50Z EFOU CAVOK, EFKI CAVOK, EFKE CAVOK, EFRO FEW003 SCT025, FMI-sikt Oulu 73 km, Kajaani 75 km, Vaala 50 km, Pudasjärvi 20 km, Ranua 36 km, Sotkamo 50 km. Kuusamo (EFKS BKN014–017) lämnas utanför"
+  }
+ ],
+ "2026-12-13T00Z": [
+  {
+   "fran": "2026-12-13T00Z",
+   "till": "2026-12-13T06Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     63.9,
+     24.4
+    ],
+    [
+     64.6,
+     24.2
+    ],
+    [
+     65.5,
+     24.9
+    ],
+    [
+     66.2,
+     25.6
+    ],
+    [
+     66.2,
+     27.6
+    ],
+    [
+     65.4,
+     28.5
+    ],
+    [
+     64.4,
+     28.4
+    ],
+    [
+     63.9,
+     27.2
+    ]
+   ],
+   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 21:50Z EFOU CAVOK, EFKI CAVOK, EFKE CAVOK, EFRO FEW003 SCT025, FMI-sikt Oulu 73 km, Kajaani 75 km, Vaala 50 km, Pudasjärvi 20 km, Ranua 36 km, Sotkamo 50 km. Kuusamo (EFKS BKN014–017) lämnas utanför; uppströms (öster) inget lågt, ensemblen bara 0–26 % vid stationerna"
+  }
+ ]
 }
