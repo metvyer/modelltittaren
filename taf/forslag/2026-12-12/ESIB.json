@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-12",
+ "utfardad": "120500Z",
+ "korning": "20261212T00Z",
+ "taf": "TAF ESIB 120500Z 1206/1215 36009KT 9999 BKN020 BECMG 1209/1211 SCT025",
+ "motivering": "Nordlig vind över Vänern ger ett stratocumulustäcke på Såtenäs; senaste METAR visar OVC021 och under natten har baserna legat 2100–2900 ft utan nederbörd. Ensemblen (00Z) har molnbas kring 1900–2300 ft hela dagen, 0 % sannolikhet för bas under 1500 ft och ingen nederbörd, och den stämmer bra med observationerna både i molnbas och temperatur (runt -2). Modellen glesar ut molnen efter kl 09, vilket jag tagit med som BECMG till SCT025, men taktiskt spelar det ingen roll: ett tak på 2000 ft eller mer utlöser ingen AMD, så både BKN och SCT ryms. Vinden ligger kring 010/10 KT i METAR medan modellen har 7 KT; jag skriver 36009KT, så både 7 och 12 KT ryms inom ±10 KT. Radar och satellit visar inga snöbyar från Vänern just nu, och luften är så torr (daggpunkt -5) att låga moln är osannolika. Största osäkerheten är om sjöeffekten ändå ger enstaka -SHSN med bas strax under 1500 ft, men med 0 % i ensemblen och grannrutor tycker jag inte att det motiverar en TEMPO."
+}
