@@ -1,79 +1,4 @@
 {
- "2026-12-11T08Z": [
-  {
-   "fran": "2026-12-11T08Z",
-   "till": "2026-12-11T12Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     64.9,
-     17.3
-    ],
-    [
-     65.6,
-     17.3
-    ],
-    [
-     66.2,
-     18.5
-    ],
-    [
-     66.2,
-     24.3
-    ],
-    [
-     65.8,
-     24.6
-    ],
-    [
-     65.2,
-     22.5
-    ],
-    [
-     64.9,
-     21.3
-    ]
-   ],
-   "motivering": "Dagsljus 08–12Z (gränser 2000 m / 400 ft): stratusen i södra Norrbotten ligger på 500–900 ft och sikten är god – 07:20Z Luleå BKN008, Arvidsjaur BKN005, Vidsel 890 ft, Älvsbyn 890 ft, Överkalix 620 ft, Haparanda 650 ft, Rödkallen 620 ft, Pite-Rönnskär 590 ft; modellen 0 %. Området kom från nattens mörkergränser"
-  },
-  {
-   "fran": "2026-12-11T08Z",
-   "till": "2026-12-11T12Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     62.8,
-     12.5
-    ],
-    [
-     63.0,
-     12.3
-    ],
-    [
-     64.2,
-     12.6
-    ],
-    [
-     64.3,
-     14.5
-    ],
-    [
-     64.0,
-     16.4
-    ],
-    [
-     63.0,
-     16.4
-    ],
-    [
-     62.7,
-     14.5
-    ]
-   ],
-   "motivering": "Dagsljus 08–12Z: Jämtland har molnbas 600–1300 ft och god sikt – Östersund OVC006, Hallhåxåsen 1050 ft, Föllinge 1080 ft, Hunge 1180 ft, Krångede 1280 ft; modellen 0 %. Området kom från mörkergränserna i 07Z-obsen"
-  }
- ],
- "2026-12-11T10Z": [],
  "2026-12-11T16Z": [
   {
    "fran": "2026-12-11T16Z",
@@ -152,5 +77,6 @@
   }
  ],
  "2026-12-11T22Z": [],
- "2026-12-12T06Z": []
+ "2026-12-12T06Z": [],
+ "2026-12-12T02Z": []
 }
