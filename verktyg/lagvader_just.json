@@ -77,6 +77,88 @@
   }
  ],
  "2026-12-11T22Z": [],
- "2026-12-12T06Z": [],
- "2026-12-12T02Z": []
+ "2026-12-12T06Z": [
+  {
+   "fran": "2026-12-12T06Z",
+   "till": "2026-12-12T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     67.35,
+     18.6
+    ],
+    [
+     68.0,
+     18.3
+    ],
+    [
+     68.5,
+     19.6
+    ],
+    [
+     69.05,
+     21.0
+    ],
+    [
+     69.0,
+     23.0
+    ],
+    [
+     68.75,
+     24.2
+    ],
+    [
+     68.25,
+     24.0
+    ],
+    [
+     67.55,
+     22.0
+    ],
+    [
+     67.25,
+     20.6
+    ]
+   ],
+   "motivering": "Norra Lappland: ihållande låga moln och snö i kall luft, modellen tappar det efter 06Z – Kiruna OVC003 2500 m sedan flera timmar, Enontekiö OVC004 (TAF OVC004 till 12Z), Karesuando 600 m, Naimakka 800 ft, Nikkaluokta 600 ft, Latnivaara 1500 m, Rensjön 3500 m"
+  },
+  {
+   "fran": "2026-12-12T06Z",
+   "till": "2026-12-12T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.1,
+     17.7
+    ],
+    [
+     64.7,
+     17.6
+    ],
+    [
+     65.5,
+     18.6
+    ],
+    [
+     65.8,
+     19.6
+    ],
+    [
+     65.5,
+     20.0
+    ],
+    [
+     64.7,
+     19.4
+    ],
+    [
+     64.1,
+     18.8
+    ]
+   ],
+   "motivering": "Inre Västerbotten: ihållande stratus under 1200 ft i mörkertimmarna (06–08Z) – Arvidsjaur OVC007–009 sedan 01Z, Arvidsjaur A 1000 ft, Lycksele OVC010–011 och 3800 m, Fredrika 1200 ft; modellen har bara 20–30 %"
+  }
+ ],
+ "2026-12-12T02Z": [],
+ "2026-12-12T04Z": []
 }
