@@ -5,5 +5,41 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESCF 120500Z 1206/1215 34009KT 9999 BKN016 TEMPO 1206/1212 3000 SHSN BKN012 BECMG 1211/1213 33006KT SCT020 BKN050",
- "motivering": "Ensemblen är helt torr över Malmen med 5–7 kt nordvästlig vind och moln kring 2000–5000 ft som snabbt glesnar. Det stämmer dåligt med läget nu: METAR har haft OVC016–020 i tolv timmar med återkommande lätta snöbyar, och radarn visar snöbyar över Östergötland. Jag behåller därför ett tak kring 1600 ft, vilket ligger i samma AMD-intervall (minst 1500 ft) som både observationerna och modellens högre baser, så en uppluckring kräver ingen ändring. Vinden sätts något starkare än modellen, 9 kt, efter observationerna. TEMPO 3000 SHSN BKN012 till 12Z täcker byar som sänker sikten till 3000–4999 m och taket under 1500 ft; hittills har sikten hållit 9999. Mot eftermiddagen bedöms skurarna avta i takt med att torrare luft från nordväst (Kalmar har OVC056 utan nederbörd) når fram, därav BECMG SCT020 BKN050. Största osäkerheten är om stratocumulus kring 1400–1500 ft ligger kvar, vilket skulle ligga precis på AMD-gränsen."
+ "motivering": "Ensemblen är helt torr över Malmen med 5–7 kt nordvästlig vind och moln kring 2000–5000 ft som snabbt glesnar. Det stämmer dåligt med läget nu: METAR har haft OVC016–020 i tolv timmar med återkommande lätta snöbyar, och radarn visar snöbyar över Östergötland. Jag behåller därför ett tak kring 1600 ft, vilket ligger i samma AMD-intervall (minst 1500 ft) som både observationerna och modellens högre baser, så en uppluckring kräver ingen ändring. Vinden sätts något starkare än modellen, 9 kt, efter observationerna. TEMPO 3000 SHSN BKN012 till 12Z täcker byar som sänker sikten till 3000–4999 m och taket under 1500 ft; hittills har sikten hållit 9999. Mot eftermiddagen bedöms skurarna avta i takt med att torrare luft från nordväst (Kalmar har OVC056 utan nederbörd) når fram, därav BECMG SCT020 BKN050. Största osäkerheten är om stratocumulus kring 1400–1500 ft ligger kvar, vilket skulle ligga precis på AMD-gränsen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 16,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESCF 121250Z AUTO 33010KT 9999 -SHSN FEW021/// OVC052/// M03/M05 Q1009",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 121350Z AUTO 33010KT 9999 -SN BKN036/// BKN048/// OVC062/// M03/M05 Q1009",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 89,
+   "amd_proc": 100,
+   "total_proc": 97
+  },
+  "kommentar": "Mycket bra dag: tak, sikt och vind stämde i alla METAR, molnbasen låg dock mest på 4500–6000 ft, så BKN016 och TEMPO BKN012 var i försiktigaste laget utan att straffas klassmässigt. Missarna är lätt snö (-SHSN/-SN) kl 12–14Z efter att TEMPO-gruppen med SHSN tagit slut 12Z – snöbyarna höll i sig ett par timmar längre än modellen visade. Inget AMD-behov."
+ }
 }

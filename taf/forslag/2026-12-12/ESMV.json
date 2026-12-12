@@ -5,5 +5,28 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESMV 120500Z 1206/1215 32005KT 9999 BKN015 TEMPO 1206/1212 3000 -SHSN BKN012 BECMG 1211/1213 SCT020",
- "motivering": "Hagshult har OVC016 och svag nordvästlig vind; baserna har sänkts långsamt under natten från 2000–2400 ft till 1600 ft, och Jönköping (ESGJ) har OVC014. Radarn visar snöbyar i nordvästflödet från Vättern-området och VViS Nydala och Skillingaryd rapporterar snöfall, medan Hagshult själv haft enstaka -SHSN. Ensemblen har molnbas kring 1500–1900 ft på förmiddagen med 13–38 % sannolikhet för bas under 1500 ft och nästan ingen nederbörd, så modellen verkar något för optimistisk med både bas och byar jämfört med observationerna. Grundläget blir BKN015, vilket täcker allt från 1500 ft och uppåt utan AMD. I snöbyarna tror jag på bas 1000–1400 ft och sikt 3000–4500 m, därför TEMPO 3000 -SHSN BKN012 enligt nedre gränsen i respektive intervall. Ensemblen löser upp molnen efter kl 11 när flödet torkar upp, vilket jag skrivit som BECMG till SCT020; blir det kvar BKN016–020 kräver det ingen AMD. Största osäkerheten är om basen sjunker under 1000 ft i en kraftigare by (Tomtabacken på höjden har moln på ca 600 ft) och hur länge byarna håller i sig."
+ "motivering": "Hagshult har OVC016 och svag nordvästlig vind; baserna har sänkts långsamt under natten från 2000–2400 ft till 1600 ft, och Jönköping (ESGJ) har OVC014. Radarn visar snöbyar i nordvästflödet från Vättern-området och VViS Nydala och Skillingaryd rapporterar snöfall, medan Hagshult själv haft enstaka -SHSN. Ensemblen har molnbas kring 1500–1900 ft på förmiddagen med 13–38 % sannolikhet för bas under 1500 ft och nästan ingen nederbörd, så modellen verkar något för optimistisk med både bas och byar jämfört med observationerna. Grundläget blir BKN015, vilket täcker allt från 1500 ft och uppåt utan AMD. I snöbyarna tror jag på bas 1000–1400 ft och sikt 3000–4500 m, därför TEMPO 3000 -SHSN BKN012 enligt nedre gränsen i respektive intervall. Ensemblen löser upp molnen efter kl 11 när flödet torkar upp, vilket jag skrivit som BECMG till SCT020; blir det kvar BKN016–020 kräver det ingen AMD. Största osäkerheten är om basen sjunker under 1000 ft i en kraftigare by (Tomtabacken på höjden har moln på ca 600 ft) och hur länge byarna håller i sig.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Alla element träffade och inget AMD-behov. Molntäcket OVC016–019 låg kvar till 12Z precis som BKN015 angav, och upplättringen kom 13–14Z i linje med BECMG 1211/1213. TEMPO-gruppen med -SHSN 3000 BKN012 slog aldrig in men var en rimlig gardering."
+ }
 }

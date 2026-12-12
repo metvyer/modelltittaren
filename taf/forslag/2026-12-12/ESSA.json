@@ -5,5 +5,47 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESSA 120500Z 1206/1215 34009KT 9999 -SN BKN035 TEMPO 1206/1215 3000 -SN BKN012 PROB30 TEMPO 1206/1212 1500 SN BKN008",
- "motivering": "Nordvästlig–nordlig vind 8–10 kt hela perioden enligt ensemblen, med svag snö 20–45 % per timme och molnbas med median kring 2000 ft. Observationerna visar högre tak: BKN037–049 hela natten med enstaka FEW007–016, så grundläget blir BKN035 och 9999. Radarn har ett sammanhängande område med lätt snö över Uppland–Stockholm som rör sig långsamt söderut i den nordliga strömningen, och kl 0250 gav en snöby 1900 m. Snöbyarnas sikt bedöms oftast hamna i 3000–4999 m, därför TEMPO 3000 (inte 2000 eller 4000) och tak BKN012 för intervallet 1000–1499 ft. Grannrutorna ger 40–55 % för sikt under 1500 m, vilket jag tycker är i överkant, men en PROB30 TEMPO 1500 SN BKN008 täcker de kraftigaste byarna under förmiddagen. Största osäkerheten är snöbältets läge – om det ligger kvar över Arlanda blir sikten oftare under 3000 m."
+ "motivering": "Nordvästlig–nordlig vind 8–10 kt hela perioden enligt ensemblen, med svag snö 20–45 % per timme och molnbas med median kring 2000 ft. Observationerna visar högre tak: BKN037–049 hela natten med enstaka FEW007–016, så grundläget blir BKN035 och 9999. Radarn har ett sammanhängande område med lätt snö över Uppland–Stockholm som rör sig långsamt söderut i den nordliga strömningen, och kl 0250 gav en snöby 1900 m. Snöbyarnas sikt bedöms oftast hamna i 3000–4999 m, därför TEMPO 3000 (inte 2000 eller 4000) och tak BKN012 för intervallet 1000–1499 ft. Grannrutorna ger 40–55 % för sikt under 1500 m, vilket jag tycker är i överkant, men en PROB30 TEMPO 1500 SN BKN008 täcker de kraftigaste byarna under förmiddagen. Största osäkerheten är snöbältets läge – om det ligger kvar över Arlanda blir sikten oftare under 3000 m.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 15,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESSA 120650Z 33013KT 9999 BKN008 BKN042 M03/M05 Q1006 TEMPO 4000 -SN",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 120720Z 33013KT 9999 BKN008 BKN041 M03/M05 Q1006 TEMPO 4000 -SN",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSA 121120Z 33011KT 9999 FEW011 BKN034 M03/M05 Q1006 TEMPO 4000 -SN BKN012",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 83,
+   "amd_proc": 100,
+   "total_proc": 96
+  },
+  "kommentar": "Alla element utom väder träffade och inget AMD-behov – TEMPO 3000 -SN och PROB30 1500/BKN008 täckte både snöbyarna (2400 m, VV012) och de låga molnen BKN007–008 på morgonen. Missarna är perioder utan nederbörd (07Z, 11Z) när grundläget hade -SN; att lägga snön enbart i TEMPO hade gett full poäng. Att BKN008 på morgonen bara täcktes av PROB30 var på gränsen – en tidig TEMPO BKN008 hade varit ärligare."
+ }
 }

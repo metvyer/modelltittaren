@@ -5,5 +5,28 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESGG 120500Z 1206/1215 34005KT 9999 FEW025 BECMG 1210/1212 VRB03KT",
- "motivering": "Landvetter ligger i klart, kallt väder (CAVOK, -6/-8) med svag nordvästlig vind. Ensemblen ger i princip molnfritt hela perioden, ingen nederbörd och vind 2–3 KT, och den stämmer väl med METAR, SMHI-stationerna och satellitbilden som visar klart över Göteborgsområdet. Under natten har det periodvis kommit in stratocumulus från norr (BKN024 kring 01Z), därför skriver jag FEW025 i stället för CAVOK – ett sådant skikt på 2400 ft ger ändå ingen AMD. VViS-stationerna runt flygplatsen har 89–95 % fuktighet och -7 till -8 grader, så lokal froströk/dis i sänkor är tänkbar, men på flygplatsen är spridningen T–Td 2 grader och ensemblen har 0 % för sikt under 5000 m och dimma, så jag avstår från BR. Vinden mojnar till variabel under eftermiddagen enligt modellen; förändringen är långt under 10 KT. Största osäkerheten är dimma/dis i början av perioden om det blir helt stilla, men sannolikheten bedöms som låg."
+ "motivering": "Landvetter ligger i klart, kallt väder (CAVOK, -6/-8) med svag nordvästlig vind. Ensemblen ger i princip molnfritt hela perioden, ingen nederbörd och vind 2–3 KT, och den stämmer väl med METAR, SMHI-stationerna och satellitbilden som visar klart över Göteborgsområdet. Under natten har det periodvis kommit in stratocumulus från norr (BKN024 kring 01Z), därför skriver jag FEW025 i stället för CAVOK – ett sådant skikt på 2400 ft ger ändå ingen AMD. VViS-stationerna runt flygplatsen har 89–95 % fuktighet och -7 till -8 grader, så lokal froströk/dis i sänkor är tänkbar, men på flygplatsen är spridningen T–Td 2 grader och ensemblen har 0 % för sikt under 5000 m och dimma, så jag avstår från BR. Vinden mojnar till variabel under eftermiddagen enligt modellen; förändringen är långt under 10 KT. Största osäkerheten är dimma/dis i början av perioden om det blir helt stilla, men sannolikheten bedöms som låg.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Fullträff: CAVOK hela dagen och svag nordlig vind. FEW025 var onödigt men ofarligt, och BECMG till VRB03KT inträffade inte (vinden låg kvar på 6–8 kt) men höll sig inom felmarginalen. Inget AMD-behov."
+ }
 }

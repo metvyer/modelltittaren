@@ -5,5 +5,35 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESDF 120500Z 1206/1215 33008KT 9999 SCT025",
- "motivering": "Kall nordvästlig ström bakom lågtrycket. Ensemblen ger 5–8 kt från 330°, god sikt och inga nederbördssignaler; molnbaserna på 2000–3000 ft tunnas ut efter 09Z. METAR har klarnat upp till NCD efter nattens OVC024, och SMHI-stationerna i Blekinge (Bredåkra, Söderstjerna, Hanö) visar 45–50 km sikt och få moln, vilket stämmer bra med modellen. Vinden är något starkare i observationerna (7–11 kt) än i modellens median, så jag lade medelvinden på 8 kt; då ryms både 3 kt och 17 kt utan AMD. Spridda moln runt 2500 ft kan komma in från Hanöbukten under förmiddagen, men eftersom tak över 1500 ft inte påverkar ändringskriterierna skrev jag bara SCT025. Snöbyarna på radarn ligger utmed Kalmarsund och öster om Öland och bör med 330° vind hålla sig öster om Kallinge. Största osäkerheten är om ett byband från Kalmarsund ändå når Blekingekusten och ger tillfälligt nedsatt sikt."
+ "motivering": "Kall nordvästlig ström bakom lågtrycket. Ensemblen ger 5–8 kt från 330°, god sikt och inga nederbördssignaler; molnbaserna på 2000–3000 ft tunnas ut efter 09Z. METAR har klarnat upp till NCD efter nattens OVC024, och SMHI-stationerna i Blekinge (Bredåkra, Söderstjerna, Hanö) visar 45–50 km sikt och få moln, vilket stämmer bra med modellen. Vinden är något starkare i observationerna (7–11 kt) än i modellens median, så jag lade medelvinden på 8 kt; då ryms både 3 kt och 17 kt utan AMD. Spridda moln runt 2500 ft kan komma in från Hanöbukten under förmiddagen, men eftersom tak över 1500 ft inte påverkar ändringskriterierna skrev jag bara SCT025. Snöbyarna på radarn ligger utmed Kalmarsund och öster om Öland och bör med 330° vind hålla sig öster om Kallinge. Största osäkerheten är om ett byband från Kalmarsund ändå når Blekingekusten och ger tillfälligt nedsatt sikt.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 17,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESDF 120950Z 31008KT 9999 -SN FEW018 SCT047 M01/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 94,
+   "amd_proc": 100,
+   "total_proc": 98
+  },
+  "kommentar": "Nästan perfekt: 9999, inget tak under 1500 ft (SCT/BKN 4700–5500 ft) och nordvästlig vind 7–12 kt som förutsagt. Enda missen är en kortvarig -SN kl 09:50Z som inte fanns med; ingen AMD krävdes eftersom lätt nederbörd inte är AMD-kriterium."
+ }
 }

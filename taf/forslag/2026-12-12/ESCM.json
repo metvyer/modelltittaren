@@ -5,5 +5,54 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESCM 120500Z 1206/1215 34011KT 9999 -SN BKN030 TEMPO 1206/1215 3000 -SN BKN012 PROB30 TEMPO 1206/1211 1500 SN",
- "motivering": "Nordnordvästlig vind kring 11 kt och ett snöbälte över Uppland som radarn visar ligga kvar över området. Ensemblen ger svag snö med 40–60 % sannolikhet på morgonen och sjunkande mot middag, molnbas 1500–2500 ft och mediansikt runt 3000 m. Observationerna är bättre än modellen: METAR har 9999 i lätt snö och lägsta tak BKN029–OVC055, och SMHI Uppsala anger bas 870 m, så jag har lagt grundläget på BKN030 och 9999. Temperaturen 03/01 i den automatiska METAR:en avviker kraftigt från grannstationerna (−2 °C) och har inte använts. Snöskurarnas sikt ligger troligen i intervallet 3000–4999 m, så TEMPO skrivs taktiskt med 3000; taket i skurarna sätts till BKN012 för att täcka intervallet 1000–1499 ft som grannstationerna (Arlanda FEW007, Nyköping BKN012) visar är möjligt. Grannrutorna ger 40–60 % för sikt under 1500 m på morgonen, därför PROB30 TEMPO 1500 SN fram till 11Z. Största osäkerheten är hur länge snöbältet ligger kvar och om det ger tätare snö än modellen tror."
+ "motivering": "Nordnordvästlig vind kring 11 kt och ett snöbälte över Uppland som radarn visar ligga kvar över området. Ensemblen ger svag snö med 40–60 % sannolikhet på morgonen och sjunkande mot middag, molnbas 1500–2500 ft och mediansikt runt 3000 m. Observationerna är bättre än modellen: METAR har 9999 i lätt snö och lägsta tak BKN029–OVC055, och SMHI Uppsala anger bas 870 m, så jag har lagt grundläget på BKN030 och 9999. Temperaturen 03/01 i den automatiska METAR:en avviker kraftigt från grannstationerna (−2 °C) och har inte använts. Snöskurarnas sikt ligger troligen i intervallet 3000–4999 m, så TEMPO skrivs taktiskt med 3000; taket i skurarna sätts till BKN012 för att täcka intervallet 1000–1499 ft som grannstationerna (Arlanda FEW007, Nyköping BKN012) visar är möjligt. Grannrutorna ger 40–60 % för sikt under 1500 m på morgonen, därför PROB30 TEMPO 1500 SN fram till 11Z. Största osäkerheten är hur länge snöbältet ligger kvar och om det ger tätare snö än modellen tror.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESCM 121220Z AUTO 33012KT 2800 -SN FEW002/// BKN030/// OVC045/// 01/M00 Q1007",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 121450Z AUTO 32010KT 2500 -SN SCT002/// BKN019/// OVC024/// 01/M00 Q1007",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 16,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 2,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESCM 121220Z AUTO 33012KT 2800 -SN FEW002/// BKN030/// OVC045/// 01/M00 Q1007",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 121450Z AUTO 32010KT 2500 -SN SCT002/// BKN019/// OVC024/// 01/M00 Q1007",
+     "miss": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt_proc": 89,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 89,
+   "total_proc": 97
+  },
+  "kommentar": "Grundläget med -SN och tak kring 3000 ft samt vinden träffade hela perioden. Sikten sjönk till 2800 m (12:20Z) och 2500 m (14:50Z) i den ihållande snön; TEMPO 3000 ligger i klassen 3000–4999 m och PROB30 1500 hade upphört 11Z, så båda gav AMD-behov (sikt). Ett TEMPO 2500 i stället för 3000 – intervallets nedre del, som täcker både 1500–2999 och visar att snön kan bli tätare – eller en PROB30-grupp som gällde hela perioden hade undvikit båda AMD:erna; snön tätnade mot eftermiddagen snarare än avtog som modellen antydde."
+ }
 }

@@ -5,5 +5,101 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESPE 120500Z 1206/1215 30005KT 9999 -SN OVC015 TEMPO 1206/1215 3000 -SN BKN010 PROB30 TEMPO 1206/1210 1500 -SN PROB30 TEMPO 1209/1215 BKN007",
- "motivering": "Vidsel har haft lätt snöfall i över tolv timmar med OVC015–017 och sikt mellan 2800 m och 9999, medan ensemblen nästan helt saknar nederbörd och lägger baserna på 2000–3000 ft – modellen är alltså för torr och för hög just här. Grannrutorna ger däremot 64–90 % sannolikhet för bas under 1000 ft, Arvidsjaur rapporterar moln på ca 700 ft och SMHI Vidsel 1500 ft, och modellens egen bas sjunker mot 1100–1500 ft mitt på dagen. Huvudläget blir därför OVC015 med -SN, och eftersom taket ligger precis på 1500-gränsen täcker en TEMPO hela perioden 1000–1400 ft samt sikt 3000–4900 m. En PROB30 TEMPO för 1500 m tar hand om de tätare snöbyarna (likt 2800 m i natt) under förmiddagen, och en PROB30 TEMPO för BKN007 täcker risken att de lägre molnen från grannområdet når flygplatsen under eftermiddagen. Vinden är svag nordvästlig, 4–5 kt, i både modell och observationer. Största osäkerheten är molnbasens exakta nivå runt 1000–1500 ft, där små förändringar slår över AMD-gränser."
+ "motivering": "Vidsel har haft lätt snöfall i över tolv timmar med OVC015–017 och sikt mellan 2800 m och 9999, medan ensemblen nästan helt saknar nederbörd och lägger baserna på 2000–3000 ft – modellen är alltså för torr och för hög just här. Grannrutorna ger däremot 64–90 % sannolikhet för bas under 1000 ft, Arvidsjaur rapporterar moln på ca 700 ft och SMHI Vidsel 1500 ft, och modellens egen bas sjunker mot 1100–1500 ft mitt på dagen. Huvudläget blir därför OVC015 med -SN, och eftersom taket ligger precis på 1500-gränsen täcker en TEMPO hela perioden 1000–1400 ft samt sikt 3000–4900 m. En PROB30 TEMPO för 1500 m tar hand om de tätare snöbyarna (likt 2800 m i natt) under förmiddagen, och en PROB30 TEMPO för BKN007 täcker risken att de lägre molnen från grannområdet når flygplatsen under eftermiddagen. Vinden är svag nordvästlig, 4–5 kt, i både modell och observationer. Största osäkerheten är molnbasens exakta nivå runt 1000–1500 ft, där små förändringar slår över AMD-gränser.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 6,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESPE 120620Z AUTO 29006KT 9999 OVC016/// M10/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120650Z AUTO 30005KT 9999 BKN016/// OVC052/// M10/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120720Z AUTO 29005KT 9999 BKN017/// OVC021/// M10/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120750Z AUTO 30006KT 9999 -IC FEW017/// BKN023/// OVC049/// M09/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120820Z AUTO 29006KT 9999 OVC049/// M10/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120850Z AUTO 31007KT 9999 OVC048/// M10/M11 Q1018",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 120950Z AUTO 32005KT 9999 VV037 M09/M11 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 121020Z AUTO 29005KT 9999 OVC050/// M09/M11 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 121050Z AUTO 30004KT 260V330 9999 FEW014/// BKN019/// OVC056/// M10/M11 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 121120Z AUTO 30005KT 9999 OVC017/// M10/M11 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 121150Z AUTO 31004KT 9999 BKN019/// OVC024/// M09/M11 Q1019",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 121220Z AUTO 34005KT 9999 SCT014/// BKN018/// OVC049/// M09/M10 Q1019",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 33,
+   "amd_proc": 100,
+   "total_proc": 83
+  },
+  "kommentar": "Sikt, tak och vind träffade i alla METAR och ingen AMD krävdes, men väderpoängen blev låg (33 %): grundläget hade -SN hela perioden medan det i verkligheten bara snöade sporadiskt (09Z, 13–14Z). Bättre hade varit grundläge utan nederbörd och snön i TEMPO – modellens 'svag snö hela dagen' var för generös. Molnbasen OVC016–021 stämde bra med OVC015."
+ }
 }

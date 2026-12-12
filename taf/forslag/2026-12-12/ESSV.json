@@ -5,5 +5,28 @@
  "utfardad": "120500Z",
  "korning": "20261212T00Z",
  "taf": "TAF ESSV 120500Z 1206/1215 36019KT 9999 BKN018 TEMPO 1206/1215 36022G35KT 3000 SHRASN BKN010 PROB30 TEMPO 1206/1212 1200 SHSN BKN005",
- "motivering": "Kraftig nordlig vind över Östersjön: ensemblen ger medelvind 18–21 kt och byar 32–38 kt, med skurar som avtar under dagen (40–70 % på morgonen, 10–25 % på eftermiddagen). Observationerna visar 18–20 kt och mest utan rapporterade byar, så grundläget saknar by och de 35 kt läggs i TEMPO tillsammans med skurarna, där de troligen uppträder. Taket har växlat mellan BKN012–013 och BKN016–019 i natt, så grundläget BKN018 kompletteras med TEMPO BKN010 för intervallet 1000–1499 ft; ensemblen ligger omkring 2000 ft och är något för hög. Temperaturen ligger kring +1 °C, så skurarna kan ge både regn och snö. SMHI:s observation kl 03Z hade sikt 800 m och bas 150 m i en skur, och kvällen innan gav skurarna 2000 m och BKN005, därför PROB30 TEMPO 1200 SHSN BKN005 under förmiddagen. Radarn visar skurstråk öster om Gotland. Största osäkerheten är var skurstråken hamnar och hur ofta de når Visby."
+ "motivering": "Kraftig nordlig vind över Östersjön: ensemblen ger medelvind 18–21 kt och byar 32–38 kt, med skurar som avtar under dagen (40–70 % på morgonen, 10–25 % på eftermiddagen). Observationerna visar 18–20 kt och mest utan rapporterade byar, så grundläget saknar by och de 35 kt läggs i TEMPO tillsammans med skurarna, där de troligen uppträder. Taket har växlat mellan BKN012–013 och BKN016–019 i natt, så grundläget BKN018 kompletteras med TEMPO BKN010 för intervallet 1000–1499 ft; ensemblen ligger omkring 2000 ft och är något för hög. Temperaturen ligger kring +1 °C, så skurarna kan ge både regn och snö. SMHI:s observation kl 03Z hade sikt 800 m och bas 150 m i en skur, och kvällen innan gav skurarna 2000 m och BKN005, därför PROB30 TEMPO 1200 SHSN BKN005 under förmiddagen. Radarn visar skurstråk öster om Gotland. Största osäkerheten är var skurstråken hamnar och hur ofta de når Visby.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Fullträff på alla element och inget AMD-behov. Den hårda nordliga vinden 20–23 kt med enstaka by 30 kt, snöbyarna (4100 m, BKN015) och molnbasen kring 2000 ft låg alla inom grundläge eller TEMPO. TEMPO-byarna 35 kt och PROB30 1200 SHSN behövdes inte men gav inga AMD-problem."
+ }
 }
