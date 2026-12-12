@@ -33,7 +33,44 @@
  "2026-12-11T22Z": [],
  "2026-12-12T02Z": [],
  "2026-12-12T04Z": [],
- "2026-12-12T12Z": [],
+ "2026-12-12T12Z": [
+  {
+   "fran": "2026-12-12T12Z",
+   "till": "2026-12-12T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.75,
+     18.3
+    ],
+    [
+     65.75,
+     19.9
+    ],
+    [
+     65.3,
+     21.0
+    ],
+    [
+     64.55,
+     21.25
+    ],
+    [
+     64.0,
+     20.3
+    ],
+    [
+     64.0,
+     18.3
+    ],
+    [
+     64.6,
+     18.2
+    ]
+   ],
+   "motivering": "Inre Västerbotten–Skelleftebygden: ihållande stratus 700–1200 ft sedan morgonen, och från ca 12–13Z gäller mörkergränsen 1200 ft – 09:20Z Arvidsjaur OVC010, Lycksele OVC011, Petisträsk 890 ft, Fredrika 1180 ft, Skellefteå 690 ft och 1000 m sikt i snö. Modellen har molnbasen för högt (20–40 %)"
+  }
+ ],
  "2026-12-12T08Z": [
   {
    "fran": "2026-12-12T08Z",
@@ -70,6 +107,32 @@
     ]
    ],
    "motivering": "Inre Västerbotten–Skellefteå: hela perioden 08–12Z är dagsljus (gräns 400 ft/2000 m) och stratusen ligger på 700–1000 ft med god sikt – 07Z Arvidsjaur OVC 300 m, Lycksele BKN009, Buresjön 850 ft, Fredrika 330 m, Petisträsk 280 m, Skellefteå OVC 210 m, sikt 15–45 km. Ersätter morgonens tillägg som byggde på mörkergränsen"
+  }
+ ],
+ "2026-12-12T10Z": [
+  {
+   "fran": "2026-12-12T10Z",
+   "till": "2026-12-12T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     62.3,
+     28.6
+    ],
+    [
+     63.4,
+     28.6
+    ],
+    [
+     63.4,
+     31.6
+    ],
+    [
+     62.3,
+     31.6
+    ]
+   ],
+   "motivering": "Joensuu–Ilomantsi: dagsljus (gräns 2000 m/400 ft) och snöbyarna ger inte lågväder – 09:50Z EFJO 6000 -SN BKN015, Joensuu Linnunlahti 3,8 km, Ilomantsi 5,7 km, Rautavaara 4,2 km. Savonlinna och Mikkeli (1,3–1,9 km) lämnas kvar"
   }
  ]
 }
