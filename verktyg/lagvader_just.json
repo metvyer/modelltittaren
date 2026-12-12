@@ -40,35 +40,67 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     65.75,
-     18.3
+     65.0,
+     17.8
     ],
     [
-     65.75,
+     65.0,
      19.9
     ],
     [
-     65.3,
-     21.0
-    ],
-    [
-     64.55,
-     21.25
-    ],
-    [
-     64.0,
+     64.6,
      20.3
     ],
     [
      64.0,
-     18.3
+     20.0
     ],
     [
-     64.6,
-     18.2
+     63.95,
+     18.0
+    ],
+    [
+     64.4,
+     17.6
     ]
    ],
-   "motivering": "Inre Västerbotten–Skelleftebygden: ihållande stratus 700–1200 ft sedan morgonen, och från ca 12–13Z gäller mörkergränsen 1200 ft – 09:20Z Arvidsjaur OVC010, Lycksele OVC011, Petisträsk 890 ft, Fredrika 1180 ft, Skellefteå 690 ft och 1000 m sikt i snö. Modellen har molnbasen för högt (20–40 %)"
+   "motivering": "Lycksele–Fredrika–Petisträsk: stratus kvar på 1100–1200 ft och mörkergränsen 1200 ft gäller från ca 14Z – 11Z Lycksele OVC012, Fredrika 360 m 7/8, Åsele 390 m 4/8, Petisträsk 230 m. Arvidsjaur har lyft till OVC041 och tas inte med längre; Skelleftekusten har modellen redan"
+  },
+  {
+   "fran": "2026-12-12T12Z",
+   "till": "2026-12-12T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.95,
+     16.6
+    ],
+    [
+     60.95,
+     17.5
+    ],
+    [
+     60.5,
+     18.2
+    ],
+    [
+     60.0,
+     18.25
+    ],
+    [
+     59.6,
+     17.6
+    ],
+    [
+     59.55,
+     16.95
+    ],
+    [
+     59.95,
+     16.6
+    ]
+   ],
+   "motivering": "Gästrikland–Uppland: snöbyar från Bottenhavet i nordlig vind ger låg sikt, och från ca 14Z gäller mörkergränsen 5000 m – 11Z Gävle 1,4 km och 250 m 8/8, Uppsala 2,3 km, Kerstinbo 2,8 km, Enköping 5 km och 360 m 7/8, Arlanda tidigare 2400 m -SN. Ensemblen har 75–95 % från 15Z men obs-rättningen med dagergränser tog bort området"
   }
  ],
  "2026-12-12T08Z": [
@@ -134,5 +166,6 @@
    ],
    "motivering": "Joensuu–Ilomantsi: dagsljus (gräns 2000 m/400 ft) och snöbyarna ger inte lågväder – 09:50Z EFJO 6000 -SN BKN015, Joensuu Linnunlahti 3,8 km, Ilomantsi 5,7 km, Rautavaara 4,2 km. Savonlinna och Mikkeli (1,3–1,9 km) lämnas kvar"
   }
- ]
+ ],
+ "2026-12-12T18Z": []
 }
