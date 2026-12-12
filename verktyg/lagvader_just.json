@@ -120,7 +120,7 @@
      20.6
     ]
    ],
-   "motivering": "Norra Lappland: ihållande låga moln och snö i kall luft, modellen tappar det efter 06Z – Kiruna OVC003 2500 m sedan flera timmar, Enontekiö OVC004 (TAF OVC004 till 12Z), Karesuando 600 m, Naimakka 800 ft, Nikkaluokta 600 ft, Latnivaara 1500 m, Rensjön 3500 m"
+   "motivering": "Norra Lappland: ihållande låga moln och snö i kall luft, modellen tappar det efter 06Z – 05:20Z Kiruna OVC006 (synop 2900 m, 500 ft), Gällivare OVC009, Enontekiö SCT004 OVC038 efter OVC004 hela natten, Karesuando 6,5 km; mörkergräns 1200 ft gäller större delen av perioden"
   },
   {
    "fran": "2026-12-12T06Z",
@@ -156,9 +156,10 @@
      18.8
     ]
    ],
-   "motivering": "Inre Västerbotten: ihållande stratus under 1200 ft i mörkertimmarna (06–08Z) – Arvidsjaur OVC007–009 sedan 01Z, Arvidsjaur A 1000 ft, Lycksele OVC010–011 och 3800 m, Fredrika 1200 ft; modellen har bara 20–30 %"
+   "motivering": "Inre Västerbotten: ihållande stratus under 1200 ft i mörkertimmarna (06–08Z) – 05:20Z Arvidsjaur OVC008 (sedan 01Z), Lycksele OVC007, Fredrika 900 ft, Vilhelmina OVC012; modellen har bara 20–30 %"
   }
  ],
  "2026-12-12T02Z": [],
- "2026-12-12T04Z": []
+ "2026-12-12T04Z": [],
+ "2026-12-12T12Z": []
 }
