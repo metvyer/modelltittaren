@@ -127,5 +127,47 @@
  ],
  "2026-12-13T06Z": [],
  "2026-12-13T04Z": [],
- "2026-12-13T12Z": []
+ "2026-12-13T12Z": [
+  {
+   "fran": "2026-12-13T12Z",
+   "till": "2026-12-13T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.45,
+     13.0
+    ],
+    [
+     57.45,
+     14.3
+    ],
+    [
+     57.2,
+     14.7
+    ],
+    [
+     56.75,
+     14.5
+    ],
+    [
+     56.6,
+     13.9
+    ],
+    [
+     56.7,
+     13.2
+    ],
+    [
+     57.0,
+     12.75
+    ],
+    [
+     57.3,
+     12.8
+    ]
+   ],
+   "motivering": "Västra Småland–inre Halland: stratus/Sc-täcke över höglandet (rgb_cloudtype, molnfritt bara längs kusterna) med 8/8 och låg molnbas 07Z – Ljungby 110 m, Ullared 130 m, Tomtabacken 70 m, Hagshult 240 m, Rångedala 180 m, Torup sikt 550 m. Svag vind och högtryck, täcket väntas ligga kvar in i mörkret (gräns 1200 ft); ensemblen 0 % där"
+  }
+ ],
+ "2026-12-13T08Z": []
 }
