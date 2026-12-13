@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESCF 130500Z 1306/1315 31005KT 9999 BKN012 TEMPO 1306/1315 BKN015",
+ "motivering": "Här felar ensemblen tydligt: den ger molnbas runt 3800 ft och mycket god sikt i stort sett hela perioden, men sedan kl 02Z ligger ett tätt stratocumulustäcke OVC014 över Malmen (SMHI mäter 420 m), och grannarna ESKN OVC022, ESSL OVC013 och ESKM OVC015 visar att täcket breder ut sig söderut i den nordliga strömmen. Satellitbilden bekräftar sammanhängande låga moln över Östergötland. Jag litar därför mer på persistens än på modellen och lägger grundläget BKN012, som täcker 1000–1499 ft där basen ligger nu. TEMPO BKN015 tar hand om att basen stiger något eller att täcket spricker upp mot modellens lösning under dagen – allt över 1500 ft hamnar då inom prognosen. Vinden är svag nordvästlig, något starkare i observationerna (5–6 kt) än i ensemblen (3 kt). Nederbörd är osannolik och sikten bör förbli god. Största osäkerheten är om basen sjunker under 1000 ft, men inget grannobservation tyder på det."
+}

@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESSA 130500Z 1306/1315 32010KT 9999 BKN015 BECMG 1311/1313 36006KT TEMPO 1306/1315 BKN010 PROB30 TEMPO 1309/1315 3000 -SN BKN008",
+ "motivering": "Arlanda ligger under samma stratocumulustäcke som resten av östra Svealand, nu BKN018–020 med enstaka FEW008 och god sikt utan nederbörd sedan i går kväll. Ensemblen ger medianbas 1300–1700 ft, med 10-percentil ner mot 900 ft kring 09–10Z och 20–30 % chans till lätt snö under dagen när vinden vrider mot nord. Modellens sikt (median 3000–4000 m) är för pessimistisk jämfört med observationerna, medan basen ligger ganska rätt men lite lågt. Grundläget BKN015 täcker allt över 1500 ft; TEMPO BKN010 fångar de lägre stratusflak som syntes (FEW008/SCT008) om de skulle sluta sig, och klarar baser 1000–1400 ft. När vinden vrider mot nord på eftermiddagen ökar risken att snöbyar från kusten når in, därav PROB30 TEMPO 3000 -SN BKN008 – i går kväll gav snön just BKN008 och 2500–4700 m. Vindvridningen sker vid under 10 kt och utlöser inget AMD-kriterium. Största osäkerheten är om de låga molnen kring 800 ft blir sammanhängande."
+}
