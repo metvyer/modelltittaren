@@ -3922,7 +3922,10 @@ function hovGitter(e) {
   // 13/12 (Jakob): förhämtade punkter har bara funktion i Profil (lage "th" och MBR0-kartan "m0") - inte i övriga kartor
   if (!e || (lage !== "th" && lage !== "m0") || (typeof klVyForr !== "undefined" && klVyForr)) return;
   if (friPunkt || e.shiftKey) return;   // 13/12: Fri punkt / Skift = exakt punkt - ingen flyttlinje till förhämtad punkt
-  const idx = FORH && FORH.idx, dtg = M ? M.dtg : lasa("mt:senast"); if (!dtg) return;
+  // 13/12 em (Jakob: hovringen försvann i Profil): den krävde att den INLÄSTA profilen (M) var från indexets körning.
+  // Efter en punkt ur förra körningens gitter (M = 09Z, index = 12Z) släcktes den. Med "senaste" vald är det indexets
+  // körning ett klick hämtar - då följer hovringen indexet, oavsett vad som senast lästes in.
+  const idx = FORH && FORH.idx, dtg = idx && idx.dtg && $("korning").value === "senaste" ? idx.dtg : M ? M.dtg : lasa("mt:senast"); if (!dtg) return;
   const p = kartPunkt(e), mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
   let r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) };
   if (mk) { const id = mk.dataset.id || "", f = id[0] === "f" ? FLYG[+id.slice(1)] : null;   // över en prick: klicket tar prickens plats
@@ -4036,7 +4039,7 @@ function ritaMarkorer() {
   // 11/12: gitterpunkterna (förhämtade, R2) som små gröna prickar när Förhämtat är på
   const fidx = FORH && FORH.idx;
   // 13/12: medan nya körningens gitter laddas upp visas förra körningens (fidx.forra)
-  const gLista = fidx && fidx.forra ? fidx.forra.gitter : fidx && fidx.dtg === dtg ? fidx.gitter : null, gDtg = fidx && fidx.forra ? fidx.forra.dtg + " (förra körningen)" : dtg, gTq = fidx && (fidx.forra ? fidx.forra.tq : fidx.gitterTq);
+  const gLista = fidx && fidx.forra ? fidx.forra.gitter : fidx && (fidx.dtg === dtg || $("korning").value === "senaste") ? fidx.gitter : null, gDtg = fidx && fidx.forra ? fidx.forra.dtg + " (förra körningen)" : fidx ? fidx.dtg : dtg, gTq = fidx && (fidx.forra ? fidx.forra.tq : fidx.gitterTq);
   if (forhNu && gLista) for (const gp of gLista) {
     const k = gp[0] + ":" + gp[1]; if (ritade.has(k) || snabb.has(k)) continue;
     const kk = tillKarta(gp[2], gp[3]); if (kk.x < vb.x || kk.x > vb.x + vb.w || kk.y < vb.y || kk.y > vb.y + vb.h) continue;
