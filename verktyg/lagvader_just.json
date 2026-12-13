@@ -1,86 +1,4 @@
 {
- "2026-12-12T16Z": [
-  {
-   "fran": "2026-12-12T16Z",
-   "till": "2026-12-12T18Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     61.3,
-     23.2
-    ],
-    [
-     62.6,
-     23.6
-    ],
-    [
-     63.9,
-     25.8
-    ],
-    [
-     64.2,
-     28.2
-    ],
-    [
-     63.6,
-     30.9
-    ],
-    [
-     62.3,
-     31.2
-    ],
-    [
-     61.3,
-     29.6
-    ],
-    [
-     60.9,
-     27.6
-    ],
-    [
-     60.9,
-     25.3
-    ]
-   ],
-   "motivering": "Inre södra och mellersta Finland (Tampere–Jyväskylä–Kuopio–Mikkeli–Lappeenranta–Joensuu): ensemblens sikt i snöfallet (2–3 km) är för låg – 15:50Z EFJY 9999 -SN OVC041, EFKU 9999 OVC013, EFLP 6000 OVC022, EFTU 9999 OVC019, FMI-sikt 14:50Z Mikkeli 12 km, Lappeenranta 18 km, Savonlinna 31 km, Varkaus 50 km, Lahti 33 km, Tampere 64 km, Hämeenlinna 48 km, Kajaani 75 km. Ersätter 14Z-tillägget. Sydkusten (EFHK BKN010) lämnas kvar"
-  },
-  {
-   "fran": "2026-12-12T16Z",
-   "till": "2026-12-12T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.95,
-     16.6
-    ],
-    [
-     60.95,
-     17.5
-    ],
-    [
-     60.5,
-     18.2
-    ],
-    [
-     60.0,
-     18.25
-    ],
-    [
-     59.6,
-     17.6
-    ],
-    [
-     59.55,
-     16.95
-    ],
-    [
-     59.95,
-     16.6
-    ]
-   ],
-   "motivering": "Gästrikland–Uppland: snöbyar från Bottenhavet, mörkergränserna gäller – 15Z Gävle 1,2 km OVC 850 ft, Kerstinbo 2,7 km, Film 2,1 km, Uppsala 3,1 km, Arlanda 2,3 km, ESSA 15:20Z TEMPO 2000 BKN009"
-  }
- ],
  "2026-12-12T18Z": [],
  "2026-12-12T20Z": [],
  "2026-12-12T22Z": [
@@ -208,5 +126,6 @@
   }
  ],
  "2026-12-13T06Z": [],
- "2026-12-13T04Z": []
+ "2026-12-13T04Z": [],
+ "2026-12-13T12Z": []
 }
