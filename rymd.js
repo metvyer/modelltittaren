@@ -45,6 +45,10 @@ async function rmHamta() {
   if (!RM.data.dst || Date.now() - (RM.dstTid || 0) > 30 * 60e3) svar.push(await rmJson("json/geospace/geospace_dst_7_day.json").then(v => { RM.dstTid = Date.now(); return ["dst", v]; }).catch(e => ["dst", null, e.message]));
   const txt = k => fetch(RM_SWPC + "text/" + k + ".txt?t=" + Math.floor(Date.now() / 600e3), { signal: AbortSignal.timeout(25000) }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
   svar.push(await Promise.all([txt("discussion"), txt("3-day-forecast"), txt("27-day-outlook")]).then(([a, b, c]) => ["txt", { disk: a, tre: b, m27: c }]).catch(e => ["txt", null, e.message]));
+  // 13/12 kväll (Jakob "bygg 1-4"): senaste bilderna ur NOAA:s bildlistor - GloTEC (jonosfärens elektroninnehåll, GNSS),
+  // koronagrafen CCOR-1 (NOAA GOES-19) och SOHO LASCO C3 (ESA/NASA, via NOAA). Listorna är små; bara sista adressen sparas.
+  const sist = k => rmJson("products/animations/" + k + ".json").then(v => v.length ? { url: RM_SWPC + v[v.length - 1].url.replace(/^\//, ""), t: v[v.length - 1].time_tag ? rmT(v[v.length - 1].time_tag) : null } : null).catch(() => null);
+  svar.push(await Promise.all([sist("glotec/100asm_urt"), sist("glotec/anomaly_urt"), sist("ccor1/ccor1"), sist("lasco-c3")]).then(([tec, anom, ccor, c3]) => ["bilder", { tec, anom, ccor, c3 }]));
   const fel = []; for (const [k, v, e] of svar) { if (v) RM.data[k] = v; else fel.push(k + " (" + e + ")"); }
   RM.tid = Date.now(); return fel;
 }
@@ -60,6 +64,26 @@ async function rmMagnetometer() {
 }
 
 
+// 13/12 kväll: SVENSKA magnetometrar (SGU:s observatorier Abisko, Lycksele och Uppsala/Fiby) via INTERMAGNET:s datanod
+// hos BGS (öppen webbtjänst, CORS tillåtet). Villkor: CC BY-NC 4.0 - icke-kommersiell användning, SGU och INTERMAGNET
+// ska anges som källa. Data hämtas direkt av webbläsaren och sparas inte av sidan. (Kiruna = IRF: bara länk, tas inte med.)
+const RM_MAGSE = [["ABK", "Abisko", "#7c3aed"], ["LYC", "Lycksele", "#16a34a"], ["UPS", "Uppsala", "#dc2626"]];
+async function rmMagnetometerSe() {
+  const d0 = new Date(Date.now() - 12 * 3600e3).toISOString().slice(0, 10), ut = {};
+  await Promise.all(RM_MAGSE.map(async ([kod, namn]) => {
+    const r = await fetch("https://imag-data.bgs.ac.uk/GIN_V1/GINServices?Request=GetData&format=json&testObsys=0&observatoryIagaCode=" + kod + "&samplesPerDay=minute&publicationState=adj-or-rep&dataStartDate=" + d0 + "&dataDuration=2", { signal: AbortSignal.timeout(40000) });
+    if (!r.ok) return; const j = await r.json(), X = j.X || j.H; if (!X || !j.datetime) return;
+    const p = []; for (let i = 0; i < X.length; i++) { const v = X[i]; if (v != null && isFinite(v) && Math.abs(v) < 90000) p.push([Date.parse(j.datetime[i]), v]); }
+    if (p.length > 30) ut[namn] = rmMedel(p.filter(q => q[0] > Date.now() - 12 * 3600e3), 5 * 60e3);
+  }));
+  return ut;
+}
+// toppkortet Magnetometrar: lägsta ΔX senaste timmen bland alla stationer som hunnit hämtas (FMI och SGU)
+function rmKortMagUpp() {
+  const alla = Object.values(RM.magLagst || {}).filter(Boolean); if (!alla.length) return;
+  const v = alla.reduce((b, r) => r[0] < b[0] ? r : b);
+  rmKortSatt("rmKortMag", String(v[0]).replace("-", "−"), "lägst ΔX senaste timmen (" + v[1] + ") · −100 = aktivt, −500 = kraftig substorm", v[0] <= -500 ? "#dc2626" : v[0] <= -100 ? "#ca8a04" : "#16a34a");
+}
 // CME:er från DONKI som Enlil-modellen räknar med träffar jorden: [{start, fart, typ, ank, snudd, kp, lank}]
 function rmCmeLista() {
   const ut = []; for (const c of (RM.data.cme || [])) { const a = (c.cmeAnalyses || []).find(x => x.isMostAccurate) || (c.cmeAnalyses || [])[0]; if (!a) continue;
@@ -166,6 +190,17 @@ function rmRita() {
       kortL("BoM: dagliga HAP för Stockholm Radio", "https://sws.bom.gov.au/Products_and_Services/5/15/2", "Dygnsöversikt per timme.") + "</div>";
     h += RM_INFO("Hur läser man D-RAP och HAP?", "<b>D-RAP</b> visar dämpningen i jonosfärens D-skikt: färgen är den högsta frekvens (MHz) som påverkas märkbart (polkartan 10 dB, den globala 1 dB). Vid en kraftig flare blir hela dagsidan färgad i minuter–timmar (R-skalan); vid en protonstorm (S-skalan) blir polarkalotten färgad i timmar–dygn (PCA) – det drabbar HF i Norden och på polarrutter. Lugnt = nästan ingen färg. <b>HAP</b> (Hourly Area Prediction) är BoM:s prognos för bästa arbetsfrekvens från en markstation – här Stockholm Radio – till mottagare i området, byggd på deras jonosfärskarta i nära realtid och aktuellt röntgenflöde. Färgen är frekvensen som bör fungera (lägre frekvens på natten och i norr), rött eller rutat = ingen lämplig frekvens eller för hög dämpning.");
   }
+  ny("gnss");
+  // 13/12 kväll: GNSS och jonosfären - NOAA GloTEC (totalt elektroninnehåll, uppdateras var 10:e minut)
+  { const B = D.bilder || {};
+    if (B.tec || B.anom) { const fig = (b, alt, txt) => b ? "<figure class='rmHf'><a href='https://www.swpc.noaa.gov/products/glotec' target='_blank' rel='noopener'><img src='" + b.url + "' alt='" + alt + "' loading='lazy' style='width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:4px;background:#fff'></a><figcaption class='dim' style='font-size:12px'>" + txt + "</figcaption></figure>" : "";
+      h += "<div class='ljRub'>GNSS och jonosfären (NOAA GloTEC" + (B.tec && B.tec.t ? ", " + rmKl(B.tec.t) : "") + ")</div><div class='rmHfRad'>" +
+        fig(B.tec, "GloTEC: elektroninnehåll och GPS-fel", "Totalt elektroninnehåll (TEC, vänstra skalan) och motsvarande avståndsfel för enkelfrekvent GPS L1 (högra skalan, meter).") +
+        fig(B.anom, "GloTEC: avvikelse från 30-dygnsmedian", "Avvikelse från medianen de senaste 30 dygnen – här syns stormens påverkan: brunt = mer elektroner än normalt, lila = mindre.") + "</div>" +
+        "<div class='rmLankRad'><a class='rmLank' href='https://sesolstorm.kartverket.no/' target='_blank' rel='noopener'><b>Kartverket: seSolstorm ↗</b><span class='dim'>Jonosfärsstörningar och scintillation över Norge och Norden, mätt med det norska GNSS-nätet – den bästa bilden av GNSS-läget i vårt område.</span></a></div>";
+      h += RM_INFO("Hur påverkas GNSS?", "Signalen från satelliten bromsas av elektronerna i jonosfären; felet är proportionellt mot <b>TEC</b> (1 TECU ≈ 16 cm på GPS L1). Tvåfrekvensmottagare och SBAS/EGNOS räknar bort det mesta i lugnt läge, men vid geomagnetisk storm ändras TEC snabbt och ojämnt: <b>enkelfrekvens</b> får meterfel, <b>RTK/nätverks-RTK</b> tappar fixlösningen, och i <b>norrskensovalen</b> ger små oregelbundenheter <b>scintillation</b> – signalen fladdrar och mottagaren kan tappa låsningen helt. " +
+        "På våra breddgrader är scintillationen i ovalen (Kp ≥ 4–5, natt) oftast ett större problem än själva TEC-värdet, som är lågt här jämfört med tropikerna. Den globala kartan är grov (2,5° × 5°) och visar storskaligt läge; för Norden ger Kartverkets tjänst detaljerna. Avvikelsekartan: stora lila eller bruna fält över Europa under en storm = negativ eller positiv jonosfärstorm, som också flyttar de användbara HF-frekvenserna."); }
+  }
   ny("kp");
   // Kp
   if (D.kp) { const kp = D.kp.map(k => [rmT(k.time_tag), k.kp, k.observed]), t0 = nu - 4 * 86400e3, t1 = Math.max(...kp.map(k => k[0])) + 3 * 3600e3;
@@ -200,6 +235,10 @@ function rmRita() {
   ny("oval");
   KORT.push([10, kortet("oval", "…", "Norrsken", "högsta sannolikhet över Sverige – hämtar", GRA, "rmKortOval")]);
   h += "<div class='ljRub'>Norrskensovalen just nu</div><div id='rmOval' class='dim'>Hämtar …</div>";
+  // 13/12 kväll: himmelskameror - bara länkar (FMI:s och Sodankyläs bilder får användas för undervisning och forskning, inte visas vidare; IRF bara länk)
+  h += "<div class='rmLankRad'><a class='rmLank' href='https://space.fmi.fi/image/realtime/SSA/RAF_SSA/raf_allskyimages.php' target='_blank' rel='noopener'><b>FMI: himmelskameror Kilpisjärvi och Kevo ↗</b><span class='dim'>Hela himlen i nära realtid (mörka årstiden, nattetid). Kilpisjärvi ligger vid Treriksröset.</span></a>" +
+    "<a class='rmLank' href='https://www2.irf.se/maggraphs/' target='_blank' rel='noopener'><b>IRF Kiruna: norrskenskamera och magnetogram ↗</b><span class='dim'>Institutet för rymdfysik, Kiruna.</span></a>" +
+    "<a class='rmLank' href='https://sgo.fi/Data/AllSky/allskyDescr.php' target='_blank' rel='noopener'><b>Sodankylä (SGO): himmelskamera ↗</b><span class='dim'>Sodankylä geofysiska observatorium, finska Lappland.</span></a></div>";
   ny("vind");
   // solvind
   if (D.vind && D.mag) { const t1 = nu, t0 = nu - 24 * 3600e3, st = 10 * 60e3;
@@ -231,6 +270,16 @@ function rmRita() {
         rmDiagram({ t0, t1, ymin: 0, ymax: Math.max(20, Math.ceil(Math.max(...E_.map(q => q[2])) / 10) * 10), steg: 10, enhet: "/cm³", namn: "Enlil täthet", nu, hojd: 120, serier: [{ p: E_.map(q => [q[0], q[2]]), farg: "#0891b2", namn: "täthet (Enlil)" }] }); }
     h += RM_INFO("CME, DONKI och Enlil", "En koronamassutkastning (CME) är ett moln av plasma och magnetfält som slungas ut från solen, ofta i samband med en flare eller ett filament som lyfter. Snabba CME:er (> 1 000 km/s) når jorden på 1–2 dygn, långsamma på 3–4. När chockfronten slår till syns det i solvinden (hopp i fart, täthet och Bt) och ofta som en plötslig störning i magnetometrarna; stormens styrka avgörs sedan av Bz i molnet – det kan ingen förutse innan det når L1. <b>DONKI</b> är NASA:s katalog där deras analytiker mäter upp varje CME och kör modellen <b>Enlil</b> som räknar fram ankomsttid (osäkerhet typiskt ±7–10 timmar) och om den träffar direkt eller bara snuddar. Kurvorna är NOAA:s Enlil-körning för jorden: en tydlig puckel i fart och täthet = väntad ankomst. Räkna med att det är modellerat, inte uppmätt.");
   }
+  ny("korona");
+  // 13/12 kväll: koronagrafen - här syns en CME lämna solen (NOAA CCOR-1; SOHO LASCO C3 som alternativ)
+  { const B = D.bilder || {}, val = RM.kor === "c3" && B.c3 ? "c3" : "ccor", bild = val === "c3" ? B.c3 : B.ccor;
+    if (bild) { h += "<div class='ljRub'>Koronagrafen – ser CME:er lämna solen</div><div class='rad' style='flex-wrap:wrap;gap:4px;margin:4px 0'>" +
+        (B.ccor ? "<button class='sek liten' data-kor='ccor' aria-pressed='" + (val === "ccor") + "'>CCOR-1 (NOAA GOES-19)</button>" : "") + (B.c3 ? "<button class='sek liten' data-kor='c3' aria-pressed='" + (val === "c3") + "'>LASCO C3 (SOHO)</button>" : "") + "</div>" +
+        "<img src='" + bild.url + "' alt='Koronagrafbild' style='width:100%;max-width:520px;display:block;border-radius:8px;background:#000' loading='lazy'>" +
+        "<div class='dim' style='font-size:12px'>" + (val === "c3" ? "SOHO LASCO C3: koronan ut till ca 30 solradier. Courtesy of SOHO/LASCO consortium. SOHO is a project of international cooperation between ESA and NASA." : "NOAA:s koronagraf CCOR-1 på GOES-19" + (bild.t ? ", " + rmDag(bild.t) + " " + rmKl(bild.t) : "") + ". Den svarta skivan täcker solen (vita ringen = solens storlek).") + "</div>";
+      h += RM_INFO("Hur läser man koronagrafen?", "Koronagrafen skymmer solskivan så att den svaga koronan runt om syns. De ljusa strålarna är <b>strömmar</b> (streamers) som alltid finns. En <b>CME</b> syns som ett ljust moln eller en bubbla som växer utåt från skivan under någon timme. En CME som breder ut sig <b>runt hela skivan (halo)</b> är riktad mot eller från jorden – det är de som kan ge geomagnetisk storm 1–4 dygn senare. En CME åt bara ena sidan missar oftast jorden eller snuddar. Snöstormsliknande prickar = energirika protoner som träffar kameran (strålningsstorm pågår). " +
+        "Det tar ungefär ett dygn från att en CME syns här tills NASA/NOAA har kört Enlil-modellen och den dyker upp i tabellen ovanför – koronagrafen är alltså den tidigaste förvarningen."); }
+  }
   ny("xray");
   // röntgen + protoner + elektroner
   if (D.xray) { const t1 = nu, t0 = nu - 24 * 3600e3, lang = D.xray.filter(a => a.energy === "0.1-0.8nm").map(a => [rmT(a.time_tag), a.flux]), kort = D.xray.filter(a => a.energy === "0.05-0.4nm").map(a => [rmT(a.time_tag), a.flux]);
@@ -257,6 +306,9 @@ function rmRita() {
   // magnetometrar
   h += "<div class='ljRub'>Magnetometrar i norra Finland (FMI) – senaste 12 timmarna</div><div id='rmMag' class='dim'>Hämtar …</div>";
   h += RM_INFO("Hur läser man magnetometrarna?", "Kurvorna visar hur magnetfältets nordkomponent (X) avviker från sitt normala värde på stationerna, i nT. Kilpisjärvi ligger vid Treriksröset – närmast svenska fjällen. När norrskensovalen med sina elektriska strömmar ligger över en station dyker X neråt (negativ 'bay'): <b>−100 nT</b> = aktivt, norrsken troligt rakt ovanför, <b>−300 till −500 nT</b> = kraftig substorm, <b>under −1 000 nT</b> = mycket kraftig storm. Snabba ändringar (hundratals nT på några minuter) driver inducerade strömmar i kraftnät och rör, och sammanfaller med kraftigt fladdrande norrsken och GNSS-störningar. Magnetometrarna visar alltså det som händer <b>här och nu</b> i norr – före och tydligare än det globala Kp.");
+  ny("magse");
+  h += "<div class='ljRub'>Magnetometrar i Sverige (SGU) – Abisko, Lycksele och Uppsala, senaste 12 timmarna</div><div id='rmMagSe' class='dim'>Hämtar …</div>";
+  h += RM_INFO("Varför svenska stationer också?", "De finska stationerna ligger alla norr om 64,5° N. <b>Abisko</b> (68,4° N) ligger under norrskensovalen de flesta nätter, <b>Lycksele</b> (64,6° N) visar när ovalen har flyttat söderut över Västerbotten, och <b>Uppsala</b> (59,9° N) ger bara utslag vid riktiga stormar (Kp 6–7 och uppåt) – ett tydligt utslag i Uppsala betyder att störningen nått Mellansverige, med norrsken över Svealand och risk för inducerade strömmar i kraftnätet där. Läs kurvorna som de finska: negativ ΔX = västgående elektrojet (substorm).");
   ny("sdo");
   // solbild
   const sd = RM_SDO.find(s => s[0] === RM.sdo) || RM_SDO[0];
@@ -322,7 +374,7 @@ function rmRita() {
   }
   ny(null);
   // ---------- sätt ihop sidan ----------
-  const hel = { hf: 1, lankar: 1, oval: 1 };   // avsnitt som tar hela bredden
+  const hel = { hf: 1, lankar: 1, oval: 1, gnss: 1 };   // avsnitt som tar hela bredden
   const sek = k => del[k] ? "<section class='rmDel" + (hel[k] ? " rmHel" : "") + "' id='rmS-" + k + "'>" + del[k] + "</section>" : "";
   const stangda = (lasa("mt:rmStangd") || "").split(",");
   const block = (id, rub, under, nycklar) => { const inne = nycklar.map(sek).join(""); if (!inne) return "";
@@ -331,14 +383,15 @@ function rmRita() {
     "<div class='rmKortRad rmTopp' aria-label='Läget nu'>" + KORT.sort((a, b) => a[0] - b[0]).map(k => k[1]).join("") + "</div><div class='dim' style='font-size:12px;margin:-2px 0 6px'>Klicka på ett kort för att hoppa till dess avsnitt. Färgen följer samma gränser som diagrammen.</div>" +
     block("laget", "1. Läget och prognosen", "NOAA-skalorna tre dygn, prognostexterna, 27-dygnsutsikten", ["skalor", "prognos"]) +
     block("solen", "2. Solen", "fläckar, aktiva regioner, flares, partiklar, solbilden", ["sol", "regioner", "xray", "prot", "sdo"]) +
-    block("vagen", "3. På väg mot jorden", "solvinden vid L1 och koronamassutkastningar", ["vind", "cme"]) +
-    block("jorden", "4. Vid jorden", "Kp, Hp30, Dst, magnetometrar, norrskensovalen", ["kp", "hp30", "dst", "mag", "oval"]) +
-    block("paverkan", "5. Påverkan och meddelanden", "HF-radio, ICAO-meddelanden, larm, länkar", ["hf", "icao", "larm", "lankar"]) +
-    "<div class='dim' style='font-size:12px;margin-top:10px'>Källor: NOAA Space Weather Prediction Center (amerikanska statens data, fritt att använda), NASA/SDO, NASA CCMC DONKI, GFZ Potsdam (Hp30), FMI (magnetometrar, CC BY 4.0). Hämtat " + rmKl(RM.tid) + ".</div>";
+    block("vagen", "3. På väg mot jorden", "solvinden vid L1, koronamassutkastningar, koronagrafen", ["vind", "cme", "korona"]) +
+    block("jorden", "4. Vid jorden", "Kp, Hp30, Dst, magnetometrar i Finland och Sverige, norrskensovalen", ["kp", "hp30", "dst", "mag", "magse", "oval"]) +
+    block("paverkan", "5. Påverkan och meddelanden", "HF-radio, GNSS, ICAO-meddelanden, larm, länkar", ["hf", "gnss", "icao", "larm", "lankar"]) +
+    "<div class='dim' style='font-size:12px;margin-top:10px'>Källor: NOAA Space Weather Prediction Center (amerikanska statens data, fritt att använda), NASA/SDO, NASA CCMC DONKI, GFZ Potsdam (Hp30), FMI (magnetometrar, CC BY 4.0), SGU via INTERMAGNET (svenska magnetometrar, CC BY-NC 4.0), SOHO (ESA &amp; NASA). Hämtat " + rmKl(RM.tid) + ".</div>";
+  box.querySelectorAll("[data-kor]").forEach(b => b.addEventListener("click", () => { RM.kor = b.dataset.kor; rmRita(); }));
   box.querySelectorAll(".rmBlock").forEach(b => b.addEventListener("toggle", () => { const st = [...box.querySelectorAll(".rmBlock")].filter(x => !x.open).map(x => x.dataset.block); lagra("mt:rmStangd", st.join(",")); }));
   box.querySelectorAll(".rmKortL").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const m = $("rmS-" + a.dataset.mal); if (!m) return; const b = m.closest(".rmBlock"); if (b && !b.open) b.open = true; m.scrollIntoView({ behavior: "smooth", block: "start" }); m.classList.add("rmBlink"); setTimeout(() => m.classList.remove("rmBlink"), 1600); }));
   box.querySelectorAll("[data-sdo]").forEach(b => b.addEventListener("click", () => { RM.sdo = b.dataset.sdo; lagra("mt:rmSdo", RM.sdo); rmRita(); }));
-  rmRitaMag(); rmOval();
+  rmRitaMag(); rmRitaMagSe(); rmOval();
 }
 // 13/12: fyller ett toppkort vars värde kommer senare (norrskensovalen, magnetometrarna)
 function rmKortSatt(id, varde, txt, farg) { const k = $(id); if (!k) return; k.style.borderColor = farg; const b = k.querySelector(".rmKortBok"); b.style.background = farg; b.textContent = varde; k.querySelector("span.dim").innerHTML = txt; }
@@ -352,12 +405,29 @@ async function rmRitaMag() {
     const mn = sen.length ? Math.round(Math.min(...sen.map(q => q[1]))) : "–"; rad.push([n, Math.round(d[d.length - 1][1]), mn, sen.length > 1 ? Math.round(dmax) : "–", RM_MAG_FARG[i]]); });
   if (!serier.length) { box.textContent = "Inga magnetometerdata."; rmKortSatt("rmKortMag", "–", "inga data", "#64748b"); return; }
   { const tal = rad.filter(r => typeof r[2] === "number"), varst = tal.reduce((b, r) => !b || r[2] < b[2] ? r : b, null);   // 13/12: toppkort - djupaste utslaget senaste timmen
-    if (varst) rmKortSatt("rmKortMag", String(varst[2]).replace("-", "−"), "lägst ΔX senaste timmen (" + varst[0] + ") · −100 = aktivt, −500 = kraftig substorm", varst[2] <= -500 ? "#dc2626" : varst[2] <= -100 ? "#ca8a04" : "#16a34a"); }
+    RM.magLagst = RM.magLagst || {}; RM.magLagst.fmi = varst ? [varst[2], varst[0]] : null; rmKortMagUpp(); }
   const lo = Math.min(-200, ...serier.flatMap(s => s.p.map(q => q[1]))), hi = Math.max(100, ...serier.flatMap(s => s.p.map(q => q[1])));
   const st = hi - lo > 1200 ? 500 : hi - lo > 500 ? 200 : 100;
   box.className = ""; box.innerHTML = rmDiagram({ t0, t1: nu, ymin: Math.floor(lo / st) * st, ymax: Math.ceil(hi / st) * st, steg: st, enhet: "ΔX nT", namn: "Magnetometrar", serier, granser: [[-100, "−100 aktivt", "#eab308"], [-500, "−500 kraftig substorm", "#dc2626"]], hojd: 210 }) +
     "<table class='ljTab'><tbody><tr><td><b>Station</b></td><td>ΔX nu</td><td>lägst senaste timmen</td><td>största ändring på 5 min</td></tr>" + rad.map(([n, a, b, c, f]) => "<tr><td><span style='color:" + f + "'>━</span> " + n + "</td><td>" + a + " nT</td><td" + (b <= -100 ? " style='color:#dc2626;font-weight:700'" : "") + ">" + b + " nT</td><td" + (c >= 100 ? " style='color:#dc2626;font-weight:700'" : "") + ">" + c + " nT</td></tr>").join("") + "</tbody></table>" +
     "<div class='dim' style='font-size:12px'>ΔX = avvikelse från medianen senaste 12 timmarna (5-minutersvärden). Data: FMI, IMAGE-nätet.</div>";
+}
+
+async function rmRitaMagSe() {
+  const box = $("rmMagSe"); if (!box) return;
+  try { if (!RM.magSeData || Date.now() - RM.magSeTid > 10 * 60e3) { RM.magSeData = await rmMagnetometerSe(); RM.magSeTid = Date.now(); } } catch (e) { box.textContent = "Kunde inte hämta de svenska magnetometrarna: " + e.message; return; }
+  const nu = Date.now(), t0 = nu - 12 * 3600e3, serier = [], rad = [];
+  for (const [kod, n, f] of RM_MAGSE) { const p = RM.magSeData[n]; if (!p || p.length < 5) continue; const v = p.map(q => q[1]).sort((a, b) => a - b), med = v[Math.floor(v.length / 2)];
+    const d = p.map(([t, x]) => [t, x - med]); serier.push({ p: d, farg: f, namn: n });
+    const sen = d.filter(q => q[0] > nu - 3600e3); let dmax = 0; for (let k = 1; k < sen.length; k++) dmax = Math.max(dmax, Math.abs(sen[k][1] - sen[k - 1][1]));
+    rad.push([n, Math.round(d[d.length - 1][1]), sen.length ? Math.round(Math.min(...sen.map(q => q[1]))) : "–", sen.length > 1 ? Math.round(dmax) : "–", f, d[d.length - 1][0]]); }
+  if (!serier.length) { box.textContent = "Inga data från de svenska magnetometrarna just nu."; return; }
+  const lo = Math.min(-200, ...serier.flatMap(s => s.p.map(q => q[1]))), hi = Math.max(100, ...serier.flatMap(s => s.p.map(q => q[1]))), st = hi - lo > 1200 ? 500 : hi - lo > 500 ? 200 : 100;
+  const tal = rad.filter(r => typeof r[2] === "number"), varst = tal.reduce((b, r) => !b || r[2] < b[2] ? r : b, null);
+  RM.magLagst = RM.magLagst || {}; RM.magLagst.se = varst ? [varst[2], varst[0]] : null; rmKortMagUpp();
+  box.className = ""; box.innerHTML = rmDiagram({ t0, t1: nu, ymin: Math.floor(lo / st) * st, ymax: Math.ceil(hi / st) * st, steg: st, enhet: "ΔX nT", namn: "Svenska magnetometrar", serier, granser: [[-100, "−100 aktivt", "#eab308"], [-500, "−500 kraftig substorm", "#dc2626"]], hojd: 210 }) +
+    "<table class='ljTab'><tbody><tr><td><b>Station</b></td><td>ΔX nu</td><td>lägst senaste timmen</td><td>största ändring på 5 min</td><td>senaste värde</td></tr>" + rad.map(([n, a, b, c, f, t]) => "<tr><td><span style='color:" + f + "'>━</span> " + n + "</td><td>" + a + " nT</td><td" + (b <= -100 ? " style='color:#dc2626;font-weight:700'" : "") + ">" + b + " nT</td><td>" + c + " nT</td><td>" + rmKl(t) + "</td></tr>").join("") + "</tbody></table>" +
+    "<div class='dim' style='font-size:12px'>ΔX = avvikelse från medianen senaste 12 timmarna (5-minutersmedel av minutvärden, preliminära data, ca 20 min efter realtid). Data: SGU (Sveriges geologiska undersökning) via INTERMAGNET, CC BY-NC 4.0.</div>";
 }
 
 // ---------- norrskensovalen (3/12 em: NOAA:s bild i panelen i stället för lager på Sverigekartan, som oftast låg söder om ovalen) ----------
