@@ -217,7 +217,7 @@
    "polygon": [
     [
      57.85,
-     12.2
+     12.5
     ],
     [
      57.85,
@@ -245,16 +245,65 @@
     ],
     [
      57.0,
-     12.6
+     12.7
     ],
     [
      57.4,
-     12.1
+     12.5
     ]
    ],
-   "motivering": "Västra Småland–inre Västergötland/Halland: stratus 8/8 ligger kvar 09Z och blir lågväder i mörkret – Tomtabacken 80 m, Ljungby 170 m, Hagshult 180 m, Rångedala 180 m, Ullared 190 m, Landvetter 270 m (ESGG BKN008), ESGJ BKN011. Ensemblen 0–60 %; Växjö OVC029 utanför"
+   "motivering": "Västra Småland–inre Västergötland/Halland: stratus 8/8 ligger kvar och blir lågväder i mörkret – 11Z Tomtabacken 90 m, Rångedala 170 m, Ljungby 180 m, Ullared 190 m, ESGJ 11:50Z -SN OVC010. Ensemblen 0–60 %; Landvetter (CAVOK 11:50Z) och Växjö utanför"
+  },
+  {
+   "fran": "2026-12-13T12Z",
+   "till": "2026-12-13T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     17.0
+    ],
+    [
+     64.75,
+     20.0
+    ],
+    [
+     63.9,
+     21.0
+    ],
+    [
+     62.6,
+     18.3
+    ],
+    [
+     61.0,
+     17.4
+    ],
+    [
+     60.2,
+     18.6
+    ],
+    [
+     59.65,
+     17.6
+    ],
+    [
+     59.65,
+     16.3
+    ],
+    [
+     61.2,
+     15.0
+    ],
+    [
+     61.7,
+     13.5
+    ]
+   ],
+   "motivering": "Södra Västerbotten–Ångermanland–Medelpad–Hälsingland–Gästrikland–norra Uppland: ihållande stratus 8/8 i nordlig pålandsvind, under 1200 ft när mörkret kommer ca 14–15Z – 11:20–11:50Z ESNO OVC009, ESNN OVC010, ESNL OVC010, ESND OVC010, ESKM OVC012, ESCM BKN009; 11Z Gävle 300 m, Kerstinbo 270 m, Örnsköldsvik 270 m, Petisträsk 240 m, Fredrika 300 m, Hunge 300 m, Sala 330 m, Enköping 270 m. Ensemblen 50–97 % per timme 15–18Z men obs-rättningen (dagergränser kl 11) tog bort det. Krångede, Delsbo, Torpshammar 420–480 m och ESSA BKN016 i kanten"
   }
  ],
  "2026-12-13T08Z": [],
- "2026-12-13T10Z": []
+ "2026-12-13T10Z": [],
+ "2026-12-13T18Z": []
 }
