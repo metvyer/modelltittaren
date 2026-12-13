@@ -12,7 +12,7 @@ const mpanSpara = () => lagra("mt:meteoPaneler", JSON.stringify(MPAN.lista));
 function mpanFyll(sel, medDet) {
   sel.innerHTML = ""; const grp = {};
   const lagg = (g, val, txt) => { if (!grp[g]) { grp[g] = document.createElement("optgroup"); grp[g].label = g; sel.appendChild(grp[g]); } grp[g].appendChild(new Option(txt, val)); };
-  for (const k in PPARAM) { const pa = PPARAM[k]; if (pa.dold || pa.gomd) continue; lagg("Ensemblen (30 medlemmar)" + (pa.grupp ? ": " + pa.grupp : ""), (medDet ? "e:" : "") + k, pa.namn.split(", summa")[0]); }
+  for (const k in PPARAM) { const pa = PPARAM[k]; if (pa.dold || pa.gomd) continue; lagg("Ensemblen (30 medlemmar)" + (pa.grupp ? ": " + pa.grupp : ""), (medDet ? "e:" : "") + k, pa.namn.split(", summa")[0] + (typeof extraFinnsText === "function" ? extraFinnsText(k) : "")); }   // 13/12: + vilka andra modeller som har fältet
   if (medDet && typeof M0P !== "undefined") for (const k in M0P) { const pa = M0P[k]; if (pa.typ === "isb" || pa.hela) continue;
     lagg("Bara medlem 0: " + pa.g, "d:" + k, pa.namn + (pa.enh ? " (" + pa.enh + ")" : "")); }
 }
@@ -21,9 +21,11 @@ function mpanFyll(sel, medDet) {
   const s = document.createElement("select"); s.id = "pMeteoParam"; s.className = "meteoParamVal";
   s.title = "Byt fält i meteogrammet (kartan behåller sitt). Fälten under rubrikerna hämtas vid behov.";
   mpanFyll(s, false); huv.insertBefore(s, huv.children[1] || null);
+  // extra.js laddas efter den här filen - fyll om listan när allt är laddat så att märkningen "+ IFS, GFS ..." kommer med
+  document.addEventListener("DOMContentLoaded", () => { const v = s.value; mpanFyll(s, false); if (v) s.value = v; });
   s.addEventListener("change", () => { P.meteoV = s.value; visaMeteogram(); });
   const k = document.createElement("button"); k.className = "sek liten"; k.id = "pMeteoPlus"; k.textContent = "+ Diagram";
-  k.title = "Lägg till ett diagram under med ett annat fält – alla MEPS-fält, också de som bara finns för medlem 0 (högst " + MPAN.max + ")";
+  k.title = "Lägg till ett diagram under med ett annat fält – alla MEPS-fält, också de som bara finns för medlem 0 (högst " + MPAN.max + "). Modellknapparna (MEPS, AIFS, IFS, GFS …) gäller även diagrammen under, för de fält modellen har.";
   huv.lastElementChild.insertBefore(k, huv.lastElementChild.firstChild);
   k.addEventListener("click", () => { if (MPAN.lista.length >= MPAN.max) return; MPAN.lista.push("e:" + (P.meteo ? P.meteo.v : "t2")); mpanSpara(); meteoPanelerRita(); });
   const c = document.createElement("div"); c.id = "pMeteoPaneler"; $("pMeteoRuta").appendChild(c);
@@ -96,18 +98,31 @@ async function mpanRitaEn(r, k) {
   const nyck = [M.dtg, k, M.iy, M.ix].join(":"); if (r.dataset.nyck !== nyck) { svg.textContent = ""; r.dataset.nyck = nyck; }
   try { D = await mpanData(k, M); } catch (e) { if (r.dataset.tok === tok) { info.textContent = "gick inte att hämta (" + (e.message || e) + ")"; svg.textContent = ""; } return; }
   if (r.dataset.tok !== tok || P.meteo !== M) return;
-  const nt = ENS_TIDER, nm = ENS_MEDL, { KOL, VM } = G, H = 110, TOPP = 8, UNDER = 14, W = VM + nt * KOL + 8;
-  const xh = t => VM + t * KOL, xm = t => VM + (t + 0.5) * KOL;
+  // 13/12 (Jakob "Kör 4"): samma modellval och samma tidsaxel som meteogrammet ovanför - med IFS/AIFS/GFS på blir axeln
+  // längre (smalare timmar efter MEPS slut), och modellerna ritas som band/linjer ovanpå för de fält de har.
+  const nt = ENS_TIDER, nm = ENS_MEDL, { KOL, VM } = G, H = 110, TOPP = 8, UNDER = 14, NT = Math.max(nt, G.nt || nt);
+  const xh = G.xh || (t => VM + t * KOL), xm = G.xm || (t => VM + (t + 0.5) * KOL), W = xh(NT) + 8, bas = dtgDatum(M.dtg).getTime();
+  const mepsPa = !D.ens || P.meteoMeps !== false;
+  let EX = [], saknas = [];
+  if (D.ens && typeof extraSerier === "function") {
+    const v = k.slice(2), pa_ = Object.keys(EXTRA_KALLOR).filter(q => EXTRA_PA[q]); saknas = pa_.filter(q => !extraFinns(q, v)).map(q => EXTRA_KALLOR[q].namn);
+    const har = pa_.filter(q => extraFinns(q, v));
+    if (har.length) { const X = {};
+      await Promise.all(har.map(async q => { try { const d = await extraHamtaEn(q, v, M.lat, M.lon); if (d && !d.tom) X[q] = d; else saknas.push(EXTRA_KALLOR[q].namn); } catch (e) { saknas.push(EXTRA_KALLOR[q].namn + " (" + e.message + ")"); } }));
+      if (r.dataset.tok !== tok || P.meteo !== M) return;
+      EX = extraSerier({ v, extra: X }, D.mangd ? "h1" : null, 0, bas, NT); }
+  }
   // värden per timme
   const st = []; let lo = Infinity, hi = -Infinity, harAlla = 0;
   for (let t = 0; t < nt; t++) {
-    if (D.ens) { const a = []; for (let m = 0; m < nm; m++) { if (!iUrval(m)) continue; const w = D.ens[t * nm + m]; if (isFinite(w)) a.push(w); }
+    if (D.ens) { const a = []; if (mepsPa) for (let m = 0; m < nm; m++) { if (!iUrval(m)) continue; const w = D.ens[t * nm + m]; if (isFinite(w)) a.push(w); }
       a.sort((x, y) => x - y); const q = f => a.length ? a[Math.min(a.length - 1, Math.floor(f * (a.length - 1) + 0.5))] : NaN;
       const m0 = D.ens[t * nm]; st.push({ n: a.length, mn: a[0], q1: q(0.25), md: q(0.5), q3: q(0.75), mx: a[a.length - 1], m0 });
       if (a.length) { lo = Math.min(lo, a[0]); hi = Math.max(hi, a[a.length - 1]); harAlla = Math.max(harAlla, a.length); } }
     else { const w = D.det[t]; st.push({ v: w }); if (isFinite(w)) { lo = Math.min(lo, w); hi = Math.max(hi, w); } }
   }
-  if (!isFinite(lo)) { info.textContent = "inga värden i punkten"; svg.textContent = ""; return; }
+  for (const w of EX.length ? extraVarden(EX) : []) if (isFinite(w)) { lo = Math.min(lo, w); hi = Math.max(hi, w); }
+  if (!isFinite(lo)) { info.textContent = mepsPa ? "inga värden i punkten" : "MEPS är avslagen och ingen annan modell har fältet"; svg.textContent = ""; return; }
   if (D.mangd) lo = Math.min(0, lo);
   if (hi - lo < 1e-6) { hi += 1; lo -= D.mangd ? 0 : 1; }
   const steg = (() => { const r_ = (hi - lo) / 4, e = 10 ** Math.floor(Math.log10(r_)); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= r_) return f * e; })();
@@ -116,10 +131,9 @@ async function mpanRitaEn(r, k) {
   svg.textContent = ""; svg.setAttribute("width", W); svg.setAttribute("height", TOPP + H + UNDER);
   const g = (n, a, t) => svg.appendChild(el(n, a, t));
   const css = getComputedStyle(document.documentElement), col = n => css.getPropertyValue(n).trim() || "#94a3b8";
-  const bas = dtgDatum(M.dtg).getTime();
-  for (let t = 0; t < nt; t++) { const h = new Date(bas + t * 3600e3).getUTCHours(); if (h % 6 === 0) {
+  for (let t = 0; t < NT; t++) { const h = new Date(bas + t * 3600e3).getUTCHours(); if (h % 6 === 0 && (t < nt || h === 0)) {
     g("line", { x1: xh(t), x2: xh(t), y1: TOPP, y2: TOPP + H, stroke: h === 0 ? "#64748b" : "#cbd5e1", "stroke-width": h === 0 ? 1 : 0.6 });
-    if (h === 0 || h === 12) g("text", { x: xh(t) + 2, y: TOPP + H + 11, "font-size": 9, fill: "#64748b" }, h === 0 ? VECKODAG[new Date(bas + t * 3600e3).getUTCDay()] : "12"); } }
+    if (h === 0 || (h === 12 && t < nt)) g("text", { x: xh(t) + 2, y: TOPP + H + 11, "font-size": 9, fill: "#64748b" }, h === 0 ? VECKODAG[new Date(bas + t * 3600e3).getUTCDay()] : "12"); } }
   for (let w = lo; w <= hi + steg / 2; w += steg) { g("line", { x1: VM, x2: W - 8, y1: y(w), y2: y(w), stroke: "#e2e8f0", "stroke-width": 0.6 });
     g("text", { x: VM - 4, y: y(w) + 3, "text-anchor": "end", "font-size": 9, fill: "#475569" }, (+w.toFixed(4)).toLocaleString("sv-SE")); }
   if (D.ens) {
@@ -127,7 +141,7 @@ async function mpanRitaEn(r, k) {
       g("rect", { x: x0, width: w_, y: y(s.mx), height: Math.max(1, y(s.mn) - y(s.mx)), fill: "#bfdbfe" });
       g("rect", { x: x0, width: w_, y: y(s.q3), height: Math.max(1, y(s.q1) - y(s.q3)), fill: "#60a5fa" });
       g("line", { x1: x0, x2: x0 + w_, y1: y(s.md), y2: y(s.md), stroke: "#1e3a8a", "stroke-width": 1.5 }); }
-    const p = st.map((s, t) => isFinite(s.m0) ? xm(t) + "," + y(s.m0) : null).filter(Boolean);
+    const p = mepsPa ? st.map((s, t) => isFinite(s.m0) ? xm(t) + "," + y(s.m0) : null).filter(Boolean) : [];
     if (p.length > 1) g("polyline", { points: p.join(" "), fill: "none", stroke: "#111827", "stroke-width": 1, "stroke-dasharray": "3 2" });
   } else if (D.mangd) {
     for (let t = 0; t < nt; t++) { const w = st[t].v; if (!isFinite(w) || w <= 0) continue; g("rect", { x: xh(t) + 1.5, width: KOL - 3, y: y(w), height: Math.max(1, y(lo) - y(w)), fill: "#16a34a" }); }
@@ -135,16 +149,20 @@ async function mpanRitaEn(r, k) {
     const p = st.map((s, t) => isFinite(s.v) ? xm(t) + "," + y(s.v) : null).filter(Boolean);
     g("polyline", { points: p.join(" "), fill: "none", stroke: "#111827", "stroke-width": 1.6 });
   }
+  if (EX.length) extraRita(svg, EX, xm, y, h => { const d = new Date(bas + h * 3600e3); return p2(d.getUTCHours()) + ":" + p2(d.getUTCMinutes()) + "Z"; });
   // hovring: värdena för timmen + markör i alla diagram
-  const hit = g("rect", { x: VM, y: TOPP, width: nt * KOL, height: H, fill: "transparent" });
-  hit.addEventListener("mousemove", ev => { const q = svg.getBoundingClientRect(), t = Math.max(0, Math.min(nt - 1, Math.floor((ev.clientX - q.left - VM) / KOL))), s = st[t];
+  const hit = g("rect", { x: VM, y: TOPP, width: xh(NT) - VM, height: H, fill: "transparent" });
+  hit.addEventListener("mousemove", ev => { const q = svg.getBoundingClientRect(), t = Math.max(0, Math.min(NT - 1, G.xinv ? G.xinv(ev.clientX - q.left) : Math.floor((ev.clientX - q.left - VM) / KOL))), s = st[t] || { n: 0 };
     const f = w => isFinite(w) ? (+w.toFixed(2)).toLocaleString("sv-SE") : "–";
+    const andra = EX.map(S => { const b = S.band && S.band.find(x => x.h === t), pk = S.pkt && S.pkt.find(x => Math.round(x.h) === t);
+      return b ? "\n" + S.namn + ": median " + f(b.mid) + ", 10–90 % " + f(b.lo) + "–" + f(b.hi) : pk ? "\n" + S.namn + ": " + f(pk.v) : ""; }).join("");
     const txt = tidText(t) + " (+" + t + " h)\n" + D.namn + (D.enh ? " (" + D.enh + ")" : "") + "\n" +
-      (D.ens ? (s.n ? "median " + f(s.md) + ", 25–75 % " + f(s.q1) + "–" + f(s.q3) + ", min–max " + f(s.mn) + "–" + f(s.mx) + "\nmedlem 0: " + f(s.m0) + " · " + s.n + " medlemmar" : "inga värden") : (D.kat && isFinite(s.v) ? D.kat[s.v] || f(s.v) : f(s.v)));
+      (D.ens ? (s.n ? "MEPS: median " + f(s.md) + ", 25–75 % " + f(s.q1) + "–" + f(s.q3) + ", min–max " + f(s.mn) + "–" + f(s.mx) + "\nmedlem 0: " + f(s.m0) + " · " + s.n + " medlemmar" : mepsPa && t < nt ? "inga värden" : t >= nt ? "MEPS: slut" : "MEPS: avslagen") : (D.kat && isFinite(s.v) ? D.kat[s.v] || f(s.v) : f(s.v))) + andra;
     visaKTips(txt, ev.clientX + 14, ev.clientY + 14); mpanMarkor(t); });
   hit.addEventListener("mouseleave", () => { $("kTips").hidden = true; mpanMarkor(null); });
   const ensN = D.ens ? harAlla : 0;
-  info.textContent = D.ens ? (ensN < 2 ? "bara medlem 0 har värden här" : ensN < 30 ? ensN + " medlemmar har värden" : "") : "";
+  info.textContent = (D.ens ? (!mepsPa ? "" : ensN < 2 ? "bara medlem 0 har värden här" : ensN < 30 ? ensN + " medlemmar har värden" : "") : (typeof EXTRA_PA !== "undefined" && Object.keys(EXTRA_PA).some(q => EXTRA_PA[q]) ? "bara MEPS medlem 0 har det här fältet" : "")) +
+    (EX.length ? " + " + EX.map(S => S.namn).join(", ") : "") + (saknas.length ? " · finns inte här: " + saknas.join(", ") : "");
   // titel i listan räcker; enheten på y-axeln
   g("text", { x: 2, y: TOPP + 8, "font-size": 9, fill: "#475569" }, D.enh || "");
   const sk = document.querySelector("#pMeteoRuta > .meteoskroll"), egen = r.querySelector(".meteoskroll"); if (sk && egen) egen.scrollLeft = sk.scrollLeft;
@@ -154,7 +172,7 @@ function mpanMarkor(t) {
   for (const svg of document.querySelectorAll("#pMeteoPaneler svg")) {
     let m = svg.querySelector(".mpanMarkor"); if (t === null) { if (m) m.remove(); continue; }
     if (!m) { m = el("rect", { class: "mpanMarkor", fill: "rgba(234,88,12,0.18)", "pointer-events": "none" }); svg.appendChild(m); }
-    m.setAttribute("x", G.VM + t * G.KOL); m.setAttribute("width", G.KOL); m.setAttribute("y", 0); m.setAttribute("height", svg.getAttribute("height"));
+    m.setAttribute("x", G.xh ? G.xh(t) : G.VM + t * G.KOL); m.setAttribute("width", G.xh ? G.xh(t + 1) - G.xh(t) : G.KOL); m.setAttribute("y", 0); m.setAttribute("height", svg.getAttribute("height"));
   }
 }
 

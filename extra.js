@@ -16,29 +16,64 @@ const EXTRA_VAR = {   // meteogrammets parameter -> Open-Meteo-variabel / nowcas
   by:  { om: "wind_gusts_10m", nc: "wind_speed_of_gust", k: v => v, ncK: v => v * 1.943844 },   // Open-Meteo i knop direkt
   nb:  { om: "precipitation", nc: "precipitation_rate", k: v => v, summa: true },
   tot: { om: "cloud_cover", k: v => v * 0.08 },   // procent -> oktas
-  rh:  { om: "relative_humidity_2m", nc: "relative_humidity", k: v => v }
+  rh:  { om: "relative_humidity_2m", nc: "relative_humidity", k: v => v },
+  // 13/12 (Jakob "Kör 1-5"): fler parametrar - det Open-Meteo faktiskt har per modell (provat 13/12, se EXTRA_FINNS)
+  sikt:  { om: "visibility", k: v => v },
+  lag:   { om: "cloud_cover_low", k: v => v * 0.08 },
+  medel: { om: "cloud_cover_mid", k: v => v * 0.08 },
+  hog:   { om: "cloud_cover_high", k: v => v * 0.08 },
+  sno:   { om: "snowfall_water_equivalent", k: v => v, summa: true },
+  t0:    { om: "surface_temperature", k: v => v }
 };
+// Vilka källor som har vilken parameter. Provat mot Open-Meteo 13/12 2026 (Uppsala, alla variabler i ett anrop per modell):
+// molnbas, dimma och havstemperatur finns inte hos någon; sikt bara GFS; låga/medelhöga/höga moln bara IFS och AIFS;
+// AIFS har ingen byvind. Nowcast har bara nederbörden framåt. Listan styr märkningen i parameterlistan och vilka
+// modellknappar som är gråa - och ingen onödig fråga skickas. Ändras tjänsten: prova om och ändra här.
+const EXTRA_FINNS = {
+  t2: ["aifs", "ifs", "gfs", "nordic"], rh: ["aifs", "ifs", "gfs", "nordic"], nb: ["aifs", "ifs", "gfs", "nordic", "nc"], tot: ["aifs", "ifs", "gfs", "nordic"],
+  by: ["ifs", "gfs", "nordic"], sikt: ["gfs"], lag: ["aifs", "ifs"], medel: ["aifs", "ifs"], hog: ["aifs", "ifs"], sno: ["aifs", "ifs", "gfs", "nordic"], t0: ["aifs", "ifs", "gfs"]
+};
+const extraFinns = (k, v) => !!(EXTRA_VAR[v] && EXTRA_FINNS[v] && EXTRA_FINNS[v].includes(k));
+// text efter parameterns namn i listorna: vilka andra modeller som har den
+const extraFinnsText = v => { const a = (EXTRA_FINNS[v] || []).filter(k => EXTRA_KALLOR[k]).map(k => EXTRA_KALLOR[k].namn); return a.length ? "  · + " + a.join(", ") : ""; };
 // 8/12 (Jakob): IFS = ECMWF:s fysikmodell, ensemble 51 medlemmar 0,25° (Open-Meteo ecmwf_ifs025, har byvind)
-const EXTRA_KALLOR = { aifs: { namn: "AIFS", farg: "#15803d" }, ifs: { namn: "IFS", farg: "#0369a1" }, nordic: { namn: "MET Nordic", farg: "#7c3aed" }, nc: { namn: "Nowcast", farg: "#ea580c" } };
+// 13/12 (Jakob): GFS = NOAA:s globala modell, ensemblen GEFS med 31 medlemmar, upp till +384 h (Open-Meteo gfs_seamless)
+// om = modellnamnet hos Open-Meteo:s ensemble-API, dygn = prognosdygn att hämta, lang = förlänger meteogrammets tidsaxel
+const EXTRA_KALLOR = { aifs: { namn: "AIFS", farg: "#15803d", fargNamn: "grönt", om: "ecmwf_aifs025", dygn: 15, lang: true }, ifs: { namn: "IFS", farg: "#0369a1", fargNamn: "blått", om: "ecmwf_ifs025", dygn: 15, lang: true },
+  gfs: { namn: "GFS", farg: "#b45309", fargNamn: "brunt", om: "gfs_seamless", dygn: 16, lang: true }, nordic: { namn: "MET Nordic", farg: "#7c3aed" }, nc: { namn: "Nowcast", farg: "#ea580c" } };
 let EXTRA_PA = (() => { try { return JSON.parse(lasa("mt:meteoExtra") || "{}"); } catch (e) { return {}; } })();
 const EXTRA_C = new Map();   // cache: kalla|var|lat|lon -> {k: tid, d: data}
 const extraNyck = (k, v, lat, lon) => k + "|" + v + "|" + lat.toFixed(3) + "|" + lon.toFixed(3);
 
 // 22/11: tidsgrans 30 s (Open-Meteo kan vara seg) - annars syns inget alls
-async function extraJson(url) {
+// 13/12: Open-Meteo-frågorna går EN I TAGET med en kort paus emellan (flera diagram x flera modeller blev annars en
+// skur som gav svar 429 = för många frågor). Gränsen räknas per nätadress - på jobbet delar alla samma.
+let EXTRA_KO = Promise.resolve();
+function extraJson(url) {
+  if (!/open-meteo\.com/.test(url)) return extraJson1(url);
+  const kor = EXTRA_KO.then(() => extraJson1(url));
+  EXTRA_KO = kor.catch(() => {}).then(() => new Promise(r => setTimeout(r, 300)));
+  return kor;
+}
+async function extraJson1(url) {
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
-  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error("svarade " + r.status); return await r.json(); }
+  try { const r = await fetch(url, { signal: ac.signal }); if (!r.ok) throw new Error(r.status === 429 ? "för många frågor just nu (429) – prova igen om en minut" : "svarade " + r.status); return await r.json(); }
   catch (e) { throw new Error(e.name === "AbortError" ? "svarade inte inom 30 s" : e.message === "Failed to fetch" ? "nås inte" : e.message); }
   finally { clearTimeout(tm); }
 }
 // en kalla for en punkt och parameter -> { tider: [ms], medl: [[varden per tid] ...] } (nowcast/nordic: en medlem)
-async function extraHamtaEn(kalla, v, lat, lon) {
-  const X = EXTRA_VAR[v]; if (!X || (kalla === "nc" && !X.nc)) return null;
-  const nyck = extraNyck(kalla, v, lat, lon), c = EXTRA_C.get(nyck); if (c && Date.now() - c.k < (kalla === "nc" ? 4 : 20) * 60e3) return c.d;
+const EXTRA_PAGAR = new Map();   // samma fråga som redan är på väg (meteogrammet och ett diagram under med samma fält) delar svar
+function extraHamtaEn(kalla, v, lat, lon) {
+  const X = EXTRA_VAR[v]; if (!X || (kalla === "nc" && !X.nc) || !extraFinns(kalla, v)) return Promise.resolve(null);
+  const nyck = extraNyck(kalla, v, lat, lon), c = EXTRA_C.get(nyck); if (c && Date.now() - c.k < (kalla === "nc" ? 4 : 20) * 60e3) return Promise.resolve(c.d);
+  if (EXTRA_PAGAR.has(nyck)) return EXTRA_PAGAR.get(nyck);
+  const l = extraHamtaEn1(kalla, v, lat, lon, X, nyck).finally(() => EXTRA_PAGAR.delete(nyck)); EXTRA_PAGAR.set(nyck, l); return l;
+}
+async function extraHamtaEn1(kalla, v, lat, lon, X, nyck) {
   let d = null; const la = lat.toFixed(4), lo = lon.toFixed(4);
-  if (kalla === "aifs" || kalla === "ifs" || kalla === "nordic") {
+  if (kalla !== "nc") {
     const url = kalla !== "nordic"
-      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=" + (kalla === "ifs" ? "ecmwf_ifs025" : "ecmwf_aifs025") + "&wind_speed_unit=kn&past_days=2&forecast_days=15&timeformat=unixtime"   /* 8/12: 15 dygn */
+      ? "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=" + EXTRA_KALLOR[kalla].om + "&wind_speed_unit=kn&past_days=2&forecast_days=" + EXTRA_KALLOR[kalla].dygn + "&timeformat=unixtime"   /* 8/12: 15 dygn; 13/12: GFS 16 */
       : "https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo + "&hourly=" + X.om + "&models=metno_nordic&wind_speed_unit=kn&past_days=2&forecast_days=3&timeformat=unixtime";
     const j = await extraJson(url), H = j.hourly || {};
     const nycklar = Object.keys(H).filter(k => k === X.om || k.startsWith(X.om + "_member"));
@@ -56,9 +91,9 @@ async function extraHamtaEn(kalla, v, lat, lon) {
 // hamta det som ar pa for meteogrammets punkt, rita om nar nagot kommit
 // 22/11: status per kalla bredvid knapparna - hamtas …, klar, finns inte, fel
 async function extraHamta(M1) {
+  if (M1) extraKnappLage(M1.v);
   const pa = Object.keys(EXTRA_KALLOR).filter(k => EXTRA_PA[k]); if (!pa.length || !M1) { extraInfo({}); return; }
   const st = {};
-  if (!EXTRA_VAR[M1.v]) { for (const k of pa) st[k] = ["fel", "finns inte för " + PPARAM[M1.v].namn.toLowerCase().split(",")[0]]; extraInfo(st); return; }
   M1.extra = M1.extra || {};
   for (const k of pa) st[k] = ["vant", "hämtas …"]; extraInfo(st);
   await Promise.all(pa.map(async k => {
@@ -141,8 +176,17 @@ function extraRita(svg, S, x, y, tipsTid) {
     }
   }
 }
-function extraForkl(S) { return S.length ? " " + S.map(s => s.namn + " = " + (s.band ? (s.k === "ifs" ? "blått" : "grönt") + " band 10–90 % + streckad median" : s.k === "nc" ? "orange linje (var 5:e min)" : "lila linje")).join(", ") + "." : ""; }
+function extraForkl(S) { return S.length ? " " + S.map(s => s.namn + " = " + (s.band ? (EXTRA_KALLOR[s.k].fargNamn || "färgat") + " band 10–90 % + streckad median" : s.k === "nc" ? "orange linje (var 5:e min)" : "lila linje")).join(", ") + "." : ""; }
 
+// 13/12: modellknapparna visar om modellen har meteogrammets parameter - grå knapp med förklaring när den saknas
+function extraKnappLage(v) {
+  const namn = PPARAM[v] ? PPARAM[v].namn.toLowerCase().split(",")[0] : "";
+  for (const k of Object.keys(EXTRA_KALLOR)) { const b = $("pMeteoX_" + k); if (!b) continue;
+    if (b.dataset.titel === undefined) b.dataset.titel = b.title || "";
+    const finns = extraFinns(k, v); b.disabled = !finns; b.classList.toggle("xsaknas", !finns);
+    b.title = b.dataset.titel + (finns ? "" : "\n" + EXTRA_KALLOR[k].namn + " har inte " + namn + " – välj en annan parameter i listan (de som finns för modellen är märkta).");
+  }
+}
 // 8/12 (Jakob): varje nytt meteogram börjar med bara MEPS (andra källor glöms); knappen MEPS slår av/på ensemblen
 function extraNollstall() {
   EXTRA_PA = {}; lagra("mt:meteoExtra", "{}"); P.meteoMeps = true;

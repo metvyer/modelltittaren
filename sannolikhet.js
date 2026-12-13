@@ -2012,13 +2012,14 @@ function ritaMeteogram() {
   const pa = PPARAM[M0.v], nb = pa.agg === "summa", nt = ENS_TIDER, nm = ENS_MEDL;
   $("pMeteoNbRad").hidden = !nb;
   const lage = nb ? nbLage : null;
-  const start = Math.min(nt - 2, Math.max(0, P.meteoStart || 0));
   // 8/12 (Jakob "Kör"): med IFS/AIFS på blir tidsaxeln upp till 15 dygn - MEPS-delen som förut, därefter smalare timmar
   const mepsPa = P.meteoMeps !== false;
   let NT = nt;
   if (typeof EXTRA_PA !== "undefined" && M0.extra) { let mx = 0; const b0 = dtgDatum(M0.dtg).getTime();
-    for (const k of ["ifs", "aifs"]) { const d = EXTRA_PA[k] && M0.extra[k]; if (d && d.tider) for (const t of d.tider) mx = Math.max(mx, t); }
+    for (const k of Object.keys(EXTRA_KALLOR).filter(q => EXTRA_KALLOR[q].lang)) { const d = EXTRA_PA[k] && M0.extra[k]; if (d && d.tider) for (const t of d.tider) mx = Math.max(mx, t); }   // 13/12: + GFS
     if (mx) NT = Math.max(nt, Math.min(nt + 420, Math.floor((mx - b0) / 3600e3) + 1)); }
+  // 13/12 (Jakob): ackumuleringens start får ligga efter MEPS slut när en längre modell (IFS/AIFS/GFS) visas - MEPS tar då slut där MEPS slutar
+  const start = Math.min((lage === "ack" ? NT : nt) - 2, Math.max(0, P.meteoStart || 0));
   // 8/12 (Jakob): slutspak - dras från höger, tiden efter räknas inte (inte i staplarna, inte i y-skalan)
   const slut = Math.max(lage === "ack" ? start + 1 : 1, Math.min(NT - 1, P.meteoSlut === null || P.meteoSlut === undefined ? NT - 1 : P.meteoSlut));
   const raa = (t, m) => { if (!iUrval(m)) return NaN; const w = M0.d[t * nm + m]; return isFinite(w) ? w : NaN; };   // 20/11 kvall: medlemsurval
@@ -2053,7 +2054,7 @@ function ritaMeteogram() {
   // 8/12: x för timmens vänsterkant (efter MEPS slut: en fjärdedel så breda timmar) och timmens mitt
   const K2 = KOL / 4, xh = h => h <= nt ? VM + h * KOL : VM + nt * KOL + (h - nt) * K2, xm = h => h < nt ? VM + (h + 0.5) * KOL : xh(h) + K2 / 2;
   const xinv = px => { const q = px - VM; return q < nt * KOL ? Math.floor(q / KOL) : nt + Math.floor((q - nt * KOL) / K2); };
-  meteoGeo = { KOL, VM, nt: NT, ntM: nt, TOPP, H, xinv };
+  meteoGeo = { KOL, VM, nt: NT, ntM: nt, TOPP, H, xinv, xh, xm, ack: lage === "ack" };
   const y = w => TOPP + H - (Math.max(ymin, Math.min(w, ymax)) - ymin) / (ymax - ymin) * H;
   const svg = $("pMeteoSvg"); svg.textContent = ""; svg.setAttribute("width", W); svg.setAttribute("height", TOPP + H + UNDER);
   const g = (n, a, t) => svg.appendChild(el(n, a, t));
@@ -2061,7 +2062,7 @@ function ritaMeteogram() {
   let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a];
   g("rect", { x: VM + a * KOL, y: TOPP, width: (b - a + 1) * KOL, height: H, fill: "#1f6feb", opacity: 0.08 });
   // ackumulerat: gratt fore starten
-  if (lage === "ack" && start > 0) g("rect", { x: VM, y: TOPP, width: start * KOL, height: H, fill: c("--dim"), opacity: 0.15 });
+  if (lage === "ack" && start > 0) g("rect", { x: VM, y: TOPP, width: xh(start) - VM, height: H, fill: c("--dim"), opacity: 0.15 });
   if (slut < NT - 1) g("rect", { x: xh(slut + 1), y: TOPP, width: xh(NT) - xh(slut + 1), height: H, fill: c("--dim"), opacity: 0.15 });   // 8/12: efter slutet
   // y-axel med 5 steg
   for (let i = 0; i <= nSteg; i++) { const w = ymin + steg * i, yy = y(w);
@@ -2175,7 +2176,7 @@ function ritaMeteogram() {
   }
   // startlinjen for ackumulering (dras med mus/finger; handtaget har touch-action: none)
   if (lage === "ack") {
-    const xs = VM + start * KOL + KOL / 2;
+    const xs = xm(start);
     g("line", { x1: xs, x2: xs, y1: TOPP, y2: TOPP + H, stroke: "#0f766e", "stroke-width": 2 });
     const hand = el("g", { class: "meteohandtag", "data-handtag": "1" });
     hand.appendChild(el("rect", { x: xs - 9, y: TOPP, width: 18, height: 18, rx: 4, fill: "#0f766e" }));
@@ -2214,7 +2215,7 @@ function meteoDragInit() {
   const svg = $("pMeteoSvg"); let drar = false;
   const timme = e => { const G = meteoGeo, r = svg.getBoundingClientRect(); return Math.min(G.nt - 1, Math.max(0, G.xinv ? G.xinv(e.clientX - r.left) : Math.floor((e.clientX - r.left - G.VM) / G.KOL))); };
   const ack = () => P.meteo && PPARAM[P.meteo.v].agg === "summa" && nbLage === "ack";
-  const satt = t => { t = Math.min((meteoGeo.ntM || meteoGeo.nt) - 2, t); if (t !== (P.meteoStart || 0)) { P.meteoStart = t; ritaMeteogram(); } };
+  const satt = t => { t = Math.min((meteoGeo.ack ? meteoGeo.nt : meteoGeo.ntM || meteoGeo.nt) - 2, t); if (t !== (P.meteoStart || 0)) { P.meteoStart = t; ritaMeteogram(); } };
   // 8/12: slutspaken - aldrig före starten (ack) / före +1
   const sattSlut = t => { const G = meteoGeo, min = ack() ? (P.meteoStart || 0) + 1 : 1, v = Math.max(min, Math.min(G.nt - 1, t)), ny = v >= G.nt - 1 ? null : v;
     if (ny !== (P.meteoSlut === undefined ? null : P.meteoSlut)) { P.meteoSlut = ny; ritaMeteogram(); } };
@@ -2777,6 +2778,11 @@ function bytLage(nytt) {
   vs.addEventListener("change", () => { lagra("mt:pVisa", vs.value); troskAv(); sattParam(true); ritaIsoProbKnappar(); probVisa(); if (P.meteo) ritaMeteogram(); });
   ritaIsoProbKnappar();
   $("pMeteo").addEventListener("click", () => { P.meteoV = null; visaMeteogram(); });
+  // 13/12 (Jakob "Kör 1"): knappen Meteogram i Profil - till Ensemble med Profils punkt (Lat/Lon är gemensamma) och öppna meteogrammet
+  if ($("thMeteo")) $("thMeteo").addEventListener("click", async () => {
+    bytLage("p"); P.meteoV = null; const info = $("pMeteoInfo"); if (info) { info.textContent = "Väntar på ensemblens körning …"; info.className = "stVant"; }
+    for (let i = 0; i < 80 && !P.dtg; i++) await new Promise(r => setTimeout(r, 250));
+    if (lage === "p") visaMeteogram(); });
   // NYTT 19/11 em: nederbordslage i meteogrammet + dragbar startlinje
   const nbs = $("pMeteoNb");
   for (const k in NB_LAGE_NAMN) nbs.add(new Option(NB_LAGE_NAMN[k], k));
