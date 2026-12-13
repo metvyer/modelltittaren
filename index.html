@@ -3919,7 +3919,8 @@ function hovGitter(e) {
   let g = $("kHov");
   if (!g) { g = el("g", { id: "kHov", style: "pointer-events:none" }); $("kMark").after(g); }
   g.textContent = "";
-  if (!e || lage === "p" || lage === "sat" || lage === "rad" || lage === "taf" || lage === "fjall" || (typeof klVyForr !== "undefined" && klVyForr)) return;
+  // 13/12 (Jakob): förhämtade punkter har bara funktion i Profil (lage "th" och MBR0-kartan "m0") - inte i övriga kartor
+  if (!e || (lage !== "th" && lage !== "m0") || (typeof klVyForr !== "undefined" && klVyForr)) return;
   if (friPunkt || e.shiftKey) return;   // 13/12: Fri punkt / Skift = exakt punkt - ingen flyttlinje till förhämtad punkt
   const idx = FORH && FORH.idx, dtg = M ? M.dtg : lasa("mt:senast"); if (!dtg) return;
   const p = kartPunkt(e), mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
@@ -3980,7 +3981,7 @@ function ritaMarkorer() {
   const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   // 7/12 (Jakob): i TAF-fliken får standardflygplatserna (PUNKTER) samma vanliga prick som alla andra flygplatser
   const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
-  const forhNu = visaForh && lage !== "p" && lage !== "fjall" && !obsL && !tafL && !klVy;   // 13/12: inte i Fjällvind (Jakob) if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
+  const forhNu = visaForh && (lage === "th" || lage === "m0") && !obsL && !tafL && !klVy;   // 13/12 (Jakob): bara i Profil if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
   const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
   const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   if (flygNu) FLYG.forEach((f, i) => {
