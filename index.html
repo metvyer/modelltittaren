@@ -560,6 +560,9 @@ body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt, body.sat.srpa #obsKartStatu
 .meteoskroll { overflow-x: auto; }
 #pMeteoRuta.meteoStor { margin: 10px 0; }
 body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (expanderat meteogram doldes dar) */
+/* 13/12: raden som visas medan thredds.met.no inte svarar (det förhämtade visas ändå) */
+.threddsrad { margin: 6px 0 4px; padding: 7px 11px; border: 1px solid #f59e0b; border-left: 5px solid #d97706; background: #fffbeb; color: #78350f; border-radius: 6px; font-size: 13.5px; line-height: 1.4; }
+@media (prefers-color-scheme: dark) { .threddsrad { background: #3a2a07; color: #fde68a; } }
 .testrad { background: #b91c1c; color: #fff; font-size: 12px; font-weight: 700; text-align: center; padding: 3px 6px; letter-spacing: .03em; }
 .testskylt { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 16px; }
 .testskylt[hidden] { display: none; }
@@ -630,6 +633,7 @@ pre.taf[hidden] { display: none; }
 </head>
 <body>
 <div class="testrad" role="note">TESTSIDA – under utveckling, inte för operativt bruk</div>
+<div class="threddsrad" id="threddsRad" hidden role="status"></div>
 <h1>Modelltittaren <small id="underrubrik">Profil · tid-höjd-snitt och skew-T, AROME 2,5 km (MEPS medlem 0)</small> <span class="rubknappar"><button class="sek liten" id="omKnapp" hidden title="Vad finns på sidan?">ℹ Om sidan</button></span></h1>
 <!-- Testskylt: vid start och vid flikbyte, hogst var 30:e minut (24/11) -->
 <!-- 27/11 (Jakob): EN ruta - samma text vid start och nar den kommer igen (vid flikbyte, hogst var 30:e minut) och via "Om sidan".
@@ -1574,6 +1578,68 @@ function visaVag() {
   e.textContent = VAG !== "mellan" ? "" : VAG_LAGE === "dold" ? " Hämtar osynligt via mellanserver (Cloudflare) – registreras inte för andra." : VAG_LAGE === "alltid" ? " Hämtar via mellanserver (Cloudflare), enligt inställningen."
     : " Hämtar via mellanserver (Cloudflare), eftersom thredds.met.no inte nås direkt från det här nätet.";
 }
+// ===================================================================
+//  13/12 (Jakob "Kör"): THREDDS-LÄGE - svarar thredds.met.no just nu?
+//  12/12 kväll låg thredds nere i timmar. Sidan letade då körning efter körning (12 s var, ca 3 min), Profil väntade på
+//  det innan den tog den förhämtade körningen, och statusraden skyllde på mellanservern. Nu: EN kort kontroll som alla
+//  flikar delar. När thredds inte svarar (a) misslyckas varje thredds-anrop i hamta() direkt i stället för att vänta,
+//  (b) tar körningssökningarna den förhämtade körningen direkt, (c) visas raden #threddsRad överst med den förhämtade
+//  körningens ålder. Sidan provar igen var TH_OM_NERE ms och raden försvinner när thredds svarar.
+// ===================================================================
+const TH_KOLL_S = 6;              // s - så länge väntar kontrollen på thredds (friskt svar kommer på under 1 s)
+const TH_OM_OK = 120e3;           // ms - så länge gäller ett "svarar"
+const TH_OM_NERE = 120e3;         // ms - så ofta provas thredds igen medan det är nere
+const MELLAN_ROT = "https://modelltittaren.metvyer.workers.dev/";   // mellanserverns egen startsida (rör inte thredds)
+const THL = { nere: false, mellanOk: true, t: 0, sedan: 0, lofte: null, tim: null };
+async function thSvar(url, sek) {   // "svar" = status under 500 (mellanservern ger 5xx när thredds bakom den inte svarar)
+  const c = new AbortController(), t = setTimeout(() => c.abort(), sek * 1000);
+  try { const r = await fetch(url, { signal: c.signal, cache: "no-store" }); clearTimeout(t); return r.status > 0 && r.status < 500; }
+  catch (e) { clearTimeout(t); return false; }
+}
+function threddsNere(tvinga) {
+  if (THL.lofte) return THL.lofte;
+  if (!tvinga && THL.t && Date.now() - THL.t < (THL.nere ? TH_OM_NERE : TH_OM_OK)) return Promise.resolve(THL.nere);
+  THL.lofte = (async () => {
+    let nere = false, mellanOk = true;
+    try {
+      const viaMellan = VAG_LAGE !== "av" && VAG !== "direkt";
+      let ok = await thSvar((viaMellan ? MELLAN : BAS) + PROV_FIL, TH_KOLL_S);
+      if (!ok && viaMellan) {
+        // är det mellanservern eller thredds? Mellanserverns startsida svarar utan thredds.
+        mellanOk = await thSvar(MELLAN_ROT, 5);
+        if (!mellanOk) ok = await thSvar(BAS + PROV_FIL, TH_KOLL_S);   // mellanservern nere: nås thredds direkt?
+      }
+      nere = !ok;
+    } catch (e) { nere = false; }
+    const var_ = THL.nere;
+    THL.nere = nere; THL.mellanOk = mellanOk; THL.t = Date.now(); THL.lofte = null;
+    if (nere && !var_) THL.sedan = Date.now();
+    clearTimeout(THL.tim); if (nere) THL.tim = setTimeout(() => threddsNere(true), TH_OM_NERE + 500);
+    threddsRad();
+    if (!nere && var_ && typeof threddsTillbaka === "function") threddsTillbaka();
+    return nere;
+  })();
+  return THL.lofte;
+}
+// raden överst: thredds svarar inte - vad som visas ändå och hur gammalt det är
+async function threddsRad() {
+  const e = $("threddsRad"); if (!e) return;
+  if (!THL.nere) { e.hidden = true; return; }
+  let dtg = null;
+  try { const sv = typeof svIndex === "function" ? await svIndex() : null; if (sv && sv.dtg) dtg = sv.dtg; } catch (x) {}
+  try { if (!dtg) { const i = await forhamtatIndex(); if (i && i.dtg) dtg = i.dtg; } } catch (x) {}
+  if (!THL.nere) { e.hidden = true; return; }
+  const kl = d => p2(d.getHours()) + ":" + p2(d.getMinutes());
+  let t = "<b>thredds.met.no (MET Norway) svarar inte just nu</b> (sedan minst " + kl(new Date(THL.sedan)) + ", senast provat " + kl(new Date(THL.t)) + "). ";
+  if (dtg) { const h = Math.round((Date.now() - dtgDatum(dtg).getTime()) / 3600e3);
+    t += "Det förhämtade visas ändå: körning <b>" + kortDtg(dtg) + "</b>, " + h + " timmar gammal" + (h >= 6 ? " – <b>data kan vara inaktuella</b>" : "") + ". "; }
+  else t += "Ingen förhämtad körning kunde läsas. ";
+  t += "Nya punkter och områden kan inte hämtas förrän thredds svarar igen. Sidan provar igen varannan minut och raden försvinner då av sig själv.";
+  if (!THL.mellanOk) t += " (Mellanservern svarar inte heller.)";
+  e.innerHTML = t; e.hidden = false;
+}
+// felet som thredds-anrop ger medan thredds är nere (kastas inte - hamta() svarar st 0 direkt)
+const TH_NERE_TXT = "thredds.met.no svarar inte just nu – det här är inte förhämtat och kan inte hämtas förrän thredds svarar igen. Det förhämtade (Favoriter, förhämtade punkter i Profil) fungerar.";
 async function svarar(bas, sek) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), sek * 1000);
   try { const r = await fetch(bas + PROV_FIL, { signal: c.signal, cache: "no-store" }); clearTimeout(t); return r.status > 0; }
@@ -1584,6 +1650,8 @@ function valjVag() {
   if (!vagLofte) vagLofte = (async () => {
     if (VAG_LAGE === "av") { VAG = "direkt"; visaVag(); return VAG; }
     if (VAG_LAGE === "alltid" || VAG_LAGE === "dold") {
+      // 13/12: svarar mellanservern själv men inte thredds bakom den är det INTE mellanservern som är nere - stanna kvar på den
+      if (await threddsNere() && THL.mellanOk) { VAG = "mellan"; visaVag(); return VAG; }
       if (await svarar(MELLAN, PROV_MELLAN_S)) { VAG = "mellan"; visaVag(); return VAG; }
       status("Mellanservern svarar inte – hämtar direkt från thredds.met.no …");
       VAG = "direkt"; visaVag(); return VAG;
@@ -1626,6 +1694,8 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
   // 10/12: "&mtpar=jiji" (parvis tid-höjd) följer bara med via mellanservern, som fyller cachen per punkt
   let mtpar = ""; { const m = url.match(/&mtpar=\d{4}$/); if (m) { mtpar = m[0]; url = url.slice(0, -mtpar.length); } }
   const orig = url; let helForsok = 0;
+  // 13/12: thredds svarar inte -> varje thredds-anrop misslyckas direkt (st 0) i stället för att vänta ut tidsgränser
+  if (url.startsWith(BAS) && await threddsNere()) return { st: 0, txt: "", buf: null, cache: null, tidsgrans: true, nere: true };
   if ((await valjVag()) === "mellan" && url.startsWith(BAS)) { url = MELLAN + url.slice(BAS.length) + mtpar; if (VAG_LAGE === "dold") url += (url.includes("?") ? "&" : "?") + "mtdold=1"; }
   for (let f = 1; f <= 4; f++) {
     if (stoppad) throw new Error("stoppad");
@@ -1800,6 +1870,8 @@ async function antalTider(dtg) {
   if (r.st !== 200) return 0; const m = r.txt.match(/\ntime\[(\d+)\]/); return m ? +m[1] : 0;
 }
 async function sokKorning() {
+  // 13/12: thredds svarar inte -> den förhämtade körningen direkt (ingen sökning)
+  if (await threddsNere()) { const idx = await forhamtatIndex(); return idx && idx.dtg ? { dtg: idx.dtg, nt: idx.nt, ny: false } : null; }
   const senast = lasa("mt:senast") || "";
   const d = new Date(); d.setUTCMinutes(0, 0, 0); d.setUTCHours(d.getUTCHours() - d.getUTCHours() % INTERVALL);
   for (let i = 0; i <= SOK_TIMMAR / INTERVALL + 1; i++) {
@@ -3379,7 +3451,9 @@ async function hamtaAllt() {
       if (!k) throw new Error("Hittade ingen komplett körning.");
       ({ dtg, nt, ny } = k);
     }
-    else { dtg = val; nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); }
+    else { dtg = val;
+      if (await threddsNere()) { const idx = await forhamtatIndex(); nt = idx && idx.dtg === dtg ? idx.nt : 0; if (!nt) throw new Error("thredds.met.no svarar inte just nu – körningen " + kortDtg(dtg) + " är inte den förhämtade och kan inte läsas. Välj \"senaste\" för det förhämtade."); }   // 13/12
+      else { nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); } }
     thDtg = dtg;
     // 11/12: flytta till närmaste förhämtade gitterpunkt (om platsen inte redan finns förhämtad, i cachen eller lokalt)
     let gFlytt = null;
@@ -3406,6 +3480,7 @@ async function hamtaAllt() {
     // 10/12 (Jakob "Kör"): parhäst - en ort från parhastar.json (eller standardortens par) följer med i samma anrop
     PARH.p = null; try { PARH.p = await parValj(dtg, r); } catch (e) { PARH.p = null; }
     if (PARH.p && !(await THDB.get(PARH.p.k + "static")) && M.stat) { const ok = await parStatik(dtg, null); if (!ok) PARH.p = null; }
+    if (!M.stat && await threddsNere()) throw new Error(TH_NERE_TXT);   // 13/12: punkten är inte förhämtad och thredds svarar inte - rakt besked direkt
     if (!M.stat) {
       F.fas = "Hämtar fasta data (tider, nivåer, markhöjd) …"; status("Hämtar fasta data …"); visaForlopp();
       const yx = "[" + r.iy + "][" + r.ix + "]";
@@ -3481,6 +3556,11 @@ async function hamtaAllt() {
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
+    // 13/12: thredds svarar inte alls -> ingen reservkörning (den finns inte heller att hämta); det förhämtade som kom visas
+    if (THL.nere && !koad && !stoppad && e.message !== "stoppad") {
+      if (M && M.stat) status("Visar det förhämtade för punkten. Resten kan inte hämtas nu – thredds.met.no svarar inte (se raden överst).", "");
+      else status(e.message === TH_NERE_TXT || /thredds\.met\.no svarar inte/.test(e.message) ? e.message : TH_NERE_TXT, "fel");
+    } else
     if (thSenaste && thDtg && !thData && !koad && !stoppad && e.message !== "stoppad" && !arTrasig(thDtg)) {
       reservNotera("th", thDtg, () => { if (lage === "th" && !upptagen && $("korning").value === "senaste") hamtaAllt(); });
       try { if (lasa("mt:senast") === thDtg) localStorage.removeItem("mt:senast"); } catch (e2) {}
@@ -4239,7 +4319,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261211-2300"></script>
+<script src="sannolikhet.js?v=20261213-0900"></script>
 <script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>

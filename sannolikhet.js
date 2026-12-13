@@ -652,6 +652,8 @@ function zoomaTillOmrade(o) {
 // Senaste kompletta ensemblekorning (letar bakat var 3:e timme, slutar vid den senast kanda).
 // 8/12: tim = true -> letar varje timme (timfilen, P.senastT); 00/03/... läses då ur subset-filen som vanligt.
 async function sokEnsKorning(tim) {
+  // 13/12: thredds svarar inte -> ingen sökning (den tog ca 3 min och skrev över statusraden); senast kända eller den förhämtade
+  if (await threddsNere()) { const k0 = tim && P.senastT && (!P.senast || dtgDatum(P.senastT) > dtgDatum(P.senast)) ? P.senastT : P.senast; if (k0) return k0; const sv = await svIndex(); return sv && sv.dtg ? sv.dtg : null; }
   const d = new Date(); d.setUTCMinutes(0, 0, 0); if (!tim) d.setUTCHours(d.getUTCHours() - d.getUTCHours() % 3);
   const steg = tim ? 1 : 3, kand = () => tim && P.senastT && (!P.senast || dtgDatum(P.senastT) > dtgDatum(P.senast)) ? P.senastT : P.senast;
   let kontakt = false;
@@ -713,6 +715,8 @@ async function aktivKorning() {
   // 6/12 (Jakob: Favoriter snurrar när thredds.met.no inte svarar): i Favoriter räcker den förhämtade körningen - fråga inte
   // thredds om den finns (det väntade i minuter och blockerade inläsningen av översikten)
   if (fav && SVIDX && SVIDX.dtg && (val === "senaste" || val === "tim" || val === SVIDX.dtg)) { if (P.dtg !== SVIDX.dtg) bytKorning(SVIDX.dtg); return SVIDX.dtg; }
+  // 13/12: thredds svarar inte -> den förhämtade översiktens körning direkt, också i Ensemble-fliken (ingen sökning)
+  if ((val === "senaste" || val === "tim") && await threddsNere()) { const sv = await svIndex(); if (sv && sv.dtg) { if (P.dtg !== sv.dtg) bytKorning(sv.dtg); return sv.dtg; } }
   if (val === "senaste" || val === "tim") { const s = await sokEnsKorning(true);
     // 5/12 (Jakob: Favoriter "står och tuggar"): sökningen tar en stund - har körningen valts om under tiden (Favoriter sätter
     // den förhämtade körningen) ska svaret inte skriva över valet. Förut kunde en nyare körning än den förhämtade vinna, och
