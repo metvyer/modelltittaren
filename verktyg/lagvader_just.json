@@ -1,141 +1,8 @@
 {
- "2026-12-13T02Z": [
-  {
-   "fran": "2026-12-13T02Z",
-   "till": "2026-12-13T06Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     60.9,
-     16.3
-    ],
-    [
-     60.9,
-     17.6
-    ],
-    [
-     60.55,
-     18.7
-    ],
-    [
-     59.95,
-     19.0
-    ],
-    [
-     59.55,
-     18.4
-    ],
-    [
-     59.55,
-     16.8
-    ],
-    [
-     59.9,
-     16.2
-    ],
-    [
-     60.5,
-     16.0
-    ]
-   ],
-   "motivering": "Gästrikland–Uppland: ensemblens snöbyar (70–100 % vid stationerna) finns inte – 01Z inget snöfall, sikt 25–75 km och molnbas 1500–2400 ft: Gävle 25 km 1700 ft, Film 43 km 2100 ft, Svanberga 60 km 2000 ft, Kerstinbo 44 km, Sala 42 km 1500 ft, Uppsala 75 km 2400 ft, Åmot 48 km; ESSA 01:20Z 9999 BKN020 NOSIG, ESKN BKN012"
-  },
-  {
-   "fran": "2026-12-13T02Z",
-   "till": "2026-12-13T06Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     63.9,
-     24.4
-    ],
-    [
-     64.6,
-     24.2
-    ],
-    [
-     65.5,
-     24.9
-    ],
-    [
-     66.2,
-     25.6
-    ],
-    [
-     66.2,
-     27.6
-    ],
-    [
-     65.4,
-     28.5
-    ],
-    [
-     64.4,
-     28.4
-    ],
-    [
-     63.9,
-     27.2
-    ]
-   ],
-   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 01:20–01:50Z EFOU CAVOK, EFKI CAVOK, EFRO 9999 SCT020; FMI-sikt Oulu 70 km, Kajaani 75 km, Vaala 50 km, Sotkamo 50 km, Pudasjärvi 20 km, Ranua 22 km. Kuusamo (EFKS BKN011) lämnas utanför; ensemblen bara 0–17 % vid stationerna"
-  }
- ],
  "2026-12-13T06Z": [],
- "2026-12-13T04Z": [],
- "2026-12-13T12Z": [],
  "2026-12-13T08Z": [],
  "2026-12-13T10Z": [],
- "2026-12-13T18Z": [
-  {
-   "fran": "2026-12-13T18Z",
-   "till": "2026-12-14T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.7,
-     21.4
-    ],
-    [
-     68.6,
-     23.0
-    ],
-    [
-     67.6,
-     22.0
-    ],
-    [
-     66.6,
-     22.0
-    ],
-    [
-     65.9,
-     22.8
-    ],
-    [
-     65.3,
-     22.2
-    ],
-    [
-     65.3,
-     19.6
-    ],
-    [
-     65.4,
-     17.6
-    ],
-    [
-     67.4,
-     17.8
-    ],
-    [
-     68.1,
-     18.6
-    ]
-   ],
-   "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln har legat kvar hela dagen i den stillastående kalla luften och väntas fortsätta i kväll – 15Z Nikkaluokta 394 ft, Kiruna fpl 2600 m, Karesuando 1900 m, Tjåkaape 2600 m, Lakaträsk 2700 m, Arvidsjaur 590 ft, Nattavaara 920 ft, Luleå 980 ft. Ensemblen bara 0–20 %"
-  }
- ],
+ "2026-12-13T12Z": [],
  "2026-12-13T16Z": [
   {
    "fran": "2026-12-13T16Z",
@@ -308,6 +175,146 @@
     ]
    ],
    "motivering": "Gotland (utom Fårö): snöbyar från Östersjön i nordlig vind – 15Z Visby 1300 m 295 ft, Hoburg 1400 m 360 ft 8/8; 15:20Z ESSV BKN005. Ensemblen 57–70 % per timme vid Visby men obs-rättningen tog bort det"
+  }
+ ],
+ "2026-12-13T18Z": [
+  {
+   "fran": "2026-12-13T18Z",
+   "till": "2026-12-14T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     68.7,
+     21.4
+    ],
+    [
+     68.6,
+     23.0
+    ],
+    [
+     67.6,
+     22.0
+    ],
+    [
+     66.6,
+     22.0
+    ],
+    [
+     65.9,
+     22.8
+    ],
+    [
+     65.3,
+     22.2
+    ],
+    [
+     65.3,
+     19.6
+    ],
+    [
+     65.4,
+     17.6
+    ],
+    [
+     67.4,
+     17.8
+    ],
+    [
+     68.1,
+     18.6
+    ]
+   ],
+   "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln ligger kvar i den kalla luften – 17Z Vidsel 1200 m, Lakaträsk 1700 m, Karesuando 2100 m, Rensjön 3200 m, Saittarova 3300 m, Gällivare 4700 m, Arvidsjaur 590 ft, Älvsbyn 690 ft, Nikkaluokta 1080 ft, Luleå 1080 ft; 17:20–17:50Z ESNX 7000 -SN BKN008, ESPA BKN009. Ensemblen bara 0–27 % vid stationerna"
+  }
+ ],
+ "2026-12-14T00Z": [
+  {
+   "fran": "2026-12-14T00Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.3,
+     13.0
+    ],
+    [
+     61.4,
+     15.0
+    ],
+    [
+     61.1,
+     16.6
+    ],
+    [
+     60.4,
+     16.7
+    ],
+    [
+     59.6,
+     16.0
+    ],
+    [
+     59.2,
+     15.0
+    ],
+    [
+     59.2,
+     12.4
+    ],
+    [
+     60.0,
+     12.6
+    ]
+   ],
+   "motivering": "Dalarna–Västmanland–Värmland–Närke: stratus 8/8 under 1200 ft har legat sedan eftermiddagen i jämn N–NV-vind och ensemblen saknar den helt (0 % i natt, 0–30 % redan nu) – 17Z Blomskog 260 ft, Kloten 660 ft, Mora 820 ft, Åmot 890 ft, Borlänge 890 ft, Gustavsfors 980 ft, Daglösen 1080 ft, Kilsbergen 1080 ft, Malung 1120 ft; 17:50Z ESSD OVC009"
+  },
+  {
+   "fran": "2026-12-14T00Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     68.7,
+     21.4
+    ],
+    [
+     68.6,
+     23.0
+    ],
+    [
+     67.6,
+     22.0
+    ],
+    [
+     66.6,
+     22.0
+    ],
+    [
+     65.9,
+     22.8
+    ],
+    [
+     65.3,
+     22.2
+    ],
+    [
+     65.3,
+     19.6
+    ],
+    [
+     65.4,
+     17.6
+    ],
+    [
+     67.4,
+     17.8
+    ],
+    [
+     68.1,
+     18.6
+    ]
+   ],
+   "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln har legat hela dagen i den stillastående kalla luften och ensemblen (0–20 %) har missat det hela tiden – 17Z Vidsel 1200 m, Lakaträsk 1700 m, Karesuando 2100 m, Gällivare 4700 m, Arvidsjaur 590 ft, Älvsbyn 690 ft, Luleå 1080 ft; ESNX BKN008, ESPA BKN009"
   }
  ]
 }
