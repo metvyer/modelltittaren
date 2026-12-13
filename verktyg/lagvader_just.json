@@ -1,6 +1,4 @@
 {
- "2026-12-12T18Z": [],
- "2026-12-12T20Z": [],
  "2026-12-12T22Z": [
   {
    "fran": "2026-12-12T22Z",
@@ -134,16 +132,104 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     57.45,
-     13.0
+     61.15,
+     13.4
     ],
     [
-     57.45,
-     14.3
+     61.1,
+     15.0
+    ],
+    [
+     60.8,
+     15.9
+    ],
+    [
+     60.2,
+     16.0
+    ],
+    [
+     59.75,
+     15.6
+    ],
+    [
+     59.75,
+     14.6
+    ],
+    [
+     60.3,
+     13.4
+    ]
+   ],
+   "motivering": "Dalarna–norra Bergslagen: sänkande stratus 8/8 i NV-vind med lätt snö, under 1200 ft när mörkret kommer ca 15Z – 09Z Malung 250 m (sjunkit från 490 m 04Z), Mora 260 m, Kloten 210 m, ESSD 09:50Z 1600 -SN OVC003. Ensemblen har molnbas ca 3000 ft och 4–15 %; satellit saknas (trasiga MTG-rutor). Älvdalen 450 m, Torsby och Örebro utanför"
+  },
+  {
+   "fran": "2026-12-13T12Z",
+   "till": "2026-12-13T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     68.7,
+     21.4
+    ],
+    [
+     68.6,
+     23.0
+    ],
+    [
+     67.6,
+     22.0
+    ],
+    [
+     66.8,
+     21.4
+    ],
+    [
+     65.5,
+     21.2
+    ],
+    [
+     65.3,
+     19.6
+    ],
+    [
+     65.4,
+     17.6
+    ],
+    [
+     66.3,
+     17.8
+    ],
+    [
+     67.4,
+     17.8
+    ],
+    [
+     68.1,
+     18.6
+    ]
+   ],
+   "motivering": "Inre Norrbotten: lätt snö och låga moln i mörkret – ESNG 1100 m BKN003, ESNX 5000 m BKN003, Nikkaluokta och Tjåkaape 8/8 120 m, Älvsbyn 180 m, Buresjön 230 m, sikt Karesuando 1900 m, Stora Sjöfallet 2000 m, Rensjön 2900 m. Ensemblen bara 10–50 % med luckor mellan fläckarna"
+  },
+  {
+   "fran": "2026-12-13T12Z",
+   "till": "2026-12-13T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.85,
+     12.2
+    ],
+    [
+     57.85,
+     13.6
+    ],
+    [
+     57.5,
+     14.8
     ],
     [
      57.2,
-     14.7
+     14.8
     ],
     [
      56.75,
@@ -159,15 +245,16 @@
     ],
     [
      57.0,
-     12.75
+     12.6
     ],
     [
-     57.3,
-     12.8
+     57.4,
+     12.1
     ]
    ],
-   "motivering": "Västra Småland–inre Halland: stratus/Sc-täcke över höglandet (rgb_cloudtype, molnfritt bara längs kusterna) med 8/8 och låg molnbas 07Z – Ljungby 110 m, Ullared 130 m, Tomtabacken 70 m, Hagshult 240 m, Rångedala 180 m, Torup sikt 550 m. Svag vind och högtryck, täcket väntas ligga kvar in i mörkret (gräns 1200 ft); ensemblen 0 % där"
+   "motivering": "Västra Småland–inre Västergötland/Halland: stratus 8/8 ligger kvar 09Z och blir lågväder i mörkret – Tomtabacken 80 m, Ljungby 170 m, Hagshult 180 m, Rångedala 180 m, Ullared 190 m, Landvetter 270 m (ESGG BKN008), ESGJ BKN011. Ensemblen 0–60 %; Växjö OVC029 utanför"
   }
  ],
- "2026-12-13T08Z": []
+ "2026-12-13T08Z": [],
+ "2026-12-13T10Z": []
 }
