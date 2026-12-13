@@ -1,46 +1,4 @@
 {
- "2026-12-12T22Z": [
-  {
-   "fran": "2026-12-12T22Z",
-   "till": "2026-12-13T00Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     63.9,
-     24.4
-    ],
-    [
-     64.6,
-     24.2
-    ],
-    [
-     65.5,
-     24.9
-    ],
-    [
-     66.2,
-     25.6
-    ],
-    [
-     66.2,
-     27.6
-    ],
-    [
-     65.4,
-     28.5
-    ],
-    [
-     64.4,
-     28.4
-    ],
-    [
-     63.9,
-     27.2
-    ]
-   ],
-   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 21:50Z EFOU CAVOK, EFKI CAVOK, EFKE CAVOK, EFRO FEW003 SCT025, FMI-sikt Oulu 73 km, Kajaani 75 km, Vaala 50 km, Pudasjärvi 20 km, Ranua 36 km, Sotkamo 50 km. Kuusamo (EFKS BKN014–017) lämnas utanför"
-  }
- ],
  "2026-12-13T02Z": [
   {
    "fran": "2026-12-13T02Z",
@@ -132,12 +90,12 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     61.15,
-     13.4
+     61.1,
+     14.6
     ],
     [
-     61.1,
-     15.0
+     61.05,
+     15.1
     ],
     [
      60.8,
@@ -153,14 +111,18 @@
     ],
     [
      59.75,
-     14.6
+     14.8
     ],
     [
      60.3,
-     13.4
+     14.55
+    ],
+    [
+     60.9,
+     14.45
     ]
    ],
-   "motivering": "Dalarna–norra Bergslagen: sänkande stratus 8/8 i NV-vind med lätt snö, under 1200 ft när mörkret kommer ca 15Z – 09Z Malung 250 m (sjunkit från 490 m 04Z), Mora 260 m, Kloten 210 m, ESSD 09:50Z 1600 -SN OVC003. Ensemblen har molnbas ca 3000 ft och 4–15 %; satellit saknas (trasiga MTG-rutor). Älvdalen 450 m, Torsby och Örebro utanför"
+   "motivering": "Östra Dalarna–norra Bergslagen: stratus 8/8 i NV-vind med lätt snö, under 1200 ft i mörkret – 13:20Z ESSD OVC011, 13Z Borlänge 330 m, Kloten 220 m 8/8. Ensemblen har molnbas 1300–3000 ft. Västra Dalarna borttaget: molnbasen har stigit, Malung 470 m, Gustavsfors 510 m, Mora 390 m"
   },
   {
    "fran": "2026-12-13T12Z",
@@ -208,7 +170,7 @@
      18.6
     ]
    ],
-   "motivering": "Inre Norrbotten: lätt snö och låga moln i mörkret – ESNG 1100 m BKN003, ESNX 5000 m BKN003, Nikkaluokta och Tjåkaape 8/8 120 m, Älvsbyn 180 m, Buresjön 230 m, sikt Karesuando 1900 m, Stora Sjöfallet 2000 m, Rensjön 2900 m. Ensemblen bara 10–50 % med luckor mellan fläckarna"
+   "motivering": "Inre Norrbotten: lätt snö och låga moln i mörkret, kvar 13Z – ESNX 3300 OVC003, Arvidsjaur 120 m 7/8, Buresjön 170 m 8/8, Vidsel 1800 m, Tjåkaape 2200 m, Rensjön 1900 m, Latnivaara 2000 m, Naimakka 4000 m 950 ft, Nikkaluokta 490 ft. Ensemblen bara 10–60 % med luckor mellan fläckarna; ESNQ (6000 BKN018) i kanten"
   },
   {
    "fran": "2026-12-13T12Z",
@@ -216,43 +178,47 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     57.85,
-     12.5
+     59.15,
+     16.0
     ],
     [
-     57.85,
-     13.6
+     59.1,
+     16.8
     ],
     [
-     57.5,
-     14.8
+     58.6,
+     17.2
     ],
     [
-     57.2,
-     14.8
+     58.15,
+     16.9
     ],
     [
-     56.75,
-     14.5
+     57.45,
+     15.9
     ],
     [
-     56.6,
+     57.35,
+     14.6
+    ],
+    [
+     57.65,
      13.9
     ],
     [
-     56.7,
-     13.2
+     58.05,
+     14.1
     ],
     [
-     57.0,
-     12.7
+     58.5,
+     15.0
     ],
     [
-     57.4,
-     12.5
+     58.9,
+     15.6
     ]
    ],
-   "motivering": "Västra Småland–inre Västergötland/Halland: stratus 8/8 ligger kvar och blir lågväder i mörkret – 11Z Tomtabacken 90 m, Rångedala 170 m, Ljungby 180 m, Ullared 190 m, ESGJ 11:50Z -SN OVC010. Ensemblen 0–60 %; Landvetter (CAVOK 11:50Z) och Växjö utanför"
+   "motivering": "Östergötland–norra Småland–södra Sörmland: stratus 8/8 kring 1000 ft som blir lågväder i mörkret från ca 15Z – 13Z Linköping 330 m, Norrköping 300 m, Kolmården 160 m, Horn 330 m, Harstena 240 m, Floda 230 m, Tomtabacken 120 m, Jönköping 330 m (ESGJ BKN012). Ensemblen 40–100 % per timme 15–18Z vid Horn, Malexander, Kolmården. Ersätter västra Småland/Halland där stratusen spruckit upp: Ljungby 2/8, Ullared 3/8, Hagshult 870 m, Landvetter CAVOK"
   },
   {
    "fran": "2026-12-13T12Z",
@@ -300,10 +266,91 @@
      13.5
     ]
    ],
-   "motivering": "Södra Västerbotten–Ångermanland–Medelpad–Hälsingland–Gästrikland–norra Uppland: ihållande stratus 8/8 i nordlig pålandsvind, under 1200 ft när mörkret kommer ca 14–15Z – 11:20–11:50Z ESNO OVC009, ESNN OVC010, ESNL OVC010, ESND OVC010, ESKM OVC012, ESCM BKN009; 11Z Gävle 300 m, Kerstinbo 270 m, Örnsköldsvik 270 m, Petisträsk 240 m, Fredrika 300 m, Hunge 300 m, Sala 330 m, Enköping 270 m. Ensemblen 50–97 % per timme 15–18Z men obs-rättningen (dagergränser kl 11) tog bort det. Krångede, Delsbo, Torpshammar 420–480 m och ESSA BKN016 i kanten"
+   "motivering": "Södra Västerbotten–Ångermanland–Medelpad–Hälsingland–Gästrikland–norra Uppland: ihållande stratus i nordlig pålandsvind, under 1200 ft i mörkret – 13:20Z ESNU BKN009, ESNN BKN011, ESNL OVC010; 13Z Gävle 370 m, Kerstinbo 210 m, Sala 300 m, Enköping 270 m, Edsbyn 300 m, Åmot 300 m, Petisträsk 240 m, Umeå/Örnsköldsvik/Sundsvall 330 m, alla 8/8. Ensemblen 50–97 % per timme 15–18Z men obs-rättningen (dagergränser) tog bort delar"
+  },
+  {
+   "fran": "2026-12-13T12Z",
+   "till": "2026-12-13T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.0,
+     14.2
+    ],
+    [
+     64.0,
+     15.4
+    ],
+    [
+     63.5,
+     15.7
+    ],
+    [
+     62.9,
+     15.5
+    ],
+    [
+     62.3,
+     14.8
+    ],
+    [
+     61.95,
+     13.9
+    ],
+    [
+     62.3,
+     13.3
+    ],
+    [
+     63.0,
+     13.4
+    ],
+    [
+     63.6,
+     13.6
+    ]
+   ],
+   "motivering": "Jämtland–Härjedalen: lätt snö och stratus under 1200 ft när det mörknar – 13:20Z ESNZ -SN BKN010; 13Z Östersund 330 m 6/8, Hallhåxåsen 360 m 8/8, Dravagen 270 m 8/8, Föllinge 6 km 420 m, sikt Klövsjöhöjden 1200 m, Flykälen 4800 m. Ensemblen 55–100 % per timme 15–18Z, men obs-rättningen med dagergränser tog bort det. Storlien (570 m 2/8) utanför"
   }
  ],
  "2026-12-13T08Z": [],
  "2026-12-13T10Z": [],
- "2026-12-13T18Z": []
+ "2026-12-13T18Z": [
+  {
+   "fran": "2026-12-13T18Z",
+   "till": "2026-12-14T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.5,
+     18.0
+    ],
+    [
+     66.5,
+     20.0
+    ],
+    [
+     66.0,
+     20.7
+    ],
+    [
+     65.3,
+     20.4
+    ],
+    [
+     65.3,
+     18.6
+    ],
+    [
+     65.5,
+     17.6
+    ],
+    [
+     66.0,
+     17.6
+    ]
+   ],
+   "motivering": "Södra inre Norrbotten: låga moln och snö har legat kvar hela dagen och väntas fortsätta i kvällsmörkret – 13Z Arvidsjaur 120 m 7/8, Buresjön 170 m 8/8, Vidsel 1800 m, Tjåkaape 2200 m, ESNX 3300 OVC003. Ensemblen bara 10–30 %"
+  }
+ ]
 }
