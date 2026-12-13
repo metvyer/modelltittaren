@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESMV 130500Z 1306/1315 34004KT 9999 SCT012 TEMPO 1308/1315 BKN010 PROB30 TEMPO 1306/1312 BKN006",
+ "motivering": "Hagshult har klart väder (NCD) och nästan vindstilla med -13 grader efter att molnen från i går kväll försvunnit. Men stratus ligger nära i norr: Jönköping rapporterar OVC006, Axamo har bas cirka 700 ft och Tomtabacken cirka 450 ft. Ensemblen ger låg till måttlig sannolikhet för tak under 1500 ft (10–50 %, högst 09–11Z) med baser oftast kring 1300–1500 ft och i några medlemmar 650–750 ft. Ingen nederbörd och ingen dimma väntas. Vinden går över till nordnordväst–nord och ökar svagt, vilket kan föra stratusen söderut mot flygplatsen. Med terrängens höjd blir den troliga basen över Hagshult runt 1000 ft. Därför har jag med SCT012 i grundläget, vilket ger beskrivning men ingen AMD-risk, och TEMPO BKN010 från 08Z, som täcker intervallet 1000–1400 ft. Det lägre flaket som Jönköping har nu får en PROB30 TEMPO BKN006 under förmiddagen. Med T–Td 1 grad och svag vind finns också en liten risk för froströk eller dis i gryningen, men både VViS och ensemblen visar god sikt, så jag har avstått från det. Största osäkerheten är om stratusen alls når flygplatsen."
+}

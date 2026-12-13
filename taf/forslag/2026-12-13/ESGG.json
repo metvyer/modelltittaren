@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESGG 130500Z 1306/1315 03005KT CAVOK TEMPO 1306/1310 0400 BCFG PROB30 TEMPO 1306/1309 0200 FZFG PROB30 TEMPO 1312/1315 BKN010",
+ "motivering": "Landvetter har haft CAVOK hela natten i svag nordostlig vind, men utstrålningen har gett T=Td -11 och klockan 0350Z kom dimbankar med sikten 350 m och RVR 1200 m på bana 21. Ensemblen har 0 % för dimma och sikt under 5000 m, och VViS och SMHI visar god sikt runt flygplatsen, men modellen fångar uppenbarligen inte den lokala dimbildningen i dalgången. Solen går upp först kring 08Z och har liten kraft i december. Därför har jag TEMPO 0400 BCFG fram till 10Z, och sikten 400 m ligger mitt i intervallet 350–599 m där observationen hamnade. Om dimman breder ut sig blir den underkyld (FZFG), vilket ger AMD i sig, så den får en egen PROB30-grupp med 0200 FZFG fram till 09Z. Från middag har ensemblen 50–100 % för låga baser kring 750–1300 ft men nästan ingen täckning (under 1 okta), och satelliten visar stratus öster om Göteborg (Rångedala bas cirka 400 ft). Därför har jag med PROB30 TEMPO BKN010 efter 12Z, och värdet täcker intervallet 1000–1400 ft. Vinden är svag hela dagen. Största osäkerheten är dimman 06–10Z: den kan försvinna helt eller bli tätare än jag skrivit."
+}

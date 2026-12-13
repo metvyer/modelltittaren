@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESIB 130500Z 1306/1315 01008KT 9999 BKN015 TEMPO 1306/1315 BKN010",
+ "motivering": "Såtenäs har legat under ett sammanhängande stratocumulustäcke hela natten, OVC015–017 de senaste timmarna och tidigare OVC019–023, alltså ett långsamt sjunkande tak, med nordlig vind 5–9 KT och -3 grader. Satelliten visar att täcket ligger kvar över hela Vänerområdet och radarn är tom. Ensemblen har 82–100 % för tak under 3000 ft hela perioden med baser kring 1300–1700 ft och 18–52 % för under 1500 ft. Modellen ligger alltså nära observationerna men lite lägre. Grundläget blir därför BKN015, och eftersom taket ligger precis vid 1500-fotsgränsen lägger jag TEMPO BKN010 hela perioden. BKN010 täcker hela intervallet 1000–1400 ft, så en tillfällig sänkning till till exempel 1200–1300 ft kräver ingen AMD. Under 1000 ft har ensemblen 0 % och grannrutorna högst 4 %, så något lägre tar jag inte med. Ingen nederbörd väntas (0 %), och sikten är god. Vinden vrider något mot nordnordost och ökar svagt på eftermiddagen men håller sig långt under 10 KT i ändring. Största osäkerheten är om täcket spricker upp under eftermiddagen, men ensemblen och dygnsläget talar för att det ligger kvar."
+}
