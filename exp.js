@@ -235,7 +235,8 @@ function expKartPunkt(S, ev) {
 function expLage(nytt) {
   // 30/11 (Jakob): två val i Experiment - TAF-förslag eller graupel (tafforslag.js tfExpVal)
   const taf = typeof tfExpVal === "function" && tfExpVal() !== "graupel";   // 2/12: även Lågväder -> ingen graupel
-  const pa = nytt === "exp"; $("vyExp").hidden = !pa; $("expRuta").hidden = !pa || taf; $("flikExp").setAttribute("aria-selected", String(pa));
+  const pa = nytt === "exp"; $("vyExp").hidden = !pa; $("expRuta").hidden = !pa || taf; $("flikExp").setAttribute("aria-selected", String(pa && taf));
+  if ($("flikKonv")) $("flikKonv").setAttribute("aria-selected", String(pa && !taf));   // 13/12: graupel har egen flik (Konvektion)
   if (!pa || taf) { const g = $("kExp"); if (g) g.textContent = ""; return; }
   expUppdatera();
 }

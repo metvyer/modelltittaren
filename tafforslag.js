@@ -48,12 +48,18 @@ function tfRita() {
   if (pp.length) { const s = document.createElement("p"); s.className = "karttips"; s.textContent = "Dagens snitt: " + Math.round(pp.reduce((a, b) => a + b, 0) / pp.length) + " % (" + pp.length + " flygplatser). Klicka på en flygplats för motivering och utvärdering."; box.prepend(s); }
 }
 // 30/11 (Jakob): Experiment delas i två val - TAF-förslag eller graupel. Valet sparas (mt:expVal).
-const tfExpVal = () => ["graupel", "lag"].includes(lasa("mt:expVal")) ? lasa("mt:expVal") : "taf";   // 2/12: + lag = Lågväder
+// 13/12 (Jakob "Flytta graupel"): graupel är inte längre ett val i Experiment utan en egen flik "Graupel" under rubriken
+// Konvektion i Mer ▾ (flikKonv). Tekniskt är det samma läge ("exp") - KONV_PA säger vilken av de två flikarna man står i,
+// så all graupelkod (exp.js) är orörd. Experiment har kvar TAF-förslag och Lågväder.
+let KONV_PA = lasa("mt:konv") === "1";
+const tfExpVal = () => KONV_PA ? "graupel" : lasa("mt:expVal") === "lag" ? "lag" : "taf";   // 2/12: + lag = Lågväder
 function tfVisaVal() {
   const v = tfExpVal(); $("expValTaf").setAttribute("aria-pressed", String(v === "taf")); $("expValGraupel").setAttribute("aria-pressed", String(v === "graupel"));
   $("tfRuta").hidden = v !== "taf"; $("expGraupel").hidden = v !== "graupel";
   if ($("expValLag")) { $("expValLag").setAttribute("aria-pressed", String(v === "lag")); $("expLag").hidden = v !== "lag"; }
+  if ($("expValRad")) $("expValRad").hidden = KONV_PA;   // 13/12: i fliken Graupel finns inget att välja
   if (typeof lagLage === "function") lagLage();
+  if (typeof lage !== "undefined" && lage === "exp" && $("underrubrik")) $("underrubrik").textContent = KONV_PA ? "Konvektion · graupel i hela kolumnen (MEPS medlem 0, 2,5 km)" : "Experiment · TAF-förslag och lågväder";
   if (typeof lage !== "undefined" && lage === "exp") { if (typeof expLage === "function") expLage("exp"); if (v === "taf" && !TF.datum.length) tfLaddaDatum(); }
 }
 (function tfInit() {
@@ -61,6 +67,7 @@ function tfVisaVal() {
     if ($("expValLag")) $("expValLag").addEventListener("click", () => { lagra("mt:expVal", "lag"); tfVisaVal(); }); tfVisaVal(); }
   if (!$("tfDatum")) return;
   $("tfDatum").addEventListener("change", e => { TF.val = e.target.value; tfLaddaDag(); });
-  $("flikExp").addEventListener("click", () => { if (!TF.datum.length) tfLaddaDatum(); });
+  $("flikExp").addEventListener("click", () => { KONV_PA = false; lagra("mt:konv", "0"); tfVisaVal(); if (!TF.datum.length) tfLaddaDatum(); });
+  if ($("flikKonv")) $("flikKonv").addEventListener("click", () => { KONV_PA = true; lagra("mt:konv", "1"); if (typeof bytLage === "function") bytLage("exp"); tfVisaVal(); });   // 13/12: fliken Graupel (Konvektion)
   if (typeof lage !== "undefined" && lage === "exp") tfLaddaDatum();
 })();
