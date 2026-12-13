@@ -16,6 +16,7 @@
     { k: "vvis", namn: "🛣 Vägväder", el: ["vvisKnapp", "vvisPar", "vvisH"], knapp: "vvisKnapp" },
     { k: "obl", namn: "🌡 Observationer", el: ["oblKnapp", "oblKonf", "oblKalla", "oblStorlek", "oblEgen"], knapp: "oblKnapp" },   // 4/12 (obslager.js)
     { k: "konrad", namn: "⚡ KONRAD3D", el: ["konradKnapp"], knapp: "konradKnapp" },
+    { k: "blixt", namn: "⚡ Blixt FMI", el: ["blixtKnapp", "blixtPer"], knapp: "blixtKnapp", txt: () => typeof blixtEtikett === "function" ? blixtEtikett() : "⚡ Blixt FMI" },   // 13/12 (blixt.js): etiketten visar period och antal
     { k: "qff", namn: "〰 Isobarer", el: ["qffKnapp", "qffSteg"], knapp: "qffKnapp" },
     { k: "terr", namn: "▲ Terräng", el: ["terrLage"], sel: "terrLage" }
   ].filter(L => L.el.every(e => typeof e === "string" ? nod(e) : e));
@@ -73,7 +74,7 @@
       if (R) R.r.hidden = ![...R.inne.children].some(e => !e.hidden && getComputedStyle(e).display !== "none");
       if (!pa(L) || L.standard) continue; n++;
       if (nalade.includes(L.k)) continue;
-      const namn = L.sel ? "▲ Terräng: " + (nod(L.sel).selectedOptions[0] ? nod(L.sel).selectedOptions[0].textContent.replace(/^Modellterräng:\s*/i, "") : "") : L.namn;
+      const namn = L.sel ? "▲ Terräng: " + (nod(L.sel).selectedOptions[0] ? nod(L.sel).selectedOptions[0].textContent.replace(/^Modellterräng:\s*/i, "") : "") : L.txt ? L.txt() : L.namn;
       const c = mk("button", { class: "kmetikett", title: "Stäng av " + namn.replace(/^[^\wÅÄÖåäö]+\s*/, "") }, namn + " <b>×</b>");
       c.addEventListener("click", () => { av(L); setTimeout(uppdatera, 50); }); etik.append(c); }
     lagerKn.textContent = n ? "Lager (" + n + ") ▾" : "Lager ▾";

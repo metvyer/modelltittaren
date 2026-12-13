@@ -57,7 +57,7 @@ function tfVisaVal() {
   const v = tfExpVal(); $("expValTaf").setAttribute("aria-pressed", String(v === "taf")); $("expValGraupel").setAttribute("aria-pressed", String(v === "graupel"));
   $("tfRuta").hidden = v !== "taf"; $("expGraupel").hidden = v !== "graupel";
   if ($("expValLag")) { $("expValLag").setAttribute("aria-pressed", String(v === "lag")); $("expLag").hidden = v !== "lag"; }
-  if ($("expValRad")) $("expValRad").hidden = KONV_PA;   // 13/12: i fliken Graupel finns inget att välja
+  if ($("expValRad")) $("expValRad").style.display = KONV_PA ? "none" : "";   // 13/12: i fliken Graupel finns inget att välja
   if (typeof lagLage === "function") lagLage();
   if (typeof lage !== "undefined" && lage === "exp" && $("underrubrik")) $("underrubrik").textContent = KONV_PA ? "Konvektion · graupel i hela kolumnen (MEPS medlem 0, 2,5 km)" : "Experiment · TAF-förslag och lågväder";
   if (typeof lage !== "undefined" && lage === "exp") { if (typeof expLage === "function") expLage("exp"); if (v === "taf" && !TF.datum.length) tfLaddaDatum(); }

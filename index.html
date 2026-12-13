@@ -654,7 +654,7 @@ pre.taf[hidden] { display: none; }
     <p>Modelltittaren är en testsida och den är under utveckling. Data kan saknas, vara försenade eller tolkas fel, och funktioner ändras utan förvarning.</p>
     <p><b>Använd inte sidan som underlag för operativa beslut eller prognoser.</b> Använd ordinarie verktyg och produkter.</p>
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
-    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Satellit: EUMETSAT. Radar: SMHI, met.no. AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Satellit: EUMETSAT. Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
     <button id="testskyltOk">Jag förstår</button>
   </div>
 </div>
@@ -675,7 +675,7 @@ pre.taf[hidden] { display: none; }
     </ul>
     <p>Nya saker dyker upp titt som tätt – titta in ibland.</p>
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
-    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Satellit: EUMETSAT. Radar: SMHI, met.no. AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Satellit: EUMETSAT. Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
     <p style="text-align:right"><i>/JIn</i></p>
     <button id="valkommenOk">Jag förstår</button>
   </div>
@@ -736,6 +736,7 @@ pre.taf[hidden] { display: none; }
     <button class="sek liten" id="kamKnapp" aria-pressed="false" title="Webbkameror (Windy.com) i kartutsnittet. Hovra = bild, klick = kamerans sida.">📷 Kameror</button>
     <button class="sek liten" id="vvisKnapp" aria-pressed="false" title="Vägväder från Trafikverkets VViS-stationer (vägtemp, luft, daggpunkt, vind, sikt, nederbördstyp, halkrisk). Observationer – gäller nu, inte kartans prognostid.">🛣 Vägväder</button><select id="vvisPar" class="liten" hidden title="Vad stationerna färgas efter. Halkrisk: röd = is/snö rapporterad eller underkylt regn, orange = vägtemp < +0,5 och vägtemp ≤ daggpunkt eller fukt/nederbörd (nu eller inom 3 h), gul = vägtemp ≤ +1 och nära daggpunkten, grön = ingen tydlig risk. VViS − modell: jämför med fältet i MBR0."></select><select id="vvisH" class="liten" hidden title="Hur långt bakåt diagrammet i hovringsrutan visar (stationens mätningar). Modellens yttemp finns bara ca 1 dygn bakåt."><option value="6">6 h</option><option value="24">24 h</option><option value="72">72 h</option></select>
     <button class="sek liten" id="konradKnapp" aria-pressed="false">⚡ KONRAD3D</button>
+    <button class="sek liten" id="blixtKnapp" aria-pressed="false">⚡ Blixt FMI</button><select id="blixtPer" class="liten" hidden title="Hur långt bakåt blixtarna visas. I Radar och Satellit räknat från bildens tid, annars från nu."></select>
     <select id="terrLage" class="liten" title="Modellterräng – MEPS-modellens egen, utjämnade terräng i 2,5 km-rutor (inte den verkliga): skuggad relief och höjdkurvor ovanpå fälten, eller höjden i färg under fälten. Modellhöjden visas också efter koordinaten när du pekar i kartan."></select>
     <button class="sek liten" id="qffKnapp" aria-pressed="false" title="Isobarer (marktryck QFF, MEPS medlem 0) ovanpå kartan.">〰 Isobarer</button><select id="qffSteg" class="liten" hidden title="Avstånd mellan isobarerna"><option value="2">2 hPa</option><option value="5">5 hPa</option><option value="10">10 hPa</option></select>
     <button class="sek liten" id="oblKnapp" aria-pressed="false" title="Observationer (synop från SMHI, FMI och DMI samt METAR) ovanpå kartan. Kartan i nu eller framtid = senaste observationerna; bakåt i tiden = timmen kartan står på (arkivet sedan 30/11). Hovra nära en station = alla värden.">🌡 Observationer</button><select id="oblKonf" class="liten" hidden title="Vilka fält som ritas runt stationen. Varje fält har en fast plats, och stationer gallras så att plottarna inte krockar – zooma in för fler."></select><select id="oblKalla" class="liten" hidden title="Vilka stationer"><option value="bada">Synop + METAR</option><option value="smhi">Synop</option><option value="metar">METAR</option></select><select id="oblStorlek" class="liten" hidden title="Storlek på plottarna. Mindre = fler stationer får plats utan att krocka."><option value="0.7">Liten</option><option value="1">Normal</option><option value="1.3">Stor</option></select><span id="oblEgen" class="obl-egen" hidden></span>
@@ -761,7 +762,7 @@ pre.taf[hidden] { display: none; }
   <svg id="karta" viewBox="0 0 949 1069" role="img" aria-label="Karta över MEPS-området. Klicka för att välja punkt.">
     <rect id="kHavAF" x="0" y="0" width="0" height="0"/><g id="kGeoAF"></g><rect id="kHavEU" x="-1406" y="-184" width="3250" height="2172"/><g id="kGeoEU"></g>
     <rect id="kHav" x="0" y="0" width="949" height="1069"/>
-    <g id="kGeo"></g><g id="kHavLager"></g><g id="kRadMod" style="pointer-events:none;opacity:.95"></g><g id="kObs"></g><g id="kSatRGB" style="pointer-events:none"></g><g id="kProb"></g><g id="kProfF" style="pointer-events:none"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kVvis"></g><g id="kKam"></g><g id="kObvL" style="pointer-events:none"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
+    <g id="kGeo"></g><g id="kHavLager"></g><g id="kRadMod" style="pointer-events:none;opacity:.95"></g><g id="kObs"></g><g id="kSatRGB" style="pointer-events:none"></g><g id="kProb"></g><g id="kProfF" style="pointer-events:none"></g><g id="kBris" style="pointer-events:none"></g><g id="kBrisL" style="pointer-events:none"></g><g id="kLag"></g><g id="kM0"></g><g id="kBrand"></g><g id="kObv" style="pointer-events:none"></g><g id="kKlim" style="pointer-events:none"></g><g id="kFjall" style="pointer-events:none"></g><g id="kRymd" style="pointer-events:none"></g><g id="kLjus" style="pointer-events:none"></g><g id="kLjusBM" style="pointer-events:none"></g><g id="kLedK" style="pointer-events:none"></g><g id="kQff" style="pointer-events:none"></g><g id="kSiff"></g><g id="kOmr"></g><g id="kExp"></g><g id="kOmraden"></g><g id="kVarn"></g><g id="kKonrad"></g><g id="kBlixt" style="pointer-events:none"></g><g id="kVvis"></g><g id="kKam"></g><g id="kObvL" style="pointer-events:none"></g><g id="kMark"></g><g id="kLed" style="pointer-events:none"></g><g id="kStral" style="pointer-events:none"></g><defs><clipPath id="klipMeps"><rect x="1" y="1" width="947" height="1067"/></clipPath><clipPath id="klipEU"><path id="klipEUv" clip-rule="evenodd" d=""/></clipPath></defs><g id="kKustAF" style="pointer-events:none"></g><g id="kKustEU" clip-path="url(#klipEU)"></g><g id="kKust" clip-path="url(#klipMeps)"></g><g id="kTaf"></g><g id="kRit"></g><g id="kMat" style="pointer-events:none"></g>
   </svg>
   <div class="ritrad" id="ritRad" hidden></div>
   <div class="obsprognos" id="obsPrognosSkylt" hidden></div>
@@ -3578,7 +3579,7 @@ async function hamtaAllt() {
     if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
     if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /Klart/.test(e.textContent)) e.textContent += " " + pt; }, 0); }
-    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
+    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (gFlytt && gFlytt.forra ? "förra körningens gitter (" + String(gFlytt.forraDtg || dtg).slice(9) + ", R2)" : FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
@@ -4174,6 +4175,7 @@ function kartTips(e) {
   if (!mk && typeof kamTips === "function" && kamTips(e)) return;   /* 23/11: webbkameror (kam.js) */
   if (!mk && typeof vvisTips === "function" && vvisTips(e)) return;
   if (!mk && typeof konradTips === "function" && konradTips(e)) return;
+  if (!mk && e.pointerType !== "touch" && typeof blixtTips === "function" && blixtTips(e)) return;   /* 13/12: blixtar (blixt.js) */
   if (e.pointerType !== "touch" && !friPunkt && typeof oblTips === "function" && oblTips(e)) return;   /* även över en flygplatsmarkering */   /* 4/12: observationslagret (obslager.js) */   /* 24/11: KONRAD3D (konrad.js) */   /* 23/11: vagvader VViS (vvis.js) */
   if ($("kTips").style.maxWidth === "420px" || $("kTips").dataset.bred) { $("kTips").style.maxWidth = ""; delete $("kTips").dataset.bred; }
   if (!mk && lage === "fjall" && e.pointerType !== "touch" && typeof fjTips === "function" && fjTips(e)) return;   /* 2/12: Fjällvind */
@@ -4198,6 +4200,7 @@ function kartKlick(e, mal) {
   // 8/12: tryck (mobil) på en yta i lagret SMHI varningströsklar = trösklarna (inte i Ensemble/MBR0, där fältets värden gäller)
   if (e.pointerType === "touch" && lage !== "p" && lage !== "m0" && mal && mal.closest && mal.closest('.omryta[data-l="VARN"]') && typeof omrKlick === "function") { omrKlick(e, mal.closest(".omryta")); return; }
   if (typeof vvisKlick === "function" && vvisKlick(e, mal)) return;
+  if (typeof blixtKlick === "function" && blixtKlick(e)) return;   /* 13/12: blixtar - bara pekskärm (blixt.js) */
   if (typeof konradKlick === "function" && konradKlick(e, mal)) return;   /* 24/11: KONRAD3D */   /* 23/11: vagvader VViS (vvis.js) */
   if (typeof kamKlick === "function" && kamKlick(e, mal)) return;   /* 23/11: webbkamera -> Windy */   /* 22/11: tryck pa omradesnamn = info */
   if (lage === "p" && typeof favDetaljKlick === "function" && favDetaljKlick(e)) return;   /* 23/11: Detalj har (Favoriter) */
@@ -4373,7 +4376,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261213-1800"></script>
 <script src="satrgb.js?v=20261208-1140"></script>
 <script src="hav.js?v=20261205-2310"></script>
-<script src="kartmeny.js?v=20261211-2230"></script>
+<script src="kartmeny.js?v=20261213-1900"></script>
 
 <script src="exp.js?v=20261213-1840"></script>
 <script src="lagvader.js?v=20261204-1905"></script>
@@ -4385,10 +4388,11 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="qff.js?v=20261206-1600"></script>
 <script src="bildspel.js?v=20261205-2310"></script>
 <script src="konrad.js?v=20261124-2110"></script>
+<script src="blixt.js?v=20261213-1900"></script>
 
 <script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261213-1840"></script><script src="tafforslag.js?v=20261213-1840"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261213-1840"></script><script src="tafforslag.js?v=20261213-1900"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>
