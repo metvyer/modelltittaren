@@ -1110,6 +1110,12 @@ const FYLL_SAMTIDIGT = 3;      // filer som hämtas samtidigt
 const FYLL_MOBIL_H = 3;        // telefon: timmar åt varje håll från den visade
 const FYLL_VANTA_MS = 700;     // ms efter att fältet visats innan påfyllningen börjar (låt kartan ritas klart först)
 const FYLL = { nr: 0, nyckel: "", alla: 0, klara: 0, pagar: false, mobil: false };
+// 13/12 em (Jakob: "Laddas hela sikt och molnbas? Verkar inte så"): påfyllningen startades bara från svAuto, men
+// Favoritknapparna hämtar det visade fältet själva och svAuto går då ur direkt (P.upptagen) - ibland kom påfyllningen
+// därför inte igång förrän man stegat en gång, och raden visade förra parameterns "Alla ... är hämtade".
+// Nu bevakas det som visas: fyllStart är billig (jämför en nyckel) och gör inget när inget ändrats.
+const FYLL_BEVAKA_MS = 1200;
+setInterval(() => { try { if (fav && lage === "p" && !document.hidden) fyllStart(); } catch (e) {} }, FYLL_BEVAKA_MS);
 const fyllMobil = () => { try { return (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
 function fyllRad() {
   const e = $("favFyll"); if (!e) return;
@@ -1127,6 +1133,9 @@ async function fyllStart() {
     const mob0 = fyllMobil();   // telefon: fönstret ±FYLL_MOBIL_H följer med när man stegar (timmen ingår i nyckeln)
     const o = { ...o0, dtg: P.dtg, tyst: true }, nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1].join(":") + (mob0 ? ":" + $("pTill").value : "");
     if (nyckel === FYLL.nyckel) return;                       // pågår redan eller är klar för just detta
+    // 13/12 em: något annat visas nu - stoppa den gamla påfyllningen och raden direkt (inte först när den nya kommit igång)
+    if (FYLL.nyckel || FYLL.alla) { FYLL.nr++; FYLL.pagar = false; FYLL.nyckel = ""; FYLL.alla = 0; fyllRad(); }
+    if (P.upptagen) return;                                   // det visade fältet hämtas just nu - bevakningen nedan kommer tillbaka
     let idx = await svIndex(); if (!idx) return;
     if (idx.dtg !== o.dtg) { if (!(idx.korningar || []).includes(o.dtg)) return; idx = await svIndexKor(o.dtg); if (!idx) return; }
     const KV = PPARAM[o.v].kalla || o.v;
