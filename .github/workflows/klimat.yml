@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       stationer:
-        description: "SMHI-stationsnummer, komma emellan (t.ex. 97530). Tomt = uppdatera alla i arkivet"
+        description: "Stationer med komma emellan: SMHI-nummer (97530), ICAO (ESCM), GHCN-id (FIMU0002974), F+fmisid, D+DMI-nr. Tomt = uppdatera alla"
         default: "97530"
         required: false
   schedule:
@@ -25,6 +25,8 @@ jobs:
     steps:
       - name: Hämta koden
         uses: actions/checkout@v5
+      - name: Paket (parquet-läsare för NOAA GHCNh, källan Utland)
+        run: python3 -m pip install -q pyarrow
       - name: Bygg och ladda upp
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}

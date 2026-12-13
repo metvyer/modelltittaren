@@ -170,15 +170,209 @@ def metar_station(icao):
     print("METAR %s: %d rapporter, halvtimmar fran %s, %.1f MB" % (icao, len(rader), time.strftime("%Y-%m-%d", time.gmtime(t0 / 1000)), tot / 1e6))
     return {"id": icao, "kalla": "metar", "namn": icao, "lat": meta["lat"], "lon": meta["lon"], "hojd": meta["hojd"], "fran": t0, "till": t1, "par": sorted(int(k) for k in meta["par"]), "byggd": meta["byggd"], "MB": round(tot / 1e6, 1)}
 
+# ---------------- UTLAND - NYTT 13/12 (Jakob "kör 1 och 2") ----------------
+# Tre källor för stationer utanför Sverige, alla skrivna i SAMMA arkivformat och med SMHI:s parameternummer och enheter
+# (så att klimat.js läser dem som vilken station som helst). Stationslistan: klimat_utland.json (verktyg/klimat_utland.py).
+#   GHCNh (NOAA, id = GHCN-id 11 tecken): SYNOP + METAR, en parquet-fil per år. Ger molnbas, molntak, sikt, väder,
+#          temperatur, vind, tryck. Byvind bara när METAR anger by (skev för byvindsstatistik!).
+#   FMI   (id = F + fmisid): timvärden från ca 2003 - byvind (timmens högsta), nederbörd, vind, temperatur, fukt, tryck.
+#   DMI   (id = D + stationsnummer): climateData timvärden - byvind (3 s), nederbörd, vind, temperatur, fukt, tryck.
+# Alla lagras per HEL TIMME (meta.steg saknas = 60 min). GHCNh: värdet närmast hel timme (högst 30 min ifrån);
+# byvind = högsta under halvtimmen före/efter.
+UPAR = {1: ("Lufttemperatur", 0.1, 0), 39: ("Daggpunktstemperatur", 0.1, 0), 3: ("Vindriktning", 1, 0), 4: ("Vindhastighet", 0.1, 0),
+        21: ("Byvind", 0.1, 0), 12: ("Sikt", 10, 0), 13: ("Rådande väder", 1, 0), 16: ("Total molnmängd", 1, 0),
+        36: ("Lägsta molnbas", 1, 0), 900: ("Molntak BKN/OVC/VV", 1, 0), 9: ("Lufttryck", 0.1, 900), 7: ("Nederbördsmängd", 0.1, 0)}
+GH_S3 = "https://noaa-ghcnh-pds.s3.amazonaws.com/hourly/access/by-year/%d/parquet/GHCNh_%s_%d.parquet"
+GH_KOL = ["DATE", "temperature", "dew_point_temperature", "wind_direction", "wind_speed", "wind_gust", "visibility", "sea_level_pressure", "altimeter",
+          "precipitation", "pres_wx_MW1"] + ["sky_cover_layer_%d" % k for k in range(1, 5)] + ["sky_cover_layer_baseht_%d" % k for k in range(1, 5)]
+GH_OKTA = {"CLR": 0, "SKC": 0, "NSC": 0, "NCD": 0, "FEW": 2, "SCT": 4, "BKN": 6, "OVC": 8, "VV": 8}
+FMI_Q = ("https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=getFeature&storedquery_id=fmi::observations::weather::hourly::multipointcoverage"
+         "&parameters=TA_PT1H_AVG,RH_PT1H_AVG,WD_PT1H_AVG,WS_PT1H_AVG,WG_PT1H_MAX,PRA_PT1H_ACC,PA_PT1H_AVG&fmisid=%s&starttime=%s&endtime=%s")
+DMI_Q = "https://opendataapi.dmi.dk/v2/climateData/collections/stationValue/items?stationId=%s&timeResolution=hour&parameterId=%s&datetime=%d-01-01T00:00:00Z/%d-01-01T00:00:00Z&limit=10000"
+DMI_PAR = {"mean_temp": 1, "mean_relative_hum": -1, "mean_wind_dir": 3, "mean_wind_speed": 4, "max_wind_speed_3sec": 21, "acc_precip": 7, "mean_pressure": 9}
+TIM = 3600000
+
+def utland_katalog(st):
+    try: return next((x for x in json.load(open("klimat_utland.json"))["stationer"] if x["id"] == st), None)
+    except Exception: return None
+
+def daggpunkt(T, rh):
+    import math
+    if T is None or rh is None or not (0 < rh <= 100): return None
+    a, b = (17.62, 243.12) if T >= 0 else (22.46, 272.62); g = math.log(rh / 100.0) + a * T / (b + T); return b * g / (a - g)
+
+def skriv_utland(st, kalla, serier, kat):
+    """serier = {parameter: {timme (heltal sedan 1970): värde}} -> arkivfiler + posten till index."""
+    if serier.get(21) and serier.get(4):   # byvind lagre an medelvinden samma timme = fel i kallan (DMI Kastrup: 153 timmar, ofta 0,0) -> saknas
+        fel = [h for h, v in serier[21].items() if h in serier[4] and v < serier[4][h] - 0.5]
+        for h in fel: del serier[21][h]
+        if fel: print("  byvind under medelvind struken:", len(fel), "timmar")
+    serier = {p: v for p, v in serier.items() if v}
+    if not serier: print("station", st, "- inga data"); return None
+    h0 = min(min(v) for v in serier.values()); h1 = max(max(v) for v in serier.values())
+    t0 = calendar.timegm((time.gmtime(h0 * 3600).tm_year, 1, 1, 0, 0, 0)) * 1000; i0 = t0 // TIM; n = int(h1 - i0) + 1
+    meta = {"id": st, "kalla": kalla, "par": {}, "byggd": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "t0": t0, "n": n,
+            "namn": (kat or {}).get("namn") or st, "lat": (kat or {}).get("lat"), "lon": (kat or {}).get("lon"), "land": (kat or {}).get("land")}
+    os.makedirs("ut/klimat/%s" % st, exist_ok=True); tot = 0
+    for p, v in serier.items():
+        namn, sk, fs = UPAR[p]; a = array.array("h", [SAKNAS]) * n
+        for h, x in v.items():
+            i = int(h - i0)
+            if 0 <= i < n:
+                r = round((x - fs) / sk)
+                if -32767 <= r <= 32767: a[i] = r
+        if sys.byteorder != "little": a.byteswap()
+        data = gzip.compress(a.tobytes(), 9); tot += len(data)
+        open("ut/klimat/%s/p%d.bin.gz" % (st, p), "wb").write(data)
+        meta["par"][str(p)] = {"namn": namn, "skala": sk, "forskj": fs, "fran": min(v) * TIM, "till": max(v) * TIM, "antal": len(v), "kB": round(len(data) / 1024)}
+    json.dump(meta, open("ut/klimat/%s/meta.json" % st, "w"), ensure_ascii=False)
+    print("%s %s %s: %d timmar från %s, %d parametrar, %.1f MB" % (kalla, st, meta["namn"], n, time.strftime("%Y-%m-%d", time.gmtime(t0 / 1000)), len(serier), tot / 1e6))
+    return {"id": st, "kalla": kalla, "namn": meta["namn"], "lat": meta["lat"], "lon": meta["lon"], "land": meta["land"], "fran": t0, "till": h1 * TIM,
+            "par": sorted(int(k) for k in meta["par"]), "byggd": meta["byggd"], "MB": round(tot / 1e6, 1)}
+
+def ghcnh_station(gid):
+    import pyarrow.parquet as pq
+    ar1 = time.gmtime().tm_year; S = {p: {} for p in UPAR}; D = {p: {} for p in UPAR}; nrad = 0; tomma = 0; borjat = False
+    def satt(p, h, dist, x):
+        if x is None: return
+        if p == 21: S[p][h] = max(x, S[p].get(h, x)); return           # byvind: högsta kring timmen
+        if dist < D[p].get(h, 1e9): D[p][h] = dist; S[p][h] = x
+    for ar in range(1930, ar1 + 1):
+        b = hamta(GH_S3 % (ar, gid, ar))
+        if b is None:
+            if borjat: tomma += 1
+            continue
+        borjat = True
+        try:
+            f = pq.ParquetFile(io.BytesIO(b)); kol = [k for k in GH_KOL if k in f.schema.names]; T = f.read(columns=kol).to_pydict()
+        except Exception as e: print("  %d: kunde inte läsas (%s)" % (ar, e)); continue
+        N = len(T["DATE"]); nrad += N; g = lambda k, i: fl(T[k][i]) if k in T else None
+        for i in range(N):
+            try: t = calendar.timegm(time.strptime(T["DATE"][i][:16], "%Y-%m-%dT%H:%M"))
+            except Exception: continue
+            h = (t + 1800) // 3600; dist = abs(t - h * 3600)
+            satt(1, h, dist, g("temperature", i)); satt(39, h, dist, g("dew_point_temperature", i))
+            ff = g("wind_speed", i); dd = g("wind_direction", i); satt(4, h, dist, ff)
+            if dd is not None and ff and 0 < dd <= 360: satt(3, h, dist, dd)
+            satt(21, h, dist, g("wind_gust", i))
+            vs = g("visibility", i)
+            if vs is not None and 0 <= vs < 1000: satt(12, h, dist, min(75000.0, vs * 1000.0))
+            tr = g("sea_level_pressure", i)
+            if tr is None: tr = g("altimeter", i)
+            if tr is not None and 900 < tr < 1090: satt(9, h, dist, tr)
+            nb = g("precipitation", i)
+            if nb is not None and 0 <= nb < 500: satt(7, h, dist, nb)
+            mw = T["pres_wx_MW1"][i] if "pres_wx_MW1" in T else None
+            if mw and ":" in str(mw):
+                try: satt(13, h, dist, float(str(mw).rsplit(":", 1)[1]))
+                except ValueError: pass
+            lag = []
+            for k in range(1, 5):
+                c = T.get("sky_cover_layer_%d" % k, [None] * N)[i]
+                if not c: continue
+                kod, _, okt = str(c).partition(":"); kod = kod.strip().upper(); bas = g("sky_cover_layer_baseht_%d" % k, i)
+                try: o = float(okt)
+                except ValueError: o = None
+                if o is None or not (0 <= o <= 8): o = GH_OKTA.get(kod)
+                if o is None: continue
+                lag.append((kod, o, bas))
+            if lag:
+                ok = [x for x in lag if x[2] is not None and x[1] > 0 and 0 <= x[2] < 20000]
+                if ok: satt(36, h, dist, min(x[2] for x in ok))
+                tak = [x[2] for x in ok if x[1] >= 5 or x[0] in ("BKN", "OVC", "VV")]
+                satt(900, h, dist, min(tak) if tak else 9999.0)
+                satt(16, h, dist, max(x[1] for x in lag) * 12.5)
+        print("  %d: %d rader" % (ar, N))
+    if not nrad: print("station", gid, "- inga filer hos GHCNh"); return None
+    return skriv_utland(gid, "ghcnh", S, utland_katalog(gid))
+
+def fmi_station(st):
+    sid = st[1:]; ar1 = time.gmtime(); S = {p: {} for p in (1, 39, 3, 4, 21, 7, 9)}; n = 0; tomma = 0
+    for ar in range(2003, ar1.tm_year + 1):
+        for man in range(1, 13):
+            if (ar, man) > (ar1.tm_year, ar1.tm_mon): break
+            a = "%d-%02d-01T00:00:00Z" % (ar, man); b = "%d-%02d-01T00:00:00Z" % ((ar, man + 1) if man < 12 else (ar + 1, 1))
+            x = None
+            for f in range(3):
+                try: x = hamta(FMI_Q % (sid, a, b)); break
+                except Exception as e: print("  FMI försök", f + 1, e); time.sleep(10 * (f + 1))
+            if not x: tomma += 1; continue
+            x = x.decode("utf-8", "replace"); P = re.search(r"<gmlcov:positions>(.*?)</gmlcov:positions>", x, re.S); V = re.search(r"<gml:doubleOrNilReasonTupleList>(.*?)</gml:doubleOrNilReasonTupleList>", x, re.S)
+            if not P or not V: continue
+            for pr, vr in zip(P.group(1).strip().split("\n"), V.group(1).strip().split("\n")):
+                pp = pr.split(); vv = vr.split()
+                if len(pp) < 3 or len(vv) < 7: continue
+                h = int(pp[2]) // 3600; T, rh, dd, ff, by, nb, tr = [None if q == "NaN" else fl(q) for q in vv[:7]]
+                if T is not None: S[1][h] = T; n += 1
+                td = daggpunkt(T, rh)
+                if td is not None: S[39][h] = td
+                if dd is not None and ff: S[3][h] = dd
+                if ff is not None: S[4][h] = ff
+                if by is not None: S[21][h] = by
+                if nb is not None and nb >= 0: S[7][h] = nb
+                if tr is not None and 900 < tr < 1090: S[9][h] = tr
+            time.sleep(0.25)
+        print("  %d: %d timmar hittills" % (ar, n))
+    return skriv_utland(st, "fmi", S, utland_katalog(st))
+
+def dmi_station(st):
+    sid = st[1:]; ar1 = time.gmtime().tm_year; S = {p: {} for p in (1, 39, 3, 4, 21, 7, 9)}; RH = {}; har = False
+    for ar in range(ar1, 1989, -1):                      # bakåt tills två år i rad är tomma
+        n_ar = 0
+        for par, p in DMI_PAR.items():
+            b = None
+            for f in range(3):
+                try: b = hamta(DMI_Q % (sid, par, ar, ar + 1)); break
+                except Exception as e: print("  DMI försök", f + 1, e); time.sleep(10 * (f + 1))
+            if not b: continue
+            for ft in json.loads(b).get("features") or []:
+                q = ft.get("properties") or {}; x = fl(q.get("value"))
+                if x is None or q.get("validity") is False: continue
+                try: h = calendar.timegm(time.strptime(q["to"][:13], "%Y-%m-%dT%H")) // 3600      # timmen SLUTAR vid "to" - som SMHI:s timvärden
+                except Exception: continue
+                n_ar += 1
+                if p == -1: RH[h] = x
+                elif p == 9:
+                    if 900 < x < 1090: S[9][h] = x
+                elif p == 7:
+                    if x >= 0: S[7][h] = x
+                else: S[p][h] = x
+            time.sleep(0.3)
+        print("  %d: %d värden" % (ar, n_ar))
+        if n_ar: har = True; tomt = 0
+        else:
+            tomt = (tomt + 1) if har else 0
+            if har and tomt >= 2: break
+            if not har and ar < ar1 - 3: break
+    for h, rh in RH.items():
+        td = daggpunkt(S[1].get(h), rh)
+        if td is not None: S[39][h] = td
+    for h in list(S[3]):
+        if not S[4].get(h): del S[3][h]
+    return skriv_utland(st, "dmi", S, utland_katalog(st))
+
+RE_GHCN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}"); RE_FMI = re.compile(r"F\d{5,7}"); RE_DMI = re.compile(r"D\d{5}")
+def bygg(st):
+    if RE_GHCN.fullmatch(st): return ghcnh_station(st)
+    if RE_FMI.fullmatch(st): return fmi_station(st)
+    if RE_DMI.fullmatch(st): return dmi_station(st)
+    return metar_station(st) if st.isalpha() else station(st)
+
 if __name__ == "__main__":
     os.makedirs("ut", exist_ok=True)
     try: idx = json.load(open("ut/klimat_index.json"))
     except Exception: idx = {"stationer": []}
-    lista = [s.strip().upper() for s in (sys.argv[1] if len(sys.argv) > 1 else "").split(",") if s.strip().isdigit() or re.fullmatch(r"[A-Za-z]{4}", s.strip())]
-    if not lista: lista = [s["id"] for s in idx["stationer"]]; print("uppdaterar alla", len(lista))
-    for st in lista[:40]:   # tak per korning
+    lista = [s.strip().upper() for s in (sys.argv[1] if len(sys.argv) > 1 else "").split(",") if s.strip().isdigit() or re.fullmatch(r"[A-Za-z]{4}", s.strip())
+             or RE_GHCN.fullmatch(s.strip().upper()) or RE_FMI.fullmatch(s.strip().upper()) or RE_DMI.fullmatch(s.strip().upper())]
+    alla = not lista; start = time.time()
+    if alla:   # manadskorningen: SMHI och METAR forst, sedan utland med den aldst byggda forst (de tar 2-8 min styck och ryms kanske inte alla)
+        utl = lambda x: x.get("kalla") in ("ghcnh", "fmi", "dmi")
+        lista = [x["id"] for x in idx["stationer"] if not utl(x)] + [x["id"] for x in sorted((x for x in idx["stationer"] if utl(x)), key=lambda x: x.get("byggd") or "")]
+        print("uppdaterar alla", len(lista))
+    for st in (lista if alla else lista[:40]):   # tak per bestallning; manadskorningen styrs av tiden
+        if alla and time.time() - start > 70 * 60: print("tidsgrans 70 min - resten vantar till nasta korning"); break
         print("=== station", st)
-        try: r = metar_station(st) if st.isalpha() else station(st)
+        try: r = bygg(st)
         except Exception as e: print("FEL", st, e); continue
         if r: idx["stationer"] = [s for s in idx["stationer"] if s["id"] != st] + [r]
     idx["stationer"].sort(key=lambda s: s.get("namn") or ""); idx["uppdaterad"] = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
