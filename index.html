@@ -248,6 +248,14 @@ body.rymd .kartpanel { display: none !important; } body.rymd .arbete { display: 
 .rmBanner { padding: 8px 10px; border-radius: 8px; background: #f0fdf4; border: 1px solid #bbf7d0; margin: 6px 0; font-size: 13px; } .rmBanner.rmRod { background: #fef2f2; border-color: #fca5a5; color: #7f1d1d; }
 .rmKortRad { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .rmKort { display: flex; gap: 8px; align-items: center; border: 2px solid; border-radius: 8px; padding: 6px 10px 6px 6px; min-width: 190px; font-size: 13px; }
 .rmKortBok { color: #fff; font-weight: 800; font-size: 18px; border-radius: 6px; padding: 4px 8px; }
+/* 13/12: Rymdväder ordnad i toppkort + fem block (solen -> solvinden -> jorden -> påverkan), två spalter på bred skärm */
+.rmTopp { gap: 6px; } .rmTopp .rmKort { min-width: 0; flex: 1 1 200px; max-width: 330px; padding: 5px 9px 5px 5px; font-size: 12.5px; line-height: 1.3; }
+.rmKortL { color: inherit; text-decoration: none; cursor: pointer; } .rmKortL:hover { background: var(--panel, #f8fafc); } .rmKortL .rmKortBok { min-width: 46px; text-align: center; white-space: nowrap; font-size: 17px; flex: none; }
+.rmBlock { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; padding: 0 12px 8px; background: var(--bg, transparent); }
+.rmBlock > summary { cursor: pointer; padding: 9px 0 7px; font-size: 13px; } .rmBlockRub { font-size: 16px; font-weight: 700; } .rmBlock[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.rmSpalter { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 4px 28px; align-items: start; }
+.rmDel { min-width: 0; scroll-margin-top: 12px; border-radius: 6px; } .rmHel { grid-column: 1 / -1; } .rmDel .ljRub:first-child { margin-top: 6px; }
+.rmBlink { animation: rmBlink 1.6s ease-out; } @keyframes rmBlink { from { background: #fef9c3; } to { background: transparent; } }
 .rmInfo { margin: 4px 0 10px; font-size: 13px; } .rmInfo summary { cursor: pointer; color: var(--accent, #2563eb); } .rmInfo div { padding: 6px 8px; border-left: 3px solid #cbd5e1; margin-top: 4px; line-height: 1.5; }
 .rmLarmRad { font-size: 12px; margin: 2px 0; } .rmLarmRad pre, .rmPre { white-space: pre-wrap; font-size: 11px; background: var(--panel, #f8fafc); padding: 6px; border-radius: 6px; max-height: 260px; overflow: auto; }
 body.fjall .baraTH, body.fjall .baraP, body.fjall .ejTaf { display: none !important; } body.fjall #kProb, body.fjall #kM0, body.fjall #kSiff, body.fjall #kOmr { display: none; }
@@ -4362,7 +4370,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="bris.js?v=20261212-1200"></script>
 
 
-<script src="rymd.js?v=20261206-0925"></script>
+<script src="rymd.js?v=20261213-1700"></script>
 <script src="satrgb.js?v=20261208-1140"></script>
 <script src="hav.js?v=20261205-2310"></script>
 <script src="kartmeny.js?v=20261211-2230"></script>
