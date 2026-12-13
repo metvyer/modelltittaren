@@ -365,7 +365,7 @@ function klVisa(R) {
 function klimLage(nytt) {
   const pa = nytt === "klim", v = $("vyKlim"); if (!v) return; v.hidden = !pa; $("flikKlim").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("klim", pa);
   if (!pa) { const g = $("kKlim"); if (g) g.textContent = ""; return; }
-  $("underrubrik").textContent = "Klimat · statistik ur SMHI:s stationsobservationer (hela historiken)";
+  $("underrubrik").textContent = "Statistik · vad stationerna har observerat under liknande förhållanden (SMHI, hela historiken)";
   if (!KL.idx) klIndex().then(klValjStation); else { klRitaKarta(); if (!KL.meta) klValjStation(); }
 }
 (function klimInit() {
