@@ -123,7 +123,7 @@ function lyNarmastNu(m, mal) {   // steget närmast tiden mal (ms)
   let b = 0, bd = Infinity; for (let i = 0; i < m.n; i++) { const a = Math.abs(lyGiltig(m, i) - mal); if (a < bd) { bd = a; b = i; } } return b;
 }
 function lySteg(d) { const m = lyM(); if (!m) return; const ny = Math.max(0, Math.min(m.n - 1, LY.i + d)); if (ny === LY.i) return; LY.i = ny; LY.tid = lyGiltig(m, ny); lyRita(); }
-function lyVy() {   // IFS: hela Europakartan. MEPS: MEPS-rutan. Bara när modellen byts eller fliken öppnas - sedan får man zooma själv.
+function lyVy() {   // IFS: hela Europakartan. MEPS: MEPS-rutan. Bara när fliken öppnas - vid modellbyte står kartan kvar.
   if (typeof satVb !== "function" || lage !== "lyft") return;
   const a = kartAspekt();
   if (LY.modell === "ifs" && KARTA_EU) { const G = KARTA_EU, w = Math.max(G.x1 - G.x0, (G.y1 - G.y0) / a); satVb((G.x0 + G.x1) / 2 - w / 2, (G.y0 + G.y1) / 2 - w * a / 2, w); }
@@ -132,7 +132,7 @@ function lyVy() {   // IFS: hela Europakartan. MEPS: MEPS-rutan. Bara när model
 function lyModell(k) {
   if (k === LY.modell) return; LY.modell = k; lagra("mt:lyftModell", k);
   const m = lyM(); if (m) LY.i = lyNarmastNu(m, LY.tid || Date.now());   // samma giltighetstid i den andra modellen (närmaste steg)
-  lyVy(); lyRita();
+  lyRita();   // 13/12 (Jakob): kartan står kvar i samma utsnitt och zoom - då syns skillnaden mellan modellerna direkt
 }
 // anropas från kartTips i index.html
 function lyTips(e) {
