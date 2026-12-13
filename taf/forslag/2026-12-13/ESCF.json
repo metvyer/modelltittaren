@@ -5,5 +5,115 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESCF 130500Z 1306/1315 31005KT 9999 BKN012 TEMPO 1306/1315 BKN015",
- "motivering": "Här felar ensemblen tydligt: den ger molnbas runt 3800 ft och mycket god sikt i stort sett hela perioden, men sedan kl 02Z ligger ett tätt stratocumulustäcke OVC014 över Malmen (SMHI mäter 420 m), och grannarna ESKN OVC022, ESSL OVC013 och ESKM OVC015 visar att täcket breder ut sig söderut i den nordliga strömmen. Satellitbilden bekräftar sammanhängande låga moln över Östergötland. Jag litar därför mer på persistens än på modellen och lägger grundläget BKN012, som täcker 1000–1499 ft där basen ligger nu. TEMPO BKN015 tar hand om att basen stiger något eller att täcket spricker upp mot modellens lösning under dagen – allt över 1500 ft hamnar då inom prognosen. Vinden är svag nordvästlig, något starkare i observationerna (5–6 kt) än i ensemblen (3 kt). Nederbörd är osannolik och sikten bör förbli god. Största osäkerheten är om basen sjunker under 1000 ft, men ingen grannobservation tyder på det."
+ "motivering": "Här felar ensemblen tydligt: den ger molnbas runt 3800 ft och mycket god sikt i stort sett hela perioden, men sedan kl 02Z ligger ett tätt stratocumulustäcke OVC014 över Malmen (SMHI mäter 420 m), och grannarna ESKN OVC022, ESSL OVC013 och ESKM OVC015 visar att täcket breder ut sig söderut i den nordliga strömmen. Satellitbilden bekräftar sammanhängande låga moln över Östergötland. Jag litar därför mer på persistens än på modellen och lägger grundläget BKN012, som täcker 1000–1499 ft där basen ligger nu. TEMPO BKN015 tar hand om att basen stiger något eller att täcket spricker upp mot modellens lösning under dagen – allt över 1500 ft hamnar då inom prognosen. Vinden är svag nordvästlig, något starkare i observationerna (5–6 kt) än i ensemblen (3 kt). Nederbörd är osannolik och sikten bör förbli god. Största osäkerheten är om basen sjunker under 1000 ft, men ingen grannobservation tyder på det.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 1,
+   "amd": [
+    {
+     "metar": "METAR ESCF 131150Z AUTO 28004KT 9999 -SN OVC009/// M04/M05 Q1008",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 17,
+   "vind": 18,
+   "vader": 5,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 1,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESCF 130850Z AUTO 32005KT 9999 -SN OVC011/// M04/M06 Q1009",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 130920Z AUTO 32005KT 9999 -SN BKN011/// OVC027/// M04/M06 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 130950Z AUTO 33005KT 9999 -SN FEW011/// OVC028/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131020Z AUTO 34006KT 9999 -SN FEW016/// OVC029/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131050Z AUTO 32005KT 9999 -SN BKN010/// OVC028/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131120Z AUTO 32003KT 9999 -SN OVC010/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131150Z AUTO 28004KT 9999 -SN OVC009/// M04/M05 Q1008",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131220Z AUTO 30004KT 9999 -SN OVC010/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131250Z AUTO 31004KT 9999 -SN OVC010/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131320Z AUTO 30004KT 9999 -SN OVC010/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131350Z AUTO 30003KT 9999 -SN OVC010/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131420Z AUTO 32005KT 9999 -SN BKN011/// OVC018/// M04/M05 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCF 131450Z AUTO 33006KT 9999 -SN OVC010/// M04/M05 Q1009",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 94,
+   "vind_proc": 100,
+   "vader_proc": 28,
+   "amd_proc": 94,
+   "total_proc": 80
+  },
+  "kommentar": "Persistensvalet att lita på det observerade stratocumulustäcket i stället för ensemblens 3800 ft var helt rätt: taket låg OVC009–011 hela dagen och BKN012/TEMPO BKN015 träffade sikt, tak och vind nästan genomgående. Det som missades var den lätta snön som föll nästan oavbrutet från 0850Z – den var inte AMD-pliktig men drar ner väderpoängen kraftigt. En enda AMD (OVC009 kl 1150Z) hade undvikits med en TEMPO BKN009 eller med -SN BKN009 i stället för TEMPO BKN015, som i praktiken aldrig behövdes."
+ }
 }

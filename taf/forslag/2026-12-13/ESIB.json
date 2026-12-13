@@ -5,5 +5,68 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESIB 130500Z 1306/1315 01008KT 9999 BKN015 TEMPO 1306/1315 BKN010",
- "motivering": "Såtenäs har legat under ett sammanhängande stratocumulustäcke hela natten, OVC015–017 de senaste timmarna och tidigare OVC019–023, alltså ett långsamt sjunkande tak, med nordlig vind 5–9 KT och -3 grader. Satelliten visar att täcket ligger kvar över hela Vänerområdet och radarn är tom. Ensemblen har 82–100 % för tak under 3000 ft hela perioden med baser kring 1300–1700 ft och 18–52 % för under 1500 ft. Modellen ligger alltså nära observationerna men lite lägre. Grundläget blir därför BKN015, och eftersom taket ligger precis vid 1500-fotsgränsen lägger jag TEMPO BKN010 hela perioden. BKN010 täcker hela intervallet 1000–1400 ft, så en tillfällig sänkning till till exempel 1200–1300 ft kräver ingen AMD. Under 1000 ft har ensemblen 0 % och grannrutorna högst 4 %, så något lägre tar jag inte med. Ingen nederbörd väntas (0 %), och sikten är god. Vinden vrider något mot nordnordost och ökar svagt på eftermiddagen men håller sig långt under 10 KT i ändring. Största osäkerheten är om täcket spricker upp under eftermiddagen, men ensemblen och dygnsläget talar för att det ligger kvar."
+ "motivering": "Såtenäs har legat under ett sammanhängande stratocumulustäcke hela natten, OVC015–017 de senaste timmarna och tidigare OVC019–023, alltså ett långsamt sjunkande tak, med nordlig vind 5–9 KT och -3 grader. Satelliten visar att täcket ligger kvar över hela Vänerområdet och radarn är tom. Ensemblen har 82–100 % för tak under 3000 ft hela perioden med baser kring 1300–1700 ft och 18–52 % för under 1500 ft. Modellen ligger alltså nära observationerna men lite lägre. Grundläget blir därför BKN015, och eftersom taket ligger precis vid 1500-fotsgränsen lägger jag TEMPO BKN010 hela perioden. BKN010 täcker hela intervallet 1000–1400 ft, så en tillfällig sänkning till till exempel 1200–1300 ft kräver ingen AMD. Under 1000 ft har ensemblen 0 % och grannrutorna högst 4 %, så något lägre tar jag inte med. Ingen nederbörd väntas (0 %), och sikten är god. Vinden vrider något mot nordnordost och ökar svagt på eftermiddagen men håller sig långt under 10 KT i ändring. Största osäkerheten är om täcket spricker upp under eftermiddagen, men ensemblen och dygnsläget talar för att det ligger kvar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 2,
+   "amd": [
+    {
+     "metar": "METAR ESIB 131350Z AUTO 33010KT 9999 -SN SCT006/// BKN009/// BKN014/// OVC019/// M04/M04 Q1010",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 131420Z AUTO 34010KT 9999 -SN SCT006/// OVC009/// M04/M05 Q1010",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 16,
+   "vind": 18,
+   "vader": 14,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 2,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESIB 131150Z AUTO 06004KT 9999 -SG FEW020/// OVC026/// M02/M05 Q1010",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 131220Z AUTO 04003KT 010V070 9999 -SN FEW015/// OVC020/// M02/M04 Q1010",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 131350Z AUTO 33010KT 9999 -SN SCT006/// BKN009/// BKN014/// OVC019/// M04/M04 Q1010",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESIB 131420Z AUTO 34010KT 9999 -SN SCT006/// OVC009/// M04/M05 Q1010",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 89,
+   "vind_proc": 100,
+   "vader_proc": 78,
+   "amd_proc": 89,
+   "total_proc": 92
+  },
+  "kommentar": "Det sammanhängande täcket kring 2000–2600 ft och 9999 träffades väl av grundläget BKN015, och vinden stämde. Mot slutet sjönk basen till BKN/OVC009 med lätt snö från 1350Z, under TEMPO BKN010 – två AMD på tak. Lätt snö/snökorn fanns inte med alls; en TEMPO -SN BKN008 hade både gett väderträff och undvikit AMD:n, och BKN010 ligger precis på intervallgränsen där en siffra strax under hade varit taktiskt säkrare."
+ }
 }

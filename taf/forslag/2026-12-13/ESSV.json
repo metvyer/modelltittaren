@@ -5,5 +5,127 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESSV 130500Z 1306/1315 34016KT 9999 BKN015 BECMG 1311/1313 01014KT TEMPO 1306/1315 3000 -SHSN BKN010 PROB30 TEMPO 1312/1315 1500 SHSN BKN008",
- "motivering": "Kall nordlig luft över relativt varmt hav ger snöbyar över och kring Gotland – radarn visar ekon över ön och öster om den. Ensemblen ger 13–15 kt, byar 24–27 kt, molnbas med median 1300–1500 ft och ökande nederbördssannolikhet mot eftermiddagen (60–67 % kl 14–15Z, 10-percentil sikt under 1200 m och bas under 900 ft). Observationerna stämmer bra: 34017KT, baser som pendlar mellan 1100 och 1700 ft och SG/-SN utan att sikten gått under 9999 i natt (utom en gång 3700 m). Eftersom basen ligger runt 1500 ft delar jag upp det: grundläget BKN015 täcker allt över 1500 ft och TEMPO BKN010 med 3000 -SHSN täcker 1000–1499 ft och sikt 3000–4999 m i byarna. Mot eftermiddagen, när vinden vrider mot nord och ensemblen ökar nederbörden, lägger jag PROB30 TEMPO 1500 SHSN BKN008 för kraftigare byar. Byvinden skrivs inte ut eftersom METAR inte rapporterar den och skillnaden mot medelvinden ligger kring 10 kt. Största osäkerheten är intensiteten i snöbyarna på eftermiddagen."
+ "motivering": "Kall nordlig luft över relativt varmt hav ger snöbyar över och kring Gotland – radarn visar ekon över ön och öster om den. Ensemblen ger 13–15 kt, byar 24–27 kt, molnbas med median 1300–1500 ft och ökande nederbördssannolikhet mot eftermiddagen (60–67 % kl 14–15Z, 10-percentil sikt under 1200 m och bas under 900 ft). Observationerna stämmer bra: 34017KT, baser som pendlar mellan 1100 och 1700 ft och SG/-SN utan att sikten gått under 9999 i natt (utom en gång 3700 m). Eftersom basen ligger runt 1500 ft delar jag upp det: grundläget BKN015 täcker allt över 1500 ft och TEMPO BKN010 med 3000 -SHSN täcker 1000–1499 ft och sikt 3000–4999 m i byarna. Mot eftermiddagen, när vinden vrider mot nord och ensemblen ökar nederbörden, lägger jag PROB30 TEMPO 1500 SHSN BKN008 för kraftigare byar. Byvinden skrivs inte ut eftersom METAR inte rapporterar den och skillnaden mot medelvinden ligger kring 10 kt. Största osäkerheten är intensiteten i snöbyarna på eftermiddagen.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 8,
+   "amd": [
+    {
+     "metar": "METAR ESSV 130620Z AUTO 35014KT 9999 SG FEW006/// BKN014/// OVC020/// 00/M03 Q1005",
+     "skal": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130750Z AUTO 34014KT 2200 -SN BKN005/// OVC020/// M00/M01 Q1005",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130820Z AUTO 35014KT 9999 SG BKN006/// BKN009/// OVC011/// 00/M02 Q1005",
+     "skal": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130920Z 35015KT 6000 -SN BKN005 OVC014 M00/M01 Q1005",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130950Z 35013KT 7000 -SN BKN006 OVC015 00/M01 Q1005",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131020Z 35014KT 9999 -SN BKN007 OVC017 00/M01 Q1005",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131120Z 35014KT 2200 -SN SCT005 BKN009 00/M01 Q1005",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131150Z 36013KT 1200 R03/P2000N R21/P2000N -SN BKN005 OVC010 00/M01 Q1005",
+     "skal": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 11,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 3,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 7,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESSV 130750Z AUTO 34014KT 2200 -SN BKN005/// OVC020/// M00/M01 Q1005",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130820Z AUTO 35014KT 9999 SG BKN006/// BKN009/// OVC011/// 00/M02 Q1005",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130920Z 35015KT 6000 -SN BKN005 OVC014 M00/M01 Q1005",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 130950Z 35013KT 7000 -SN BKN006 OVC015 00/M01 Q1005",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131020Z 35014KT 9999 -SN BKN007 OVC017 00/M01 Q1005",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131120Z 35014KT 2200 -SN SCT005 BKN009 00/M01 Q1005",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESSV 131150Z 36013KT 1200 R03/P2000N R21/P2000N -SN BKN005 OVC010 00/M01 Q1005",
+     "miss": [
+      "sikt",
+      "tak"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 61,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 56,
+   "total_proc": 86
+  },
+  "kommentar": "Vinden träffades perfekt, men snöbyarna över Gotland var både tidigare och kraftigare än förslaget räknade med: baser BKN005–007 och sikt 1200–2200 m redan 0750–1150Z, medan PROB30 1500 SHSN BKN008 först gällde från 12Z. Det gav åtta AMD (främst tak, ibland sikt och SG-väder), dagens sämsta. Basen BKN010 i TEMPO borde ha prickats ner till BKN005 och den kraftigare snögruppen gällt hela perioden – ensemblens 10-percentil under 900 ft var en tydlig varning som underskattades."
+ }
 }

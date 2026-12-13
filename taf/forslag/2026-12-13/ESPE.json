@@ -5,5 +5,66 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESPE 130500Z 1306/1315 VRB03KT 9999 OVC015 TEMPO 1306/1315 3000 -SN BKN010 PROB30 TEMPO 1306/1315 1500 -SN BKN008",
- "motivering": "Vidsel har för tillfället lätt snöfall med sikt 3400 m och OVC013, efter en natt med OVC019–025 och sporadisk snö. Ensemblen är som igår för torr – nästan ingen nederbörd – men ger 35–70 % sannolikhet för bas under 1500 ft på stationen och 50–80 % under 1000 ft i grannrutorna, och SMHI rapporterar baser kring 500 ft i Arvidsjaur och 1500–1700 ft i Vidsel och Älvsbyn. VViS-stationerna inom 25–35 km har snö med sikt 2200–5200 m. Efter gårdagens erfarenhet, då snön blev sporadisk, har jag lagt grundläget utan nederbörd med OVC015 (som täcker alla baser över 1500 ft) och låter en TEMPO hela perioden ta snön med 3000 m och BKN010, vilket täcker AMD-intervallen 3000–4999 m och 1000–1499 ft där det mesta av dagens väder bör hamna. En PROB30 TEMPO för 1500 m och BKN008 täcker tätare snöfall och de lägre molnen från grannområdet. Vinden är svag, 2–4 kt, i både modell och observationer, därför VRB03KT. Största osäkerheten är hur långt ner basen går i snön – under 1000 ft är fullt möjligt och då avgör den exakta nivån."
+ "motivering": "Vidsel har för tillfället lätt snöfall med sikt 3400 m och OVC013, efter en natt med OVC019–025 och sporadisk snö. Ensemblen är som igår för torr – nästan ingen nederbörd – men ger 35–70 % sannolikhet för bas under 1500 ft på stationen och 50–80 % under 1000 ft i grannrutorna, och SMHI rapporterar baser kring 500 ft i Arvidsjaur och 1500–1700 ft i Vidsel och Älvsbyn. VViS-stationerna inom 25–35 km har snö med sikt 2200–5200 m. Efter gårdagens erfarenhet, då snön blev sporadisk, har jag lagt grundläget utan nederbörd med OVC015 (som täcker alla baser över 1500 ft) och låter en TEMPO hela perioden ta snön med 3000 m och BKN010, vilket täcker AMD-intervallen 3000–4999 m och 1000–1499 ft där det mesta av dagens väder bör hamna. En PROB30 TEMPO för 1500 m och BKN008 täcker tätare snöfall och de lägre molnen från grannområdet. Vinden är svag, 2–4 kt, i både modell och observationer, därför VRB03KT. Största osäkerheten är hur långt ner basen går i snön – under 1000 ft är fullt möjligt och då avgör den exakta nivån.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 3,
+   "amd": [
+    {
+     "metar": "METAR ESPE 131350Z AUTO 00000KT 1400 1300// R11/1900N R29/1900N -SN SCT017/// BKN020/// OVC025/// M11/M12 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 131420Z AUTO 28002KT 1400 0900// R11/1900N R29/1700N -SN VV025 M12/M13 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 131450Z AUTO 27001KT 1100 1000// R11/1900N R29/1900N -SN VV022 M13/M13 Q1018",
+     "skal": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt": 15,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 3,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESPE 131350Z AUTO 00000KT 1400 1300// R11/1900N R29/1900N -SN SCT017/// BKN020/// OVC025/// M11/M12 Q1018",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 131420Z AUTO 28002KT 1400 0900// R11/1900N R29/1700N -SN VV025 M12/M13 Q1018",
+     "miss": [
+      "sikt"
+     ]
+    },
+    {
+     "metar": "METAR ESPE 131450Z AUTO 27001KT 1100 1000// R11/1900N R29/1900N -SN VV022 M13/M13 Q1018",
+     "miss": [
+      "sikt"
+     ]
+    }
+   ],
+   "sikt_proc": 83,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 83,
+   "total_proc": 96
+  },
+  "kommentar": "Tak, vind och väder stämde hela dagen, inklusive snön som kom in. Men från 1350Z blev snön tätare med sikt 1100–1400 m och vertikal sikt VV022–025, under både TEMPO 3000 och PROB30 1500 – tre AMD på sikt. Med PROB30 TEMPO 1200 -SN (nedåt i intervallet 800–1499 m) i stället för 1500, som ligger precis på gränsen, hade alla tre undvikits."
+ }
 }

@@ -5,5 +5,28 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESMS 130500Z 1306/1315 VRB03KT CAVOK BECMG 1309/1311 07005KT",
- "motivering": "Ensemblen ger klart lågskikt och sikt över 10 km hela perioden, bara höga moln (totalt molntäcke 5–8 oktas) och svag vind som går över till ostlig 3–4 kt under förmiddagen. Det stämmer väl med läget nu: Sturup har haft CAVOK hela natten med svag variabel vind och -8 till -9 grader, och SMHI- och VViS-stationerna i Skåne visar god sikt; Falsterbo har bara höga moln. Daggpunktsdifferensen är 1–2 grader men ingen medlem ger dimma, och vinden är för svag och luften för torr för att det ska vara troligt efter soluppgång. Ett fåtal medlemmar ger moln runt 2500–3000 ft på eftermiddagen, men det påverkar varken CAVOK-bedömningen nämnvärt eller AMD-kriterierna, så jag har inte tagit med det. Vindvridningen till ost läggs som BECMG 09–11Z; vinden håller sig under 10 kt, så riktningsändringen kräver ingen AMD. Största osäkerheten är låga moln från Östersjön söder om Skåne, som syns på satellit men som modellen inte för in."
+ "motivering": "Ensemblen ger klart lågskikt och sikt över 10 km hela perioden, bara höga moln (totalt molntäcke 5–8 oktas) och svag vind som går över till ostlig 3–4 kt under förmiddagen. Det stämmer väl med läget nu: Sturup har haft CAVOK hela natten med svag variabel vind och -8 till -9 grader, och SMHI- och VViS-stationerna i Skåne visar god sikt; Falsterbo har bara höga moln. Daggpunktsdifferensen är 1–2 grader men ingen medlem ger dimma, och vinden är för svag och luften för torr för att det ska vara troligt efter soluppgång. Ett fåtal medlemmar ger moln runt 2500–3000 ft på eftermiddagen, men det påverkar varken CAVOK-bedömningen nämnvärt eller AMD-kriterierna, så jag har inte tagit med det. Vindvridningen till ost läggs som BECMG 09–11Z; vinden håller sig under 10 kt, så riktningsändringen kräver ingen AMD. Största osäkerheten är låga moln från Östersjön söder om Skåne, som syns på satellit men som modellen inte för in.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Fullträff: CAVOK och svag vind som vred mot öst under förmiddagen höll hela perioden. Inga missar och inget AMD-behov."
+ }
 }

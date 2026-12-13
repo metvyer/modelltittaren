@@ -5,5 +5,28 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESPA 130500Z 1306/1315 01008KT 9999 OVC015 TEMPO 1306/1315 BKN010 PROB30 TEMPO 1306/1315 3000 -SN BKN008",
- "motivering": "Ensemblen lägger molnbasen kring 1300–1600 ft med 20–70 % sannolikhet för bas under 1500 ft och bara 10–20 % under 1000 ft, i nordlig vind runt 10 kt från Bottenviken. Observationerna visar att basen just nu ligger något lägre än modellens median: OVC011–012 de senaste timmarna och tidigare under natten varierande OVC014–022. Eftersom inga AMD-gränser finns över 1500 ft lägger jag grundläget på OVC015 och täcker hela intervallet 1000–1499 ft med en TEMPO BKN010 hela perioden – det motsvarar både dagens läge och ensemblens spridning utan att en växling mellan 1100 och 1800 ft kräver ändring. Svag snö förekommer i området (VViS Ersnäs och N Sunderbyn rapporterar snö, radarekon nära kusten) medan ensemblen nästan saknar nederbörd, så en PROB30 TEMPO för 3000 m i -SN med BKN008 tar hand om snöbyarna och tillfälligt lägre moln. Vinden är i modellen 10 kt men observerat 6–7 kt; jag har valt 8 kt, vilket ligger inom 10 kt-gränsen från båda. Största osäkerheten är om basen sjunker under 1000 ft i snöbyar."
+ "motivering": "Ensemblen lägger molnbasen kring 1300–1600 ft med 20–70 % sannolikhet för bas under 1500 ft och bara 10–20 % under 1000 ft, i nordlig vind runt 10 kt från Bottenviken. Observationerna visar att basen just nu ligger något lägre än modellens median: OVC011–012 de senaste timmarna och tidigare under natten varierande OVC014–022. Eftersom inga AMD-gränser finns över 1500 ft lägger jag grundläget på OVC015 och täcker hela intervallet 1000–1499 ft med en TEMPO BKN010 hela perioden – det motsvarar både dagens läge och ensemblens spridning utan att en växling mellan 1100 och 1800 ft kräver ändring. Svag snö förekommer i området (VViS Ersnäs och N Sunderbyn rapporterar snö, radarekon nära kusten) medan ensemblen nästan saknar nederbörd, så en PROB30 TEMPO för 3000 m i -SN med BKN008 tar hand om snöbyarna och tillfälligt lägre moln. Vinden är i modellen 10 kt men observerat 6–7 kt; jag har valt 8 kt, vilket ligger inom 10 kt-gränsen från båda. Största osäkerheten är om basen sjunker under 1000 ft i snöbyar.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 0,
+   "amd": [],
+   "sikt": 18,
+   "tak": 18,
+   "vind": 18,
+   "vader": 18,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 0,
+   "tak_pessimistisk": 0,
+   "missar": [],
+   "sikt_proc": 100,
+   "tak_proc": 100,
+   "vind_proc": 100,
+   "vader_proc": 100,
+   "amd_proc": 100,
+   "total_proc": 100
+  },
+  "kommentar": "Fullträff på alla element: OVC015 med TEMPO BKN010 och PROB30 för snö täckte allt som observerades, och inget AMD hade krävts. Ett tydligt exempel på att breda TEMPO/PROB-grupper över hela perioden fungerar i ett stillastående stratocumulusläge."
+ }
 }

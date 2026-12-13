@@ -5,5 +5,98 @@
  "utfardad": "130500Z",
  "korning": "20261213T00Z",
  "taf": "TAF ESCM 130500Z 1306/1315 33010KT 9999 BKN015 TEMPO 1306/1311 3000 -SN BKN010 BECMG 1311/1313 34007KT",
- "motivering": "Nordvästlig–nordlig luftström med kall luft över Bottenhavet och ett stratocumulustäcke över Uppland. Ensemblen lägger molnbasen kring 1200–1500 ft på morgonen (10-percentil runt 1000 ft) och stiger mot 1900–2800 ft under eftermiddagen, med 40–47 % chans till lätt snö fram till 09Z. Observationerna visar dock OVC017–020 och 9999 hela natten, även i lätta snöbyar, så modellen är något för låg med basen och klart för pessimistisk med sikten (median 2400–2800 m mot uppmätt 9999). Jag lägger därför grundläget på BKN015, vilket taktiskt täcker allt från 1500 ft och uppåt, även om täcket spricker upp under eftermiddagen. Snöbyarna från Bottenhavet (radarn visar ett band längs Upplandskusten) hanteras med TEMPO 3000 -SN BKN010 under förmiddagen; 1000 ft är nedre gränsen i intervallet och klarar baser upp till 1400 ft. Vinden avtar något och vrider mot nord, men inte så mycket att den passerar AMD-gränserna. Största osäkerheten är om snöbandet vid kusten driver in över Uppsala och ger tillfälligt under 3000 m, som igår kväll."
+ "motivering": "Nordvästlig–nordlig luftström med kall luft över Bottenhavet och ett stratocumulustäcke över Uppland. Ensemblen lägger molnbasen kring 1200–1500 ft på morgonen (10-percentil runt 1000 ft) och stiger mot 1900–2800 ft under eftermiddagen, med 40–47 % chans till lätt snö fram till 09Z. Observationerna visar dock OVC017–020 och 9999 hela natten, även i lätta snöbyar, så modellen är något för låg med basen och klart för pessimistisk med sikten (median 2400–2800 m mot uppmätt 9999). Jag lägger därför grundläget på BKN015, vilket taktiskt täcker allt från 1500 ft och uppåt, även om täcket spricker upp under eftermiddagen. Snöbyarna från Bottenhavet (radarn visar ett band längs Upplandskusten) hanteras med TEMPO 3000 -SN BKN010 under förmiddagen; 1000 ft är nedre gränsen i intervallet och klarar baser upp till 1400 ft. Vinden avtar något och vrider mot nord, men inte så mycket att den passerar AMD-gränserna. Största osäkerheten är om snöbandet vid kusten driver in över Uppsala och ger tillfälligt under 3000 m, som igår kväll.",
+ "utvardering": {
+  "poang": {
+   "antal": 18,
+   "amd_behov": 4,
+   "amd": [
+    {
+     "metar": "METAR ESCM 130850Z AUTO 33008KT 9999 -SN BKN009/// OVC011/// 02/01 Q1008",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131050Z AUTO 32007KT 9999 -SN BKN009/// BKN015/// OVC019/// 03/01 Q1007",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131150Z AUTO 32007KT 9999 -SN BKN009/// OVC015/// 02/00 Q1007",
+     "skal": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131220Z AUTO 33007KT 9999 -SN OVC008/// 01/M00 Q1008",
+     "skal": [
+      "tak"
+     ]
+    }
+   ],
+   "sikt": 18,
+   "tak": 14,
+   "vind": 18,
+   "vader": 13,
+   "sikt_optimistisk": 0,
+   "sikt_pessimistisk": 0,
+   "tak_optimistisk": 4,
+   "tak_pessimistisk": 0,
+   "missar": [
+    {
+     "metar": "METAR ESCM 130850Z AUTO 33008KT 9999 -SN BKN009/// OVC011/// 02/01 Q1008",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131050Z AUTO 32007KT 9999 -SN BKN009/// BKN015/// OVC019/// 03/01 Q1007",
+     "miss": [
+      "tak"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131120Z AUTO 32006KT 9999 -SN FEW010/// OVC016/// 03/02 Q1007",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131150Z AUTO 32007KT 9999 -SN BKN009/// OVC015/// 02/00 Q1007",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131220Z AUTO 33007KT 9999 -SN OVC008/// 01/M00 Q1008",
+     "miss": [
+      "tak",
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131250Z AUTO 33007KT 9999 -SN SCT008/// OVC017/// 04/03 Q1008",
+     "miss": [
+      "väder"
+     ]
+    },
+    {
+     "metar": "METAR ESCM 131320Z AUTO 33007KT 9999 -SN OVC020/// 03/02 Q1008",
+     "miss": [
+      "väder"
+     ]
+    }
+   ],
+   "sikt_proc": 100,
+   "tak_proc": 78,
+   "vind_proc": 100,
+   "vader_proc": 72,
+   "amd_proc": 78,
+   "total_proc": 88
+  },
+  "kommentar": "Sikten och vinden stämde helt, men molnbasen var för optimistisk: BKN008–009 under BKN015 inträffade både före och efter 11Z, och TEMPO BKN010 lades bara till 11Z trots att lätt snö fortsatte hela dagen. Det gav fyra AMD-pliktiga METAR, alla på tak. TEMPO hela perioden med BKN008 (pricka nedåt i 500–999-intervallet i stället för precis på 1000 ft-gränsen) hade undvikit samtliga, och -SN borde ha fått gälla hela dagen."
+ }
 }
