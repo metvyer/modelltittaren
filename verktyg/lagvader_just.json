@@ -127,9 +127,9 @@
    "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 21:50Z EFOU CAVOK, EFKI CAVOK, EFKE CAVOK, EFRO FEW003 SCT025, FMI-sikt Oulu 73 km, Kajaani 75 km, Vaala 50 km, Pudasjärvi 20 km, Ranua 36 km, Sotkamo 50 km. Kuusamo (EFKS BKN014–017) lämnas utanför"
   }
  ],
- "2026-12-13T00Z": [
+ "2026-12-13T02Z": [
   {
-   "fran": "2026-12-13T00Z",
+   "fran": "2026-12-13T02Z",
    "till": "2026-12-13T06Z",
    "typ": "ta_bort",
    "polygon": [
@@ -166,10 +166,10 @@
      16.0
     ]
    ],
-   "motivering": "Gästrikland–Uppland: ensemblens snöbyar (sikt 1,3–2,4 km) finns inte – 23Z inget snöfall och sikt 24–75 km: Gävle 24 km OVC 2100 ft, Film 37 km 8/8 2200 ft, Svanberga 52 km 8/8 2100 ft, Örskär 72 km, Kerstinbo 67 km, Sala 57 km 7/8 1600 ft, Uppsala 75 km 5/8 1300 ft, ESSA 9999 BKN023 NOSIG, ESKN SCT013 OVC026. Modellen gav 70–100 % vid stationerna redan 23Z"
+   "motivering": "Gästrikland–Uppland: ensemblens snöbyar (70–100 % vid stationerna) finns inte – 01Z inget snöfall, sikt 25–75 km och molnbas 1500–2400 ft: Gävle 25 km 1700 ft, Film 43 km 2100 ft, Svanberga 60 km 2000 ft, Kerstinbo 44 km, Sala 42 km 1500 ft, Uppsala 75 km 2400 ft, Åmot 48 km; ESSA 01:20Z 9999 BKN020 NOSIG, ESKN BKN012"
   },
   {
-   "fran": "2026-12-13T00Z",
+   "fran": "2026-12-13T02Z",
    "till": "2026-12-13T06Z",
    "typ": "ta_bort",
    "polygon": [
@@ -206,7 +206,7 @@
      27.2
     ]
    ],
-   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 21:50Z EFOU CAVOK, EFKI CAVOK, EFKE CAVOK, EFRO FEW003 SCT025, FMI-sikt Oulu 73 km, Kajaani 75 km, Vaala 50 km, Pudasjärvi 20 km, Ranua 36 km, Sotkamo 50 km. Kuusamo (EFKS BKN014–017) lämnas utanför; uppströms (öster) inget lågt, ensemblen bara 0–26 % vid stationerna"
+   "motivering": "Oulu–Kajaani–Pudasjärvi–Ranua: inget lågväder i den torra ostliga vinden – 01:20–01:50Z EFOU CAVOK, EFKI CAVOK, EFRO 9999 SCT020; FMI-sikt Oulu 70 km, Kajaani 75 km, Vaala 50 km, Sotkamo 50 km, Pudasjärvi 20 km, Ranua 22 km. Kuusamo (EFKS BKN011) lämnas utanför; ensemblen bara 0–17 % vid stationerna"
   }
  ],
  "2026-12-13T06Z": []
