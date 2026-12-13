@@ -101,7 +101,7 @@ function lyEtiketter() {
   g.querySelectorAll(".lyEtikett").forEach(t => t.remove()); isoKantEtiketter(g, LY.et, "#111827", "lyEtikett");
 }
 function lyTexter() {
-  const m = lyM();
+  const m = lyM(); lySkylt();
   for (const k of ["ifs", "meps"]) { const b = $("lyM_" + k); if (b) b.setAttribute("aria-pressed", String(LY.modell === k)); }
   const reg = $("lyReglage"), tid = $("lyTid"), korn = $("lyKorn");
   if (!m) { if (tid) tid.textContent = ""; if (korn) korn.textContent = "–"; return; }
@@ -118,6 +118,21 @@ function lyTexter() {
   }
   const andra = LY.modell === "ifs" ? "meps" : "ifs", ma = LY.idx && LY.idx[andra], e = $("lyAndra");
   if (e) e.textContent = ma && ma.dtg ? "Den andra modellen: " + LY_NAMN[andra] + " " + lyTidTxt(lyDtgTid(ma.dtg)) + (ma.dtg !== m.dtg ? " – olika körningar, jämför med det i minnet." : " – samma körtid.") : "";
+}
+// 13/12 (Jakob): skylt i kartan - tid, modell och körning, vilka nivåer som räknas med, och färgskalan
+function lySkylt() {
+  const e = $("kartTidLyft"); if (!e) return; const m = lyM();
+  if (typeof lage === "undefined" || lage !== "lyft" || !m) { e.hidden = true; e.textContent = ""; return; }
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"), g = v => String(v).replace(".", ",");
+  let sk = ""; for (let k = LY_NER.length - 1; k >= 0; k--) sk += '<span style="background:' + LY_NER[k] + (k >= 2 ? ";color:#fff" : "") + '">−' + g(LY_GRANSER[k]) + "</span>";
+  sk += '<span class="m">svag</span>'; for (let k = 0; k < LY_UPP.length; k++) sk += '<span style="background:' + LY_UPP[k] + (k >= 3 ? ";color:#fff" : "") + '">+' + g(LY_GRANSER[k]) + "</span>";
+  const t0 = lyDtgTid(m.dtg);
+  e.innerHTML = esc(lyTidTxt(lyGiltig(m, LY.i))) + " <span style='font-weight:600'>(+" + LY.i * m.steg_h + " h)</span>" +
+    "<small class='lyFet'>Storskaligt lyft · " + LY_NAMN[LY.modell] + " " + esc(lyTidTxt(t0)) + "</small>" +
+    "<small class='lyLitet'>Färg: termalvinden " + m.nivaer[0] + "–" + m.nivaer[2] + " hPa för in virvling på " + m.nivaer[1] + " hPa</small>" +
+    "<small class='lyLitet'>Linjer: höjd " + m.nivaer[1] + " hPa, dam (var 4:e)</small>" +
+    "<div class='lySkala'>" + sk + "</div><div class='lySkalaText'><span style='color:#1e3a8a'>◀ sjunkning</span><span style='font-weight:500;color:var(--dim,#64748b)'>·10⁻⁹ s⁻²</span><span style='color:#b91c1c'>lyft ▶</span></div>";
+  e.hidden = false;
 }
 function lyNarmastNu(m, mal) {   // steget närmast tiden mal (ms)
   let b = 0, bd = Infinity; for (let i = 0; i < m.n; i++) { const a = Math.abs(lyGiltig(m, i) - mal); if (a < bd) { bd = a; b = i; } } return b;
@@ -158,7 +173,7 @@ function lyForklaring() {
 }
 function lyftLage(nytt) {
   const pa = nytt === "lyft", v = $("vyLyft"); if (!v) return; v.hidden = !pa; $("flikLyft").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("lyft", pa);
-  if (!pa) { const g = $("kLyft"); if (g) g.textContent = ""; LY.nu = null; LY.vyn = ""; return; }
+  if (!pa) { const g = $("kLyft"); if (g) g.textContent = ""; LY.nu = null; LY.vyn = ""; const sk = $("kartTidLyft"); if (sk) { sk.hidden = true; sk.textContent = ""; } return; }
   $("underrubrik").textContent = "Konvektion · storskaligt lyft enligt Trenberth (IFS och MEPS medlem 0)";
   lyForklaring();
   const vy = () => { if (lage === "lyft" && LY.vyn !== "ja") { LY.vyn = "ja"; lyVy(); } };
