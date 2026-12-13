@@ -17,7 +17,7 @@ const LY_FIN = 4;                                     // bildpunkter per ruta (v
 const LY_ISO = 40, LY_ISO_TJOCK = 80;                 // höjdkurvor var 40 m, tjock och med värde (dam) var 80 m
 const LY_GAMMAL_H = { ifs: 20, meps: 9 };             // äldre körning än så här (h) märks röd
 const LY_NAMN = { ifs: "IFS", meps: "MEPS" };
-let LY = { modell: lasa("mt:lyftModell") === "meps" ? "meps" : "ifs", idx: null, idxTid: 0, i: -1, tid: null, falt: new Map(), nu: null, et: [], ritNr: 0, tim: 0, vyn: "" };
+let LY = { modell: lasa("mt:lyftModell") === "meps" ? "meps" : "ifs", idx: null, idxTid: 0, i: -1, tid: null, falt: new Map(), pagar: new Map(), nu: null, et: [], ritNr: 0, tim: 0, vyn: "" };
 
 const lyM = () => LY.idx && LY.idx[LY.modell] && LY.idx[LY.modell].dtg ? LY.idx[LY.modell] : null;
 const lyDtgTid = dtg => Date.UTC(+dtg.slice(0, 4), +dtg.slice(4, 6) - 1, +dtg.slice(6, 8), +dtg.slice(9, 11));
@@ -29,11 +29,15 @@ function lyStatus(t, fel) { const e = $("lyStatus"); if (e) { e.textContent = t;
 
 async function lyIndex(tvinga) {
   if (LY.idx && !tvinga && Date.now() - LY.idxTid < 5 * 60e3) return LY.idx;
-  try { const r = await fetch(LY_URL + "index.json", { cache: "no-store" }); if (r.ok) { LY.idx = await r.json(); LY.idxTid = Date.now(); } } catch (e) {}
-  return LY.idx;
+  if (!LY.idxLofte) LY.idxLofte = (async () => { try { const r = await fetch(LY_URL + "index.json", { cache: "no-store" }); if (r.ok) { LY.idx = await r.json(); LY.idxTid = Date.now(); } } catch (e) {} LY.idxLofte = null; })();   // ett anrop åt gången
+  await LY.idxLofte; return LY.idx;
 }
 async function lyFalt(modell, m, i) {   // -> { q: Int8Array, z: Float32Array (m, NaN = saknas), o } eller null
   const k = modell + ":" + m.dtg + ":" + i; if (LY.falt.has(k)) return LY.falt.get(k);
+  if (LY.pagar.has(k)) return LY.pagar.get(k);
+  const lofte = lyFaltHamta(modell, m, i, k); LY.pagar.set(k, lofte); const svar = await lofte; LY.pagar.delete(k); return svar;
+}
+async function lyFaltHamta(modell, m, i, k) {
   let d = null;
   try {
     const r = await fetch(LY_URL + m.dtg + "/" + modell + "_" + i + ".bin.gz"); if (!r.ok) throw new Error("HTTP " + r.status);
