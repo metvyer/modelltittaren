@@ -224,7 +224,47 @@
      18.6
     ]
    ],
-   "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln ligger kvar i den kalla luften – 17Z Vidsel 1200 m, Lakaträsk 1700 m, Karesuando 2100 m, Rensjön 3200 m, Saittarova 3300 m, Gällivare 4700 m, Arvidsjaur 590 ft, Älvsbyn 690 ft, Nikkaluokta 1080 ft, Luleå 1080 ft; 17:20–17:50Z ESNX 7000 -SN BKN008, ESPA BKN009. Ensemblen bara 0–27 % vid stationerna"
+   "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln ligger kvar – 19Z Kiruna fpl 3700 m 690 ft, Rensjön 1300 m, Karesuando 1500 m, Latnivaara 2000 m, Saittarova 2300 m, Vidsel 4000 m, Arvidsjaur 590 ft, Luleå 590 ft, Älvsbyn 790 ft; 19:20Z ESNQ 2500 -SN OVC003, ESNX BKN005. Ensemblen bara 0–30 % vid stationerna"
+  },
+  {
+   "fran": "2026-12-13T18Z",
+   "till": "2026-12-14T00Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     60.3,
+     17.3
+    ],
+    [
+     60.3,
+     18.5
+    ],
+    [
+     59.8,
+     19.0
+    ],
+    [
+     59.15,
+     18.4
+    ],
+    [
+     59.05,
+     17.8
+    ],
+    [
+     59.3,
+     17.25
+    ],
+    [
+     59.55,
+     16.95
+    ],
+    [
+     59.95,
+     17.15
+    ]
+   ],
+   "motivering": "Uppsala–Arlanda–Stockholm: molntak 1800–2600 ft och god sikt på tio stationer – 19Z Uppsala 2170 ft, Arlanda 2560 ft, Bromma 2070 ft, Film 2070 ft, Svanberga 1770 ft, Enköping 2260 ft, Adelsö och Tullinge sikt > 20 km; 19:20Z ESSA 9999 BKN026, TAF bara TEMPO -SN VV008. Ensemblen 0–50 % och fallande"
   }
  ],
  "2026-12-14T00Z": [
@@ -315,6 +355,38 @@
     ]
    ],
    "motivering": "Inre Norrbotten och Luleåkusten: snö och låga moln har legat hela dagen i den stillastående kalla luften och ensemblen (0–20 %) har missat det hela tiden – 17Z Vidsel 1200 m, Lakaträsk 1700 m, Karesuando 2100 m, Gällivare 4700 m, Arvidsjaur 590 ft, Älvsbyn 690 ft, Luleå 1080 ft; ESNX BKN008, ESPA BKN009"
+  },
+  {
+   "fran": "2026-12-14T00Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.35,
+     14.3
+    ],
+    [
+     59.35,
+     16.3
+    ],
+    [
+     58.95,
+     16.6
+    ],
+    [
+     58.5,
+     16.2
+    ],
+    [
+     58.5,
+     14.8
+    ],
+    [
+     58.8,
+     14.2
+    ]
+   ],
+   "motivering": "Närke–norra Östergötland: stratus 8/8 under 1200 ft i jämn N-vind och ensemblen har luckor här (0–20 %) – 19Z Kettstaka 430 ft, Kilsbergen 690 ft, Linköping 790 ft, Gårdsjö 850 ft, Norrköping 890 ft, Örebro 1080 ft, Kolmården 490 ft; 19:20Z ESKN BKN009"
   }
  ]
 }
