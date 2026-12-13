@@ -2696,6 +2696,7 @@ function favUtInre() {
 const LATA = {
   fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261211-2300"] },
   klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261213-1945"] },
+  lyft: { knapp: "flikLyft", lage: "lyftLage", filer: ["lyft.js?v=20261213-2100"] },   // 13/12: storskaligt lyft (Konvektion)
   tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261205-2310"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
   brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }
@@ -2728,6 +2729,7 @@ function bytLage(nytt) {
   if (typeof ledLage === "function") setTimeout(() => ledLage(nytt), 0);   // 24/11: Ledskikt
   if (typeof obvLage === "function") setTimeout(() => obvLage(nytt), 0);   // 30/11: Observationer
   if (typeof klimLage === "function") setTimeout(() => klimLage(nytt), 0);
+  if (typeof lyftLage === "function") setTimeout(() => lyftLage(nytt), 0);   // 13/12: Lyft
   if (typeof fjallLage === "function") setTimeout(() => fjallLage(nytt), 0);   // 2/12: Fjällvind
   if (typeof rymdLage === "function") setTimeout(() => rymdLage(nytt), 0);   // 3/12: Rymdväder
   if (typeof ljusLage === "function") setTimeout(() => ljusLage(nytt), 0);   // 1/12: Ljus   // 30/11: Klimat
@@ -2889,7 +2891,7 @@ function bytLage(nytt) {
   try { await laddaIndex(); } catch (e) {}
   // 20/11 kvall: nya besokare (inget sparat val) borjar i Favoriter
   const forst = lasa("mt:lageVy");
-  if (forst === "p") bytLage("p"); else if (forst === "taf") bytLage("taf"); else if (forst === "m0") bytLage("m0"); else if (forst === "sat" || forst === "rad" || forst === "exp" || forst === "brand" || forst === "led" || forst === "fall" || forst === "obsv" || forst === "klim" || forst === "ljus" || forst === "fjall" || forst === "rymd") bytLage(forst); else if (forst === "f" || !forst) bytLage("f");
+  if (forst === "p") bytLage("p"); else if (forst === "taf") bytLage("taf"); else if (forst === "m0") bytLage("m0"); else if (forst === "sat" || forst === "rad" || forst === "exp" || forst === "brand" || forst === "led" || forst === "fall" || forst === "obsv" || forst === "klim" || forst === "ljus" || forst === "fjall" || forst === "rymd" || forst === "lyft") bytLage(forst); else if (forst === "f" || !forst) bytLage("f");
 })();
 
 // ===================================================================

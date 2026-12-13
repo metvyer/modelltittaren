@@ -1,0 +1,50 @@
+# Modelltittaren - STORSKALIGT LYFT (13/12). Trenberths form av omegaekvationen ur IFS (ECMWF öppna data) och MEPS
+# medlem 0 -> R2 lyft/. Fliken Lyft under Konvektion (lyft.js). Två gånger i timmen: gör inget om ingen ny körning finns.
+# IFS: inget konto, ingen nyckel (öppna data, CC BY 4.0). MEPS: väntar tills sidans förhämtning är klar med körningen.
+name: Lyft
+
+on:
+  schedule:
+    - cron: "9,39 * * * *"
+  workflow_dispatch:
+    inputs:
+      tvinga:
+        description: "Räkna om även om körningen redan finns (ja)"
+        required: false
+        default: ""
+      bara:
+        description: "Bara en modell: ifs eller meps (tomt = båda)"
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    paths: ["verktyg/lyft.py", ".github/workflows/lyft.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lyft
+  cancel-in-progress: false
+
+jobs:
+  lyft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Paket
+        run: python -m pip install -q numpy pyproj eccodes
+      - name: Lyft
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          TVINGA: ${{ inputs.tvinga }}
+          BARA: ${{ inputs.bara }}
+        run: python verktyg/lyft.py

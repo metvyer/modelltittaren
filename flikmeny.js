@@ -9,7 +9,7 @@
     ["Prognos", ["flikF", "flikTH", "flikP", "flikM0", "flikFjall", "flikLed"]],
     ["Nu och observationer", ["flikRad", "flikSat", "flikObsv", "flikTAF", "flikKlim"]],   // 13/12: Klimat heter Statistik och ligger i raden
     ["Särskilt", ["flikBrand", "flikRymd", "flikLjus"]],
-    ["Konvektion", ["flikKonv"]],   // 13/12 (Jakob): egen rubrik - fler konvektionsflikar läggs här
+    ["Konvektion", ["flikKonv", "flikLyft"]],   // 13/12 (Jakob): egen rubrik - fler konvektionsflikar läggs här
     ["Labb", ["flikExp", "flikTS", "flikFall"]]
   ];
   const STANDARD = ["flikF", "flikTH", "flikP", "flikRad", "flikSat", "flikObsv", "flikTAF", "flikKlim"];   // 10/12 kväll: MBR0 till Mer ▾ (fälten finns i Favoriter → Övriga fält)
