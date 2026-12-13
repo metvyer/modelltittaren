@@ -779,7 +779,7 @@ pre.taf[hidden] { display: none; }
   <div class="kartforklaring baraTH">
     <span><i class="mk tom"></i>ej hämtad</span><span><i class="mk halv"></i>påbörjad</span><span><i class="mk full"></i>hämtad</span><span><i class="mk vald"></i>vald</span>
   </div>
-  <p class="karttips baraTH">Klicka på kartan för att hämta en punkt, eller på en markering. Håll muspekaren över en markering för namn. Skift-klick eller <b>Fri punkt</b> = ny punkt precis där du klickar. Hjul eller nyp = zooma, dra = flytta.</p>
+  <p class="karttips baraTH">Klicka på kartan för att hämta en punkt, eller på en markering. Håll muspekaren över en markering för namn. Skift-klick eller <b>Fri punkt</b> = ny punkt precis där du klickar (flyttas inte till förhämtad punkt, hämtas från met.no). Hjul eller nyp = zooma, dra = flytta.</p>
 </section>
 
 <section class="hoger">
@@ -3920,6 +3920,7 @@ function hovGitter(e) {
   if (!g) { g = el("g", { id: "kHov", style: "pointer-events:none" }); $("kMark").after(g); }
   g.textContent = "";
   if (!e || lage === "p" || lage === "sat" || lage === "rad" || lage === "taf" || (typeof klVyForr !== "undefined" && klVyForr)) return;
+  if (friPunkt || e.shiftKey) return;   // 13/12: Fri punkt / Skift = exakt punkt - ingen flyttlinje till förhämtad punkt
   const idx = FORH && FORH.idx, dtg = M ? M.dtg : lasa("mt:senast"); if (!dtg) return;
   const p = kartPunkt(e), mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
   let r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) };
@@ -4135,8 +4136,8 @@ function startaKarta() {
   const fb = $("fri");
   fb.removeAttribute("title");
   fb.addEventListener("mouseenter", () => { const r = fb.getBoundingClientRect(); visaKTips(friPunkt
-    ? "Fri punkt är PÅ: varje klick sätter en ny punkt precis där du klickar, även ovanpå en flygplats eller hämtad punkt. Tryck igen för att stänga av."
-    : "Fri punkt: när knappen är intryckt sätter varje klick en ny punkt precis där du klickar, även ovanpå en flygplats eller hämtad punkt. Samma sak som att hålla ner Skift när du klickar.", r.left, r.bottom + 6); });
+    ? "Fri punkt är PÅ: varje klick sätter en ny punkt precis där du klickar, även ovanpå en flygplats eller hämtad punkt, och den flyttas inte till närmaste förhämtade punkt. Punkten hämtas då från met.no och tar längre tid. Tryck igen för att stänga av."
+    : "Fri punkt: när knappen är intryckt sätter varje klick en ny punkt precis där du klickar, även ovanpå en flygplats eller hämtad punkt, och den flyttas inte till närmaste förhämtade punkt (hämtas från met.no, tar längre tid). Samma sak som att hålla ner Skift när du klickar.", r.left, r.bottom + 6); });
   fb.addEventListener("mouseleave", () => { $("kTips").hidden = true; });
   $("fri").addEventListener("click", e => { friPunkt = !friPunkt; e.currentTarget.setAttribute("aria-pressed", String(friPunkt)); friKlass(); });
   addEventListener("keydown", e => { if (e.key === "Shift") { skift = true; friKlass(); } });
@@ -4224,6 +4225,9 @@ function kartKlick(e, mal) {
   } else {
     const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y);
     $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4); sel.value = "egen";
+    // 13/12 (Jakob: "osäker på om Fri punkt fungerar som den ska"): sedan gittret kom 11/12 flyttades även en fri punkt
+    // till närmaste förhämtade gitterpunkt (upp till 20 km). Fri punkt / Skift-klick = EXAKT där man klickar (THEX).
+    if (fri && (lage === "th" || lage === "m0")) THEX = { lat: parseFloat($("lat").value), lon: parseFloat($("lon").value) };
   }
   lagra("mt:punkt", sel.value);
   if (BEST.lagger && lage === "th") {   // 8/12: Beställ punkter - klicket lägger till i listan i stället för att hämta
@@ -4340,7 +4344,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261213-1315"></script>
+<script src="sannolikhet.js?v=20261213-1340"></script>
 <script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>

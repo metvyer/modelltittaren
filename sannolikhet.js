@@ -143,6 +143,14 @@ const PPARAM = {
 };
 // NYTT 21/11 kvall: rutfargerna forstoras i canvasen (varje ruta = flera pixlar, utan utjamning) innan de blir
 // <image> - Safari m.fl. struntar i image-rendering:pixelated pa SVG-bilder och suddar ut rutorna nar man zoomar.
+const GAMMAL_MAX_MS = 600;   // 13/12: så länge får den gamla fältbilden ligga kvar medan den nya avkodas
+// tar bort den gamla fältbilden (#kProbGammal) när de nya bilderna är avkodade - då syns ingen tom ruta emellan
+function gammalBort(urls) {
+  const h = $("kProbGammal"); if (!h || !h.firstChild) return;
+  const bort = () => requestAnimationFrame(() => { h.textContent = ""; });
+  if (!urls.length) { h.textContent = ""; return; }
+  Promise.all(urls.map(u => { const im = new Image(); im.src = u; return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); })).then(bort, bort);
+}
 function skarpaRutor(cv) {
   const f = Math.max(1, Math.min(8, Math.floor(2400 / Math.max(cv.width, cv.height)))); if (f === 1) return cv.toDataURL();
   const c2 = document.createElement("canvas"); c2.width = cv.width * f; c2.height = cv.height * f;
@@ -1596,7 +1604,16 @@ async function probVisa() {
   if (typeof favOvrPa === "function" && favOvrPa()) { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; favOvrTid(); return; }   // 10/12 kväll: Övriga fält
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== (P.meteoV || $("pParam").value) || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
-  const rensa = () => { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; };
+  // 13/12 (Jakob: första gången ett tidssteg visas blinkar kartan till): lagret tömdes och den nya bilden lades in
+  // direkt - men en bild webbläsaren aldrig sett avkodas först efter någon bildruta, och under tiden var lagret tomt.
+  // Nu flyttas det gamla till #kProbGammal (under det nya) och tas bort först när den nya bilden är avkodad
+  // (gammalBort nedan), senast efter GAMMAL_MAX_MS.
+  const rensa = () => {
+    let h = $("kProbGammal"); if (!h) { h = el("g", { id: "kProbGammal", style: "pointer-events:none" }); g.parentNode.insertBefore(h, g); }
+    if (g.firstChild && !h.firstChild) while (g.firstChild) h.appendChild(g.firstChild); else g.textContent = "";   // väntar redan en gammal bild behålls den (den är avkodad)
+    clearTimeout(P.gammalTim); P.gammalTim = setTimeout(() => { h.textContent = ""; }, GAMMAL_MAX_MS);
+    P.varden = null; $("pSam").textContent = ""; };
+  const nyaBilder = [];
   if (lage !== "p" || !P.dtg) { rensa(); if (lage === "p") svAuto(); return; }
   if (typeof komboAktiv === "function" && komboAktiv()) return komboVisa(g, rensa);   // 21/11: kombinerad sannolikhet
   const v = $("pParam").value, pa = PPARAM[v], { a, b, fran, lista, dt } = periodTimmar();
@@ -1693,8 +1710,9 @@ async function probVisa() {
       cp.appendChild(el("path", { d: dd, "clip-rule": "nonzero" }));
       g.appendChild(cp); bild.setAttribute("clip-path", "url(#" + id + ")");
     }
-    g.appendChild(bild);
+    g.appendChild(bild); nyaBilder.push(bild.getAttribute("href"));
   }
+  gammalBort(ritade ? nyaBilder : []);   // 13/12: gamla bilden bort när den nya är avkodad (inget ritat -> bort direkt)
   if (vis.length && !ritade) {
     // extremvardet i nagon medlem (hela perioden) - visar hur langt fran troskeln faltet ligger
     let ext = null; const lag = pa.villkor === "<";
