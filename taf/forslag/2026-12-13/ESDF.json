@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-13",
+ "utfardad": "130500Z",
+ "korning": "20261213T00Z",
+ "taf": "TAF ESDF 130500Z 1306/1315 32006KT CAVOK BECMG 1309/1311 01005KT PROB30 TEMPO 1309/1315 9999 BKN012",
+ "motivering": "Ensemblen är helt enig om ett molnfritt lågskikt över Kallinge hela dagen: noll procents sannolikhet för bas under 3000 ft och sikt under 5000 m, även i grannrutorna, och ingen nederbörd. Observationerna stämmer: ESDF har rapporterat NCD/CAVOK hela natten, och SMHI-stationerna samt VViS i Blekinge visar god sikt och klart. Modellen underskattar dock vinden något – den ger 2–4 kt medan METAR visar 310–320/6–7 kt – så jag har lagt grundläget på 32006KT och låter vinden vrida mot nord och avta något under förmiddagen enligt ensemblens vridning. Satellitbilden visar ett stratocumulusfält över Småland och Kalmarsund (Kalmar OVC015) strax norr om Blekinge, och med nordlig vind kan kanten glida söderut, därav en PROB30 TEMPO för BKN012 under dagen. Basen 1200 ft hamnar i samma AMD-intervall (1000–1499 ft) som de lägsta basvärden jag räknar med om molnen når fram; moln över 1500 ft kräver ingen ändring mot CAVOK. Största osäkerheten är just om stratocumulusfältet från norr når kusten."
+}
