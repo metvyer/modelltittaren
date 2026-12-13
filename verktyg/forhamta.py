@@ -1529,10 +1529,19 @@ def main():
     shutil.rmtree(GITTER_UT, ignore_errors=True); os.makedirs(gny, exist_ok=True)
     nya = 0
 
+    # 13/12 (Jakob "Kor 1"): medan den nya korningens gitter hamtas och laddas upp far sidan anvanda FORRA korningens
+    # gitter (filerna ligger kvar i R2 thg/<dtg>/ - gitter_till_r2.sh sparar tva korningar). "gitterForra" foljer med
+    # i indexet tills gitter_till_r2.sh satter gitterUte for den nya korningen.
+    if samma: forra_g = gammal.get("gitterForra")
+    elif gammal.get("gitterUte") and gammal.get("gitter") and gammal.get("dtg"):
+        forra_g = {"dtg": gammal["dtg"], "nt": gammal.get("nt"), "tq": bool(gammal.get("gitterTq")), "gitter": gammal["gitter"]}
+    else: forra_g = gammal.get("gitterForra")   # forra korningens gitter kom aldrig upp - den fore ligger kvar
+
     def spara_idx():
         idx = {"dtg": dtg, "nt": nt, "klar": True, "topp": TOPP_FL, "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
                "punkter": punkter, "tq": False, "gitter": gitter, "gitterTq": False, "gitterKlara": sorted(klara), "gitterUte": bool(samma and gammal.get("gitterUte")),
                "gitterTqG": [x for x in (gammal.get("gitterTqG", []) if samma else []) if x in klara]}
+        if forra_g and not idx["gitterUte"]: idx["gitterForra"] = forra_g
         with open(idxfil, "w", encoding="utf-8") as f:
             json.dump(idx, f, ensure_ascii=False, indent=1)
 

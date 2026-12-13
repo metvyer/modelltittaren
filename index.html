@@ -1991,6 +1991,10 @@ async function forhamtatIndex() {
   let idx = null;
   try { const r = await fetch("forhamtat/th/index.json", { cache: "no-store" }); if (r.ok) idx = await r.json(); } catch (e) {}
   if (idx && idx.gitterUte === false) idx.gitter = [];   // 11/12 kväll: gitterfilerna ligger inte i R2 än (laddas upp efter varv 2)
+  // 13/12 (Jakob "Kör 1"): medan nya körningens gitter hämtas och laddas upp (upp till en halvtimme efter varje
+  // 3-timmarskörning) fanns bara de 12 flygplatserna. Nu ligger FÖRRA körningens gitter kvar som valbart under den
+  // tiden: idx.forra = { dtg, nt, tq, gitter } (förhämtningen skriver gitterForra, filerna ligger kvar i R2 thg/<dtg>/).
+  if (idx) idx.forra = idx.gitterUte === false && idx.gitterForra && idx.gitterForra.dtg && (idx.gitterForra.gitter || []).length && Date.now() > FORRA_AV ? idx.gitterForra : null;
   FORH = { t: Date.now(), idx }; return idx;
 }
 // 11/12 (Jakob "Kör"): GITTER - förhämtningen hämtar hela gitter genom flygplatsparen (ca 650 punkter, idx.gitter =
@@ -2001,6 +2005,7 @@ async function forhamtatIndex() {
 let GITTER_MAX = ["8", "4", "0"].includes(lasa("mt:gitterMax")) ? +lasa("mt:gitterMax") : 8;
 const GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
 let THEX = null;   // {lat, lon}: nästa hämtning ska inte flyttas till gittret
+let FORRA_AV = 0;  // 13/12: tid (ms) till vilken förra körningens gitter inte används (en fil saknades i R2)
 let GFLYTT = null; // 12/12: senaste flytten {lat, lon, lat0, lon0, ...} - linjen i kartan ritas bara när vald plats är den som flyttades
 function gitterHar(idx, iy, ix) {
   if (!idx || !idx.gitter) return false;
@@ -2011,16 +2016,19 @@ function gitterNarmast(idx, r) {
   let bast = null, bd = Infinity;
   if (idx && !idx._alla) {   // 11/12: flygplatserna (idx.punkter) räknas också - klick nära ESCM ger ESCM:s data
     idx._alla = ((idx.gitter) || []).slice();
+    if (idx.forra) for (const g of idx.forra.gitter) idx._alla.push([g[0], g[1], g[2], g[3], 1]);   // 13/12: förra körningens gitter (femte värdet = 1)
     for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon]); }
   }
   for (const g of (idx && idx._alla) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
-  return bast && GITTER_MAX > 0 && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5 } : null;
+  return bast && GITTER_MAX > 0 && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
 function gitterVisa(g) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
   GFLYTT = g || null;
   dd.hidden = dt.hidden = !g; dd.textContent = ""; if (!g) return;
   dd.append("Visar närmaste förhämtade punkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
+  if (g.forra) { const f = document.createElement("b"); f.style.color = "var(--red)";   // 13/12
+    f.textContent = "OBS: från FÖRRA körningen (" + kortDtg(g.forraDtg) + ") – nya körningens gitterpunkter laddas upp och kommer strax. "; dd.append(f); }
   const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
   b.title = "Hämtar platsen du valde från met.no (tar längre tid)."; b.addEventListener("click", () => { THEX = { lat: g.lat0, lon: g.lon0 }; hamtaAllt(); });
   dd.append(b);
@@ -2036,12 +2044,15 @@ function gitterVisa(g) {
     dd.append(s);
   });
 }
-async function hamtaForhamtat() {
-  const idx = await forhamtatIndex(); if (!idx || idx.dtg !== M.dtg || !idx.punkter) return false;
-  const fil = idx.punkter[M.iy + ":" + M.ix], gitt = !fil && gitterHar(idx, M.iy, M.ix); if (!fil && !gitt) return false;
+async function hamtaForhamtat(forra) {
+  const idx = await forhamtatIndex(); if (!idx || !idx.punkter) return false;
+  // 13/12: forra = punkten ska tas ur förra körningens gitter (idx.forra, M.dtg är då förra körningen)
+  const fr = forra && idx.forra && idx.forra.dtg === M.dtg && idx.forra.gitter.some(g => g[0] === M.iy && g[1] === M.ix) ? idx.forra : null;
+  if (!fr && idx.dtg !== M.dtg) return false;
+  const fil = fr ? null : idx.punkter[M.iy + ":" + M.ix], gitt = !!fr || (!fil && gitterHar(idx, M.iy, M.ix)); if (!fil && !gitt) return false;
   try {
     status(gitt ? "Hämtar förberäknad gitterpunkt (R2) …" : "Hämtar förberäknad data (GitHub) …");
-    const r = await fetch(gitt ? GITTER_URL + idx.dtg + "/" + M.iy + "_" + M.ix + ".json" : "forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) return false;
+    const r = await fetch(gitt ? GITTER_URL + (fr ? fr.dtg : idx.dtg) + "/" + M.iy + "_" + M.ix + ".json" : "forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) return false;
     const d = await r.json(), m = M, k = nyckel(); if (!d.static || !d.bitar) return false;
     if (d.bitar.some(x => String(x[2]).startsWith("T"))) lagra(k + "tq", "1");
     // NYTT 19/11 em: punkten finns redan (moln hamtade forut) -> lagg bara till T + q, rör inte resten
@@ -3465,7 +3476,10 @@ async function hamtaAllt() {
       if (idx && idx.dtg === dtg && idx.gitter && !(idx.punkter && idx.punkter[nk]) && !gitterHar(idx, r.iy, r.ix) && !lasa("mt:" + dtg + ":" + nk + ":har")
           && !(REGP.dtg === dtg && REGP.set.has(nk))) {
         gFlytt = gitterNarmast(idx, r);
+        if (gFlytt && gFlytt.forra && !(thSenaste && idx.forra)) gFlytt = null;   // 13/12: förra körningens gitter bara när "senaste" är vald
         if (gFlytt) { r.iy = gFlytt.iy; r.ix = gFlytt.ix; gFlytt.lat0 = lat; gFlytt.lon0 = lon; }
+        // 13/12: punkten finns bara i FÖRRA körningens gitter -> hela hämtningen gäller den körningen (tydligt märkt i raden "Punkt")
+        if (gFlytt && gFlytt.forra) { gFlytt.forraDtg = idx.forra.dtg; dtg = idx.forra.dtg; nt = idx.forra.nt; thDtg = dtg; }
       }
     }
     if (!M || M.dtg !== dtg || M.iy !== r.iy || M.ix !== r.ix || M.nt !== nt) {
@@ -3473,7 +3487,9 @@ async function hamtaAllt() {
       if (SKL.tid !== null) skewLaddar(SKL.tid); else if (M && M.stat && skewT !== null && !$("skewRuta").hidden) skewLaddar(M.tid[skewT] * 1000);
       M = nyModell(dtg, nt, r.iy, r.ix); await laddaCache(); }
     let franGH = false; const hadeLokalt = !!M.stat;
-    if (!M.stat) franGH = await hamtaForhamtat();
+    if (!M.stat) franGH = await hamtaForhamtat(!!(gFlytt && gFlytt.forra));
+    // 13/12: förra körningens fil fanns inte (längre) i R2 -> gör om med exakt punkt i nya körningen, och låt bli förra gittret en stund
+    if (gFlytt && gFlytt.forra && !M.stat) { FORRA_AV = Date.now() + 10 * 60e3; FORH = null; THEX = { lat, lon }; throw new Error("forra-saknas"); }
     if (franGH) thData = true;
     else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.dtg === M.dtg && (idx.punkter[M.iy + ":" + M.ix] ? idx.tq : idx.gitterTq && gitterHar(idx, M.iy, M.ix))) await hamtaForhamtat(); }   // T + q har kommit sedan sist
     thOppning(r, dtg, hadeLokalt, franGH);   // 23/11: statistik - varifran tid-hojd-datat kom
@@ -3558,6 +3574,7 @@ async function hamtaAllt() {
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
+    if (e.message === "forra-saknas" && !stoppad) { status("Förra körningens gitterpunkt finns inte kvar – hämtar exakt punkt …"); setTimeout(hamtaAllt, 0); } else
     // 13/12: thredds svarar inte alls -> ingen reservkörning (den finns inte heller att hämta); det förhämtade som kom visas
     if (THL.nere && !koad && !stoppad && e.message !== "stoppad") {
       if (M && M.stat) status("Visar det förhämtade för punkten. Resten kan inte hämtas nu – thredds.met.no svarar inte (se raden överst).", "");
@@ -3927,7 +3944,7 @@ function hovGitter(e) {
   const n = gitterNarmast(idx, r); if (!n) return;
   const b = tillKarta(n.lat, n.lon);
   g.appendChild(el("line", { x1: p.x, y1: p.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3", "vector-effect": "non-scaling-stroke" }));
-  ring(b.x, b.y, "förhämtad, " + n.km.toFixed(0) + " km");
+  ring(b.x, b.y, (n.forra && idx.forra ? "förhämtad (förra körningen " + idx.forra.dtg.slice(9, 12) + "), " : "förhämtad, ") + n.km.toFixed(0) + " km");
 }
 function ritaMarkorer() {
   if (typeof ledMarkor === "function") ledMarkor();   // 24/11: Ledskikt-punkten (fast skarmstorlek)
@@ -4016,11 +4033,13 @@ function ritaMarkorer() {
     ring(m, k); g.appendChild(m); }
   // 11/12: gitterpunkterna (förhämtade, R2) som små gröna prickar när Förhämtat är på
   const fidx = FORH && FORH.idx;
-  if (forhNu && fidx && fidx.dtg === dtg && fidx.gitter) for (const gp of fidx.gitter) {
+  // 13/12: medan nya körningens gitter laddas upp visas förra körningens (fidx.forra)
+  const gLista = fidx && fidx.forra ? fidx.forra.gitter : fidx && fidx.dtg === dtg ? fidx.gitter : null, gDtg = fidx && fidx.forra ? fidx.forra.dtg + " (förra körningen)" : dtg, gTq = fidx && (fidx.forra ? fidx.forra.tq : fidx.gitterTq);
+  if (forhNu && gLista) for (const gp of gLista) {
     const k = gp[0] + ":" + gp[1]; if (ritade.has(k) || snabb.has(k)) continue;
     const kk = tillKarta(gp[2], gp[3]); if (kk.x < vb.x || kk.x > vb.x + vb.w || kk.y < vb.y || kk.y > vb.y + vb.h) continue;
     const m = el("g", { class: "mk", "data-id": "g" + k, transform: "translate(" + kk.x + "," + kk.y + ") scale(" + s + ")" });
-    m.dataset.tips = "Förhämtad gitterpunkt " + gp[2].toFixed(2) + "N " + gp[3].toFixed(2) + "E\n" + dtg + (fidx.gitterTq ? ", med temperatur" : "");
+    m.dataset.tips = "Förhämtad gitterpunkt " + gp[2].toFixed(2) + "N " + gp[3].toFixed(2) + "E\n" + gDtg + (gTq ? ", med temperatur" : "");
     m.appendChild(el("circle", { r: 6, style: "fill:transparent" })); m.appendChild(el("circle", { r: 1.9, style: "fill:var(--mkhamt);opacity:.85" }));
     g.appendChild(m);
   }
@@ -4198,7 +4217,7 @@ function kartKlick(e, mal) {
     if (id[0] === "p") { sel.value = id.slice(1); sattPunkt(); }
     else if (id[0] === "f") { const f = FLYG[+id.slice(1)]; if (!f) return; const pi = PUNKTER.findIndex(q => q[1] === f[0]);   // 11/12: standardorterna är vanliga prickar nu
       if (pi >= 0) { sel.value = String(pi); sattPunkt(); } else { $("lat").value = f[2]; $("lon").value = f[3]; sel.value = "egen"; } }
-    else if (id[0] === "g") { const [iy, ix] = id.slice(1).split(":").map(Number), gp = ((FORH && FORH.idx && FORH.idx.gitter) || []).find(q => q[0] === iy && q[1] === ix);   // 11/12: gitterpunkt
+    else if (id[0] === "g") { const [iy, ix] = id.slice(1).split(":").map(Number), gp = ((FORH && FORH.idx && (FORH.idx.forra ? FORH.idx.forra.gitter : FORH.idx.gitter)) || []).find(q => q[0] === iy && q[1] === ix);   // 11/12: gitterpunkt
       const ll = gp ? { lat: gp[2], lon: gp[3] } : franRuta(ix, iy); $("lat").value = (+ll.lat).toFixed(4); $("lon").value = (+ll.lon).toFixed(4); sel.value = "egen"; }
     else if (id[0] === "r") { const [iy, ix] = id.slice(1).split(":").map(Number), ll = franRuta(ix, iy); $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4); sel.value = "egen"; }
     else { const p = egna()[+id.slice(1)]; if (!p) return; $("lat").value = p[0]; $("lon").value = p[1]; sel.value = "egen"; }
