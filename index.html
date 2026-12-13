@@ -453,6 +453,7 @@ body.bris #kartLadd { display: none; }
 .mattext { pointer-events: none; }
 .karttid { position: absolute; top: 8px; left: 8px; z-index: 2; pointer-events: none; background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font-size: 15px; font-weight: 700; color: var(--fg); box-shadow: 0 1px 4px rgba(0,0,0,.15); max-width: calc(100% - 16px); }
 .karttid small { display: block; font-size: 13.5px; font-weight: 600; color: var(--fg); margin-top: 1px; }   /* 22/11: parametern storre */
+#vyKlim [hidden] { display: none !important; } #klStationRad:not(:has(> :not([hidden]))) { display: none; } .klSteg { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 14px; } .klSteg:first-child { margin-top: 0; } .klNr { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent, #1d4ed8); color: #fff; font-size: 12.5px; font-weight: 700; flex: none; }
 .klEnMod { font-size: 11.5px; font-weight: 700; color: #c2410c; cursor: help; } .klSilh { font-size: 11.5px; color: var(--dim, #64748b); font-weight: 600; cursor: help; } .karttid .klRepKnapp { pointer-events: auto; font: inherit; font-size: 12.5px; font-weight: 700; margin-left: 4px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--panel); color: var(--fg); cursor: pointer; } .karttid:empty { display: none; } .tfKort { border: 1px solid var(--line); border-radius: 6px; margin: 6px 0; padding: 4px 8px; } .tfHuvud { display: flex; gap: 6px; align-items: baseline; cursor: pointer; } .tfPoang { margin-left: auto; color: #fff; font-weight: 700; border-radius: 4px; padding: 0 6px; font-size: 12px; } .tfTaf { white-space: pre-wrap; font-size: 12.5px; margin: 3px 0; } .tfRub { font-weight: 700; margin-top: 6px; font-size: 12.5px; } .tfText { font-size: 12.5px; line-height: 1.4; } .klStapel { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; position: relative; } .klStapel i { position: absolute; top: 0; bottom: 0; width: 30%; background: var(--acc, #1f6feb); border-radius: 3px; animation: klGlid 1.2s ease-in-out infinite; } @keyframes klGlid { from { left: -30%; } to { left: 100%; } } .klPuls { animation: klPuls 0.5s ease-in-out 3; } @keyframes klPuls { 50% { box-shadow: 0 0 0 4px rgba(220,38,38,.55); } } table.obvstat { border-collapse: collapse; font-size: 12px; width: 100%; margin-top: 6px; } table.obvstat caption { text-align: left; font-weight: 700; padding-bottom: 3px; } table.obvstat th, table.obvstat td { padding: 2px 5px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; } table.obvstat th { white-space: nowrap; } table.obvstat td.lank { cursor: pointer; text-decoration: underline dotted; } body:not(.obsv) .baraObv { display: none !important; } body:not(.m0) .baraM0 { display: none !important; }
 .tidsetiketter span.tim { color: color-mix(in srgb, var(--dim) 70%, transparent); font-size: 10px; }
 .tidslinje span.dygn { border-left: 2px solid var(--fg); }
@@ -1142,35 +1143,42 @@ pre.taf[hidden] { display: none; }
   <p class="karttips">Uppskattning: solljus ur tabell mot solhöjd (3,4 lx vid −6°, ca 0,008 lx vid −12°), månljus 0,3 lx för fullmåne i zenit skalat med fas, avstånd, höjd och luftmassa, natthimmel 0,002 lx (klart) – 0,0001 lx (mulet). Moln: dämpning efter molnmängd, mer för låga moln; spridda moln (SCT) ger ungefär som klart men ojämnt. Sol och måne: Astronomy Engine (MIT). Moln och snö: MEPS, MET Norway (CC BY 4.0).</p>
 </div>
 <div id="vyKlim" hidden>
-  <p class="karttips" style="margin-top:0">Statistik ur SMHI:s stationsobservationer, hela historiken. Välj station i listan eller klicka på kartan (grön = finns i arkivet, grå = kan hämtas). Ställ in årstid och villkor och tryck Räkna.</p>
+  <div class="klSteg"><span class="klNr">1</span><b>Vad vill du göra?</b></div>
+  <div class="pkontroller" role="group" aria-label="Läge"><button class="sek" id="klLageFraga" aria-pressed="true" title="Villkor (vind, riktning, T − Td, årstid …) och fördelningen för en storhet, t.ex. lägsta molnbas">Fördelning</button><button class="sek" id="klLageTaf" aria-pressed="false" title="Klistra in en TAF och se hur vanligt varje grupp är vid den årstiden och vinden">TAF-koll</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button></div>
+  <p class="karttips" id="klLageText" style="margin:2px 0 4px"></p>
+  <div class="klSteg"><span class="klNr">2</span><b><span id="klSteg2Text">Station</span></b></div>
   <div class="pkontroller"><span class="karttips">Källa:</span><button class="sek liten" id="klKallaSmhi" aria-pressed="true" title="SMHI:s stationsobservationer (synop/automat) – hela historiken, oftast från 1940–60-talet">SMHI-station</button><button class="sek liten" id="klKallaMetar" aria-pressed="false" title="METAR från flygplatsen – historik från Iowa Environmental Mesonet (Iowa State University), oftast från 1970-talet. Molntak BKN/OVC/VV och QNH som i METAR.">METAR (Iowa)</button>
     <span id="klIcaoRad" hidden><input id="klIcao" class="koord" placeholder="ICAO" maxlength="4" style="width:4.5em;text-transform:uppercase"><button class="sek liten" id="klIcaoOk">Välj</button></span></div>
-  <div class="pkontroller"><div class="falt"><label for="klStation">Station</label><select id="klStation" style="max-width:22em"></select></div><button class="sek liten" id="klBestall" hidden title="GitHub hämtar stationens hela historik från SMHI till arkivet (1–3 min). Sparas sedan för alla.">Hämta till arkivet</button></div>
+  <div class="pkontroller" id="klStationRad"><div class="falt" id="klStationFalt"><label for="klStation">Station</label><select id="klStation" style="max-width:22em"></select></div><button class="sek liten" id="klBestall" hidden title="GitHub hämtar stationens hela historik från SMHI till arkivet (1–3 min). Sparas sedan för alla.">Hämta till arkivet</button></div>
   <p class="karttips" id="klStInfo" style="margin:2px 0">–</p>
+  <details id="klStDet" hidden style="font-size:12px;margin:0 0 4px"><summary>Vilka mätningar finns och från när</summary><span id="klStDetTxt" class="karttips"></span></details>
   <div id="klForlopp" hidden style="margin:4px 0"><div class="klStapel"><i></i></div><span id="klForloppText" class="karttips"></span></div>
-  <div class="pkontroller" role="group" aria-label="Läge"><span class="karttips">Läge:</span><button class="sek" id="klLageFraga" aria-pressed="true" title="Fritt: villkor och fördelning för en storhet">Fråga</button><button class="sek" id="klLagePlus" aria-pressed="false" title="Som Fråga, men varje villkor kan gälla en annan station och/eller timmar tidigare (t.ex. vinden på Örskär, eller dimma i Västerås 3 h innan)">Fråga+</button><button class="sek" id="klLageTaf" aria-pressed="false" title="Klistra in en TAF och se hur vanligt varje grupp är vid den årstiden och vinden">TAF-koll</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button></div>
+  <div class="klSteg"><span class="klNr">3</span><b>Årstid och år</b></div>
   <div class="pkontroller">
-    <div class="falt"><label for="klDatum">Datum (mitt)</label><input id="klDatum" type="date"></div>
+    <div class="falt" id="klDatumFalt"><label for="klDatum">Datum (mitt)</label><input id="klDatum" type="date"></div>
     <div class="falt"><label for="klDagar">± dygn</label><input id="klDagar" class="koord" inputmode="numeric" style="width:4em"></div>
     <div class="falt" id="klTimRad"><label>Timmar UTC</label><div class="rad"><input id="klH0" class="koord" inputmode="numeric" style="width:3em">–<input id="klH1" class="koord" inputmode="numeric" style="width:3em"></div></div>
     <div class="falt"><label>År (tomt = alla)</label><div class="rad"><input id="klAr0" class="koord" inputmode="numeric" style="width:4.5em">–<input id="klAr1" class="koord" inputmode="numeric" style="width:4.5em"></div></div>
   </div>
+  <div id="klTafSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>TAF</b></div></div>
   <div id="klTafDel" hidden>
     <div class="falt"><label for="klTafText">TAF</label><textarea id="klTafText" rows="4" style="width:100%;font-family:monospace;font-size:12.5px" placeholder="TAF ESCF 120500Z 1206/1215 18020KT 9999 BKN004 TEMPO 1206/1209 2000 -SN BKN002 ..."></textarea></div>
     <div class="pkontroller"><div class="falt"><label for="klTafManad">Månad (TAF:en har bara dag)</label><select id="klTafManad"></select></div><div class="falt"><label for="klTafMoln">Molnbas mot</label><select id="klTafMoln"><option value="tak">Molntak (BKN/OVC/VV)</option><option value="bas">Lägsta molnbas (alla mängder)</option></select></div><button id="klTafKolla">Kolla TAF</button></div>
     <p class="karttips" style="margin:2px 0">Flygplatsen kopplas till närmaste SMHI-station (med Källa = METAR används flygplatsens METAR-arkiv). Årstiden = TAF:ens datum ± dygn ovan. Varje grupp kollas för sina timmar och sin vind (± 30°, ± 5 kt).</p>
   </div>
+  <div id="klForloppSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>Villkor och utfall</b></div></div>
   <div id="klForloppDel" hidden>
     <div class="pkontroller"><span><b>Villkor</b> kl</span><input id="klFT1" class="koord" inputmode="numeric" style="width:3em"><span>Z:</span><select id="klF1s"></select><select id="klF1op"><option value=">=">minst</option><option value="<=">högst</option></select><input id="klF1v" class="koord" inputmode="decimal" style="width:5em"></div>
     <div class="pkontroller"><span><b>Utfall</b> före kl</span><input id="klFT2" class="koord" inputmode="numeric" style="width:3em"><span>Z:</span><select id="klF2s"></select><select id="klF2op"><option value=">=">minst</option><option value="<=">högst</option></select><input id="klF2v" class="koord" inputmode="decimal" style="width:5em"><button id="klForloppKnapp">Räkna</button></div>
     <p class="karttips" style="margin:2px 0">Exempel: sikt högst 1000 m kl 06Z → sikt minst 3000 m före 09Z = hur ofta morgondimman lättar före 09Z, och när. Årstid och år som ovan.</p>
   </div>
   <div id="klFragaDel">
-  <div style="margin-top:6px"><b>Villkor</b> <span id="klVillkorText">(alla ska gälla samma timme)</span></div>
+  <div class="klSteg"><span class="klNr">4</span><b>Villkor <span id="klVillkorText" style="font-weight:400">(alla ska gälla samma timme)</span></b></div>
+  <div class="pkontroller"><button class="sek liten" id="klNu" title="Sätt vind (± 4 kt), riktning (± 30°), T − Td (± 1 °C), dagens datum och timmar runt nu från stationens senaste observation">Fyll från senaste observationen</button><button class="sek liten" id="klLagg">+ villkor</button><button class="sek liten" id="klLagePlus" aria-pressed="false" title="Varje villkor kan gälla en annan station och/eller timmar tidigare (t.ex. vinden på Örskär, eller dimma i Västerås 3 h innan)">Flera stationer/tider</button></div>
   <div id="klVillkor"></div>
-  <div class="pkontroller" style="margin-top:4px"><span><b>Tryckstationer</b> (3–8 runt stationen, för geostrofisk vind/gradient):</span><span id="klGradNamn" class="karttips"></span>
+  <div class="pkontroller" id="klGradRad" hidden style="margin-top:4px"><span><b>Tryckstationer</b> (3–8 runt stationen, för geostrofisk vind/gradient):</span><span id="klGradNamn" class="karttips"></span>
     <button class="sek liten" id="klGradAuto" title="En aktiv SMHI-tryckstation per 60°-sektor runt stationen (högst 6), 40–250 km bort, helst med lång serie">Välj automatiskt</button><button class="sek liten" id="klGradValj" aria-pressed="false" title="Klicka på 3–8 tryckstationer på kartan (klick igen = ta bort)">Välj på kartan</button><button class="sek liten" id="klGradHamta" hidden>Hämta tryckstationerna</button></div>
-  <div class="pkontroller"><button class="sek liten" id="klLagg">+ villkor</button><button class="sek liten" id="klNu" title="Sätt vind (± 4 kt), riktning (± 30°), T − Td (± 1 °C), dagens datum och timmar runt nu från stationens senaste observation">Fyll från senaste observationen</button></div>
+  <div class="klSteg"><span class="klNr">5</span><b>Titta på</b></div>
   <div class="pkontroller" style="margin-top:6px"><div class="falt"><label for="klMal">Titta på</label><select id="klMal"></select></div>
     <div class="falt"><label>Tröskel</label><div class="rad"><select id="klMalOp"><option value="<">under</option><option value=">=">minst</option></select><input id="klMalV" class="koord" inputmode="decimal" style="width:5em"><span id="klMalEnh" class="enhet"></span></div></div>
     <button id="klRakna">Räkna</button></div>
@@ -4359,7 +4367,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261213-1915"></script>
+<script src="sannolikhet.js?v=20261213-1945"></script>
 <script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>

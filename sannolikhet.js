@@ -2695,7 +2695,7 @@ function favUtInre() {
 // anropas modulens ...Lage(nytt) som bytLage annars gör. Versionerna (?v=) byts HÄR, inte i index.html.
 const LATA = {
   fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261211-2300"] },
-  klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261213-1915"] },
+  klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261213-1945"] },
   tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261205-2310"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
   brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }

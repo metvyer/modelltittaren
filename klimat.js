@@ -95,13 +95,14 @@ function klTips(e) { const s = klNarmast(e, 12); if (!s) { $("kTips").hidden = t
 
 // ---------------- en station: meta + serier (bara de som behovs) ----------------
 async function klValjStation() {
-  KL.meta = null; KL.serie = {}; $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = ""; klRitaKarta();
+  KL.meta = null; KL.serie = {}; if ($("klStDet")) $("klStDet").hidden = true; $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = ""; klRitaKarta();
   const a = klIArkiv(KL.st); $("klBestall").hidden = !!a;
   if (!a) { const s = KL.smhi.find(x => x.id === KL.st); klStatus((KL.kalla === "metar" ? KL.st + " (METAR)" : s ? s.namn : "Stationen") + " finns inte i arkivet än. Tryck \"Hämta till arkivet\" – GitHub hämtar hela historiken från " + (KL.kalla === "metar" ? "Iowa Environmental Mesonet (kan ta 3–5 min)" : "SMHI (1–3 min)") + ", sedan sparas den för alla."); return; }
   try { const r = await fetch(KL_URL + "/r2/klimat/" + KL.st + "/meta.json"); KL.meta = await r.json(); } catch (e) { klStatus("Kunde inte läsa arkivet (" + e.message + ")."); return; }
   const m = KL.meta; m.steg = m.steg || 60; const ar0 = new Date(m.t0).getUTCFullYear(), ar1 = new Date(m.t0 + (m.n - 1) * m.steg * 60e3).getUTCFullYear();
   const pn = { 1: "T", 39: "Td", 3: "vindriktning", 4: "vind", 21: "by", 12: "sikt", 13: "väder", 16: "molnmängd", 36: "molnbas", 28: "molnlager", 9: m.kalla === "metar" ? "QNH" : "tryck", 7: "nederbörd", 900: "molntak" };
-  klStatus(klNamn(m.id, m.namn) + " · " + ar0 + "–" + ar1 + " · " + Object.entries(m.par).filter(([k]) => pn[k]).map(([k, x]) => pn[k] + " från " + new Date(x.fran).getUTCFullYear()).join(", ") + " · byggd " + (m.byggd || "").slice(0, 10));
+  klStatus(klNamn(m.id, m.namn) + " · " + ar0 + "–" + ar1);   // 13/12: listan över mätningar ligger i den utfällbara raden under
+  if ($("klStDet")) { $("klStDetTxt").textContent = " " + Object.entries(m.par).filter(([k]) => pn[k]).map(([k, x]) => pn[k] + " från " + new Date(x.fran).getUTCFullYear()).join(", ") + " · arkivet byggt " + (m.byggd || "").slice(0, 10); $("klStDet").hidden = false; }
   if (!$("klAr0").value) $("klAr0").placeholder = ar0; if (!$("klAr1").value) $("klAr1").placeholder = ar1;
 }
 const KL_ANDRA = {};   // andra stationers meta + serier (tryckgradienten)
@@ -149,9 +150,9 @@ function klVillkorRita() {
     const a = document.createElement("input"), b = document.createElement("input"), och = document.createElement("span"), bort = document.createElement("button");
     a.className = b.className = "koord"; a.style.width = b.style.width = "5em"; a.inputMode = b.inputMode = "decimal"; a.value = v.a; b.value = v.b ?? ""; och.textContent = "och"; b.hidden = och.hidden = v.op !== "mellan";
     bort.className = "sek liten"; bort.textContent = "✕"; bort.title = "Ta bort villkoret";
-    const upd = () => { v.s = s.value; v.op = op.value; v.a = a.value; v.b = b.value; b.hidden = och.hidden = v.op !== "mellan"; klSpara(); };
+    const upd = () => { v.s = s.value; v.op = op.value; v.a = a.value; v.b = b.value; b.hidden = och.hidden = v.op !== "mellan"; klSpara(); klGradSyn(); };
     s.addEventListener("change", upd); op.addEventListener("change", upd); a.addEventListener("input", upd); b.addEventListener("input", upd);
-    bort.addEventListener("click", () => { KL.villkor.splice(k, 1); klSpara(); klVillkorRita(); });
+    bort.addEventListener("click", () => { KL.villkor.splice(k, 1); klSpara(); klVillkorRita(); klGradSyn(); });
     // 30/11 (Jakob): liten kompass som visar vald sektor (varifrån vinden kommer) för riktningsvillkor
     const kompass = document.createElementNS("http://www.w3.org/2000/svg", "svg"); kompass.setAttribute("viewBox", "-12 -12 24 24"); kompass.setAttribute("width", "30"); kompass.setAttribute("height", "30");
     kompass.style.verticalAlign = "middle"; kompass.style.flex = "none";
@@ -241,7 +242,10 @@ async function klGradAuto() {
   if (val.length >= 3) { KL.grad = val.map(q => q.s.id); klSpara(); } else klStatus("Hittade inte stationer runt om (minst 3 sektorer inom 250 km).");
   klGradRita(); klRitaKarta();
 }
+// 13/12: raden med tryckstationer visas bara när något i frågan använder geostrofisk vind/tryckgradient (eller man väljer på kartan)
+function klGradSyn() { const r = $("klGradRad"); if (r) r.hidden = !((KL_STOR[KL.mal] && KL_STOR[KL.mal].grad) || KL.villkor.some(v => KL_STOR[v.s] && KL_STOR[v.s].grad) || KL.valjGrad); }
 function klGradRita() {
+  klGradSyn();
   const n = $("klGradNamn"); if (!n) return;
   n.textContent = KL.grad.length ? KL.grad.map(id => { const s = KL.tryckSt.find(x => x.id === id); return (s ? s.namn : klNamn(id)) + (klIArkiv(id) ? "" : " (ej hämtad)"); }).join(" · ") : "inga valda";
   $("klGradHamta").hidden = !(KL.grad.length >= 3 && KL.grad.some(id => !klIArkiv(id)));
@@ -374,7 +378,7 @@ function klimLage(nytt) {
   fyll("klDagar", "dagar"); fyll("klH0", "h0"); fyll("klH1", "h1"); fyll("klAr0", "ar0"); fyll("klAr1", "ar1"); fyll("klMalV", "malV");
   const ms = $("klMal"); for (const [x, o] of Object.entries(KL_STOR)) if (x !== "dd" && x !== "gd") ms.add(new Option(o.n, x)); ms.value = KL.mal;
   const enh = () => { $("klMalEnh").textContent = KL_STOR[KL.mal].e; }; enh();
-  ms.addEventListener("change", () => { KL.mal = ms.value; const std = { bas: 500, vis: 1500, ff: 25, fx: 35, T: 0, Td: 0, spr: 1, N: 7, p: 1000, rr: 1 }; KL.malV = std[KL.mal] ?? 0; $("klMalV").value = KL.malV; KL.malOp = ["bas", "vis", "T", "spr", "p"].includes(KL.mal) ? "<" : ">="; $("klMalOp").value = KL.malOp; enh(); klSpara(); });
+  ms.addEventListener("change", () => { KL.mal = ms.value; klGradSyn(); const std = { bas: 500, vis: 1500, ff: 25, fx: 35, T: 0, Td: 0, spr: 1, N: 7, p: 1000, rr: 1 }; KL.malV = std[KL.mal] ?? 0; $("klMalV").value = KL.malV; KL.malOp = ["bas", "vis", "T", "spr", "p"].includes(KL.mal) ? "<" : ">="; $("klMalOp").value = KL.malOp; enh(); klSpara(); });
   $("klMalOp").value = KL.malOp; $("klMalOp").addEventListener("change", e => { KL.malOp = e.target.value; klSpara(); });
   $("klDatum").value = new Date().toISOString().slice(0, 10);
   $("klStation").addEventListener("change", e => { KL.st = e.target.value; klSpara(); klValjStation(); });
@@ -383,7 +387,7 @@ function klimLage(nytt) {
   $("klNu").addEventListener("click", klFranNu);
   klVillkorRita();
   // 30/11: källa SMHI-station / METAR (Iowa)
-  const kal = () => { $("klKallaSmhi").setAttribute("aria-pressed", String(KL.kalla === "smhi")); $("klKallaMetar").setAttribute("aria-pressed", String(KL.kalla === "metar")); $("klIcaoRad").hidden = KL.kalla !== "metar"; };
+  const kal = () => { $("klKallaSmhi").setAttribute("aria-pressed", String(KL.kalla === "smhi")); $("klKallaMetar").setAttribute("aria-pressed", String(KL.kalla === "metar")); $("klIcaoRad").hidden = KL.kalla !== "metar" || KL.lage === "taf"; };
   const bytKalla = k => { if (KL.kalla === k) return; KL.kalla = k; const a = klArkiv(k); KL.st = k === "metar" ? (a[0] ? a[0].id : "ESCM") : (klArkiv("smhi")[0] || { id: "97530" }).id; klSpara(); kal(); klStationLista(); klValjStation(); };
   $("klKallaSmhi").addEventListener("click", () => bytKalla("smhi")); $("klKallaMetar").addEventListener("click", () => bytKalla("metar")); kal();
   $("klIcaoOk").addEventListener("click", () => { const v = $("klIcao").value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(v)) { klStatus("Skriv en ICAO-kod med fyra bokstäver, t.ex. ESCM."); return; } KL.st = v; klSpara(); klStationLista(); klValjStation(); });
@@ -405,11 +409,21 @@ function klimLage(nytt) {
 // Läge "Förlopp": villkor kl T1 (t.ex. sikt < 1000 m kl 06Z) -> hur ofta och när utfallet inträffar före kl T2.
 // Båda räknar på samma årstid (datum ± dygn) och år som "Fråga". Villkorad klimatologi - en rimlighetskontroll, inte facit.
 const KL_DAG = 86400e3;
+const KL_LAGETEXT = {   // 13/12: en rad om vad läget gör och vad man fyller i
+  fraga: "Hur har en storhet (t.ex. lägsta molnbas) fördelat sig när villkoren var uppfyllda? Välj station i listan eller på kartan (grön = finns i arkivet, grå = kan hämtas), årstid, villkor och vad du vill titta på – tryck Räkna.",
+  taf: "Klistra in en TAF: för varje grupp visas hur vanligt vädret i gruppen har varit vid den årstiden och vinden. Stationen och dagen tas ur TAF:en – välj bara källa, hur brett kring datumet (± dygn) och månad.",
+  forlopp: "Ett villkor vid en tid och ett utfall senare samma dygn, t.ex. hur ofta och när morgondimman lättar. Välj station i listan eller på kartan, årstid och de två raderna – tryck Räkna." };
 function klLageVal(l) {
   KL.lage = l; lagra("mt:klimLage", l);
-  for (const [k, id, del] of [["fraga", "klLageFraga", "klFragaDel"], ["fragaplus", "klLagePlus", null], ["taf", "klLageTaf", "klTafDel"], ["forlopp", "klLageForlopp", "klForloppDel"]]) {
-    $(id).setAttribute("aria-pressed", String(l === k)); if (del) $(del).hidden = k === "fraga" ? !(l === "fraga" || l === "fragaplus") : l !== k; }
-  $("klTimRad").hidden = !(l === "fraga" || l === "fragaplus");
+  const frag = l === "fraga" || l === "fragaplus", taf = l === "taf", forl = l === "forlopp"; if (frag) { KL.plus = l === "fragaplus"; lagra("mt:klimPlus", KL.plus ? "1" : ""); }
+  $("klLageFraga").setAttribute("aria-pressed", String(frag)); $("klLagePlus").setAttribute("aria-pressed", String(l === "fragaplus")); $("klLageTaf").setAttribute("aria-pressed", String(taf)); $("klLageForlopp").setAttribute("aria-pressed", String(forl));
+  $("klFragaDel").hidden = !frag; $("klTafDel").hidden = $("klTafSteg").hidden = !taf; $("klForloppDel").hidden = $("klForloppSteg").hidden = !forl;
+  // TAF-koll tar stationen ur TAF:ens flygplatskod och dagen ur TAF:en - stationslistan och datumet styr inget där
+  $("klTimRad").hidden = !frag; $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = KL.kalla !== "metar" || taf;
+  $("klSteg2Text").textContent = taf ? "Källa (stationen tas ur TAF:en)" : "Station";
+  if (taf) { klStatus("Stationen väljs ur TAF:ens flygplatskod när du trycker Kolla TAF."); $("klStDet").hidden = true; }
+  else if (KL.meta) { const m = KL.meta, st = (m.steg || 60) * 60e3; klStatus(klNamn(m.id, m.namn) + " · " + new Date(m.t0).getUTCFullYear() + "–" + new Date(m.t0 + (m.n - 1) * st).getUTCFullYear()); $("klStDet").hidden = false; }
+  $("klLageText").textContent = KL_LAGETEXT[frag ? "fraga" : l] || "";
   const vt = $("klVillkorText"); if (vt) vt.textContent = l === "fragaplus" ? "(alla ska gälla – var och en på sin station och sin tid: samma timme som frågan, eller så många timmar tidigare som anges)" : "(alla ska gälla samma timme)";
   klVillkorRita();   // 30/11: Fråga+ visar station och tidsförskjutning per villkor
   $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
@@ -562,11 +576,12 @@ async function klForloppRakna() {
 }
 (function klTafInit() {
   if (!$("klLageFraga")) return;
-  $("klLageFraga").addEventListener("click", () => klLageVal("fraga")); $("klLagePlus").addEventListener("click", () => klLageVal("fragaplus")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));
+  $("klLageFraga").addEventListener("click", () => klLageVal(KL.plus ? "fragaplus" : "fraga")); $("klLagePlus").addEventListener("click", () => klLageVal(KL.plus ? "fraga" : "fragaplus")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));   // 13/12: Flera stationer/tider är en knapp inne i Fördelning
   const mn = $("klTafManad"); ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"].forEach((x, k) => mn.add(new Option(x, k))); mn.value = new Date().getUTCMonth();
   $("klTafKolla").addEventListener("click", () => klTafKoll().catch(e => klStatus("Fel: " + e.message)));
   for (const id of ["klF1s", "klF2s"]) { const s = $(id); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad) s.add(new Option(o.n + " (" + o.e + ")", x)); }
   $("klF1s").value = "vis"; $("klF1op").value = "<="; $("klF1v").value = 1000; $("klF2s").value = "vis"; $("klF2op").value = ">="; $("klF2v").value = 3000; $("klFT1").value = 6; $("klFT2").value = 9;
   $("klForloppKnapp").addEventListener("click", () => klForloppRakna().catch(e => klStatus("Fel: " + e.message)));
+  KL.plus = lasa("mt:klimPlus") === "1";
   klLageVal(lasa("mt:klimLage") || "fraga");
 })();
