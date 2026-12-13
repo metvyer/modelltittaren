@@ -990,7 +990,7 @@ async function svFas(o, sakn) {
   if ((idx.m0_saknas || []).includes(KV)) e.m0s = true; else if (e.m0s === undefined) e.m0s = false;   // 8/12: hämtad medan medlem 0 saknades?
   let antal = 0, kb = 0; const lad = [];
   for (const t of tider) {
-    status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");
+    if (!o.tyst) status("Hämtar den förhämtade översikten från GitHub: +" + t + " h …");   // 13/12: påfyllningen i bakgrunden rör inte statusraden
     // 3/12: förlängningen (+39..+60) ligger i egen upplösning (idx.lang.s, 10 km) - annan rutstorlek för de timmarna
     const lang = idx.lang && idx.lang.tider.includes(t), St = lang ? idx.lang.s : S; if (o.s % St && St % o.s) continue;   // 10 km-timmar i 5 km-vy: varje värde fyller 2x2 rutor
     const kt = o.s / St, NYt = Math.floor((idx.y1 - idx.y0) / St) + 1, NXt = Math.floor((idx.x1 - idx.x0) / St) + 1;
@@ -1093,7 +1093,65 @@ async function svAuto() {
         if (glapp.length || sena.length) { const l = document.createElement("a"); l.href = "#"; l.textContent = "Hämta i fliken Ensemble"; l.addEventListener("click", ev => { ev.preventDefault(); bytLage("p"); }); $("pStatus").appendChild(l); }
         else setTimeout(() => { svAutoSenast = ""; SVT = 0; svAuto(); }, 120e3); }
       else status(ut + ", inget från met.no." + (sakn.length ? " Det täcker inte allt – tryck Hämta fält för resten." : ""), ""); }
-  } catch (e) {} finally { svAutoPagar = false; if (svAutoIgen) { svAutoIgen = false; setTimeout(svAuto, 0); } }
+  } catch (e) {} finally { svAutoPagar = false; if (svAutoIgen) { svAutoIgen = false; setTimeout(svAuto, 0); } else fyllStart(); }
+}
+// ===================================================================
+//  13/12 (Jakob "Kör"): PÅFYLLNING I FAVORITER - när ett förhämtat fält visas hämtas parameterns ÖVRIGA förhämtade
+//  tidssteg i bakgrunden, närmast den visade timmen först, så att stegningen i tid går direkt. Allt kommer ur vårt
+//  eget lager (R2) - inget från met.no. Mätt 13/12 (45 tidssteg): byvind/sikt ca 60 MB, molnbas 36 MB,
+//  nederbörd/snöfall ca 115 MB var, vinterfälten 12-20 MB. Därför:
+//   - telefon (grov pekare, kort skärm) och "spara data": bara FYLL_MOBIL_H timmar åt varje håll
+//   - pausar när fliken inte syns (annars hämtas allt om för varje ny timkörning i en glömd flik)
+//   - avbryts när parameter, körning eller område byts (ny nyckel) och när man lämnar Favoriter
+//   - inte för kombinationer (Snödrev m.fl.) och inte medan medlem 0 saknas i filerna (då behövs thredds)
+//  Lagret i webbläsaren städas som förut (stadaLager, lagerTak), arbetsminnet har sitt tak (MINNE_MAX_MB).
+// ===================================================================
+const FYLL_SAMTIDIGT = 3;      // filer som hämtas samtidigt
+const FYLL_MOBIL_H = 3;        // telefon: timmar åt varje håll från den visade
+const FYLL_VANTA_MS = 700;     // ms efter att fältet visats innan påfyllningen börjar (låt kartan ritas klart först)
+const FYLL = { nr: 0, nyckel: "", alla: 0, klara: 0, pagar: false, mobil: false };
+const fyllMobil = () => { try { return (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600) || !!(navigator.connection && navigator.connection.saveData); } catch (e) { return false; } };
+function fyllRad() {
+  const e = $("favFyll"); if (!e) return;
+  if (!fav || !FYLL.alla) { e.hidden = true; return; }
+  e.hidden = false;
+  e.textContent = FYLL.pagar ? "Fyller på tidssteg i bakgrunden: " + FYLL.klara + " av " + FYLL.alla + (FYLL.mobil ? " (telefon: ±" + FYLL_MOBIL_H + " h)" : "") + " …"
+    : FYLL.klara >= FYLL.alla ? (FYLL.mobil ? "Tidsstegen ±" + FYLL_MOBIL_H + " h är hämtade – stegningen går direkt där." : "Alla förhämtade tidssteg är hämtade – stegningen i tid går direkt.") : "";
+  if (!e.textContent) e.hidden = true;
+}
+function fyllStopp() { FYLL.nr++; FYLL.pagar = false; FYLL.nyckel = ""; FYLL.alla = 0; fyllRad(); }
+async function fyllStart() {
+  try {
+    if (!fav || lage !== "p" || !P.dtg || P.listaOverride || (typeof komboAktiv === "function" && komboAktiv()) || P.detalj) { if (FYLL.pagar || FYLL.alla) fyllStopp(); return; }
+    const o0 = berakna(); if (!o0) return;
+    const mob0 = fyllMobil();   // telefon: fönstret ±FYLL_MOBIL_H följer med när man stegar (timmen ingår i nyckeln)
+    const o = { ...o0, dtg: P.dtg, tyst: true }, nyckel = [o.dtg, o.v, o.s, o.y0, o.y1, o.x0, o.x1].join(":") + (mob0 ? ":" + $("pTill").value : "");
+    if (nyckel === FYLL.nyckel) return;                       // pågår redan eller är klar för just detta
+    let idx = await svIndex(); if (!idx) return;
+    if (idx.dtg !== o.dtg) { if (!(idx.korningar || []).includes(o.dtg)) return; idx = await svIndexKor(o.dtg); if (!idx) return; }
+    const KV = PPARAM[o.v].kalla || o.v;
+    if (!svHarV(idx, o.v) || (m0Det(o.v) && (idx.m0_saknas || []).includes(KV))) { if (FYLL.pagar || FYLL.alla) fyllStopp(); return; }
+    if (saknadeTimmar(o, periodTimmar().lista).length) return;   // det som visas är inte hämtat än - svAuto kommer tillbaka hit
+    const nu = () => +$("pTill").value, mobil = fyllMobil();
+    const ko = saknadeTimmar(o, idx.tider.filter(t => !mobil || Math.abs(t - nu()) <= FYLL_MOBIL_H));
+    const nr = ++FYLL.nr; FYLL.nyckel = nyckel; FYLL.mobil = mobil; FYLL.alla = ko.length; FYLL.klara = 0; FYLL.pagar = ko.length > 0;
+    if (!ko.length) { FYLL.alla = idx.tider.length; FYLL.klara = FYLL.alla; fyllRad(); return; }
+    fyllRad();
+    await new Promise(r => setTimeout(r, FYLL_VANTA_MS));
+    const giltig = () => nr === FYLL.nr && fav && lage === "p" && P.dtg === o.dtg;
+    const arbetare = async () => {
+      while (ko.length && giltig()) {
+        if (document.hidden) { await new Promise(r => setTimeout(r, 2000)); continue; }   // fliken syns inte - vänta
+        const n0 = nu(); ko.sort((a, b) => Math.abs(a - n0) - Math.abs(b - n0));          // närmast den visade timmen först
+        const t = ko.shift();
+        try { if (saknadeTimmar(o, [t]).length) await svFas(o, [t]); } catch (e) {}
+        if (!giltig()) return;
+        FYLL.klara++; fyllRad();
+      }
+    };
+    await Promise.all(Array.from({ length: FYLL_SAMTIDIGT }, arbetare));
+    if (nr === FYLL.nr) { FYLL.pagar = false; fyllRad(); }
+  } catch (e) { FYLL.pagar = false; }
 }
 // ===================================================================
 //  SIFFROR PA KARTAN (NYTT 20/11 kvall, inspiration: NinJo-bilden "Inspiration falt" i Drive)

@@ -560,6 +560,7 @@ body.sat.srpa #kObs, body.sat.srpa #obsPrognosSkylt, body.sat.srpa #obsKartStatu
 .meteoskroll { overflow-x: auto; }
 #pMeteoRuta.meteoStor { margin: 10px 0; }
 body:not(.p) #meteoNedre { display: none; }   /* 22/11: syns aven i Favoriter (expanderat meteogram doldes dar) */
+.favfyll { color: var(--dim); font-size: 12.5px; }   /* 13/12: påfyllningen av tidssteg i Favoriter */
 /* 13/12: raden som visas medan thredds.met.no inte svarar (det förhämtade visas ändå) */
 .threddsrad { margin: 6px 0 4px; padding: 7px 11px; border: 1px solid #f59e0b; border-left: 5px solid #d97706; background: #fffbeb; color: #78350f; border-radius: 6px; font-size: 13.5px; line-height: 1.4; }
 @media (prefers-color-scheme: dark) { .threddsrad { background: #3a2a07; color: #fde68a; } }
@@ -897,6 +898,7 @@ pre.taf[hidden] { display: none; }
     <dt>Körning</dt><dd id="pKorning">–</dd>
     <dt>Område</dt><dd id="pOmrade">–</dd>
     <dt>Status <button class="sek liten favStopp" id="favStopp" hidden title="Stoppa hämtningen (Favoriter)">■ Stopp</button></dt><dd id="pStatus">Klicka på kartan för områdets mitt, välj parameter och tryck Hämta fält.</dd>
+    <dt hidden></dt><dd id="favFyll" class="favfyll" hidden></dd>
   </dl>
   <div class="forlopp" id="pForlopp" hidden><div class="stapel" id="pStapel"></div><div class="forlopptext" id="pForloppText" aria-live="polite"></div></div>
   <p class="psam" id="pSam"></p>
@@ -4319,7 +4321,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261213-0900"></script>
+<script src="sannolikhet.js?v=20261213-1100"></script>
 <script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
