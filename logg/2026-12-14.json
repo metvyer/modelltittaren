@@ -162,5 +162,11 @@
   "t": "2026-12-14T22:05:23+00:00",
   "tid": "142205Z",
   "motivering": "Senaste METAR 2150Z: vindstilla, CAVOK, −5/−6 – inom det grundläget tillåter, och ingen METAR sedan utfärdandet når något ändringskriterium. Snöfallets framkant ligger enligt radar över östra Skåne (Sturup 2200 m i snöfall och VV012, Kristianstad ännu 9999 med sjunkande bas kring 7000 ft) och väntas nå Kallinge tidigast kring 23–00Z, vilket redan täcks av TEMPO 1423/1501 och den följande BECMG-gruppen; tätare snöfall finns med som PROB30 senare i natt, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T22:34:10+00:00",
+  "tid": "142234Z",
+  "motivering": "Senaste METAR 2220Z: vindstilla, sikt över 10 km, OVC120, −4/−6 – inom förslagets grundläge. Snöområdets framkant låg 22:10Z över östra Skåne (Kristianstad BKN053 och sjunkande, Sturup 1200 m i snö och VV008) och når Kallinge tidigast kring 23–00Z, vilket redan täcks av TEMPO 1423/1501 3000 -SN BKN010 och de följande grupperna; ensemblen 18Z är senare än så och ger ingen anledning att ändra."
  }
 ]
