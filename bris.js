@@ -78,6 +78,7 @@ function brisLage() {
   // 9/12 (Jakob): förhämtade platser döljs i klustervyn - rita om markörerna när Bris-läget slås på/av (t.ex. byte av Modell)
   if (typeof ritaMarkorer === "function" && BRI.mkPa !== (pa && KLU.pa)) { BRI.mkPa = pa && KLU.pa; setTimeout(ritaMarkorer, 0); }
   const bp = $("brisPanel"); if (bp) bp.hidden = !pa; const kt = $("kartTidBris"); if (kt) kt.hidden = !pa;
+  document.body.classList.toggle("rosKarta", pa && ROSK.pa); setTimeout(rosKartaRita, 0);   // 14/12: rosorna i kartan hör till Bris/AIFS/IFS-läget
   if (!pa) { const g = $("kBris"); if (g) g.textContent = ""; const gl = $("kBrisL"); if (gl) gl.textContent = ""; LT.nyck = ""; BRI.nyckel = ""; clearTimeout(BRI.poll); BRI.poll = null; return; }
   const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning";
   brisUppdatera(true);
@@ -108,7 +109,8 @@ function brisFyllTider() {
   if (!K) { sel.add(new Option("– inget hämtat –", "")); BRI.i = null; return; }
   const nu = Date.now(), finns = i => brisHar(K, "p", i) || brisHar(K, "nb", i);
   for (const [i, t] of K.tider.entries()) { const o = new Option(brisTidTxt(K, t) + (finns(i) ? "" : " – ej hämtad"), String(i)); o.disabled = !finns(i); sel.add(o); }
-  if (BRI.i === null || BRI.i >= K.tider.length || !finns(BRI.i)) { let i = K.tider.findIndex((t, j) => t >= nu - 3 * 3600e3 && finns(j)); if (i < 0) i = K.tider.findIndex((t, j) => finns(j)); BRI.i = i < 0 ? null : i; }
+  if (BRI.i === null || BRI.i >= K.tider.length || !finns(BRI.i)) { let i = BRI.T ? brisNarmast(K.tider, BRI.T, finns) : -1;   // 14/12: samma tid som kartan visade
+    if (i < 0) i = K.tider.findIndex((t, j) => t >= nu - 3 * 3600e3 && finns(j)); if (i < 0) i = K.tider.findIndex((t, j) => finns(j)); BRI.i = i < 0 ? null : i; }
   sel.value = BRI.i === null ? "" : String(BRI.i);
 }
 function brisHamtRad() {
@@ -243,9 +245,15 @@ function klStatusRita() {
 }
 // 9/12 (Jakob "Kör"): KLU.t = -1 -> fönstrets tydligaste tid (högst silhuett per tid, silh_t). KLU.perTid = klustra bara
 // på vald tid (räknas i webbläsaren, klPerTidRakna) - klFonster() ger då ett fönster med de klustren i stället.
+// 14/12 (felrapport 18, Jakob "Kör 1"): BRI.T = giltighetstiden som kartan visar just nu (ms). När man byter vy (scenarier <->
+// medel), ensemble, uppsättning eller fält letar den nya vyn upp närmaste tid till BRI.T i stället för att börja om
+// (scenariovyn: "tydligast", medelvyn: "nu"). KLU.sokT = byt även Period till den som innehåller tiden (sätts vid sådana
+// byten, inte när man själv väljer Period).
+const brisNarmast = (tider, T, ok) => { let b = -1, bd = Infinity; tider.forEach((t, i) => { if (ok && !ok(i)) return; const d = Math.abs(t - T); if (d < bd) { bd = d; b = i; } }); return b; };
+const klTidI = (F, T) => T && T >= F.tider[0] - 3 * 3600e3 && T <= F.tider[F.tider.length - 1] + 3 * 3600e3;
 const klBast = F => { const s = F.silh_t; if (!s || !s.length) return 0; let b = 0; s.forEach((v, i) => { if (v > s[b]) b = i; }); return b; };
 const klFonsterBas = () => { const st = KLU.idx && KLU.idx.set[KLU.set], F = st ? st.fonster.find(f => f.nr === KLU.f) || null : null;
-  if (F && (KLU.t < 0 || KLU.t >= F.tider.length)) KLU.t = klBast(F); return F; };
+  if (F && (KLU.t < 0 || KLU.t >= F.tider.length)) KLU.t = klTidI(F, BRI.T) ? brisNarmast(F.tider, BRI.T) : klBast(F); return F; };
 const klTkNyck = (s = KLU.set, f = KLU.f, t = KLU.t) => [s, f, t, KLU.idx && KLU.idx.skapad, KLU.metod].join(":");
 const klFonster = () => { const F = klFonsterBas(); if (!F || !KLU.perTid) return F; const e = KLU.tk.get(klTkNyck()); return e && e.F ? { ...F, ...e.F } : F; };
 // 9/12 (Jakob): kluster där en modell är > 80 % - indelningen speglar då delvis modellskillnad, inte bara väder
@@ -304,6 +312,7 @@ function klPanel() {
   const dag = t => { const d = new Date(t); return ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1); };
   const fonst = st.fonster.filter(F => F.tider[F.tider.length - 1] >= Date.now());
   for (const F of fonst) fv.add(new Option(KLU_F[F.nr] + ": " + dag(F.tider[0]) + "–" + dag(F.tider[F.tider.length - 1]), String(F.nr)));
+  if (KLU.sokT && BRI.T) { const hit = fonst.find(F => klTidI(F, BRI.T)); if (hit && hit.nr !== KLU.f) { KLU.f = hit.nr; KLU.t = -1; lagra("mt:klF", String(KLU.f)); } } KLU.sokT = false;   // 14/12: perioden som innehåller kartans tid
   if (!fonst.some(F => F.nr === KLU.f)) KLU.f = fonst.length ? fonst[0].nr : 1; fv.value = String(KLU.f);
   const F = klFonster(); if (!F) return tom("Inget fönster att visa.");
   if (KLU.val >= F.kluster.length) KLU.val = 0;
@@ -636,6 +645,7 @@ async function klNbFil(m, T) {
 const klOKL = () => { const G = KLU.idx.rutnat; return { x0: G.x0, y0: G.y0, s: G.s, nx: G.nx, ny: G.ny, y1: G.y0 + (G.ny - 1) * G.s }; };
 async function klRita(g) {
   const F = klFonster(); if (!F) { g.textContent = ""; return; }
+  brisTidSatt(F.tider[KLU.t]);
   const o = klO(KLU.set), n = o.nx * o.ny, t = KLU.t, T = F.tider[t], z5 = klVar(KLU.set) === "z", steg = z5 ? 4 : BRI.steg, kk = F.kluster[KLU.val] || F.kluster[0], oKL = klOKL(), nKL = oKL.nx * oKL.ny;
   // isobarer: vald medlem > (klustrat på vald tid: representantens eget fält) > representanten ur klusterfilen
   const vm = klMedlAktuell(); let iso = null, isoO = o, mfel = "", c = null;
@@ -825,6 +835,7 @@ async function brisRita() {
   const K = brisK(), dtg = BRI.dtg, i = BRI.i;
   brisSkala();
   if (!K || i === null) { g.textContent = ""; BRI.nyckel = ""; $("kartTidBris").textContent = "Bris – inget hämtat"; $("brisStatus").textContent = "–"; return; }
+  brisTidSatt(K.tider[i]);
   const vilP = BRI.medel || BRI.farg === "sprid", vilN = BRI.farg === "nbp" || BRI.farg === "nbm", vilV = /^[vb][pm]$/.test(BRI.farg);
   const harP = brisHar(K, "p", i), harN = brisHar(K, "nb", i), harV = brisHar(K, "v", i);
   const nyck = dtg + ":" + i + ":" + BRI.medel + BRI.farg + BRI.gr + BRI.grV + BRI.grB + BRI.steg + ":" + harP + harN + harV;
@@ -934,7 +945,7 @@ function brisStega(d) {
   m.value = BRI.modell;
   m.addEventListener("change", () => { BRI.modell = m.value; lagra("mt:pModell", BRI.modell); brisLage(); if (!brisPa() && typeof probVisa === "function") probVisa(); });
   const ev = $("brisEns"); for (const k in BRIS_ENS) ev.add(new Option(BRIS_ENS[k].lang, k)); ev.value = BRI.ens;
-  ev.addEventListener("change", () => { BRI.ens = ev.value; const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning"; lagra("mt:brisEns", BRI.ens); KLU.set = BRI.ens + (KLU.var === "z" && BRI.ens !== "bris" ? "z" : ""); KLU.val = 0; KLU.t = -1; BRI.dtg = null; BRI.i = null; BRI.nyckel = ""; BRI.idx = null; brisUppdatera(true); });
+  ev.addEventListener("change", () => { BRI.ens = ev.value; const u = $("underrubrik"); if (u) u.textContent = "Sannolikhet · " + BRIS_ENS[BRI.ens].lang + " – marktryck och nederbörd på beställning"; lagra("mt:brisEns", BRI.ens); KLU.set = BRI.ens + (KLU.var === "z" && BRI.ens !== "bris" ? "z" : ""); KLU.sokT = true; KLU.val = 0; KLU.t = -1; BRI.dtg = null; BRI.i = null; BRI.nyckel = ""; BRI.idx = null; brisUppdatera(true); });
   $("brisKor").addEventListener("change", () => { BRI.dtg = $("brisKor").value || (BRI.ens === "bris" ? null : ""); BRI.i = null; BRI.nyckel = ""; brisFyllTider(); brisHamtRad(); brisRita();
     clearTimeout(BRI.poll); BRI.poll = brisPagar() ? setTimeout(() => brisUppdatera(false), 20000) : null; });
   $("brisTid").addEventListener("change", () => { BRI.i = $("brisTid").value === "" ? null : +$("brisTid").value; brisRita(); if (FRI.oppen && !KLU.pa) friVisa(); });
@@ -955,11 +966,13 @@ function brisStega(d) {
     if (t === "v") { BRI.grV = +gr.value; lagra("mt:brisGrV", gr.value); } else if (t === "b") { BRI.grB = +gr.value; lagra("mt:brisGrB", gr.value); } else { BRI.gr = +gr.value; lagra("mt:brisGr", gr.value); }
     brisSkala(); brisRita(); });
   // 12/12 (Jakob): scenarierna visas direkt; "Medel och sannolikhet" är den andra vyn (i stället för knappen Visa kluster)
-  const klLage = async pa => { if (KLU.pa === pa) return; KLU.pa = pa; lagra("mt:klPa", pa ? "ja" : "nej"); if (pa) await klLasIndex(); klPanel(); brisHamtRad(); BRI.nyckel = ""; brisRita(); ritaMarkorer(); if (FRI.oppen) friVisa(); };
+  const klLage = async pa => { if (KLU.pa === pa) return; KLU.pa = pa; lagra("mt:klPa", pa ? "ja" : "nej"); if (pa) await klLasIndex();
+    if (pa) { KLU.t = -1; KLU.sokT = true; } else { BRI.i = null; brisFyllTider(); }   // 14/12: samma tid i den andra vyn
+    klPanel(); brisHamtRad(); BRI.nyckel = ""; brisRita(); ritaMarkorer(); if (FRI.oppen) friVisa(); };
   $("brisKlPa").addEventListener("click", () => klLage(true)); $("brisVyMedel").addEventListener("click", () => klLage(false));
   $("brisKlNorm").addEventListener("change", e => { KLU.norm = e.target.value === "ja"; lagra("mt:klNorm", KLU.norm ? "ja" : "nej"); klVy(); KLU.val = 0; KLU.t = -1; KLU.visaMedlem = null; klPanel(); BRI.nyckel = ""; brisRita(); if (FRI.oppen) friVisa(); });
   $("brisKlFarg").addEventListener("change", e => { KLU.farg = e.target.value; lagra("mt:klFarg", KLU.farg); brisSkala(); brisRita(); });
-  $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.sokT = true; KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   if ($("brisKlMetod")) { $("brisKlMetod").value = KLU.metod; $("brisKlMetod").addEventListener("change", e => { KLU.metod = e.target.value; lagra("mt:klMetod", KLU.metod); klVy();
     KLU.val = 0; KLU.t = -1; KLU.visaMedlem = null; klPanel(); BRI.nyckel = ""; brisRita(); if (FRI.oppen) friVisa(); }); }
@@ -970,7 +983,11 @@ function brisStega(d) {
   $("brisKlOm").addEventListener("click", klOmFraga);
   klStatusSatt(KLU.om);
   $("brisFrimKnapp").addEventListener("click", () => friVisa());
-  $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.val = 0; KLU.t = -1; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
+  // 14/12: vindrosor i serie (val i meteogramrutan) och vindros i kartan
+  $("brisMetRut").addEventListener("click", e => { const b = e.target.closest("[data-rossteg]"); if (!b) return; MET.steg = +b.dataset.rossteg; lagra("mt:rosSteg", String(MET.steg)); metVisa(); });
+  if ($("brisRosKnapp")) { $("brisRosKnapp").addEventListener("click", () => rosKartaLage(!ROSK.pa));
+    $("brisRosRensa").addEventListener("click", () => { ROSK.pkt = []; $("brisRosRensa").hidden = true; rosKartaRita(); }); }
+  $("brisKlVar").addEventListener("change", () => { KLU.var = $("brisKlVar").value; lagra("mt:klVar", KLU.var); KLU.sokT = true; KLU.val = 0; KLU.t = -1; KLU.set = ""; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   const lv = $("brisLt"); lv.value = LT.lage; lv.addEventListener("change", () => { LT.lage = lv.value; lagra("mt:ltLage", LT.lage); ltRita(); });
   const lg = $("brisLtGr"); lg.value = String(LT.gr); lg.addEventListener("change", () => { LT.gr = +lg.value; lagra("mt:ltGr", lg.value); ltRita(); });
   $("brisFrimStang").addEventListener("click", friStang);
@@ -996,19 +1013,17 @@ async function metBlock(m, S, nr) {
   const u = new Uint16Array(buf); MET.bin.set(k, u); if (MET.bin.size > 12) MET.bin.delete(MET.bin.keys().next().value); return u;
 }
 const kvant = (a, q) => { if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
-async function metVisa() {
-  const d = $("brisMet"), rut = $("brisMetRut"), rub = $("brisMetRub"); MET.oppen = true; d.hidden = false; rut.innerHTML = ""; rub.textContent = "Hämtar …";
-  const lat = parseFloat(String($("lat").value).replace(",", ".")), lon = parseFloat(String($("lon").value).replace(",", "."));
-  if (!isFinite(lat) || !isFinite(lon)) { rub.textContent = "Välj en punkt först (Lat/Lon överst eller Fri punkt på kartan)."; return; }
-  await klLasIndex(); const I = KLU.idx; if (!I || !I.serier) { rub.textContent = "Inga punktserier än – de skapas efter nästa hämtning (eller tryck Räkna om)."; return; }
+// 14/12 (felrapport 18): punktens serier för alla medlemmar - används av meteogrammet, vindrosorna och rosen i kartan
+async function metData(lat, lon) {
+  await klLasIndex(); const I = KLU.idx; if (!I || !I.serier) return { fel: "Inga punktserier än – de skapas efter nästa hämtning (eller tryck Räkna om)." };
   const G = I.rutnat, rf = rutaF(lat, lon), ix = Math.round((rf.fx - G.x0) / G.s), iy = Math.round((rf.fy - G.y0) / G.s);
-  if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny) { rub.textContent = "Punkten ligger utanför området (Skandinavien med omnejd)."; return; }
+  if (ix < 0 || iy < 0 || ix >= G.nx || iy >= G.ny) return { fel: "Punkten ligger utanför området (Skandinavien med omnejd)." };
   const gp = franRuta(G.x0 + ix * G.s, G.y0 + iy * G.s);
   // vilka medlemmar: i klusterläge klustrets modeller och grupper, annars vald ensemble
   let mods, grupp = null, F = null, Tval = null;
   if (KLU.pa && klFonster()) { F = klFonster(); mods = F.modeller.filter(m => I.serier[m]); grupp = {}; F.kluster.forEach((c, j) => { for (const [m, l] of Object.entries(c.vilka || {})) for (const q of l) grupp[m + q] = j; }); Tval = F.tider[KLU.t]; }
   else { mods = I.serier[BRI.ens] ? [BRI.ens] : []; const K = brisK(); if (K && BRI.i !== null) Tval = K.tider[BRI.i]; }
-  if (!mods.length) { rub.textContent = "Ingen punktserie för " + BRIS_ENS[BRI.ens].namn + " än."; return; }
+  if (!mods.length) return { fel: "Ingen punktserie för " + BRIS_ENS[BRI.ens].namn + " än." };
   const BL = I.serier[mods[0]].bl, nbx = I.serier[mods[0]].nbx, nr = Math.floor(iy / BL) * nbx + Math.floor(ix / BL), inne = (iy % BL) * BL + (ix % BL);
   const medl = [], fel = [];   // {m, q, j, tider[], p[], n[], f[], dir[], g[]}
   for (const m of mods) {
@@ -1027,6 +1042,39 @@ async function metVisa() {
       medl.push(x);
     }
   }
+  return { I, G, gp, mods, grupp, F, Tval, medl, fel };
+}
+const metKor = (D, lista) => (lista || D.mods).map(m => kluNamn(m) + " " + brisDtgTxt(D.I.serier[m].dtg)).join(", ");
+// En vindros som SVG-text. urval = medlemmar, tider = giltighetstider som räknas in. storlek: C = halva bredden.
+function rosSvg(urval, tider, under, C, extra) {
+  const R = C - 14, sek = Array.from({ length: 8 }, () => ROS_KL.map(() => 0)); let ant = 0;
+  for (const x of urval) for (const t of tider) { const i = x.tider.indexOf(t); if (i < 0 || !isFinite(x.f[i])) continue;
+    const s8 = Math.round(x.dir[i] / 45) % 8; let kl = 0; for (const [k, [g]] of ROS_KL.entries()) if (x.f[i] >= g) kl = k; sek[s8][kl]++; ant++; }
+  if (!ant) return { svg: "", ant: 0 };
+  const max = Math.max(...sek.map(a => a.reduce((s, w) => s + w, 0))) / ant, fs = extra && extra.fs || Math.max(8, C / 9.2);
+  let g = "<circle cx='" + C + "' cy='" + C + "' r='" + R + "' fill='" + (extra && extra.fyll || "none") + "' stroke='#e2e8f0'/><circle cx='" + C + "' cy='" + C + "' r='" + R / 2 + "' fill='none' stroke='#f1f5f9'/>";
+  ["N", "NO", "O", "SO", "S", "SV", "V", "NV"].forEach((nm, s8) => { const a = s8 * Math.PI / 4; if (!(extra && extra.baraNS) || s8 % 2 === 0) g += "<text x='" + (C + (R + fs * 0.9) * Math.sin(a)) + "' y='" + (C - (R + fs * 0.9) * Math.cos(a) + fs * 0.38) + "' font-size='" + fs + "' text-anchor='middle' fill='#64748b'>" + nm + "</text>";
+    let r0 = 0; sek[s8].forEach((w, kl) => { if (!w) return; const r1 = r0 + w / ant / max * R, a0 = a - Math.PI / 8 * 0.85, a1 = a + Math.PI / 8 * 0.85, pt = (r, b) => (C + r * Math.sin(b)).toFixed(1) + " " + (C - r * Math.cos(b)).toFixed(1);
+      g += "<path d='M" + pt(r0, a0) + "L" + pt(r1, a0) + "A" + r1.toFixed(1) + " " + r1.toFixed(1) + " 0 0 1 " + pt(r1, a1) + "L" + pt(r0, a1) + (r0 > 0 ? "A" + r0.toFixed(1) + " " + r0.toFixed(1) + " 0 0 0 " + pt(r0, a0) : "") + "Z' fill='" + ROS_KL[kl][1] + "' stroke='#fff' stroke-width='.5'/>"; r0 = r1; }); });
+  const rader = under ? under(ant, max) : [];
+  rader.forEach((r, k) => { g += "<text x='" + C + "' y='" + (2 * C + fs * 1.25 * (k + 1)) + "' font-size='" + fs + "' text-anchor='middle' fill='#111'>" + r + "</text>"; });
+  return { inre: g, ant, max, h: 2 * C + fs * 1.25 * rader.length + 4, svg: "<svg viewBox='0 0 " + 2 * C + " " + (2 * C + fs * 1.25 * rader.length + 4) + "' class='rosSvg'>" + g + "</svg>" };
+}
+// 14/12 (Jakob "Kör 3"): vindrosor efter varandra genom hela prognosen - per dygn (förval) eller per 12 h. mt:rosSteg = 24 | 12 | 0
+// (0 = som förut: en ros för klusterfönstret resp. vald tid ±6 h).
+MET.steg = ["24", "12", "0"].includes(lasa("mt:rosSteg")) ? +lasa("mt:rosSteg") : 24;
+function rosLador(allaT, steg) {   // [{ t0, t1, tider, namn }] - UTC-dygn eller halvdygn, bara lådor som inte passerat
+  const L = new Map(), ms = steg * 3600e3, dn = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
+  for (const t of allaT) { const k = Math.floor(t / ms) * ms; if (!L.has(k)) L.set(k, []); L.get(k).push(t); }
+  return [...L.entries()].sort((a, b) => a[0] - b[0]).filter(([k]) => k + ms > Date.now() - 6 * 3600e3).map(([k, tider]) => { const d = new Date(k);
+    return { t0: k, t1: k + ms, tider, namn: dn[d.getUTCDay()] + " " + d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + (steg === 12 ? " " + p2(d.getUTCHours()) + "–" + p2((d.getUTCHours() + 12) % 24 || 24) + "Z" : "") }; });
+}
+async function metVisa() {
+  const d = $("brisMet"), rut = $("brisMetRut"), rub = $("brisMetRub"); MET.oppen = true; d.hidden = false; rut.innerHTML = ""; rub.textContent = "Hämtar …";
+  const lat = parseFloat(String($("lat").value).replace(",", ".")), lon = parseFloat(String($("lon").value).replace(",", "."));
+  if (!isFinite(lat) || !isFinite(lon)) { rub.textContent = "Välj en punkt först (Lat/Lon överst eller Fri punkt på kartan)."; return; }
+  const D = await metData(lat, lon); if (D.fel && !D.medl) { rub.textContent = D.fel; return; }
+  const { I, gp, mods, grupp, F, Tval, medl, fel } = D;
   if (!MET.oppen) return;
   if (!medl.length) { rub.textContent = fel.join("; ") || "Inga medlemmar."; return; }
   const nGr = grupp ? F.kluster.length : 1, bok = "ABCDE", farg = j => grupp ? KLF[j] : "#475569";
@@ -1049,7 +1097,9 @@ async function metVisa() {
     let mn = Infinity, mx = -Infinity; for (const rad of stat) for (const z of rad) if (z) { mn = Math.min(mn, z.q10); mx = Math.max(mx, z.q90); }
     if (!isFinite(mn)) return; if (v !== "p") mn = 0; if (mx - mn < (v === "p" ? 8 : 2)) mx = mn + (v === "p" ? 8 : 2);
     const Y = w => y0 + ph - (w - mn) / (mx - mn) * ph, steg = v === "p" ? (mx - mn > 40 ? 10 : 5) : (mx - mn > 20 ? 5 : mx - mn > 8 ? 2 : 1);
-    svg += "<text x='" + Lm + "' y='" + (y0 + 10) + "' font-size='12' font-weight='600' fill='#111'>" + namn + "</text>";
+    // 14/12 (Jakob "Kör 2"): körningen står i varje diagram (bara modeller som har den variabeln)
+    const medV = [...new Set(medl.filter(x => x[v].some(isFinite)).map(x => x.m))];
+    svg += "<text x='" + Lm + "' y='" + (y0 + 10) + "' font-size='12' font-weight='600' fill='#111' stroke='#fff' stroke-width='3' paint-order='stroke'>" + namn + "<tspan font-weight='400' fill='#475569'> · " + metKor(D, medV) + "</tspan></text>";
     for (let w = Math.ceil(mn / steg) * steg; w <= mx; w += steg) svg += "<line x1='" + Lm + "' x2='" + (W - Rm) + "' y1='" + Y(w) + "' y2='" + Y(w) + "' stroke='#f1f5f9'/><text x='" + (Lm - 4) + "' y='" + (Y(w) + 4) + "' font-size='10' text-anchor='end' fill='#64748b'>" + w + "</text>";
     stat.forEach((rad, j) => { const z = rad.filter(Boolean); if (z.length < 2) return; const fa = farg(j);
       const band = (a, b) => "M" + z.map(p => X(p.t).toFixed(1) + " " + Y(p[a]).toFixed(1)).join("L") + "L" + z.slice().reverse().map(p => X(p.t).toFixed(1) + " " + Y(p[b]).toFixed(1)).join("L") + "Z";
@@ -1063,34 +1113,70 @@ async function metVisa() {
   svg += "</svg>";
   // ---- vindrosor ----
   let ros = "";
+  const stegVal = "<span class='rosVal'>Vindrosor: " + [[24, "per dygn"], [12, "per 12 h"], [0, F ? "hela klusterfönstret" : "vald tid ±6 h"]].map(([v, t]) => "<button type='button' class='sek liten' data-rossteg='" + v + "' aria-pressed='" + (MET.steg === v) + "'>" + t + "</button>").join("") + "</span>";
+  const skala = "riktning vinden kommer ifrån, färg = medelvind: " + ROS_KL.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + v + (k === ROS_KL.length - 1 ? "+" : "–" + ROS_KL[k + 1][0])).join(" ") + " m/s";
   if (harV) {
-    const fonster = F ? F.tider : Tval ? [Tval - 6 * 3600e3, Tval, Tval + 6 * 3600e3] : [];
-    const R = 78, C = 92;
-    for (let j = 0; j < nGr; j++) {
-      const sek = Array.from({ length: 8 }, () => ROS_KL.map(() => 0)); let ant = 0;
-      for (const x of medl.filter(x => x.j === j)) for (const t of fonster) { const i = x.tider.indexOf(t); if (i < 0 || !isFinite(x.f[i])) continue;
-        const s8 = Math.round(x.dir[i] / 45) % 8; let kl = 0; for (const [k, [g]] of ROS_KL.entries()) if (x.f[i] >= g) kl = k; sek[s8][kl]++; ant++; }
-      if (!ant) continue;
-      const max = Math.max(...sek.map(a => a.reduce((s, w) => s + w, 0))) / ant;
-      let g = "<svg viewBox='0 0 " + 2 * C + " " + (2 * C + 18) + "' class='rosSvg'><circle cx='" + C + "' cy='" + C + "' r='" + R + "' fill='none' stroke='#e2e8f0'/><circle cx='" + C + "' cy='" + C + "' r='" + R / 2 + "' fill='none' stroke='#f1f5f9'/>";
-      ["N", "NO", "O", "SO", "S", "SV", "V", "NV"].forEach((nm, s8) => { const a = s8 * Math.PI / 4; g += "<text x='" + (C + (R + 9) * Math.sin(a)) + "' y='" + (C - (R + 9) * Math.cos(a) + 4) + "' font-size='10' text-anchor='middle' fill='#64748b'>" + nm + "</text>";
-        let r0 = 0; sek[s8].forEach((w, kl) => { if (!w) return; const r1 = r0 + w / ant / max * R, a0 = a - Math.PI / 8 * 0.85, a1 = a + Math.PI / 8 * 0.85, pt = (r, b) => (C + r * Math.sin(b)).toFixed(1) + " " + (C - r * Math.cos(b)).toFixed(1);
-          g += "<path d='M" + pt(r0, a0) + "L" + pt(r1, a0) + "A" + r1.toFixed(1) + " " + r1.toFixed(1) + " 0 0 1 " + pt(r1, a1) + "L" + pt(r0, a1) + (r0 > 0 ? "A" + r0.toFixed(1) + " " + r0.toFixed(1) + " 0 0 0 " + pt(r0, a0) : "") + "Z' fill='" + ROS_KL[kl][1] + "' stroke='#fff' stroke-width='.5'/>"; r0 = r1; }); });
-      g += "<text x='" + C + "' y='" + (2 * C + 14) + "' font-size='11' text-anchor='middle' fill='#111'>" + (grupp ? "<tspan font-weight='700' fill='" + KLF[j] + "'>" + bok[j] + "</tspan> · " : "") + ant + " värden, yttre ring " + Math.round(max * 100) + " %</text></svg>";
-      ros += g;
+    const medV = [...new Set(medl.filter(x => x.f.some(isFinite)).map(x => x.m))], kor = metKor(D, medV);
+    if (MET.steg === 0) {
+      const fonster = F ? F.tider : Tval ? [Tval - 6 * 3600e3, Tval, Tval + 6 * 3600e3] : [];
+      for (let j = 0; j < nGr; j++) { const r = rosSvg(medl.filter(x => x.j === j), fonster, (ant, max) => [(grupp ? "<tspan font-weight='700' fill='" + KLF[j] + "'>" + bok[j] + "</tspan> · " : "") + ant + " värden, yttre ring " + Math.round(max * 100) + " %", kor], 92); ros += r.svg; }
+      ros = "<div class='rosRad'>" + stegVal + " <b>Vindros " + (F ? "i klusterfönstret (" + KLU_F[F.nr] + ")" : "kring vald tid (±6 h)") + "</b> – " + skala + "</div><div class='rosRut'>" + ros + "</div>";
+    } else {
+      // en kolumn per dygn/halvdygn, en rad per kluster - rullas i sidled, tiden står över varje kolumn
+      const lador = rosLador(allaT.filter(t => medl.some(x => { const i = x.tider.indexOf(t); return i >= 0 && isFinite(x.f[i]); })), MET.steg);
+      let tab = "<table class='rosTab'><thead><tr>" + (grupp ? "<th></th>" : "") + lador.map(L => "<th" + (Tval >= L.t0 && Tval < L.t1 ? " class='nu'" : "") + ">" + L.namn + "</th>").join("") + "</tr></thead><tbody>";
+      for (let j = 0; j < nGr; j++) { const urval = medl.filter(x => x.j === j); if (!urval.some(x => x.f.some(isFinite))) continue;
+        tab += "<tr>" + (grupp ? "<th style='color:" + KLF[j] + "'>" + bok[j] + "</th>" : "") + lador.map(L => { const r = rosSvg(urval, L.tider, (ant, max) => [ant + " v · ring " + Math.round(max * 100) + " %"], 62, { baraNS: true }); return "<td" + (Tval >= L.t0 && Tval < L.t1 ? " class='nu'" : "") + ">" + (r.svg || "–") + "</td>"; }).join("") + "</tr>"; }
+      tab += "</tbody></table>";
+      ros = "<div class='rosRad'>" + stegVal + " <b>Vindrosor " + (MET.steg === 24 ? "per dygn (00–24Z)" : "per 12 h") + "</b> · " + kor + " – " + skala + ". Varje ros = alla medlemmar" + (grupp ? " i klustret" : "") + " vid tiderna i rutan (var 6:e timme); \"v\" = antal värden, ring = andelen i den vanligaste riktningen. Markerad kolumn = kartans tid.</div><div class='rosRull'>" + tab + "</div>";
     }
-    ros = "<div class='rosRad'><b>Vindros " + (F ? "i klusterfönstret (" + KLU_F[F.nr] + ")" : "kring vald tid (±6 h)") + "</b> – riktning vinden kommer ifrån, färg = medelvind: " +
-      ROS_KL.map(([v, c], k) => "<span class='ltPrick' style='background:" + c + "'></span>" + v + (k === ROS_KL.length - 1 ? "+" : "–" + ROS_KL[k + 1][0])).join(" ") + " m/s</div><div class='rosRut'>" + ros + "</div>";
   } else ros = "<p class='karttips'>Ingen vind hämtad för " + mods.map(kluNamn).join("/") + " – tryck Hämta vind för att få vindros och vind i meteogrammet.</p>";
   rut.innerHTML = svg + ros + (fel.length ? "<div class='frimFel'>" + fel.join("; ") + "</div>" : "");
   rub.textContent = "Meteogram " + lat.toFixed(2).replace(".", ",") + "° N " + lon.toFixed(2).replace(".", ",") + "° O (närmaste punkt i 40 km-rutnätet: " + gp.lat.toFixed(2).replace(".", ",") + ", " + gp.lon.toFixed(2).replace(".", ",") + ") · " +
-    mods.map(m => kluNamn(m) + " " + brisDtgTxt(I.serier[m].dtg)).join(", ") + " · " + medl.length + " medlemmar · " +
+    "körning " + metKor(D) + " · " + medl.length + " medlemmar · " +
     (grupp ? "band = 25–75 % per kluster, linje = median, streckad = klustrets representant, lila fält = klusterfönstret" : "mörkt band 25–75 %, ljust 10–90 %, linje = median");
+}
+// 14/12 (felrapport 18, Jakob "Kör 4"): VINDROS I KARTAN. Knappen "Vindros i kartan" (#brisRosKnapp) slår på läget: ett klick
+// på kartan ritar en liten ros där för kartans tid ±6 h (i scenariovyn det visade klustrets medlemmar, annars alla). Upp
+// till 8 rosor ligger kvar och följer med när tiden byts. Klick på en ros = hela meteogrammet för den punkten.
+const ROSK = { pa: false, pkt: [], tok: 0 };
+function brisTidSatt(T) { if (T && T !== BRI.T) { BRI.T = T; clearTimeout(ROSK.zt); ROSK.zt = setTimeout(rosKartaRita, 200); } }
+function rosKartaLage(pa) {
+  ROSK.pa = pa; const b = $("brisRosKnapp"); if (b) b.setAttribute("aria-pressed", String(pa)); const r = $("brisRosRensa"); if (r) r.hidden = !ROSK.pkt.length;
+  document.body.classList.toggle("rosKarta", pa && brisPa());
+  if (pa) $("brisStatus").textContent = "Vindros i kartan: klicka på kartan där du vill ha en ros (kartans tid ±6 h, närmaste punkt i 40 km-rutnätet). Klick på en ros öppnar meteogrammet där.";
+}
+function brisRosKlick(e, mal) {
+  if (!brisPa()) return false;
+  const tr = mal && mal.closest ? mal.closest(".rosK") : null;
+  if (tr) { $("lat").value = (+tr.dataset.lat).toFixed(4); $("lon").value = (+tr.dataset.lon).toFixed(4); metVisa(); return true; }
+  if (!ROSK.pa) return false;
+  const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (!ll || !isFinite(ll.lat)) return true;
+  ROSK.pkt.push({ lat: ll.lat, lon: ll.lon }); if (ROSK.pkt.length > 8) ROSK.pkt.shift();
+  const r = $("brisRosRensa"); if (r) r.hidden = false; rosKartaRita(); return true;
+}
+async function rosKartaRita() {
+  const g = $("kBrisRos"); if (!g) return; const tok = ++ROSK.tok;
+  if (!brisPa() || !ROSK.pkt.length) { g.textContent = ""; return; }
+  const T = BRI.T, tider = T ? [T - 6 * 3600e3, T, T + 6 * 3600e3] : [], C = 62, sk = vb.w * 0.085 / C, delar = [], fel = [];
+  for (const P of ROSK.pkt) {
+    let D; try { D = await metData(P.lat, P.lon); } catch (e) { fel.push(e.message); continue; } if (tok !== ROSK.tok) return;
+    if (!D.medl) { fel.push(D.fel); continue; }
+    const urval = D.grupp ? D.medl.filter(x => x.j === KLU.val) : D.medl, medV = [...new Set(urval.filter(x => x.f.some(isFinite)).map(x => x.m))];
+    const r = rosSvg(urval, tider, (ant, max) => [(D.grupp ? "kluster " + "ABCDE"[KLU.val] + " · " : "") + "ring " + Math.round(max * 100) + " %", metKor(D, medV)], C, { baraNS: true, fyll: "rgba(255,255,255,.88)", fs: 11.5 });
+    const m = tillKarta(D.gp.lat, D.gp.lon);
+    if (!r.ant) { fel.push("ingen vind vid " + D.gp.lat.toFixed(1) + ", " + D.gp.lon.toFixed(1) + (medV.length ? " för den tiden" : " (vind inte hämtad för " + D.mods.map(kluNamn).join("/") + ")")); continue; }
+    delar.push("<g class='rosK' data-lat='" + D.gp.lat + "' data-lon='" + D.gp.lon + "' transform='translate(" + (m.x - C * sk) + " " + (m.y - C * sk) + ") scale(" + sk + ")' style='cursor:pointer'><title>Vindros " + D.gp.lat.toFixed(2) + "° N " + D.gp.lon.toFixed(2) + "° O – klicka för meteogram</title><rect x='-4' y='-4' width='" + (2 * C + 8) + "' height='" + (r.h + 6) + "' rx='8' fill='rgba(255,255,255,.8)' stroke='#94a3b8' stroke-width='1'/>" + r.inre + "</g>");
+  }
+  if (tok !== ROSK.tok) return;
+  g.innerHTML = delar.join("");
+  if (fel.length) $("brisStatus").textContent = "Vindros i kartan: " + [...new Set(fel)].join("; ") + ".";
 }
 // 9/12 (Jakob): lågtryckens prickar/ringar ska behålla sin storlek på skärmen när man zoomar - rita om efter zoom
 // (radien räknas från vb.w i ltRita; förut ritades de bara om när tid/läge ändrades och blev då förstorade)
 { const _rm = ritaMarkorer; ritaMarkorer = function () { _rm.apply(this, arguments);
-    try { if (typeof LT !== "undefined" && LT.lage !== "av") { clearTimeout(LT.zt); LT.zt = setTimeout(ltRita, 150); } } catch (e) {} }; }
+    try { if (typeof LT !== "undefined" && LT.lage !== "av") { clearTimeout(LT.zt); LT.zt = setTimeout(ltRita, 150); } } catch (e) {}
+    try { if (ROSK.pkt.length || $("kBrisRos") && $("kBrisRos").childNodes.length) { clearTimeout(ROSK.zt); ROSK.zt = setTimeout(rosKartaRita, 180); } } catch (e) {} }; }
 
 // 9/12 (Jakob): "Räkna om" frågar VAD som ska räknas om. Bara modeller vars senast hämtade körning är nyare än
 // klustren går att välja (utan ny data blir resultatet detsamma). Mellanservern släpper bara igenom vad = p/nb/bada/v,
