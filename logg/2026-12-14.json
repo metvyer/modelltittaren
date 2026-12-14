@@ -99,5 +99,11 @@
   "t": "2026-12-14T19:04:15+00:00",
   "tid": "141904Z",
   "motivering": "Senaste METAR 1850Z: vindstilla, CAVOK, −5/−6, och sikt 20 km utan nederbörd på alla vägstationer runt Kallinge – inom det förslaget tillåter, medelhöga moln (1600–1800 ft×10 över Bornholm, Kristianstad och Hanö) är på väg in som BECMG 1419/1421 säger. Nederbördens framkant ligger 1850Z fortfarande vid Öresund/västra Skåne och hinner inte hit före TEMPO-gruppen från 23Z, så inget kriterium passeras de närmaste 1–2 timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T19:34:15+00:00",
+  "tid": "141934Z",
+  "motivering": "Kallinge 1920Z: vindstilla, CAVOK, −5/−6, och medelhöga moln (ca 15000–17000 ft) har nu nått Kalmar, Växjö och Bornholm, i takt med BECMG 1419/1421 BKN140. Nederbördens framkant ligger enligt radar över västra Skåne med höga baser och god sikt i kanten (Kastrup lätt snö, OVC045, Malmö ännu CAVOK), vilket stämmer med ankomst tidigast kring 23Z som förslaget redan har – inget AMD-kriterium väntas passeras de närmaste två timmarna. Ensembledata saknas fortfarande i underlaget, så bedömningen bygger på observationer, radar och satellit."
  }
 ]
