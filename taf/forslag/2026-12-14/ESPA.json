@@ -1,0 +1,9 @@
+{
+ "icao": "ESPA",
+ "namn": "Kallax",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESPA 140500Z 1406/1415 36008KT 9999 SCT015 BKN030 TEMPO 1406/1415 3000 -SN BKN009",
+ "motivering": "Kallax har just klarnat upp (NCD) efter ett kvällsdygn med lätt snö, sikt 5000–9000 m och BKN009–011. Ensemblen ger stabil nordlig vind 8–9 KT med byar runt 15 KT, -12 °C och låg molnighet nära 1000 ft vid 06Z och i grannrutorna med 64–100 % sannolikhet för bas under 1000 ft genom hela perioden, men ingen nederbörd. Radarn visar däremot snöbyar från Bottenviken strax väster om Luleå och VViS rapporterar snö i Sunderbyn, Sävastön och Bertnäs, och Skellefteå har OVC008–009 med +SG i samma nordliga pålandsvind – modellen underskattar alltså snöbyarna. Grundläget får vara uppehåll och BKN030 (allt över 1500 ft är samma intervall), men med TEMPO hela perioden för -SN med sikt 3000 m och BKN009. Basen har jag satt till 900 ft eftersom de faktiska skuren gav BKN009 och grannrutorna ligger under 1000 ft; sikten 3000 täcker intervallet 3000–4999 m, medan vanlig lätt snö med 5000–9000 m ryms i grundläget. Byarna når inte 10 KT över medelvinden och behövs inte. Största osäkerheten är hur ofta snöbyarna når flygplatsen och om basen ligger strax under eller strax över 1000 ft."
+}

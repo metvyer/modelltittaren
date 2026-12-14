@@ -1,0 +1,9 @@
+{
+ "icao": "ESMS",
+ "namn": "Sturup",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESMS 140500Z 1406/1415 VRB03KT CAVOK BECMG 1410/1412 9999 SCT030 PROB30 TEMPO 1411/1415 BKN010 PROB30 TEMPO 1413/1415 3000 BR",
+ "motivering": "Sturup har haft CAVOK hela natten med -8 °C, daggpunkt -10 och nästan stiltje, vilket ensemblen fångar bra (sikt 7–8 km i modellen, i verkligheten över 25 km). Ensemblen ökar molnigheten under dagen till 5–7 oktas och ger vid 11Z samt 14–15Z 14–30 % chans för molnbas under 1500 ft och kring 10 % under 1000 ft. Hörby och Skillinge har redan OVC kring 3000 ft, och stratocumulustäcket över Blekinge och Hanöbukten ligger inte långt bort, så det är rimligt att låga moln tidvis kan driva in. Jag har därför PROB30 TEMPO BKN010, dvs nedre gränsen för intervallet 1000–1499 ft, så att en bas på 1000–1400 ft inte kräver ändring. Mot slutet vrider vinden mot sydost och fuktigare luft (Td -2 till -3 °C) ger enligt ensemblen 24 % chans för sikt under 5000 m, vilket jag lagt som PROB30 TEMPO 3000 BR – siffran 3000 täcker hela intervallet 3000–4999 m. Dimma under 1000 m bedömer jag som osannolik under perioden eftersom modellen ger 0 % och det är för torrt nu. Största osäkerheten är om det låga molntäcket från öster når fram redan på förmiddagen."
+}

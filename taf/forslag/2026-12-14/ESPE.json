@@ -1,0 +1,9 @@
+{
+ "icao": "ESPE",
+ "namn": "Vidsel",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESPE 140500Z 1406/1415 31003KT 5000 -SN OVC018 TEMPO 1406/1415 1500 -SN BKN010",
+ "motivering": "I Vidsel har det snöat lätt i över tolv timmar med OVC016–025, svag vind och sikt som pendlat mellan 1300 och 8000 m, senast 4600–6000 m. Ensemblen är helt fel om nuläget: den ger molnfritt och uppehåll fram till 12Z och först därefter låga moln kring 1000 ft (50–100 % under 1500 ft). Radarn visar ett snöområde i trakten och VViS Lauker, Riddarhällan och Kåbdalis har snö med sikt 5–7 km, så jag tror att den lätta snön fortsätter i den nästan stillastående luften. Grundläget blir 5000 -SN OVC018 eftersom senaste observationerna mest legat kring 5000 m och basen stadigt över 1500 ft. Med TEMPO 1500 -SN fångar jag de tätare snöperioderna, där sikten under natten oftast låg 1700–2700 m – 1500 är nedre gränsen i intervallet 1500–2999 m. Tillsammans med modellens signal om lägre moln efter middag och Arvidsjaurs låga bas lägger jag också BKN010 i TEMPO-gruppen. Största osäkerheten är om snön upphör (modellens bild) eller tätnar så att sikten går under 1500 m som vid 1650Z i går."
+}

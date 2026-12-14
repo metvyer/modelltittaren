@@ -1,0 +1,9 @@
+{
+ "icao": "ESDF",
+ "namn": "Kallinge (Ronneby)",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESDF 140500Z 1406/1415 31007KT 9999 OVC020 PROB30 TEMPO 1406/1412 -SN BKN010 BECMG 1412/1414 BKN025",
+ "motivering": "Ensemblen är helt molnfri över Kallinge hela perioden, men det stämmer inte alls med verkligheten: METAR har visat OVC018–031 hela natten och SMHI Ronneby anger molnbas 570 m. Satelliten visar ett sammanhängande stratocumulustäcke över sydöstra Sverige i den kalla nordvästliga strömmen, och Kristianstad (OVC028) och Kalmar (OVC052) har samma täcke. Jag har därför underkänt modellens moln och lagt OVC020 som grundläge, eftersom allt från 1500 ft och uppåt ligger i samma intervall för ändringskriterierna. Molnbasen har sjunkit från ca 3000 till 1800–2100 ft under natten och Ronneby flygplats (ESMX) har haft BKN007–011 med tidvis -FZDZ, så det finns en reell risk att basen tillfälligt går under 1500 ft; där har jag skrivit BKN010 som nedre gräns för intervallet 1000–1499 ft i en PROB30 TEMPO. Lätt snö har förekommit men ensemblen ger ingen nederbörd och radarn är tom kring Blekinge, så bara -SN och ingen siktnedsättning. Vinden har jag höjt till 31007KT jämfört med modellens 3 KT efter observationerna. Mot eftermiddagen kan dagsuppvärmningen höja basen något, därav BECMG BKN025. Största osäkerheten är om basen ligger kvar över 1500 ft eller sjunker in i 1000-intervallet."
+}
