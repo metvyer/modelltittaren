@@ -98,7 +98,17 @@ def lage(mapp):
         ut["uppgift"] = "NY_TAF"; ut["ny_taf_huvud"] = f"TAF {ICAO} {t.strftime('%d%H%M')}Z {t.strftime('%d%H')}/{slut}"
     else:
         ut["uppgift"] = "KOLL"; ut["amd_huvud_om_det_behovs"] = f"TAF AMD {ICAO} {t.strftime('%d%H%M')}Z {t.strftime('%d%H')}/{g['period'].split('/')[1]}"
+    ut["skrivrad_jakob"] = SKRIVRAD
     print(json.dumps(ut, ensure_ascii=False, indent=1))
+
+# 14/12 (Jakob): hur TAF:en ska skrivas - följer med i varje "lage" så att de schemalagda körningarna ser det
+SKRIVRAD = [
+    "Få grupper - var hellre lite grov. En TAF med för många grupper säger ingenting.",
+    "En grupp tas bara med om den når ett ändringskriterium (molnbas varje 100 ft upp till 1000 ft, sedan 1500 ft; sikt 150/350/600/800/1500/3000/5000 m; vind, väder) - spara nekar annars.",
+    "Var taktisk uppåt: välj värden som inte riskerar att gå ur uppåt. Huvudväder BKN005 och TEMPO kring 900 ft -> skriv hellre TEMPO BKN010 så täcks utfall upp mot 1500 ft.",
+    "Det flygsäkerhetsmässiga är det sämre vädret - där ska TAF:en vara noggrann. Uppåt är det inte lika noga.",
+    "Var smart men ta inte för mycket: täck inte varje möjlighet med TEMPO/PROB, för då ger TAF:en ingen information.",
+]
 
 def spara(mapp, typ, taf, motiv, korning=""):
     t = nu(); typ = typ.upper(); datum = t.strftime("%Y-%m-%d")
