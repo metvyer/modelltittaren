@@ -1,126 +1,4 @@
 {
- "2026-12-13T22Z": [
-  {
-   "fran": "2026-12-13T22Z",
-   "till": "2026-12-14T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.5,
-     19.0
-    ],
-    [
-     68.55,
-     22.6
-    ],
-    [
-     67.6,
-     22.4
-    ],
-    [
-     66.8,
-     22.4
-    ],
-    [
-     66.0,
-     21.4
-    ],
-    [
-     65.8,
-     20.3
-    ],
-    [
-     66.2,
-     19.0
-    ],
-    [
-     67.0,
-     18.7
-    ],
-    [
-     67.9,
-     18.7
-    ]
-   ],
-   "motivering": "Inre Norrbotten (Kiruna–Gällivare–Vidsel): snö och låga moln ligger kvar i stillastående kall luft – 21Z Kiruna fpl 200 ft, Tjåkaape 1600 m 295 ft, Rensjön 1200 m, Saittarova 1600 m, Latnivaara 1600 m, Vidsel 1600 m, Karesuando 2100 m, Nikkaluokta 490 ft, Nattavaara 820 ft; 21:20Z ESNQ 1800 -SN OVC002. Ensemblen 0–23 %. Luleåkusten och Arvidsjaur har lättat (ESPA FEW011 OVC024, ESNX OVC013, Arvidsjaur 4/8) och är borttagna ur området"
-  },
-  {
-   "fran": "2026-12-13T22Z",
-   "till": "2026-12-14T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.0,
-     16.6
-    ],
-    [
-     60.85,
-     17.35
-    ],
-    [
-     60.4,
-     17.35
-    ],
-    [
-     59.95,
-     17.3
-    ],
-    [
-     59.55,
-     17.25
-    ],
-    [
-     59.55,
-     16.6
-    ],
-    [
-     59.9,
-     16.3
-    ],
-    [
-     60.5,
-     16.3
-    ]
-   ],
-   "motivering": "Gästrikland–Sala–Enköping: stratus 8/8 under 800 ft – 21Z Gävle 620 ft, Kerstinbo 590 ft, Sala 790 ft, Enköping 790 ft, Åmot 750 ft, Kloten 525 ft. Ensemblen 13–90 % och obs-rättningen drog ner Gävle–Enköping"
-  },
-  {
-   "fran": "2026-12-13T22Z",
-   "till": "2026-12-14T00Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     60.3,
-     17.45
-    ],
-    [
-     60.3,
-     18.5
-    ],
-    [
-     59.8,
-     19.0
-    ],
-    [
-     59.15,
-     18.4
-    ],
-    [
-     59.05,
-     17.8
-    ],
-    [
-     59.3,
-     17.45
-    ],
-    [
-     59.6,
-     17.45
-    ]
-   ],
-   "motivering": "Uppsala–Arlanda–Stockholm: molntak 1900–2700 ft och god sikt – 21Z Arlanda 1870 ft, Uppsala 2660 ft, Bromma 2460 ft, Film 2460 ft, Svanberga 2360 ft, Berga 1870 ft, Tullinge och Adelsö sikt > 20 km; 21:20Z ESSA 9999 BKN020"
-  }
- ],
  "2026-12-14T02Z": [
   {
    "fran": "2026-12-14T02Z",
@@ -422,34 +300,38 @@
    "polygon": [
     [
      66.55,
-     18.7
+     17.5
     ],
     [
      66.55,
      19.7
     ],
     [
-     66.0,
-     20.0
+     66.45,
+     21.4
     ],
     [
-     65.45,
+     66.0,
+     21.4
+    ],
+    [
+     65.75,
+     20.4
+    ],
+    [
+     65.4,
      19.8
     ],
     [
      65.35,
-     19.0
+     18.6
     ],
     [
-     65.6,
-     18.4
-    ],
-    [
-     66.1,
-     18.4
+     65.45,
+     17.5
     ]
    ],
-   "motivering": "Arvidsjaur–Tjåkaape: stratus 300–500 ft ligger kvar, mörker från ca 13Z (gräns 1200 ft) – 09:50Z ESNX BKN003 BKN012; 09Z Arvidsjaur 394 ft, Tjåkaape 492 ft, Buresjön 459 ft. Ensemblen 0 %"
+   "motivering": "Arvidsjaur–Arjeplog–Vidsel: stratus 150–700 ft ligger kvar, mörker större delen av perioden (gräns 1200 ft), ensemblen 0–10 % per timme – 11Z Lakaträsk 160 ft, Arjeplog 390 ft, Arvidsjaur 390 ft, Buresjön 460 ft, Tjåkaape 690 ft 2600 m, Vidsel sikt 300 m"
   },
   {
    "fran": "2026-12-14T12Z",
@@ -489,7 +371,7 @@
      12.3
     ]
    ],
-   "motivering": "Härjedalen–Jämtland: stratus 400–900 ft ligger kvar och mörkret ger gränsen 1200 ft – 09:50Z ESNZ BKN006 OVC015, ESND SCT007 BKN009; 09Z Dravagen 394 ft, Hunge 620 ft, Tännäs 690 ft, Föllinge 790 ft, Klövsjöhöjden sikt 400 m. Ensemblen 0–13 %"
+   "motivering": "Härjedalen–Jämtland: stratus 600–900 ft ligger kvar och mörkret ger gränsen 1200 ft, ensemblen 0 % – 11:50Z ESNZ OVC009, 11:20Z ESND BKN006 OVC009; 11Z Dravagen 590 ft, Hunge 660 ft, Tännäs 790 ft, Föllinge 890 ft, Klövsjöhöjden sikt 1200 m"
   },
   {
    "fran": "2026-12-14T12Z",
@@ -497,75 +379,36 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     64.8,
-     16.6
+     60.05,
+     17.4
     ],
     [
-     64.8,
-     20.0
+     60.05,
+     18.3
     ],
     [
-     64.2,
-     20.9
+     59.85,
+     18.85
     ],
     [
-     63.7,
-     20.9
+     59.55,
+     18.9
     ],
     [
-     63.3,
-     19.0
+     59.3,
+     18.3
     ],
     [
-     63.5,
-     17.5
+     59.3,
+     17.7
     ],
     [
-     64.0,
-     16.4
+     59.6,
+     17.4
     ]
    ],
-   "motivering": "Ångermanland–inre Västerbotten: stratus 8/8 under 1200 ft i N-vind sedan natten, ensemblen 0–15 % – 09Z Fredrika 590 ft, Örnsköldsvik 890 ft, Hemling 980 ft, Holmön 980 ft, Åsele 1080 ft, Petisträsk 1180 ft; 09:50Z ESNL -SN OVC010"
-  },
-  {
-   "fran": "2026-12-14T12Z",
-   "till": "2026-12-14T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.45,
-     16.0
-    ],
-    [
-     59.4,
-     17.1
-    ],
-    [
-     58.7,
-     17.2
-    ],
-    [
-     58.2,
-     16.6
-    ],
-    [
-     57.95,
-     15.4
-    ],
-    [
-     58.2,
-     14.9
-    ],
-    [
-     58.7,
-     15.4
-    ],
-    [
-     59.1,
-     15.6
-    ]
-   ],
-   "motivering": "Östergötland–södra Sörmland: stratus 500–900 ft i NV-vind sedan natten, i mörkret under 1200 ft-gränsen, ensemblen 0–3 % utanför obs-rättningen – 09Z Kolmården 560 ft, Floda 850 ft; 09:50Z ESKN BKN009"
+   "motivering": "Uppsala–Arlanda–Stockholm: stratus 700–1100 ft i NV-vind med snöbyar, i mörkret (från ca 14Z) under 1200 ft-gränsen, ensemblen 0–17 % per timme – 11:50Z ESSA -SN BKN009; 11Z Arlanda 890 ft, Bromma 890 ft, Svanberga 690 ft, Uppsala 1080 ft. Enköping (2360 ft) och Berga (1280 ft) ligger utanför"
   }
- ]
+ ],
+ "2026-12-14T18Z": []
 }
