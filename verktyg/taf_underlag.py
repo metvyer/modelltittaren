@@ -20,6 +20,13 @@ VARS = ["cloud_base_altitude", "visibility_in_air", "wind_speed_of_gust", "x_win
         "snowfall_amount_acc", "air_temperature_2m", "relative_humidity_2m", "fog_area_fraction", "low_type_cloud_area_fraction",
         "cloud_area_fraction", "air_pressure_at_sea_level"]
 R = 2   # grannar ±R rutor med steg 2 (= ±10 km)
+# 14/12 (Jakob "Kör 2"): LÖPANDE TAF FÖR ESDF. "python3 verktyg/taf_underlag.py esdf" gör underlaget för EN flygplats, de
+# kommande 12 timmarna, och skriver ut/taf/esdf/ (skrivs över varje gång). Startas av mellanservern :25 och :55 (strax
+# efter METAR :20/:50), läses av de schemalagda uppdragen :03 och :33 (ny TAF var tredje timme + AMD-koll varje halvtimme).
+ESDF = len(sys.argv) > 1 and sys.argv[1] == "esdf"
+if ESDF:
+    FLYG = {"ESDF": FLYG["ESDF"]}
+    GRANNAR = "ESMK,ESMQ,ESMX,ESMS,ESMV,ESGJ,ESSV,ESCF,EKRN,EKCH,EPKO,EPSC"
 
 def get(url, t=90, bin_=False):
     req = urllib.request.Request(url, headers={"User-Agent": F.UA})
@@ -37,9 +44,13 @@ def main():
     nu = datetime.now(timezone.utc)
     dag = nu.replace(hour=0, minute=0, second=0, microsecond=0)
     if nu.hour >= 6: dag += timedelta(days=1)   # körs efter 06Z (prov för hand) -> morgondagen
-    datum = dag.strftime("%Y-%m-%d"); ut = "ut/taf/" + datum; os.makedirs(ut, exist_ok=True)
-    GILT = [dag + timedelta(hours=h) for h in range(6, 16)]
-    U = {"datum": datum, "skapad": nu.strftime("%Y-%m-%dT%H:%MZ"), "giltig": "06-15Z", "flygplatser": {}}
+    datum = dag.strftime("%Y-%m-%d"); ut = "ut/taf/" + datum
+    GILT = [dag + timedelta(hours=h) for h in range(6, 16)]; giltig = "06-15Z"
+    if ESDF:   # nu-timmen och 12 timmar framåt
+        h0 = nu.replace(minute=0, second=0, microsecond=0); GILT = [h0 + timedelta(hours=h) for h in range(0, 13)]
+        datum = nu.strftime("%Y-%m-%d"); ut = "ut/taf/esdf"; giltig = GILT[0].strftime("%d%H") + "-" + GILT[-1].strftime("%d%H") + "Z"
+    os.makedirs(ut, exist_ok=True)
+    U = {"datum": datum, "skapad": nu.strftime("%Y-%m-%dT%H:%MZ"), "giltig": giltig, "flygplatser": {}}
     for k, (n, la, lo) in FLYG.items(): U["flygplatser"][k] = {"namn": n, "lat": la, "lon": lo}
 
     # ---------- MEPS-ensemblen ----------
@@ -52,6 +63,7 @@ def main():
         grp = {"syd": [k for k in pos if FLYG[k][1] < 62], "nord": [k for k in pos if FLYG[k][1] >= 62]}
         falt = {}
         for g, ks in grp.items():
+            if not ks: continue   # 14/12: ESDF-läget har bara en grupp
             ys = [pos[k][0] for k in ks]; xs = [pos[k][1] for k in ks]
             y0 = (min(ys) - 2 * R - 2) // 2 * 2; x0 = (min(xs) - 2 * R - 2) // 2 * 2
             y1 = max(ys) + 2 * R + 2; x1 = max(xs) + 2 * R + 2
@@ -96,7 +108,7 @@ def main():
                 msl = [x / 100 for x in serie("air_pressure_at_sea_level", tt)]
                 # vindriktning: medelriktning (vektor) i stället för median
                 su = sum(math.sin(math.radians(x)) * f for x, f in zip(dd, ff)); cu = sum(math.cos(math.radians(x)) * f for x, f in zip(dd, ff))
-                tim.append({"tid": gt.strftime("%H") + "Z", "vind_dir": round((math.degrees(math.atan2(su, cu)) + 360) % 360) if ff else None,
+                tim.append({"tid": gt.strftime("%d%H" if ESDF else "%H") + "Z", "vind_dir": round((math.degrees(math.atan2(su, cu)) + 360) % 360) if ff else None,
                     "vind_kt": [pct(ff, 10), pct(ff, 50), pct(ff, 90)], "by_kt": [pct(by, 50), pct(by, 90)], "P_by_ge25": andel(by, lambda x: x >= 25), "P_by_ge35": andel(by, lambda x: x >= 35),
                     "T2": [pct(t2, 10), pct(t2, 50), pct(t2, 90)], "Td": [pct(td, 10), pct(td, 50), pct(td, 90)],
                     "bas_ft": [pct(bas, 10), pct(bas, 25), pct(bas, 50), pct(bas, 90)], "P_bas_lt": {g_: andel(bas, lambda x, g_=g_: x < g_) for g_ in (200, 500, 1000, 1500, 3000)},
@@ -166,7 +178,7 @@ def main():
                         if lg in ("rad", "sat"):
                             try: await s.get_by_role("button", name="Senaste").first.click(); await s.wait_for_timeout(3000)
                             except Exception as e: print("senaste-knapp", e)
-                        for del_, v in [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]:
+                        for del_, v in ([("syd", "170, 470, 580"), ("nara", "316, 750, 230")] if ESDF else [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]):   # nara = Blekinge/södra Östersjön kring ESDF
                             await s.evaluate("document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); satVb(" + v + ")"); await s.wait_for_timeout(4000)
                             await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(800)
                             await (await s.query_selector(".kartram")).screenshot(path=f"{ut}/{fil}_{del_}.png"); print("bild", fil, del_, flush=True)

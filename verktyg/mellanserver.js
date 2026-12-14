@@ -457,11 +457,24 @@ async function ghForhamta(env, tvinga) {
 
 // NYTT 30/11: TAF-FÖRSLAG - startar GitHub-flödet taf.yml en gång per dag och del (cron var 5:e min, mer pålitligt än
 // GitHubs egen schemaläggning): underlag från 03:55Z, officiell TAF (privat artefakt) från 05:50Z, utfall från 15:05Z.
-const TAF_DELAR = [["underlag", 3 * 60 + 55, 5 * 60], ["officiell", 5 * 60 + 50, 7 * 60], ["utfall", 15 * 60 + 5, 17 * 60]];
+// 14/12 (Jakob "Kör 2"): de dagliga förslagen för alla flygplatser är avslutade (TAF_DELAR tom). I stället LÖPANDE TAF FÖR
+// ESDF: underlaget (taf.yml del=esdf) startas :25 och :55 varje timme, strax efter METAR :20/:50. Slutar helt 24/12 (TAF_SLUT).
+const TAF_DELAR = [];
+const TAF_SLUT = "2026-12-24";
 async function tafStart(env) {
   if (!env.GH_NYCKEL || !env.DB) return "";
   const nu = new Date(), min = nu.getUTCHours() * 60 + nu.getUTCMinutes(), datum = nu.toISOString().slice(0, 10), ut = [];
+  if (datum >= TAF_SLUT) return "";
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS taf_start (nyckel TEXT PRIMARY KEY, tid TEXT, status INTEGER)").run();
+  { const m = nu.getUTCMinutes(), halv = m >= 25 && m < 40 ? "25" : m >= 55 || m < 10 ? "55" : "";
+    if (halv) { const tt = new Date(nu.getTime() - (m < 10 ? 600e3 : 0)), nyckel = "esdf:" + tt.toISOString().slice(0, 13) + ":" + halv;
+      if (!(await env.DB.prepare("SELECT 1 FROM taf_start WHERE nyckel = ? AND status = 204").bind(nyckel).first())) {
+        const r = await fetch("https://api.github.com/repos/" + GH_REPO + "/actions/workflows/taf.yml/dispatches", { method: "POST",
+          headers: { "Authorization": "Bearer " + env.GH_NYCKEL, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...UA },
+          body: JSON.stringify({ ref: "main", inputs: { del: "esdf" } }) });
+        await env.DB.prepare("INSERT OR REPLACE INTO taf_start (nyckel, tid, status) VALUES (?, ?, ?)").bind(nyckel, nu.toISOString(), r.status).run();
+        await env.DB.prepare("DELETE FROM taf_start WHERE nyckel LIKE 'esdf:%' AND tid < ?").bind(new Date(nu.getTime() - 3 * 86400e3).toISOString()).run();
+        ut.push("esdf " + r.status); } } }
   for (const [del, fran, till] of TAF_DELAR) {
     if (min < fran || min > till) continue;
     const nyckel = datum + ":" + del;

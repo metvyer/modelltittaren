@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       del:
-        description: "underlag, officiell, utfall eller dag"
+        description: "underlag, officiell, utfall, dag eller esdf (14/12: löpande TAF för ESDF, underlag var 30:e minut)"
         default: "underlag"
         required: true
 
@@ -29,22 +29,25 @@ jobs:
       - name: Hämta koden
         uses: actions/checkout@v5
       - name: Playwright (för skärmbilderna)
-        if: inputs.del == 'underlag'
+        if: inputs.del == 'underlag' || inputs.del == 'esdf'
         run: |
           python3 -m pip install -q numpy playwright || python3 -m pip install -q --break-system-packages numpy playwright
           python3 -m playwright install --with-deps chromium > /dev/null
       - name: Underlag
         if: inputs.del == 'underlag'
         run: python3 verktyg/taf_underlag.py
+      - name: Underlag ESDF (löpande TAF)
+        if: inputs.del == 'esdf'
+        run: python3 verktyg/taf_underlag.py esdf
       - name: Utfall
         if: inputs.del == 'utfall'
         run: python3 verktyg/taf_utfall.py utfall
       - name: Officiell TAF (privat, bara artefakt)
         if: inputs.del == 'officiell'
         run: python3 verktyg/taf_utfall.py officiell
-      - name: Dagens TAF:ar och METAR för ESCM (privat, bara artefakt)
+      - name: Dagens TAF:ar och METAR för ESDF (privat, bara artefakt)
         if: inputs.del == 'dag'
-        run: python3 verktyg/taf_utfall.py dag ESCM
+        run: python3 verktyg/taf_utfall.py dag ESDF   # 14/12: ESDF (löpande TAF) - förut ESCM
       - name: Datum
         id: d
         run: echo "datum=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"

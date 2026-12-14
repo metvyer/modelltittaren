@@ -1057,8 +1057,12 @@ body.rosKarta #karta { cursor: crosshair; }
   <details class="brisOm"><summary>Hur kartan görs och justeras</summary><p>Ur ensemblens förhämtade sikt och molnbas (30 medlemmar, 5 km) avgörs för varje medlem och timme om det är lågväder, med dager- eller mörkergränser efter solhöjden just den timmen. En medlem räknas om lågvädret gäller minst 2 timmar i perioden; kartan visar var minst hälften av medlemmarna har det, utjämnat. Färgen visar om lågvädret kommer i dagertimmar, mörkertimmar eller båda (randigt).</p><p>Varannan timme görs kartan om med senaste ensemblen. Första perioden (från nästa jämna timme till nästa 6-timmarsgräns) rättas automatiskt mot observationerna just då (METAR, SMHI- och FMI-synop): där minst två närliggande stationer visar lågväder som modellen missar läggs det till, och tvärtom. Därefter bedöms kartan mot satellit (natt-RGB för dimma/stratus i mörker, cloudType i dagsljus) och observationer, och stora områden läggs till eller tas bort med en kort motivering i listan.</p></details>
   </div>
   <div class="strram" id="tfRuta" style="margin-bottom:10px">
-    <h3 class="exprub" style="margin-top:0">Automatiskt genererade TAF-förslag – inte riktiga TAF</h3>
-    <p class="karttips" style="margin-top:0">Varje morgon ca 05Z görs ett förslag för 06–15Z för de 12 TAF-flygplatserna ur MEPS-ensemblen, METAR, SMHI-observationer, VViS, radar, satellit och klimatstatistik. Den riktiga TAF:en används inte. Efter 15Z utvärderas förslaget mot METAR. Experiment – inte för operativt bruk.</p>
+    <!-- 14/12 (Jakob "Kör 2"): LÖPANDE TAF-FÖRSLAG FÖR ESDF - ny TAF var tredje timme, koll varje halvtimme. Slutar 24/12. -->
+    <h3 class="exprub" style="margin-top:0">ESDF Kallinge – löpande automatiskt TAF-förslag (inte en riktig TAF)</h3>
+    <p class="karttips" style="margin-top:0">Från 14/12 till 24/12: ett nytt förslag var tredje timme (00–09, 03–12, 06–15 … UTC), och varje hel och halv timme, när METAR kommit, en bedömning av om förslaget ska ändras (AMD) – mot METAR, observationer i närheten, radar, satellit och senaste MEPS-ensemble. Den riktiga TAF:en används inte. Varje förslag poängsätts mot METAR för tiden det gällde. Experiment – inte för operativt bruk.</p>
+    <div id="tfEsdf"><p class="karttips">Läser …</p></div>
+    <h3 class="exprub">Tidigare: dagliga förslag för 12 flygplatser (1–14/12)</h3>
+    <p class="karttips" style="margin-top:0">Till och med 14/12 gjordes varje morgon ca 05Z ett förslag för 06–15Z för de 12 TAF-flygplatserna, utvärderat mot METAR efter 15Z. De ligger kvar här som arkiv.</p>
     <div class="pkontroller"><div class="falt"><label for="tfDatum">Datum</label><select id="tfDatum"></select></div></div>
     <div id="tfInnehall"></div>
   </div>
@@ -4503,7 +4507,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 
 <script src="led.js?v=20261128-1925"></script><script src="stral.js?v=20261128-1940"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261213-2100"></script><script src="tafforslag.js?v=20261213-1900"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261207-1310"></script><script src="flikmeny.js?v=20261213-2100"></script><script src="tafforslag.js?v=20261214-1500"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>
