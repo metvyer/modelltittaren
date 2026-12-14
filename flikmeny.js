@@ -20,7 +20,12 @@
   const spara = () => lagra("mt:flikNal", JSON.stringify(nal));
   if (!lasa("mt:flikM0Ut")) { nal = nal.filter(id => id !== "flikM0"); spara(); lagra("mt:flikM0Ut", "1"); }   // 10/12 kväll: en gång - MBR0 lossas från raden
   if (!lasa("mt:flikStatIn")) { if (!nal.includes("flikKlim") && $("flikKlim")) { const i = nal.indexOf("flikTAF"); nal.splice(i < 0 ? nal.length : i + 1, 0, "flikKlim"); } spara(); lagra("mt:flikStatIn", "1"); }   // 13/12: en gång - Statistik fästs i raden efter TAF (även hos dem som ordnat raden själva)
-  const namn = id => $(id).textContent.trim();
+  const namn = id => { const e = $(id), l = e.querySelector(".fl"); return (l || e).textContent.trim(); };   // 14/12: flikar med långt och kort namn (.fl/.fk)
+  // 14/12 (Jakob): korta namn (TAF-bev., TAF-kon.) när flikraden inte får plats
+  { const tajt = () => { rad.classList.remove("tajt");   // raden radbryts (flex-wrap) - trångt = flikarna hamnar på fler än en rad
+      const kn = [...rad.children].filter(e => e.offsetParent); if (!kn.length) return;   // alla synliga delar (flikar, Mer, Sändning, Rapportera fel)
+      if (rad.scrollWidth > rad.clientWidth + 1 || kn.some(e => e.offsetTop > kn[0].offsetTop + 4)) rad.classList.add("tajt"); };
+    try { new ResizeObserver(() => requestAnimationFrame(tajt)).observe(rad); new MutationObserver(() => requestAnimationFrame(tajt)).observe(rad, { childList: true }); } catch (e) {} window.addEventListener("resize", tajt); setTimeout(tajt, 0); setTimeout(tajt, 1500); }
 
   const mk = (tag, attr, txt) => { const e = document.createElement(tag); for (const k in attr) e.setAttribute(k, attr[k]); if (txt !== undefined) e.textContent = txt; return e; };
   const ytter = mk("span", { class: "flmer" }), kn = mk("button", { class: "flmerknapp", id: "flikMer", "aria-expanded": "false", "aria-haspopup": "true", title: "Fler flikar – 📌 fäster en flik i raden" }, "Mer ▾");
