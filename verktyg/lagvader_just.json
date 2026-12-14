@@ -376,9 +376,9 @@
   }
  ],
  "2026-12-14T04Z": [],
- "2026-12-14T08Z": [
+ "2026-12-14T10Z": [
   {
-   "fran": "2026-12-14T08Z",
+   "fran": "2026-12-14T10Z",
    "till": "2026-12-14T12Z",
    "typ": "lagg_till",
    "polygon": [
@@ -411,79 +411,7 @@
      18.4
     ]
    ],
-   "motivering": "Arvidsjaur–Tjåkaape: stratus under 400 ft i svag NV-vind sedan natten, ensemblen 0 % per timme – 07:20Z ESNX 5000 -SN BKN003 OVC005 (OVC003 sedan 04Z); 07Z Tjåkaape 2000 m 394 ft, Arvidsjaur 492 ft"
-  },
-  {
-   "fran": "2026-12-14T08Z",
-   "till": "2026-12-14T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     63.95,
-     13.2
-    ],
-    [
-     63.95,
-     14.9
-    ],
-    [
-     63.3,
-     15.0
-    ],
-    [
-     62.5,
-     14.8
-    ],
-    [
-     61.85,
-     14.5
-    ],
-    [
-     61.8,
-     13.4
-    ],
-    [
-     62.3,
-     12.4
-    ],
-    [
-     63.2,
-     12.3
-    ]
-   ],
-   "motivering": "Härjedalen–västra Jämtland: snö och låga moln, fjällstationerna i moln – 07Z Klövsjöhöjden 1400 m, Korsvattnet 840 m, Dravagen 394 ft; ESNZ 2000–3000 m SN FEW002 OVC005 hela morgonen. Ensemblen 0 % per timme"
-  },
-  {
-   "fran": "2026-12-14T08Z",
-   "till": "2026-12-14T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.0,
-     19.7
-    ],
-    [
-     68.0,
-     21.0
-    ],
-    [
-     67.5,
-     22.6
-    ],
-    [
-     67.15,
-     22.5
-    ],
-    [
-     67.2,
-     20.9
-    ],
-    [
-     67.25,
-     19.9
-    ]
-   ],
-   "motivering": "Kiruna–Latnivaara: snö och låga moln i mörkret/skymningen – 07:20Z ESNQ 2000 (06:20Z 2000 -SN BKN003); Kiruna fpl 2800 m. Ensemblen 0 %"
+   "motivering": "Arvidsjaur–Tjåkaape: stratus under 400 ft ligger kvar i svag NV-vind, ensemblen 0 % – 09:50Z ESNX -SN BKN003 BKN012 (BKN/OVC003 sedan 04Z); 09Z Arvidsjaur 394 ft 1700 m, Tjåkaape 492 ft 2000 m, Buresjön 459 ft. Kiruna (ESNQ 9999 FEW003, Kiruna fpl 1280 ft) och Härjedalens dalar (ESNZ BKN006, ESND BKN009, Föllinge 790 ft) har lättat över dagergränsen och är inte längre tillagda"
   }
  ],
  "2026-12-14T12Z": [
@@ -521,7 +449,7 @@
      18.4
     ]
    ],
-   "motivering": "Arvidsjaur–Tjåkaape: stratus 300–500 ft ligger kvar, mörker från ca 13Z – ESNX OVC003/BKN003 sedan 04Z, Tjåkaape 394 ft 2000 m. Ensemblen 0–7 %"
+   "motivering": "Arvidsjaur–Tjåkaape: stratus 300–500 ft ligger kvar, mörker från ca 13Z (gräns 1200 ft) – 09:50Z ESNX BKN003 BKN012; 09Z Arvidsjaur 394 ft, Tjåkaape 492 ft, Buresjön 459 ft. Ensemblen 0 %"
   },
   {
    "fran": "2026-12-14T12Z",
@@ -561,7 +489,7 @@
      12.3
     ]
    ],
-   "motivering": "Härjedalen–Jämtland: stratus 500–1000 ft ligger kvar sedan natten och mörkret ger gränsen 1200 ft – 07Z ESNZ OVC005, ESND OVC008, Östersund 492 ft, Dravagen 394 ft, Föllinge 690 ft, Tännäs 980 ft. Ensemblen 0–37 %"
+   "motivering": "Härjedalen–Jämtland: stratus 400–900 ft ligger kvar och mörkret ger gränsen 1200 ft – 09:50Z ESNZ BKN006 OVC015, ESND SCT007 BKN009; 09Z Dravagen 394 ft, Hunge 620 ft, Tännäs 690 ft, Föllinge 790 ft, Klövsjöhöjden sikt 400 m. Ensemblen 0–13 %"
   },
   {
    "fran": "2026-12-14T12Z",
@@ -597,7 +525,7 @@
      16.4
     ]
    ],
-   "motivering": "Ångermanland–inre Västerbotten: stratus 8/8 under 1200 ft i N-vind sedan natten (sänks snarare), ensemblen 0–3 % – 07Z Petisträsk 492 ft, Fredrika 690 ft, Åsele 790 ft, Holmön 790 ft, Umeå 890 ft, Hemling 980 ft; 07:20Z ESNU OVC009, ESNV OVC008, ESNO BKN011, ESNL OVC012"
+   "motivering": "Ångermanland–inre Västerbotten: stratus 8/8 under 1200 ft i N-vind sedan natten, ensemblen 0–15 % – 09Z Fredrika 590 ft, Örnsköldsvik 890 ft, Hemling 980 ft, Holmön 980 ft, Åsele 1080 ft, Petisträsk 1180 ft; 09:50Z ESNL -SN OVC010"
   },
   {
    "fran": "2026-12-14T12Z",
@@ -637,7 +565,7 @@
      15.6
     ]
    ],
-   "motivering": "Östergötland–södra Sörmland: stratus 500–800 ft i NV-vind hela natten, i mörkret under 1200 ft-gränsen, ensemblen 0–3 % – 07Z Kolmården 430 ft, Floda 720 ft, Malexander 790 ft, Norrköping 820 ft, Eskilstuna 1080 ft; ESKN BKN005–007 sedan 04Z"
+   "motivering": "Östergötland–södra Sörmland: stratus 500–900 ft i NV-vind sedan natten, i mörkret under 1200 ft-gränsen, ensemblen 0–3 % utanför obs-rättningen – 09Z Kolmården 560 ft, Floda 850 ft; 09:50Z ESKN BKN009"
   }
  ]
 }
