@@ -168,5 +168,11 @@
   "t": "2026-12-14T22:34:10+00:00",
   "tid": "142234Z",
   "motivering": "Senaste METAR 2220Z: vindstilla, sikt över 10 km, OVC120, −4/−6 – inom förslagets grundläge. Snöområdets framkant låg 22:10Z över östra Skåne (Kristianstad BKN053 och sjunkande, Sturup 1200 m i snö och VV008) och når Kallinge tidigast kring 23–00Z, vilket redan täcks av TEMPO 1423/1501 3000 -SN BKN010 och de följande grupperna; ensemblen 18Z är senare än så och ger ingen anledning att ändra."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T23:04:39+00:00",
+  "tid": "142304Z",
+  "motivering": "ESDF 2250Z: vindstilla, 9999, OVC130, M04/M06 – inom grundläget (BKN140) och inget ändringskriterium passerat; nederbördsområdets framkant ligger över östra Skåne men Kristianstad har ännu ingen snö vid marken (FEW044), medan Sturup har SN OVC004. Den första snön och sänkningen till 3000 m/BKN010 täcks av TEMPO 1423/1501 och BECMG 1501/1503; MEPS 18Z är långsammare (bas under 1500 ft först mot 04–06Z), men det räcker inte för en ändring nu – får omprövas om det fortfarande är torrt och högt tak närmare 02–03Z."
  }
 ]
