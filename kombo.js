@@ -150,10 +150,14 @@ const komboB = () => parseFloat(($("pKomboB").value || "").replace(",", "."));
 // tidslinjen under tiden (Favoriter satter "nu") hamtades delarna for olika timmar -> "... saknas for ..." som stod kvar
 const komboPeriod = () => { let a = +$("pFran").value, b = +$("pTill").value; if (b < a) [a, b] = [b, a]; return [a, b, +$("pDt").value || 1]; };
 const komboNyckel = K => [P.dtg, K.namn, ...komboPeriod(), $("pUppl").value, P.detalj ? "d" : ""].join(":");
+const KONST_T = 0;
 function komboTimmar(p) {
   { const K = komboAktiv(); if (K && K.smhi) return smhiTimmar(K, p); }
   const [a, b, dt] = P.komboPer || komboPeriod(), L = []; for (let t = a; t <= b; t++) if (t % dt === 0 || t === a) L.push(t);
-  if (PPARAM[p].konst) return [L[0]];   // 10/12: fältet ändras inte under prognosen (havsytans temperatur)
+  // 10/12: fältet ändras inte under prognosen (havsytans temperatur). 14/12 (Jakob "Kör 4"): alltid timme KONST_T (+0) i stället
+  // för periodens första timme - då hämtas det EN gång per körning och inte på nytt för varje vald tid (kontrollerat mot
+  // thredds 14/12: SFX_SST är exakt lika +0 … +60 i alla medlemmar).
+  if (PPARAM[p].konst) return [KONST_T];
   if (PPARAM[p].agg !== "summa") return L;
   return [...new Set(L.flatMap(t => t - dt >= 0 ? [t - dt, t] : [t]))].sort((x, y) => x - y);
 }
@@ -207,7 +211,7 @@ async function komboOmrade(e, K, A, B) {
     for (const p of K.delar) {
       const pa = PPARAM[p], ms = SAKN[pa.bitar], T = pa.tabell;
       if (pa.konst && konst[p]) { h[p] = konst[p]; continue; }   // 10/12: samma fält hela perioden
-      const tl = pa.konst ? L[0] : t;
+      const tl = pa.konst ? KONST_T : t;
       const d = await timData({ ...o, v: p }, tl); if (!d) { P.komboSakn = { p, t: tl, s: o.s }; return null; }
       const v = new Float32Array(N);
       if (pa.agg === "summa") {   // mangd per timme = (ack(t) - ack(t - dt)) / dt

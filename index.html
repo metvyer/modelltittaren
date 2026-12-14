@@ -178,6 +178,7 @@ body.obs #kProb, body.obs #kSiff, body.obs #kartTid { display: none !important; 
 .frKnappar { display: flex; gap: 8px; justify-content: flex-end; } .frSvar { font-size: 13px; margin: 8px 0 0; min-height: 1em; }
 #favNbVal { font-size: 13px; padding: 2px 4px; min-height: 30px; margin-right: 4px; }
 #favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
+.thNyKorn { margin: 4px 0; padding: 4px 8px; border-left: 4px solid var(--acc, #1f6feb); background: rgba(31,111,235,.08); font-size: 13px; }
 .komboInfo { max-width: 640px; font-size: 13px; margin: 4px 0 8px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
 .komboInfoText ul { margin: 4px 0 0 18px; padding: 0; } .nedisFormel { display: inline-block; margin: 4px 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px; font-family: Georgia, serif; font-size: 14px; }
 table.nedisTab { border-collapse: collapse; margin: 4px 0 6px; font-size: 12.5px; } table.nedisTab th, table.nedisTab td { padding: 1px 8px; border-bottom: 1px solid var(--line); text-align: left; }
@@ -705,7 +706,7 @@ pre.taf[hidden] { display: none; }
   <div class="falt"><label for="lon">Lon</label><input id="lon" class="koord" inputmode="decimal"></div>
   <div class="falt" hidden><label for="klistra">Klistra in "lat, lon"</label><input id="klistra" placeholder="59.65, 17.92" style="width:140px"></div>
   <div class="falt baraTH"><label for="topp">Topp</label><select id="topp"><option value="450">FL450</option><option value="250">FL250</option><option value="200">FL200</option><option value="150">FL150</option><option value="90">FL90</option><option value="30">FL30</option></select></div>
-  <div class="falt baraTH"><label for="korning">Körning</label><select id="korning"></select></div>
+  <div class="falt baraTH"><label for="korning">Körning</label><select id="korning" title="senaste = senaste förhämtade körningen (går fort, frågar inte met.no). Listan ställer om sig när en ny körning är förhämtad. Vill du ha en nyare körning direkt från met.no: välj den här – ✓ = komplett, ⏳ = skrivs fortfarande."></select></div>
   <button class="sek baraTH" id="baraSkew" aria-pressed="false" title="Hämta bara det skew-T behöver (temperatur, fukt och vind på alla modellnivåer + markvärden) i 6-timmarsbitar. Ett tryck på Hämta = ett dygn (+0 till +23 först, sedan nästa). Tid-höjd-diagrammet blir då nästan tomt.">Bara skew-T</button>
   <button class="sek baraTH" id="thMeteo" title="Ensemblens meteogram för den här punkten – öppnas i fliken Ensemble: byvind, nederbörd, sikt, molnbas m.m. ur alla 30 MEPS-medlemmar, med IFS, AIFS, GFS och MET Nordic som val. Ingen hämtning av profilen behövs.">Meteogram ▸</button>
   <button id="hamta" class="baraTH">Hämta</button>
@@ -1302,7 +1303,8 @@ pre.taf[hidden] { display: none; }
   <div id="tafTabell" style="overflow-x:auto"></div>
 </div>
 <div id="vyTH">
-<dl class="info">
+<div class="thNyKorn" id="thNyKorn" hidden></div>
+  <dl class="info">
   <dt>Körning</dt><dd id="iKorning">–</dd>
   <dt>Modellruta</dt><dd id="iRuta">–</dd>
   <dt>Status</dt><dd id="iStatus">Välj punkt och tryck Hämta, eller klicka på kartan.</dd>
@@ -1531,6 +1533,11 @@ const dtgText = d => d.getUTCFullYear() + p2(d.getUTCMonth() + 1) + p2(d.getUTCD
 const dtgDatum = s => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(9, 11)));
 const VECKODAG = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"];
 let avbryt = null, stoppad = false, vindLage = false;
+// 14/12 (felrapport 14, Jakob "Kör 2"): "avbryt" pekar bara på det SENAST startade anropet. Pågår flera samtidigt (t.ex.
+// körningskollen och en bakgrundshämtning) avbröts fel anrop och "Byter punkt …" blev stående tills det rätta gav upp.
+// Alla pågående anrop i hamta() står nu i AVBRYT och avbrytAllt() avbryter vartenda ett.
+const AVBRYT = new Set();
+function avbrytAllt() { for (const c of [...AVBRYT]) { try { c.abort(); } catch (e) {} } if (avbryt) { try { avbryt.abort(); } catch (e) {} } }
 // Testskylten (24/11 kvall, Jakob): visas nar man kommer till sidan och sedan vid flikbyte - men hogst var 30:e minut
 // (tiden sparas i webblasaren, sa omladdning inom 30 min visar den inte igen). Ingen timer langre.
 const TESTSKYLT_MIN = 30;
@@ -1762,13 +1769,15 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
     if (stoppad) throw new Error("stoppad");
     if (sig && sig.aborted) throw new Error("avbruten");
     avbryt = new AbortController(); const egen = avbryt, avb = () => egen.abort(); if (sig) sig.addEventListener("abort", avb);
-    const tid = setTimeout(() => avbryt.abort(), (maxS || TIMEOUT_S) * 1000);
+    AVBRYT.add(egen);
+    const tid = setTimeout(() => egen.abort(), (maxS || TIMEOUT_S) * 1000);   // 14/12: egen (förut "avbryt" = vilket anrop som helst som startat senare)
     let st = 0, txt = "", buf = null, cache = null;
     try {
       const r = await fetch(url, { signal: avbryt.signal, cache: "no-store" });
       st = r.status; cache = r.headers.get("Cf-Cache-Status");   // HIT = svaret kom ur mellanserverns cache
       if (binar && r.ok) buf = await r.arrayBuffer(); else txt = await r.text();
-    } catch (e) { if (stoppad) throw new Error("stoppad"); st = 0; }
+    } catch (e) { AVBRYT.delete(egen); clearTimeout(tid); if (stoppad) throw new Error("stoppad"); st = 0; }
+    AVBRYT.delete(egen);
     clearTimeout(tid); if (sig) { sig.removeEventListener("abort", avb); if (sig.aborted) throw new Error("avbruten"); }
     if (st === 0 && maxS) return { st: 0, txt: "", buf: null, cache: null, tidsgrans: true };
     if (st === 0 && VAG === "direkt") { VAG = null; vagLofte = null; }   // natet bytt? prova vagen igen nasta anrop
@@ -1911,10 +1920,30 @@ function reservText(flik, vis) {
 // Körningslistan (Tid-höjd och MBR0): ✓ komplett, ⏳ skrivs fortfarande, – finns inte, ⚠ svarar inte. Kollas när
 // listan öppnas (högst var 5:e minut) - ett litet anrop per körning (bara tidsaxeln).
 const KSTAT = {}; let kstatT = 0;
+// 14/12 (Jakob "Kör"): thSenast = körningen som "senaste" står för i Profil (senaste förhämtade). Sidan läser förhämtningens
+// index var tredje minut medan Profil är öppen (liten fil från GitHub, inget anrop till met.no). Byter indexet körning
+// ställer listan om sig och en rad säger det; profilen som visas står kvar tills man väljer punkt eller trycker Hämta.
+let thSenast = "", thNyKorning = "";
+function thSenastSatt(dtg) { if (dtg && dtg !== thSenast) { thSenast = dtg; korningStatusRita(); } }
+function thNyVisa(txt) { const e = $("thNyKorn"); if (!e) return; e.hidden = !txt; e.textContent = txt || ""; }
+async function thIndexKoll() {
+  if (typeof lage === "undefined" || lage !== "th" || document.hidden) return;
+  const forr = FORH && FORH.idx, forrDtg = thSenast || (forr && forr.dtg) || "", forrUte = forr ? forr.gitterUte !== false : null;
+  if (upptagen) return;   // rör inte indexet mitt i en hämtning
+  FORH = null; const idx = await forhamtatIndex(); if (!idx || !idx.dtg) return;
+  const nyK = forrDtg && idx.dtg !== forrDtg && dtgDatum(idx.dtg) > dtgDatum(forrDtg), nyG = !nyK && forrUte === false && idx.gitterUte !== false;
+  thSenastSatt(idx.dtg);
+  if ($("korning").value !== "senaste") return;
+  if (nyK) { thNyKorning = idx.dtg;
+    thNyVisa("Ny körning " + kortDtg(idx.dtg) + " är förhämtad" + (idx.gitterUte === false ? " (flygplatserna; gitterpunkterna laddas upp och kommer strax)" : "") + " – gäller nästa punkt du väljer eller när du trycker Hämta."); }
+  else if (nyG) thNyVisa("Gitterpunkterna för " + kortDtg(idx.dtg) + " är nu uppladdade – gäller nästa punkt du väljer.");
+  if ((nyK || nyG) && typeof ritaMarkorer === "function") ritaMarkorer();
+}
+setInterval(() => { thIndexKoll().catch(() => {}); }, 180e3);
 function korningStatusRita() {
   const sel = $("korning"); if (!sel) return;
   for (const o of sel.options) {
-    if (o.value === "senaste") { const s_ = lasa("mt:senast"); o.textContent = "senaste" + (s_ ? " (" + kortDtg(s_) + ")" : ""); continue; }
+    if (o.value === "senaste") { const s_ = thSenast || lasa("mt:senast");   /* 14/12: senaste förhämtade */ o.textContent = "senaste" + (s_ ? " (" + kortDtg(s_) + ")" : ""); continue; }
     const n = KSTAT[o.value];
     o.textContent = o.value + (arTrasig(o.value) ? "  ⚠ svarar inte" : n === undefined ? "" : n === null ? "  … kollar" : n >= KRAV_TIDER ? "  ✓" : n > 0 ? "  ⏳ skrivs (" + n + " tider)" : "  – finns inte");
   }
@@ -1926,8 +1955,8 @@ async function korningStatus() {
   for (const d of lista) KSTAT[d] = null; korningStatusRita();
   await Promise.all(lista.map(async d => { try { const r = await hamta(BAS + FIL(d) + ".ascii?time", false, false, 12); const m = r.st === 200 && r.txt.match(/\ntime\[(\d+)\]/); KSTAT[d] = m ? +m[1] : 0; } catch (e) { KSTAT[d] = 0; } korningStatusRita(); }));
 }
-async function antalTider(dtg) {
-  const r = await hamta(BAS + FIL(dtg) + ".ascii?time", false);
+async function antalTider(dtg, maxS) {   // maxS (14/12): ge upp efter så många sekunder (svaret räknas då som "finns inte")
+  const r = await hamta(BAS + FIL(dtg) + ".ascii?time", false, false, maxS || 0);
   if (r.st !== 200) return 0; const m = r.txt.match(/\ntime\[(\d+)\]/); return m ? +m[1] : 0;
 }
 async function sokKorning() {
@@ -1940,7 +1969,7 @@ async function sokKorning() {
     if (arTrasig(dtg)) continue;   // 5/12: svarar inte just nu -> närmast äldre
     if (senast && !arTrasig(senast) && dtgDatum(dtg) <= dtgDatum(senast)) break;
     status("Letar körning " + dtg + " …");
-    const n = await antalTider(dtg);
+    const n = await antalTider(dtg, 10);   // 14/12: högst 10 s per körning - förut upp till 120 s medan met.no skrev en ny körning
     if (n >= KRAV_TIDER) { lagra("mt:senast", dtg); lagra("mt:senastN", String(n)); return { dtg, nt: n, ny: !!senast }; }
   }
   if (senast && !arTrasig(senast)) return { dtg: senast, nt: +(lasa("mt:senastN") || KRAV_TIDER), ny: false };
@@ -3519,12 +3548,20 @@ async function hamtaAllt() {
   if (GLANGT && (Math.abs(lat - GLANGT.lat) > 1e-4 || Math.abs(lon - GLANGT.lon) > 1e-4)) gitterVisa(null);
   if ($("punkt").value === "egen") laggTillEgen(lat, lon, r);
   const t0 = performance.now(); const tider = []; let kb = 0;
+  thNyVisa("");   // 14/12: beskedet "ny körning förhämtad" har gjort sitt när man hämtar
   forloppStart("Letar senaste körningen …");
   let thDtg = null, thData = false, thSenaste = false;   // 5/12: reservkörning
   try {
     let dtg, nt, ny = false; const val = $("korning").value; thSenaste = val === "senaste";
     if (val === "senaste") {
-      let k = await sokKorning();
+      // 14/12 (felrapport 14, Jakob "Kör"): "senaste" = senaste FÖRHÄMTADE körningen (förhämtningens index). Förut frågades
+      // met.no "finns en nyare körning?" vid varje punktbyte - svaret kunde hänga i upp till två minuter medan en ny körning
+      // skrevs. Nu frågas met.no bara om indexet inte går att läsa, är över 9 h gammalt eller körningen är märkt "svarar
+      // inte". Vill man ha en nyare körning än den förhämtade väljer man den i listan Körning (den kollar met.no).
+      let k = null;
+      { const i0 = await forhamtatIndex();
+        if (i0 && i0.dtg && i0.nt && !arTrasig(i0.dtg) && Date.now() - dtgDatum(i0.dtg).getTime() < 9 * 3600e3) { k = { dtg: i0.dtg, nt: i0.nt, ny: thNyKorning === i0.dtg }; thSenastSatt(i0.dtg); } }
+      if (!k) k = await sokKorning();
       if (!k) { const idx = await forhamtatIndex(); if (idx && idx.dtg) k = { dtg: idx.dtg, nt: idx.nt, ny: false }; }   // thredds nas inte: ta GitHubs senaste
       if (!k) throw new Error("Hittade ingen komplett körning.");
       ({ dtg, nt, ny } = k);
@@ -3564,11 +3601,16 @@ async function hamtaAllt() {
     if (franGH) thData = true;
     else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.dtg === M.dtg && (idx.punkter[M.iy + ":" + M.ix] ? idx.tq : idx.gitterTq && gitterHar(idx, M.iy, M.ix))) await hamtaForhamtat(); }   // T + q har kommit sedan sist
     thOppning(r, dtg, hadeLokalt, franGH);   // 23/11: statistik - varifran tid-hojd-datat kom
-    M.lat = gFlytt ? gFlytt.lat : lat; M.lon = gFlytt ? gFlytt.lon : lon; M.ny = ny; M.vald = val !== "senaste";
+    M.lat = gFlytt ? gFlytt.lat : lat; M.lon = gFlytt ? gFlytt.lon : lon; M.ny = ny; M.vald = val !== "senaste"; if (ny && thNyKorning === dtg) thNyKorning = "";
     gitterVisa(gFlytt, gLangt);
     // 10/12 (Jakob "Kör"): parhäst - en ort från parhastar.json (eller standardortens par) följer med i samma anrop
     PARH.p = null; try { PARH.p = await parValj(dtg, r); } catch (e) { PARH.p = null; }
-    if (PARH.p && !(await THDB.get(PARH.p.k + "static")) && M.stat) { const ok = await parStatik(dtg, null); if (!ok) PARH.p = null; }
+    // 14/12 (felrapport 14): parhästens fasta data hämtades från met.no INNAN den egna (redan sparade/förhämtade) punkten
+    // ritades - med upp till 120 s väntan per försök när met.no var långsamt, och statusraden stod kvar på det gamla.
+    // Nu: är den egna punkten redan komplett behövs ingen parhäst (det finns inget anrop att åka med på); annars ritas
+    // punkten först (se parEfterRita nedan) och parhästens fasta data får högst 8 s.
+    if (PARH.p && M.stat && +(lasa(nyckel() + "klar") || 0) >= +$("topp").value && !(typeof baraSkew !== "undefined" && baraSkew)) PARH.p = null;
+    const parEfterRita = !!(PARH.p && M.stat && !(await THDB.get(PARH.p.k + "static")));
     if (!M.stat && await threddsNere()) throw new Error(TH_NERE_TXT);   // 13/12: punkten är inte förhämtad och thredds svarar inte - rakt besked direkt
     if (!M.stat) {
       F.fas = "Hämtar fasta data (tider, nivåer, markhöjd) …"; status("Hämtar fasta data …"); visaForlopp();
@@ -3579,6 +3621,7 @@ async function hamtaAllt() {
     }
     skewLaddarKlar();
     rita(); ritaMarkorer(); F.fas = "Kontrollerar vad som saknas …";
+    if (parEfterRita && PARH.p) { status("Visar det som finns sparat – hämtar resten från met.no …", ""); const ok = await parStatik(dtg, null, 8); if (!ok) PARH.p = null; }
     laddaMetar();   // parallellt, ritar om nar den kommer
     // NYTT 20/11: Bara skew-T - forsta dygnet som inte ar komplett (+0..+23, sedan +24..+47 osv.) i 6 h-bitar.
     // Skew-T oppnas efter forsta biten (aktuell timme om den finns i dygnet) och fylls pa efter hand.
@@ -3724,11 +3767,11 @@ async function parValj(dtg, rEgen) {
   return null;
 }
 // fasta data: egen + parhäst i samma anrop (url = egen fråga) eller bara parhästens (url = null). Ger egen svar / true.
-async function parStatik(dtg, url) {
+async function parStatik(dtg, url, maxS) {   // maxS (14/12): bara för fallet utan url (parhästens fasta data ensam)
   const p = PARH.p, behP = p && !(await THDB.get(p.k + "static"));
   const yxP = p ? "[" + p.r.iy + "][" + p.r.ix + "]" : "", fP = () => BAS + FIL(dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yxP + ",longitude" + yxP + ",surface_geopotential[0][0]" + yxP);
   const sparaP = async t => { if (/surface_geopotential/.test(t)) { await THDB.put(p.k + "static", t); lagra(p.k + "har", "1"); return true; } return false; };
-  if (!url) { if (!behP) return true; const s = await hamta(fP()); return s.st === 200 && await sparaP(s.txt); }
+  if (!url) { if (!behP) return true; const s = await hamta(fP(), !maxS, false, maxS || 0); return s.st === 200 && await sparaP(s.txt); }
   const pa = behP ? parAdress(url, M, p.r) : null;
   if (pa) { const s = await hamta(pa.url); if (s.st === 200) { await sparaP(delaPar(s.txt, pa.pos[1][0], pa.pos[1][1], pa.ny, pa.nx)); return { ...s, txt: delaPar(s.txt, pa.pos[0][0], pa.pos[0][1], pa.ny, pa.nx) }; }
     PARH.p = null; }
@@ -3916,7 +3959,7 @@ function bestMarkorer() {
 // Klick pa kartan: hamta direkt, eller avbryt pagaende hamtning och byt punkt.
 function valjOchHamta() {
   ritaMarkorer();
-  if (upptagen) { koad = true; stoppad = true; if (avbryt) avbryt.abort(); status("Byter punkt …"); }
+  if (upptagen) { koad = true; stoppad = true; avbrytAllt(); status("Byter punkt …"); }
   else hamtaAllt();
 }
 
@@ -4336,7 +4379,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("topp").addEventListener("change", () => { lagra("mt:topp", $("topp").value); rita(); ritaMarkorer(); visaForlopp(); });
   korningsLista();
   $("hamta").addEventListener("click", hamtaAllt);
-  $("stopp").addEventListener("click", () => { koad = false; stoppad = true; if (avbryt) avbryt.abort(); status("Stoppar …"); });
+  $("stopp").addEventListener("click", () => { koad = false; stoppad = true; avbrytAllt(); status("Stoppar …"); });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rita);
   startaKarta();
   const vs = $("vindSkala");
@@ -4422,8 +4465,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261214-1105"></script>
-<script src="kombo.js?v=20261212-1730"></script>
+<script src="sannolikhet.js?v=20261214-1215"></script>
+<script src="kombo.js?v=20261214-1215"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
 <script src="meteopanel.js?v=20261213-2200"></script>

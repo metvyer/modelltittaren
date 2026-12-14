@@ -1400,6 +1400,9 @@ function visaPForlopp(i, n, g0, g1, antal, nm) {
   nm = nm || ENS_MEDL;
   $("pForlopp").hidden = false; const st = $("pStapel"); st.textContent = "";
   for (let k = 0; k < n; k++) { const d = document.createElement("div"); if (k < i) d.className = "klar"; else if (k === i) d.className = "aktiv"; st.append(d); }
+  // 14/12 (felrapport 13, Jakob "Kör 3"): statusraden stod kvar på "Kollar … registret · högst 10 s kvar" medan sidan i
+  // själva verket väntade på met.no (förloppet syns inte i Favoriter). Nu säger den vad som pågår.
+  status("Hämtar från met.no (thredds): anrop " + (i + 1) + " av " + n + ", +" + g0 + (g1 !== g0 ? " till +" + g1 : "") + " h … Kan ta en stund när met.no är långsamt.");
   $("pForloppText").textContent = "Anrop " + (i + 1) + " av " + n + ": +" + g0 + " till +" + g1 + " h (" + antal * nm + " kartfält" + (nm < ENS_MEDL ? ", " + nm + " av " + ENS_MEDL + " medlemmar – resten från förra körningen" : "") + ")";
 }
 
