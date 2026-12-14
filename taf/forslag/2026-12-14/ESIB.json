@@ -1,0 +1,9 @@
+{
+ "icao": "ESIB",
+ "namn": "Såtenäs",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESIB 140500Z 1406/1415 VRB03KT 9999 BKN045 PROB30 TEMPO 1406/1411 BKN010",
+ "motivering": "Högtrycksläge med svag vind och kall luft (-7 till -8 grader). Efter en i stort sett klar natt har ett molntäcke kring 4800 ft dragit in över Såtenäs den senaste timmen (OVC048), och Såtenäs SMHI-station anger bas runt 2100 m; Trollhättan har samma läge med OVC047. Ensemblen (18Z-körningen) vill däremot ha ett lägre stratustäcke på morgonen, med 50 % för tak under 1000 ft kl 06 och 67–80 % under 1500 ft fram till 08–09Z, men modellen har hittills legat för lågt eftersom inget lågt moln observeras vare sig på flygplatsen, i VViS eller på satelliten i närområdet. Jag lägger därför grundläget på BKN045 och tar ensemblens låga moln som PROB30 TEMPO under förmiddagen. Där skriver jag BKN010, alltså nedre gränsen för intervallet 1000–1400 ft, så att ett täcke på 1000–1400 ft inte kräver AMD; under 500 ft ger ensemblen 0 % i punkten (grannrutorna upp till 50 %, troligen kopplat till Vänern), så lägre än så tar jag inte med. Efter 11Z minskar ensemblens sannolikheter för lågt moln tydligt och det mesta talar för mellanhöga/höga moln. Sikten väntas god hela perioden (0 % för under 5000 m) och ingen nederbörd. Vinden är svag sydlig, under 5 KT. Största osäkerheten är om ett lågt stratustäcke från Vänernområdet ändå driver in på morgonen."
+}

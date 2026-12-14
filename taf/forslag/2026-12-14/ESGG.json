@@ -1,0 +1,9 @@
+{
+ "icao": "ESGG",
+ "namn": "Landvetter",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESGG 140500Z 1406/1415 VRB03KT 9999 SCT040 PROB30 TEMPO 1406/1409 0800 BCFG PROB30 TEMPO 1407/1412 BKN010",
+ "motivering": "Landvetter ligger i ett svagvindigt högtrycksläge med -7 grader och bara 1–2 graders daggpunktsdifferens. I går kväll fanns dimbankar med sikt ned till 150–400 m (BCFG), som lättade före midnatt; sedan har det varit CAVOK och nu kommer moln kring 4400 ft in från öster. VViS-stationerna runt flygplatsen visar -9 till -11 grader och relativ fuktighet runt 90 %, men 20 km sikt. Ensemblen har 0 % för sikt under 5000 m, men den missade gårdagens dimma, så jag lägger in PROB30 TEMPO för dimbankar kring soluppgången (06–09Z). Där väljer jag 0800 m: med BCFG blir den rapporterade sikten oftast måttligt nedsatt, och 0800 täcker intervallet 800–1400 m. Ensemblen ger också 33–40 % för tak under 1000 ft och upp till 80 % under 1500 ft under förmiddagen; det syns inte i observationerna ännu, men en stratusbank från sjöarna eller kusten (Vinga har bas kring 470 m) är möjlig, så jag tar med PROB30 TEMPO BKN010, nedre gränsen för intervallet 1000–1400 ft, så att en bas på 1000–1400 ft inte kräver AMD. Grundläget blir 9999 SCT040, och under eftermiddagen tilltar höga moln med svag sydostlig vind. Största osäkerheten är dimman i gryningen: blir det tät dimma med sikt under 600 m räcker inte prognosen."
+}

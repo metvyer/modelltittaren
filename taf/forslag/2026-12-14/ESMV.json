@@ -1,0 +1,9 @@
+{
+ "icao": "ESMV",
+ "namn": "Hagshult",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESMV 140500Z 1406/1415 VRB03KT 9999 OVC025 PROB30 TEMPO 1406/1410 BKN010",
+ "motivering": "Hagshult har haft ett stabilt stratocumulustäcke på 2400–2900 ft hela natten (nu OVC028, SMHI-stationen anger bas kring 810 m) med svag nordvästlig vind och -3 grader. Runt omkring finns lägre moln: Jönköping hade OVC006 strax efter 02Z, Växjö BKN010–011 och Tomtabacken låg i moln, så lägre stratusflak drar runt i området. Ensemblen ger 25–50 % för tak under 1500 ft till 08Z men 0 % under 1000 ft i punkten, och den vill sedan sprida upp täcket från ca 10Z. Det tror jag mindre på: i ett decemberhögtryck med fuktig luft under inversionen brukar stratocumulus ligga kvar, och satelliten visar ett sammanhängande täcke över Småland. Jag lägger därför grundläget på OVC025 hela perioden; blir det uppsprickning eller höjs basen kräver det ändå ingen AMD, eftersom allt över 1500 ft ligger i samma intervall. För de lägre flaken lägger jag PROB30 TEMPO BKN010 under morgonen, nedre gränsen för 1000–1400 ft. Sikten väntas god och nederbörd saknas i både ensemble och radar. Största osäkerheten är om ett stratusflak under 1000 ft (som i Jönköping i natt) når flygplatsen."
+}
