@@ -20,7 +20,7 @@ window.addEventListener("error", e => frRing(FR.fel, { t: frTid(), fel: frKort(e
 window.addEventListener("unhandledrejection", e => frRing(FR.fel, { t: frTid(), fel: "promise: " + frKort(e.reason && (e.reason.stack || e.reason.message) || e.reason, 300) }, 20));
 { const orig = console.error; console.error = function () { try { frRing(FR.fel, { t: frTid(), fel: "console: " + frKort([...arguments].map(x => x && x.message || x).join(" "), 300) }, 20); } catch (x) {} return orig.apply(this, arguments); }; }
 setTimeout(() => {
-  for (const id of ["pStatus", "obsStatus", "m0Status", "status", "favDetaljInfo", "obsModTxt"]) {
+  for (const id of ["pStatus", "iStatus", "gitterNot", "obsStatus", "m0Status", "favDetaljInfo", "obsModTxt"]) {   // 14/12: + iStatus och gitterNot (Profil) - "status" fanns aldrig som id
     const e = $(id); if (!e) continue; let forra = "";
     new MutationObserver(() => { const t = frKort(e.textContent, 200); if (t && t !== forra) { forra = t; frRing(FR.status, { t: frTid(), id, txt: t }, 30); } })
       .observe(e, { childList: true, subtree: true, characterData: true });
@@ -38,7 +38,9 @@ function frLage() {
   try { L.vy = typeof vb !== "undefined" ? { x: Math.round(vb.x), y: Math.round(vb.y), w: Math.round(vb.w) } : null; } catch (e) {}
   try { if (typeof M0F !== "undefined") L.m0 = { v: M0F.v, v2: M0F.v2, t: M0F.t, dtg: M0F.dtg, favOvr: typeof FOVR !== "undefined" && FOVR.pa }; } catch (e) {}
   try { if (typeof OBS !== "undefined" && OBS.lage) L.obs = { lage: OBS.lage, i: OBS.i, n: OBS.ramar.length, t: OBS.ramar[OBS.i] && OBS.ramar[OBS.i].t, modNb: typeof RMOD !== "undefined" && RMOD.pa }; } catch (e) {}
-  L.texter = { kartTid: txt("kartTid"), kartTidM0: txt("kartTidM0"), status: txt("pStatus"), sam: txt("pSam"), obsStatus: txt("obsStatus"), m0Status: txt("m0Status") };
+  L.texter = { kartTid: txt("kartTid"), kartTidM0: txt("kartTidM0"), status: txt("pStatus"), sam: txt("pSam"), obsStatus: txt("obsStatus"), m0Status: txt("m0Status"),
+    profilStatus: txt("iStatus"), punkt: (() => { const e = $("gitterNot"); return e && !e.hidden ? txt("gitterNot") : ""; })() };   // 14/12 (Jakob): Profils statusrad och raden "Punkt" - rapport 12 gick inte att avgöra utan dem
+  try { if (typeof M !== "undefined" && M) L.profil = { dtg: M.dtg, iy: M.iy, ix: M.ix, lat: M.lat, lon: M.lon, harData: !!M.stat }; } catch (e) {}
   try { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^mt:/.test(k) && !/nyckel|delning|losen|token/i.test(k)) ls[k] = frKort(localStorage.getItem(k), 120); } L.inst = ls; } catch (e) {}   // 11/12: aldrig Sändningens nycklar (nyckel/delning)
   return L;
 }
