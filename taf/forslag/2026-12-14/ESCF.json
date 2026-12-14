@@ -1,0 +1,9 @@
+{
+ "icao": "ESCF",
+ "namn": "Malmen",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESCF 140500Z 1406/1415 31005KT 9999 -SN BKN015 BECMG 1411/1413 28004KT NSW SCT020 TEMPO 1406/1413 -SHSN BKN010 PROB30 TEMPO 1406/1411 3000 SHSN BKN007",
+ "motivering": "Här stämmer modellen dåligt med observationerna. Ensemblen ger bara 2–6 oktas låga moln och sprickande molntäcke från 07Z. Malmen har dock haft lätt snö och snöbyar hela natten, med bas som växlat mellan OVC009, BKN010 och OVC015–016. Satelliten visar att Östergötland ligger under ett sammanhängande molntäcke. Runt Linköping rapporterar SMHI-stationerna låga baser, 110–230 m vid Kolmården, Malexander och Norrköping. I svag nordvästlig vind är det troligen Vätternmoln med snöbyar som modellen inte upplöser. Grundläget blir därför BKN015, som täcker baser över 1500 ft, med TEMPO -SHSN BKN010 för de återkommande sänkningarna till 1000–1400 ft. Kraftigare byar ur Vättern kan ge PROB30 3000 SHSN BKN007, vilket motsvarar natten lägsta värden. Mot eftermiddagen vrider vinden mot väst och avtar till 3–4 kt, och då har jag följt modellens uppklarning (BECMG SCT020). Det ändrar ingen AMD-klass men beskriver trenden. Största osäkerheten är hur länge sjöeffekten håller i sig."
+}

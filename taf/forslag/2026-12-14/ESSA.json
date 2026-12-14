@@ -1,0 +1,9 @@
+{
+ "icao": "ESSA",
+ "namn": "Arlanda",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESSA 140500Z 1406/1415 33008KT 9999 BKN020 TEMPO 1406/1413 -SN BKN010 PROB30 TEMPO 1406/1412 -FZDZ BKN008",
+ "motivering": "Arlanda har OVC022 och god sikt utan nederbörd. Basen har sjunkit långsamt under natten, från 3300 till 2200 ft. Ensemblen ger medianbas 1300–1900 ft, 10-percentilen ligger nere på 900 ft hela dagen, och sannolikheten för bas under 1500 ft är 20–35 %. Modellen ligger alltså något lågt jämfört med METAR, och dess sikt på 4 km är för pessimistisk (observerat 9999, VViS 13–20 km). Grundläget BKN020 täcker allt över 1500 ft. TEMPO BKN010 täcker baser på 1000–1400 ft om snöbyarna når fram eller om den lägre stratusen från Mälardalen (700–1000 ft vid Enköping och Västerås) driver in. I går gav morgonens snö just BKN009 och krävde AMD, så den här gången ligger TEMPO från start. Bromma har haft -FZDZ i natt vid −2 °C ur samma stratocumulus, och Arlanda har −3 °C. Därför har jag med PROB30 TEMPO -FZDZ BKN008, som också fångar en bas på 500–900 ft. Vinden 330/8 kt är stabil enligt alla medlemmar. Största osäkerheten är om underkylt duggregn uppträder, för det kan inte ensemblen fånga."
+}

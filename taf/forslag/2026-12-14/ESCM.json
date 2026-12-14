@@ -1,0 +1,9 @@
+{
+ "icao": "ESCM",
+ "namn": "Uppsala",
+ "datum": "2026-12-14",
+ "utfardad": "140500Z",
+ "korning": "20261213T18Z",
+ "taf": "TAF ESCM 140500Z 1406/1415 32008KT 9999 BKN020 TEMPO 1406/1413 -SN BKN010 PROB30 TEMPO 1406/1412 -FZDZ BKN008",
+ "motivering": "Uppsala ligger under det stratocumulustäcke som täcker östra Svealand i nordvästlig vind, med OVC022–026, sikt 9999 och enstaka lätt snö under natten. Ensemblen ger medianbas 1500–1900 ft på förmiddagen och omkring 2000 ft på eftermiddagen och 25–35 % chans till bas under 1500 ft fram till 11Z. Sikten i ensemblen (median 3500–4000 m) är tydligt för pessimistisk, för både flygplatsen och VViS-stationerna rapporterar 12–20 km trots snö. Basen ligger 500–800 ft för lågt i modellen, så jag lägger grundläget på BKN020, som täcker allt över 1500 ft. Uppströms i nordväst och väster (Sala, Enköping och Västerås) finns dock stratus på 700–1000 ft, och i går sjönk molnbasen i Mälardalen under 1000 ft i samband med snön. Därför har jag TEMPO BKN010, som klarar baser på 1000–1400 ft. Bromma och Västerås har haft -FZDZ ur samma moln vid −2 °C, därav PROB30 TEMPO -FZDZ BKN008. Den gruppen täcker också en bas på 500–900 ft. Vinden 320/8 kt ändras knappt. Observera att temperaturgivaren i ESCM:s AUTO-METAR visar +8 °C, vilket är fel (omgivningen har −2 °C). Största osäkerheten är om den lägre stratusen västerut driver in."
+}
