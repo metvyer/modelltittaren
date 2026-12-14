@@ -292,49 +292,9 @@
    "motivering": "Arvidsjaur–Tjåkaape: stratus under 400 ft ligger kvar i svag NV-vind, ensemblen 0 % – 09:50Z ESNX -SN BKN003 BKN012 (BKN/OVC003 sedan 04Z); 09Z Arvidsjaur 394 ft 1700 m, Tjåkaape 492 ft 2000 m, Buresjön 459 ft. Kiruna (ESNQ 9999 FEW003, Kiruna fpl 1280 ft) och Härjedalens dalar (ESNZ BKN006, ESND BKN009, Föllinge 790 ft) har lättat över dagergränsen och är inte längre tillagda"
   }
  ],
- "2026-12-14T12Z": [
+ "2026-12-14T14Z": [
   {
-   "fran": "2026-12-14T12Z",
-   "till": "2026-12-14T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.55,
-     17.5
-    ],
-    [
-     66.55,
-     19.7
-    ],
-    [
-     66.45,
-     21.4
-    ],
-    [
-     66.0,
-     21.4
-    ],
-    [
-     65.75,
-     20.4
-    ],
-    [
-     65.4,
-     19.8
-    ],
-    [
-     65.35,
-     18.6
-    ],
-    [
-     65.45,
-     17.5
-    ]
-   ],
-   "motivering": "Arvidsjaur–Arjeplog–Vidsel: stratus 150–700 ft ligger kvar, mörker större delen av perioden (gräns 1200 ft), ensemblen 0–10 % per timme – 11Z Lakaträsk 160 ft, Arjeplog 390 ft, Arvidsjaur 390 ft, Buresjön 460 ft, Tjåkaape 690 ft 2600 m, Vidsel sikt 300 m"
-  },
-  {
-   "fran": "2026-12-14T12Z",
+   "fran": "2026-12-14T14Z",
    "till": "2026-12-14T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -371,24 +331,28 @@
      12.3
     ]
    ],
-   "motivering": "Härjedalen–Jämtland: stratus 600–900 ft ligger kvar och mörkret ger gränsen 1200 ft, ensemblen 0 % – 11:50Z ESNZ OVC009, 11:20Z ESND BKN006 OVC009; 11Z Dravagen 590 ft, Hunge 660 ft, Tännäs 790 ft, Föllinge 890 ft, Klövsjöhöjden sikt 1200 m"
+   "motivering": "Härjedalen–Jämtland: stratus 8/8 600–1100 ft ligger kvar i mörkret (gräns 1200 ft), ensemblen 0–17 % – 12:50Z ESNZ OVC009, ESND BKN006 OVC008; 13Z Tännäs 790 ft, Dravagen 890 ft, Östersund 1080 ft, Klövsjöhöjden sikt 650 m"
   },
   {
-   "fran": "2026-12-14T12Z",
+   "fran": "2026-12-14T14Z",
    "till": "2026-12-14T18Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     60.05,
-     17.4
+     60.85,
+     16.8
     ],
     [
-     60.05,
-     18.3
+     60.85,
+     17.6
+    ],
+    [
+     60.3,
+     18.5
     ],
     [
      59.85,
-     18.85
+     18.9
     ],
     [
      59.55,
@@ -403,11 +367,55 @@
      17.7
     ],
     [
-     59.6,
-     17.4
+     59.55,
+     16.95
+    ],
+    [
+     60.1,
+     16.7
     ]
    ],
-   "motivering": "Uppsala–Arlanda–Stockholm: stratus 700–1100 ft i NV-vind med snöbyar, i mörkret (från ca 14Z) under 1200 ft-gränsen, ensemblen 0–17 % per timme – 11:50Z ESSA -SN BKN009; 11Z Arlanda 890 ft, Bromma 890 ft, Svanberga 690 ft, Uppsala 1080 ft. Enköping (2360 ft) och Berga (1280 ft) ligger utanför"
+   "motivering": "Gävle–Uppland–Stockholm: stratus 8/8 800–1100 ft i NV-vind från Bottenhavet, under mörkergränsen 1200 ft, ensemblen 0–10 % – 13Z Arlanda 790 ft, Bromma 890 ft, Gävle 1020 ft, Kerstinbo 1080 ft, Enköping 1080 ft, Uppsala 1080 ft; 13:20Z ESSB BKN009, 12:50Z ESSA BKN009. Västerås (BKN031) och Sala (3050 ft) utanför"
+  },
+  {
+   "fran": "2026-12-14T14Z",
+   "till": "2026-12-14T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.85,
+     20.6
+    ],
+    [
+     66.9,
+     22.6
+    ],
+    [
+     66.75,
+     23.7
+    ],
+    [
+     66.4,
+     23.8
+    ],
+    [
+     66.05,
+     23.2
+    ],
+    [
+     65.95,
+     22.0
+    ],
+    [
+     66.0,
+     20.7
+    ],
+    [
+     66.4,
+     20.4
+    ]
+   ],
+   "motivering": "Lakaträsk–Överkalix–Tornedalen: låga moln och dis i kall stillastående luft, ensemblen 0–7 % per timme – 13Z Lakaträsk 330 ft 9/8 (sikt 3500 m), Överkalix 620 ft 9/8, Ylinenjärvi 820 ft 6/8, Paharova sikt 1600 m. Arvidsjaur–Arjeplog har lättat (ESNX FEW005 SCT009, Arjeplog 1280 ft, Vidsel 1670 ft) och är inte längre tillagt"
   }
  ],
  "2026-12-14T18Z": []
