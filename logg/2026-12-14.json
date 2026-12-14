@@ -144,5 +144,11 @@
   "period": "1421/1506",
   "utfardad": "142030Z",
   "korning": "saknas"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T21:04:03+00:00",
+  "tid": "142104Z",
+  "motivering": "ESDF 2050Z: vindstilla, CAVOK, −5/−6, vilket ryms inom grundläget (enda taket är molnen kring 14000 ft). Radarn 20:50Z har nederbördsområdets framkant kvar över östra Skåne och Sturup har fått första lätta snön utan lågt tak, så tidtabellen med TEMPO från 23Z och varaktig försämring efter 01Z står sig; ensembledata saknas fortfarande i underlaget."
  }
 ]
