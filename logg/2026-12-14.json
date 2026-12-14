@@ -36,5 +36,11 @@
   "t": "2026-12-14T16:04:03+00:00",
   "tid": "141604Z",
   "motivering": "Senaste METAR 1550Z: 32003KT 9999 BKN030 M02/M05 – svag vind, god sikt och stratocumulus på 3000 ft, vilket ryms i grundläget med TEMPO BKN025 och ligger långt över 1500 ft. Frontens nederbörd ligger enligt radar kvar över Kattegatt och Danmark och vägstationerna har 20 km sikt och torr luft, så inget AMD-kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T16:34:06+00:00",
+  "tid": "141634Z",
+  "motivering": "METAR 1620Z: 31003KT, sikt över 10 km, SCT030, −2/−5 – inom förslaget, och den korta BKN030 kl. 1550Z täcks av TEMPO BKN025 och ligger över alla AMD-gränser. Frontens nederbörd ligger enligt radar kvar över västkusten och Danmark, Kristianstad och Kalmar har CAVOK och vägstationerna 20 km sikt, så inget kriterium passeras de närmaste timmarna (ensemblen saknades i underlaget denna gång, bedömningen bygger på observationer, radar och satellit)."
  }
 ]
