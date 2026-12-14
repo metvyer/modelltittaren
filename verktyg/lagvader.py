@@ -417,7 +417,10 @@ def main():
                 if not akt: continue
                 ta, tb = tim_f[akt[0]][0], tim_f[akt[-1]][0]
                 if tb - ta > (t1 - t0) - 1: continue   # fönstret måste vara minst 1 h kortare än perioden
-                if tb == ta: tb = ta + 1
+                # 14/12 (Jakob rapport 20): en bit som bara slog till i periodens sista timme fick "06–07Z" i en 00–06-karta
+                if tb == ta:
+                    if ta < t1: tb = ta + 1
+                    else: ta = tb - 1
                 # etiketten på den ruta i biten som ligger närmast bitens tyngdpunkt
                 k_ = int(np.argmin((ys - ys.mean()) ** 2 + (xs - xs.mean()) ** 2))
                 etiketter.append({"ix": int(xs[k_]), "iy": int(ys[k_]), "text": f"{(ref + timedelta(hours=ta)):%H}–{(ref + timedelta(hours=tb)):%H}Z", "rutor": len(celler)})
