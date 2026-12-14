@@ -1,258 +1,4 @@
 {
- "2026-12-14T02Z": [
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.3,
-     13.3
-    ],
-    [
-     61.4,
-     15.0
-    ],
-    [
-     61.1,
-     16.6
-    ],
-    [
-     60.4,
-     16.7
-    ],
-    [
-     59.6,
-     16.0
-    ],
-    [
-     59.45,
-     15.0
-    ],
-    [
-     59.5,
-     13.9
-    ],
-    [
-     60.2,
-     13.5
-    ]
-   ],
-   "motivering": "Dalarna–Västmanland–östra Värmland: stratus 8/8 under 1200 ft ligger kvar i N-vind och ensemblen saknar den – 01Z Kloten 590 ft, Malung 620 ft, Åmot 660 ft, Sala 690 ft, Mora 820 ft, Borlänge 890 ft, Gustavsfors 920 ft, Daglösen 980 ft, Edsbyn 980 ft; 01:50Z ESSD OVC008"
-  },
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.5,
-     19.0
-    ],
-    [
-     68.55,
-     22.6
-    ],
-    [
-     67.6,
-     22.4
-    ],
-    [
-     66.8,
-     22.4
-    ],
-    [
-     66.0,
-     21.4
-    ],
-    [
-     65.8,
-     20.3
-    ],
-    [
-     66.2,
-     19.0
-    ],
-    [
-     67.0,
-     18.7
-    ],
-    [
-     67.9,
-     18.7
-    ]
-   ],
-   "motivering": "Inre Norrbotten (Kiruna–Gällivare–Vidsel): snö och låga moln i stillastående kall luft, ensemblen 0–7 % per timme – 01Z Karesuando 1900 m, Saittarova 2800 m, Latnivaara 3500 m, Lakaträsk 3600 m 200 ft, Vidsel 4100 m, Nikkaluokta 200 ft, Överkalix 390 ft 8/8, Nattavaara 720 ft 8/8; 01:50Z ESNQ 5000 -SN OVC003"
-  },
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.35,
-     15.6
-    ],
-    [
-     59.35,
-     16.3
-    ],
-    [
-     58.95,
-     16.6
-    ],
-    [
-     58.5,
-     16.2
-    ],
-    [
-     58.5,
-     14.8
-    ],
-    [
-     58.8,
-     14.2
-    ],
-    [
-     59.05,
-     14.2
-    ],
-    [
-     59.1,
-     15.3
-    ]
-   ],
-   "motivering": "Närke (utom Örebro)–norra Östergötland: stratus 8/8 under 1200 ft i NV-vind, ensemblen 0–10 % – 01Z Kolmården 330 ft, Kettstaka 430 ft, Gårdsjö 430 ft, Norrköping 620 ft, Floda 620 ft, Linköping 890 ft; 01:50Z ESKN -SN BKN008. Örebro (2070 ft) och Kilsbergen (1/8) har lättat och ligger utanför"
-  },
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     17.0
-    ],
-    [
-     64.75,
-     19.9
-    ],
-    [
-     64.3,
-     20.0
-    ],
-    [
-     63.9,
-     19.3
-    ],
-    [
-     63.4,
-     19.2
-    ],
-    [
-     63.3,
-     19.0
-    ],
-    [
-     62.7,
-     17.3
-    ],
-    [
-     62.6,
-     15.5
-    ],
-    [
-     63.0,
-     14.2
-    ],
-    [
-     63.6,
-     14.3
-    ],
-    [
-     64.2,
-     15.6
-    ]
-   ],
-   "motivering": "Ångermanland–inre Västerbotten–östra Jämtland: stratus 8/8 under 1200 ft i N-vind, ensemblen lättar för tidigt – 01Z Åsele 690 ft, Fredrika 790 ft, Petisträsk 890 ft, Hunge 890 ft, Sundsvall 890 ft, Krångede 950 ft, Torpshammar 980 ft, Örnsköldsvik 1080 ft; 01:20Z ESNN OVC009, ESNL OVC010. Umeåtrakten (Umeå 1480 ft, Holmön 1570 ft, Järnäsklubb 1310 ft) tagen ur området"
-  },
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     58.2,
-     12.6
-    ],
-    [
-     58.25,
-     13.3
-    ],
-    [
-     58.1,
-     14.4
-    ],
-    [
-     57.6,
-     14.4
-    ],
-    [
-     57.45,
-     13.4
-    ],
-    [
-     57.55,
-     12.6
-    ],
-    [
-     57.85,
-     12.55
-    ]
-   ],
-   "motivering": "Borås–Jönköping: stratus i svag NV-vind, ensemblen 0–40 % – 01Z Tomtabacken 230 ft, Rångedala 300 ft, Jönköping 690 ft 8/8, Hällum 790 ft; 01:50Z ESGJ OVC006. Göteborg har klarnat (ESGG CAVOK, Landvetter molnfritt) och är borttaget"
-  },
-  {
-   "fran": "2026-12-14T02Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     57.98,
-     18.95
-    ],
-    [
-     57.95,
-     19.4
-    ],
-    [
-     57.6,
-     18.9
-    ],
-    [
-     57.1,
-     18.75
-    ],
-    [
-     56.85,
-     18.3
-    ],
-    [
-     56.88,
-     18.05
-    ],
-    [
-     57.4,
-     18.05
-    ],
-    [
-     57.7,
-     18.3
-    ]
-   ],
-   "motivering": "Gotland: snöbyar från Östersjön i NNV-vind 15 kt, ensemblen under 10 % – 01Z Hoburg 490 ft 8/8, Visby 690 ft 7/8, Alskog 1100 m; 01:50Z ESSV 7000 -SN OVC006"
-  }
- ],
  "2026-12-14T10Z": [
   {
    "fran": "2026-12-14T10Z",
@@ -326,5 +72,96 @@
    "motivering": "Uppsala–Arlanda: snöbyar och stratus under mörkergränsen 1200 ft i NV-vind, ensemblen 2–23 % – 15:20Z ESSA -SN BKN005 OVC008; 15Z Arlanda 690 ft, Uppsala 690 ft, Film 980 ft. Bromma/Enköping (1280 ft), Svanberga, Gävle och Sala har lättat och ligger utanför. Tidigare tillägg för Jämtland–Härjedalen (ESNZ OVC021, ESND OVC024, Sveg/Föllinge/Hunge) och Överkalix–Paharova (molnfritt) borttagna"
   }
  ],
- "2026-12-15T00Z": []
+ "2026-12-15T00Z": [
+  {
+   "fran": "2026-12-15T00Z",
+   "till": "2026-12-15T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.6,
+     26.3
+    ],
+    [
+     64.6,
+     28.6
+    ],
+    [
+     63.6,
+     30.2
+    ],
+    [
+     62.4,
+     30.6
+    ],
+    [
+     61.0,
+     29.0
+    ],
+    [
+     60.9,
+     27.5
+    ],
+    [
+     61.6,
+     25.2
+    ],
+    [
+     62.3,
+     24.9
+    ],
+    [
+     63.4,
+     25.4
+    ]
+   ],
+   "motivering": "Inre Finland: stratusen under 1200 ft (EFJY OVC005, EFLP OVC006, EFKI OVC008, EFKU OVC009 kl 19:50Z, obrutet fält i rgb_fog) väntas ligga kvar i svag vind och mörker, men ensemblen har 0 % hela natten"
+  }
+ ],
+ "2026-12-14T20Z": [
+  {
+   "fran": "2026-12-14T20Z",
+   "till": "2026-12-15T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.6,
+     26.3
+    ],
+    [
+     64.6,
+     28.6
+    ],
+    [
+     63.6,
+     30.2
+    ],
+    [
+     62.4,
+     30.6
+    ],
+    [
+     61.0,
+     29.0
+    ],
+    [
+     60.9,
+     27.5
+    ],
+    [
+     61.6,
+     25.2
+    ],
+    [
+     62.3,
+     24.9
+    ],
+    [
+     63.4,
+     25.4
+    ]
+   ],
+   "motivering": "Inre Finland (Jyväskylä–Kuopio–Kajaani–Lappeenranta): sammanhängande stratus i svag vind, ensemblen 0–8 % mellan stationerna – 19:50Z EFJY -SHSN OVC005, EFLP OVC006, EFKI OVC008, EFKU -SN OVC009 (19:20 OVC007); rgb_fog 19:30Z visar ett obrutet lågt vattenmolnfält över hela området. Kustområdena (EFOU OVC018, EFHK BKN023, EFVA CAVOK) ligger utanför"
+  }
+ ]
 }
