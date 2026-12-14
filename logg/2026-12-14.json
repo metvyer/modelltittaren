@@ -156,5 +156,11 @@
   "t": "2026-12-14T21:34:03+00:00",
   "tid": "142134Z",
   "motivering": "Senaste METAR 2120Z: vindstilla, CAVOK, −5/−6, och Bredåkra, Kristianstad och Kalmar har bara molntäcke kring 11000–15000 ft utan nederbörd. Snöfallets framkant ligger över östra Skåne (Sturup 3500 m −SN VV015 kl. 2120Z) och når Blekinge tidigast kring 23Z, vilket förslagets TEMPO från 23Z och BECMG 01–03Z redan täcker – ingen ändring. Ensembledata saknas fortfarande i underlaget, så kollen bygger på observationer och radar."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T22:05:23+00:00",
+  "tid": "142205Z",
+  "motivering": "Senaste METAR 2150Z: vindstilla, CAVOK, −5/−6 – inom det grundläget tillåter, och ingen METAR sedan utfärdandet når något ändringskriterium. Snöfallets framkant ligger enligt radar över östra Skåne (Sturup 2200 m i snöfall och VV012, Kristianstad ännu 9999 med sjunkande bas kring 7000 ft) och väntas nå Kallinge tidigast kring 23–00Z, vilket redan täcks av TEMPO 1423/1501 och den följande BECMG-gruppen; tätare snöfall finns med som PROB30 senare i natt, så förslaget står sig."
  }
 ]
