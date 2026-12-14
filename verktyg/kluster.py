@@ -29,7 +29,7 @@ import time, gzip, io, json, os, sys
 from datetime import datetime, timezone
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kluster_rut import KL, K5, aws
+from kluster_rut import KL, K5, aws, VOFF
 
 MODELLER = ["bris", "aifs", "ifs"]
 FONSTER = [(1, 36, 72), (2, 84, 120), (3, 132, 192), (4, 204, 288)]
@@ -323,6 +323,30 @@ def main():
         for typ in ("u", "v", "g"):
             if not aws("cp", f"{B}{m}/{dtg}/medl_{typ}.npz", f"ut/kl_{m}_{typ}.npz").returncode:
                 z = np.load(f"ut/kl_{m}_{typ}.npz"); data[typ] = {int(i): z["v"][k] for k, i in enumerate(z["i"])}
+        # 14/12 (felrapport 17, Jakob "Kor 3"): varje medlems vind per tid till sidan (scenariovyn: andel av klustrets
+        # medlemmar over en grans). <modell>/<dtg>/w_<i>.bin.gz = medelvind, g_<i>.bin.gz = byvind (bara IFS); uint16 0,1 m/s
+        # (medlemmar x KL), 65535 = saknas. Index: frimarkenw / frimarkeng (samma form som frimarkenn).
+        for nyck, pre in (("frimarkenw", "w"), ("frimarkeng", "g")):
+            if pre == "w" and not (data.get("u") and data.get("v")): continue
+            if pre == "g" and not data.get("g"): continue
+            g0 = gammal.get(nyck, {}).get(m, {}); finns = set(g0.get("i", [])) if g0.get("dtg") == dtg else set(); ant = 0; medl_w = 0
+            tider_w = sorted(set(data["u"]) & set(data["v"])) if pre == "w" else sorted(data["g"])
+            for i in tider_w:
+                if pre == "w":
+                    u, v = data["u"][i], data["v"][i]; ok = (u != 65535) & (v != 65535)
+                    f = np.hypot(u.astype(np.float32) * 0.1 - VOFF, v.astype(np.float32) * 0.1 - VOFF)
+                    a = np.where(ok, np.clip(np.round(f * 10), 0, 65534), 65535).astype("<u2")
+                else: a = np.ascontiguousarray(data["g"][i], dtype="<u2")
+                medl_w = int(a.shape[0])
+                if i not in finns:
+                    fil = f"ut/kluster/{pre}_{m}_{i}.bin.gz"
+                    with gzip.open(fil, "wb", compresslevel=6) as fh: fh.write(a.tobytes())
+                    if aws("cp", fil, f"{B}{m}/{dtg}/{pre}_{i}.bin.gz", "--content-type", "application/octet-stream").returncode: continue
+                    ant += 1
+                finns.add(i)
+            if finns:
+                index.setdefault(nyck, {})[m] = {"dtg": dtg, "ref": d["ref"], "tider": d["tider"], "i": sorted(finns), "medl": medl_w}
+                print(f"  {'vind' if pre == 'w' else 'byvind'} per medlem {m} {dtg}: {len(finns)} tider ({ant} nya)", flush=True)
         vars_ = [t for t in ("p", "n", "u", "v", "g") if data.get(t)]
         if "u" in vars_ and "v" not in vars_: vars_.remove("u")
         mask = sum({"p": 1, "n": 2, "u": 4, "v": 4, "g": 8}[t] for t in vars_ if t != "v")

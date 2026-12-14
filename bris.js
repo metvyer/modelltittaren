@@ -127,6 +127,10 @@ function brisHamtRad() {
   else if (!pk && !nk) t = "Inget hämtat för den här körningen. Tryck Hämta tryck, Hämta nederbörd eller Hämta båda (tryck först).";
   else t = "Sparat: tryck " + pk + "/" + nt + ", nederbörd " + nk + "/" + (nt - 1) + ", vind " + vk + "/" + nt + (BRI.ens === "ifs" ? " (med byvind)" : "") + "." + (sen && sen !== BRI.dtg ? " Nyare körning finns: " + brisDtgTxt(sen) + " (välj den i Körning)." : "");
   info.textContent = t; info.classList.toggle("pagar", brisPagar());
+  // 14/12 (felrapport 17, Jakob "Kör 2"): vinden är hämtad - säg var den syns och ge en knapp dit
+  if (vk > 0 && !brisPagar()) { const sp = document.createElement("span"), b = document.createElement("button");
+    sp.textContent = " Vinden syns på kartan (Färg: medelvind eller byvind – i scenariovyn under \"Färg i scenariot\") och i Meteogram + vindros. ";
+    b.type = "button"; b.className = "sek liten"; b.textContent = "Visa vinden på kartan"; b.addEventListener("click", brisVisaVind); info.append(sp, b); }
   // 12/12: hämtknapparna ligger hopfällda; raden säger vad som finns och öppnas själv när trycket saknas eller en hämtning pågår
   const det = $("brisHamtDet"), bit = (namn, k, n) => namn + " " + (k >= n ? "✓" : k ? k + "/" + n : "–");
   if (det) { $("brisHamtKort").textContent = "– " + BRIS_ENS[BRI.ens].namn + " " + brisDtgTxt(BRI.dtg) + ": " + (brisPagar() ? "⏳ hämtning pågår" : K ? bit("tryck", pk, nt) + " · " + bit("nederbörd", nk, nt - 1) + " · " + bit("vind", vk, nt) : "inget hämtat");
@@ -157,7 +161,7 @@ const kluNamn = m => ({ bris: "Bris", aifs: "AIFS", ifs: "IFS" })[m] || m;
 const KLU_METOD = { tryck: ["", "värden"], monster: ["_m", "mönster"], gradient: ["_g", "gradient"] };
 KLU.metod = KLU_METOD[lasa("mt:klMetod")] ? lasa("mt:klMetod") : "monster";
 // 12/12 (Jakob "Kör A-E"): norm = varje tid i fönstret väger lika (set med _t sist); farg = vad färgytan visar i klustervyn
-KLU.norm = lasa("mt:klNorm") === "ja"; KLU.farg = lasa("mt:klFarg") === "sprid" ? "sprid" : "nb";
+KLU.norm = lasa("mt:klNorm") === "ja"; KLU.farg = ["sprid", "vp", "bp"].includes(lasa("mt:klFarg")) ? lasa("mt:klFarg") : "nb";   // 14/12: + vp/bp = andel av klustret med medelvind/byvind över gränsen
 function klVy() {
   const R = KLU.raw; if (!R) { KLU.idx = null; return; }
   const suf = KLU_METOD[KLU.metod][0], set = {}; KLU.metodSaknas = false; KLU.normSaknas = false;
@@ -379,8 +383,10 @@ async function friUrval(v) {
   if (!KLU.idx) await klLasIndex(); const I = KLU.idx, fk = v === "z" ? "frimarkenz" : "frimarken";
   if (!I || !I[fk]) return { fel: v === "z" ? "Inga 500 hPa-fält än – hämta tryck för AIFS/IFS." : "Inga medlemsfält än – de skapas när klustren räknas (tryck Räkna om eller hämta tryck)." };
   let mods, T, grupp = null, F = null;
-  if (KLU.pa && klFonster() && klVar(KLU.set) === v) { F = klFonster(); T = F.tider[KLU.t]; mods = F.modeller; grupp = {}; F.kluster.forEach((c, j) => { for (const [m, l] of Object.entries(c.vilka || {})) for (const q of l) grupp[m + q] = j; }); }
-  else if (KLU.pa && klFonster()) { F = klFonster(); T = F.tider[KLU.t]; mods = Object.keys(I[fk]); }
+  // 14/12 (felrapport 16, Jakob "Kör 1"): klustertillhörigheten gäller MEDLEMMEN, inte variabeln - förut tappades den när
+  // klustren var räknade på 500 hPa och prickarna/frimärkena visar marktryck (eller tvärtom). Nu följer den alltid med.
+  if (KLU.pa && klFonster()) { F = klFonster(); T = F.tider[KLU.t]; mods = F.modeller.filter(m => I[fk][m]); if (!mods.length) mods = Object.keys(I[fk]);
+    grupp = {}; F.kluster.forEach((c, j) => { for (const [m, l] of Object.entries(c.vilka || {})) for (const q of l) grupp[m + q] = j; }); if (!Object.keys(grupp).length) grupp = null; }
   else { const K = brisK(); if (!K || BRI.i === null) return { fel: "Välj en hämtad tid först." }; T = K.tider[BRI.i]; mods = [BRI.ens];
     const fm = I[fk][BRI.ens]; if (!fm || fm.dtg !== BRI.dtg) return { fel: (v === "z" && BRI.ens === "bris" ? "Bris har inget 500 hPa." : "Medlemsfält finns bara för den körning som senast klustrades" + (fm ? " (" + BRIS_ENS[BRI.ens].namn + " " + brisDtgTxt(fm.dtg) + ")" : "") + ".") }; }
   mods = mods.filter(m => I[fk][m]);
@@ -634,14 +640,24 @@ async function klRita(g) {
   // isobarer: vald medlem > (klustrat på vald tid: representantens eget fält) > representanten ur klusterfilen
   const vm = klMedlAktuell(); let iso = null, isoO = o, mfel = "", c = null;
   if (vm) { try { const r = await klMedlFalt(vm); iso = r.f; isoO = r.o; } catch (e) { mfel = e.message; KLU.visaMedlem = null; } }
-  const nyckNu = () => [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), (klFonster() || {}).perTid ? 1 : 0, KLU.metod, KLU.norm, KLU.farg].join(":"), nyck = nyckNu(), andrad = () => nyck !== nyckNu();
+  const nyckNu = () => [KLU.set, KLU.f, KLU.t, KLU.val, klMedlNyck(), (klFonster() || {}).perTid ? 1 : 0, KLU.metod, KLU.norm, KLU.farg, BRI.grV, BRI.grB].join(":"), nyck = nyckNu(), andrad = () => nyck !== nyckNu();
   const felRensa = (e) => { if (andrad()) return; g.textContent = ""; BRI.et = []; $("brisStatus").textContent = "Kluster: " + e.message + " – isobarerna borttagna (de gamla hörde till förra valet). Klusterfilerna kan räknas om just nu – försök igen om en minut."; };   // 11/12 felrapport 7
   if (!iso && F.perTid) { try { const r = await klMedlFalt({ m: kk.rep[0], q: kk.rep[1] }); iso = r.f; isoO = r.o; } catch (e) { felRensa(e); return; } }
   if (!F.perTid) { let d; try { d = await klBin(klFonsterBas()); } catch (e) { felRensa(e); return; } c = d[KLU.val] || d[0];
     if (!iso) { iso = new Float32Array(n); for (let j = 0; j < n; j++) { const v = c.P[t * n + j]; iso[j] = v === 65535 ? NaN : v * 0.1; } } }
   // färgytan: vald medlems nederbörd (mm/6 h) > klustrets andel med >= 1 mm/6 h
   let sk = null;
-  if (!KLU.visaMedlem && KLU.farg === "sprid") {   // 12/12 (E): spridningen inom klustret (std mellan klustrets medlemmar)
+  // 14/12 (felrapport 17, Jakob "Kör 3"): vind i scenariot. Varje medlems vind ligger i <modell>/<dtg>/w_<i>.bin.gz (medelvind)
+  // och g_<i>.bin.gz (byvind, bara IFS), uint16 0,1 m/s på KL-rutnätet - skrivs av kluster.py (frimarkenw/frimarkeng).
+  // Scenariot: andel av klustrets medlemmar med minst gränsen. Vald medlem (prick): medlemmens egen vind i m/s.
+  if (KLU.farg === "vp" || KLU.farg === "bp") {
+    const by = KLU.farg === "bp", fk = by ? "frimarkeng" : "frimarkenw", pre = by ? "g" : "w", gr = (by ? BRI.grB : BRI.grV) * 10;
+    const fil = async m => { const fm = KLU.idx[fk] && KLU.idx[fk][m], i = fm ? fm.tider.indexOf(T) : -1; if (i < 0 || !fm.i.includes(i)) return null; try { return await friFil(m, fm.dtg, i, pre); } catch (e) { return null; } };
+    if (KLU.visaMedlem) { const u = await fil(vm.m); sk = u && (vm.q + 1) * nKL <= u.length ? { o: oKL, skala: BRIS_VM, typ: "ms", by, v: j => { const w = u[vm.q * nKL + j]; return w === 65535 ? NaN : w * 0.1; } } : { typ: "ejVind", by }; }
+    else { const ant = new Uint16Array(nKL), har = new Uint16Array(nKL);
+      for (const [m, l] of Object.entries(kk.vilka || {})) { const u = await fil(m); if (!u) continue; for (const q of l) { if ((q + 1) * nKL > u.length) continue; for (let j = 0; j < nKL; j++) { const w = u[q * nKL + j]; if (w === 65535) continue; har[j]++; if (w >= gr) ant[j]++; } } }
+      sk = har.some(x => x) ? { o: oKL, skala: BRIS_VP, typ: "%v", by, v: j => har[j] ? ant[j] / har[j] * 100 : NaN } : { typ: "ejVind", by }; } }
+  else if (!KLU.visaMedlem && KLU.farg === "sprid") {   // 12/12 (E): spridningen inom klustret (std mellan klustrets medlemmar)
     if (!F.perTid) { if (c.S) { const ss = c.S.subarray(t * n, (t + 1) * n), enh = F.std / (z5 ? 10 : 1); sk = { o, skala: BRIS_SPRID, typ: "sprid", v: j => ss[j] === 255 ? NaN : ss[j] * enh }; } else sk = { typ: "ejSprid" }; }
     else { const fk = z5 ? "frimarkenz" : "frimarken", s1 = new Float64Array(n), s2 = new Float64Array(n), ant = new Uint16Array(n);
       for (const [m, l] of Object.entries(kk.vilka || {})) { const fm = KLU.idx[fk] && KLU.idx[fk][m], i = fm ? fm.tider.indexOf(T) : -1; if (i < 0 || !fm.i.includes(i)) continue;
@@ -672,6 +688,9 @@ async function klRita(g) {
     : sk && sk.typ === "saknas" ? " Ingen nederbörd hämtad för " + kluNamn(vm.m) + " vid den tiden (eller inte sparad per medlem än – sker vid nästa klusterräkning)."
     : sk && sk.typ === "sprid" ? " Färg = spridningen inom klustret (standardavvikelse mellan klustrets medlemmar, " + (z5 ? "dam" : "hPa") + "). Där färgen är stark säger representanten lite om läget."
     : sk && sk.typ === "ejSprid" ? " Spridningen inom klustret finns inte för det här valet än (kommer med nästa klusterräkning)."
+    : sk && sk.typ === "%v" ? " Färg = andel av klustrets medlemmar med " + (sk.by ? "byvind (högsta under 6 h)" : "medelvind (10 m)") + " minst " + (sk.by ? BRI.grB : BRI.grV) + " m/s."
+    : sk && sk.typ === "ms" ? " Färg = medlemmens " + (sk.by ? "byvind" : "medelvind") + " i m/s: " + BRIS_VM.map(([v, c]) => "<span class='ltPrick' style='background:" + c + "'></span>" + v).join(" ") + "+."
+    : sk && sk.typ === "ejVind" ? " Ingen " + (sk.by ? "byvind" : "vind") + " per medlem för det här scenariot vid den tiden" + (sk.by ? " (byvind finns bara för IFS ENS och från +6 h)" : "") + ". Är vinden inte hämtad: tryck Hämta vind under Hämta data. Är den hämtad: tryck Räkna om – vinden per medlem skapas när klustren räknas."
     : harSk ? " Färg = andel av klustrets medlemmar med minst 1 mm/6 h." : "";
   if (KLU.visaMedlem) { const j = F.kluster.findIndex(x => (x.vilka || {})[vm.m] && x.vilka[vm.m].includes(vm.q));
     kt.textContent = huvud + " · visar " + kluNamn(vm.m) + " medlem " + vm.q + (j >= 0 ? " (kluster " + bok[j] + ")" : "") + slut + " ";
@@ -858,6 +877,14 @@ async function brisRita() {
 }
 function brisSkala() {
   if (KLU.pa) {   // 12/12: klustervyn har egen färg (andel med nederbörd eller spridning inom klustret)
+    const vf = KLU.farg === "vp" || KLU.farg === "bp";
+    if (vf) {   // 14/12: vind i scenariot - samma gränsväljare som i Medel + spridning
+      const typ = KLU.farg[0], gr = $("brisGr"), vals = typ === "v" ? [10, 15, 20, 25] : [15, 20, 25, 30]; $("brisGrFalt").hidden = false;
+      if (gr.dataset.typ !== typ) { gr.textContent = ""; for (const x of vals) gr.add(new Option("≥ " + x + " m/s", String(x))); gr.dataset.typ = typ; }
+      gr.value = String(typ === "v" ? BRI.grV : BRI.grB);
+      $("brisSkala").innerHTML = BRIS_VP.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + v + (k === BRIS_VP.length - 1 ? "+" : "–" + BRIS_VP[k + 1][0]) + "</span>").join("") +
+        " % av klustrets medlemmar har " + (typ === "v" ? "medelvind (10 m) minst " + BRI.grV : "byvind minst " + BRI.grB) + " m/s" + (typ === "b" ? " (högsta under 6 h, bara IFS ENS)" : "");
+      return; }
     $("brisGrFalt").hidden = true; const z = KLU.var === "z", sp = KLU.farg === "sprid", l = sp ? BRIS_SPRID : z ? null : BRIS_NBP;
     $("brisSkala").innerHTML = l ? l.map(([v, c], k) => '<span' + (k >= 4 ? ' class="mork"' : "") + ' style="background:' + c + '">' + String(v).replace(".", ",") + (k === l.length - 1 ? "+" : "–" + String(l[k + 1][0]).replace(".", ",")) + "</span>").join("") +
       (sp ? " " + (z ? "dam" : "hPa") + " – spridning inom klustret (standardavvikelse mellan klustrets medlemmar)" : " % av klustrets medlemmar har minst 1 mm på 6 h") : "";
@@ -889,6 +916,12 @@ function brisTips(e) {
   if (!r.length) { $("kTips").hidden = true; return true; }
   visaKTips("<b>" + BRIS_ENS[BRI.ens].namn + "</b> " + brisTidTxt(K, K.tider[i]) + "<br>" + r.join("<br>"), e.clientX + 14, e.clientY + 14, true);
   return true;
+}
+// 14/12: knappen "Visa vinden på kartan" - väljer medelvind i den vy man står i (scenarier eller medel + spridning)
+function brisVisaVind() {
+  if (KLU.pa) { const e = $("brisKlFarg"); e.value = "vp"; e.dispatchEvent(new Event("change")); }
+  else { const e = $("brisFarg"); e.value = "vp"; e.dispatchEvent(new Event("change")); }
+  const k = $("karta"); if (k && k.scrollIntoView) k.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 function brisStega(d) {
   const K = brisK(); if (!K || BRI.i === null) return;
@@ -925,7 +958,7 @@ function brisStega(d) {
   const klLage = async pa => { if (KLU.pa === pa) return; KLU.pa = pa; lagra("mt:klPa", pa ? "ja" : "nej"); if (pa) await klLasIndex(); klPanel(); brisHamtRad(); BRI.nyckel = ""; brisRita(); ritaMarkorer(); if (FRI.oppen) friVisa(); };
   $("brisKlPa").addEventListener("click", () => klLage(true)); $("brisVyMedel").addEventListener("click", () => klLage(false));
   $("brisKlNorm").addEventListener("change", e => { KLU.norm = e.target.value === "ja"; lagra("mt:klNorm", KLU.norm ? "ja" : "nej"); klVy(); KLU.val = 0; KLU.t = -1; KLU.visaMedlem = null; klPanel(); BRI.nyckel = ""; brisRita(); if (FRI.oppen) friVisa(); });
-  $("brisKlFarg").addEventListener("change", e => { KLU.farg = e.target.value; lagra("mt:klFarg", KLU.farg); brisRita(); });
+  $("brisKlFarg").addEventListener("change", e => { KLU.farg = e.target.value; lagra("mt:klFarg", KLU.farg); brisSkala(); brisRita(); });
   $("brisKlSet").addEventListener("change", () => { KLU.set = $("brisKlSet").value; lagra("mt:klSet", KLU.set); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   $("brisKlF").addEventListener("change", () => { KLU.f = +$("brisKlF").value; lagra("mt:klF", String(KLU.f)); KLU.val = 0; KLU.t = -1; klPanel(); brisRita(); if (FRI.oppen) friVisa(); });
   if ($("brisKlMetod")) { $("brisKlMetod").value = KLU.metod; $("brisKlMetod").addEventListener("change", e => { KLU.metod = e.target.value; lagra("mt:klMetod", KLU.metod); klVy();
