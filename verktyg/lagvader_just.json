@@ -1,7 +1,4 @@
 {
- "2026-12-13T06Z": [],
- "2026-12-13T08Z": [],
- "2026-12-13T10Z": [],
  "2026-12-13T12Z": [],
  "2026-12-13T16Z": [
   {
@@ -177,244 +174,6 @@
    "motivering": "Gotland (utom Fårö): snöbyar från Östersjön i nordlig vind – 15Z Visby 1300 m 295 ft, Hoburg 1400 m 360 ft 8/8; 15:20Z ESSV BKN005. Ensemblen 57–70 % per timme vid Visby men obs-rättningen tog bort det"
   }
  ],
- "2026-12-14T00Z": [
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.3,
-     13.3
-    ],
-    [
-     61.4,
-     15.0
-    ],
-    [
-     61.1,
-     16.6
-    ],
-    [
-     60.4,
-     16.7
-    ],
-    [
-     59.6,
-     16.0
-    ],
-    [
-     59.2,
-     15.0
-    ],
-    [
-     59.5,
-     13.9
-    ],
-    [
-     60.2,
-     13.5
-    ]
-   ],
-   "motivering": "Dalarna–Västmanland–östra Värmland–Närke: stratus 8/8 under 1200 ft ligger kvar i jämn N-vind och ensemblen saknar den – 21Z Kloten 525 ft, Mora 820 ft, Borlänge 890 ft, Gustavsfors 950 ft, Malung 980 ft, Kilsbergen 980 ft, Daglösen 1180 ft; 21:20Z ESSD OVC007. Västra Värmland (Karlstad, Arvika 1480 ft, Blomskog klart) borttaget"
-  },
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     68.5,
-     19.0
-    ],
-    [
-     68.55,
-     22.6
-    ],
-    [
-     67.6,
-     22.4
-    ],
-    [
-     66.8,
-     22.4
-    ],
-    [
-     66.0,
-     21.4
-    ],
-    [
-     65.8,
-     20.3
-    ],
-    [
-     66.2,
-     19.0
-    ],
-    [
-     67.0,
-     18.7
-    ],
-    [
-     67.9,
-     18.7
-    ]
-   ],
-   "motivering": "Inre Norrbotten (Kiruna–Gällivare–Vidsel): snö och låga moln ligger kvar och ensemblen missar det – 23Z Kiruna 197 ft, Tjåkaape 700 m 295 ft, Lakaträsk 230 ft, Latnivaara 1800 m, Karesuando 880 m, Nattavaara 750 ft, Överkalix 490 ft; 23:20Z ESNQ 4800 -SN OVC003"
-  },
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.35,
-     14.3
-    ],
-    [
-     59.35,
-     16.3
-    ],
-    [
-     58.95,
-     16.6
-    ],
-    [
-     58.5,
-     16.2
-    ],
-    [
-     58.5,
-     14.8
-    ],
-    [
-     58.8,
-     14.2
-    ]
-   ],
-   "motivering": "Närke–norra Östergötland: stratus 8/8 under 1200 ft i N-vind, ensemblen 0–10 % – 21Z Kettstaka 360 ft, Kolmården 430 ft, Gårdsjö 560 ft, Norrköping 890 ft, Kilsbergen 980 ft, Harstena 790 ft"
-  },
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     17.0
-    ],
-    [
-     64.7,
-     19.9
-    ],
-    [
-     63.85,
-     20.6
-    ],
-    [
-     63.3,
-     19.0
-    ],
-    [
-     62.7,
-     17.3
-    ],
-    [
-     62.6,
-     15.5
-    ],
-    [
-     63.0,
-     14.2
-    ],
-    [
-     63.6,
-     14.3
-    ],
-    [
-     64.2,
-     15.6
-    ]
-   ],
-   "motivering": "Ångermanland–södra Västerbotten–östra Jämtland: stratus 8/8 under 1200 ft i N–NV-vind från Bottenhavet och ensemblen lättar för tidigt (0–40 %) – 21Z Fredrika 490 ft, Örnsköldsvik 590 ft, Petisträsk 660 ft, Hunge 720 ft, Hemling 750 ft, Åsele 790 ft, Östersund 890 ft, Umeå 1080 ft, Krångede 1080 ft; 21:20Z ESNZ OVC008, ESNU BKN010"
-  },
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     58.2,
-     12.1
-    ],
-    [
-     58.25,
-     13.3
-    ],
-    [
-     58.1,
-     14.4
-    ],
-    [
-     57.6,
-     14.4
-    ],
-    [
-     57.45,
-     13.4
-    ],
-    [
-     57.55,
-     12.2
-    ],
-    [
-     57.85,
-     12.0
-    ]
-   ],
-   "motivering": "Göteborg–Borås–Jönköping: stratus och dimma i svag N-vind, ensemblen 0–40 % – 21Z Landvetter 100 ft, Rångedala 330 ft, Jönköping 690 ft; 21:20Z ESGG 1200 BR OVC002, ESGJ -SN OVC005"
-  },
-  {
-   "fran": "2026-12-14T00Z",
-   "till": "2026-12-14T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     57.98,
-     18.95
-    ],
-    [
-     57.95,
-     19.4
-    ],
-    [
-     57.6,
-     18.9
-    ],
-    [
-     57.1,
-     18.75
-    ],
-    [
-     56.85,
-     18.3
-    ],
-    [
-     56.95,
-     18.05
-    ],
-    [
-     57.4,
-     18.05
-    ],
-    [
-     57.7,
-     18.3
-    ]
-   ],
-   "motivering": "Gotland: snöbyar från Östersjön i N-vind 15 kt – 23Z Hoburg 4200 m 660 ft 8/8, Fårösund 2300 m 590 ft, Alskog 2700 m, Visby 1080 ft 6/8; 23:20Z ESSV -SN BKN010. Ensemblen bara 8 % på södra Gotland"
-  }
- ],
  "2026-12-13T22Z": [
   {
    "fran": "2026-12-13T22Z",
@@ -537,15 +296,55 @@
    "motivering": "Uppsala–Arlanda–Stockholm: molntak 1900–2700 ft och god sikt – 21Z Arlanda 1870 ft, Uppsala 2660 ft, Bromma 2460 ft, Film 2460 ft, Svanberga 2360 ft, Berga 1870 ft, Tullinge och Adelsö sikt > 20 km; 21:20Z ESSA 9999 BKN020"
   }
  ],
- "2026-12-14T06Z": [
+ "2026-12-14T02Z": [
   {
-   "fran": "2026-12-14T06Z",
-   "till": "2026-12-14T12Z",
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.3,
+     13.3
+    ],
+    [
+     61.4,
+     15.0
+    ],
+    [
+     61.1,
+     16.6
+    ],
+    [
+     60.4,
+     16.7
+    ],
+    [
+     59.6,
+     16.0
+    ],
+    [
+     59.45,
+     15.0
+    ],
+    [
+     59.5,
+     13.9
+    ],
+    [
+     60.2,
+     13.5
+    ]
+   ],
+   "motivering": "Dalarna–Västmanland–östra Värmland: stratus 8/8 under 1200 ft ligger kvar i N-vind och ensemblen saknar den – 01Z Kloten 590 ft, Malung 620 ft, Åmot 660 ft, Sala 690 ft, Mora 820 ft, Borlänge 890 ft, Gustavsfors 920 ft, Daglösen 980 ft, Edsbyn 980 ft; 01:50Z ESSD OVC008"
+  },
+  {
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
    "typ": "lagg_till",
    "polygon": [
     [
      68.5,
-     19.3
+     19.0
     ],
     [
      68.55,
@@ -553,34 +352,284 @@
     ],
     [
      67.6,
-     22.6
+     22.4
     ],
     [
      66.8,
-     22.6
+     22.4
     ],
     [
-     66.15,
+     66.0,
      21.4
     ],
     [
-     66.15,
-     20.4
+     65.8,
+     20.3
     ],
     [
-     66.6,
-     19.2
-    ],
-    [
-     67.3,
+     66.2,
      19.0
+    ],
+    [
+     67.0,
+     18.7
     ],
     [
      67.9,
+     18.7
+    ]
+   ],
+   "motivering": "Inre Norrbotten (Kiruna–Gällivare–Vidsel): snö och låga moln i stillastående kall luft, ensemblen 0–7 % per timme – 01Z Karesuando 1900 m, Saittarova 2800 m, Latnivaara 3500 m, Lakaträsk 3600 m 200 ft, Vidsel 4100 m, Nikkaluokta 200 ft, Överkalix 390 ft 8/8, Nattavaara 720 ft 8/8; 01:50Z ESNQ 5000 -SN OVC003"
+  },
+  {
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.35,
+     15.6
+    ],
+    [
+     59.35,
+     16.3
+    ],
+    [
+     58.95,
+     16.6
+    ],
+    [
+     58.5,
+     16.2
+    ],
+    [
+     58.5,
+     14.8
+    ],
+    [
+     58.8,
+     14.2
+    ],
+    [
+     59.05,
+     14.2
+    ],
+    [
+     59.1,
+     15.3
+    ]
+   ],
+   "motivering": "Närke (utom Örebro)–norra Östergötland: stratus 8/8 under 1200 ft i NV-vind, ensemblen 0–10 % – 01Z Kolmården 330 ft, Kettstaka 430 ft, Gårdsjö 430 ft, Norrköping 620 ft, Floda 620 ft, Linköping 890 ft; 01:50Z ESKN -SN BKN008. Örebro (2070 ft) och Kilsbergen (1/8) har lättat och ligger utanför"
+  },
+  {
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     17.0
+    ],
+    [
+     64.75,
+     19.9
+    ],
+    [
+     64.3,
+     20.0
+    ],
+    [
+     63.9,
+     19.3
+    ],
+    [
+     63.4,
+     19.2
+    ],
+    [
+     63.3,
+     19.0
+    ],
+    [
+     62.7,
+     17.3
+    ],
+    [
+     62.6,
+     15.5
+    ],
+    [
+     63.0,
+     14.2
+    ],
+    [
+     63.6,
+     14.3
+    ],
+    [
+     64.2,
+     15.6
+    ]
+   ],
+   "motivering": "Ångermanland–inre Västerbotten–östra Jämtland: stratus 8/8 under 1200 ft i N-vind, ensemblen lättar för tidigt – 01Z Åsele 690 ft, Fredrika 790 ft, Petisträsk 890 ft, Hunge 890 ft, Sundsvall 890 ft, Krångede 950 ft, Torpshammar 980 ft, Örnsköldsvik 1080 ft; 01:20Z ESNN OVC009, ESNL OVC010. Umeåtrakten (Umeå 1480 ft, Holmön 1570 ft, Järnäsklubb 1310 ft) tagen ur området"
+  },
+  {
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     58.2,
+     12.6
+    ],
+    [
+     58.25,
+     13.3
+    ],
+    [
+     58.1,
+     14.4
+    ],
+    [
+     57.6,
+     14.4
+    ],
+    [
+     57.45,
+     13.4
+    ],
+    [
+     57.55,
+     12.6
+    ],
+    [
+     57.85,
+     12.55
+    ]
+   ],
+   "motivering": "Borås–Jönköping: stratus i svag NV-vind, ensemblen 0–40 % – 01Z Tomtabacken 230 ft, Rångedala 300 ft, Jönköping 690 ft 8/8, Hällum 790 ft; 01:50Z ESGJ OVC006. Göteborg har klarnat (ESGG CAVOK, Landvetter molnfritt) och är borttaget"
+  },
+  {
+   "fran": "2026-12-14T02Z",
+   "till": "2026-12-14T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.98,
+     18.95
+    ],
+    [
+     57.95,
+     19.4
+    ],
+    [
+     57.6,
+     18.9
+    ],
+    [
+     57.1,
+     18.75
+    ],
+    [
+     56.85,
+     18.3
+    ],
+    [
+     56.88,
+     18.05
+    ],
+    [
+     57.4,
+     18.05
+    ],
+    [
+     57.7,
+     18.3
+    ]
+   ],
+   "motivering": "Gotland: snöbyar från Östersjön i NNV-vind 15 kt, ensemblen under 10 % – 01Z Hoburg 490 ft 8/8, Visby 690 ft 7/8, Alskog 1100 m; 01:50Z ESSV 7000 -SN OVC006"
+  }
+ ],
+ "2026-12-14T06Z": [
+  {
+   "fran": "2026-12-14T06Z",
+   "till": "2026-12-14T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     68.1,
+     19.0
+    ],
+    [
+     68.15,
+     21.2
+    ],
+    [
+     67.5,
+     22.0
+    ],
+    [
+     66.6,
+     23.3
+    ],
+    [
+     66.1,
+     22.9
+    ],
+    [
+     66.1,
+     21.0
+    ],
+    [
+     66.8,
+     20.2
+    ],
+    [
+     67.6,
      19.0
     ]
    ],
-   "motivering": "Inre Norrbotten: snö, dimma och moln under 300 ft har legat sedan i går eftermiddag i stillastående kall luft, mörker till ca 08:30Z och sedan ändå under dagergränserna – 23Z Kiruna 197 ft, Tjåkaape 700 m, Lakaträsk 230 ft, Karesuando 880 m, Latnivaara 1800 m; ESNQ OVC003. Ensemblen 0 %"
+   "motivering": "Inre Norrbotten: snö och moln 200–400 ft har legat sedan i går eftermiddag och solen kommer knappt upp, så molnen lättar inte – ESNQ OVC002–003 hela natten (01:50Z 5000 -SN OVC003), Nikkaluokta 200 ft, Lakaträsk 200 ft, Överkalix 390 ft 8/8, Karesuando 1900 m. Ensemblen 0 %"
+  },
+  {
+   "fran": "2026-12-14T06Z",
+   "till": "2026-12-14T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     63.95,
+     13.2
+    ],
+    [
+     63.95,
+     14.9
+    ],
+    [
+     63.3,
+     15.0
+    ],
+    [
+     62.5,
+     14.8
+    ],
+    [
+     61.85,
+     14.5
+    ],
+    [
+     61.8,
+     13.4
+    ],
+    [
+     62.3,
+     12.4
+    ],
+    [
+     63.2,
+     12.3
+    ]
+   ],
+   "motivering": "Härjedalen–västra Jämtland: låga moln och snö/kornsnö som även klarar dagergränserna – 01:50Z ESNZ 1100 SG VV007 (försämrats hela natten), ESND OVC003 sedan i går kväll; 01Z Tännäs 2200 m 200 ft, Dravagen 300 ft 8/8, Klövsjöhöjden 100 m, Korsvattnet 1300 m. Ensemblen 0–3 %"
   }
  ]
 }
