@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-14T20:35:58+00:00",
- "tid": "142035Z",
- "motivering": "Underlaget saknar fortfarande ensembledata (ingen MEPS-körning i filen sedan 16Z), så bedömningen bygger på observationer, radar och satellit; körningen 12Z gav tidigare tätnande medelhöga moln under kvällen och sjunkande bas med lätt snöfall först mot 02–03Z. Nu är det lugnt och torrt i Kallinge: vindstilla, −5/−6, sikt 20 km på vägstationerna och molntäcket på ca 14000–17000 ft har kommit in som väntat (Bredåkra, Kristianstad, Bornholm). Radarn visar nederbördsområdets framkant över östra Skåne 20:20Z, fortsatt ca 30 km/h österut, vilket ger ekon över Blekinge kring 23Z, men markluften är torr och i Malmö/Sturup dröjde nederbörden efter ekona, så jag räknar med snö vid marken från ungefär 00Z. Kastrup gick från första nederbörd till BKN010 på två timmar, därför TEMPO 3000 -SN BKN010 från 23Z och varaktigt 3000 m och BKN010 efter 01–03Z med svag sydostvind. PROB30 för tätare snöfall med 1200 m och BKN005 under natten eftersom det ligger kraftigare ekon och OVC005 längre in i området över Danmark. Största osäkerheten är hur mycket nederbörden försvagas mot högtrycket och den torra luften – i bästa fall blir det bara enstaka flingor med bas över 1500 ft – samt en liten risk för underkyld nederbörd eftersom det regnar vid plusgrader i Danmark.",
- "taf": "TAF ESDF 142030Z 1421/1506 VRB02KT 9999 BKN140 TEMPO 1423/1501 3000 -SN BKN010 BECMG 1501/1503 13005KT 3000 -SN BKN010 PROB30 TEMPO 1502/1506 1200 SN BKN005",
- "period": "1421/1506",
- "utfardad": "142030Z",
- "korning": "saknas"
+ "t": "2026-12-14T23:34:39+00:00",
+ "tid": "142334Z",
+ "motivering": "MEPS 21Z håller Kallinge i stort sett torrt hela natten med medelhöga moln till ca 03Z, därefter sjunkande bas (under 1000 ft 32 % kl 06Z, 90 % kl 08Z, median ca 370 ft och 2200 m kl 09Z) när mildare och fuktigare luft kommer in med svag sydlig vind. Just nu stämmer läget i Kallinge med modellen – vindstilla, −4/−5, mulet på 10000 ft och 20 km sikt på vägstationerna – men uppströms är den för torr: Sturup gick från första snön 2050Z till 1200–2400 m och VV008/OVC004 inom två timmar, Kastrup har BKN007 i snöblandat regn, och Kristianstad fick nederbörd 2320Z med basen ner från 110 till 032 på två timmar. Radarn 2310Z visar ett sammanhängande, drygt 100 km brett nederbördsområde över Skåne med framkanten strax öster om Kristianstad, och det har tagit ca 2,5 timmar från Sturup till Kristianstad, vilket ger snö i Kallinge omkring 0130–0230Z. Jag har därför gått emot ensemblen och lagt 3000 m i lätt snöfall och BKN010 från 01–03Z, med TEMPO 1200 m och BKN005 i tätare snöfall, och låter basen sjunka varaktigt till ca 500 ft med dis 05–07Z, vilket både Sturups utveckling och ensemblens morgontimmar stöder. PROB40 för 1500 m och BKN003 sista timmarna eftersom ensemblen då går mot stratus under 500 ft och det ligger OVC003 med duggregn i Danmark. Största osäkerheten är om nederbörden torkar ut mot den torra, kalla luften i öster så som modellen vill – då dröjer de låga molnen till efter 05Z – och det finns en liten risk för underkyld nederbörd i övergången till mildare luft före 08Z.",
+ "taf": "TAF ESDF 142330Z 1500/1509 VRB02KT CAVOK BECMG 1501/1503 3000 -SN BKN010 TEMPO 1503/1507 1200 SN BKN005 BECMG 1505/1507 3000 BR BKN005 PROB40 1507/1509 1500 BR BKN003",
+ "period": "1500/1509",
+ "utfardad": "142330Z",
+ "korning": "20261214T21Z"
 }
