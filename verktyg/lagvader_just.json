@@ -115,7 +115,7 @@
      25.4
     ]
    ],
-   "motivering": "Inre Finland: stratusen under 1200 ft (21:50Z EFJY OVC006, EFKU OVC006, EFKI/EFLP OVC008) väntas ligga kvar i svag vind och mörker, ensemblen 0 %"
+   "motivering": "Inre Finland: stratus under 1200 ft ligger kvar i svag vind och mörker (23:20Z EFJY OVC005, EFKU OVC006, EFKI OVC008, EFLP BKN008; rgb_fog visar platt lågt molnfält över mellersta Finland), ensemblen 0 %"
   },
   {
    "fran": "2026-12-15T00Z",
@@ -159,7 +159,7 @@
      21.3
     ]
    ],
-   "motivering": "Sydvästra Finland: stratus EFPO OVC004, EFTP OVC007, EFTU OVC010 kl 21:50Z i svag vind, väntas ligga kvar natten, ensemblen nära 0 %"
+   "motivering": "Sydvästra Finland: stratus EFTU BKN008 (23:50Z), EFPO OVC004/Pori 2300 m, EFTP OVC007 i svag vind, väntas ligga kvar natten, ensemblen nära 0 %"
   }
  ],
  "2026-12-14T22Z": [
@@ -251,5 +251,6 @@
    ],
    "motivering": "Sydvästra Finland (Pori–Tampere–Turku–Kauhajoki): samma stratusfält når västkusten, under mörkergränsen 1200 ft – 21:50Z EFPO 4200 -SN OVC004, EFTP OVC007, EFTU OVC010; Kauhajoki 700 m, Tampere Härmälä 3800 m; kartan har bara små ringar runt stationerna. Helsingfors (EFHK BKN015) och Vasa (CAVOK) utanför. rgb_fog söder om ca 62°N var trasig i bildmosaiken och användes inte"
   }
- ]
+ ],
+ "2026-12-15T06Z": []
 }
