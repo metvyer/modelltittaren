@@ -109,6 +109,7 @@ SKRIVRAD = [
     "Det flygsäkerhetsmässiga är det sämre vädret - där ska TAF:en vara noggrann. Uppåt är det inte lika noga.",
     "Vind under 10 kt både före och efter ger ingen ändring, oavsett riktning - ingen vindgrupp då.",
     "Sikt 9999, inga moln under 050 (FEW/SCT räknas också), ingen CB/TCU och inget väder -> skriv CAVOK.",
+    "Lätt nederbörd (-SN, -RA, -DZ ...) är inget ändringskriterium: en grupp med bara lätt nederbörd stryks. Gränsen är lätt -> måttlig. Men när en grupp ändå behövs för sikt eller molnbas får den lätta nederbörden gärna följa med (TEMPO 4000 -SN). Underkylt (-FZDZ, -FZRA) räknas alltid.",
     "Glid lite på tiderna så att TAF:en blir lättläst: återanvänd tider som redan finns. Med BECMG 1500/1503 börjar en TEMPO hellre 1500 än 1501 - en tid mindre att hålla reda på.",
     "Var smart men ta inte för mycket: täck inte varje möjlighet med TEMPO/PROB, för då ger TAF:en ingen information.",
 ]
