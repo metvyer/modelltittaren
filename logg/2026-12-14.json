@@ -81,5 +81,11 @@
   "period": "1418/1503",
   "utfardad": "141730Z",
   "korning": "20261214T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T18:04:03+00:00",
+  "tid": "141804Z",
+  "motivering": "Senaste METAR 1750Z: vindstilla, CAVOK, −5/−6, och alla stationer i närheten har god sikt utan nederbörd; nederbördsområdet ligger enligt radar 1750Z kvar över Öresund och västra Skåne, i linje med förslagets tidtabell. Inget AMD-kriterium är passerat eller väntas passeras de närmaste 1–2 timmarna, så förslaget står sig (ensembledata saknas fortfarande i underlaget)."
  }
 ]
