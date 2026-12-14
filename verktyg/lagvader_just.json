@@ -589,7 +589,7 @@
      19.0
     ]
    ],
-   "motivering": "Inre Norrbotten: snö och moln 200–400 ft har legat sedan i går eftermiddag och solen kommer knappt upp, så molnen lättar inte – ESNQ OVC002–003 hela natten (01:50Z 5000 -SN OVC003), Nikkaluokta 200 ft, Lakaträsk 200 ft, Överkalix 390 ft 8/8, Karesuando 1900 m. Ensemblen 0 %"
+   "motivering": "Inre Norrbotten: snö och moln 200–600 ft sedan i går eftermiddag, mörkt till ca 09Z och solen knappt över horisonten – 02:50Z ESNQ 4400 -SN SCT003 BKN006; 03Z Nikkaluokta 390 ft, Överkalix 360 ft, Rensjön 1450 m, Karesuando 2500 m, Saittarova 3700 m. Ensemblen 0–16 %"
   },
   {
    "fran": "2026-12-14T06Z",
@@ -629,7 +629,8 @@
      12.3
     ]
    ],
-   "motivering": "Härjedalen–västra Jämtland: låga moln och snö/kornsnö som även klarar dagergränserna – 01:50Z ESNZ 1100 SG VV007 (försämrats hela natten), ESND OVC003 sedan i går kväll; 01Z Tännäs 2200 m 200 ft, Dravagen 300 ft 8/8, Klövsjöhöjden 100 m, Korsvattnet 1300 m. Ensemblen 0–3 %"
+   "motivering": "Härjedalen–västra Jämtland: låga moln och snö/kornsnö även över dagergränserna – 02:50Z ESND -SN OVC003, ESNZ 2300 VV008; 03Z Klövsjöhöjden 120 m, Dravagen 1400 m 490 ft, Tännäs 2800 m 295 ft, Lillhärdal 2300 m, Korsvattnet 2400 m. Ensemblen 0–7 %"
   }
- ]
+ ],
+ "2026-12-14T04Z": []
 }
