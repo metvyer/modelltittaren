@@ -8,5 +8,15 @@
   "period": "1413/1421",
   "utfardad": "141347Z",
   "korning": "20261214T09Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-14T14:34:08+00:00",
+  "tid": "141434Z",
+  "motivering": "Ensemblen 12Z är enig om en lugn kväll: nordvästlig vind som dör ut till nästan stilla, ingen nederbörd, sikt kring 8 km eller bättre och inga låga moln, medan medelhöga moln (bas 14 000–20 000 ft) drar in från väster från ungefär 18–20Z. Modellen saknar fortfarande den stratocumulus som faktiskt finns: Kallinge SCT030, Bredåkra halvklart på 3000 ft, Hanö mulet på 2500 ft och Jönköping BKN025. Därför ligger SCT030 kvar i grundläget och TEMPO BKN025 till 19Z – över 1500 ft, så det rör ingen AMD-gräns. Jag har lagt till BECMG BKN140 för molnskärmen framför fronten, vars nederbörd enligt radar ligger över Danmark och Kattegatt och enligt ensemblen når Blekinge först efter 01Z, alltså efter perioden. Temperaturen ligger en dryg grad över modellen nu, och med Td runt −5 och sikt 20 km på alla vägstationer finns inget som tyder på dimma innan molnen drar in. Största osäkerheten är om fronten kommer fortare än modellen, så att sikt och molnbas börjar sjunka redan mot 24Z; sannolikheten i ensemblen är bara några procent.",
+  "taf": "TAF ESDF 141430Z 1415/1424 30004KT 9999 SCT030 BECMG 1415/1417 VRB02KT TEMPO 1415/1419 BKN025 BECMG 1419/1421 BKN140",
+  "period": "1415/1424",
+  "utfardad": "141430Z",
+  "korning": "20261214T12Z"
  }
 ]
