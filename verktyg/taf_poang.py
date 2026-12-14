@@ -124,6 +124,21 @@ def onodiga(taf_txt):
         if not amd_skal(efter, [fore]): ut.append((g["typ"] + " " + " ".join(g["tok"])).strip())
     return ut
 
+def borde_cavok(taf_txt):
+    """14/12 (Jakob): sikt 9999 och inga moln under 050 (eller NSC), inget väder och ingen CB/TCU -> ska skrivas CAVOK.
+    Returnerar de delar (huvudväder eller grupp) som borde ha CAVOK. Bara delar som själva anger både sikt och moln."""
+    start, slut, gr = las_taf(taf_txt); ut = []
+    for g in gr:
+        tok = g["tok"]
+        if "9999" not in tok or "CAVOK" in tok: continue
+        moln = [t for t in tok if re.fullmatch(r"(FEW|SCT|BKN|OVC|VV)\d{3}(CB|TCU|///)?", t)]
+        nsc = any(t in ("NSC", "SKC", "NCD") for t in tok)
+        if not moln and not nsc: continue
+        if any(t[:2] == "VV" or t.endswith(("CB", "TCU")) or int(t[3:6]) < 50 for t in moln): continue
+        if any(re.fullmatch(r"[+-]?(VC)?(MI|BC|PR|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|PL|GR|GS|UP|BR|FG|FU|HZ|SQ|FC|DS|SS)+", t) for t in tok): continue
+        ut.append(("huvudväder" if g["typ"] == "BAS" else g["typ"]) + " " + " ".join(tok))
+    return ut
+
 def las_metar(r):
     t = r.replace("=", " ").split(); m = next((re.fullmatch(r"(\d{2})(\d{2})(\d{2})Z", x) for x in t if re.fullmatch(r"\d{6}Z", x)), None)
     if not m: return None

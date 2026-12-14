@@ -107,6 +107,8 @@ SKRIVRAD = [
     "En grupp tas bara med om den når ett ändringskriterium (molnbas varje 100 ft upp till 1000 ft, sedan 1500 ft; sikt 150/350/600/800/1500/3000/5000 m; vind, väder) - spara nekar annars.",
     "Var taktisk uppåt: välj värden som inte riskerar att gå ur uppåt. Huvudväder BKN005 och TEMPO kring 900 ft -> skriv hellre TEMPO BKN010 så täcks utfall upp mot 1500 ft.",
     "Det flygsäkerhetsmässiga är det sämre vädret - där ska TAF:en vara noggrann. Uppåt är det inte lika noga.",
+    "Vind under 10 kt både före och efter ger ingen ändring, oavsett riktning - ingen vindgrupp då.",
+    "Sikt 9999, inga moln under 050 (FEW/SCT räknas också), ingen CB/TCU och inget väder -> skriv CAVOK.",
     "Var smart men ta inte för mycket: täck inte varje möjlighet med TEMPO/PROB, för då ger TAF:en ingen information.",
 ]
 
@@ -123,6 +125,8 @@ def spara(mapp, typ, taf, motiv, korning=""):
         # 14/12 (Jakob): en ändringsgrupp ska bara med om den når ett ändringskriterium (samma trösklar som för AMD)
         try: fel += ["gruppen '" + x + "' når inget ändringskriterium mot läget före - stryk den" for x in taf_poang.onodiga(ren(taf))]
         except Exception as x: fel.append("ändringsgrupperna gick inte att kontrollera (" + str(x)[:80] + ")")
+        try: fel += ["'" + x + "' ska skrivas CAVOK (9999, inga moln under 050, inget väder)" for x in taf_poang.borde_cavok(ren(taf))]
+        except Exception: pass
         if ICAO not in taf.split()[:3]: fel.append("fel flygplats - ska vara " + ICAO)
         s, e = period_tider(taf, t)
         if not s or not e: fel.append("giltigheten går inte att tolka")
