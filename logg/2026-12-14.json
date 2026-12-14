@@ -7,7 +7,30 @@
   "taf": "TAF ESDF 141347Z 1413/1421 31004KT 9999 SCT028 BECMG 1415/1417 VRB02KT TEMPO 1413/1418 BKN025",
   "period": "1413/1421",
   "utfardad": "141347Z",
-  "korning": "20261214T09Z"
+  "korning": "20261214T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_proc": 100,
+    "tak_proc": 100,
+    "vind_proc": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "total_proc": 100,
+    "gallde": "141347Z–141434Z"
+   }
+  }
  },
  {
   "typ": "TAF",
