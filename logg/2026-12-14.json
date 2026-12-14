@@ -24,5 +24,11 @@
   "t": "2026-12-14T15:04:33+00:00",
   "tid": "141504Z",
   "motivering": "METAR 1450Z: 29004KT, sikt över 10 km, SCT030, M01/M05 – helt i linje med grundläget. Stratocumulusen i närheten ligger på 2500–3800 ft (täcks av TEMPO BKN025), radarn visar frontens nederbörd kvar över Danmark och Kattegatt och ensemblen ger inga låga moln eller siktnedsättningar före 24Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T15:34:05+00:00",
+  "tid": "141534Z",
+  "motivering": "METAR 1520Z: 30003KT 9999 SCT030 M02/M05 – svag nordvästlig vind, god sikt och bara halvklart på 3000 ft, helt inom förslaget (mulet på 2700 ft vid Hanö täcks av TEMPO BKN025). Frontens nederbörd ligger enligt radar kvar över Kattegatt och västkusten och ensemblen ger varken låga moln, nedsatt sikt eller nederbörd före 24Z, så inget AMD-kriterium hotas de närmaste timmarna."
  }
 ]
