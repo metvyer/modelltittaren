@@ -11,14 +11,14 @@
 #   väder:  nederbörd ja/nej och dimma/dis (FG/BR) ja/nej
 # Dessutom: "för optimistisk" (METAR sämre än alla tillåtna) och "för pessimistisk" (bättre än alla) för sikt och tak.
 # 1/12 kväll (Jakob): AMD-KOLL per METAR enligt de civila ändringskriterierna (ICAO Annex 3 / EU 2017/373). METAR kräver
-# AMD om INGET tillåtet läge ligger i samma intervall för: tak (lägsta BKN/OVC/VV) 100/200/500/1000/1500 ft, sikt
+# AMD om INGET tillåtet läge ligger i samma intervall för: tak (lägsta BKN/OVC/VV) varje 100 ft upp till 1000 ft, sedan 1500 ft (14/12 Jakob; ICAO: 100/200/500/1000/1500), sikt
 # 150/350/600/800/1500/3000/5000 m, vind (medel ±10 kt, riktning ±60° vid >= 10 kt, by ±10 kt vid medel >= 15 kt) och
 # betydande väder (FZ-, TS, SQ, FC, måttlig/kraftig nederbörd - början, slut eller ändrad intensitet). FEW/SCT räknas aldrig.
 # Ger "amd_behov" (antal METAR), "amd_proc" (andel UTAN AMD-behov) och "amd" (lista METAR + skäl).
 import re, sys, json
 
 SIKT_K = [800, 1500, 3000, 5000]; TAK_K = [200, 500, 1000, 1500]
-AMD_SIKT = [150, 350, 600, 800, 1500, 3000, 5000]; AMD_TAK = [100, 200, 500, 1000, 1500]
+AMD_SIKT = [150, 350, 600, 800, 1500, 3000, 5000]; AMD_TAK = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1500]   # 14/12 (Jakob): varje jämnt 100 ft upp till 1000 ft, sedan 1500
 
 def betydande(w):
     """Mängd av AMD-väder i en väderlista: FZ, TS, SQ, FC, NB (måttlig), NB+ (kraftig). Lätt nederbörd räknas inte."""
