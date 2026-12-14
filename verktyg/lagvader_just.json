@@ -1,5 +1,4 @@
 {
- "2026-12-13T12Z": [],
  "2026-12-13T16Z": [
   {
    "fran": "2026-12-13T16Z",
@@ -550,6 +549,7 @@
    "motivering": "Gotland: snöbyar från Östersjön i NNV-vind 15 kt, ensemblen under 10 % – 01Z Hoburg 490 ft 8/8, Visby 690 ft 7/8, Alskog 1100 m; 01:50Z ESSV 7000 -SN OVC006"
   }
  ],
+ "2026-12-14T04Z": [],
  "2026-12-14T06Z": [
   {
    "fran": "2026-12-14T06Z",
@@ -557,39 +557,31 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     68.1,
-     19.0
+     68.0,
+     19.7
     ],
     [
-     68.15,
-     21.2
-    ],
-    [
-     67.5,
-     22.0
-    ],
-    [
-     66.6,
-     23.3
-    ],
-    [
-     66.1,
-     22.9
-    ],
-    [
-     66.1,
+     68.0,
      21.0
     ],
     [
-     66.8,
-     20.2
+     67.5,
+     22.6
     ],
     [
-     67.6,
-     19.0
+     67.15,
+     22.5
+    ],
+    [
+     67.2,
+     20.9
+    ],
+    [
+     67.25,
+     19.9
     ]
    ],
-   "motivering": "Inre Norrbotten: snö och moln 200–600 ft sedan i går eftermiddag, mörkt till ca 09Z och solen knappt över horisonten – 02:50Z ESNQ 4400 -SN SCT003 BKN006; 03Z Nikkaluokta 390 ft, Överkalix 360 ft, Rensjön 1450 m, Karesuando 2500 m, Saittarova 3700 m. Ensemblen 0–16 %"
+   "motivering": "Kiruna–Latnivaara–Saittarova: snö och låga moln i mörkret till ca 09Z – 05:20Z ESNQ 3100 -SN OVC003; 05Z Kiruna fpl 1080 ft, Latnivaara 1100 m, Saittarova 4800 m. Ensemblen 0–16 %. Nattavaara, Gällivare och Överkalix har lättat och ligger utanför"
   },
   {
    "fran": "2026-12-14T06Z",
@@ -629,8 +621,8 @@
      12.3
     ]
    ],
-   "motivering": "Härjedalen–västra Jämtland: låga moln och snö/kornsnö även över dagergränserna – 02:50Z ESND -SN OVC003, ESNZ 2300 VV008; 03Z Klövsjöhöjden 120 m, Dravagen 1400 m 490 ft, Tännäs 2800 m 295 ft, Lillhärdal 2300 m, Korsvattnet 2400 m. Ensemblen 0–7 %"
+   "motivering": "Härjedalen–västra Jämtland: låga moln och snö även över dagergränserna – 05:20Z ESNZ 2000 SN BKN006, ESND OVC005; 05Z Klövsjöhöjden 240 m, Korsvattnet 1500 m, Lillhärdal 3700 m, Dravagen 490 ft, Föllinge 590 ft. Ensemblen 0–7 %"
   }
  ],
- "2026-12-14T04Z": []
+ "2026-12-14T12Z": []
 }
