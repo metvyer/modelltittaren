@@ -2432,7 +2432,13 @@ function favNedisKnappar() {
     b.textContent = k.namn[0].toUpperCase() + k.namn.slice(1); b.title = k.namn + " eller värre (PPR > " + String(k.ppr).replace(".", ",") + ", " + k.cm + " cm/h)"; b.style.borderLeft = "4px solid " + k.farg;
     b.addEventListener("click", () => { lagra("mt:favNedisKl5", String(i + 1)); favNedis("ens"); }); kl.appendChild(b); });
   const inf = document.createElement("button"); inf.className = "sek liten"; inf.textContent = "ⓘ"; inf.title = "Formeln och antagandena";
-  inf.addEventListener("click", () => { if ($("pKombo").value !== "nedis") favNedis("m0"); const d = $("pKomboInfo"); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); } });
+  // 14/12 (felrapport 10, Jakob "Kör"): ⓘ tänder/släcker förklaringen (förut bara "öppna och rulla dit"). Knappen visar läget.
+  inf.setAttribute("aria-pressed", "false");
+  inf.addEventListener("click", () => { const d = $("pKomboInfo"); if (!d) return;
+    if ($("pKombo").value !== "nedis") { favNedis("m0"); d.open = true; } else d.open = !d.open;
+    if (d.open) setTimeout(() => d.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50); });
+  { const d = $("pKomboInfo"), syn = () => inf.setAttribute("aria-pressed", String(!!(d && d.open && !d.hidden)));
+    if (d) { d.addEventListener("toggle", syn); new MutationObserver(syn).observe(d, { attributes: true, attributeFilter: ["hidden", "open"] }); syn(); } }
   box.append(m, e, kl, inf);
 }
 function favNedis(lage) {

@@ -178,7 +178,7 @@ body.obs #kProb, body.obs #kSiff, body.obs #kartTid { display: none !important; 
 .frKnappar { display: flex; gap: 8px; justify-content: flex-end; } .frSvar { font-size: 13px; margin: 8px 0 0; min-height: 1em; }
 #favNbVal { font-size: 13px; padding: 2px 4px; min-height: 30px; margin-right: 4px; }
 #favNedis { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favNedis .favNedisKl[hidden] { display: none; }
-.komboInfo { flex-basis: 100%; max-width: 640px; font-size: 13px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
+.komboInfo { max-width: 640px; font-size: 13px; margin: 4px 0 8px; } .komboInfo summary { cursor: pointer; font-weight: 600; color: var(--acc, #1f6feb); } .komboInfoText { margin-top: 4px; line-height: 1.45; }
 .komboInfoText ul { margin: 4px 0 0 18px; padding: 0; } .nedisFormel { display: inline-block; margin: 4px 0; padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px; font-family: Georgia, serif; font-size: 14px; }
 table.nedisTab { border-collapse: collapse; margin: 4px 0 6px; font-size: 12.5px; } table.nedisTab th, table.nedisTab td { padding: 1px 8px; border-bottom: 1px solid var(--line); text-align: left; }
 #favSmhi { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; } #favSmhi select { font-size: 13px; padding: 2px 4px; min-height: 30px; } #favSmhi .favSmhiNiv[hidden] { display: none; }
@@ -834,14 +834,15 @@ pre.taf[hidden] { display: none; }
     <div class="falt ejFav"><label for="pKombo">Kombinera</label><select id="pKombo" title="Kombinerad sannolikhet: villkoren räknas per medlem och timme – en medlem räknas om allt är uppfyllt samtidigt någon gång i perioden"></select></div>
     <div class="falt" id="pKomboAFalt" hidden><label for="pKomboA" id="pKomboAEt">A</label><input id="pKomboA" class="koord" inputmode="decimal"></div>
     <div class="falt" id="pKomboBFalt" hidden><label for="pKomboB" id="pKomboBEt">B</label><input id="pKomboB" class="koord" inputmode="decimal"></div>
-    <!-- 10/12 (Jakob "Kör"): förklaring till kombinationen (nedisning: formel och antaganden) -->
-    <details class="falt komboInfo" id="pKomboInfo" hidden><summary>ⓘ Om beräkningen</summary><div class="komboInfoText"></div></details>
     <div class="falt"><label for="pMedl">Medlemmar</label><select id="pMedl" title="Vilka ensemblemedlemmar som räknas. 0–14 är de nyaste (MEPS kör 5 medlemmar i timmen, så de kommer från de 3 senaste timkörningarna), 15–29 är samma medlemmar 3 h tidigare. Skiljer sig nya och gamla mycket har modellen hoppat mellan körningarna. Med 15 medlemmar går sannolikheten i steg om ca 7 %."><option value="alla">Alla 30</option><option value="nya">15 nya (0–14)</option><option value="gamla">15 gamla (15–29, förra körningen)</option></select></div>
     <div class="falt"><label for="pVisa">Visa</label><select id="pVisa" title="Sannolikhet över tröskeln, eller värdet självt: medel/högsta/lägsta av medlemmarna eller en enskild medlem"></select></div>
     <div class="falt ejKombo ejFav"><label for="pTrosk" id="pTroskEtikett">Tröskel</label><div class="rad"><input id="pTrosk" class="koord" inputmode="decimal"><span id="pEnhet" class="enhet"></span></div></div>
     <div class="falt ejFav ejKombo" id="pChipsFalt"><label id="pChipsEtikett">Snabbval</label><div class="chips" id="pChips"></div></div>
     <div class="falt" id="pIsoProbFalt"><label>Isolinjer %</label><div class="chips" id="pIsoProb" title="Tänd eller släck sannolikhetens isolinjer (alla, ingen, en eller några). Tunn streckad = lägst, tjock hel = högst."></div></div>
   </div>
+  <!-- 10/12 (Jakob "Kör"): förklaring till kombinationen (nedisning: formel och antaganden). 14/12 (felrapport 10): flyttad ut ur
+       kontrollraden - raden är dold i Favoriters MBR0-läge och då syntes förklaringen aldrig. Knappen ⓘ tänder/släcker den. -->
+  <details class="komboInfo" id="pKomboInfo" hidden><summary>ⓘ Om beräkningen</summary><div class="komboInfoText"></div></details>
   <!-- 5/12 kväll (Jakob): Favoriters förklaring längst ner, under Medlemmar/Visa, så att valen ligger nära kartan i mobilen -->
   <div class="favskylt" id="favSkylt">Förhämtat …</div>
   <!-- 1/12 kväll: Bris (MET Norways AI-ensemble) - marktryck medel + spridning, bris.js -->
@@ -2070,7 +2071,7 @@ function gitterHar(idx, iy, ix) {
   if (!idx._gset) idx._gset = new Set(idx.gitter.map(g => g[0] + ":" + g[1]));
   return idx._gset.has(iy + ":" + ix);
 }
-function gitterNarmast(idx, r) {
+function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste punkt oavsett avstånd - för beskedet "ingen förhämtad punkt inom … km"
   let bast = null, bd = Infinity;
   if (idx && !idx._alla) {   // 11/12: flygplatserna (idx.punkter) räknas också - klick nära ESCM ger ESCM:s data
     idx._alla = ((idx.gitter) || []).slice();
@@ -2078,12 +2079,17 @@ function gitterNarmast(idx, r) {
     for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon]); }
   }
   for (const g of (idx && idx._alla) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
-  return bast && GITTER_MAX > 0 && bd <= GITTER_MAX ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
+  return bast && GITTER_MAX > 0 && (utanGrans || bd <= GITTER_MAX) ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
-function gitterVisa(g) {
+let GLANGT = null;  // 14/12: platsen som fick beskedet "ingen förhämtad punkt inom gränsen" {lat, lon}
+function gitterVisa(g, langt) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
-  GFLYTT = g || null;
-  dd.hidden = dt.hidden = !g; dd.textContent = ""; if (!g) return;
+  GFLYTT = g || null; GLANGT = !g && langt ? { lat: langt.lat0, lon: langt.lon0 } : null;
+  dd.hidden = dt.hidden = !g && !langt; dd.textContent = "";
+  // 14/12 (felrapport 12, Jakob "Kör"): säg rakt ut VARFÖR det tar tid - platsen ligger för långt från närmaste förhämtade
+  // punkt och hämtas därför exakt från met.no ur senaste körningen (förut syntes bara hämtningens förlopp).
+  if (!g && langt) { dd.append("Ingen förhämtad punkt inom " + (GITTER_MAX * 2.5).toFixed(0) + " km (närmaste " + langt.km.toFixed(0) + " km bort) – den exakta platsen hämtas från met.no, körning " + kortDtg(langt.dtg) + (langt.minne ? " (delar finns redan i mellanserverns minne)." : ". Det tar längre tid.")); return; }
+  if (!g) return;
   dd.append("Visar närmaste förhämtade punkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
   if (g.forra) { const f = document.createElement("b"); f.style.color = "var(--red)";   // 13/12
     f.textContent = "OBS: från FÖRRA körningen (" + kortDtg(g.forraDtg) + ") – nya körningens gitterpunkter laddas upp och kommer strax. "; dd.append(f); }
@@ -3510,6 +3516,7 @@ async function hamtaAllt() {
   upptagen = true; flikTimglas(true); stoppad = false; $("hamta").disabled = true; $("stopp").disabled = false; rensaGammalCache();
   // 12/12: raden "Punkt" (flyttad till förhämtad punkt) gäller förra platsen - släcks när en annan plats börjar hämtas
   if (GFLYTT && (Math.abs(lat - GFLYTT.lat0) > 1e-4 || Math.abs(lon - GFLYTT.lon0) > 1e-4)) { gitterVisa(null); if (typeof ritaMarkorer === "function") ritaMarkorer(); }
+  if (GLANGT && (Math.abs(lat - GLANGT.lat) > 1e-4 || Math.abs(lon - GLANGT.lon) > 1e-4)) gitterVisa(null);
   if ($("punkt").value === "egen") laggTillEgen(lat, lon, r);
   const t0 = performance.now(); const tider = []; let kb = 0;
   forloppStart("Letar senaste körningen …");
@@ -3527,8 +3534,8 @@ async function hamtaAllt() {
       else { nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); } }
     thDtg = dtg;
     // 11/12: flytta till närmaste förhämtade gitterpunkt (om platsen inte redan finns förhämtad, i cachen eller lokalt)
-    let gFlytt = null;
-    if (THEX && Math.abs(THEX.lat - lat) < 1e-6 && Math.abs(THEX.lon - lon) < 1e-6) THEX = null;
+    let gFlytt = null, gLangt = null, exakt = false;
+    if (THEX && Math.abs(THEX.lat - lat) < 1e-6 && Math.abs(THEX.lon - lon) < 1e-6) { THEX = null; exakt = true; }
     else {
       const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix;
       if (idx && idx.dtg === dtg && idx.gitter && !(idx.punkter && idx.punkter[nk]) && !gitterHar(idx, r.iy, r.ix) && !lasa("mt:" + dtg + ":" + nk + ":har")
@@ -3540,6 +3547,12 @@ async function hamtaAllt() {
         if (gFlytt && gFlytt.forra) { gFlytt.forraDtg = idx.forra.dtg; dtg = idx.forra.dtg; nt = idx.forra.nt; thDtg = dtg; }
       }
     }
+    // 14/12 (felrapport 12): platsen är inte förhämtad, inte färdighämtad här och ligger längre bort än gränsen från
+    // närmaste förhämtade punkt -> raden "Punkt" säger det (gitterVisa). Inte när man själv valt "Hämta exakt punkt".
+    if (!gFlytt && !exakt) { const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix;
+      if (idx && idx.dtg === dtg && idx.gitter && !(idx.punkter && idx.punkter[nk]) && !gitterHar(idx, r.iy, r.ix) && !lasa("mt:" + dtg + ":" + nk + ":klar")) {
+        const n = gitterNarmast(idx, r, true);   // minne = någon har hämtat platsen nyligen och mellanservern har (delar av) svaren kvar
+        if (n && n.km > GITTER_MAX * 2.5) gLangt = { km: n.km, dtg, lat0: lat, lon0: lon, minne: REGP.dtg === dtg && REGP.set.has(nk) }; } }
     if (!M || M.dtg !== dtg || M.iy !== r.iy || M.ix !== r.ix || M.nt !== nt) {
       // 6/12 (Jakob): öppet skew-T från förra punkten tonas ner med "Laddar …" tills nya punkten finns - samma tid väljs sedan
       if (SKL.tid !== null) skewLaddar(SKL.tid); else if (M && M.stat && skewT !== null && !$("skewRuta").hidden) skewLaddar(M.tid[skewT] * 1000);
@@ -3552,7 +3565,7 @@ async function hamtaAllt() {
     else if (!lasa(nyckel() + "tq")) { const idx = await forhamtatIndex(); if (idx && idx.dtg === M.dtg && (idx.punkter[M.iy + ":" + M.ix] ? idx.tq : idx.gitterTq && gitterHar(idx, M.iy, M.ix))) await hamtaForhamtat(); }   // T + q har kommit sedan sist
     thOppning(r, dtg, hadeLokalt, franGH);   // 23/11: statistik - varifran tid-hojd-datat kom
     M.lat = gFlytt ? gFlytt.lat : lat; M.lon = gFlytt ? gFlytt.lon : lon; M.ny = ny; M.vald = val !== "senaste";
-    gitterVisa(gFlytt);
+    gitterVisa(gFlytt, gLangt);
     // 10/12 (Jakob "Kör"): parhäst - en ort från parhastar.json (eller standardortens par) följer med i samma anrop
     PARH.p = null; try { PARH.p = await parValj(dtg, r); } catch (e) { PARH.p = null; }
     if (PARH.p && !(await THDB.get(PARH.p.k + "static")) && M.stat) { const ok = await parStatik(dtg, null); if (!ok) PARH.p = null; }
@@ -4409,7 +4422,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261213-2330"></script>
+<script src="sannolikhet.js?v=20261214-1105"></script>
 <script src="kombo.js?v=20261212-1730"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261210-2200"></script><script src="favovr.js?v=20261211-1230"></script>
