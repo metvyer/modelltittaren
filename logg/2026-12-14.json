@@ -111,5 +111,15 @@
   "t": "2026-12-14T20:04:10+00:00",
   "tid": "142004Z",
   "motivering": "Senaste METAR 1950Z: VRB01KT CAVOK M05/M06, med medelhöga moln på ca 17000 ft över Blekinge – helt inom förslaget. Radar 1950Z har nederbördens framkant över västra Skåne, ca 150 km bort (Malmö ännu CAVOK), så inget kriterium väntas passeras före den TEMPO-grupp som börjar 23Z; underlaget saknar fortfarande ensembledata."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-14T20:35:58+00:00",
+  "tid": "142035Z",
+  "motivering": "Underlaget saknar fortfarande ensembledata (ingen MEPS-körning i filen sedan 16Z), så bedömningen bygger på observationer, radar och satellit; körningen 12Z gav tidigare tätnande medelhöga moln under kvällen och sjunkande bas med lätt snöfall först mot 02–03Z. Nu är det lugnt och torrt i Kallinge: vindstilla, −5/−6, sikt 20 km på vägstationerna och molntäcket på ca 14000–17000 ft har kommit in som väntat (Bredåkra, Kristianstad, Bornholm). Radarn visar nederbördsområdets framkant över östra Skåne 20:20Z, fortsatt ca 30 km/h österut, vilket ger ekon över Blekinge kring 23Z, men markluften är torr och i Malmö/Sturup dröjde nederbörden efter ekona, så jag räknar med snö vid marken från ungefär 00Z. Kastrup gick från första nederbörd till BKN010 på två timmar, därför TEMPO 3000 -SN BKN010 från 23Z och varaktigt 3000 m och BKN010 efter 01–03Z med svag sydostvind. PROB30 för tätare snöfall med 1200 m och BKN005 under natten eftersom det ligger kraftigare ekon och OVC005 längre in i området över Danmark. Största osäkerheten är hur mycket nederbörden försvagas mot högtrycket och den torra luften – i bästa fall blir det bara enstaka flingor med bas över 1500 ft – samt en liten risk för underkyld nederbörd eftersom det regnar vid plusgrader i Danmark.",
+  "taf": "TAF ESDF 142030Z 1421/1506 VRB02KT 9999 BKN140 TEMPO 1423/1501 3000 -SN BKN010 BECMG 1501/1503 13005KT 3000 -SN BKN010 PROB30 TEMPO 1502/1506 1200 SN BKN005",
+  "period": "1421/1506",
+  "utfardad": "142030Z",
+  "korning": "saknas"
  }
 ]
