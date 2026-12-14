@@ -30,5 +30,11 @@
   "t": "2026-12-14T15:34:05+00:00",
   "tid": "141534Z",
   "motivering": "METAR 1520Z: 30003KT 9999 SCT030 M02/M05 – svag nordvästlig vind, god sikt och bara halvklart på 3000 ft, helt inom förslaget (mulet på 2700 ft vid Hanö täcks av TEMPO BKN025). Frontens nederbörd ligger enligt radar kvar över Kattegatt och västkusten och ensemblen ger varken låga moln, nedsatt sikt eller nederbörd före 24Z, så inget AMD-kriterium hotas de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T16:04:03+00:00",
+  "tid": "141604Z",
+  "motivering": "Senaste METAR 1550Z: 32003KT 9999 BKN030 M02/M05 – svag vind, god sikt och stratocumulus på 3000 ft, vilket ryms i grundläget med TEMPO BKN025 och ligger långt över 1500 ft. Frontens nederbörd ligger enligt radar kvar över Kattegatt och Danmark och vägstationerna har 20 km sikt och torr luft, så inget AMD-kriterium väntas passeras de närmaste timmarna."
  }
 ]
