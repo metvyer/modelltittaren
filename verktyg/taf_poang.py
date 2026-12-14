@@ -49,6 +49,10 @@ def amd_skal(m, L):
         if not ok: sk.append("vind")
     if betydande(m["wx"]) not in [betydande(l.get("wx", [])) for l in L]: sk.append("väder")
     return sk
+# 14/12 (Jakob "kör"): viktningen. Miss kostar per klass i avstånd (optimistisk TAF = det blev sämre, kostar mest),
+# en träff som bara stämde mot en PROB-grupp räknas nästan fullt, och TEMPO/PROB som aldrig slog in ger avdrag
+# (procentenheter på totalen). PROB får litet avdrag - den ska ju INTE slå in de flesta gånger; följs upp över tid.
+MISS_OPT = 0.5; MISS_PES = 0.25; PROB_TRAFF = 0.9; AVDRAG_TEMPO = 10; AVDRAG_PROB = 3; GRUPP_MIN = 3
 klass = lambda v, g: sum(1 for x in g if v >= x)   # 0 = sämst
 NB = re.compile(r"(RA|SN|DZ|SG|PL|GR|GS|UP|SH)")
 
@@ -110,7 +114,8 @@ def tillatna(gr, t):
             elif t >= g["fran"]: gamla.append(dict(bas)); bas = {**bas, **g["el"]}
     lagen = [bas] + gamla
     for g in gr[1:]:
-        if (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")) and g["fran"] <= t < g["till"]: lagen.append({**bas, **g["el"]})
+        if (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")) and g["fran"] <= t < g["till"]:
+            lagen.append({**bas, **g["el"], "_prob": g["typ"].startswith("PROB"), "_grupp": id(g)})
     return lagen
 
 def onodiga(taf_txt):
@@ -154,16 +159,26 @@ def poang(taf_txt, metar_rader):
     met = [m for m in (las_metar(r) for r in metar_rader) if m and start <= m["t"] < slut]
     met.sort(key=lambda m: m["t"])
     res = {"antal": len(met), "amd_behov": 0, "amd": [], "sikt": 0, "tak": 0, "vind": 0, "vader": 0, "sikt_optimistisk": 0, "sikt_pessimistisk": 0, "tak_optimistisk": 0, "tak_pessimistisk": 0, "missar": []}
+    vikt = {"sikt": 0.0, "tak": 0.0, "vind": 0.0, "vader": 0.0}; inslag = set()
+    def traff_vikt(traffar):
+        """1 om huvudvädret/TEMPO stämde, PROB_TRAFF om bara en PROB-grupp stämde."""
+        return 1.0 if any(not l.get("_prob") for l in traffar) else PROB_TRAFF
+    def avstand(mk, fk):
+        """Miss viktad efter avstånd i klasser: för optimistisk TAF (det blev sämre) kostar mer än för pessimistisk."""
+        d = min(abs(mk - f) for f in fk)   # riktningen räknas mot huvudvädret (fk[0]): sämre än det = TAF:en var för optimistisk
+        return max(0.0, 1 - (MISS_OPT if mk < fk[0] else MISS_PES) * d)
     for m in met:
         L = tillatna(gr, m["t"]); miss = []
         if "sikt" in m:
             mk = klass(m["sikt"], SIKT_K); fk = [klass(l.get("sikt", 9999), SIKT_K) for l in L]
-            if mk in fk: res["sikt"] += 1
-            else: miss.append("sikt"); res["sikt_optimistisk" if mk < min(fk) else "sikt_pessimistisk"] += 1
-        else: res["sikt"] += 1
+            tr = [l for l, f in zip(L, fk) if f == mk]
+            if tr: res["sikt"] += 1; vikt["sikt"] += traff_vikt(tr); inslag.update(l["_grupp"] for l in tr if "_grupp" in l and "sikt" in l and klass(l["sikt"], SIKT_K) != fk[0])
+            else: miss.append("sikt"); res["sikt_optimistisk" if mk < min(fk) else "sikt_pessimistisk"] += 1; vikt["sikt"] += avstand(mk, fk)
+        else: res["sikt"] += 1; vikt["sikt"] += 1
         mk = klass(m["tak"], TAK_K); fk = [klass(l.get("tak", 99999), TAK_K) for l in L]
-        if mk in fk: res["tak"] += 1
-        else: miss.append("tak"); res["tak_optimistisk" if mk < min(fk) else "tak_pessimistisk"] += 1
+        tr = [l for l, f in zip(L, fk) if f == mk]
+        if tr: res["tak"] += 1; vikt["tak"] += traff_vikt(tr); inslag.update(l["_grupp"] for l in tr if "_grupp" in l and "tak" in l and klass(l["tak"], TAK_K) != fk[0])
+        else: miss.append("tak"); res["tak_optimistisk" if mk < min(fk) else "tak_pessimistisk"] += 1; vikt["tak"] += avstand(mk, fk)
         ok = False
         for l in L:
             if "ff" not in m or "ff" not in l: ok = True; break
@@ -171,18 +186,34 @@ def poang(taf_txt, metar_rader):
             sok = abs(m["ff"] - l["ff"]) <= 10
             gok = not (m.get("fx") and m["fx"] >= 25) or (l.get("fx") and abs(m["fx"] - l["fx"]) <= 10)
             if dok and sok and gok: ok = True; break
-        if ok: res["vind"] += 1
+        if ok: res["vind"] += 1; vikt["vind"] += 1
         else: miss.append("vind")
         nb = lambda w: any(NB.search(x) and not x.startswith("VC") for x in w); dim = lambda w: any(re.search(r"(FG|BR)", x) and not x.startswith("VC") for x in w)
-        if any(nb(m["wx"]) == nb(l.get("wx", [])) and dim(m["wx"]) == dim(l.get("wx", [])) for l in L): res["vader"] += 1
+        tr = [l for l in L if nb(m["wx"]) == nb(l.get("wx", [])) and dim(m["wx"]) == dim(l.get("wx", []))]
+        if tr:
+            res["vader"] += 1; vikt["vader"] += traff_vikt(tr)
+            bw = L[0].get("wx", []); inslag.update(l["_grupp"] for l in tr if "_grupp" in l and "wx" in l and (nb(l["wx"]), dim(l["wx"])) != (nb(bw), dim(bw)))
         else: miss.append("väder")
         if miss: res["missar"].append({"metar": m["raa"], "miss": miss})
         sk = amd_skal(m, L)
         if sk: res["amd_behov"] += 1; res["amd"].append({"metar": m["raa"], "skal": sk})
     n = max(1, len(met))
-    for e in ("sikt", "tak", "vind", "vader"): res[e + "_proc"] = round(100 * res[e] / n)
+    # 14/12 (Jakob "kör"): _proc är nu viktad (avstånd, PROB-träff), _traff är gamla rena träffandelen
+    for e in ("sikt", "tak", "vind", "vader"): res[e + "_traff"] = round(100 * res[e] / n); res[e + "_proc"] = round(100 * vikt[e] / n)
     res["amd_proc"] = round(100 * (len(met) - res["amd_behov"]) / n)
-    res["total_proc"] = round((res["sikt_proc"] + res["tak_proc"] + res["vind_proc"] + res["vader_proc"]) / 4)
+    # TEMPO/PROB som aldrig slog in ger avdrag - bedöms bara om minst GRUPP_MIN METAR (1,5 h) föll inom gruppens period
+    # (en TAF utvärderas bara tills nästa TAF/AMD kommer, så grupper längre fram bedöms i senare TAF:ar)
+    res["grupper"] = []; avdrag = 0
+    if met:
+        for g in gr[1:]:
+            if not (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")): continue
+            if sum(1 for m in met if g["fran"] <= m["t"] < g["till"]) < GRUPP_MIN: continue
+            prob = g["typ"].startswith("PROB"); ja = id(g) in inslag
+            res["grupper"].append({"grupp": (g["typ"] + " " + " ".join(g["tok"])).strip(), "prob": int(g["typ"][4:6]) if prob else None, "slog_in": ja})
+            if not ja: avdrag += AVDRAG_PROB if prob else AVDRAG_TEMPO
+    res["avdrag_grupper"] = avdrag
+    res["total_traff"] = round((res["sikt_traff"] + res["tak_traff"] + res["vind_traff"] + res["vader_traff"]) / 4)
+    res["total_proc"] = max(0, round((res["sikt_proc"] + res["tak_proc"] + res["vind_proc"] + res["vader_proc"]) / 4) - avdrag)
     return res
 
 if __name__ == "__main__":

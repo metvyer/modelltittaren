@@ -172,6 +172,17 @@ def utvardera(mapp):
         q["gallde"] = max(t0, s).strftime("%d%H%MZ") + "–" + t1.strftime("%d%H%MZ")
         L = las(f, []); L[i]["utvardering"] = {"poang": q}; skriv(f, L); andrat.add(f)
         print(p["typ"], p["tid"], q.get("gallde"), "METAR", q.get("antal"), "poäng", q.get("total_proc"), "AMD-behov", q.get("amd_behov"))
+    # 14/12 (Jakob): uppföljning av PROB över tid - PROB30 ska slå in ungefär var tredje gång
+    kal = {}
+    for d in idx.get("datum", []):
+        for p in las(f"{mapp}/logg/{d}.json", []):
+            for g in ((p.get("utvardering") or {}).get("poang") or {}).get("grupper", []):
+                k = f"PROB{g['prob']}" if g.get("prob") else "TEMPO"; v = kal.setdefault(k, {"antal": 0, "slog_in": 0})
+                v["antal"] += 1; v["slog_in"] += 1 if g.get("slog_in") else 0
+    for k, v in kal.items(): v["proc"] = round(100 * v["slog_in"] / v["antal"]) if v["antal"] else None
+    if kal != idx.get("prob_kalibrering"):
+        idx = las(mapp + "/index.json", {"datum": []}); idx["prob_kalibrering"] = kal; skriv(mapp + "/index.json", idx); andrat.add("index")
+    for k, v in sorted(kal.items()): print(f"{k}: {v['slog_in']} av {v['antal']} slog in ({v['proc']} %)")
     if andrat: skicka(mapp, "ESDF utvärdering " + t.strftime("%d%H%MZ"))
     else: print("inget nytt att utvärdera")
 

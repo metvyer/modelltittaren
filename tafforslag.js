@@ -72,7 +72,7 @@ async function teLas(fil) { try { const r = await fetch(TE.bas + fil + "?t=" + M
 async function teLadda(tvinga) {
   const box = $("tfEsdf"); if (!box) return; if (!tvinga && Date.now() - TE.t < 120e3) return; TE.t = Date.now();
   const [idx, gall] = await Promise.all([teLas("index.json"), teLas("gallande.json")]);
-  TE.datum = idx && idx.datum ? idx.datum.slice().sort().reverse() : []; TE.gall = gall;
+  TE.datum = idx && idx.datum ? idx.datum.slice().sort().reverse() : []; TE.gall = gall; TE.kal = idx && idx.prob_kalibrering || null;
   if (!TE.val || !TE.datum.includes(TE.val)) TE.val = TE.datum[0] || "";
   TE.logg = TE.val ? (await teLas("logg/" + TE.val + ".json")) || [] : [];
   teRita();
@@ -93,6 +93,10 @@ function teRita() {
   rad.innerHTML = '<div class="falt"><label for="teDatum">Dygn (UTC)</label><select id="teDatum">' + TE.datum.map(d => '<option' + (d === TE.val ? " selected" : "") + '>' + d + '</option>').join("") + '</select></div>' +
     '<button class="sek liten" id="teKoll" aria-pressed="' + TE.visaKoll + '" title="Visa även halvtimmeskollarna som inte ledde till någon ändring">Visa kollar utan ändring</button><button class="sek liten" id="teOm">Läs om</button>';
   box.appendChild(rad);
+  // 14/12 (Jakob): PROB följs upp över tid - PROB30 ska slå in ungefär var tredje gång, PROB40 lite oftare
+  if (TE.kal && Object.keys(TE.kal).length) { const k = document.createElement("p"); k.className = "karttips";
+    k.textContent = "Hur ofta grupperna slog in (alla dygn): " + Object.keys(TE.kal).sort().map(n => n + " " + TE.kal[n].slog_in + " av " + TE.kal[n].antal + (TE.kal[n].proc != null ? " (" + TE.kal[n].proc + " %)" : "")).join(" · ") + ". PROB30 bör ligga runt 30 %, PROB40 runt 40 %.";
+    box.appendChild(k); }
   $("teDatum").addEventListener("change", async e => { TE.val = e.target.value; TE.logg = (await teLas("logg/" + TE.val + ".json")) || []; teRita(); });
   $("teKoll").addEventListener("click", () => { TE.visaKoll = !TE.visaKoll; teRita(); }); $("teOm").addEventListener("click", () => teLadda(true));
   const L = TE.logg.slice().reverse(), taf = L.filter(p => p.typ !== "KOLL"), koll = L.filter(p => p.typ === "KOLL");
@@ -107,7 +111,9 @@ function teRita() {
     d.innerHTML = '<div class="tfHuvud"><b>' + (p.typ === "AMD" ? '<span style="color:#b45309">AMD</span>' : "TAF") + ' ' + tfEsc(p.tid) + '</b> <span class="karttips">' + tfEsc(p.period || "") + (p.korning ? " · MEPS " + tfEsc(p.korning) : "") + '</span>' + tePoang(p) + '</div><pre class="tfTaf">' + tfEsc(p.taf) + '</pre>';
     const mer = document.createElement("div"); mer.className = "tfMer"; mer.hidden = TE.oppen !== nyck;
     let h = '<div class="tfRub">Motivering</div><div class="tfText">' + tfEsc(p.motivering || "").replace(/\n/g, "<br>") + '</div>';
-    if (q && q.antal) h += '<div class="tfRub">Mot METAR medan den gällde (' + q.antal + ' observationer)</div><div class="tfText">Sikt ' + q.sikt_proc + ' % · molntak ' + q.tak_proc + ' % · vind ' + q.vind_proc + ' % · väder ' + q.vader_proc + ' % · utan AMD-behov ' + q.amd_proc + ' %</div>' +
+    if (q && q.antal) h += '<div class="tfRub">Mot METAR medan den gällde (' + q.antal + ' observationer)</div><div class="tfText">Sikt ' + q.sikt_proc + ' % · molntak ' + q.tak_proc + ' % · vind ' + q.vind_proc + ' % · väder ' + q.vader_proc + ' % · utan AMD-behov ' + q.amd_proc + ' %' +
+        (q.total_traff != null ? '<br><span class="karttips">Poängen är viktad: en miss kostar mer ju fler klasser fel, mest när det blev sämre än TAF:en; en träff bara mot en PROB räknas 90 %. Ren träffandel ' + q.total_traff + ' %.</span>' : '') + '</div>' +
+      ((q.grupper || []).length ? '<div class="tfText">TEMPO/PROB: ' + q.grupper.map(g => tfEsc(g.grupp) + (g.slog_in ? ' – slog in' : ' – <b>slog inte in</b>')).join(" · ") + (q.avdrag_grupper ? ' (avdrag ' + q.avdrag_grupper + ' procentenheter)' : '') + '</div>' : '') +
       ((q.amd || []).length ? '<pre class="tfTaf" style="font-size:11px">' + q.amd.map(x => tfEsc(x.metar) + "  ← AMD: " + x.skal.join(", ")).join("\n") + '</pre>' : '') +
       ((q.missar || []).length ? '<details><summary class="karttips">Missar (' + q.missar.length + ')</summary><pre class="tfTaf" style="font-size:11px">' + q.missar.map(x => tfEsc(x.metar) + "  ← " + x.miss.join(", ")).join("\n") + '</pre></details>' : '');
     mer.innerHTML = h; d.appendChild(mer);
