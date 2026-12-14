@@ -16,6 +16,10 @@ on:
         description: "Hämta om även om scenen redan finns (ja)"
         required: false
         default: ""
+      undersok:
+        description: "Undersök samlingar (komma emellan, t.ex. EO:EUM:DAT:0990,EO:EUM:DAT:0989) - hämtar/sparar inget"
+        required: false
+        default: ""
   push:
     branches: [main]
     paths: ["verktyg/satellit.py", ".github/workflows/satellit.yml"]
@@ -48,4 +52,5 @@ jobs:
           AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
           REMSOR: ${{ inputs.remsor || '34-40' }}
           TVINGA: ${{ github.event_name == 'push' && 'ja' || inputs.tvinga }}
+          UNDERSOK: ${{ inputs.undersok }}
         run: python verktyg/satellit.py

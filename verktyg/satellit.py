@@ -151,6 +151,36 @@ def ladda_upp(tid, data, gammal):
     return idx
 
 
+def undersok(ds):
+    """14/12 (Jakob "Kör"): EUMETSAT svarade att de timvisa FCI L1 som får användas under CC BY 4.0 är EO:EUM:DAT:0990
+    och 0989. Skriver ut vad samlingarna är, de senaste produkterna (tid, ålder, filer) och provar en nedladdning."""
+    nu = dt.datetime.utcnow()
+    for sam in os.environ.get("UNDERSOK", "").split(","):
+        sam = sam.strip()
+        if not sam: continue
+        logg("=" * 20, sam)
+        try:
+            c = ds.get_collection(sam)
+            for f in ("title", "abstract"):
+                try: logg(f"  {f}: {str(getattr(c, f))[:900]}")
+                except Exception as ex: logg(f"  {f}: ({ex})")
+            prods = list(c.search(dtstart=nu - dt.timedelta(hours=3), dtend=nu))
+            logg(f"  {len(prods)} produkter senaste 3 h")
+            for p in sorted(prods, key=lambda q: q.sensing_start)[-4:]:
+                ent = list(p.entries); slut = getattr(p, "sensing_end", None) or p.sensing_start
+                logg(f"  {p} start {p.sensing_start} ålder {(nu - slut).total_seconds() / 60:.0f} min, {len(ent)} filer: {[e for e in ent if 'BODY' not in e][:3]} {[e for e in ent if 'BODY' in e][:2]}")
+            if prods:
+                p = sorted(prods, key=lambda q: q.sensing_start)[-1]; ent = [e for e in p.entries if e.endswith(".nc")]
+                e = next((e for e in ent if "_0040.nc" in e), ent[0] if ent else None)
+                if e:
+                    try:
+                        with p.open(entry=e) as f: b = f.read(2_000_000)
+                        logg(f"  nedladdning av senaste ({e}): OK, {len(b)} byte lästa")
+                    except Exception as ex: logg(f"  nedladdning av senaste ({e}): FEL {str(ex)[:200]}")
+        except Exception as ex:
+            logg(f"  FEL: {str(ex)[:300]}")
+
+
 def main():
     import urllib.request
     try:
@@ -171,6 +201,7 @@ def main():
             if not nyc or not hem: logg("Saknar inloggning (EUMDAC_USER/EUMDAC_PW eller EUMETSAT_KEY/EUMETSAT_SECRET)"); return 1
             tok = eumdac.AccessToken((nyc, hem)); logg("API-nyckel (v1)")
         ds = eumdac.DataStore(tok)
+        if os.environ.get("UNDERSOK"): undersok(ds); return 0
         hel = hitta_scen(ds)
         if not hel: logg("Ingen timscen hittad"); return 1
         t, p = hel[-1]; tid = t.strftime("%Y%m%dT%H%MZ")
@@ -186,6 +217,7 @@ def main():
     except Exception:
         logg(traceback.format_exc()[-1500:])
     finally:
+        if os.environ.get("UNDERSOK"): return 0   # undersökning: rör inte sidans index
         idx["logg"] = LOGG[-40:]; idx["status"] = status
         os.makedirs(UT, exist_ok=True)
         json.dump(idx, open(os.path.join(UT, "index.json"), "w"), ensure_ascii=False)
