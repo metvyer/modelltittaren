@@ -110,6 +110,9 @@ def spara(mapp, typ, taf, motiv, korning=""):
         if typ == "AMD" and not taf.startswith("TAF AMD "): print("FEL: en ändring ska börja med 'TAF AMD ESDF ...'"); sys.exit(1)
         if typ == "TAF" and taf.startswith("TAF AMD"): print("FEL: en ordinarie TAF börjar 'TAF ESDF ...' (inte AMD)"); sys.exit(1)
         fel = taf_kontroll.kontroll(ren(taf))
+        # 14/12 (Jakob): en ändringsgrupp ska bara med om den når ett ändringskriterium (samma trösklar som för AMD)
+        try: fel += ["gruppen '" + x + "' når inget ändringskriterium mot läget före - stryk den" for x in taf_poang.onodiga(ren(taf))]
+        except Exception as x: fel.append("ändringsgrupperna gick inte att kontrollera (" + str(x)[:80] + ")")
         if ICAO not in taf.split()[:3]: fel.append("fel flygplats - ska vara " + ICAO)
         s, e = period_tider(taf, t)
         if not s or not e: fel.append("giltigheten går inte att tolka")

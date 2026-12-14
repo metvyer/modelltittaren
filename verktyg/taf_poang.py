@@ -113,6 +113,17 @@ def tillatna(gr, t):
         if (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")) and g["fran"] <= t < g["till"]: lagen.append({**bas, **g["el"]})
     return lagen
 
+def onodiga(taf_txt):
+    """14/12 (Jakob): samma trösklar gäller för om en BECMG/TEMPO/PROB/FM-grupp ska med som för AMD. Returnerar de
+    grupper som inte når något ändringskriterium mot läget före gruppen (t.ex. SCT030 BECMG BKN140) - de ska strykas."""
+    start, slut, gr = las_taf(taf_txt); ut = []
+    for i, g in enumerate(gr[1:], 1):
+        fore = dict(tillatna(gr[:i], g["fran"])[0]); fore.setdefault("tak", 99999); fore.setdefault("wx", [])
+        efter = dict(g["el"]) if g["typ"] == "FM" else {**fore, **g["el"]}
+        efter.setdefault("tak", 99999); efter.setdefault("wx", [])
+        if not amd_skal(efter, [fore]): ut.append((g["typ"] + " " + " ".join(g["tok"])).strip())
+    return ut
+
 def las_metar(r):
     t = r.replace("=", " ").split(); m = next((re.fullmatch(r"(\d{2})(\d{2})(\d{2})Z", x) for x in t if re.fullmatch(r"\d{6}Z", x)), None)
     if not m: return None
