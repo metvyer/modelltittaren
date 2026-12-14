@@ -18,5 +18,11 @@
   "period": "1415/1424",
   "utfardad": "141430Z",
   "korning": "20261214T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T15:04:33+00:00",
+  "tid": "141504Z",
+  "motivering": "METAR 1450Z: 29004KT, sikt över 10 km, SCT030, M01/M05 – helt i linje med grundläget. Stratocumulusen i närheten ligger på 2500–3800 ft (täcks av TEMPO BKN025), radarn visar frontens nederbörd kvar över Danmark och Kattegatt och ensemblen ger inga låga moln eller siktnedsättningar före 24Z, så förslaget står sig."
  }
 ]
