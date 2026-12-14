@@ -87,5 +87,11 @@
   "t": "2026-12-14T18:04:03+00:00",
   "tid": "141804Z",
   "motivering": "Senaste METAR 1750Z: vindstilla, CAVOK, −5/−6, och alla stationer i närheten har god sikt utan nederbörd; nederbördsområdet ligger enligt radar 1750Z kvar över Öresund och västra Skåne, i linje med förslagets tidtabell. Inget AMD-kriterium är passerat eller väntas passeras de närmaste 1–2 timmarna, så förslaget står sig (ensembledata saknas fortfarande i underlaget)."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-14T18:33:55+00:00",
+  "tid": "141833Z",
+  "motivering": "Senaste METAR 1820Z: vindstilla, CAVOK, -5/-7, och 20 km sikt på alla vägstationer runt Kallinge – helt inom förslaget. Nederbördsområdets framkant ligger enligt radar 1820Z kvar över Öresund och västligaste Skåne och molnen tätnar västerifrån i den takt förslaget anger, så inget AMD-kriterium väntas passeras de närmaste två timmarna (underlaget saknar fortfarande ensembledata)."
  }
 ]
