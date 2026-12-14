@@ -109,6 +109,7 @@ SKRIVRAD = [
     "Det flygsäkerhetsmässiga är det sämre vädret - där ska TAF:en vara noggrann. Uppåt är det inte lika noga.",
     "Vind under 10 kt både före och efter ger ingen ändring, oavsett riktning - ingen vindgrupp då.",
     "Sikt 9999, inga moln under 050 (FEW/SCT räknas också), ingen CB/TCU och inget väder -> skriv CAVOK.",
+    "Glid lite på tiderna så att TAF:en blir lättläst: återanvänd tider som redan finns. Med BECMG 1500/1503 börjar en TEMPO hellre 1500 än 1501 - en tid mindre att hålla reda på.",
     "Var smart men ta inte för mycket: täck inte varje möjlighet med TEMPO/PROB, för då ger TAF:en ingen information.",
 ]
 
