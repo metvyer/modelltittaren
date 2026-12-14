@@ -675,7 +675,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <p>Modelltittaren är en testsida och den är under utveckling. Data kan saknas, vara försenade eller tolkas fel, och funktioner ändras utan förvarning.</p>
     <p><b>Använd inte sidan som underlag för operativa beslut eller prognoser.</b> Använd ordinarie verktyg och produkter.</p>
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
-    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Satellit: EUMETSAT. Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Satellit: innehåller modifierad EUMETSAT Meteosat-data <span class="satAr">2026</span> (CC BY 4.0). Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
     <button id="testskyltOk">Jag förstår</button>
   </div>
 </div>
@@ -696,7 +696,7 @@ body.rosKarta #karta { cursor: crosshair; }
     </ul>
     <p>Nya saker dyker upp titt som tätt – titta in ibland.</p>
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
-    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Satellit: EUMETSAT. Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Satellit: innehåller modifierad EUMETSAT Meteosat-data <span class="satAr">2026</span> (CC BY 4.0). Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com.</p>
     <p style="text-align:right"><i>/JIn</i></p>
     <button id="valkommenOk">Jag förstår</button>
   </div>
@@ -4549,5 +4549,6 @@ if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.ser
   <p id="frSvar" class="frSvar"></p>
 </dialog>
 <script src="felrapport.js?v=20261214-1330"></script>
+<script>document.querySelectorAll(".satAr").forEach(e => e.textContent = new Date().getUTCFullYear());</script>
 </body>
 </html>
