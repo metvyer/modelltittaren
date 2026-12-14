@@ -178,7 +178,7 @@ def main():
                         if lg in ("rad", "sat"):
                             try: await s.get_by_role("button", name="Senaste").first.click(); await s.wait_for_timeout(3000)
                             except Exception as e: print("senaste-knapp", e)
-                        for del_, v in ([("syd", "170, 470, 580"), ("nara", "316, 750, 230")] if ESDF else [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]):   # nara = Blekinge/södra Östersjön kring ESDF
+                        for del_, v in ([("syd", "170, 470, 580"), ("nara", "300, 690, 260")] if ESDF else [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]):   # nara = Blekinge/södra Östersjön kring ESDF
                             await s.evaluate("document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); satVb(" + v + ")"); await s.wait_for_timeout(4000)
                             await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(800)
                             await (await s.query_selector(".kartram")).screenshot(path=f"{ut}/{fil}_{del_}.png"); print("bild", fil, del_, flush=True)
