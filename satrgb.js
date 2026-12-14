@@ -162,8 +162,18 @@ function srRecept(id) {
   $("srReceptTxt").innerHTML = (R.txt || "") + (FB ? "<br><i>" + (R.ungef ? "Liknar" : "Samma recept som") + " den färdiga bilden <b>" + FB.namn + "</b>" + (R.ungef ? " (inte exakt samma bearbetning)" : "") + ".</i> <button type='button' class='lank' data-fardig='" + R.fardig + "'>Visa den färdiga bilden</button>" : ""); $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
 }
 function srEtiketter() { for (let c = 0; c < 3; c++) { const e = srEnhet(c); $("srE1" + c).textContent = e; $("srE2" + c).textContent = e; } }
+// 14/12 (Jakob "Kör"): bildlistan (#obsKalla) ska säga vad man ser. Med Egen RGB på får listan en egen rad
+// "Egen RGB (rådata)" som är vald; väljer man en annan bild i listan stängs Egen RGB av sig själv och bilden visas.
+// Listan fylls om av obs.js (obsFyllVal) - därför läggs raden tillbaka av en MutationObserver i srInit.
+const SR_EGEN = "__egenrgb";
+function srLista() {
+  const sel = $("obsKalla"); if (!sel) return; const o = sel.querySelector('option[value="' + SR_EGEN + '"]'), vill = SR.pa && srPa();
+  if (vill) { if (!o) sel.insertBefore(new Option("Egen RGB (rådata) – prov", SR_EGEN), sel.firstChild); if (sel.value !== SR_EGEN) sel.value = SR_EGEN; }
+  else if (o) { const var_ = sel.value === SR_EGEN; o.remove(); if (var_ && srPa() && typeof OBS !== "undefined" && OBS.sat) sel.value = OBS.sat; }
+}
 async function srSlaPa(pa) {
   SR.pa = pa; $("srPa").setAttribute("aria-pressed", String(pa)); $("srPanel").hidden = !pa; document.body.classList.toggle("srpa", pa);   // döljer EUMETView-bilden under
+  srLista();
   if (!pa) { const g = $("kSatRGB"); if (g) g.textContent = ""; return; }
   if (!SR.idx) await srLasIndex();
   SR.formel = ["", "", ""]; await srOmrakna();
@@ -206,8 +216,12 @@ async function srSlaPa(pa) {
   $("srOpac").addEventListener("input", e => { SR.opac = +e.target.value / 100; srRita(); });
   $("srTid").addEventListener("change", e => { SR.tid = e.target.value; srOmrakna(); });
   $("srPa").addEventListener("click", () => srSlaPa(!SR.pa));
+  { const sel = $("obsKalla"); if (sel) {
+    // fångstfasen på dokumentet = före obs.js egen lyssnare: annan bild vald -> Egen RGB av, sedan byter obs.js bild som vanligt
+    document.addEventListener("change", e => { if (e.target !== sel || !SR.pa) return; if (sel.value === SR_EGEN) { e.stopImmediatePropagation(); return; } srSlaPa(false); }, true);
+    new MutationObserver(() => { if (SR.pa && srPa() && !sel.querySelector('option[value="' + SR_EGEN + '"]')) srLista(); }).observe(sel, { childList: true }); } }
   $("srUppd").addEventListener("click", async () => { await srLasIndex(); srOmrakna(); });
   srRecept("natt");
   // rensa när man lämnar Satellit-fliken, rita om när man kommer tillbaka
-  new MutationObserver(() => { if (!srPa()) { const g = $("kSatRGB"); if (g) g.textContent = ""; } else if (SR.pa) srRita(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { srLista(); if (!srPa()) { const g = $("kSatRGB"); if (g) g.textContent = ""; } else if (SR.pa) srRita(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 })();
