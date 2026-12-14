@@ -20,7 +20,7 @@ window.addEventListener("error", e => frRing(FR.fel, { t: frTid(), fel: frKort(e
 window.addEventListener("unhandledrejection", e => frRing(FR.fel, { t: frTid(), fel: "promise: " + frKort(e.reason && (e.reason.stack || e.reason.message) || e.reason, 300) }, 20));
 { const orig = console.error; console.error = function () { try { frRing(FR.fel, { t: frTid(), fel: "console: " + frKort([...arguments].map(x => x && x.message || x).join(" "), 300) }, 20); } catch (x) {} return orig.apply(this, arguments); }; }
 setTimeout(() => {
-  for (const id of ["pStatus", "iStatus", "gitterNot", "obsStatus", "m0Status", "favDetaljInfo", "obsModTxt"]) {   // 14/12: + iStatus och gitterNot (Profil) - "status" fanns aldrig som id
+  for (const id of ["pStatus", "iStatus", "gitterNot", "brisHamtInfo", "brisKlStatus", "brisKlGammal", "brisKlDom", "obsStatus", "m0Status", "favDetaljInfo", "obsModTxt"]) {   // 14/12: + iStatus och gitterNot (Profil) - "status" fanns aldrig som id
     const e = $(id); if (!e) continue; let forra = "";
     new MutationObserver(() => { const t = frKort(e.textContent, 200); if (t && t !== forra) { forra = t; frRing(FR.status, { t: frTid(), id, txt: t }, 30); } })
       .observe(e, { childList: true, subtree: true, characterData: true });
@@ -40,6 +40,10 @@ function frLage() {
   try { if (typeof OBS !== "undefined" && OBS.lage) L.obs = { lage: OBS.lage, i: OBS.i, n: OBS.ramar.length, t: OBS.ramar[OBS.i] && OBS.ramar[OBS.i].t, modNb: typeof RMOD !== "undefined" && RMOD.pa }; } catch (e) {}
   L.texter = { kartTid: txt("kartTid"), kartTidM0: txt("kartTidM0"), status: txt("pStatus"), sam: txt("pSam"), obsStatus: txt("obsStatus"), m0Status: txt("m0Status"),
     profilStatus: txt("iStatus"), punkt: (() => { const e = $("gitterNot"); return e && !e.hidden ? txt("gitterNot") : ""; })() };   // 14/12 (Jakob): Profils statusrad och raden "Punkt" - rapport 12 gick inte att avgöra utan dem
+  // 14/12 (felrapport 15): Bris/AIFS/IFS-panelen och klustren - vad raderna sa och vad som var valt
+  try { if (typeof BRI !== "undefined" && typeof brisPa === "function" && brisPa()) { const sy = id => { const e = $(id); return e && !e.hidden && e.offsetParent ? txt(id) : ""; };
+    L.bris = { ens: BRI.ens, dtg: BRI.dtg, tid: BRI.i, pagar: typeof brisPagar === "function" && brisPagar(), hamtInfo: sy("brisHamtInfo"), klStatus: sy("brisKlStatus"), klGammal: sy("brisKlGammal"), klDom: sy("brisKlDom"), klInfo: sy("brisKlInfo"),
+      kluster: typeof KLU !== "undefined" ? { pa: KLU.pa, set: KLU.set, f: KLU.f, metod: KLU.metod, om: KLU.om, skapad: KLU.raw && KLU.raw.skapad, korningar: KLU.raw && KLU.raw.korningar } : null }; } } catch (e) {}
   try { if (typeof M !== "undefined" && M) L.profil = { dtg: M.dtg, iy: M.iy, ix: M.ix, lat: M.lat, lon: M.lon, harData: !!M.stat }; } catch (e) {}
   try { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^mt:/.test(k) && !/nyckel|delning|losen|token/i.test(k)) ls[k] = frKort(localStorage.getItem(k), 120); } L.inst = ls; } catch (e) {}   // 11/12: aldrig Sändningens nycklar (nyckel/delning)
   return L;

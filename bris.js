@@ -140,6 +140,9 @@ async function brisBestall(vad) {
     if (j.fel) { info.textContent = "Kunde inte beställa: " + j.fel; return; }
     info.textContent = j.status === "pagar" ? "Hämtningen pågår redan – " + brisDtgTxt(String(j.dtg).replace(/^[a-z]+:/, "").replace("senaste", "")) + "." : "Beställt – GitHub startar om 1–2 minuter. Tiderna dyker upp här efter hand.";
   } catch (e) { info.textContent = "Kunde inte beställa: " + e.message; return; }
+  // 14/12 (felrapport 15, Jakob "Kör 1"): tryck beställt -> stegraden följer hela kedjan (hämtning -> klustren räknas om -> klart).
+  // Förut slutade sidan läsa klusterlistan när trycket var hämtat, fast omräkningen kommer EFTER i samma GitHub-jobb.
+  if ((vad === "p" || vad === "bada") && !klPagar()) klStatusSatt({ t: Date.now(), skapad: KLU.raw && KLU.raw.skapad || (KLU.idx && KLU.idx.skapad) || "", steg: "hamtar", typ: "hamt", modell: BRI.ens, dtg: BRI.dtg || "", forr: Object.keys(BRI.idx && BRI.idx.korningar || {}).sort().pop() || "" });   // forr = nyaste körningen före beställningen ("senaste" kan ge en nyare)
   setTimeout(() => brisUppdatera(false), 4000);
 }
 // ---------- KLUSTER (2/12, Jakob "Kör"): 2-5 troliga utvecklingar för Skandinavien, verktyg/kluster.py ----------
@@ -193,12 +196,30 @@ async function klOmKoll() {
 // 8/12 (Jakob "Kör"): tydlig status för omräkningen - beställd -> räknas (tid som gått) -> klar. Sparas i webbläsaren
 // så att den lever kvar om man byter flik eller laddar om. Klar = kluster/index.json har fått ny "skapad".
 KLU.om = (() => { try { return JSON.parse(lasa("mt:klOm") || "null"); } catch (e) { return null; } })();
+// 14/12: pågår en hämtning/omräkning som stegraden följer? (då låses "Hämta senaste …" så att inga dubbla jobb startas)
+const klPagar = () => !!(KLU.om && ["bestall", "raknar", "hamtar"].includes(KLU.om.steg));
+// 14/12: typ "hamt" (tryck beställt) har ett steg till före omräkningen: "hamtar" -> "raknar" när trycket för modellens
+// nyaste körning är komplett. Klart = klusterlistan har ny "skapad" OCH bygger på den körningen (annars kan en annan
+// modells omräkning se ut som vår). Körningens tryck läses ur modellens egen lista (BRI.idx) när den modellen är vald.
+function klHamtLage(om) {   // { pk, nt, dtg } för modellens nyaste körning, null om en annan modell är vald just nu
+  if (!om || om.modell !== BRI.ens || !BRI.idx || !BRI.idx.korningar) return null;
+  const d = om.dtg && BRI.idx.korningar[om.dtg] ? om.dtg : Object.keys(BRI.idx.korningar).sort().pop(), K = d && BRI.idx.korningar[d]; if (!K) return null;
+  return { dtg: d, pk: (K.p && K.p.klara || []).length, nt: K.tider.length };
+}
 function klStatusSatt(om) {
+  const lasPanel = klPagar() !== !!(om && ["bestall", "raknar", "hamtar"].includes(om.steg));
   KLU.om = om; lagra("mt:klOm", om ? JSON.stringify(om) : ""); clearInterval(KLU.omT); KLU.omT = null; klStatusRita();
-  if (om && (om.steg === "bestall" || om.steg === "raknar")) { let n = 0;
+  if (lasPanel && typeof klPanel === "function" && $("brisKlKort")) { try { klPanel(); } catch (e) {} }   // knappen "Hämta senaste" låses/släpps
+  if (om && klPagar()) { let n = 0;
     KLU.omT = setInterval(async () => { klStatusRita(); if (++n % 15) return;   // index var 15:e sekund
-      await klLasIndex(); if (KLU.idx && KLU.idx.skapad && KLU.idx.skapad !== KLU.om.skapad) { klStatusSatt({ ...KLU.om, steg: "klar", klar: Date.now() }); klPanel(); BRI.nyckel = ""; brisRita(); }
-      else if (Date.now() - KLU.om.t > 20 * 60e3) klStatusSatt({ ...KLU.om, steg: "fel", fel: "inte klar efter 20 min – GitHub kan vara upptaget, försök igen om en stund" }); }, 1000); }
+      const o = KLU.om; if (!o) return;
+      if (o.typ === "hamt" && o.steg === "hamtar") {
+        if (o.modell === BRI.ens && typeof brisPa === "function" && brisPa() && !BRI.poll) await brisLasIndex();   // modellens lista (pollas annars av brisUppdatera)
+        const L = klHamtLage(o); if (L && L.nt && L.pk >= L.nt && (o.dtg ? o.dtg === L.dtg : (L.dtg !== o.forr || Date.now() - o.t > 120e3))) { klStatusSatt({ ...o, steg: "raknar", tr: Date.now(), dtg: L.dtg }); return; } }
+      await klLasIndex(); const o2 = KLU.om; if (!o2) return;
+      const ny = KLU.raw && KLU.raw.skapad && KLU.raw.skapad !== o2.skapad, kd = KLU.raw && KLU.raw.korningar && KLU.raw.korningar[o2.modell], L2 = o2.typ === "hamt" ? klHamtLage(o2) : null;
+      if (ny && (o2.typ !== "hamt" || !L2 || (kd && kd >= L2.dtg && L2.pk >= L2.nt))) { klStatusSatt({ ...o2, steg: "klar", klar: Date.now(), dtg: (L2 && L2.dtg) || kd || o2.dtg }); klPanel(); BRI.nyckel = ""; brisRita(); }
+      else if (Date.now() - o2.t > (o2.typ === "hamt" ? 45 : 20) * 60e3) klStatusSatt({ ...o2, steg: "fel", fel: "inte klar efter " + (o2.typ === "hamt" ? 45 : 20) + " min – GitHub kan vara upptaget, försök igen om en stund" }); }, 1000); }
 }
 function klStatusRita() {
   const e = $("brisKlStatus"); if (!e) return; const om = KLU.om, hm = t => { const d = new Date(t); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
@@ -207,11 +228,14 @@ function klStatusRita() {
     e.textContent = pag ? "⏳ Tryck hämtas för " + BRIS_ENS[BRI.ens].namn + " – klustren räknas om automatiskt när hämtningen är klar." : KLU.idx && KLU.idx.skapad ? "Klustren räknades " + KLU.idx.skapad.slice(8, 10).replace(/^0/, "") + "/" + +KLU.idx.skapad.slice(5, 7) + " " + KLU.idx.skapad.slice(11, 16) + "Z." : "";
     e.className = "karttips" + (pag ? " pagar" : ""); return; }
   const g = Math.round((Date.now() - om.t) / 1000), mm = Math.floor(g / 60) + ":" + p2(g % 60);
-  const steg = [["bestall", "Beställt"], ["raknar", "Räknas på GitHub"], ["klar", "Klart"]], i = steg.findIndex(s => s[0] === om.steg);
+  const hamt = om.typ === "hamt", L = hamt ? klHamtLage(om) : null, nm = hamt && BRIS_ENS[om.modell] ? BRIS_ENS[om.modell].namn : "";
+  const steg = hamt ? [["bestall", "Beställt"], ["hamtar", om.steg === "hamtar" ? "Trycket hämtas" + (L ? " (" + L.pk + "/" + L.nt + ")" : "") : "Trycket hämtat"], ["raknar", om.steg === "klar" ? "Klustren omräknade" : "Klustren räknas om"], ["klar", "Klart"]]
+    : [["bestall", "Beställt"], ["raknar", "Räknas på GitHub"], ["klar", "Klart"]], i = steg.findIndex(s => s[0] === om.steg);
   e.className = "karttips klsteg" + (om.steg === "fel" ? " fel" : om.steg === "klar" ? " ok" : " pagar");
   e.textContent = om.steg === "fel" ? "⚠ Omräkningen: " + om.fel :
     steg.map((s, k) => (k < i ? "✓ " : k === i ? (om.steg === "klar" ? "✓ " : "⏳ ") : "○ ") + s[1]).join("  →  ") +
-    (om.steg === "klar" ? " kl " + hm(om.klar) + " – nya kluster visas." : " · beställd " + hm(om.t) + ", gått " + mm + " (brukar ta 3–5 min). Du kan byta flik under tiden.");
+    (om.steg === "klar" ? " kl " + hm(om.klar) + " – nya kluster visas" + (hamt && om.dtg ? " (" + nm + " " + brisDtgTxt(om.dtg) + ")" : "") + "."
+      : " · " + (hamt ? nm + ", " : "") + "beställd " + hm(om.t) + ", gått " + mm + (hamt ? " (hämtningen tar oftast några minuter, omräkningen 2–5 min till)" : " (brukar ta 3–5 min)") + ". Du kan byta flik under tiden.");
 }
 // 9/12 (Jakob "Kör"): KLU.t = -1 -> fönstrets tydligaste tid (högst silhuett per tid, silh_t). KLU.perTid = klustra bara
 // på vald tid (räknas i webbläsaren, klPerTidRakna) - klFonster() ger då ett fönster med de klustren i stället.
@@ -258,8 +282,9 @@ function klPanel() {
   $("brisSteg2Rub").textContent = KLU.pa ? "Scenarierna" : "Kartan";
   $("brisKlNorm").value = KLU.norm ? "ja" : "nej"; $("brisKlNorm").disabled = KLU.perTid; $("brisKlFarg").value = KLU.farg; $("brisKlVar").value = KLU.var;
   if ($("brisKlOver")) $("brisKlOver").value = KLU.perTid ? "tid" : "fonster";
-  const hamtaKn = "<button class='sek liten' id='brisKlHamta'>Hämta senaste " + BRIS_ENS[BRI.ens].namn + "-körningen</button>";
-  const tom = (txt, knapp) => { ruta.innerHTML = ""; info.textContent = ""; dm.className = "klDom baraKl"; dm.textContent = txt; gm.hidden = !knapp; if (knapp) { gm.innerHTML = knapp + " <span>Klustren räknas om automatiskt när trycket är hämtat (byt Ensemble för att hämta en annan modell).</span>"; $("brisKlHamta").addEventListener("click", klHamtaSenaste); } };
+  // 14/12 (Jakob "Kör 2"): medan en hämtning/omräkning pågår finns ingen knapp - stegraden under kartan visar läget
+  const hamtaKn = klPagar() ? "<b>⏳ Hämtning och omräkning pågår – se raden under korten.</b>" : "<button class='sek liten' id='brisKlHamta'>Hämta senaste " + BRIS_ENS[BRI.ens].namn + "-körningen</button>";
+  const tom = (txt, knapp) => { ruta.innerHTML = ""; info.textContent = ""; dm.className = "klDom baraKl"; dm.textContent = txt; gm.hidden = !knapp; if (knapp) { gm.innerHTML = knapp + " <span>Klustren räknas om automatiskt när trycket är hämtat (byt Ensemble för att hämta en annan modell).</span>"; if ($("brisKlHamta")) $("brisKlHamta").addEventListener("click", klHamtaSenaste); } };
   if (!KLU.pa) return tom("");
   const I = KLU.idx; if (!I) return tom("Inga kluster räknade än.", hamtaKn);
   // 8/12 (Jakob): bara färska kluster (körning högst 36 h gammal) och fönster som inte passerat
@@ -320,7 +345,7 @@ function klPanel() {
   // 8/12 (Jakob): klustren räknas på senast HÄMTADE körningar - säg till när de är gamla
   const aldst = Math.max(...Object.entries(I.korningar).filter(([m]) => F.modeller.includes(m)).map(([m, d]) => d ? dtgDatum(d).getTime() : 0));
   gm.hidden = !(aldst && Date.now() - aldst > 30 * 3600e3);
-  if (!gm.hidden) { gm.innerHTML = "⚠ Klustren bygger på gamla körningar (" + kor + "). " + hamtaKn + " <span>Klustren räknas om automatiskt efteråt.</span>"; $("brisKlHamta").addEventListener("click", klHamtaSenaste); }
+  if (!gm.hidden) { gm.innerHTML = "⚠ Klustren bygger på gamla körningar (" + kor + "). " + hamtaKn + " <span>Klustren räknas om automatiskt efteråt.</span>"; if ($("brisKlHamta")) $("brisKlHamta").addEventListener("click", klHamtaSenaste); }
   const nyck = (st.nyck || KLU.set);
   info.textContent = KLU_SET[KLU.set] + ", jämför " + KLU_METOD[KLU.metod][1] + (KLU.metodSaknas && KLU.metod !== "tryck" && !nyck.includes(KLU_METOD[KLU.metod][0]) ? " (inte räknat än för det här valet – visar värden; tryck Räkna om)" : "") +
     (KLU.perTid ? "" : KLU.norm ? (/_t$/.test(nyck) ? ", alla tider väger lika" : ", alla tider lika är inte räknat än (kommer med nästa klusterräkning)") : "") + ". " +
@@ -332,6 +357,7 @@ function klPanel() {
 }
 // 12/12: gul rad "gamla körningar" -> beställ tryck för vald ensembles senaste körning (klustren räknas om efter hämtningen)
 async function klHamtaSenaste() {
+  if (klPagar()) return;
   if (BRI.ens === "bris") { const sen = BRI.status && BRI.status.senaste; if (!sen) { $("brisHamtInfo").textContent = "Hittar ingen ny Bris-körning hos met.no just nu."; $("brisHamtDet").open = true; return; } BRI.dtg = sen; } else BRI.dtg = "";
   const sk = $("brisKor"); sk.value = BRI.dtg; if (sk.value !== BRI.dtg) { sk.add(new Option(brisDtgTxt(BRI.dtg), BRI.dtg)); sk.value = BRI.dtg; }
   BRI.i = null; BRI.nyckel = ""; brisFyllTider(); brisHamtRad(); $("brisHamtDet").open = true;
