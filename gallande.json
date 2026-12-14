@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-14T14:34:08+00:00",
- "tid": "141434Z",
- "motivering": "Ensemblen 12Z är enig om en lugn kväll: nordvästlig vind som dör ut till nästan stilla, ingen nederbörd, sikt kring 8 km eller bättre och inga låga moln, medan medelhöga moln (bas 14 000–20 000 ft) drar in från väster från ungefär 18–20Z. Modellen saknar fortfarande den stratocumulus som faktiskt finns: Kallinge SCT030, Bredåkra halvklart på 3000 ft, Hanö mulet på 2500 ft och Jönköping BKN025. Därför ligger SCT030 kvar i grundläget och TEMPO BKN025 till 19Z – över 1500 ft, så det rör ingen AMD-gräns. Jag har lagt till BECMG BKN140 för molnskärmen framför fronten, vars nederbörd enligt radar ligger över Danmark och Kattegatt och enligt ensemblen når Blekinge först efter 01Z, alltså efter perioden. Temperaturen ligger en dryg grad över modellen nu, och med Td runt −5 och sikt 20 km på alla vägstationer finns inget som tyder på dimma innan molnen drar in. Största osäkerheten är om fronten kommer fortare än modellen, så att sikt och molnbas börjar sjunka redan mot 24Z; sannolikheten i ensemblen är bara några procent.",
- "taf": "TAF ESDF 141430Z 1415/1424 30004KT 9999 SCT030 BECMG 1415/1417 VRB02KT TEMPO 1415/1419 BKN025 BECMG 1419/1421 BKN140",
- "period": "1415/1424",
- "utfardad": "141430Z",
+ "t": "2026-12-14T17:35:08+00:00",
+ "tid": "141735Z",
+ "motivering": "Underlaget har saknat ensembledata sedan 16Z, så bedömningen bygger på MEPS-körningen 12Z (ur underlaget 15:26Z) tillsammans med färska observationer, radar och satellit. Ensemblen ger en lugn kväll med nästan vindstilla, tätnande medelhöga moln från ca 19–20Z och först mot 02–03Z sjunkande molnbas och lätt snöfall (03Z: 30 % nederbörd, 45 % bas under 1500 ft, 38 % sikt under 5000 m). Nu stämmer det väl: Kallinge CAVOK, −4/−6, sikt 20 km på alla vägstationer, och stratocumulusen på 3000 ft ligger kvar strax intill (Kalmar, Hanö, Växjö), därav FEW030. Frontens nederbörd har enligt radar gått från Själland 14Z till Öresund 17Z, ungefär 30 km/h, vilket ger ankomst till Blekinge kring 23–01Z – ett par timmar tidigare än ensemblen. Därför har jag lagt TEMPO 3000 -SN BKN010 redan från 23Z och PROB30 för tätare snöfall med 1200 m och BKN005 efter 01Z, eftersom det är OVC005/BKN003 i nederbörden över Danmark. Största osäkerheten är om nederbörden håller ihop när den går in mot högtrycket, och om den faller som snö hela vägen – det regnar vid plusgrader i Danmark, så underkylt regn kan inte helt uteslutas i den kalla markluften.",
+ "taf": "TAF ESDF 141730Z 1418/1503 VRB02KT 9999 FEW030 BECMG 1419/1421 BKN140 BECMG 1422/1424 12003KT BKN060 TEMPO 1423/1503 3000 -SN BKN010 PROB30 TEMPO 1501/1503 1200 SN BKN005",
+ "period": "1418/1503",
+ "utfardad": "141730Z",
  "korning": "20261214T12Z"
 }
