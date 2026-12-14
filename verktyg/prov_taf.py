@@ -30,7 +30,6 @@ ok("amd: SCT009 i TAF, blir SKC (tak 1500+ i båda) -> ingen AMD", T.poang("TAF 
 ok("amd: sikt 0400 -> 0300 passerar 350 m", T.poang("TAF ESDF 010500Z 0106/0115 20010KT 0400 FG VV001", M("20Z 20010KT 0300 FG VV001 04/03"))["amd"][0]["skal"] == ["sikt"])
 ok("amd: -RA ingen AMD, RA (måttlig) start = AMD", T.poang(A, M("20Z 20010KT 9999 -RA BKN005 04/03"))["amd_behov"] == 0 and T.poang(A, M("20Z 20010KT 9999 RA BKN005 04/03"))["amd"][0]["skal"] == ["väder"])
 ok("amd: vind 20010 -> 20022 (+12 kt) = AMD", T.poang(A, M("20Z 20022KT 9999 BKN005 04/03"))["amd"][0]["skal"] == ["vind"])
-print("Alla prov ok" if not fel else f"{fel} prov FEL"); sys.exit(1 if fel else 0)
 
 # 14/12 (Jakob "kör"): viktad poäng - avstånd, PROB-träff 90 %, TEMPO/PROB som aldrig slog in ger avdrag
 MM = lambda r: ["METAR ESDF 15%02d%02dZ %s Q1020" % (h, mi, r) for h in range(0, 3) for mi in (20, 50)]
@@ -43,3 +42,16 @@ r = T.poang(G.replace("PROB30 ", ""), MM("30004KT CAVOK 01/M03"))
 ok("viktad: TEMPO som inte slog in ger 10 i avdrag", r["avdrag_grupper"] == 10, r)
 r = T.poang("TAF ESDF 150000Z 1500/1506 30004KT CAVOK", MM("30004KT 4000 BR BKN012 M01/M01"))
 ok("viktad: en klass för optimistisk sikt = 50 %", r["sikt_proc"] == 50, r)
+
+# 14/12: nära träff räknas som inslagen
+S = "TAF ESDF 150000Z 1500/1506 30012KT 9999 BKN030 TEMPO 1500/1506 2000 SHSN BKN010"
+r = T.poang(S, MM("30012KT 9999 VCSH FEW020CB BKN030 01/M03"))
+ok("nära: VCSH/CB räknas som att skur-TEMPO slog in", r["avdrag_grupper"] == 0 and r["grupper"][0]["nara"], r["grupper"])
+r = T.poang(S, MM("30012KT 9999 BKN030 01/M03"))
+ok("nära: inget i närheten = avdrag", r["avdrag_grupper"] == 10, r["grupper"])
+r = T.poang("TAF ESDF 150000Z 1500/1506 30004KT CAVOK PROB30 TEMPO 1500/1506 0300 FG VV001", MM("30004KT 9999 BCFG NSC 01/M01"))
+ok("nära: BCFG räknas för dimm-PROB", r["avdrag_grupper"] == 0, r["grupper"])
+r = T.poang(S.replace("BKN010", "BKN008"), MM("30012KT 9999 BKN012 01/M03"))
+ok("nära: molnbas en klass mot gruppen räknas", r["avdrag_grupper"] == 0, r["grupper"])
+
+print("Alla prov ok" if not fel else f"{fel} prov FEL"); sys.exit(1 if fel else 0)

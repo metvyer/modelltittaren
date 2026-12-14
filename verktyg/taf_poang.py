@@ -144,6 +144,26 @@ def borde_cavok(taf_txt):
         ut.append(("huvudväder" if g["typ"] == "BAS" else g["typ"]) + " " + " ".join(tok))
     return ut
 
+def metar_tok(raa):
+    """Alla grupper i en METAR efter tiden fram till trend/RMK (även RE-väder efter temperatur och tryck)."""
+    t = raa.replace("=", " ").split(); i = next((k for k, x in enumerate(t) if re.fullmatch(r"\d{6}Z", x)), -1); ut = []
+    for x in t[i + 1:]:
+        if x in ("TEMPO", "BECMG", "NOSIG", "RMK"): break
+        ut.append(x)
+    return ut
+
+def nara_traff(m, g, bas):
+    """Nära träff för en TEMPO/PROB-grupp: skur/åska i närheten (VCSH, VCTS, CB/TCU, RESH/RETS), dimma i närheten eller
+    i bankar (VCFG, BCFG, PRFG, MIFG, REFG), eller sikt/molnbas som gick minst en klass mot gruppen."""
+    tok = metar_tok(m.get("raa", "")); gw = " ".join(g["el"].get("wx", []))
+    if ("SH" in gw or "TS" in gw) and any(x in ("VCSH", "VCTS") or x.endswith(("CB", "TCU")) or (x.startswith("RE") and ("SH" in x or "TS" in x)) for x in tok): return True
+    if "FG" in gw and any(x in ("VCFG", "BCFG", "PRFG", "MIFG", "REFG") for x in tok): return True
+    for el, gr_, std in (("sikt", SIKT_K, 9999), ("tak", TAK_K, 99999)):
+        if el not in g["el"] or el not in m: continue
+        gk, bk, mk = klass(g["el"][el], gr_), klass(bas.get(el, std), gr_), klass(m[el], gr_)
+        if (gk < bk and mk < bk) or (gk > bk and mk > bk): return True
+    return False
+
 def las_metar(r):
     t = r.replace("=", " ").split(); m = next((re.fullmatch(r"(\d{2})(\d{2})(\d{2})Z", x) for x in t if re.fullmatch(r"\d{6}Z", x)), None)
     if not m: return None
@@ -204,12 +224,17 @@ def poang(taf_txt, metar_rader):
     # TEMPO/PROB som aldrig slog in ger avdrag - bedöms bara om minst GRUPP_MIN METAR (1,5 h) föll inom gruppens period
     # (en TAF utvärderas bara tills nästa TAF/AMD kommer, så grupper längre fram bedöms i senare TAF:ar)
     res["grupper"] = []; avdrag = 0
+    # 14/12 (Jakob "kör"): nära träff räknas som inslagen - en skur eller dimma som missar banan precis var ju rätt
+    for g in gr[1:]:
+        if id(g) in inslag or not (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")): continue
+        for m in met:
+            if g["fran"] <= m["t"] < g["till"] and nara_traff(m, g, tillatna(gr, m["t"])[0]): inslag.add(id(g)); g["_nara"] = True; break
     if met:
         for g in gr[1:]:
             if not (g["typ"].endswith("TEMPO") or g["typ"].startswith("PROB")): continue
             if sum(1 for m in met if g["fran"] <= m["t"] < g["till"]) < GRUPP_MIN: continue
             prob = g["typ"].startswith("PROB"); ja = id(g) in inslag
-            res["grupper"].append({"grupp": (g["typ"] + " " + " ".join(g["tok"])).strip(), "prob": int(g["typ"][4:6]) if prob else None, "slog_in": ja})
+            res["grupper"].append({"grupp": (g["typ"] + " " + " ".join(g["tok"])).strip(), "prob": int(g["typ"][4:6]) if prob else None, "slog_in": ja, "nara": bool(g.get("_nara"))})
             if not ja: avdrag += AVDRAG_PROB if prob else AVDRAG_TEMPO
     res["avdrag_grupper"] = avdrag
     res["total_traff"] = round((res["sikt_traff"] + res["tak_traff"] + res["vind_traff"] + res["vader_traff"]) / 4)
