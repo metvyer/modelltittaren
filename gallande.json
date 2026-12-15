@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-14T23:34:39+00:00",
- "tid": "142334Z",
- "motivering": "MEPS 21Z håller Kallinge i stort sett torrt hela natten med medelhöga moln till ca 03Z, därefter sjunkande bas (under 1000 ft 32 % kl 06Z, 90 % kl 08Z, median ca 370 ft och 2200 m kl 09Z) när mildare och fuktigare luft kommer in med svag sydlig vind. Just nu stämmer läget i Kallinge med modellen – vindstilla, −4/−5, mulet på 10000 ft och 20 km sikt på vägstationerna – men uppströms är den för torr: Sturup gick från första snön 2050Z till 1200–2400 m och VV008/OVC004 inom två timmar, Kastrup har BKN007 i snöblandat regn, och Kristianstad fick nederbörd 2320Z med basen ner från 110 till 032 på två timmar. Radarn 2310Z visar ett sammanhängande, drygt 100 km brett nederbördsområde över Skåne med framkanten strax öster om Kristianstad, och det har tagit ca 2,5 timmar från Sturup till Kristianstad, vilket ger snö i Kallinge omkring 0130–0230Z. Jag har därför gått emot ensemblen och lagt 3000 m i lätt snöfall och BKN010 från 01–03Z, med TEMPO 1200 m och BKN005 i tätare snöfall, och låter basen sjunka varaktigt till ca 500 ft med dis 05–07Z, vilket både Sturups utveckling och ensemblens morgontimmar stöder. PROB40 för 1500 m och BKN003 sista timmarna eftersom ensemblen då går mot stratus under 500 ft och det ligger OVC003 med duggregn i Danmark. Största osäkerheten är om nederbörden torkar ut mot den torra, kalla luften i öster så som modellen vill – då dröjer de låga molnen till efter 05Z – och det finns en liten risk för underkyld nederbörd i övergången till mildare luft före 08Z.",
- "taf": "TAF ESDF 142330Z 1500/1509 VRB02KT CAVOK BECMG 1501/1503 3000 -SN BKN010 TEMPO 1503/1507 1200 SN BKN005 BECMG 1505/1507 3000 BR BKN005 PROB40 1507/1509 1500 BR BKN003",
- "period": "1500/1509",
- "utfardad": "142330Z",
+ "typ": "AMD",
+ "t": "2026-12-15T01:34:41+00:00",
+ "tid": "150134Z",
+ "motivering": "Snöområdet som väntades in 01–03Z har i stället glidit sydost ut över Hanöbukten mot Bornholm: radarn 0110Z har nordkanten vid Åhus och inga ekon över Blekinge, Kristianstad slutade snöa 0120Z (6000 m, BKN018) och Kallinge har fortfarande 9999 med lägsta tak på 17000 ft, torrt på alla vägstationer. Utan ändring skulle förslagets 3000 m och BKN010 från 03Z ligga fel mot både 5000 m- och 1500 ft-gränsen, så grundläget blir CAVOK med bara en PROB30 för lätt snö och tak kring 1500 ft från områdets kant. De låga molnen kommer senare, i takt med ensemblen (bas under 1000 ft 32 % kl 06Z, 62 % kl 07Z, 90 % kl 08Z, median ca 370 ft och 2200 m kl 09Z) och stöds av OVC004 på Sturup och BKN005 på Kastrup, därför BECMG till BKN005 05–07Z och vidare till 1500 m och BKN003 07–09Z. Osäkrast är tidpunkten för stratusen i den svaga sydliga vinden, och det finns en liten risk för underkylt duggregn när den kommer in vid minusgrader.",
+ "taf": "TAF AMD ESDF 150133Z 1501/1509 VRB02KT CAVOK PROB30 TEMPO 1501/1505 4000 -SN BKN015 BECMG 1505/1507 3000 BR BKN005 BECMG 1507/1509 1500 BR BKN003",
+ "period": "1501/1509",
+ "utfardad": "150133Z",
  "korning": "20261214T21Z"
 }

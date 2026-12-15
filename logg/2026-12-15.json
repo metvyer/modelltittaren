@@ -16,5 +16,15 @@
   "t": "2026-12-15T01:08:12+00:00",
   "tid": "150108Z",
   "motivering": "METAR 0050Z: vindstilla, 9999, BKN082/OVC098, −4/−5 – inget kriterium passerat, och försämringen ligger inom den pågående BECMG 1501/1503. Radarn 0050Z har snöområdets framkant vid västra Blekinge med Kristianstad nere på 2100 m och VV015, så snö med 3000 m och bas kring 1000 ft väntas omkring 0130–0200Z precis som förslaget säger."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T01:34:41+00:00",
+  "tid": "150134Z",
+  "motivering": "Snöområdet som väntades in 01–03Z har i stället glidit sydost ut över Hanöbukten mot Bornholm: radarn 0110Z har nordkanten vid Åhus och inga ekon över Blekinge, Kristianstad slutade snöa 0120Z (6000 m, BKN018) och Kallinge har fortfarande 9999 med lägsta tak på 17000 ft, torrt på alla vägstationer. Utan ändring skulle förslagets 3000 m och BKN010 från 03Z ligga fel mot både 5000 m- och 1500 ft-gränsen, så grundläget blir CAVOK med bara en PROB30 för lätt snö och tak kring 1500 ft från områdets kant. De låga molnen kommer senare, i takt med ensemblen (bas under 1000 ft 32 % kl 06Z, 62 % kl 07Z, 90 % kl 08Z, median ca 370 ft och 2200 m kl 09Z) och stöds av OVC004 på Sturup och BKN005 på Kastrup, därför BECMG till BKN005 05–07Z och vidare till 1500 m och BKN003 07–09Z. Osäkrast är tidpunkten för stratusen i den svaga sydliga vinden, och det finns en liten risk för underkylt duggregn när den kommer in vid minusgrader.",
+  "taf": "TAF AMD ESDF 150133Z 1501/1509 VRB02KT CAVOK PROB30 TEMPO 1501/1505 4000 -SN BKN015 BECMG 1505/1507 3000 BR BKN005 BECMG 1507/1509 1500 BR BKN003",
+  "period": "1501/1509",
+  "utfardad": "150133Z",
+  "korning": "20261214T21Z"
  }
 ]
