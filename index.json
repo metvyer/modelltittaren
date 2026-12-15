@@ -4,5 +4,11 @@
   "2026-12-15"
  ],
  "uppdaterad": "2026-12-15T17:34Z",
- "prob_kalibrering": {}
+ "prob_kalibrering": {
+  "TEMPO": {
+   "antal": 2,
+   "slog_in": 1,
+   "proc": 50
+  }
+ }
 }
