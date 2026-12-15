@@ -553,6 +553,9 @@ function tsRita() {
       const omf = [P[0].tid - 1800e3, P[P.length - 1].tid + 1800e3]; if (P.some(p => p.ihop)) ihop.push(omf); if (tjock > 6000) djupt.push(omf);
       // 15/12 (Jakob): schematiskt som i exemplet - höga = bara cirruskrokar, medelhöga = tunt platt band vid basen,
       // låga = trasiga skikt (bubbelmoln bara när TAF:en har skurar/åska/CB/TCU)
+      // 15/12 (Jakob, ESGG "O/000"): modellmoln som står på marken är dimma - när TAF:en har FG under tiden ritar dimmolnet det, inte modellen
+      const tafFG = [...seg, ...extra].some(q => q.fran < omf[1] && q.till > omf[0] && (q.d.wx || []).some(w => /FG/.test(w) && !/BCFG|MIFG|PRFG|VCFG/.test(w)));
+      if (bM < 100 && tafFG) return;
       if (bM >= 18000) tsCirrus(gm, ren[0].x + 6, ren[ren.length - 1].x - 30, Math.max(TS_Y0 + 16, tsY(bM) - 4), fro);
       else if (tjock > 6000 || P.some(p => p.ihop)) gm.append(tsEl("path", { d: tsFlakPath(ren, fro), fill: "url(#tsFlakGr)", stroke: "#222", "stroke-width": 0.9 }));   // djupt (front): hela djupet
       else if (bM >= 6500) { const yc = Math.max(TS_Y0 + 10, tsY(bM) - 9); gm.append(tsEl("path", { d: tsBandPath(ren[0].x + 2, ren[ren.length - 1].x - 2, yc, 13, tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
@@ -567,7 +570,7 @@ function tsRita() {
         gm.append(tsEl("path", { d, fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1 })); }
       else gm.append(tsEl("path", { d: tsPuff(ren[0].x, ren[ren.length - 1].x, tsY(bM), tsY(tM), tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1 }));   // schematiskt: medianbas/-topp
       // etikett mängd/bas-topp när molnen ligger i skikt (inte för tjocka moln)
-      if (tjock < 4000 && bM < 3000 && !P.some(p => p.ihop) && ren[ren.length - 1].x - ren[0].x > 50) {   // 15/12: inte för molnet som sitter ihop med TAF-molnet - dess bas är TAF:ens   // 15/12 (Jakob): bara låga baser är intressanta att skriva ut
+      if (tjock < 4000 && bM < 3000 && bM >= 100 && !P.some(p => p.ihop) && ren[ren.length - 1].x - ren[0].x > 50) {   // 15/12: inte för molnet som sitter ihop med TAF-molnet - dess bas är TAF:ens   // 15/12 (Jakob): bara låga baser är intressanta att skriva ut
         const kat = c => c >= 95 ? "O" : c >= 70 ? "B" : "S", ks = [...new Set(P.map(p => kat(p.c)))].sort((p, q) => "SBO".indexOf(p) - "SBO".indexOf(q));
         // 15/12 (Jakob): bara basen ("B/031"), inte bas-topp
         const txt = ks[ks.length - 1] + "/" + tsP2(Math.round(bM / 100)).padStart(3, "0");
@@ -706,7 +709,7 @@ function tsRita() {
       gd.append(tsEl("path", { d: tsPuff(x0 + 2, x1 - 2, TS_Y1, Math.min(TS_Y1 - 14, tsY(topp)), tsSlump(nr++ * 31 + 7), false), fill: "#eef1f4", "fill-opacity": tempo ? 0.7 : 0.9, stroke: tempo ? farg : "#555", "stroke-width": tempo ? 1.3 : 1 })); }
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
       if (!dimMoln) g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, "pointer-events": "none" }));   // 15/12 (Jakob): ingen streckad kant, ytan går inte att ta tag i - dra i VV-texten
-      if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5, halo: 3 }); if (!probY) probY = [lx, y + 12]; }
+      if (molnText) tsText(g, tempo ? (x0 + x1) / 2 : lx, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5, halo: 3, a: tempo ? "middle" : "start", under: !tempo });   /* 15/12 (Jakob): huvudvädrets VV i början som molnbasen, understruken */ if (!probY) probY = [lx, y + 12]; }
     if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet");
       g.dataset.x0 = x0; g.dataset.x1 = x1;   // 15/12 (Jakob): procenten mitt i perioden, flyttas åt sidan om den krockar (se slutet av tsRita)
       if (probY) tsText(g, (x0 + x1) / 2, probY[1], s.prob + "%", { a: "middle", fs: 12.5, f: farg, w: 700, halo: 3.5 });
@@ -714,7 +717,7 @@ function tsRita() {
     if (molnText && !d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
       tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
     // 15/12 (Jakob): nederbörden faller från molnen - en grupp med bara VV (dimma) får regnet från molnbasen ovanför
-    const tb0 = tafBas((s.fran + s.till) / 2), lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : isFinite(tb0) ? Math.max(tb0, d.vv || 0) : d.vv !== undefined ? d.vv : 5000;   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
+    const tb0 = tafBas((s.fran + s.till) / 2), hvv = (seg.find(q => q.fran <= (s.fran + s.till) / 2 && (s.fran + s.till) / 2 < q.till) || {}).d, lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : isFinite(tb0) ? Math.max(tb0, d.vv || 0) : d.vv !== undefined ? d.vv : hvv && hvv.vv !== undefined ? Math.max(hvv.vv, 600) : 5000;   /* 15/12 (ESGG): grupp utan moln i dimma - nederbörden från strax ovanför huvudvädrets VV, inte från 5000 ft */   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
     // 15/12 (Jakob): sikten skrivs bredvid dimma-/distecknet
     const dimma = (d.wx || []).some(w => /FG|BR/.test(w)) && d.sikt !== undefined;
     if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729, null); void dimma;
