@@ -659,7 +659,7 @@ function tsRita() {
         if (r.length === 1) { const p = r[0]; r.splice(0, 1, { ...p, x: Math.max(TS_X0, p.x - 12) }, { ...p, x: Math.min(TS_X1, p.x + 12) }); }
         const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.zt).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + (p.zb > 0 ? tsY(p.zb) : TS_Y1).toFixed(1)).join(" L") + " Z";
         gn.append(tsEl("path", { d, fill: "#2563eb", "fill-opacity": 0.16, stroke: "none", "pointer-events": "none" })); }
-      if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1) + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
+      if (mx) tsText(gn, Math.min(TS_X1 - 26, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0)), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1) + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
     // 15/12 (Jakob "kör", knapp "Vindlinjer", av): isotacher 25, 50, 75 ... kt som i Ogimets GRAMET. Vinden finns var 3:e
     // timme på ungefär varannan modellnivå (marken - ca 54 000 ft); linjärt mellan tretimmarna. Inte under 500 ft (vindraden).
     if (TS.vindl && M.wHar) { const Z = []; for (let z = 500; z <= 10000; z += 250) Z.push(z); for (let z = 10500; z <= 45000; z += 500) Z.push(z);
@@ -741,7 +741,7 @@ function tsRita() {
     const b = lagst.sort((a, c) => a.h - c.h)[0], bas3 = h => String(h / 100).padStart(3, "0");
     let probY = null;
     const lx = tempo ? x1 - 8 : x0 + (x0 <= TS_X0 + 2 ? Math.max(8, Math.min(30, (x1 - x0) * 0.06)) : 8), la = tempo ? "end" : "start";   /* 15/12 (Jakob): huvudvädret från start en bit in från y-axeln */   // gruppernas etiketter i högra änden - krockar inte med huvudvädrets
-    if (b && molnText) { const y = tsY(b.h) + 11, txt = pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h));
+    if (b && molnText) { const y0_ = tsY(b.h) + 11, y = y0_ > TS_Y1 - 26 ? tsY(b.h) - 24 : y0_, txt = pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h));
       // 15/12 (Jakob): TEMPO/PROB-molnbasen under molnen den hör till - under första biten, och under sista om perioden är lång
       const bi = tempo && b._bitar && b._bitar.length ? b._bitar : null;
       if (bi) { const pl = [bi[0]]; if (bi.length > 1 && bi[bi.length - 1][0] - bi[0][1] > 120) pl.push(bi[bi.length - 1]);
@@ -749,7 +749,7 @@ function tsRita() {
         probY = [(bi[0][0] + bi[0][1]) / 2, y + 13]; }
       else { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, lx, y, txt, { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; } }
     // FEW/SCT under lägsta BKN/OVC får egen bas ("F/005", "S/008")
-    for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11;
+    for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11 > TS_Y1 - 26 ? tsY(m.h) - 24 : tsY(m.h) + 11;   /* 15/12: låg bas - ovanför molnet, inte i siktraden */
       tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, y + 13]; }
     // 15/12 (Jakob, exempel): dimma = moln som står på marken med bubblig topp där modellen har dimmans översida
     // (lägsta molnskiktet som börjar vid marken), annars vid VV-höjden. Ersätter den grå VV-ytan.
@@ -794,7 +794,7 @@ function tsRita() {
     const krock = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
     const upptagna = [...obj.querySelectorAll('g.tso[data-typ="sikt"] text')].map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
     for (const gs of obj.querySelectorAll("g.dimsym")) { let b; try { b = gs.getBBox(); } catch (x) { continue; } const x0 = +gs.dataset.x0, x1 = +gs.dataset.x1;
-      let dxOk = null; for (const dx of [0, 15, -15, 30, -30, 50, -50, 75, -75, 110, -110, 150, -150, 200, -200]) { const bb = { x: b.x + dx, y: b.y, width: b.width, height: b.height };
+      let dxOk = null; for (const dx of [0, 15, -15, 30, -30, 50, -50, 75, -75, 110, -110, 150, -150, 200, -200]) { const bb = { x: b.x + dx - 5, y: b.y, width: b.width + 10, height: b.height };   /* 5 px luft till sikttexten */
         if (bb.x < x0 + 2 || bb.x + bb.width > x1 - 2) continue; if (!upptagna.some(u => krock(bb, u))) { dxOk = dx; break; } }
       if (dxOk === null) { gs.remove(); continue; }   // ingen plats - sikttexten säger ändå FG/BR-läget
       if (dxOk) gs.setAttribute("transform", "translate(" + dxOk + ",0)"); upptagna.push({ x: b.x + dxOk, y: b.y, width: b.width, height: b.height }); } }
