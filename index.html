@@ -2145,7 +2145,7 @@ async function forhamtatIndex() {
 // 11/12 (Jakob "Kör"): GITTER - förhämtningen hämtar hela gitter genom flygplatsparen (ca 650 punkter, idx.gitter =
 // [[iy, ix, lat, lon]]). De ligger i R2 (via mellanservern), flygplatserna som förut på github.io. En vald plats som
 // inte är förhämtad flyttas till närmaste gitterpunkt inom GITTER_MAX rutor (8 = 20 km) - då slipper man vänta på
-// thredds. Knappen "Exakt punkt" i statusraden hämtar den exakta platsen i stället (THEX).
+// thredds. Knappen "Hämta där jag klickade" i statusraden hämtar den exakta platsen i stället (THEX).
 // 11/12 kväll: gränsen är valbar (Lager ▾ → Förhämtat: 20 km / 10 km / av), mt:gitterMax = rutor (8, 4 eller 0)
 let GITTER_MAX = ["8", "4", "0"].includes(lasa("mt:gitterMax")) ? +lasa("mt:gitterMax") : 8;
 const GITTER_URL = "https://modelltittaren.metvyer.workers.dev/r2/thg/";
@@ -2179,7 +2179,7 @@ function gitterVisa(g, langt) {
   dd.append("Visar närmaste förhämtade punkt, " + g.km.toFixed(0) + " km bort (" + g.lat.toFixed(2) + ", " + g.lon.toFixed(2) + ") – ingen väntan. ");
   if (g.forra) { const f = document.createElement("b"); f.style.color = "var(--red)";   // 13/12
     f.textContent = "OBS: från FÖRRA körningen (" + kortDtg(g.forraDtg) + ") – nya körningens gitterpunkter laddas upp och kommer strax. "; dd.append(f); }
-  const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta exakt punkt";
+  const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = "Hämta där jag klickade";
   b.title = "Hämtar platsen du valde från met.no (tar längre tid)."; b.addEventListener("click", () => { THEX = { lat: g.lat0, lon: g.lon0 }; hamtaAllt(); });
   dd.append(b);
   // 11/12 kväll: modellterrängens höjd i vald ruta och i den förhämtade - stor skillnad (berg, kust) = välj exakt punkt
@@ -3648,7 +3648,7 @@ async function hamtaAllt() {
       }
     }
     // 14/12 (felrapport 12): platsen är inte förhämtad, inte färdighämtad här och ligger längre bort än gränsen från
-    // närmaste förhämtade punkt -> raden "Punkt" säger det (gitterVisa). Inte när man själv valt "Hämta exakt punkt".
+    // närmaste förhämtade punkt -> raden "Punkt" säger det (gitterVisa). Inte när man själv valt "Hämta där jag klickade".
     if (!gFlytt && !exakt) { const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix;
       if (idx && idx.dtg === dtg && idx.gitter && !(idx.punkter && idx.punkter[nk]) && !gitterHar(idx, r.iy, r.ix) && !lasa("mt:" + dtg + ":" + nk + ":klar")) {
         const n = gitterNarmast(idx, r, true);   // minne = någon har hämtat platsen nyligen och mellanservern har (delar av) svaren kvar
