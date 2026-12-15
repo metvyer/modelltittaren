@@ -301,8 +301,11 @@ function tsMolnPath(x0, x1, yb, yt, fro, n, inre = true) {
 // 15/12 (Jakob): skiktmoln med platt undersida och lite trasig ovansida (inga runda bullar när det inte är konvektivt)
 // 15/12 (Jakob): moln som tar slut inne i bilden får en trasig, skiktad kant - tungor åt sidan och lösa flak utanför.
 // xk = kantens läge, ritas från y=ya till y=yb_, dir = +1 högerkant / -1 vänsterkant, ins = hur djupt tungorna går in.
+const TS_KANT_MJUK = true;   // 15/12 kväll (Jakob): tungor/lösa flak såg konstiga ut - mjuka rundade ändar
 function tsKant(xk, ya, yb_, dir, ins, r, losa) {
   const f = v => v.toFixed(1); if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(ya) + " L" + f(xk) + "," + f(yb_);   /* vid bildkanten: rak lodrät kant */
+  if (TS_KANT_MJUK) { const x_ = xk - dir * 6, h = Math.abs(ya - yb_), ut = Math.min(16, Math.max(5, h * 0.35)), ym = (ya + yb_) / 2;   /* 15/12 kväll: mjuk rundad nos */
+    return " L" + f(x_) + "," + f(ya) + " Q" + f(x_ + dir * ut * 0.9) + "," + f(ya + (yb_ - ya) * 0.05) + " " + f(x_ + dir * ut) + "," + f(ym) + " Q" + f(x_ + dir * ut * 0.9) + "," + f(yb_ - (yb_ - ya) * 0.05) + " " + f(x_) + "," + f(yb_); }
   // skikt med olika tjocklek; varje skikt en rundad tunga som sticker ut olika långt (aldrig utanför xk)
   const H = ya - yb_, hs = []; let kvar = Math.abs(H); while (kvar > 0) { const h = Math.min(kvar, 18 + r() * 16); hs.push(h); kvar -= h; }
   // tungorna: nästan vågrät undersida ut till en spetsig, lite rundad ände, sluttande ovansida tillbaka; längden varierar mycket
@@ -374,13 +377,17 @@ function tsFlakPath(pts, fro) {
   if (Pb.length > 1) d += mjuk(Pb);
   // 15/12 (Jakob): kant inne i bilden trasig och skiktad (tungor åt sidan + lösa flak), vid bildkanten rak
   const ins = Math.min(22, (x1 - x0) * 0.1), losa = [], kant = (xk, ya, yb_, dir) => tsKant(xk, ya, yb_, dir, ins, r, losa);
-  d += kant(x1, ip(x1, "yb"), ip(x1, "yt"), 1);
+  // 15/12 kväll (Jakob: "fortsatt konstiga molnkanter kl 8z"): ände inne i bilden = mjuk rundad nos (under- och översidan
+  // möts i en båge) i stället för tungor och lösa flak; vid bildkanten rak
+  const nos = (xk, ya, yb_, dir) => { if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(ya) + " L" + f(xk) + "," + f(yb_);
+    const h = Math.abs(ya - yb_), ut = Math.min(16, Math.max(5, h * 0.35)), ym = (ya + yb_) / 2;
+    return " Q" + f(xk + dir * ut * 0.9) + "," + f(ya + (yb_ - ya) * 0.05) + " " + f(xk + dir * ut) + "," + f(ym) + " Q" + f(xk + dir * ut * 0.9) + "," + f(yb_ - (yb_ - ya) * 0.05) + " " + f(xk) + "," + f(yb_); };
+  d += nos(x1 - 6, ip(x1, "yb"), ip(x1, "yt"), 1);
   // 15/12 (Jakob): ovansidan lite trasig (taggig) i stället för runda bullar
   { const Pt = []; for (let x = x1 - 6; x > x0 + 4; x -= 9) { const yt = sm(x, "yt"), hh = sm(x, "yb") - yt; Pt.push([x, yt + Math.min(3, hh * 0.12) * (1 + Math.sin(x / 11 + ph2)) + r() * 0.8]); }
     if (Pt.length > 1) d += mjuk(Pt); }
   { const ya = ip(x0, "yt"), yb_ = ip(x0, "yb"); if (vk) d += " L" + f(x0) + "," + f(ya) + " L" + f(x0) + "," + f(yb_);
-    else { // vänsterkanten nerifrån och upp, sedan baklänges - samma tungor fast speglade
-      const k = kant(x0, yb_, ya, -1).trim().split(" L").filter(Boolean).reverse(); d += " L" + f(x0 + 4) + "," + f(ya) + k.map(q => " L" + q).join(""); } }
+    else d += " L" + f(x0 + 6) + "," + f(ya) + nos(x0 + 6, ya, yb_, -1); }
   d += " L" + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
   d += tsLosa(losa);   // lösa flak utanför kanten
   // några långa streck inne i flaket
@@ -560,7 +567,7 @@ function tsRita() {
     // 5/12 (Jakob): schematiska moln i stället för suddiga fält. Per timme: skikt = sammanhängande nivåer med minst 40 %
     // molnmängd ovanför högsta TAF-bas (+800 ft). Skikt som överlappar timmen före kopplas ihop till ett moln vars bas
     // och topp följer modellen. Ljusare och tunnare kant än TAF:ens moln.
-    const gm = tsObj(obj, "modellmoln", "Moln ur modellen (MEPS medlem 0) ovanför högsta TAF-bas - schematiskt");
+    const gm = tsObj(obj, "modellmoln", "Moln ur modellen (MEPS medlem 0) ovanför högsta TAF-bas - schematiskt"); gm.setAttribute("clip-path", "url(#tsYtaKlipp)");   /* rundade ändar går inte utanför bilden */
     const defs = tsEl("defs"); defs.innerHTML = '<linearGradient id="tsFlakGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f4f4f4"/><stop offset="1" stop-color="#b9b9b9"/></linearGradient>'; svg.prepend(defs);
     const oppna = [], klara = [];
     for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), tr_ = tafRitTopp(Math.min(t, T.till - 1)), tbh = tafBasHog(Math.min(t, T.till - 1)), gr = tr_ > 0 ? (isFinite(tbh) ? Math.min(tr_ - 50, tbh + 100) : tr_ - 50) : 0;   /* 15/12 (Jakob, ESSA): modellens djupa moln tas med från strax över TAF:ens BKN/OVC-bas (det ritade TAF-molnet kan nå högt i en logaritmisk skala) */   /* 5/12: modellmolnen tar vid direkt där TAF-molnet slutar (ett tjockt lager, inget mellanrum) */ let sk = [];
@@ -1046,6 +1053,7 @@ async function tbVisa() {
 }
 async function tbBestall() {
   const icao = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { tsStatus("Skriv ICAO-koden för flygplatsen först."); return; }
+  if (!confirm("Vill du beställa en TAF för " + icao + "?\n\nDen skrivs i nästa omgång (" + tbNasta() + ") och gäller 9 timmar. En beställning per omgång – först till kvarn.")) return;   // 15/12 (Jakob): frågeruta JA/NEJ
   try { const r = await fetch(MELLAN_ROT + "tafbestall", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ icao }) }); const j = await r.json();
     tsStatus(j.ok ? "Beställt: TAF för " + icao + " skrivs i nästa omgång " + tbNasta() + "." : "Beställningen gick inte: " + (j.fel || r.status)); } catch (e) { tsStatus("Beställningen gick inte: " + e.message); }
   tbVisa();
