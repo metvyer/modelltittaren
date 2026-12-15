@@ -218,7 +218,7 @@ async function strRita() {
     g.appendChild(el("path", { d: "M" + (X - 3) + " " + (Y - 3) + "L" + (X + 3) + " " + (Y + 3) + "M" + (X - 3) + " " + (Y + 3) + "L" + (X + 3) + " " + (Y - 3), stroke: "#7f1d1d", "stroke-width": 1.4 })); }
   const ant = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));
   S.appendChild(ant); S._ant = { ant, G, hTopp, yP, zt0 };
-  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen" + (U.msl ? " · × = stoppad mot land (studs bara över vatten)" : "")));
+  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen" + (U.msl ? " · terräng = modellens (MEPS 2,5 km, utjämnad) · × = stoppad mot land (studs bara över vatten)" : "")));
   // --- PE ---
   const P = $("strPeSvg"); $("strPeRam").hidden = !STR.pe; if (!STR.pe) { P.textContent = ""; return; }
   const nyck = [STR.lage, STR.lnyck, LED.t, M0F.dtg, STR.ant, STR.f, hTopp, km, LED.data.ry, LED.data.rx, "t2"].join("|");
@@ -229,7 +229,7 @@ async function strRita() {
     finally { STR.peRaknar = false; if (STR.peVantar) { STR.peVantar = false; setTimeout(strRita, 0); } }
   }
   const E = STR.peRes; P.textContent = ""; P.setAttribute("viewBox", "0 0 " + W + " " + H);
-  strAxlar(P, G, km, hTopp, "Utbredningsfaktor F (dB mot fritt rum) – " + ledFText(STR.f) + ", PE, antenn " + STR.ant + " m (lob " + STR_BETA + "°, horisontell pol.)" + (U.msl ? " · terrängen skuggar" : ""), U.msl);
+  strAxlar(P, G, km, hTopp, "Utbredningsfaktor F (dB mot fritt rum) – " + ledFText(STR.f) + ", PE, antenn " + STR.ant + " m (lob " + STR_BETA + "°, horisontell pol.)" + (U.msl ? " · modellens terräng (2,5 km) skuggar" : ""), U.msl);
   const cv = document.createElement("canvas"); cv.width = E.nk; cv.height = E.nr; const cx = cv.getContext("2d"), img = cx.createImageData(E.nk, E.nr), px = img.data;
   for (let c = 0; c < E.nk; c++) for (let r = 0; r < E.nr; r++) { const v = E.F[c * E.nr + r], col = strFFarg(v), o = ((E.nr - 1 - r) * E.nk + c) * 4;
     px[o] = parseInt(col.slice(1, 3), 16); px[o + 1] = parseInt(col.slice(3, 5), 16); px[o + 2] = parseInt(col.slice(5, 7), 16); px[o + 3] = 255; }
