@@ -591,6 +591,7 @@ function tsRita() {
     // skiktets egen klass; skikt tjockare än 3000 ft får en tunn röd stapel från under- till översidan. Skikt vars symboler
     // skulle krocka (< 24 px) slås ihop.
     const isKl = (v, K) => v >= K[3] ? 4 : v >= K[2] ? 3 : v >= K[1] ? 2 : 0, isNamn = gr => gr === 4 ? "svår" : gr === 3 ? "måttlig" : gr === 2 ? "lätt" : "spår";
+    const isLista = [];   /* 15/12 (Jakob): finns lätt eller kraftigare isbildning någonstans i bilden ritas inga spår */
     for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0) continue;
       const ip = typeof isbProfil === "function" ? isbProfil(i) : null; let niv = [], K = null, kalla = "";
       if (ip) { niv = ip.niv.filter(n => n.r >= ISB_K[0]).map(n => ({ z: n.z * 3.28084, v: n.r })); K = ISB_K; kalla = "egen beräkning"; }
@@ -598,8 +599,10 @@ function tsRita() {
       if (!niv.length) continue; niv.sort((a, b) => a.z - b.z); const glapp = K === IS ? 3000 : 1000;   /* met.no:s index finns bara på glesa höjder (ca 2500 ft) - grannhöjder hör ihop */
       const skikt = []; for (const n of niv) { const f = skikt[skikt.length - 1]; if (f && n.z - f.zt <= glapp) { f.zt = n.z; f.mx = Math.max(f.mx, n.v); } else skikt.push({ zb: n.z, zt: n.z, mx: n.v }); }
       for (let k = skikt.length - 1; k > 0; k--) { const a = skikt[k - 1], b = skikt[k]; if (tsY((a.zb + a.zt) / 2) - tsY((b.zb + b.zt) / 2) < 24) { a.zt = b.zt; a.mx = Math.max(a.mx, b.mx); skikt.splice(k, 1); } }
-      const x = tsX(t);
-      for (const sk of skikt) { const gr = isKl(sk.mx, K), ym = (tsY(sk.zb) + tsY(sk.zt)) / 2, tjockt = sk.zt - sk.zb > 3000;
+      for (const sk of skikt) isLista.push({ t, sk, K, kalla }); }
+    const baraSpar = !isLista.some(o => isKl(o.sk.mx, o.K) >= 2);
+    for (const { t, sk, K, kalla } of isLista) { const x = tsX(t);
+      { const gr = isKl(sk.mx, K); if (gr === 0 && !baraSpar) continue; const ym = (tsY(sk.zb) + tsY(sk.zt)) / 2, tjockt = sk.zt - sk.zb > 3000;
         const gi = tsObj(obj, "is", "Isbildning ur modellen (" + kalla + ", " + isNamn(gr) + ", " + Math.round(sk.zb / 100) * 100 + "–" + Math.round(sk.zt / 100) * 100 + " ft, högst " + sk.mx.toFixed(1).replace(".", ",") + (kalla === "egen beräkning" ? " cm/h" : "") + ")");
         if (tjockt) { const xs = x + 16, y0 = tsY(sk.zb), y1 = tsY(sk.zt);
           gi.append(tsEl("path", { d: "M" + (xs - 3) + "," + y0 + " L" + xs + "," + y0 + " L" + xs + "," + y1 + " L" + (xs - 3) + "," + y1, fill: "none", stroke: "#d62728", "stroke-width": 1.6 })); }
