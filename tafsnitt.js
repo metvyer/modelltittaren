@@ -11,7 +11,7 @@
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
 // Steg 2 (senare): dra i TAF-objekt -> TAF-strängen ändras. Steg 3: modellförslag till TAF.
-const TS = { mork: (() => { try { return localStorage.getItem("mt:tsMork") === "pa"; } catch (e) { return false; } })(), manljus: (() => { try { return localStorage.getItem("mt:tsManljus") === "pa"; } catch (e) { return false; } })(), underkylt: (() => { try { return localStorage.getItem("mt:tsUnderkylt") !== "av"; } catch (e) { return true; } })(), byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
+const TS = { vindl: (() => { try { return localStorage.getItem("mt:tsVindl") === "pa"; } catch (e) { return false; } })(), mork: (() => { try { return localStorage.getItem("mt:tsMork") === "pa"; } catch (e) { return false; } })(), manljus: (() => { try { return localStorage.getItem("mt:tsManljus") === "pa"; } catch (e) { return false; } })(), underkylt: (() => { try { return localStorage.getItem("mt:tsUnderkylt") !== "av"; } catch (e) { return true; } })(), byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
 const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
@@ -233,6 +233,23 @@ function tsMane(t, lat, lon) {
 }
 // Mörkrets styrka 0..1 ur solens höjd e (grader): 0 över horisonten, mjukt upp till 1 vid -12° (nautisk skymning slut)
 const tsMork = e => { const u = Math.max(0, Math.min(1, -e / 12)); return u * u * (3 - 2 * u); };
+// 15/12: konturlinjer (marching squares) på ett rutnät: kol = [{x, v:[...]}] (null = lucka), Z = höjder (ft) för v-index,
+// tro = tröskel. Ger kedjade linjer [[x, y, z], ...].
+function tsKontur(kol, Z, tro) {
+  const seg = [], pk = (a, b, va, vb) => { const f = (tro - va) / (vb - va); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+  for (let j = 0; j + 1 < kol.length; j++) { const A = kol[j], B = kol[j + 1]; if (!A || !B) continue;
+    for (let k = 0; k + 1 < Z.length; k++) { const h = [[[A.x, k], A.v[k]], [[B.x, k], B.v[k]], [[B.x, k + 1], B.v[k + 1]], [[A.x, k + 1], A.v[k + 1]]];
+      if (h.some(q => !isFinite(q[1]))) continue; const p = [];
+      for (let q = 0; q < 4; q++) { const u = h[q], w = h[(q + 1) % 4]; if ((u[1] > tro) !== (w[1] > tro)) p.push(pk(u[0], w[0], u[1], w[1])); }
+      if (p.length === 2) seg.push(p); else if (p.length === 4) { seg.push([p[0], p[1]]); seg.push([p[2], p[3]]); } } }
+  const nyc = q => q[0].toFixed(2) + "," + q[1].toFixed(3), fri = new Map(); seg.forEach((sg, n) => { for (const q of sg) { const kk = nyc(q); (fri.get(kk) || fri.set(kk, []).get(kk)).push(n); } });
+  const anv = new Set(), ut = [], zAv = k => { const a = Math.floor(k), b = Math.min(Z.length - 1, a + 1); return Z[a] + (Z[b] - Z[a]) * (k - a); };
+  for (let n = 0; n < seg.length; n++) { if (anv.has(n)) continue; anv.add(n); const L = [seg[n][0], seg[n][1]];
+    for (const fram of [true, false]) for (;;) { const end = fram ? L[L.length - 1] : L[0], m = (fri.get(nyc(end)) || []).find(x => !anv.has(x)); if (m === undefined) break; anv.add(m);
+      const o = nyc(seg[m][0]) === nyc(end) ? seg[m][1] : seg[m][0]; if (fram) L.push(o); else L.unshift(o); }
+    ut.push(L.map(q => { const z = zAv(q[1]); return [Math.max(TS_X0, Math.min(TS_X1, q[0])), tsY(z), z]; })); }
+  return ut.filter(L => L.length > 1);
+}
 const tsTid = x => { const T = TS.T; let a = T.fran, b = T.till; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (tsX(m) < x) a = m; else b = m; } return (a + b) / 2; };
 
 function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t);
@@ -499,6 +516,7 @@ function tsRita() {
     tsText(bas, x, RY.tid, tidTxt(t), { fs: 10 }); }
 
   const obj = tsEl("g", { id: "tsObj" }); svg.append(obj);
+  { const d0 = tsEl("defs"), cp = tsEl("clipPath", { id: "tsYtaKlipp" }); cp.append(tsEl("rect", { x: TS_X0, y: TS_Y0, width: TS_X1 - TS_X0, height: TS_Y1 - TS_Y0 })); d0.append(cp); svg.append(d0); }
   // 15/12 (Jakob "kör"): månsymbol med fas och belyst andel där månen är uppe när det är mörkt (med knappen Mörker)
   if (TS.mork && isFinite(lat) && typeof polSol === "function") { const upp = [[]];
     for (let t = T.fran; t <= T.till; t += 900e3) { const m = tsMane(t, lat, lon), mork = polSol(t, lat, lon) < -6; if (m.alt > 0 && mork) upp[upp.length - 1].push({ t, m }); else if (upp[upp.length - 1].length) upp.push([]); }
@@ -626,6 +644,22 @@ function tsRita() {
         const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.zt).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + (p.zb > 0 ? tsY(p.zb) : TS_Y1).toFixed(1)).join(" L") + " Z";
         gn.append(tsEl("path", { d, fill: "#2563eb", "fill-opacity": 0.16, stroke: "none", "pointer-events": "none" })); }
       if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1) + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
+    // 15/12 (Jakob "kör", knapp "Vindlinjer", av): isotacher 25, 50, 75 ... kt som i Ogimets GRAMET. Vinden finns var 3:e
+    // timme på ungefär varannan modellnivå (marken - ca 54 000 ft); linjärt mellan tretimmarna. Inte under 500 ft (vindraden).
+    if (TS.vindl && M.wHar) { const Z = []; for (let z = 500; z <= 10000; z += 250) Z.push(z); for (let z = 10500; z <= 45000; z += 500) Z.push(z);
+      const kol = [];
+      for (let t = Math.floor(T.fran / 3600e3) * 3600e3 - 2 * 3600e3; t <= T.till + 3 * 3600e3; t += 3600e3) { const i = tsMi(t); if (i < 0) continue;
+        const zz = hojder(i, 0); if (!zz) continue; const pr = [];
+        for (let k = NIV - 1; k >= 0; k--) if (M.wHar[i * NIV + k] && isFinite(zz[k])) pr.push([zz[k] * 3.28084, Math.hypot(M.wx[i * NIV + k], M.wy[i * NIV + k]) * 1.943844]);
+        if (pr.length < 5) continue; pr.sort((a, b) => a[0] - b[0]);
+        kol.push({ x: tsX(t), v: Z.map(z => { if (z < pr[0][0] || z > pr[pr.length - 1][0]) return NaN; let k = 1; while (k < pr.length - 1 && pr[k][0] < z) k++; const a = pr[k - 1], b = pr[k]; return a[1] + (b[1] - a[1]) * (z - a[0]) / Math.max(1, b[0] - a[0]); }) }); }
+      const gv = tsObj(obj, "vindl", "Vindlinjer (isotacher) ur modellen, kt"); let n = 0;
+      for (let ff = 25; ff <= 250; ff += 25) for (const L of tsKontur(kol, Z, ff)) {
+        const inne = L.filter(p => p[0] > TS_X0 + 1 && p[0] < TS_X1 - 1); if (inne.length < 2) continue;
+        gv.append(tsEl("polyline", { points: L.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill: "none", stroke: "#8a7a12", "stroke-width": 1.4, "stroke-dasharray": "2 3", "stroke-linecap": "round", "clip-path": "url(#tsYtaKlipp)" }));
+        const lang = inne[inne.length - 1][0] - inne[0][0]; if (Math.abs(lang) < 40 && inne.length < 8) continue;
+        const m = inne[Math.floor(inne.length * (0.3 + 0.4 * ((n++ * 0.37) % 1)))];
+        const tt = tsText(gv, m[0], m[1] + 3.5, ff + " kt", { fs: 9.5, f: "#6b5d0a", w: 700, halo: 3 }); void tt; } }
     // isbildning: var 3:e timme
     // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index.
     // 15/12 (Jakob "kör"): nivåerna delas i SKIKT (glapp > 1000 ft = nytt skikt), varje skikt får egen symbol mitt i skiktet med
@@ -949,7 +983,7 @@ function tsLage(nytt) {
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
     satt(); b.addEventListener("click", () => { TS.anpassad = !TS.anpassad; lagra("mt:tsTid", TS.anpassad ? "anpassad" : "jamn"); satt(); if (TS.T) tsRita(); }); } }
-  for (const [id, nyck, kl] of [["tsMorkKnapp", "mork", "mt:tsMork"], ["tsManKnapp", "manljus", "mt:tsManljus"]]) { const b = $(id); if (!b) continue;
+  for (const [id, nyck, kl] of [["tsMorkKnapp", "mork", "mt:tsMork"], ["tsManKnapp", "manljus", "mt:tsManljus"], ["tsVindKnapp", "vindl", "mt:tsVindl"]]) { const b = $(id); if (!b) continue;
     const satt = () => b.setAttribute("aria-pressed", String(TS[nyck])); satt();
     b.addEventListener("click", () => { TS[nyck] = !TS[nyck]; try { localStorage.setItem(kl, TS[nyck] ? "pa" : "av"); } catch (e) {} satt(); if (TS.T) tsRita(); }); }
   { const b = $("tsUkKnapp"); if (b) { const satt = () => b.setAttribute("aria-pressed", String(TS.underkylt));
