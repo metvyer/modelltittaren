@@ -152,5 +152,11 @@
   "t": "2026-12-15T06:04:16+00:00",
   "tid": "150604Z",
   "motivering": "METAR 0550Z ger 13006KT 9999 BKN009 M02/M04, i samma intervall som förslagets BKN008, och basen fortsätter sjunka (011 till 009 på en halvtimme) i den takt som BECMG 1506/1508 till BKN004 räknar med. Uppströms har Kristianstad OVC004 med god sikt och radarn visar ingen nederbörd av betydelse nära Blekinge, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T06:34:18+00:00",
+  "tid": "150634Z",
+  "motivering": "Kallinge 0620Z: 15002KT 9999 BKN009 M01/M03, alltså inom förslagets pågående BECMG 1506/1508 från BKN008 mot BKN004 – markeringen för tak täcks av den gruppen. Kristianstad OVC003 och Rønne OVC004 uppströms med god sikt, Hanö bas ca 550 ft och ingen nederbörd på radarn nära Blekinge, så sänkningen går som väntat och förslaget står sig."
  }
 ]
