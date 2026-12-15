@@ -20,7 +20,14 @@ let STR = (() => { let o = {}; try { o = JSON.parse(lasa("mt:stral") || "{}"); }
   return { pa: o.pa === true, ant: o.ant || 20, vink: o.vink || "lag", km: o.km || 200, hmax: o.hmax || 1000, lage: o.lage || "punkt", pe: o.pe === true, f: o.f || 3e9,
     linje: o.linje || null, valj: 0, ldata: null, lnyck: "", lpagar: "", peRes: null, peNyck: "", peRaknar: false }; })();
 const strSpara = () => lagra("mt:stral", JSON.stringify({ pa: STR.pa, ant: STR.ant, vink: STR.vink, km: STR.km, hmax: STR.hmax, lage: STR.lage, pe: STR.pe, f: STR.f, linje: STR.linje }));
-const strStatus = t => { const e = $("strStatus"); if (e) e.textContent = t || ""; };
+// 15/12 (Jakob): snurra medan något pågår (text som slutar med "…"), och samma text mitt i diagrammet som väntar
+let strSnurrT = 0, strSnurrN = 0;
+const strStatus = (t, svgId) => { const e = $("strStatus"); clearInterval(strSnurrT); if (!e) return; t = t || "";
+  const pagar = /…\s*$/.test(t), snurr = "◐◓◑◒"; e.textContent = (pagar ? snurr[0] + " " : "") + t;
+  if (pagar) strSnurrT = setInterval(() => { e.textContent = snurr[++strSnurrN % 4] + " " + t; }, 300);
+  if (svgId && pagar) { const S = $(svgId); if (S) { S.textContent = ""; S.setAttribute("viewBox", "0 0 900 300");
+    S.appendChild(el("rect", { x: 0, y: 0, width: 900, height: 300, fill: "none", stroke: ledFarg("--grid") }));
+    S.appendChild(el("text", { x: 450, y: 150, "font-size": 15, "text-anchor": "middle", fill: ledFarg("--dim") }, t)); } } };
 const STR_VINK = { lag: [-0.5, 1, 0.05, "−0,5° till +1°"], smal: [-0.2, 0.5, 0.025, "−0,2° till +0,5°"], bred: [-1, 3, 0.1, "−1° till +3°"] };
 
 // ---------------- M-profil for en kolumn ----------------
@@ -68,10 +75,12 @@ async function strHamtaLinje() {
   const ab = await expAB(), kTop = LED.data.kTop, nk = EXP_NIV - kTop;
   let y0 = 1e9, y1 = -1, x0 = 1e9, x1 = -1; for (const q of LP.u) { y0 = Math.min(y0, q.iy); y1 = Math.max(y1, q.iy); x0 = Math.min(x0, q.ix); x1 = Math.max(x1, q.ix); }
   const ny = y1 - y0 + 1, nx = x1 - x0 + 1, n = ny * nx, yx = "[" + y0 + ":" + y1 + "][" + x0 + ":" + x1 + "]", t0 = performance.now();
-  strStatus("Hämtar profiler längs linjen (" + Math.round(LP.km) + " km, " + ny + "×" + nx + " rutor, " + nk + " nivåer, timme +" + t + ") …");
+  const txt = "Hämtar profiler längs linjen (" + Math.round(LP.km) + " km, " + ny + "×" + nx + " rutor, " + nk + " nivåer, timme +" + t + ")", klara = [0];
+  strStatus(txt + " – 0 av 5 delar …", "strSvg");
+  const del = pr => pr.then(v => { klara[0]++; strStatus(txt + " – " + klara[0] + " av 5 delar …", "strSvg"); return v; });
   try {
-    const [T, Q, PS, SST, WS] = await Promise.all([expVar("air_temperature_ml", "[" + t + "][" + kTop + ":" + (EXP_NIV - 1) + "]" + yx, nk * n), expVar("specific_humidity_ml", "[" + t + "][" + kTop + ":" + (EXP_NIV - 1) + "]" + yx, nk * n),
-      expVar("surface_air_pressure", "[" + t + "][0]" + yx, n), expVar("SFX_SST", "[" + t + "][0]" + yx, n).catch(() => null), expVar("wind_speed", "[" + t + "][0]" + yx, n).catch(() => null)]);
+    const [T, Q, PS, SST, WS] = await Promise.all([del(expVar("air_temperature_ml", "[" + t + "][" + kTop + ":" + (EXP_NIV - 1) + "]" + yx, nk * n)), del(expVar("specific_humidity_ml", "[" + t + "][" + kTop + ":" + (EXP_NIV - 1) + "]" + yx, nk * n)),
+      del(expVar("surface_air_pressure", "[" + t + "][0]" + yx, n)), del(expVar("SFX_SST", "[" + t + "][0]" + yx, n).catch(() => null)), del(expVar("wind_speed", "[" + t + "][0]" + yx, n).catch(() => null))]);
     const prof = [];
     for (const q of LP.u) { const c = (q.iy - y0) * nx + (q.ix - x0), ps = PS[c], Tk = [], Qk = [], Pk = [];
       for (let k = EXP_NIV - 1; k >= kTop; k--) { const j = (k - kTop) * n + c; Tk.push(T[j]); Qk.push(Math.max(0, Q[j])); Pk.push(ab.ap[k] + ab.b[k] * ps); }
@@ -142,7 +151,8 @@ async function strPE(U, km, h0, f, hTopp, avbryt) {
     re[0] = 0; im[0] = 0; re[N] = 0; im[N] = 0;
     for (let r = 0; r < nr; r++) { const z = (r + 0.5) / nr * hTopp, j = Math.min(N - 2, Math.floor(z / dz)), w = z / dz - j, a = Math.hypot(re[j] * (1 - w) + re[j + 1] * w, im[j] * (1 - w) + im[j + 1] * w);
       F[(s - 1) * nr + r] = 20 * Math.log10(a + 1e-30) + 10 * Math.log10(x) + 10 * Math.log10(lam); }
-    if (s % 25 === 0) { strStatus("Räknar PE " + Math.round(s / nsteg * 100) + " % (" + N + " punkter i höjdled, Δz " + ledKomma(dz, 2) + " m) …"); await new Promise(r => setTimeout(r, 0)); if (avbryt()) return null; }
+    if (s % 25 === 0) { strStatus("Räknar PE " + Math.round(s / nsteg * 100) + " % (" + N + " punkter i höjdled, Δz " + ledKomma(dz, 2) + " m) …", s === 25 ? "strPeSvg" : null);
+      if (s > 25) { const tx = $("strPeSvg").querySelector("text"); if (tx && !$("strPeSvg")._E) tx.textContent = "Räknar PE " + Math.round(s / nsteg * 100) + " % …"; } await new Promise(r => setTimeout(r, 0)); if (avbryt()) return null; }
   }
   return { F, nk: nsteg, nr, km, hTopp, dz, thMax: thMax * 180 / Math.PI, N, f };
 }
@@ -180,13 +190,14 @@ async function strRita() {
   for (const r of R) { let d = ""; for (const [x, z] of r.pts) d += (d ? "L" : "M") + xP(x).toFixed(1) + " " + yP(z).toFixed(1);
     const fang = r.pts.length > 3 && Math.max(...r.pts.slice(Math.floor(r.pts.length / 2)).map(p => p[1])) < hTopp * 0.8 && r.pts[r.pts.length - 1][0] >= km * 0.98;
     const t = (r.a - vink[0]) / (vink[1] - vink[0]); g.appendChild(el("path", { d, fill: "none", stroke: "hsl(" + Math.round(260 - 220 * t) + ",70%," + (fang ? 35 : 55) + "%)", "stroke-width": fang ? 1.3 : 0.8, opacity: 0.9 })); }
-  g.appendChild(el("circle", { cx: xP(0) + 2, cy: yP(STR.ant), r: 3.5, fill: "#111" }));
+  const ant = el("circle", { cx: xP(0) + 2, cy: yP(STR.ant), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));
+  S.appendChild(ant); S._ant = { ant, G, hTopp, yP };
   S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen"));
   // --- PE ---
   const P = $("strPeSvg"); $("strPeRam").hidden = !STR.pe; if (!STR.pe) { P.textContent = ""; return; }
   const nyck = [STR.lage, STR.lnyck, LED.t, M0F.dtg, STR.ant, STR.f, hTopp, km, LED.data.ry, LED.data.rx].join("|");
   if (STR.peNyck !== nyck || !STR.peRes) {
-    if (STR.peRaknar) { STR.peVantar = true; return; } STR.peRaknar = true; const egen = ++STR.peNr; const t0 = performance.now();
+    if (STR.peRaknar) { STR.peVantar = true; return; } STR.peRaknar = true; $("strPeSvg")._E = null; const egen = ++STR.peNr; const t0 = performance.now();
     try { const res = await strPE(U, km, STR.ant, STR.f, hTopp, () => egen !== STR.peNr); if (!res) return; STR.peRes = res; STR.peNyck = nyck;
       strStatus("PE klar på " + ((performance.now() - t0) / 1000).toFixed(1) + " s (" + res.N + " punkter i höjdled, Δz " + ledKomma(res.dz, 2) + " m, vinklar upp till " + ledKomma(res.thMax, 1) + "°)."); }
     finally { STR.peRaknar = false; if (STR.peVantar) { STR.peVantar = false; setTimeout(strRita, 0); } }
@@ -202,9 +213,17 @@ async function strRita() {
   const lg = $("strPeLeg"); if (lg) { lg.textContent = ""; for (const [v, t] of [[-35, "< −30"], [-25, "−30…−20"], [-15, "−20…−10"], [-5, "−10…−3"], [0, "±3 (som fritt rum)"], [4, "+3…+6"], [8, "+6…+10"], [12, "> +10 (fångat)"]]) {
     const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = strFFarg(v); sp.append(i, t + " dB"); lg.append(sp); } }
 }
+const STR_HOJDER = [200, 500, 1000, 2000, 3000, 5000];
+// 15/12: diagrammets höjd minst 20 % över antennen (antennen upp till 4500 m - datan går till ca 5 km)
+function strHojdFoljer() { if (STR.ant * 1.2 <= STR.hmax) return; STR.hmax = STR_HOJDER.find(h => h >= STR.ant * 1.2) || 5000; const s = $("strH"); if (s) s.value = String(STR.hmax); }
 // linjen pa kartan (lila streckad, antennen = fylld prick)
 function strKartLinje() {
-  const g = $("kStral"); if (!g) return; g.textContent = ""; if (!(STR_PA && STR.pa) || lage !== "led" || STR.lage !== "linje" || !STR.linje) return;
+  const g = $("kStral"); if (!g) return; g.textContent = ""; if (!(STR_PA && STR.pa) || lage !== "led") return;
+  // 15/12 (Jakob): efter första klicket syns startpunkten och en linje till muspekaren
+  if (STR.valj === 2 && STR.nyStart) { const a = rutaF(STR.nyStart[0], STR.nyStart[1]), svg = $("karta"), s = vb.w / Math.max(1, svg.clientWidth), ya = KY - 1 - a.fy;
+    if (STR.mus) for (const [f, w] of [["#fff", 5], ["#7c3aed", 2.5]]) g.appendChild(el("line", { x1: a.fx, y1: ya, x2: STR.mus.x, y2: STR.mus.y, stroke: f, "stroke-width": w, "stroke-dasharray": f === "#fff" ? null : "6 4", "vector-effect": "non-scaling-stroke", style: "pointer-events:none" }));
+    g.appendChild(el("circle", { cx: a.fx, cy: ya, r: 5 * s, fill: "#7c3aed", stroke: "#fff", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke", style: "pointer-events:none" })); return; }
+  if (STR.lage !== "linje" || !STR.linje) return;
   const a = rutaF(STR.linje[0], STR.linje[1]), b = rutaF(STR.linje[2], STR.linje[3]), svg = $("karta"), s = vb.w / Math.max(1, svg.clientWidth);
   const ya = KY - 1 - a.fy, yb = KY - 1 - b.fy;
   for (const [f, w] of [["#fff", 5], ["#7c3aed", 2.5]]) g.appendChild(el("line", { x1: a.fx, y1: ya, x2: b.fx, y2: yb, stroke: f, "stroke-width": w, "stroke-dasharray": f === "#fff" ? null : "6 4", "vector-effect": "non-scaling-stroke" }));
@@ -214,7 +233,7 @@ function strKartLinje() {
 // klick pa kartan nar man valjer linje - returnerar true om klicket togs
 function strKartKlick(lat, lon) {
   if (!(STR_PA && STR.pa) || !STR.valj) return false;
-  if (STR.valj === 1) { STR.nyStart = [lat, lon]; STR.valj = 2; strStatus("Klicka slutpunkten (högst 400 km bort)."); return true; }
+  if (STR.valj === 1) { STR.nyStart = [lat, lon]; STR.valj = 2; strStatus("Klicka slutpunkten (högst 400 km bort) – Esc avbryter."); strKartLinje(); return true; }
   STR.linje = [STR.nyStart[0], STR.nyStart[1], lat, lon]; STR.valj = 0; STR.ldata = null; STR.lnyck = ""; STR.lage = "linje"; $("strLage").value = "linje"; strSpara();
   $("strValj").setAttribute("aria-pressed", "false"); strRita(); return true;
 }
@@ -227,11 +246,19 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
     s.addEventListener("change", () => { STR[nyckel] = tal ? +s.value : s.value; strSpara(); strRita(); }); };
   sel("strVink", Object.entries(STR_VINK).map(([k, v]) => [k, v[3]]), "vink", false);
   sel("strKm", [[50, "50 km"], [100, "100 km"], [200, "200 km"], [300, "300 km"]], "km", true);
-  sel("strH", [[200, "200 m"], [500, "500 m"], [1000, "1000 m"], [2000, "2000 m"], [3000, "3000 m"]], "hmax", true);
+  sel("strH", STR_HOJDER.map(h => [h, h + " m"]), "hmax", true);
   sel("strLage", [["punkt", "Punktens profil (samma överallt)"], ["linje", "Längs en linje på kartan"]], "lage", false);
   sel("strF", STR_FREKV.map(([f, t]) => [f, t]), "f", true);
-  const an = $("strAnt"); an.value = STR.ant; an.addEventListener("change", () => { STR.ant = Math.max(1, Math.min(2000, +an.value || 20)); an.value = STR.ant; strSpara(); strRita(); });
+  const an = $("strAnt"); an.value = STR.ant; an.addEventListener("change", () => { STR.ant = Math.max(1, Math.min(4500, +an.value || 20)); an.value = STR.ant; strHojdFoljer(); strSpara(); strRita(); });
   const pe = $("strPe"); pe.checked = STR.pe; pe.addEventListener("change", () => { STR.pe = pe.checked; strSpara(); strRita(); });
-  $("strValj").addEventListener("click", () => { STR.valj = STR.valj ? 0 : 1; $("strValj").setAttribute("aria-pressed", String(!!STR.valj)); strStatus(STR.valj ? "Klicka startpunkten (antennen) på kartan." : ""); });
+  // 15/12: linje till muspekaren medan slutpunkten väljs, Esc avbryter; antennen dras i diagrammet
+  $("karta").addEventListener("mousemove", ev => { if (STR.valj !== 2 || lage !== "led") return; STR.mus = kartPunkt(ev); strKartLinje(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && STR.valj) { STR.valj = 0; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", "false"); strStatus("Avbrutet."); strKartLinje(); } });
+  const S_ = $("strSvg"); let drar = false;
+  const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); return Math.round(Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp))); };
+  S_.addEventListener("pointerdown", ev => { const A = S_._ant; if (!A || ev.target !== A.ant) return; drar = true; S_.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+  S_.addEventListener("pointermove", ev => { if (!drar) return; const z = zUr(ev); if (!isFinite(z)) return; const A = S_._ant; A.ant.setAttribute("cy", A.yP(Math.min(z, A.hTopp))); strStatus("Antenn " + z + " m – släpp för att räkna om"); });
+  S_.addEventListener("pointerup", ev => { if (!drar) return; drar = false; const z = zUr(ev); if (!isFinite(z)) return; STR.ant = z; $("strAnt").value = z; strHojdFoljer(); strSpara(); strRita(); });
+  $("strValj").addEventListener("click", () => { STR.valj = STR.valj ? 0 : 1; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", String(!!STR.valj)); strStatus(STR.valj ? "Klicka startpunkten (antennen) på kartan." : ""); });
   STR.peNr = 0;
 })();

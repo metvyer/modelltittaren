@@ -495,13 +495,14 @@ function obsFyllForkl() {
 // Byggs om automatiskt nar forklaringen under kartan andras (MutationObserver) eller fliken byts.
 function kartLegend() {
   const L = $("kartLegend"); if (!L) return;
-  const kalla = lage === "p" ? $("pForkl") : lage === "m0" ? $("m0Forkl") : (lage === "th" || lage === "taf") && typeof PF !== "undefined" && PF.v ? $("pfForkl") : null;   // 6/12: Profil-fältet
+  const kalla = lage === "led" ? $("ledKForkl") : lage === "p" ? $("pForkl") : lage === "m0" ? $("m0Forkl") : (lage === "th" || lage === "taf") && typeof PF !== "undefined" && PF.v ? $("pfForkl") : null;   // 6/12: Profil-fältet
   const rader = kalla ? [...kalla.children].filter(sp => sp.querySelector("i")) : [];
   // 21/11 kvall: isolinjerna (linjeprov i forklaringen) och m0:s "Linjer: ..." kommer med under fargerna
   const linjer = kalla ? [...kalla.children].filter(sp => sp.querySelector("svg") || (!sp.querySelector("i") && /^Linjer:/.test(sp.textContent))) : [];
   if (!rader.length && !linjer.length) { L.hidden = true; return; }
   let rub = "";
   if (lage === "p") { const pa = PPARAM[$("pParam").value]; rub = typeof komboM0Lage === "function" && komboM0Lage() ? (komboM0Lage().klasser ? "Nedisning MBR0" : "SMHI-nivå MBR0") : typeof visaLage === "function" && visaLage() === "sannolikhet" ? "Sannolikhet" : pa ? pa.namn.split(",")[0] : ""; }   // 10/12
+  else if (lage === "led") { const s_ = $("ledKarta"); rub = s_ && s_.selectedOptions[0] ? s_.selectedOptions[0].textContent : ""; }
   else if (lage === "th" || lage === "taf") { const pa = PPARAM[PF.v]; rub = pa ? pa.namn.split(",")[0].split(":")[0] + (PF.v === "bas" ? " (hft)" : "") : ""; }
   else if (typeof M0P !== "undefined" && M0P[M0F.v]) rub = M0P[M0F.v].namn;
   L.textContent = ""; const b = document.createElement("b"); b.textContent = rub; L.appendChild(b);
@@ -534,7 +535,7 @@ function kartLegend() {
 (function kartLegendInit() {
   let t = 0; const omrita = () => { clearTimeout(t); t = setTimeout(kartLegend, 30); };
   const mo = new MutationObserver(omrita);
-  for (const id of ["pForkl", "m0Forkl", "kartTid", "kartTidM0"]) { const e = $(id); if (e) mo.observe(e, { childList: true, subtree: true, characterData: true }); }
+  for (const id of ["pForkl", "m0Forkl", "kartTid", "kartTidM0", "ledKForkl"]) { const e = $(id); if (e) mo.observe(e, { childList: true, subtree: true, characterData: true }); }
   new MutationObserver(omrita).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   omrita();
 })();

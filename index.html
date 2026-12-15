@@ -1407,7 +1407,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <div class="pkontroller">
       <div class="falt"><label for="strLage">Underlag</label><select id="strLage" title="Punktens profil (luften antas lika hela vägen) eller profiler längs en linje du väljer på kartan (vald timme)"></select></div>
       <button class="sek liten" id="strValj" aria-pressed="false" title="Klicka sedan startpunkten (antennen) och slutpunkten på kartan (högst 400 km)">✏ Välj linje</button>
-      <div class="falt"><label for="strAnt">Antenn m</label><input type="number" id="strAnt" min="1" max="2000" step="1" style="width:5em" title="Antennens höjd över ytan (m)"></div>
+      <div class="falt"><label for="strAnt">Antenn m</label><input type="number" id="strAnt" min="1" max="4500" step="1" style="width:5em" title="Antennens höjd över ytan (m)"></div>
       <div class="falt"><label for="strVink">Vinklar</label><select id="strVink" title="Strålarnas utgångsvinklar (elevation)"></select></div>
       <div class="falt"><label for="strKm">Avstånd</label><select id="strKm" title="Hur långt strålarna följs (bara punktens profil; längs linjen = linjens längd)"></select></div>
       <div class="falt"><label for="strH">Höjd</label><select id="strH" title="Diagrammens höjd"></select></div>
@@ -4494,7 +4494,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261210-1830"></script><script src="radmod.js?v=20261211-0930"></script>
+<script src="obs.js?v=20261215-1035"></script><script src="radmod.js?v=20261211-0930"></script>
 <script src="glob.js?v=20261208-1215"></script>
 <script src="bris.js?v=20261214-1445"></script>
 
@@ -4516,7 +4516,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-0950"></script><script src="stral.js?v=20261215-0950"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-0950"></script><script src="stral.js?v=20261215-1035"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261214-1730"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
