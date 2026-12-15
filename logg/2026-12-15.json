@@ -863,5 +863,11 @@
   "period": "1518/1603",
   "utfardad": "151730Z",
   "korning": "20261215T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T18:04:48+00:00",
+  "tid": "151804Z",
+  "motivering": "Senaste METAR 1750Z: 28006KT 5000 OVC002 06/06, precis som grundläget (5000 m, OVC002, svag västlig vind). Uppströms är det oförändrat eller bättre (Kristianstad 10 km OVC006, Kalmar 10 km OVC003, vägstationerna nära fältet 3–13 km), regnet på radarn går söder om Blekinge och kustdimman (Hanö, Karlskrona) täcks av PROB40 från 23Z – inget kriterium passerat eller på väg att passeras de närmaste timmarna."
  }
 ]
