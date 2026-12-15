@@ -210,12 +210,30 @@ async function strRita() {
   cx.putImageData(img, 0, 0);
   P.insertBefore(el("image", { href: cv.toDataURL("image/png"), x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT, preserveAspectRatio: "none" }), P.firstChild.nextSibling);
   P._E = E; P._G = G;
+  // 15/12 (Jakob): antennen även i PE-diagrammet - samma värde som i strålgången, dras i vilket som helst av dem
+  const antP = el("circle", { cx: xP(0) + 2, cy: yP(STR.ant), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); antP.appendChild(el("title", {}, "Dra antennen upp eller ner"));
+  P.appendChild(antP); P._ant = { ant: antP, G, hTopp, yP };
   const lg = $("strPeLeg"); if (lg) { lg.textContent = ""; for (const [v, t] of [[-35, "< −30"], [-25, "−30…−20"], [-15, "−20…−10"], [-5, "−10…−3"], [0, "±3 (som fritt rum)"], [4, "+3…+6"], [8, "+6…+10"], [12, "> +10 (fångat)"]]) {
     const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = strFFarg(v); sp.append(i, t + " dB"); lg.append(sp); } }
 }
 const STR_HOJDER = [200, 500, 1000, 2000, 3000, 5000];
 // 15/12: diagrammets höjd minst 20 % över antennen (antennen upp till 4500 m - datan går till ca 5 km)
 function strHojdFoljer() { if (STR.ant * 1.2 <= STR.hmax) return; STR.hmax = STR_HOJDER.find(h => h >= STR.ant * 1.2) || 5000; const s = $("strH"); if (s) s.value = String(STR.hmax); }
+// 15/12 (Jakob): liten kopia av kartan vid strålgången medan man väljer linje (<use> på kartans lager - samma innehåll)
+// (kopior av lagren - <use> fick inte sidans stilar). Egen linje/prick ritas i minikartan.
+const STR_MINI_LAGER = ["kGeo", "kLedK", "kKust", "kLed"];   // havet = bakgrundsfärgen
+function strMini() {
+  const ram = $("strMiniRam"), S = $("strMini"); if (!ram || !S) return; ram.hidden = !(STR_PA && STR.pa && STR.valj && lage === "led"); if (ram.hidden) return;
+  if (!S._klar) { S.textContent = ""; for (const id of STR_MINI_LAGER) { const o = $(id); if (!o) continue; const k = o.cloneNode(true); k.removeAttribute("id"); k.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); S.appendChild(k); }
+    S.appendChild(el("g", { class: "strMiniLinje" })); S._klar = true; }
+  S.setAttribute("viewBox", vb.x + " " + vb.y + " " + vb.w + " " + vb.h); strMiniLinje();
+}
+function strMiniLinje() {
+  const S = $("strMini"), g = S && S.querySelector(".strMiniLinje"); if (!g) return; g.textContent = ""; if (STR.valj !== 2 || !STR.nyStart) return;
+  const a = rutaF(STR.nyStart[0], STR.nyStart[1]), ya = KY - 1 - a.fy, sk = vb.w / Math.max(1, S.clientWidth);
+  if (STR.mus) g.appendChild(el("line", { x1: a.fx, y1: ya, x2: STR.mus.x, y2: STR.mus.y, stroke: "#7c3aed", "stroke-width": 2.5, "stroke-dasharray": "6 4", "vector-effect": "non-scaling-stroke" }));
+  g.appendChild(el("circle", { cx: a.fx, cy: ya, r: 5 * sk, fill: "#7c3aed", stroke: "#fff", "stroke-width": 1.5, "vector-effect": "non-scaling-stroke" }));
+}
 // linjen pa kartan (lila streckad, antennen = fylld prick)
 function strKartLinje() {
   const g = $("kStral"); if (!g) return; g.textContent = ""; if (!(STR_PA && STR.pa) || lage !== "led") return;
@@ -235,7 +253,7 @@ function strKartKlick(lat, lon) {
   if (!(STR_PA && STR.pa) || !STR.valj) return false;
   if (STR.valj === 1) { STR.nyStart = [lat, lon]; STR.valj = 2; strStatus("Klicka slutpunkten (högst 400 km bort) – Esc avbryter."); strKartLinje(); return true; }
   STR.linje = [STR.nyStart[0], STR.nyStart[1], lat, lon]; STR.valj = 0; STR.ldata = null; STR.lnyck = ""; STR.lage = "linje"; $("strLage").value = "linje"; strSpara();
-  $("strValj").setAttribute("aria-pressed", "false"); strRita(); return true;
+  $("strValj").setAttribute("aria-pressed", "false"); strMini(); strRita(); return true;
 }
 let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKartLinje(); return; } clearTimeout(strTimer); strTimer = setTimeout(strRita, STR.lage === "linje" ? 700 : 250); };
 (function strInit() {
@@ -252,13 +270,18 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
   const an = $("strAnt"); an.value = STR.ant; an.addEventListener("change", () => { STR.ant = Math.max(1, Math.min(4500, +an.value || 20)); an.value = STR.ant; strHojdFoljer(); strSpara(); strRita(); });
   const pe = $("strPe"); pe.checked = STR.pe; pe.addEventListener("change", () => { STR.pe = pe.checked; strSpara(); strRita(); });
   // 15/12: linje till muspekaren medan slutpunkten väljs, Esc avbryter; antennen dras i diagrammet
-  $("karta").addEventListener("mousemove", ev => { if (STR.valj !== 2 || lage !== "led") return; STR.mus = kartPunkt(ev); strKartLinje(); });
-  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && STR.valj) { STR.valj = 0; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", "false"); strStatus("Avbrutet."); strKartLinje(); } });
-  const S_ = $("strSvg"); let drar = false;
-  const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); return Math.round(Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp))); };
-  S_.addEventListener("pointerdown", ev => { const A = S_._ant; if (!A || ev.target !== A.ant) return; drar = true; S_.setPointerCapture(ev.pointerId); ev.preventDefault(); });
-  S_.addEventListener("pointermove", ev => { if (!drar) return; const z = zUr(ev); if (!isFinite(z)) return; const A = S_._ant; A.ant.setAttribute("cy", A.yP(Math.min(z, A.hTopp))); strStatus("Antenn " + z + " m – släpp för att räkna om"); });
-  S_.addEventListener("pointerup", ev => { if (!drar) return; drar = false; const z = zUr(ev); if (!isFinite(z)) return; STR.ant = z; $("strAnt").value = z; strHojdFoljer(); strSpara(); strRita(); });
-  $("strValj").addEventListener("click", () => { STR.valj = STR.valj ? 0 : 1; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", String(!!STR.valj)); strStatus(STR.valj ? "Klicka startpunkten (antennen) på kartan." : ""); });
+  $("karta").addEventListener("mousemove", ev => { if (STR.valj !== 2 || lage !== "led") return; STR.mus = kartPunkt(ev); strKartLinje(); strMiniLinje(); });
+  document.addEventListener("keydown", ev => { if (ev.key === "Escape" && STR.valj) { STR.valj = 0; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", "false"); strStatus("Avbrutet."); strKartLinje(); strMini(); } });
+  for (const id of ["strSvg", "strPeSvg"]) { const S_ = $(id); let drar = false;
+    const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); return Math.round(Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp))); };
+    S_.addEventListener("pointerdown", ev => { const A = S_._ant; if (!A || ev.target !== A.ant) return; drar = true; S_.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+    S_.addEventListener("pointermove", ev => { if (!drar) return; const z = zUr(ev); if (!isFinite(z)) return;
+      for (const id2 of ["strSvg", "strPeSvg"]) { const A = $(id2)._ant; if (A) A.ant.setAttribute("cy", A.yP(Math.min(z, A.hTopp))); }   // båda prickarna följer med
+      strStatus("Antenn " + z + " m – släpp för att räkna om"); });
+    S_.addEventListener("pointerup", ev => { if (!drar) return; drar = false; const z = zUr(ev); if (!isFinite(z)) return; STR.ant = z; $("strAnt").value = z; strHojdFoljer(); strSpara(); strRita(); }); }
+  { const M_ = $("strMini"), pt = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(M_.getScreenCTM().inverse());
+    M_.addEventListener("mousemove", ev => { if (STR.valj !== 2) return; const p = pt(ev); STR.mus = { x: p.x, y: p.y }; strKartLinje(); strMiniLinje(); });
+    M_.addEventListener("click", ev => { if (!STR.valj) return; const p = pt(ev), ll = franRuta(p.x, KY - 1 - p.y); strKartKlick(ll.lat, ll.lon); strMini(); }); }
+  $("strValj").addEventListener("click", () => { STR.valj = STR.valj ? 0 : 1; STR.nyStart = null; STR.mus = null; $("strMini")._klar = false; setTimeout(strMini, 0); $("strValj").setAttribute("aria-pressed", String(!!STR.valj)); strStatus(STR.valj ? "Klicka startpunkten (antennen) på kartan." : ""); });
   STR.peNr = 0;
 })();
