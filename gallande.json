@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T09:34:29+00:00",
- "tid": "150934Z",
- "motivering": "Kallinge rapporterade 0920Z måttligt duggregn (3000 DZ OVC003) där förslaget bara hade lätt; sikt och molnbas följer däremot den pågående försämringen 09–11Z som väntat. Radarn visar ett nederbördsstråk med måttlig intensitet över västra Blekinge på väg norrut med mer bakom över nordöstra Skåne, och ensemblen har nederbördsmaximum först 11–12Z, så måttligt duggregn håller i sig fram mot övergången till dimma. Resten av förslaget står kvar: modellens sikt stämmer nu bra mot observationen (median 2700 m mot 3000 m), uppströms ligger taket på 200 ft i Kristianstadstrakten, Ljungbyhed och på Bornholm, och ensemblen ger fortsatt nära 100 % för sikt under 800 m 14–16Z när vinden mojnar. Största osäkerheten är en tillfällig lättning bakom nederbörden, som i Kristianstad där sikten gått upp till 9 km.",
- "taf": "TAF AMD ESDF 150933Z 1509/1518 18009KT 3000 DZ OVC003 BECMG 1509/1511 2000 DZ BR OVC002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
- "period": "1509/1518",
- "utfardad": "150933Z",
- "korning": "20261215T06Z"
+ "typ": "TAF",
+ "t": "2026-12-15T11:34:44+00:00",
+ "tid": "151134Z",
+ "motivering": "Ensemblen (MEPS 09Z) ger tät dimma redan från 12Z med mediansikt 100–200 m och nära 100 % sannolikhet för sikt under 800 m 13–16Z, därefter sjunkande till omkring 50 % mot 20–21Z när några medlemmar lyfter basen mot 800–1000 ft i svag västlig vind. Just nu ligger modellen dock klart för lågt: Kallinge hade 1120Z 4000 m i måttligt regn med OVC004 där ensemblens median var drygt 300 m, och vägstationerna runt fältet visar 1500–2500 m. Radarn visar att den kraftigaste delen av regnstråket redan dragit förbi österut mot Kalmarsund, men ett bredare område med lättare till måttligt regn över Hanöbukten ger regn någon timme till. Bakom regnet har Kristianstad lättat till 8 km med tak på 800 ft, medan Ronneflygets grannar Sturup och Bornholm ligger kvar på 200 ft och 2–4 km och Hanö rapporterar sikt kring 300 m. Jag har därför hållit sikten kring 3000 m med tillfälligt 1500 m i regnet, låtit sikten gå ner till 1500 m i dis med tak 200 ft när regnet upphör och vinden mojnar i skymningen, och lagt dimman som tillfällig med 300 m och vertikalsikt 100 ft i stället för som huvudläge. Största osäkerheten är om det blir bestående tät dimma som ensemblen vill, eller tvärtom en lättning som i Kristianstad med sikt över 5 km och tak över 500 ft.",
+ "taf": "TAF ESDF 151130Z 1512/1521 20008KT 3000 RA BR OVC003 TEMPO 1512/1514 1500 RA BR OVC002 BECMG 1514/1516 1500 BR OVC002 TEMPO 1514/1521 0300 FG VV001",
+ "period": "1512/1521",
+ "utfardad": "151130Z",
+ "korning": "20261215T09Z"
 }

@@ -386,5 +386,15 @@
   "t": "2026-12-15T11:04:11+00:00",
   "tid": "151104Z",
   "motivering": "Kallinge 1050Z: 21010KT 2000 RA BR OVC002, alltså precis det läge förslaget ger efter försämringen 09–11Z (2000 m, tak 200 ft, måttlig nederbörd); de lätta intensiteterna 0950Z och 1020Z var tillfälliga och det är åter måttligt regn med mer på radarn söderifrån. Nästa steg mot dimma 11–13Z ligger redan i förslaget och stöds av ensemblen och av Hanö med 300 m, medan lättningen i Kristianstad bakom regnet är den osäkerhet som får följas vid nästa koll."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-15T11:34:44+00:00",
+  "tid": "151134Z",
+  "motivering": "Ensemblen (MEPS 09Z) ger tät dimma redan från 12Z med mediansikt 100–200 m och nära 100 % sannolikhet för sikt under 800 m 13–16Z, därefter sjunkande till omkring 50 % mot 20–21Z när några medlemmar lyfter basen mot 800–1000 ft i svag västlig vind. Just nu ligger modellen dock klart för lågt: Kallinge hade 1120Z 4000 m i måttligt regn med OVC004 där ensemblens median var drygt 300 m, och vägstationerna runt fältet visar 1500–2500 m. Radarn visar att den kraftigaste delen av regnstråket redan dragit förbi österut mot Kalmarsund, men ett bredare område med lättare till måttligt regn över Hanöbukten ger regn någon timme till. Bakom regnet har Kristianstad lättat till 8 km med tak på 800 ft, medan Ronneflygets grannar Sturup och Bornholm ligger kvar på 200 ft och 2–4 km och Hanö rapporterar sikt kring 300 m. Jag har därför hållit sikten kring 3000 m med tillfälligt 1500 m i regnet, låtit sikten gå ner till 1500 m i dis med tak 200 ft när regnet upphör och vinden mojnar i skymningen, och lagt dimman som tillfällig med 300 m och vertikalsikt 100 ft i stället för som huvudläge. Största osäkerheten är om det blir bestående tät dimma som ensemblen vill, eller tvärtom en lättning som i Kristianstad med sikt över 5 km och tak över 500 ft.",
+  "taf": "TAF ESDF 151130Z 1512/1521 20008KT 3000 RA BR OVC003 TEMPO 1512/1514 1500 RA BR OVC002 BECMG 1514/1516 1500 BR OVC002 TEMPO 1514/1521 0300 FG VV001",
+  "period": "1512/1521",
+  "utfardad": "151130Z",
+  "korning": "20261215T09Z"
  }
 ]
