@@ -1420,8 +1420,8 @@ body.rosKarta #karta { cursor: crosshair; }
       <button class="sek liten" id="strValj" aria-pressed="false" title="Klicka sedan startpunkten (antennen) och slutpunkten på kartan (högst 400 km)">✏ Välj linje</button>
       <div class="falt"><label for="strAnt">Antenn m</label><input type="number" id="strAnt" min="1" max="4500" step="1" style="width:5em" title="Antennens höjd över ytan (m)"></div>
       <div class="falt"><label for="strVink">Vinklar</label><select id="strVink" title="Snabbval för strålarnas utgångsvinklar (elevation) - eller skriv egna"></select></div>
-      <div class="falt"><label for="strV0">Lägsta °</label><input type="number" id="strV0" min="-5" max="10" step="0.05" style="width:5em" title="Lägsta utgångsvinkel (grader, −5 till +10)"></div>
-      <div class="falt"><label for="strV1">Högsta °</label><input type="number" id="strV1" min="-5" max="10" step="0.05" style="width:5em" title="Högsta utgångsvinkel (grader) - ca 30 strålar jämnt fördelade"></div>
+      <div class="falt"><label for="strV0">Lägsta °</label><input type="number" id="strV0" min="-89" max="89" step="0.05" style="width:5em" title="Lägsta utgångsvinkel (grader, −89 till +89 – ledskikt fångar bara de flackaste, under ca 0,5°)"></div>
+      <div class="falt"><label for="strV1">Högsta °</label><input type="number" id="strV1" min="-89" max="89" step="0.05" style="width:5em" title="Högsta utgångsvinkel (grader) - ca 30 strålar jämnt fördelade"></div>
       <div class="falt"><label for="strKm">Avstånd</label><select id="strKm" title="Hur långt strålarna följs (bara punktens profil; längs linjen = linjens längd)"></select></div>
       <div class="falt"><label for="strH">Höjd</label><select id="strH" title="Diagrammens höjd"></select></div>
       <label class="falt" title="Räkna utbredningsfaktorn med parabolisk ekvation (split-step) för vald frekvens – tar någon sekund"><input type="checkbox" id="strPe"> PE</label>

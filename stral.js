@@ -108,10 +108,11 @@ function strMvid(U, x) { if (U.r.length === 1) return [U.g[0], U.g[0], 0]; let i
 function strStralar(U, km, h0, vink) {
   const dx = 100, nsteg = Math.round(km * 1000 / dx), [a0, a1, st] = vink, ut = [], zMax = U.nz - 2;
   const dMdz = (G, z) => { const i = Math.max(0, Math.min(zMax - 1, Math.floor(z))); return G[i + 1] - G[i]; };
+  // 15/12: tan/cos i stegen så att även branta vinklar (utbildning, upp till ±89°) blir rätt
   for (let a = a0; a <= a1 + 1e-9; a += st) {
     let z = h0, th = a * Math.PI / 180; const pts = [[0, z]];
     for (let s = 1; s <= nsteg; s++) { const x = s * dx / 1000, [G1, G2, f] = strMvid(U, x), g = (1 - f) * dMdz(G1, z) + f * dMdz(G2, z);
-      th += 1e-6 * g * dx; z += th * dx; if (z < 0) { z = -z; th = -th; } if (z > zMax) { pts.push([x, z]); break; } if (s % 5 === 0) pts.push([x, z]); }
+      th += 1e-6 * g * dx * Math.cos(th); z += Math.tan(th) * dx; if (z < 0) { z = -z; th = -th; } if (z > zMax) { pts.push([x, z]); break; } if (s % 5 === 0) pts.push([x, z]); }
     ut.push({ a, pts });
   }
   return ut;
@@ -265,7 +266,7 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
     s.addEventListener("change", () => { STR[nyckel] = tal ? +s.value : s.value; strSpara(); strRita(); }); };
   sel("strVink", [["egen", "Egna"], ...Object.entries(STR_VINK).map(([k, v]) => [k, v[3]])], "vink", false);
   const v0 = $("strV0"), v1 = $("strV1"); v0.value = STR.v0; v1.value = STR.v1;
-  const vinkNy = () => { let a = +v0.value, b = +v1.value; if (!isFinite(a) || !isFinite(b)) return; a = Math.max(-5, Math.min(10, a)); b = Math.max(-5, Math.min(10, b)); if (b <= a) b = a + 0.1;
+  const vinkNy = () => { let a = +v0.value, b = +v1.value; if (!isFinite(a) || !isFinite(b)) return; a = Math.max(-89, Math.min(89, a)); b = Math.max(-89, Math.min(89, b)); if (b <= a) b = a + 0.1;
     STR.v0 = a; STR.v1 = b; v0.value = a; v1.value = +b.toFixed(3); STR.vink = "egen"; $("strVink").value = "egen"; strSpara(); strRita(); };
   v0.addEventListener("change", vinkNy); v1.addEventListener("change", vinkNy);
   $("strVink").addEventListener("change", () => { const p_ = STR_VINK[$("strVink").value]; if (!p_) return; STR.v0 = p_[0]; STR.v1 = p_[1]; v0.value = p_[0]; v1.value = p_[1]; strSpara(); strRita(); });
