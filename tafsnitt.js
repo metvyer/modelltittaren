@@ -743,7 +743,8 @@ function tsRita() {
       if (ok) runs[runs.length - 1].push(tsX(t)); else if (runs[runs.length - 1].length) runs.push([]); }
     for (const r of runs.filter(r => r.length)) { const g = tsObj(obj, "fzvarn", "Modellen: varmt skikt över minusgrader vid marken - underkylt regn möjligt, TAF:en har inget FZ");
       tsText(g, (r[0] + r[r.length - 1]) / 2, TS_Y1 - 68, "FZRA?", { f: "#6b7280", fs: 12, w: 700, halo: 3 }); } }
-  for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"], g.tso[data-typ="byte"]')]) obj.append(g);   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"], g.tso[data-typ="byte"]')]) obj.append(g);
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="dimmoln"]')].reverse()) obj.insertBefore(g, obj.firstChild);   /* 15/12 (Jakob): dimmolnet bakom alla andra moln */   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
   // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
   // 15/12: PROB-procenten mitt i perioden om det är fritt, annars närmaste lediga läge åt sidan (inom perioden)
