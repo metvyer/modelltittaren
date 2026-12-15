@@ -76,5 +76,15 @@
   "t": "2026-12-15T05:04:26+00:00",
   "tid": "150504Z",
   "motivering": "Senaste METAR 0450Z: 11004KT 9999 -SN BKN013 M03/M05 – taket har passerat 1500 ft, men det ligger inom den pågående BECMG 1504/1506 mot BKN006, och Kristianstad uppströms (OVC005 kl 0450Z, sikt 9999) följer samma förlopp en dryg timme före. Den lätta snön är inget ändringskriterium, och den underkylda nederbörden vid Växjö och Halmstad ligger inte uppströms i den sydliga strömningen (Kristianstad utan nederbörd), så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-15T05:34:46+00:00",
+  "tid": "150534Z",
+  "motivering": "MEPS 03Z sänker stratusen stadigt: medianbas ca 770 ft kl 06Z, 550 ft kl 08Z, 200 ft kl 10Z och under 100 ft från 11Z, med sikt kring 1200 m kl 10Z, under 500 m kl 11Z och 100–250 m i dimma från 12–13Z när mildluften (+3/+3) glider in över snötäcket. Mot observationerna ligger modellen något efter med basen: Kallinge har BKN011 kl 0520Z och Kristianstad uppströms har gått från OVC014 kl 0250Z till OVC004 kl 0520Z, och Kallinge har hittills följt Kristianstad med ungefär två timmars fördröjning. Därför börjar förslaget på BKN008 och går till BKN004 redan till 08Z, snabbare än ensemblens median. Sikten har jag däremot hållit bättre än modellen i början, 5000 m som nedre gräns till 09Z, eftersom Kristianstad och Rønne fortfarande har 9999 under 400–500 ft; försämringen till 1200 m OVC002 läggs 09–11Z i takt med att daggpunkten når noll och duggregn väntas (Sturup 1700 m i -RA BR, Kastrup 3000 m). Så länge temperaturen är under noll finns risk för lätt underkylt duggregn ur den sjunkande stratusen (Ängelholm rapporterade -FZRA kl 0420Z), därav PROB30 TEMPO till 09Z; radarn visar bara svaga spridda ekon vid Blekingekusten. Största osäkerheten är hur tät dimman blir efter 11Z: ensemblen är nästan enig om under 350 m, men faller det regn eller duggregn kl 11–13Z kan sikten hålla sig kring 800–1500 m längre än förslaget säger.",
+  "taf": "TAF ESDF 150530Z 1506/1515 14005KT 9999 BKN008 BECMG 1506/1508 5000 BR BKN004 PROB30 TEMPO 1506/1509 -FZDZ BECMG 1509/1511 1200 BR OVC002 BECMG 1511/1513 0300 FG VV001",
+  "period": "1506/1515",
+  "utfardad": "150530Z",
+  "korning": "20261215T03Z"
  }
 ]
