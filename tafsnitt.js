@@ -778,7 +778,7 @@ function tsRita() {
       if (!isFinite(topp)) topp = d.vv !== undefined ? Math.max(d.vv * 1.5, 150) : 250;
       // 15/12 (Jakob: dimman sticker upp över stratusen): toppen under lägsta BKN/OVC-basen som gäller under perioden
       { let tak = Infinity; for (const q of [...seg, ...extra]) if (q.fran < s.till && q.till > s.fran) for (const m of q.d.moln || []) if ((m.n === "BKN" || m.n === "OVC") && m.h > 0) tak = Math.min(tak, m.h);
-        for (const m of d.moln || []) if (m.h > 0) tak = Math.min(tak, m.h); if (isFinite(tak)) topp = Math.min(topp, Math.max(80, tak * 0.85)); }
+        for (const m of d.moln || []) if (m.h > 0) tak = Math.min(tak, m.h); if (isFinite(tak)) topp = Math.max(80, tak * 1.4); }   /* 15/12 (Jakob): dimman går in i stratusen och försvinner bakom den (ritas bakom) - toppen strax ovanför basen, inte modellens topp högt upp */
       const gd = tsObj(obj, "dimmoln", titel + ": dimma från marken (topp " + Math.round(topp / 10) * 10 + " ft" + (TS.modell && TS.mOK ? ", ur modellen när den har dimskikt" : "") + ")");
       gd.append(tsEl("path", { d: tsPuff(x0 + 2, x1 - 2, TS_Y1, Math.min(TS_Y1 - 14, tsY(topp)), tsSlump(nr++ * 31 + 7), false), fill: "#eef1f4", "clip-path": "url(#tsYtaKlipp)", "fill-opacity": tempo ? 0.7 : 0.9, stroke: tempo ? farg : "#555", "stroke-width": tempo ? 1.3 : 1 })); }
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
