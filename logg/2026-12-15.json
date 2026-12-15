@@ -1051,5 +1051,15 @@
   "t": "2026-12-15T23:04:27+00:00",
   "tid": "152304Z",
   "motivering": "Senaste METAR 2250Z ger 24005KT, 2000 m i fuktdis och OVC002 – en tillfällig försämring som ryms i förslagets TEMPO 1500 -DZ BR OVC002, medan vägstationerna närmast fältet har kvar 6–7 km och Kristianstad har lyft till 500 ft. Dimrisken efter midnatt finns redan med som PROB40 och regnområdet över Bornholm går söder om Blekinge, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-15T23:34:25+00:00",
+  "tid": "152334Z",
+  "motivering": "Ensemblen (MEPS 21Z) ger tät dimma hela natten: sikt 100–200 m och bas under 200 ft i över 90 % av medlemmarna från 01Z, med en viss lättnad först efter 08Z. Den har tidigare under kvällen varit för tidig och för tät, men nu har utvecklingen kommit i gång på riktigt: sikten på fältet har fallit från 8 km till 750 m på en timme med OVC001, Hanö har 150 m, vägstationerna intill ligger på 400–1400 m och dimma med 100–400 m rapporteras i Skåne och på Bornholm. Grundläget sätts därför till dimma med 500 m och vertikalsikt 100 ft, lite försiktigare än ensemblens 150 m eftersom svag sydvästvind på 5 knop och 6 graders luft från havet ofta ger något bättre sikt än modellen, och de tätaste stunderna läggs i en TEMPO med 200 m. Mot morgonen kommer lätt regn in söderifrån i ungefär hälften av medlemmarna samtidigt som vinden ökar något, vilket kan lyfta sikten till omkring 1500 m och basen till 200 ft – det får 30 %. Vinden är svag hela perioden och kräver ingen grupp. Största osäkerheten är hur tät dimman blir på fältet, alltså om sikten stannar kring 500–700 m eller går ner mot 200 m mer varaktigt.",
+  "taf": "TAF ESDF 152330Z 1600/1609 24005KT 0500 FG VV001 TEMPO 1600/1609 0200 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
+  "period": "1600/1609",
+  "utfardad": "152330Z",
+  "korning": "20261215T21Z"
  }
 ]

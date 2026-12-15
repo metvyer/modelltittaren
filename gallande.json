@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T22:34:36+00:00",
- "tid": "152234Z",
- "motivering": "Molnbasen har åter sjunkit till 400 ft med helt täckt himmel i de två senaste observationerna, alltså under förslagets BKN005 och under 500 ft-gränsen mer varaktigt än en TEMPO ska bära. Trenden omkring pekar nedåt: Kristianstad har gått från 500 till 300 ft, Jönköping och Skövde har tappat till 300 respektive 200 ft under senaste timmen och Hanö ligger i tät dimma. Grundläget sänks därför till 300 ft medan sikten på 8 km och vägstationernas 6–8 km närmast fältet gör att 5000 m står kvar. Duggregn med 1500 m och 200 ft samt 40 % risk för dimma efter midnatt behålls; ensemblen (MEPS 18Z) är fortsatt för tidig och för tät med dimman men stöder den låga basen.",
- "taf": "TAF AMD ESDF 152233Z 1522/1606 25005KT 5000 BR OVC003 TEMPO 1522/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
- "period": "1522/1606",
- "utfardad": "152233Z",
- "korning": "20261215T18Z"
+ "typ": "TAF",
+ "t": "2026-12-15T23:34:25+00:00",
+ "tid": "152334Z",
+ "motivering": "Ensemblen (MEPS 21Z) ger tät dimma hela natten: sikt 100–200 m och bas under 200 ft i över 90 % av medlemmarna från 01Z, med en viss lättnad först efter 08Z. Den har tidigare under kvällen varit för tidig och för tät, men nu har utvecklingen kommit i gång på riktigt: sikten på fältet har fallit från 8 km till 750 m på en timme med OVC001, Hanö har 150 m, vägstationerna intill ligger på 400–1400 m och dimma med 100–400 m rapporteras i Skåne och på Bornholm. Grundläget sätts därför till dimma med 500 m och vertikalsikt 100 ft, lite försiktigare än ensemblens 150 m eftersom svag sydvästvind på 5 knop och 6 graders luft från havet ofta ger något bättre sikt än modellen, och de tätaste stunderna läggs i en TEMPO med 200 m. Mot morgonen kommer lätt regn in söderifrån i ungefär hälften av medlemmarna samtidigt som vinden ökar något, vilket kan lyfta sikten till omkring 1500 m och basen till 200 ft – det får 30 %. Vinden är svag hela perioden och kräver ingen grupp. Största osäkerheten är hur tät dimman blir på fältet, alltså om sikten stannar kring 500–700 m eller går ner mot 200 m mer varaktigt.",
+ "taf": "TAF ESDF 152330Z 1600/1609 24005KT 0500 FG VV001 TEMPO 1600/1609 0200 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
+ "period": "1600/1609",
+ "utfardad": "152330Z",
+ "korning": "20261215T21Z"
 }
