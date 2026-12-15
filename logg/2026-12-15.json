@@ -734,5 +734,11 @@
   "period": "1516/1524",
   "utfardad": "151633Z",
   "korning": "20261215T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T17:04:16+00:00",
+  "tid": "151704Z",
+  "motivering": "Senaste METAR 1650Z: 27004KT 4000 BR OVC002, 5/5 grader – inom grundläget 3000 m och tak 200 ft. Den fortsatta förbättringen västerifrån (Kristianstad 9999 OVC006, vägstationerna närmast väster om fältet 9–17 km) täcks av TEMPO 5000 BKN005, och dimman vid Karlskrona och Hanö av PROB30-gruppen senare i kväll, så förslaget står sig."
  }
 ]
