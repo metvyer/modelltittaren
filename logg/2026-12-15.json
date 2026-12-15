@@ -374,5 +374,11 @@
   "t": "2026-12-15T10:04:09+00:00",
   "tid": "151004Z",
   "motivering": "Kallinge 0950Z: 18009KT 3000 -RASN BR OVC002 – sikt och molnbas följer den pågående försämringen 09–11Z (2000 m, OVC002) och vinden stämmer. Nederbörden har tillfälligt gått ner till lätt, men radarn visar fortsatt stråk med måttlig intensitet över Blekinge och ensemblen har nederbördsmaximum 11–12Z, så en ändring för intensiteten vore förhastad en halvtimme efter den förra; förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T10:34:20+00:00",
+  "tid": "151034Z",
+  "motivering": "Kallinge 1020Z: 19011KT 2000 -RA BR OVC003 – sikt och molnbas följer den pågående försämringen 09–11Z precis som förslaget anger, och Hanö har redan 300 m i dimma uppströms inför övergången 11–13Z. Enda avvikelsen är att nederbörden de två senaste observationerna varit lätt i stället för måttlig, men radarn har fortfarande måttliga ekon över Blekinge, ensemblen har nederbördsmaximum 11–12Z och gruppen löper ändå ut i nästa BECMG från 11Z, så en ändring nu vore onödig."
  }
 ]
