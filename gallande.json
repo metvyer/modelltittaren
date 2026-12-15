@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T01:34:41+00:00",
- "tid": "150134Z",
- "motivering": "Snöområdet som väntades in 01–03Z har i stället glidit sydost ut över Hanöbukten mot Bornholm: radarn 0110Z har nordkanten vid Åhus och inga ekon över Blekinge, Kristianstad slutade snöa 0120Z (6000 m, BKN018) och Kallinge har fortfarande 9999 med lägsta tak på 17000 ft, torrt på alla vägstationer. Utan ändring skulle förslagets 3000 m och BKN010 från 03Z ligga fel mot både 5000 m- och 1500 ft-gränsen, så grundläget blir CAVOK med bara en PROB30 för lätt snö och tak kring 1500 ft från områdets kant. De låga molnen kommer senare, i takt med ensemblen (bas under 1000 ft 32 % kl 06Z, 62 % kl 07Z, 90 % kl 08Z, median ca 370 ft och 2200 m kl 09Z) och stöds av OVC004 på Sturup och BKN005 på Kastrup, därför BECMG till BKN005 05–07Z och vidare till 1500 m och BKN003 07–09Z. Osäkrast är tidpunkten för stratusen i den svaga sydliga vinden, och det finns en liten risk för underkylt duggregn när den kommer in vid minusgrader.",
- "taf": "TAF AMD ESDF 150133Z 1501/1509 VRB02KT CAVOK PROB30 TEMPO 1501/1505 4000 -SN BKN015 BECMG 1505/1507 3000 BR BKN005 BECMG 1507/1509 1500 BR BKN003",
- "period": "1501/1509",
- "utfardad": "150133Z",
- "korning": "20261214T21Z"
+ "typ": "TAF",
+ "t": "2026-12-15T02:34:34+00:00",
+ "tid": "150234Z",
+ "motivering": "MEPS 00Z håller Kallinge fritt från låga moln fram till ca 05Z och för sedan in stratus söderifrån: bas under 1000 ft 33 % kl 05Z, 59 % kl 07Z och 83 % kl 08Z, median ca 370 ft kl 09Z och under 200 ft i 90 % av medlemmarna kl 11Z, med sikt under 800 m i 45 % kl 11Z och 93 % kl 12Z. Nuläget stämmer med körningen: 0220Z vindstilla, 9999 och lägsta tak 13000 ft vid -4 grader, torrt på alla vägstationer, och snöområdet ligger enligt radarn 0210Z sydost om Bornholm utan ekon över Blekinge, så PROB-gruppen för snö är struken. Stratusen finns redan nära: Hanö har bas ca 700 ft med sydlig vind 4 m/s, Rönne OVC007, Sturup OVC003 och Kastrup BKN005, vilket med den svaga sydliga strömningen ger ankomst 05–07Z, därför BECMG till BKN006 då med sikten satt till 5000 m som nedre gräns. Därefter följer jag ensemblen ned till 1200 m och OVC002 08–10Z och vidare till dimma 0400 m VV001 10–12Z när mildluften (+2 till +3 grader, mättad) glider upp över den kalla snötäckta marken; flygplatsens höjd över kusten talar för att den låga stratusen där blir dimma här. Största osäkerheten är hur tät dimman blir och när – uppströms i Skåne och Danmark är sikten ännu mest flera kilometer under 200–500 ft – samt en liten risk för underkylt duggregn i stratusens framkant medan det är minusgrader (ensemblen ger under 10 %). Satellitbilderna gick inte att läsa denna gång, bedömningen bygger på observationer, radar och ensemble.",
+ "taf": "TAF ESDF 150230Z 1503/1512 VRB02KT CAVOK BECMG 1505/1507 5000 BR BKN006 BECMG 1508/1510 1200 BR OVC002 BECMG 1510/1512 0400 FG VV001",
+ "period": "1503/1512",
+ "utfardad": "150230Z",
+ "korning": "20261215T00Z"
 }
