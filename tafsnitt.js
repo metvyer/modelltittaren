@@ -187,7 +187,7 @@ function tsObj(par, typ, titel) { const g = tsEl("g", { class: "tso", "data-typ"
 function tsProf(i) {
   // 15/12 (Jakob: "+3,9 i Kallinge som inte finns"): cachen måste gälla platsen också - annars återanvändes förra flygplatsens profiler (samma körning)
   const D = tsObsDelta(), nyck = M.dtg + "|" + M.iy + ":" + M.ix + "|" + (M.tid ? M.tid[0] : "") + "|" + (D ? D.d.toFixed(2) + "@" + D.t : "");
-  TS._pc = TS._pc && TS._pc.nyck === nyck ? TS._pc : { nyck }; if (i in TS._pc) return TS._pc[i];
+  TS._pc = TS._pc && TS._pc.nyck === nyck ? TS._pc : { nyck }; if (i in TS._pc && !TS._lanar) return TS._pc[i];
   let ut = null;
   if (M.ytaOK && M.ytaOK[i] && M.tqHar[i * NIV + NIV - 1]) { let k0 = NIV - 1; while (k0 > 0 && M.tqHar[i * NIV + k0 - 1]) k0--;
     const z = hojder(i, k0); if (z) { const zf = [0], T = [M.yta[1][i] - 273.15];
@@ -197,6 +197,10 @@ function tsProf(i) {
       if (D) { const tt = M.tid[i] * 1000, wt = tt <= D.t ? 1 : Math.max(0, 1 - (tt - D.t) / (3 * 3600e3));
         if (wt > 0) for (let k = 0; k < zf.length; k++) { const wz = Math.max(0, 1 - zf[k] / 1500); if (wz > 0) T[k] += D.d * wt * wz; } }
       if (zf.length > 3) ut = { z: zf, T }; } }
+  // 15/12 (Jakob, ESDF: 0°-linjen började 15Z): förhämtningen har temperatur i höjden först från +3 h - de första
+  // timmarna av körningen lånar närmaste senare timme med profil (högst 3 h), så linjerna börjar vid TAF:ens start
+  if (TS._lanar) return ut;   /* bara egen profil när någon lånar - och cacha inte */
+  if (!ut) for (let j = i + 1; j <= i + 3 && j < M.nt; j++) { TS._lanar = true; let P = null; try { P = j in TS._pc && TS._pc[j] && !TS._pc[j].lanad ? TS._pc[j] : tsProf(j); } finally { TS._lanar = false; } if (P) { ut = { z: P.z, T: P.T, lanad: j - i }; break; } }
   return (TS._pc[i] = ut);
 }
 // skillnad METAR - modellens 2 m-temperatur vid obs-tiden (null = ingen justering)
