@@ -207,116 +207,46 @@
    "motivering": "Oulu–Pudasjärvi–Kuusamo: luckan mellan Lappland och inre Finland ligger under samma låga molnfält (rgb_fog sammanhängande ljust gulgrönt), 03:50Z EFOU BKN008, EFKS OVC005, EFKI OVC007; ensemblen 0–40 %"
   }
  ],
- "2026-12-15T06Z": [
+ "2026-12-15T10Z": [
   {
-   "fran": "2026-12-15T06Z",
-   "till": "2026-12-15T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.2,
-     23.1
-    ],
-    [
-     61.75,
-     22.9
-    ],
-    [
-     62.15,
-     23.7
-    ],
-    [
-     62.2,
-     25.2
-    ],
-    [
-     61.6,
-     25.6
-    ],
-    [
-     61.1,
-     24.6
-    ]
-   ],
-   "motivering": "Tampere–Halli: stratus under dagergränsen 400 ft ligger kvar i svag vind, ensemblen 0–35 % men stiger mot 12Z – 05:50Z EFTP OVC003 (även 05:20Z), EFHA 4200 BR OVC002 FZDZ. Jyväskylä (BKN006) och Helsingfors (BKN012) utanför; rgb_fog söder om ca 62°N trasig i bildmosaiken och användes inte"
-  }
- ],
- "2026-12-15T08Z": [
-  {
-   "fran": "2026-12-15T08Z",
-   "till": "2026-12-15T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     57.95,
-     13.1
-    ],
-    [
-     57.95,
-     14.4
-    ],
-    [
-     57.6,
-     14.9
-    ],
-    [
-     57.1,
-     15.2
-    ],
-    [
-     56.7,
-     15.0
-    ],
-    [
-     56.65,
-     13.9
-    ],
-    [
-     56.9,
-     13.3
-    ],
-    [
-     57.5,
-     13.0
-    ]
-   ],
-   "motivering": "Sydsvenska höglandet (Jönköping–Växjö–Ljungby): molntaket sjunker i fuktig sydlig vind och ensemblen har 60–100 % per timme från 09Z (100 % i nästa period) – 07:50Z ESMX OVC003, 07:20Z ESGJ 2700 BR BKN004; 07Z Tomtabacken och Rångedala 330 ft, Ljungby 430 ft. Obsrättningen kl 07 (taken 400–700 ft) hade tagit bort området"
-  },
-  {
-   "fran": "2026-12-15T08Z",
+   "fran": "2026-12-15T10Z",
    "till": "2026-12-15T12Z",
    "typ": "ta_bort",
    "polygon": [
     [
-     64.35,
-     14.6
+     63.8,
+     22.3
     ],
     [
-     64.35,
-     16.5
+     63.8,
+     24.2
     ],
     [
-     63.95,
-     16.7
+     62.8,
+     26.4
     ],
     [
-     63.5,
-     16.2
+     61.8,
+     26.4
     ],
     [
-     63.45,
-     15.0
+     60.85,
+     25.3
     ],
     [
-     63.6,
-     14.2
+     60.85,
+     22.0
     ],
     [
-     64.0,
-     14.1
+     61.3,
+     21.9
+    ],
+    [
+     62.6,
+     22.2
     ]
    ],
-   "motivering": "Norra Jämtland (Föllinge–Hoting–Gubbhögen): obsrättningen kl 07 räknade 790 ft-tak med mörkergränsen, men 08–12Z gäller dagergränsen 400 ft; ensemblen själv 0–40 % – Föllinge och Hallhåxåsen 790 ft med sikt 85–94 km, Flykälen 6,9 km, Gubbhögen 57 km, Hoting 3,2 km, ESNZ NSC"
+   "motivering": "Tampere–Halli–Seinäjoki–Jyväskylä: stratusen har lättat, inget under dagergränsen 400 ft/2000 m – 09:50Z EFTP 9999 FEW005, EFHA 9999 BKN005, EFJY OVC004 (stigande), EFTU BKN021; FMI-sikt 13–51 km i Tampere, Halli, Seinäjoki, Kauhava, Ähtäri, Alajärvi; ensemblen 0–27 % före 12Z (snön når först 12–13Z, ligger i nästa period). Vasakusten (EFVA 1600 m -SN) utanför. Tidigare tillägg Tampere–Halli, Sydsvenska höglandet (har modellen nu själv) och borttagning i Jämtland (modellen har det inte längre) är strukna"
   }
  ],
  "2026-12-15T12Z": []
