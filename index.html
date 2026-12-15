@@ -51,7 +51,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .stVant::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; }
 .stOk::before { content: "✓ "; font-weight: 700; }
 @keyframes stSnurr { to { transform: rotate(360deg); } }
-#tsHamta.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsHamta.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
+#tsUtkast.tsHamtar, #tsHamta.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsUtkast.tsHamtar::before, #tsHamta.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
 @media (prefers-color-scheme: dark) { .stVant { color: #fb923c; } .stOk { color: #4ade80; } }
 .diagram { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .axel { flex: 0 0 auto; border-right: 1px solid var(--line); }
@@ -1277,6 +1277,7 @@ body.rosKarta #karta { cursor: crosshair; }
   <div class="tsRad">
     <label>Flygplats <input id="tsIcao" list="tsIcaoLista" maxlength="4" size="6" placeholder="ESCF" autocomplete="off"></label><datalist id="tsIcaoLista"></datalist>
     <button class="sek" id="tsHamta" title="Hämtar gällande TAF (aviationweather.gov)">Hämta TAF</button>
+    <button class="sek" id="tsUtkast" title="Sidan skriver ett TAF-utkast för flygplatsen (9 h från nästa hela timme): första 2 h från senaste METAR, sedan MEPS. Regler, inte en meteorolog – kontrollera och redigera.">Skriv TAF-utkast</button>
     <label title="MEPS medlem 0 i punkten (samma data som Profil) fyller det TAF:en inte säger: moln ovanför högsta TAF-bas, molntoppar, 0°-nivån, isbildning, vind på höjd och QNH"><input type="checkbox" id="tsModell" checked> Fyll från modellen</label>
   </div>
   <textarea id="tsTaf" rows="5" spellcheck="false" placeholder="Klistra in en TAF, t.ex.&#10;TAF ESCF 050500Z 0506/0606 04010KT 9999 BKN015&#10;TEMPO 0506/0512 2000 -SN BKN005&#10;BECMG 0512/0514 08010KT"></textarea>

@@ -950,6 +950,82 @@ async function tsPptx() {
 
 // ---------- flödet ----------
 const tsStatus = t => { const e = $("tsStatus"); if (e) e.textContent = t; };
+// ---------- 15/12 (Jakob "vi kör 2"): TAF-UTKAST SOM SIDAN RÄKNAR (regler, inte AI) ----------
+// Knappen "Skriv TAF-utkast": 9 h från nästa hela timme för flygplatsen i rutan. Första timmen(arna) från senaste METAR
+// (persistens), sedan MEPS medlem 0 i punkten. Ändringskriterier som i taf_poang: sikt 800/1500/3000/5000, lägsta BKN/OVC
+// 200/500/1000/1500 ft, -väder -> väder (inte inget -> -väder), FZ, dimma, vind 60° vid >= 10 kt eller 10 kt i styrka.
+// Ihållande ändring (>= 3 h eller till slutet) -> BECMG över 2 h; kortare försämring -> TEMPO; korta förbättringar
+// tas inte med (taktiskt uppåt). Högst 4 grupper. Utkastet hamnar i TAF-rutan och ritas - kontrollera och redigera.
+const UTK = { sikt: [800, 1500, 3000, 5000, 9999], bas: [200, 500, 1000, 1500, 5000] };
+const utkKat = (v, gr) => { let k = 0; while (k < gr.length && v >= gr[k]) k++; return k; };
+function utkTillstandModell(i) {
+  const y = M.yta, T = y[1][i] - 273.15, ff = y[3][i] * 1.943844, dd = y[4][i], gg = y[5][i] * 1.943844, vis = y[6][i], rh = y[2][i];
+  const rr = i > 0 && isFinite(y[7][i]) && isFinite(y[7][i - 1]) ? Math.max(0, y[7][i] - y[7][i - 1]) : 0;
+  const moln = []; const L = tsMoln(i) || []; let cur = null;
+  for (const l of L) { if (l.c >= 12 && l.ft0 < 20000) { if (!cur) cur = { b: l.ft0, c: l.c }; else cur.c = Math.max(cur.c, l.c); } else if (cur) { moln.push(cur); cur = null; } }
+  if (cur) moln.push(cur);
+  const lag = moln.slice(0, 3).map(m => ({ n: m.c >= 87 ? "OVC" : m.c >= 62 ? "BKN" : m.c >= 37 ? "SCT" : "FEW", h: Math.max(100, m.b < 10000 ? Math.round(m.b / 100) * 100 : Math.round(m.b / 1000) * 1000) }));
+  let wx = [];
+  if (rr >= 0.1) { const typ = T <= 0 ? "SN" : T < 1.5 ? "RASN" : rr < 0.3 && lag.some(m => m.h <= 1000 && m.n !== "FEW") ? "DZ" : "RA";
+    const fz = typ !== "SN" && typ !== "RASN" && T < 0; wx.push((rr < 0.7 ? "-" : rr > 4 ? "+" : "") + (fz ? "FZ" : "") + typ); }
+  if (isFinite(vis) && vis < 1000) wx.push(T < 0 ? "FZFG" : "FG"); else if (isFinite(vis) && vis < 5000 && !wx.length) wx.push("BR");
+  return { dd, ff, gg, vis: isFinite(vis) ? vis : 9999, moln: lag, wx, T };
+}
+function utkTillstandMetar(o) {
+  const wx = (o.raw.match(/(?:^|\s)([-+]?(?:VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|PL|GR|GS|UP|BR|FG|FU|HZ)+)(?=\s)/g) || []).map(s => s.trim()).filter(s => !/^RE/.test(s));
+  return { dd: o.dd, ff: o.ff, gg: o.gg, vis: isFinite(o.sikt) ? o.sikt : 9999, moln: o.inga ? [] : o.lager.map(l => ({ n: ["", "FEW", "SCT", "BKN", "OVC"][l.kat], h: l.ft, typ: l.typ })).filter(l => l.n), wx, vv: o.vv, T: o.tc };
+}
+const utkBas = s => { if (s.vv !== undefined && s.vv !== null) return s.vv; const b = s.moln.filter(m => m.n === "BKN" || m.n === "OVC").map(m => m.h); return b.length ? Math.min(...b) : 99999; };
+const utkWxSig = s => { const w = s.wx.join(" "); if (/FZ/.test(w)) return "FZ"; if (/TS/.test(w)) return "TS"; if (/FG/.test(w)) return "FG"; const m = s.wx.find(x => !/^-/.test(x) && /(RA|SN|DZ|PL|GR|GS)/.test(x)); return m ? m.replace(/^\+/, "") : ""; };
+const utkVindSig = (a, b) => { if (![a.ff, b.ff].every(isFinite)) return false; const da = Math.abs(((a.dd - b.dd) % 360 + 540) % 360 - 180); return Math.abs(a.ff - b.ff) >= 10 || ((a.ff >= 10 || b.ff >= 10) && da >= 60); };
+const utkSig = (a, b) => utkKat(a.vis, UTK.sikt) !== utkKat(b.vis, UTK.sikt) || utkKat(utkBas(a), UTK.bas) !== utkKat(utkBas(b), UTK.bas) || utkWxSig(a) !== utkWxSig(b) || utkVindSig(a, b);
+const utkSamre = (a, b) => utkKat(a.vis, UTK.sikt) < utkKat(b.vis, UTK.sikt) || utkKat(utkBas(a), UTK.bas) < utkKat(utkBas(b), UTK.bas) || (utkWxSig(a) && !utkWxSig(b));
+const utkSamst = L => L.reduce((a, s) => utkKat(s.vis, UTK.sikt) * 10 + utkKat(utkBas(s), UTK.bas) < utkKat(a.vis, UTK.sikt) * 10 + utkKat(utkBas(a), UTK.bas) || (utkWxSig(s) && !utkWxSig(a)) ? s : a, L[0]);
+function utkText(s, mot) {   // mot = huvudläget (null = allt): bara det som ändras skrivs
+  const p = [], vind = () => { if (!isFinite(s.ff)) return null; const ff = Math.round(s.ff), dd = ff < 3 ? "VRB" : String(Math.round(s.dd / 10) * 10 % 360 || 360).padStart(3, "0");
+    return dd + String(Math.max(ff, 1)).padStart(2, "0") + (isFinite(s.gg) && s.gg >= ff + 10 && s.gg >= 25 ? "G" + Math.round(s.gg) : "") + "KT"; };
+  const sikt = v => v >= 9999 ? "9999" : v >= 5000 ? String(Math.floor(v / 1000) * 1000).padStart(4, "0") : v >= 800 ? String(Math.floor(v / 100) * 100).padStart(4, "0") : String(Math.floor(v / 50) * 50).padStart(4, "0");
+  const moln = () => { if (s.vv !== undefined && s.vv !== null && s.vis < 1000) return ["VV" + String(Math.max(1, Math.round(s.vv / 100))).padStart(3, "0")];
+    const m = s.moln.filter(x => x.h < 5000 || x.typ); return m.length ? m.map(x => x.n + String(Math.round(x.h / 100)).padStart(3, "0") + (x.typ || "")) : ["NSC"]; };
+  const cavok = s.vis >= 9999 && !s.wx.length && !s.moln.some(x => x.h < 5000 || x.typ);
+  if (!mot) { const v = vind(); if (v) p.push(v); if (cavok) p.push("CAVOK"); else { p.push(sikt(s.vis)); p.push(...s.wx); p.push(...moln()); } return p.join(" "); }
+  if (utkVindSig(s, mot)) { const v = vind(); if (v) p.push(v); }
+  const sv = utkKat(s.vis, UTK.sikt) !== utkKat(mot.vis, UTK.sikt) || utkWxSig(s) !== utkWxSig(mot), sb = utkKat(utkBas(s), UTK.bas) !== utkKat(utkBas(mot), UTK.bas);
+  if (cavok && (sv || sb)) p.push("CAVOK");
+  else { if (sv) { p.push(sikt(s.vis)); p.push(...(s.wx.length ? s.wx : utkWxSig(mot) ? ["NSW"] : [])); } if (sb || (sv && /FG/.test(s.wx.join(" ")))) p.push(...moln()); }
+  return p.join(" ");
+}
+async function tsSkrivUtkast() {
+  const icao = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { tsStatus("Skriv en ICAO-kod först."); return; }
+  const pl = tsPlats(icao); if (!isFinite(pl.lat)) { tsStatus("Okänd position för " + icao + " – kan inte skriva utkast."); return; }
+  const b = $("tsUtkast"); if (b) { b.classList.add("tsHamtar"); b.disabled = true; }
+  try {
+    tsStatus("Utkast: hämtar METAR och modell för " + icao + " …");
+    const [obs, ok] = await Promise.all([typeof hamtaMetar === "function" ? hamtaMetar(icao, 3).catch(() => null) : null, tsModell(pl.lat, pl.lon)]);
+    if (!ok) { tsStatus("Utkast: modelldatan kunde inte hämtas."); return; }
+    const nu = Date.now(), t0 = Math.ceil(nu / 3600e3) * 3600e3, st = [];
+    const o = obs && obs.length ? obs[obs.length - 1] : null, oOk = o && nu - o.t < 2 * 3600e3;
+    for (let h = 0; h < 9; h++) { const i = tsMi(t0 + h * 3600e3 + 1800e3); if (i < 0) { tsStatus("Utkast: modellen räcker inte 9 h framåt."); return; }
+      st.push(oOk && h < 2 ? utkTillstandMetar(o) : utkTillstandModell(i)); }
+    // grupper
+    const grupper = []; let hv = st[0], h = 1;
+    while (h < 9) { if (!utkSig(hv, st[h])) { h++; continue; }
+      let j = h; while (j + 1 < 9 && utkSig(hv, st[j + 1])) j++; const n = j - h + 1;
+      if (n >= 3 || (j === 8 && n >= 2)) { const ny = st[Math.min(h + 1, j)]; grupper.push({ typ: "BECMG", a: h, b: Math.min(h + 2, 9), s: ny, mot: hv }); hv = ny; h += 2; }
+      else { const v = utkSamst(st.slice(h, j + 1)); if (utkSamre(v, hv)) grupper.push({ typ: "TEMPO", a: h, b: j + 1, s: v, mot: hv }); h = j + 1; } }
+    // BECMG direkt efter varandra blir en; TEMPO tätt efter varandra slås ihop; högst 4 grupper
+    for (let k = grupper.length - 1; k > 0; k--) { const a = grupper[k - 1], b2 = grupper[k]; if (a.typ === "BECMG" && b2.typ === "BECMG" && b2.a <= a.b) { a.b = Math.min(9, a.a + 2); a.s = b2.s; grupper.splice(k, 1); } }
+    for (let k = grupper.length - 1; k > 0; k--) { const a = grupper[k - 1], b2 = grupper[k]; if (a.typ === "TEMPO" && b2.typ === "TEMPO" && b2.a - a.b <= 1) { a.b = b2.b; a.s = utkSamst([a.s, b2.s]); grupper.splice(k, 1); } }
+    while (grupper.length > 4) { const k = grupper.findIndex(g => g.typ === "TEMPO"); grupper.splice(k >= 0 ? k : grupper.length - 1, 1); }
+    const dt = t => { const d = new Date(t), hh = d.getUTCHours(); return hh === 0 && t > t0 ? tsP2(new Date(t - 864e5).getUTCDate()) + "24" : tsP2(d.getUTCDate()) + tsP2(hh); };
+    const u = new Date(nu), utf = tsP2(u.getUTCDate()) + tsP2(u.getUTCHours()) + tsP2(u.getUTCMinutes()) + "Z";
+    const rader = ["TAF " + icao + " " + utf + " " + dt(t0) + "/" + dt(t0 + 9 * 3600e3) + " " + utkText(st[0], null)];
+    for (const g of grupper) { const txt = utkText(g.s, g.mot); if (txt) rader.push(g.typ + " " + dt(t0 + g.a * 3600e3) + "/" + dt(t0 + g.b * 3600e3) + " " + txt); }
+    $("tsTaf").value = rader.join("\n");
+    await tsKor();
+    tsStatus("UTKAST skrivet av sidan (regler, inte en meteorolog): " + (oOk ? "första 2 h från METAR " + tsP2(new Date(o.t).getUTCHours()) + tsP2(new Date(o.t).getUTCMinutes()) + "Z, sedan " : "") + "MEPS " + M.dtg + ". Kontrollera och redigera i rutan, tryck sedan Rita.");
+  } finally { if (b) { b.classList.remove("tsHamtar"); b.disabled = false; } }
+}
 function tsPlats(icao) {
   const p = PUNKTER.find(x => x[1] === icao); if (p) return { namn: p[0], icao, lat: p[2], lon: p[3] };
   if (typeof tafPlats === "function") { const f = tafPlats(icao); if (f && isFinite(f[1])) return { namn: f[0], icao, lat: f[1], lon: f[2] }; }
@@ -999,7 +1075,7 @@ function tsLage(nytt) {
 (function tsInit() {
   const b = $("flikTS"); if (!b) return;
   b.addEventListener("click", () => bytLage("tsn"));
-  $("tsRita").addEventListener("click", tsKor); $("tsHamta").addEventListener("click", tsHamtaTaf);
+  $("tsRita").addEventListener("click", tsKor); if ($("tsUtkast")) $("tsUtkast").addEventListener("click", tsSkrivUtkast); $("tsHamta").addEventListener("click", tsHamtaTaf);
   $("tsIcao").addEventListener("keydown", e => { if (e.key === "Enter") tsHamtaTaf(); });
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
