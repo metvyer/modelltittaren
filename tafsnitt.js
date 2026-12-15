@@ -401,7 +401,8 @@ function tsRita() {
         gm.append(tsEl("path", { d, fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1 })); }
       else gm.append(tsEl("path", { d: tsPuff(ren[0].x, ren[ren.length - 1].x, tsY(bM), tsY(tM), tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1 }));   // schematiskt: medianbas/-topp
       // etikett mängd/bas-topp när molnen ligger i skikt (inte för tjocka moln)
-      if (tjock < 4000 && bM < 3000 && ren[ren.length - 1].x - ren[0].x > 50) {   // 15/12 (Jakob): bara låga baser är intressanta att skriva ut const kat = c => c >= 95 ? "O" : c >= 70 ? "B" : "S", ks = [...new Set(P.map(p => kat(p.c)))].sort((p, q) => "SBO".indexOf(p) - "SBO".indexOf(q));
+      if (tjock < 4000 && bM < 3000 && ren[ren.length - 1].x - ren[0].x > 50) {   // 15/12 (Jakob): bara låga baser är intressanta att skriva ut
+        const kat = c => c >= 95 ? "O" : c >= 70 ? "B" : "S", ks = [...new Set(P.map(p => kat(p.c)))].sort((p, q) => "SBO".indexOf(p) - "SBO".indexOf(q));
         // 15/12 (Jakob): bara basen ("B/031"), inte bas-topp
         const txt = ks[ks.length - 1] + "/" + tsP2(Math.round(bM / 100)).padStart(3, "0");
         const ge = tsObj(obj, "modelltext", "Modellmoln: mängd/bas (hundratals fot)"); tsText(ge, ren[0].x + 6, Math.min(TS_Y1 - 4, tsY(bM) + 11), txt, { fs: 10, w: 400, f: "#222", a: "start" }); }
