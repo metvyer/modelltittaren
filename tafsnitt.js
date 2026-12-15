@@ -224,9 +224,13 @@ const tsTid = x => { const T = TS.T; let a = T.fran, b = T.till; for (let k = 0;
 function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t);
   // 15/12 (Jakob): alla texter inne i bilden får en vit kant (blanking)
   if (o.halo === undefined && x >= TS_X0 && x <= TS_X1 && y >= TS_Y0 && y <= TS_Y1 + 2) o.halo = 2.5;
-  if (o.under) e.setAttribute("text-decoration", "underline");   // 15/12 (Jakob): huvudvädrets sikt och molnbas understrukna
+  // 15/12 (Jakob): huvudvädrets sikt och molnbas understrukna - en egen tjock linje (text-decoration blev tunn under den vita kanten)
   if (o.halo) { e.setAttribute("stroke", "#fff"); e.setAttribute("stroke-width", o.halo); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); }   // 15/12 (Jakob): vit kant så texten syns mot moln och regn
-  g.append(e); return e; }
+  g.append(e);
+  if (o.under) { let b = null; try { b = e.getBBox(); } catch (x) {} if (b && b.width) { const yy = y + Math.max(2, (o.fs || 11) * 0.22);
+      g.append(tsEl("line", { x1: b.x, x2: b.x + b.width, y1: yy, y2: yy, stroke: "#fff", "stroke-width": 4, "stroke-linecap": "round" }));
+      g.append(tsEl("line", { x1: b.x, x2: b.x + b.width, y1: yy, y2: yy, stroke: o.f || "#111", "stroke-width": Math.max(1.6, (o.fs || 11) * 0.14), "stroke-linecap": "round" })); } }
+  return e; }
 // molnform: platt bas, bucklig topp
 // 5/12 (Jakob, efter exemplen): moln som i PP-bilderna - vit fyllning, svart kant, runda bubblor upptill och några
 // små inre bågar. Ett moln = en sluten kontur (medsols: vänster sida upp, bubblor åt höger, höger sida ner, platt botten).
@@ -674,7 +678,7 @@ function tsRita() {
   // Texterna skjuts åt höger så att de inte krockar med varandra (bredden uppskattas ur antal tecken).
   { const rad = [], fs = 15, br = t => t.length * fs * 0.58 + 8;
     seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + 5, t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
-    extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); rad.push({ x: tsX(x.fran) + 5, t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });
+    extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); const w_ = tsX(x.till) - tsX(x.fran); rad.push({ x: tsX(x.fran) + Math.max(5, Math.min(60, w_ * 0.18)), t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });   /* 15/12 (Jakob): gruppens sikt en bit in i perioden */
     rad.sort((a, b) => a.x - b.x || a.hv - b.hv); let fri = TS_X0 + 4;
     for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start", under: !r.hv }); fri = x + br(r.t); }
     // dimtecknen i siktraden: närmaste lediga läge i sidled inom gruppens period
