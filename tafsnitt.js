@@ -534,16 +534,32 @@ function tsRita() {
         const txt = ks[ks.length - 1] + "/" + tsP2(Math.round(bM / 100)).padStart(3, "0");
         const ge = tsObj(obj, "modelltext", "Modellmoln: mängd/bas (hundratals fot)"); tsText(ge, ren[0].x + 6, Math.min(TS_Y1 - 4, tsY(bM) + 11), txt, { fs: 10, w: 400, f: "#222", a: "start" }); }
     });
-    // 0°-nivån - bara där den ligger ovanför marken (5/12: ingen linje längs marken)
-    const bitar = [[]], nollH = [];
-    for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const z = tsNoll(i); if (!isFinite(z)) continue;
-      if (z < 50) { if (bitar[bitar.length - 1].length) bitar.push([]); continue; }
-      bitar[bitar.length - 1].push([Math.max(TS_X0, Math.min(TS_X1, tsX(t))), tsY(z)]); nollH.push(z); }
-    const hela = bitar.filter(b => b.length > 1);
-    if (hela.length) { const g0 = tsObj(obj, "noll", "0°-nivån (modellen)");
-      for (const b of hela) g0.append(tsEl("polyline", { points: b.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
-      const p0 = hela[0][0], z0 = nollH[0] > 3000 ? Math.round(nollH[0] / 500) * 500 : nollH[0], et = "0°/" + String(Math.round(z0 / 100)).padStart(3, "0");   // 15/12: hela 500 ft över 3000 ft
-      g0.append(tsEl("rect", { x: p0[0] + 4, y: p0[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, p0[0] + 26, p0[1] - 6, et, { fs: 10.5 }); }
+    // 0°-isotermen som konturlinjer i tid-höjd (15/12, Jakob: "varför blir inte linjen hela vägen?") - samma bild som
+    // tid-höjd: alla 0°-gränser (även undersidan av varma skikt och där ett varmt skikt uppstår eller tar slut i luften),
+    // inte bara den högsta övergången. Rutnät: varje timme x var 50:e ft upp till 12 000 ft, marching squares, kedjade linjer.
+    { const tt = [], DZ = 50, NZ = TS_FASTOPP / DZ;
+      for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= Math.ceil(T.till / 3600e3) * 3600e3; t += 3600e3) { const i = tsMi(t), P = i >= 0 ? tsProf(i) : null;
+        tt.push(P ? { x: tsX(t), v: Array.from({ length: NZ + 1 }, (_, k) => tsTint(P, Math.max(60, k * DZ))) } : null); }   /* lägsta raden 60 ft: ingen linje längs marken */
+      const kseg = [], pk = (a, b, va, vb) => { const f = va / (va - vb); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+      for (let j = 0; j + 1 < tt.length; j++) { const A = tt[j], B = tt[j + 1]; if (!A || !B) continue;
+        for (let k = 0; k < NZ; k++) { const c = [[A.x, k], A.v[k]], d = [[B.x, k], B.v[k]], e = [[B.x, k + 1], B.v[k + 1]], f_ = [[A.x, k + 1], A.v[k + 1]];
+          const hor = [c, d, e, f_], p = []; for (let q = 0; q < 4; q++) { const u = hor[q], w = hor[(q + 1) % 4]; if ((u[1] > 0) !== (w[1] > 0)) p.push(pk(u[0], w[0], u[1], w[1])); }
+          if (p.length === 2) kseg.push(p); else if (p.length === 4) { kseg.push([p[0], p[1]]); kseg.push([p[2], p[3]]); } } }
+      // kedja ihop segmenten till linjer
+      const nyc = q => q[0].toFixed(2) + "," + q[1].toFixed(3), fri = new Map(); kseg.forEach((sg, n) => { for (const q of sg) { const kk = nyc(q); (fri.get(kk) || fri.set(kk, []).get(kk)).push(n); } });
+      const anv = new Set(), linjer = [];
+      for (let n = 0; n < kseg.length; n++) { if (anv.has(n)) continue; anv.add(n); const L = [kseg[n][0], kseg[n][1]];
+        for (const fram of [true, false]) { for (;;) { const end = fram ? L[L.length - 1] : L[0], m = (fri.get(nyc(end)) || []).find(x => !anv.has(x)); if (m === undefined) break; anv.add(m);
+            const o = nyc(kseg[m][0]) === nyc(end) ? kseg[m][1] : kseg[m][0]; if (fram) L.push(o); else L.unshift(o); } }
+        linjer.push(L.map(q => [Math.max(TS_X0, Math.min(TS_X1, q[0])), tsY(q[1] * DZ), q[1] * DZ])); }
+      const hela = linjer.filter(L => L.length > 1);
+      if (hela.length) { const g0 = tsObj(obj, "noll", "0°-isotermen (modellen) - alla 0°-gränser som i tid-höjd");
+        for (const b of hela) g0.append(tsEl("polyline", { points: b.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
+        // etiketten vid vänstra änden av den längsta linjen
+        const lang = L => L.reduce((m, p, n) => n ? m + Math.abs(p[0] - L[n - 1][0]) : 0, 0), Lm = hela.slice().sort((a, b) => lang(b) - lang(a))[0];   /* etiketten på den längsta linjen (i tid) */
+        const v = Lm.reduce((a, p) => p[0] < a[0] - 0.5 || (Math.abs(p[0] - a[0]) <= 0.5 && p[2] > a[2]) ? p : a, Lm[0]);
+        const z0 = v[2] > 3000 ? Math.round(v[2] / 500) * 500 : v[2], et = "0°/" + String(Math.round(z0 / 100)).padStart(3, "0");   // 15/12: hela 500 ft över 3000 ft
+        g0.append(tsEl("rect", { x: v[0] + 4, y: v[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, v[0] + 26, v[1] - 6, et, { fs: 10.5 }); } }
     // 15/12 (Jakob "kör"): plusgradsnäsan - svagt rött band mellan nedre och övre 0°, nedre gränsen streckad, högsta temperaturen utskriven
     { const runs = [[]]; let mx = null;
       for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), N_ = i >= 0 ? tsNasa(i) : null;
@@ -558,7 +574,7 @@ function tsRita() {
       if (hela.length) { const gn = tsObj(obj, "nasa", "Varmt skikt i luften (plusgradsnäsa) i modellen, högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C - nederbörd som smälter där kan bli underkyld i minusskiktet under"); gn.dataset.fram = "1";
         for (const r of hela) { const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zh).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" L") + " Z";
           gn.append(tsEl("path", { d, fill: "#e53935", "fill-opacity": 0.14, stroke: "none", "pointer-events": "none" }));
-          gn.append(tsEl("polyline", { points: r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.2, "stroke-dasharray": "4 4", "pointer-events": "none" })); }
+          }   /* 15/12: nedre gränsen ritas nu av 0°-konturen */
         tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); } }
     // isbildning: var 3:e timme, största indexet
     // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index
