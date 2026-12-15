@@ -358,5 +358,15 @@
   "t": "2026-12-15T09:04:20+00:00",
   "tid": "150904Z",
   "motivering": "Senaste METAR 0850Z: 18009KT 3000 -DZ OVC004, +3/+2 – sikt och molnbas sjunker i takt med den pågående BECMG 1509/1511 mot 2000 m och BKN002. Uppströms har Kristianstad 3500 m BKN002 och Bornholm 6000 m OVC002, bara Sturup har dimma, så inget tyder på att sikten går under 1500 m före 11Z; förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T09:34:29+00:00",
+  "tid": "150934Z",
+  "motivering": "Kallinge rapporterade 0920Z måttligt duggregn (3000 DZ OVC003) där förslaget bara hade lätt; sikt och molnbas följer däremot den pågående försämringen 09–11Z som väntat. Radarn visar ett nederbördsstråk med måttlig intensitet över västra Blekinge på väg norrut med mer bakom över nordöstra Skåne, och ensemblen har nederbördsmaximum först 11–12Z, så måttligt duggregn håller i sig fram mot övergången till dimma. Resten av förslaget står kvar: modellens sikt stämmer nu bra mot observationen (median 2700 m mot 3000 m), uppströms ligger taket på 200 ft i Kristianstadstrakten, Ljungbyhed och på Bornholm, och ensemblen ger fortsatt nära 100 % för sikt under 800 m 14–16Z när vinden mojnar. Största osäkerheten är en tillfällig lättning bakom nederbörden, som i Kristianstad där sikten gått upp till 9 km.",
+  "taf": "TAF AMD ESDF 150933Z 1509/1518 18009KT 3000 DZ OVC003 BECMG 1509/1511 2000 DZ BR OVC002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
+  "period": "1509/1518",
+  "utfardad": "150933Z",
+  "korning": "20261215T06Z"
  }
 ]

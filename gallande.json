@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-15T08:34:20+00:00",
- "tid": "150834Z",
- "motivering": "MEPS 06Z ger en stadig försämring i mildluften: molnbas under 500 ft med 69 % sannolikhet redan 09Z och under 200 ft 86 % kl 11Z, sikt under 800 m 52 % kl 11Z, 79 % kl 12Z och i praktiken 100 % 14–16Z med medianer på 110–230 m, samt duggregn eller lätt regn främst 10–13Z. Molnbasen stämmer bra just nu (modellens median 550–650 ft mot observerat BKN005), men sikten är för pessimistisk: modellen har 1000–4300 m medan Kallinge fortfarande har över 10 km. Uppströms ligger taket på 200 ft i Kristianstad, Ängelholm och på Bornholm och kring 400 ft på Hanö, men sikten där är 1900–8000 m och bara Sturup har riktig dimma (300–400 m). Jag följer därför ensemblens tidtabell för molnbasen men håller sikten ett steg bättre: 2000 m i dis och duggregn med BKN002 till 11Z, dimma 400 m med VV001 till 13Z, och de riktigt låga värdena kring 200 m bara som TEMPO under eftermiddagen. Vinden är sydlig och svag hela perioden med vridning mot väst sent, utan betydelse för kriterierna. Temperaturen är +2 och stiger, så ingen underkyld nederbörd. Största osäkerheten är hur tät dimman blir och när: blir det som i Kristianstad stannar sikten på 1000–2000 m under lågt tak, och ensemblen antyder dessutom en viss lättning efter 17Z som jag inte tagit med.",
- "taf": "TAF ESDF 150830Z 1509/1518 18007KT 9999 BKN005 BECMG 1509/1511 2000 BR -DZ BKN002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
+ "typ": "AMD",
+ "t": "2026-12-15T09:34:29+00:00",
+ "tid": "150934Z",
+ "motivering": "Kallinge rapporterade 0920Z måttligt duggregn (3000 DZ OVC003) där förslaget bara hade lätt; sikt och molnbas följer däremot den pågående försämringen 09–11Z som väntat. Radarn visar ett nederbördsstråk med måttlig intensitet över västra Blekinge på väg norrut med mer bakom över nordöstra Skåne, och ensemblen har nederbördsmaximum först 11–12Z, så måttligt duggregn håller i sig fram mot övergången till dimma. Resten av förslaget står kvar: modellens sikt stämmer nu bra mot observationen (median 2700 m mot 3000 m), uppströms ligger taket på 200 ft i Kristianstadstrakten, Ljungbyhed och på Bornholm, och ensemblen ger fortsatt nära 100 % för sikt under 800 m 14–16Z när vinden mojnar. Största osäkerheten är en tillfällig lättning bakom nederbörden, som i Kristianstad där sikten gått upp till 9 km.",
+ "taf": "TAF AMD ESDF 150933Z 1509/1518 18009KT 3000 DZ OVC003 BECMG 1509/1511 2000 DZ BR OVC002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
  "period": "1509/1518",
- "utfardad": "150830Z",
+ "utfardad": "150933Z",
  "korning": "20261215T06Z"
 }
