@@ -410,7 +410,7 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
       // 15/12 (Jakob): ovanför 300 ft avgör modellens temperatur fasen - snö ovanför 0°, regn i varma skikt, underkylt
       // (rött) i minusskikt under ett varmt skikt. Närmast marken gäller TAF:ens väder.
       if (mod && ty !== "gr") { const z = tsHojd(y), f = z > 300 ? tsFas(tsTid(x), z) : null;
-        if (f) { const fl = ty === "dz" ? "dz" : "ra"; ty = f === "sn" ? "sn" : f === "pl" ? "gr" : f === "mix" ? (i % 2 ? "sn" : fl) : fl; fz_ = f === "fz" ? "#c0392b" : TS_GRON; } }
+        if (f) { const fl = ty === "dz" ? "dz" : "ra"; ty = f === "sn" ? "sn" : f === "mix" ? (i % 2 ? "sn" : fl) : fl; fz_ = f === "fz" || f === "pl" ? "#c0392b" : TS_GRON; } }   /* 15/12 (Jakob): inga iskorn - omfrusen (pl) visas som underkylt */
       if (ty === "sn") tsStjarna(g, x, y, 4.5);
       else if (ty === "ra") g.append(tsEl("line", { x1: x + 2.5, y1: y - 5, x2: x - 2.5, y2: y + 5, stroke: fz_, "stroke-width": 1.4, "stroke-linecap": "round" }));
       else if (ty === "dz") g.append(tsEl("path", { d: "M" + (x + 2.2) + "," + y + " a2.2,2.2 0 1 1 0,-0.01 Z M" + (x + 2) + "," + (y + 0.6) + " q0.4,3.2 -2.6,4.6", fill: fz_, stroke: fz_, "stroke-width": 1.3, "stroke-linecap": "round" }));   // 15/12 (Jakob): duggkomma, tydligare
