@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T07:34:34+00:00",
- "tid": "150734Z",
- "motivering": "Kallinge gick 0720Z ned till BKN007 med lätt duggregn, alltså under 1000 ft redan före den BECMG som skulle börja 08Z – stratusen kom en dryg timme tidigare än förra ändringen räknade med. MEPS 03Z (median 660 ft kl 07Z) ligger nu rätt på molnbasen, så förskjutningen på en till två timmar tas bort och försämringen läggs tillbaka nära ensemblens tidtabell: BKN003 med 3000 m till 10Z, dimma med 700 m till 12Z och 200 m till 14Z. Uppströms stöder det: Kristianstad har på en timme gått från 7000 m till 1200 m med OVC002, Sturup ligger i 150 m dimma, Hanö har bas kring 350 ft och mildluften (+2 till +3) har nått vägstationerna strax söder om fältet. Sikten håller jag något bättre än ensemblen den första timmen eftersom den är för pessimistisk just nu (modellen 2500–6000 m, observerat över 10 km). Duggregnet faller vid 0 grader men rapporteras inte som underkylt och temperaturen stiger, så ingen FZDZ-grupp.",
- "taf": "TAF AMD ESDF 150733Z 1507/1515 15005KT 9999 -DZ BKN007 BECMG 1508/1510 3000 BR BKN003 BECMG 1510/1512 0700 FG VV002 BECMG 1512/1514 0200 FG VV001",
- "period": "1507/1515",
- "utfardad": "150733Z",
- "korning": "20261215T03Z"
+ "typ": "TAF",
+ "t": "2026-12-15T08:34:20+00:00",
+ "tid": "150834Z",
+ "motivering": "MEPS 06Z ger en stadig försämring i mildluften: molnbas under 500 ft med 69 % sannolikhet redan 09Z och under 200 ft 86 % kl 11Z, sikt under 800 m 52 % kl 11Z, 79 % kl 12Z och i praktiken 100 % 14–16Z med medianer på 110–230 m, samt duggregn eller lätt regn främst 10–13Z. Molnbasen stämmer bra just nu (modellens median 550–650 ft mot observerat BKN005), men sikten är för pessimistisk: modellen har 1000–4300 m medan Kallinge fortfarande har över 10 km. Uppströms ligger taket på 200 ft i Kristianstad, Ängelholm och på Bornholm och kring 400 ft på Hanö, men sikten där är 1900–8000 m och bara Sturup har riktig dimma (300–400 m). Jag följer därför ensemblens tidtabell för molnbasen men håller sikten ett steg bättre: 2000 m i dis och duggregn med BKN002 till 11Z, dimma 400 m med VV001 till 13Z, och de riktigt låga värdena kring 200 m bara som TEMPO under eftermiddagen. Vinden är sydlig och svag hela perioden med vridning mot väst sent, utan betydelse för kriterierna. Temperaturen är +2 och stiger, så ingen underkyld nederbörd. Största osäkerheten är hur tät dimman blir och när: blir det som i Kristianstad stannar sikten på 1000–2000 m under lågt tak, och ensemblen antyder dessutom en viss lättning efter 17Z som jag inte tagit med.",
+ "taf": "TAF ESDF 150830Z 1509/1518 18007KT 9999 BKN005 BECMG 1509/1511 2000 BR -DZ BKN002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
+ "period": "1509/1518",
+ "utfardad": "150830Z",
+ "korning": "20261215T06Z"
 }
