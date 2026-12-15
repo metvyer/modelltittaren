@@ -11,7 +11,7 @@
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
 // Steg 2 (senare): dra i TAF-objekt -> TAF-strängen ändras. Steg 3: modellförslag till TAF.
-const TS = { vindl: (() => { try { return localStorage.getItem("mt:tsVindl") === "pa"; } catch (e) { return false; } })(), mork: (() => { try { return localStorage.getItem("mt:tsMork") === "pa"; } catch (e) { return false; } })(), manljus: (() => { try { return localStorage.getItem("mt:tsManljus") === "pa"; } catch (e) { return false; } })(), underkylt: (() => { try { return localStorage.getItem("mt:tsUnderkylt") !== "av"; } catch (e) { return true; } })(), byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
+const TS = { justera: (() => { try { return localStorage.getItem("mt:tsJustera") !== "av"; } catch (e) { return true; } })(), obs: null, vindl: (() => { try { return localStorage.getItem("mt:tsVindl") === "pa"; } catch (e) { return false; } })(), mork: (() => { try { return localStorage.getItem("mt:tsMork") === "pa"; } catch (e) { return false; } })(), manljus: (() => { try { return localStorage.getItem("mt:tsManljus") === "pa"; } catch (e) { return false; } })(), underkylt: (() => { try { return localStorage.getItem("mt:tsUnderkylt") !== "av"; } catch (e) { return true; } })(), byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
 const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
@@ -184,14 +184,26 @@ function tsObj(par, typ, titel) { const g = tsEl("g", { class: "tso", "data-typ"
 // Temperaturprofil (ft över marken, °C) från marken uppåt, samma nivåer som 0°-linjen.
 function tsProf(i) {
   // 15/12 (Jakob: "+3,9 i Kallinge som inte finns"): cachen måste gälla platsen också - annars återanvändes förra flygplatsens profiler (samma körning)
-  const nyck = M.dtg + "|" + M.iy + ":" + M.ix + "|" + (M.tid ? M.tid[0] : "");
+  const D = tsObsDelta(), nyck = M.dtg + "|" + M.iy + ":" + M.ix + "|" + (M.tid ? M.tid[0] : "") + "|" + (D ? D.d.toFixed(2) + "@" + D.t : "");
   TS._pc = TS._pc && TS._pc.nyck === nyck ? TS._pc : { nyck }; if (i in TS._pc) return TS._pc[i];
   let ut = null;
   if (M.ytaOK && M.ytaOK[i] && M.tqHar[i * NIV + NIV - 1]) { let k0 = NIV - 1; while (k0 > 0 && M.tqHar[i * NIV + k0 - 1]) k0--;
     const z = hojder(i, k0); if (z) { const zf = [0], T = [M.yta[1][i] - 273.15];
       for (let k = NIV - 1; k >= k0; k--) { const t = M.ta[i * NIV + k] - 273.15; if (!isFinite(t) || !(z[k] > 0)) continue; zf.push(z[k] * 3.28084); T.push(t); if (z[k] * 3.28084 > 13000) break; }
+      // 15/12 (Jakob "kör", knapp "Justera temp mot obs", på): modellens temperatur nära marken flyttas mot senaste METAR -
+      // full skillnad vid marken, avtar linjärt till 0 vid 1500 ft; full verkan fram till obs-tiden, borta 3 h efter den
+      if (D) { const tt = M.tid[i] * 1000, wt = tt <= D.t ? 1 : Math.max(0, 1 - (tt - D.t) / (3 * 3600e3));
+        if (wt > 0) for (let k = 0; k < zf.length; k++) { const wz = Math.max(0, 1 - zf[k] / 1500); if (wz > 0) T[k] += D.d * wt * wz; } }
       if (zf.length > 3) ut = { z: zf, T }; } }
   return (TS._pc[i] = ut);
+}
+// skillnad METAR - modellens 2 m-temperatur vid obs-tiden (null = ingen justering)
+const tsObjsTxt = () => { const D = tsObsDelta(); if (!D) return ""; const d = new Date(D.t);
+  return ". Temperaturen nära marken justerad mot METAR " + tsP2(d.getUTCHours()) + tsP2(d.getUTCMinutes()) + "Z: " + (D.d > 0 ? "+" : "") + D.d.toFixed(1) + " °C (avtar till 0 vid 1500 ft och 3 h efter obs)"; };
+function tsObsDelta() {
+  if (!TS.justera || !TS.obs || !TS.T || TS.obs.icao !== TS.T.icao || typeof M === "undefined" || !M || !M.yta) return null;
+  const i = tsMi(TS.obs.t); if (i < 0 || !M.ytaOK || !M.ytaOK[i] || !isFinite(M.yta[1][i])) return null;
+  const d = TS.obs.T - (M.yta[1][i] - 273.15); return Math.abs(d) >= 0.2 ? { d, t: TS.obs.t } : null;
 }
 const tsTint = (P, z) => { const n = P.z.length; if (z <= 0) return P.T[0]; for (let k = 1; k < n; k++) if (z <= P.z[k]) return P.T[k - 1] + (P.T[k] - P.T[k - 1]) * (z - P.z[k - 1]) / (P.z[k] - P.z[k - 1]); return P.T[n - 1]; };
 // Fasen (sn snö, mix blandat, ra regn, fz underkylt regn, pl iskorn) för nederbörd som faller från 12 000 ft, var 50:e fot.
@@ -617,7 +629,8 @@ function tsRita() {
             const o = nyc(kseg[m][0]) === nyc(end) ? kseg[m][1] : kseg[m][0]; if (fram) L.push(o); else L.unshift(o); } }
         linjer.push(L.map(q => [Math.max(TS_X0, Math.min(TS_X1, q[0])), tsY(q[1] * DZ), q[1] * DZ])); }
       const hela = linjer.filter(L => L.length > 1);
-      if (hela.length) { const g0 = tsObj(obj, "noll", "0°-isotermen (modellen) - alla 0°-gränser som i tid-höjd");
+      const Dj = tsObjsTxt();
+      if (hela.length) { const g0 = tsObj(obj, "noll", "0°-isotermen (modellen) - alla 0°-gränser som i tid-höjd" + Dj);
         for (const b of hela) g0.append(tsEl("polyline", { points: b.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
         // etiketten vid vänstra änden av den längsta linjen
         const lang = L => L.reduce((m, p, n) => n ? m + Math.abs(p[0] - L[n - 1][0]) : 0, 0), lmax = Math.max(...hela.map(lang)), medz = L => L.reduce((m, p) => m + p[2], 0) / L.length,
@@ -966,8 +979,13 @@ async function tsKor() {
       const har = typeof M !== "undefined" && M && M.tid && r0 && M.iy === r0.iy && M.ix === r0.ix && M.ytaOK && M.ytaOK.some(Boolean);
       if (har && Date.now() - ritT > 4000) { ritT = Date.now(); TS.mOK = true; tsRita(); } }, 700);
     let ok = false; try { ok = await tsModell(TS.plats.lat, TS.plats.lon); } finally { klar = true; clearInterval(tick); }
+    // 15/12: senaste METAR (temperaturen) för justeringen nära marken
+    try { const j = typeof tafHamtaJson === "function" ? await tafHamtaJson("metar", [T.icao], "&hours=3") : null;
+      const m = (j || []).filter(q => q.icaoId === T.icao && q.obsTime).sort((a, b) => b.obsTime - a.obsTime).find(q => isFinite(q.temp) || /\s(M?\d\d)\/(M?\d\d)?\s/.test(q.rawOb || ""));
+      if (m) { let tc = m.temp; if (!isFinite(tc)) { const mm = /\s(M?\d\d)\/(M?\d\d)?\s/.exec(m.rawOb); tc = (mm[1][0] === "M" ? -1 : 1) * +mm[1].replace("M", ""); }
+        TS.obs = { icao: T.icao, t: m.obsTime * 1000, T: tc, raw: m.rawOb }; } } catch (e) { /* ingen METAR - ingen justering */ }
     if (ok && TS.T === T) { TS.mOK = true; const tack = [...Array(Math.round((T.till - T.fran) / 3600e3))].map((_, h) => tsMi(T.fran + h * 3600e3)).filter(i => i >= 0).length;
-      tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar). Dra i objekten, dubbelklicka på texter för att skriva om."); }
+      tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar)" + tsObjsTxt() + ". Dra i objekten, dubbelklicka på texter för att skriva om."); }
     else tsStatus("Ritat efter TAF:en. Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + "."));
   } else tsStatus("Ritat efter TAF:en" + (TS.modell ? " (okänd position för " + T.icao + " – ingen modell)" : "") + ". Dra i objekten, dubbelklicka på texter för att skriva om.");
 }
@@ -983,7 +1001,7 @@ function tsLage(nytt) {
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
     satt(); b.addEventListener("click", () => { TS.anpassad = !TS.anpassad; lagra("mt:tsTid", TS.anpassad ? "anpassad" : "jamn"); satt(); if (TS.T) tsRita(); }); } }
-  for (const [id, nyck, kl] of [["tsMorkKnapp", "mork", "mt:tsMork"], ["tsManKnapp", "manljus", "mt:tsManljus"], ["tsVindKnapp", "vindl", "mt:tsVindl"]]) { const b = $(id); if (!b) continue;
+  for (const [id, nyck, kl] of [["tsMorkKnapp", "mork", "mt:tsMork"], ["tsManKnapp", "manljus", "mt:tsManljus"], ["tsVindKnapp", "vindl", "mt:tsVindl"], ["tsJustKnapp", "justera", "mt:tsJustera"]]) { const b = $(id); if (!b) continue;
     const satt = () => b.setAttribute("aria-pressed", String(TS[nyck])); satt();
     b.addEventListener("click", () => { TS[nyck] = !TS[nyck]; try { localStorage.setItem(kl, TS[nyck] ? "pa" : "av"); } catch (e) {} satt(); if (TS.T) tsRita(); }); }
   { const b = $("tsUkKnapp"); if (b) { const satt = () => b.setAttribute("aria-pressed", String(TS.underkylt));
