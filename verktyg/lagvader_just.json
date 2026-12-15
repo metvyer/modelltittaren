@@ -124,9 +124,9 @@
    "motivering": "Sydvästra Finland (Pori–Tampere–Turku–Kauhajoki): samma stratusfält når västkusten, under mörkergränsen 1200 ft – 21:50Z EFPO 4200 -SN OVC004, EFTP OVC007, EFTU OVC010; Kauhajoki 700 m, Tampere Härmälä 3800 m; kartan har bara små ringar runt stationerna. Helsingfors (EFHK BKN015) och Vasa (CAVOK) utanför. rgb_fog söder om ca 62°N var trasig i bildmosaiken och användes inte"
   }
  ],
- "2026-12-15T02Z": [
+ "2026-12-15T04Z": [
   {
-   "fran": "2026-12-15T02Z",
+   "fran": "2026-12-15T04Z",
    "till": "2026-12-15T06Z",
    "typ": "lagg_till",
    "polygon": [
@@ -167,10 +167,10 @@
      25.4
     ]
    ],
-   "motivering": "Inre Finland: stratus under mörkergränsen 1200 ft ligger kvar i svag vind (01:50Z EFJY -SN OVC005, EFKU OVC009, EFKI OVC010, EFLP OVC006; rgb_fog visar platt lågt molnfält), ensemblen 0 %"
+   "motivering": "Inre Finland: stratus under mörkergränsen 1200 ft ligger kvar i svag vind, ensemblen 0 % – 03:50Z EFJY -SN BKN004, EFKU OVC007, EFKI OVC007, EFLP -FZDZ OVC001; rgb_fog visar platt lågt molnfält"
   },
   {
-   "fran": "2026-12-15T02Z",
+   "fran": "2026-12-15T04Z",
    "till": "2026-12-15T06Z",
    "typ": "lagg_till",
    "polygon": [
@@ -211,45 +211,36 @@
      21.3
     ]
    ],
-   "motivering": "Sydvästra Finland: stratus i svag vind (01:50Z EFTU OVC006, EFPO/EFTP OVC004–007 vid 00Z), ensemblen nära 0 %"
-  }
- ],
- "2026-12-15T06Z": [
+   "motivering": "Sydvästra Finland: stratus i svag vind – 03:50Z EFTU OVC005, tidigare EFPO/EFTP OVC004–007; ensemblen nära 0 %. Helsingfors (EFHK BKN011) och Vasa (CAVOK) utanför"
+  },
   {
-   "fran": "2026-12-15T06Z",
-   "till": "2026-12-15T12Z",
+   "fran": "2026-12-15T04Z",
+   "till": "2026-12-15T06Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     68.6,
-     23.8
+     66.05,
+     25.0
     ],
     [
-     68.6,
-     27.5
+     66.05,
+     29.9
     ],
     [
-     67.6,
-     29.6
+     65.0,
+     30.2
     ],
     [
-     66.0,
-     29.7
+     64.5,
+     29.8
     ],
     [
-     65.9,
-     27.0
-    ],
-    [
-     66.2,
-     24.3
-    ],
-    [
-     67.2,
-     23.8
+     64.5,
+     25.0
     ]
    ],
-   "motivering": "Finska Lappland: stratus under 1200 ft i kall stillastående luft, ligger kvar under mörkertimmarna 06–08Z (01:50Z EFRO OVC006, EFIV OVC009, EFET -SN OVC010, EFKS OVC011; rgb_fog visar lågt molnfält), ensemblen under 20 %"
+   "motivering": "Oulu–Pudasjärvi–Kuusamo: luckan mellan Lappland och inre Finland ligger under samma låga molnfält (rgb_fog sammanhängande ljust gulgrönt), 03:50Z EFOU BKN008, EFKS OVC005, EFKI OVC007; ensemblen 0–40 %"
   }
- ]
+ ],
+ "2026-12-15T06Z": []
 }
