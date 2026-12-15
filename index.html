@@ -1525,7 +1525,21 @@ const INTERVALL = 3, SOK_TIMMAR = 12, KRAV_TIDER = 67, BIT = 24, TIMEOUT_S = 120
 const NIV = 65, NTRYCK = 13, NIS = 10;
 const SKALA = [0, 10, 30, 90, 210, 450];          // FL, lika stora segment (NfL-Diagram)
 const MOLN = [6.25, 31.25, 56.25, 93.75];        // % for FEW/SCT/BKN/OVC
-const IS = [1, 2, 3, 4];                          // isindex for TRC/LGT/MOD/SEV (obekraftat)
+const IS = [1, 2, 3, 4];
+// 15/12 (Jakob "kör"): egen isbildning (Makkonen, isbHastighet i m0karta.js) ur T + molnvatten på modellnivåerna - samma
+// beräkning som MBR0-kartan. Klasser i cm/h: spår/lätt/måttlig/svår. Saknas T eller molnvatten för timmen används
+// met.no:s isindex (10 höjder) som förut.
+const ISB_K = [0.15, 0.6, 2.5, 7.5];
+function isbProfil(t) {
+  if (typeof isbHastighet !== "function" || !M || !M.lwHar || !M.ytaOK || !M.ytaOK[t]) return null;
+  const ps = M.yta[0][t]; if (!(ps > 0) || !M.tqHar[t * NIV + NIV - 1] || !M.lwHar[t * NIV + NIV - 1]) return null;
+  let k0 = NIV - 1; while (k0 > 0 && M.tqHar[t * NIV + k0 - 1] && M.lwHar[t * NIV + k0 - 1]) k0--;
+  const z = hojder(t, k0); if (!z) return null;
+  let max = 0, ib = NaN, it = NaN; const niv = [];
+  for (let k = NIV - 1; k >= k0; k--) { if (!isFinite(z[k])) continue; const r = isbHastighet(M.ta[t * NIV + k], M.ap[k] + M.b[k] * ps, Math.max(0, M.lw[t * NIV + k]));
+    niv.push({ k, z: z[k], r }); if (r > max) max = r; if (r >= ISB_K[0]) { if (!isFinite(ib)) ib = z[k]; it = z[k]; } }
+  return { max, ib, it, niv, kat: max >= ISB_K[3] ? 4 : max >= ISB_K[2] ? 3 : max >= ISB_K[1] ? 2 : max >= ISB_K[0] ? 1 : 0 };
+}                          // isindex for TRC/LGT/MOD/SEV (obekraftat)
 const ISNAMN = ["", "TRC", "LGT", "MOD", "SEV"];
 const YTA = ["surface_air_pressure", "air_temperature_2m", "relative_humidity_2m", "wind_speed", "wind_direction",
   "wind_speed_of_gust", "visibility_in_air", "precipitation_amount_acc", "precipitation_type", "cloud_area_fraction"];
@@ -2037,10 +2051,11 @@ function laggIn(txt, a, b, etikett) {
     const r1 = +m[1], r2 = +m[2], nr = r2 - r1 + 1;
     if (typ === "T") {   // NYTT 19/11 em: T + q pa modellnivaer r1..r2, var x:e timme (".x3" i etiketten)
       const xm = etikett.match(/(?:^|\.)x(\d+)(?:\.|$)/), st = xm ? +xm[1] : 1, ntt = Math.floor((b - a) / st) + 1;
-      const vt = d.air_temperature_ml, vq = d.specific_humidity_ml; if (!vt) continue;
+      const vt = d.air_temperature_ml, vq = d.specific_humidity_ml, vw = d.mass_fraction_of_cloud_condensed_water_in_air_ml; if (!vt) continue;
       for (let i = 0; i < ntt && a + i * st < M.nt; i++) for (let k = 0; k < nr; k++) {
         const w = vt[i * nr + k]; if (w === undefined || !isFinite(w)) continue;
         const j = (a + i * st) * NIV + r1 + k; M.ta[j] = w; if (vq && isFinite(vq[i * nr + k])) M.qv[j] = vq[i * nr + k]; M.tqHar[j] = 1;
+        if (vw && isFinite(vw[i * nr + k])) { M.lw[j] = vw[i * nr + k]; M.lwHar[j] = 1; }   // 15/12: molnvatten följer med T + q
       }
       continue;
     }
@@ -2634,9 +2649,10 @@ function rita() {
     else { if (saknasStart >= 0) { saknasRekt(saknasStart, t - 1, 0); saknasStart = -1; } if (zSaknas > 0) saknasRekt(t, t, zSaknas); }
 
     // isbildning
-    let iMax = NaN, ib = NaN, it = NaN;
-    for (let j = 0; j < NIS; j++) if (M.iceHar[t * NIS + j]) { const v = M.ice[t * NIS + j]; if (isFinite(v)) { if (!(v <= iMax)) iMax = v; if (v >= IS[0]) { if (!isFinite(ib)) ib = M.h5[j]; it = M.h5[j]; } } }
-    const kat = !isFinite(iMax) ? 0 : iMax >= IS[3] ? 4 : iMax >= IS[2] ? 3 : iMax >= IS[1] ? 2 : iMax >= IS[0] ? 1 : 0;
+    let iMax = NaN, ib = NaN, it = NaN, kat = 0; const ipr = isbProfil(t);
+    if (ipr) { iMax = ipr.max; ib = ipr.ib; it = ipr.it; kat = ipr.kat; }
+    else { for (let j = 0; j < NIS; j++) if (M.iceHar[t * NIS + j]) { const v = M.ice[t * NIS + j]; if (isFinite(v)) { if (!(v <= iMax)) iMax = v; if (v >= IS[0]) { if (!isFinite(ib)) ib = M.h5[j]; it = M.h5[j]; } } }
+      kat = !isFinite(iMax) ? 0 : iMax >= IS[3] ? 4 : iMax >= IS[2] ? 3 : iMax >= IS[1] ? 2 : iMax >= IS[0] ? 1 : 0; }
     M.isKat = M.isKat || []; M.isKat[t] = kat;
     if (kat && isFinite(ib) && ib < zTopp) {
       const over = it >= zTopp, itS = over ? zTopp : it, cx = x + COL / 2, mid = (ib + itS) / 2;
@@ -3010,7 +3026,7 @@ function skewDelar(a, b) {
   for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; }
   const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [];
   if (s) { YTA.forEach(n => v.push(n + tt + "[0]" + yx)); e.push("s"); }
-  if (tq) { ["air_temperature_ml", "specific_humidity_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("T" + k1 + "-" + (NIV - 1)); }
+  if (tq) { ["air_temperature_ml", "specific_humidity_ml", "mass_fraction_of_cloud_condensed_water_in_air_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("T" + k1 + "-" + (NIV - 1)); }   // 15/12: + molnvatten (isbildningen)
   if (w && visaHodo) { ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("A" + k1 + "-" + (NIV - 1)); }   // 4/12: alla nivåer (en punkt - lite data)
   else if (w) { let ks = k1; const rest = (NIV - 1 - ks) % VIND_DK; if (rest) ks += rest;
     ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + ks + ":" + VIND_DK + ":" + (NIV - 1) + "]" + yx)); e.push("U" + ks + "-" + (NIV - 1)); }
@@ -3197,8 +3213,10 @@ function ritaSkewT() {
     markera(pL, "LCL " + flAv(pL)); if (lfc) markera(lfc, "LFC " + flAv(lfc)); if (el_ && cape > 1) markera(el_, "EL " + flAv(el_));
     if (visaLyft) lyftText = "Lyft från marken: LCL " + flAv(pL) + " (" + Math.round(pL) + " hPa)" + (lfc ? ", LFC " + flAv(lfc) : ", ingen LFC") + (el_ && cape > 1 ? ", EL " + flAv(el_) : "") + (lfc !== null ? " · CAPE " + Math.round(cape) + " J/kg · CIN " + Math.round(cin) + " J/kg" : " · CAPE 0 J/kg (paketet blir aldrig varmare än omgivningen)");
     // isbildningsindex (10 hojder over marken) som roda staplar vid hogerkanten
-    const zz = visaLyft ? hojder(t, 0) : null;
-    if (zz) for (let j = 0; j < NIS; j++) { if (!M.iceHar[t * NIS + j]) continue; const v = M.ice[t * NIS + j]; if (!(v >= IS[0])) continue;
+    const zz = visaLyft ? hojder(t, 0) : null, ipS = visaLyft ? isbProfil(t) : null;
+    if (ipS) for (const n of ipS.niv) { if (!(n.r >= ISB_K[0])) continue; const pa = n.k === NIV - 1 ? pk(n.k) : (pk(n.k) + pk(n.k + 1)) / 2, pb = n.k > 0 ? (pk(n.k) + pk(n.k - 1)) / 2 : pk(n.k);
+      const kt = n.r >= ISB_K[2] ? 3 : n.r >= ISB_K[1] ? 2 : 1; g("rect", { x: X1 - 7, y: yP(pb), width: 6, height: Math.max(1, yP(pa) - yP(pb)), fill: c("--red"), opacity: 0.35 + 0.2 * kt }); }
+    else if (zz) for (let j = 0; j < NIS; j++) { if (!M.iceHar[t * NIS + j]) continue; const v = M.ice[t * NIS + j]; if (!(v >= IS[0])) continue;
       const pAv = h => { for (let k = NIV - 1; k > 0; k--) if (h >= (k === NIV - 1 ? 0 : zz[k]) && h <= zz[k - 1]) return pk(k); return NaN; };
       const h0 = j ? (M.h5[j - 1] + M.h5[j]) / 2 : M.h5[j] / 2, h1 = j + 1 < NIS ? (M.h5[j] + M.h5[j + 1]) / 2 : M.h5[j] + 375, pa = pAv(h0), pb = pAv(h1);
       if (isFinite(pa) && isFinite(pb)) g("rect", { x: X1 - 7, y: yP(pb), width: 6, height: Math.max(1, yP(pa) - yP(pb)), fill: c("--red"), opacity: 0.35 + 0.15 * Math.min(4, v) });
@@ -3464,7 +3482,10 @@ function tipsText(t, yPix, xPix) {
     }
     // isindex pa narmaste indexhojd
     let jB = -1; M.h5.forEach((h, j) => { if (jB < 0 || Math.abs(h - z) < Math.abs(M.h5[jB] - z)) jB = j; });
-    if (visaIs && jB >= 0 && M.iceHar[t * NIS + jB]) {
+    const ipH = visaIs ? isbProfil(t) : null;
+    if (ipH && ipH.niv.length) { const n = ipH.niv.reduce((a, b) => Math.abs(b.z - z) < Math.abs(a.z - z) ? b : a), kt = n.r >= ISB_K[3] ? 4 : n.r >= ISB_K[2] ? 3 : n.r >= ISB_K[1] ? 2 : n.r >= ISB_K[0] ? 1 : 0;
+      rad.push(["Isbildning", n.r.toFixed(2).replace(".", ",") + " cm/h" + (kt ? " (" + ISNAMN[kt] + ")" : "") + " – egen beräkning (Makkonen)"]); }
+    else if (visaIs && jB >= 0 && M.iceHar[t * NIS + jB]) {
       const v = M.ice[t * NIS + jB], kat = !isFinite(v) ? 0 : v >= IS[3] ? 4 : v >= IS[2] ? 3 : v >= IS[1] ? 2 : v >= IS[0] ? 1 : 0;
       rad.push(["Isindex", (isFinite(v) ? v : "–") + (kat ? " (" + ISNAMN[kat] + ")" : "") + " vid " + M.h5[jB] + " m"]);
     }

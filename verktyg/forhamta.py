@@ -63,7 +63,7 @@ TOPP_FL = 450   # 18/11: tillbaka till FL450 (FL200 sparade lite tid)
 # Jakobs val). Timvis +3..+23 (de forsta timmarna har passerat nar korningen ar klar), var 3:e timme +24..+45.
 # Matt 19/11: T+q kostar ca 4 s per timme och ort -> varv 2 ca 20 min for 11 orter.
 TQ_DELAR = [(3, 23, 1), (24, 45, 3)]   # (fran, till, steg)
-TQ_VAR = ("air_temperature_ml", "specific_humidity_ml")
+TQ_VAR = ("air_temperature_ml", "specific_humidity_ml", "mass_fraction_of_cloud_condensed_water_in_air_ml")   # 15/12 (Jakob): + molnvatten for egen isbildning (~+25 % hamttid)
 FOT = 3.28084
 
 # MEPS-rutnatet (Lambert konform, samma som LCC i index.html)

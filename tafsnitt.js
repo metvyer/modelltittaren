@@ -417,10 +417,15 @@ function tsRita() {
       const p0 = hela[0][0], z0 = nollH[0] > 3000 ? Math.round(nollH[0] / 500) * 500 : nollH[0], et = "0°/" + String(Math.round(z0 / 100)).padStart(3, "0");   // 15/12: hela 500 ft över 3000 ft
       g0.append(tsEl("rect", { x: p0[0] + 4, y: p0[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, p0[0] + 26, p0[1] - 6, et, { fs: 10.5 }); }
     // isbildning: var 3:e timme, största indexet
-    for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0 || !M.iceHar) continue;
-      let mx = 0, hs = []; for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) { mx = Math.max(mx, v); hs.push(M.h5[j] * 3.28084); } }
-      if (!mx) continue; const h = hs[Math.floor(hs.length / 2)], gr = mx >= IS[2] ? 3 : mx >= IS[1] ? 2 : 0;
-      const gi = tsObj(obj, "is", "Isbildning ur modellen (met.no:s index " + mx.toFixed(1) + ", " + (gr === 3 ? "måttlig eller svår" : gr === 2 ? "lätt" : "spår") + ")"); tsIsSym(gi, tsX(t), tsY(h), gr, "#d62728"); }
+    // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index
+    for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0) continue;
+      const ip = typeof isbProfil === "function" ? isbProfil(i) : null; let mx = 0, hs = [], gr = 0, txt = "";
+      if (ip) { const lag = ip.niv.filter(n => n.r >= ISB_K[0]); if (!lag.length) continue; mx = ip.max; hs = lag.map(n => n.z * 3.28084);
+        gr = mx >= ISB_K[2] ? 3 : mx >= ISB_K[1] ? 2 : 0; txt = "egen beräkning, högst " + mx.toFixed(1).replace(".", ",") + " cm/h"; }
+      else { if (!M.iceHar) continue; for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) { mx = Math.max(mx, v); hs.push(M.h5[j] * 3.28084); } }
+        if (!mx) continue; gr = mx >= IS[2] ? 3 : mx >= IS[1] ? 2 : 0; txt = "met.no:s index " + mx.toFixed(1); }
+      const h = hs[Math.floor(hs.length / 2)];
+      const gi = tsObj(obj, "is", "Isbildning ur modellen (" + txt + ", " + (gr === 3 ? "måttlig eller svår" : gr === 2 ? "lätt" : "spår") + ")"); tsIsSym(gi, tsX(t), tsY(h), gr, "#d62728"); }
     // QNH (lägsta under perioden) med trend
     let qmin = Infinity, q0 = NaN, q1 = NaN;
     for (let t = T.fran; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const q = tsQnh(i); if (!isFinite(q)) continue; if (!isFinite(q0)) q0 = q; q1 = q; qmin = Math.min(qmin, q); }
@@ -468,7 +473,8 @@ function tsRita() {
       g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, stroke: tempo ? farg : "none", "stroke-dasharray": "3 2" }));
       if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5 }); if (!probY) probY = [lx, y + 12]; }
     if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet");
-      if (probY) tsText(g, probY[0], probY[1], s.prob + "%", { a: la, fs: 11, f: farg, w: 700 });
+      g.dataset.x0 = x0; g.dataset.x1 = x1;   // 15/12 (Jakob): procenten mitt i perioden, flyttas åt sidan om den krockar (se slutet av tsRita)
+      if (probY) tsText(g, (x0 + x1) / 2, probY[1], s.prob + "%", { a: "middle", fs: 11, f: farg, w: 700 });
       else tsText(g, x1 - 6, tsY(1600) - 8, s.prob + "%", { a: "end", fs: 11, f: farg, w: 700 }); }
     if (molnText && !d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
       tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
@@ -514,6 +520,14 @@ function tsRita() {
     const g = tsObj(obj, "dag", "Dagsljus: solen över -6° (civil skymning), UTC"); tsText(g, TS_X0 + 4, RY.dag, "(-6°): " + [...new Set(dagar)].join("  /  "), { a: "start", fs: 10 }); }
   // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
+  // 15/12: PROB-procenten mitt i perioden om det är fritt, annars närmaste lediga läge åt sidan (inom perioden)
+  { const krock = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const hinder = () => [...obj.querySelectorAll('g.tso:not([data-typ="prob"]) text, g.tso[data-typ="vader"] line, g.tso[data-typ="vader"] path')].map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
+    const H_ = hinder(), klara = [];
+    for (const g of obj.querySelectorAll('g.tso[data-typ="prob"]')) { const t = g.querySelector("text"); if (!t) continue; const x0 = +g.dataset.x0 || 0, x1 = +g.dataset.x1 || TS_W, xm = (x0 + x1) / 2;
+      let bast = null; for (const dx of [0, 25, -25, 50, -50, 80, -80, 120, -120, 170, -170, 230, -230]) { const x = xm + dx; if (x < x0 + 12 || x > x1 - 12) continue;
+        t.setAttribute("x", x); const b = t.getBBox(); if (![...H_, ...klara].some(h => krock(b, h))) { bast = x; break; } }
+      t.setAttribute("x", bast !== null ? bast : xm); klara.push(t.getBBox()); } }
   TS.ritad = true; tsKopplaRedigering();
 }
 
