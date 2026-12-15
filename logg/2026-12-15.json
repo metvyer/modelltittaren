@@ -891,5 +891,11 @@
   "period": "1519/1603",
   "utfardad": "151933Z",
   "korning": "20261215T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T20:04:46+00:00",
+  "tid": "152004Z",
+  "motivering": "Senaste METAR 1950Z: 26006KT 9000 SCT003 BKN004, taket pendlar mellan 400 och 500 ft med sikt 8–9 km, vilket ryms i grundläget BKN005 med TEMPO BKN003. Uppströms ligger Kristianstad stabilt på 500 ft med över 10 km och vägstationerna närmast fältet har god sikt, så inget kriterium väntas passeras de närmaste timmarna; dimrisken efter midnatt finns redan med."
  }
 ]
