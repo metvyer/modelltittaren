@@ -245,6 +245,8 @@ body.tsn .baraTH, body.tsn .baraP, body.tsn .ejTaf { display: none !important; }
 .tsInmat { position: absolute; z-index: 5; font: 600 13px Arial, sans-serif; padding: 2px 4px; }
 body.fall .kartpanel { display: none !important; } body.fall .arbete { display: block !important; } body.fall .arbete > section, body.fall .arbete > div { max-width: none !important; width: auto !important; }
 body.led #kProb, body.led #kM0, body.led #kSiff, body.led #kOmr { display: none; }
+.baraLed { display: none !important; } body.led .baraLed { display: inline-flex !important; gap: 4px; align-items: center; }
+.ledKartVal select { max-width: 230px; font-size: 13px; padding: 3px 6px; }
 body.obsv #kProb, body.obsv #kM0, body.obsv #kSiff, body.obsv #kOmr { display: none; }
 body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; } body.klimEU #kMark, body.klimTaf #kMark { display: none; }   /* 14/12: TAF-kontrollen visar egna flygplatsrutor */   /* 13/12: Statistik med källan Utland - sidans egna punkter (Sverige) skymmer annars stationerna */
 body.rymd .baraTH, body.rymd .baraP, body.rymd .ejTaf { display: none !important; } body.rymd #kProb, body.rymd #kM0, body.rymd #kSiff, body.rymd #kOmr { display: none; }
@@ -753,6 +755,7 @@ body.rosKarta #karta { cursor: crosshair; }
       <div class="omrmeny" id="geoMeny" hidden></div></span>
     <span class="omrvalj geosok"><input id="geoSok" class="liten" type="search" placeholder="Sök plats …" autocomplete="off" spellcheck="false" title="Sök ort, sjö, vattendrag, berg, ö eller flygplats i Norden och Baltikum (GeoNames). Pil upp/ned + Enter, eller klicka. Kartan zoomar dit och platsen ringas in."><ul class="geotraff" id="geoTraff" hidden></ul></span>
     <button class="sek liten baraP" id="m0Linje" aria-pressed="false" title="Medlem 0:s linje för tröskeln (blå) ovanpå sannolikheten – ligger den långt från de röda områdena skiljer sig medlem 0 från ensemblen. Inga extra hämtningar.">m0-linje</button>
+    <span class="baraLed ledKartVal"><select id="ledKarta" class="liten" title="Karta över ledskikt från förhämtningen (10 km, var 3:e timme, följer vald timme). Land grått."></select><select id="ledKf" class="liten" hidden title="Vilken frekvens som ska fångas"></select></span>   <!-- 15/12 (Jakob): kartvalet vid kartan -->
     <button class="sek liten" id="siffror" aria-pressed="false" title="Värdena som siffror på kartan: av → på (ovanpå färgerna) → bara siffror. Inzoomat syns varje punkt, längre ut blockens högsta (lägsta för sikt/molnbas) värde.">Siffror: av</button>
     <button class="sek liten baraP" id="visaIso" aria-pressed="false" title="Isolinjer: 30 % och 70 % (sannolikhet), eller 32/45 kt och tröskeln (värdeläge)">Isolinjer</button>
     <button class="sek liten" id="kamKnapp" aria-pressed="false" title="Webbkameror (Windy.com) i kartutsnittet. Hovra = bild, klick = kamerans sida.">📷 Kameror</button>
@@ -1259,7 +1262,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <div class="m0tidmitt"><div id="ledTid" class="tidsvald"></div><input type="range" id="ledReglage" min="0" max="66" value="0" title="Dra för att välja timme"></div>
     <button class="sek" id="ledFram" title="Timmen efter (högerpil)">▶</button>
   </div>
-  <div class="pkontroller"><div class="falt"><label for="ledKarta">Karta</label><select id="ledKarta" title="Karta över ledskikt från förhämtningen (10 km, var 3:e timme, följer vald timme). Land grått."></select></div><select id="ledKf" hidden title="Vilken frekvens som ska fångas"></select></div>
+
   <div class="ledleg" id="ledKForkl"></div><p class="karttips" id="ledKInfo" style="margin:0 0 6px"></p>
   <dl class="info"><dt>Punkt</dt><dd id="ledPlats">–</dd><dt>Körning</dt><dd id="ledKorn">–</dd><dt>Status</dt><dd><span id="ledStatus">–</span> <span id="ledVindStatus" class="dim"></span></dd></dl>
   <div class="pkontroller ledprofknapp"><button class="sek liten" id="ledSkew" aria-pressed="false" title="Profilen som Skew-T (isotermerna lutar 7 °C/km, torradiabater, blandningskvot, vindflaggor) med ledskikten som lila band. Höjden följer zoomen i de andra diagrammen.">Skew-T</button><button class="sek liten" id="ledBredvid" aria-pressed="false" title="Gradienten dN/dz och M som kurvor i ett eget diagram bredvid (av/på)">dN/dz bredvid</button></div>   <!-- 15/12 (Jakob): knapparna vid profildiagrammet -->
@@ -4111,7 +4114,7 @@ function ritaMarkorer() {
   }
   // Ovriga flygplatser som sma prickar (OurAirports). Sma faltet visas forst nar man zoomat in.
   // 21/11 kvall: i satellit/radar bara flygplatserna (knappen Flygplatser) - inga hamtstatus, ringar eller egna orter
-  const obsL = lage === "sat" || lage === "rad", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
+  const obsL = lage === "sat" || lage === "rad" || lage === "led", tafL = lage === "taf";   // 7/12: TAF - förhämtat betyder inget, alla likadana
   // 7/12 (Jakob): i TAF-fliken får standardflygplatserna (PUNKTER) samma vanliga prick som alla andra flygplatser
   const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
   const forhNu = visaForh && (lage === "th" || lage === "m0") && !obsL && !tafL && !klVy;   // 13/12 (Jakob): bara i Profil if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
