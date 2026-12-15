@@ -26,5 +26,11 @@
   "period": "1501/1509",
   "utfardad": "150133Z",
   "korning": "20261214T21Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T02:04:11+00:00",
+  "tid": "150204Z",
+  "motivering": "Kallinge 0150Z: vindstilla, 9999, lägsta tak OVC170 och -4 grader, torrt på alla vägstationer – helt inom förslagets CAVOK-grundläge, och snöområdet ligger kvar över Bornholm på väg bort. Stratusen har nått Kristianstad (BKN011) och Sturup (BKN003) men rör sig långsamt i den svaga vinden, och ensemblen ger bara 12 % för bas under 1000 ft kl 04Z, så PROB30-gruppen och BECMG till BKN005 05–07Z täcker det som väntas."
  }
 ]
