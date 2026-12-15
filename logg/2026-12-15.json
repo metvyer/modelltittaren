@@ -875,5 +875,11 @@
   "t": "2026-12-15T18:34:11+00:00",
   "tid": "151834Z",
   "motivering": "Senaste METAR 1820Z: 27005KT 7000 OVC003 – sikten har fortsatt stiga och molnbasen ligger kvar i intervallet 200–400 ft, allt inom grundläget 5000 m/OVC002, och ett lyft till 500 ft täcks av TEMPO-gruppen. Uppströms (Kristianstad 600 ft och god sikt, Växjö 200 ft, 8 km) och på radar finns inget som passerar något kriterium de närmaste timmarna; dimrisken efter 23Z finns redan med."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T19:05:11+00:00",
+  "tid": "151905Z",
+  "motivering": "Senaste METAR 1850Z: 26005KT 8000 SCT002 BKN004, alltså tak som pendlar 300–400 ft mellan grundlägets 200 ft och TEMPO-gruppens 500 ft, och sikt kvar över 5000 m. Uppströms har Kristianstad 500–600 ft och god sikt medan Växjö ligger kvar på 200 ft, så lyftet ryms i TEMPO 1518/1524 BKN005 och inget kriterium ser ut att passeras den närmaste timmen – förslaget står sig."
  }
 ]
