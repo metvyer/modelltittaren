@@ -48,5 +48,11 @@
   "t": "2026-12-15T03:04:28+00:00",
   "tid": "150304Z",
   "motivering": "METAR 0250Z: 12005KT, 9999, lägsta tak 16000 ft, -4 grader och torrt – helt inom förslagets CAVOK-läge, och radarn 0240Z visar inga ekon över Blekinge. Stratusen närmar sig som väntat (Kristianstad OVC014, Hanö bas ca 700 ft, Rönne OVC007) men når enligt observationer och ensemble (bas under 1000 ft 12 % kl 04Z, 33 % kl 05Z) Kallinge först i BECMG-fönstret 05–07Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T03:34:00+00:00",
+  "tid": "150334Z",
+  "motivering": "METAR 0320Z vindstilla, 9999 och lägsta tak 11000 ft vid -3 grader, alltså fortsatt CAVOK som förslaget säger, och radarn 0310Z visar inga ekon över Blekinge. Stratusen ligger kvar uppströms (Hanö bas ca 1100 ft, Kristianstad BKN010, Rönne OVC007) och väntas in 05–07Z som BECMG-gruppen redan anger; samma MEPS-körning ger bara 12 % för bas under 1000 ft kl 04Z, så inget kriterium väntas passeras före gruppen."
  }
 ]
