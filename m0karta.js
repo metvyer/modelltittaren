@@ -223,12 +223,15 @@ async function m0Falt(v, t, oo) {   // 10/12 kväll: oo = eget område (Favorite
 // Per modellniva (ca 400 hPa och nedat) dar -40 < T < 0 °C och det finns molnvatten:
 //   w   = molnvatten (kg/m3) = blandningsforhallande * luftens densitet
 //   v   = 92 m/s (relativ hastighet luft-flygplan, fast), D = 0,15 m (standardcylinder), isdensitet 400 kg/m3
-//   MVD = droppdiameter ur w med antaget droppantal N = 100 per cm3 (ANTAGANDE - SMHI:s empiriska samband ar okant)
+//   MVD = droppdiameter ur w med antaget droppantal N = 30 per cm3 (15/12, var 100) (ANTAGANDE - SMHI:s empiriska samband ar okant)
 //   a1  = kollisionseffektivitet enligt Finstad m.fl. (1988) ur Stokes tal K och Langmuirs phi
 //   a2  = 1;  a3 = ur varmebalansen vid 0 °C-yta (Makkonen 2000): fryser allt -> 1, annars andelen som hinner frysa
 //   istillvaxt (cm/h) = a1*a2*a3*w*v / (pi * rho_is)   (jamn tillvaxt runt cylindern)
 // Kartan visar hogsta vardet i kolumnen. Hamtas var 10 km (fyra 5 km-rutor far samma varde) for att halla nere mangden.
-const ISB = { v: 92, D: 0.15, rhoIs: 400, N: 100e6, ptopp: 400e2, s: 2, spar: 0.15 };   // 30/11: spar fran 0,15 cm/h (var 0,05)
+// 15/12 (Jakob "kör"): droppantal 30/cm3 (var 100) - jämfört privat med tre referensbilder (30/11 12Z, 2/12 18Z, 15/12 06Z):
+// med 100 blev vi ungefär en klass för svaga (deras måttliga = vår lätta). Regnvatten provat - ger ingen skillnad (regn under 0 °C
+// är sällsynt) och skulle kosta ett fält till hos thredds, så det tas inte med.
+const ISB = { v: 92, D: 0.15, rhoIs: 400, N: 30e6, ptopp: 400e2, s: 2, spar: 0.15 };   // 30/11: spar fran 0,15 cm/h (var 0,05)
 const isbFL = p => (1 - Math.pow(p / 101325, 0.190284)) * 145366.45 / 100;   // tryckhojd (standardatmosfar) -> flygniva
 function isbHastighet(T, p, q) {   // T (K), p (Pa), q molnvatten (kg/kg) -> cm/h
   if (!(q > 1e-6) || !(T < 273.15) || T < 233.15) return 0;
@@ -266,7 +269,7 @@ async function m0Isbildning(o, t, d, fl) {
   for (let i = 0; i < nC; i++) if (!(mx[i] >= ISB.spar)) mf[i] = NaN;
   for (let y = 0; y < o.ny; y++) for (let x = 0; x < o.nx; x++) { const cy = Math.min(nyC - 1, Math.round(y / ISB.s)), cx = Math.min(nxC - 1, Math.round(x / ISB.s)), j = cy * nxC + cx; d[y * o.nx + x] = mx[j]; if (fl) fl[y * o.nx + x] = mf[j]; }
   let hogst = 0; for (const r of mx) if (r > hogst) hogst = r;
-  m0Status("Isbildning (BETA) klar (hela modellområdet, nivå " + kTop + "–64, var 10 km, spår från 0,15 cm/h): högst " + hogst.toFixed(1).replace(".", ",") + " cm/h. Egen beräkning (Makkonen) – antaget droppantal 100/cm³, kan avvika från SMHI.");
+  m0Status("Isbildning (BETA) klar (hela modellområdet, nivå " + kTop + "–64, var 10 km, spår från 0,15 cm/h): högst " + hogst.toFixed(1).replace(".", ",") + " cm/h. Egen beräkning (Makkonen) – antaget droppantal 30/cm³, kan avvika från SMHI.");
 }
 
 async function m0Uppdatera() {
