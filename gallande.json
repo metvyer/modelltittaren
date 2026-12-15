@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-15T05:34:46+00:00",
- "tid": "150534Z",
- "motivering": "MEPS 03Z sänker stratusen stadigt: medianbas ca 770 ft kl 06Z, 550 ft kl 08Z, 200 ft kl 10Z och under 100 ft från 11Z, med sikt kring 1200 m kl 10Z, under 500 m kl 11Z och 100–250 m i dimma från 12–13Z när mildluften (+3/+3) glider in över snötäcket. Mot observationerna ligger modellen något efter med basen: Kallinge har BKN011 kl 0520Z och Kristianstad uppströms har gått från OVC014 kl 0250Z till OVC004 kl 0520Z, och Kallinge har hittills följt Kristianstad med ungefär två timmars fördröjning. Därför börjar förslaget på BKN008 och går till BKN004 redan till 08Z, snabbare än ensemblens median. Sikten har jag däremot hållit bättre än modellen i början, 5000 m som nedre gräns till 09Z, eftersom Kristianstad och Rønne fortfarande har 9999 under 400–500 ft; försämringen till 1200 m OVC002 läggs 09–11Z i takt med att daggpunkten når noll och duggregn väntas (Sturup 1700 m i -RA BR, Kastrup 3000 m). Så länge temperaturen är under noll finns risk för lätt underkylt duggregn ur den sjunkande stratusen (Ängelholm rapporterade -FZRA kl 0420Z), därav PROB30 TEMPO till 09Z; radarn visar bara svaga spridda ekon vid Blekingekusten. Största osäkerheten är hur tät dimman blir efter 11Z: ensemblen är nästan enig om under 350 m, men faller det regn eller duggregn kl 11–13Z kan sikten hålla sig kring 800–1500 m längre än förslaget säger.",
- "taf": "TAF ESDF 150530Z 1506/1515 14005KT 9999 BKN008 BECMG 1506/1508 5000 BR BKN004 PROB30 TEMPO 1506/1509 -FZDZ BECMG 1509/1511 1200 BR OVC002 BECMG 1511/1513 0300 FG VV001",
- "period": "1506/1515",
- "utfardad": "150530Z",
+ "typ": "AMD",
+ "t": "2026-12-15T07:04:33+00:00",
+ "tid": "150704Z",
+ "motivering": "Kallinge har stått kvar på BKN009–010 med sikt över 10 km (0620Z och 0650Z) i stället för att sjunka mot BKN004 till 08Z som förslaget sade; stratusen har alltså stannat upp och ligger nu över 1000 ft-gränsen. Förklaringen är vinden: med 150° kommer luften från Karlskrona–Utklippan där basen är 1400–1500 ft, medan den låga stratusen (Hanö ca 550 ft, Kristianstad OVC003 med 2200 m, Rønne OVC004) ligger sydväst om fältet och når fram först när vinden vrider mot syd vid 09–10Z. MEPS 03Z ligger just nu ungefär 300 ft för lågt, så hela försämringen skjuts en till två timmar: BKN005 till 10Z, OVC002 med 1200 m till 12Z och dimma till 14Z när mildluften (+2 redan vid kusten) glider in över snötäcket. Risken för underkylt duggregn är struken – inga ekon på radarn vid Blekinge, ingen nederbörd på vägstationerna och temperaturen går över noll vid 09-tiden. Största osäkerheten är fortfarande tidpunkten för vindvridningen och hur tät dimman blir efter 12Z (ensemblen går under 150 m, jag stannar vid 200 m som Sturup har nu).",
+ "taf": "TAF AMD ESDF 150703Z 1507/1515 15004KT 9999 BKN010 BECMG 1508/1510 5000 BR BKN005 BECMG 1510/1512 1200 BR OVC002 BECMG 1512/1514 0200 FG VV001",
+ "period": "1507/1515",
+ "utfardad": "150703Z",
  "korning": "20261215T03Z"
 }
