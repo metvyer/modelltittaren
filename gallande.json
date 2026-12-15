@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-15T11:34:44+00:00",
- "tid": "151134Z",
- "motivering": "Ensemblen (MEPS 09Z) ger tät dimma redan från 12Z med mediansikt 100–200 m och nära 100 % sannolikhet för sikt under 800 m 13–16Z, därefter sjunkande till omkring 50 % mot 20–21Z när några medlemmar lyfter basen mot 800–1000 ft i svag västlig vind. Just nu ligger modellen dock klart för lågt: Kallinge hade 1120Z 4000 m i måttligt regn med OVC004 där ensemblens median var drygt 300 m, och vägstationerna runt fältet visar 1500–2500 m. Radarn visar att den kraftigaste delen av regnstråket redan dragit förbi österut mot Kalmarsund, men ett bredare område med lättare till måttligt regn över Hanöbukten ger regn någon timme till. Bakom regnet har Kristianstad lättat till 8 km med tak på 800 ft, medan Ronneflygets grannar Sturup och Bornholm ligger kvar på 200 ft och 2–4 km och Hanö rapporterar sikt kring 300 m. Jag har därför hållit sikten kring 3000 m med tillfälligt 1500 m i regnet, låtit sikten gå ner till 1500 m i dis med tak 200 ft när regnet upphör och vinden mojnar i skymningen, och lagt dimman som tillfällig med 300 m och vertikalsikt 100 ft i stället för som huvudläge. Största osäkerheten är om det blir bestående tät dimma som ensemblen vill, eller tvärtom en lättning som i Kristianstad med sikt över 5 km och tak över 500 ft.",
- "taf": "TAF ESDF 151130Z 1512/1521 20008KT 3000 RA BR OVC003 TEMPO 1512/1514 1500 RA BR OVC002 BECMG 1514/1516 1500 BR OVC002 TEMPO 1514/1521 0300 FG VV001",
+ "typ": "AMD",
+ "t": "2026-12-15T12:34:32+00:00",
+ "tid": "151234Z",
+ "motivering": "Regnet drog förbi fortare än förslaget räknade med: Kallinge rapporterade 1220Z 7000 m i lätt duggregn med BKN003, radarn visar att hela nederbördsområdet nu ligger öster om Blekinge och vägstationerna runt fältet har 8–10 km. Sikten har därmed passerat 5000 m uppåt och det måttliga regnet har upphört, vilket förslaget inte täckte. Grundläget höjs därför till 5000 m med tak 300 ft, med tillfälligt 2000 m och 200 ft i dis eftersom grannarna i väster och söder (Ljungbyhed, Växjö, Bornholm) ligger på 200 ft och 2–4 km. Ensemblen (MEPS 09Z) vill fortfarande ha tät dimma hela eftermiddagen men har legat klart för lågt hittills; dimman behålls bara som 30 % risk från skymningen när vinden mojnar, med stöd av dimma på Hanö och i Sturup.",
+ "taf": "TAF AMD ESDF 151233Z 1512/1521 22008KT 5000 BR BKN003 TEMPO 1512/1521 2000 BR OVC002 PROB30 TEMPO 1515/1521 0400 FG VV001",
  "period": "1512/1521",
- "utfardad": "151130Z",
+ "utfardad": "151233Z",
  "korning": "20261215T09Z"
 }
