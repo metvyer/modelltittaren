@@ -249,5 +249,75 @@
    "motivering": "Tampere–Halli–Seinäjoki–Jyväskylä: stratusen har lättat, inget under dagergränsen 400 ft/2000 m – 09:50Z EFTP 9999 FEW005, EFHA 9999 BKN005, EFJY OVC004 (stigande), EFTU BKN021; FMI-sikt 13–51 km i Tampere, Halli, Seinäjoki, Kauhava, Ähtäri, Alajärvi; ensemblen 0–27 % före 12Z (snön når först 12–13Z, ligger i nästa period). Vasakusten (EFVA 1600 m -SN) utanför. Tidigare tillägg Tampere–Halli, Sydsvenska höglandet (har modellen nu själv) och borttagning i Jämtland (modellen har det inte längre) är strukna"
   }
  ],
- "2026-12-15T12Z": []
+ "2026-12-15T12Z": [
+  {
+   "fran": "2026-12-15T12Z",
+   "till": "2026-12-15T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.4,
+     19.8
+    ],
+    [
+     65.4,
+     22.0
+    ],
+    [
+     65.75,
+     23.9
+    ],
+    [
+     66.8,
+     24.0
+    ],
+    [
+     67.5,
+     23.8
+    ],
+    [
+     67.5,
+     20.0
+    ],
+    [
+     66.5,
+     19.6
+    ]
+   ],
+   "motivering": "Norrbottens inland och kust (Luleå–Älvsbyn–Överkalix–Gällivare–Pajala): ihållande snöfall, sikt 0,8–4 km och tak 500–1300 ft – 10:50Z ESPA 2000 -SN VV018, Vidsel 900 m, Persön 1010 m, Latnivaara 800 m, Gällivare 1300 m, Paharova 1400 m, Pajala 3700 m/460 ft; räknas inte som lågväder med dagergränserna kl 11 men gör det i mörkret från ca 13Z (ensemblen 80–97 % per timme), obs-rättningen hade dragit ner det under 50 %"
+  },
+  {
+   "fran": "2026-12-15T12Z",
+   "till": "2026-12-15T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.55,
+     16.6
+    ],
+    [
+     59.55,
+     18.3
+    ],
+    [
+     60.0,
+     18.5
+    ],
+    [
+     60.8,
+     17.4
+    ],
+    [
+     60.8,
+     16.6
+    ],
+    [
+     60.2,
+     16.4
+    ]
+   ],
+   "motivering": "Uppland–Gävle: tak 500–800 ft under mörkergränsen 1200 ft – 11:20Z ESSA -FZRA BKN008, Uppsala 590 ft, Sala 525 ft, Kerstinbo 590 ft, Gävle 790 ft; ensemblen lågväder 15–18Z men obs-rättningen med dagergränserna tog bort det. Stockholm söder (Bromma, Tullinge, Berga) utanför"
+  }
+ ],
+ "2026-12-15T18Z": []
 }
