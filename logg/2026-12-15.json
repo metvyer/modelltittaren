@@ -712,5 +712,11 @@
   "t": "2026-12-15T15:11:56+00:00",
   "tid": "151511Z",
   "motivering": "Senaste METAR 1450Z: 28005KT 1500 BR OVC002, alltså sikt i det intervall som TEMPO 1500 BR täcker och tak kvar på 200 ft som i grundläget. Vägstationerna runt fältet har lättat något och Kristianstad har 500 ft, men dimman ligger kvar på Hanö, Bornholm och i Ängelholm, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T15:34:15+00:00",
+  "tid": "151534Z",
+  "motivering": "Senaste METAR 1520Z: 27005KT 1500 BR OVC002, andra observationen i rad med 1500 m – det ligger inom gruppen TEMPO 1515/1521 1500 BR och taket 200 ft stämmer med grundläget. Dimman ligger kvar nära (Hanö ca 150 m, Bornholm 300 m) medan Kristianstad har god sikt under 600 ft, så bilden är den förslaget beskriver och inget kriterium väntas passeras utanför grupperna de närmaste timmarna."
  }
 ]
