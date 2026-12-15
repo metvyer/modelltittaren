@@ -547,7 +547,12 @@ function tsRita() {
     { const runs = [[]]; let mx = null;
       for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), N_ = i >= 0 ? tsNasa(i) : null;
         if (!N_) { if (runs[runs.length - 1].length) runs.push([]); continue; }
-        const x = Math.max(TS_X0, Math.min(TS_X1, tsX(t))); runs[runs.length - 1].push({ x, N: N_ }); if (!mx || N_.tx > mx.N.tx) mx = { x, N: N_ }; }
+        const x = Math.max(TS_X0, Math.min(TS_X1, tsX(t))); runs[runs.length - 1].push({ x, t, N: N_ }); if (!mx || N_.tx > mx.N.tx) mx = { x, N: N_ }; }
+      // 15/12 (Jakob: "varför tar det bara slut?"): när minusskiktet vid marken försvinner (marken blir plus) sluter sig
+      // nedre 0°-linjen ner mot marken timmen efter/före - som i tid-höjd - i stället för en tvär kant
+      const slut = t => { const i = tsMi(t); if (i < 0 || tsNasa(i)) return null; const P = tsProf(i), z0 = tsNoll(i); if (!P || !(P.T[0] > 0) || !isFinite(z0) || z0 < 50) return null;
+        return { x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), t, N: { zl: 0, zh: z0, tx: 0 } }; };
+      for (const r of runs) { if (!r.length) continue; const a = slut(r[0].t - 3600e3), b = slut(r[r.length - 1].t + 3600e3); if (a && a.x < r[0].x) r.unshift(a); if (b && b.x > r[r.length - 1].x) r.push(b); }
       const hela = runs.filter(r => r.length > 1);
       if (hela.length) { const gn = tsObj(obj, "nasa", "Varmt skikt i luften (plusgradsnäsa) i modellen, högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C - nederbörd som smälter där kan bli underkyld i minusskiktet under"); gn.dataset.fram = "1";
         for (const r of hela) { const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zh).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" L") + " Z";
