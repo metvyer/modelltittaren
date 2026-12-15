@@ -499,5 +499,11 @@
   "period": "1512/1521",
   "utfardad": "151130Z",
   "korning": "20261215T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T12:04:25+00:00",
+  "tid": "151204Z",
+  "motivering": "Kallinge hade 1150Z 5000 m i måttligt regn med OVC004, alltså precis på 5000-gränsen strax innan förslaget börjar gälla, men Bredåkra och vägstationerna närmast fältet ligger kvar på 2000–3500 m och regnet fortsätter någon timme till enligt radarn. Uppströms är bilden delad – Hanö har sikt kring 300 m och Sturup gick ner i dimma när regnet upphörde, medan Kristianstad lättat till över 10 km med tak på 900 ft – så en enda METAR på gränsen räcker inte för ändring; håller sig sikten på 5000 m eller mer även 1220Z bör förslaget ändras."
  }
 ]
