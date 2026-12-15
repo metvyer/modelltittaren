@@ -1029,5 +1029,11 @@
   "t": "2026-12-15T21:34:01+00:00",
   "tid": "152134Z",
   "motivering": "Senaste METAR 2120Z har 29005KT, över 10 km och BKN005, vilket ligger inom det nyss ändrade förslagets 5000 m och 500 ft. Radarn är tom över Blekinge och vägstationerna runt fältet har 6–20 km, medan dimman vid Hanö och duggregnsrisken täcks av TEMPO-gruppen och dimgruppen från 00Z."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T22:06:32+00:00",
+  "tid": "152206Z",
+  "motivering": "Senaste METAR 2150Z: 26005KT, sikt över 10 km, BKN004, 06/06. Molnbasen pendlar mellan 300 och 500 ft, vilket ryms mellan grundlägets BKN005 och TEMPO-gruppens OVC002, radarn är tom över Blekinge och dimman i Skåne och vid Hanö täcks av TEMPO 1500 m och PROB40 dimma från 00Z – förslaget står sig."
  }
 ]
