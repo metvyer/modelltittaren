@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-15T21:27:32+00:00",
- "tid": "152127Z",
- "motivering": "Kallinge har de två senaste observationerna haft 8 km och nu över 10 km sikt med molnbasen uppe på 500 ft, vilket ligger över förslagets 3000 m och 300 ft och passerar både 5000 m och 500 ft. Duggregnet 2020Z var tillfälligt, radarn är tom över Blekinge och vägstationerna runt fältet har 8–18 km, så grundläget höjs till minst 5000 m och 500 ft. Försämringarna behålls som tillfälliga: Karlskrona har 2600 m, Kalmar 2700 m med 100 ft och Hanö runt 300 m, så 1500 m och 200 ft i duggregn kan återkomma när som helst. Ensemblen (MEPS 18Z) har fortfarande över 90 % för tät dimma från 01Z men är för kall och för tidig, så dimman står kvar som 40 % från 00Z när vinden mojnar och vrider mot sydväst.",
- "taf": "TAF AMD ESDF 152127Z 1521/1606 29005KT 5000 BR BKN005 TEMPO 1521/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
- "period": "1521/1606",
- "utfardad": "152127Z",
+ "t": "2026-12-15T22:34:36+00:00",
+ "tid": "152234Z",
+ "motivering": "Molnbasen har åter sjunkit till 400 ft med helt täckt himmel i de två senaste observationerna, alltså under förslagets BKN005 och under 500 ft-gränsen mer varaktigt än en TEMPO ska bära. Trenden omkring pekar nedåt: Kristianstad har gått från 500 till 300 ft, Jönköping och Skövde har tappat till 300 respektive 200 ft under senaste timmen och Hanö ligger i tät dimma. Grundläget sänks därför till 300 ft medan sikten på 8 km och vägstationernas 6–8 km närmast fältet gör att 5000 m står kvar. Duggregn med 1500 m och 200 ft samt 40 % risk för dimma efter midnatt behålls; ensemblen (MEPS 18Z) är fortsatt för tidig och för tät med dimman men stöder den låga basen.",
+ "taf": "TAF AMD ESDF 152233Z 1522/1606 25005KT 5000 BR OVC003 TEMPO 1522/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
+ "period": "1522/1606",
+ "utfardad": "152233Z",
  "korning": "20261215T18Z"
 }

@@ -1035,5 +1035,15 @@
   "t": "2026-12-15T22:06:32+00:00",
   "tid": "152206Z",
   "motivering": "Senaste METAR 2150Z: 26005KT, sikt över 10 km, BKN004, 06/06. Molnbasen pendlar mellan 300 och 500 ft, vilket ryms mellan grundlägets BKN005 och TEMPO-gruppens OVC002, radarn är tom över Blekinge och dimman i Skåne och vid Hanö täcks av TEMPO 1500 m och PROB40 dimma från 00Z – förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T22:34:36+00:00",
+  "tid": "152234Z",
+  "motivering": "Molnbasen har åter sjunkit till 400 ft med helt täckt himmel i de två senaste observationerna, alltså under förslagets BKN005 och under 500 ft-gränsen mer varaktigt än en TEMPO ska bära. Trenden omkring pekar nedåt: Kristianstad har gått från 500 till 300 ft, Jönköping och Skövde har tappat till 300 respektive 200 ft under senaste timmen och Hanö ligger i tät dimma. Grundläget sänks därför till 300 ft medan sikten på 8 km och vägstationernas 6–8 km närmast fältet gör att 5000 m står kvar. Duggregn med 1500 m och 200 ft samt 40 % risk för dimma efter midnatt behålls; ensemblen (MEPS 18Z) är fortsatt för tidig och för tät med dimman men stöder den låga basen.",
+  "taf": "TAF AMD ESDF 152233Z 1522/1606 25005KT 5000 BR OVC003 TEMPO 1522/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
+  "period": "1522/1606",
+  "utfardad": "152233Z",
+  "korning": "20261215T18Z"
  }
 ]
