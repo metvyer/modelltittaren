@@ -173,7 +173,37 @@
   "taf": "TAF ESDF 142030Z 1421/1506 VRB02KT 9999 BKN140 TEMPO 1423/1501 3000 -SN BKN010 BECMG 1501/1503 13005KT 3000 -SN BKN010 PROB30 TEMPO 1502/1506 1200 SN BKN005",
   "period": "1421/1506",
   "utfardad": "142030Z",
-  "korning": "saknas"
+  "korning": "saknas",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "142100Z–142334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -213,6 +243,36 @@
   "taf": "TAF ESDF 142330Z 1500/1509 VRB02KT CAVOK BECMG 1501/1503 3000 -SN BKN010 TEMPO 1503/1507 1200 SN BKN005 BECMG 1505/1507 3000 BR BKN005 PROB40 1507/1509 1500 BR BKN003",
   "period": "1500/1509",
   "utfardad": "142330Z",
-  "korning": "20261214T21Z"
+  "korning": "20261214T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "150000Z–150134Z"
+   }
+  }
  }
 ]
