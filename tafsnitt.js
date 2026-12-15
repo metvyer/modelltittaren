@@ -182,7 +182,9 @@ function tsObj(par, typ, titel) { const g = tsEl("g", { class: "tso", "data-typ"
 // ---------- 15/12 (Jakob "kör 1-3"): nederbördens fas per höjd och plusgradsnäsan ur modellens temperatur ----------
 // Temperaturprofil (ft över marken, °C) från marken uppåt, samma nivåer som 0°-linjen.
 function tsProf(i) {
-  TS._pc = TS._pc && TS._pc.dtg === M.dtg ? TS._pc : { dtg: M.dtg }; if (i in TS._pc) return TS._pc[i];
+  // 15/12 (Jakob: "+3,9 i Kallinge som inte finns"): cachen måste gälla platsen också - annars återanvändes förra flygplatsens profiler (samma körning)
+  const nyck = M.dtg + "|" + M.iy + ":" + M.ix + "|" + (M.tid ? M.tid[0] : "");
+  TS._pc = TS._pc && TS._pc.nyck === nyck ? TS._pc : { nyck }; if (i in TS._pc) return TS._pc[i];
   let ut = null;
   if (M.ytaOK && M.ytaOK[i] && M.tqHar[i * NIV + NIV - 1]) { let k0 = NIV - 1; while (k0 > 0 && M.tqHar[i * NIV + k0 - 1]) k0--;
     const z = hojder(i, k0); if (z) { const zf = [0], T = [M.yta[1][i] - 273.15];
@@ -196,7 +198,7 @@ const tsTint = (P, z) => { const n = P.z.length; if (z <= 0) return P.T[0]; for 
 // om till iskorn när kalla ytan under överstiger 1389 + 0,66 · smältytan (50 + 0,66·PA J/kg), annars underkylt.
 const TS_FASTOPP = 12000;
 function tsFasRad(i) {
-  const P = tsProf(i); if (!P) return null; TS._fc = TS._fc && TS._fc.dtg === M.dtg ? TS._fc : { dtg: M.dtg }; if (TS._fc[i]) return TS._fc[i];
+  const P = tsProf(i); if (!P) return null; TS._fc = TS._fc && TS._fc.nyck === TS._pc.nyck ? TS._fc : { nyck: TS._pc.nyck }; if (TS._fc[i]) return TS._fc[i];
   const n = TS_FASTOPP / 50, ut = new Array(n + 1), dz = 50 / 3.28084; let st = tsTint(P, TS_FASTOPP) > 0 ? "ra" : "sn", E = st === "ra" ? 999 : 0, N = 0;
   for (let k = n; k >= 0; k--) { const T = tsTint(P, k * 50);
     if (T > 0) { E += T * dz; N = 0; if (st === "fz") st = "ra"; else if (st !== "ra") st = E >= 367 ? "ra" : E >= 156 ? "mix" : st; }
