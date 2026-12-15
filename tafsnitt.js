@@ -27,6 +27,7 @@ const tsEsc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&
 const tsP2 = n => String(n).padStart(2, "0");
 
 // ---------- höjd och tid -> bild ----------
+function tsHojd(y) { let a = 0, b = 45000; for (let k = 0; k < 40; k++) { const m = (a + b) / 2; if (tsY(m) > y) a = m; else b = m; } return (a + b) / 2; }   // 15/12: höjd (ft) ur y
 function tsY(ft) {
   if (!(ft > 0)) return TS_Y1; const st = (TS_Y1 - TS_Y0) / (TS_NIV.length - 1);
   for (let i = 1; i < TS_NIV.length; i++) if (ft <= TS_NIV[i]) return TS_Y1 - (i - 1 + (ft - TS_NIV[i - 1]) / (TS_NIV[i] - TS_NIV[i - 1])) * st;
@@ -238,7 +239,8 @@ function tsFlakPath(pts, fro) {
   let d = "M" + f(x0 + 4) + "," + f(ip(x0, "yb"));
   for (let x = x0 + st; x < x1 - 4; x += st) d += " L" + f(x) + "," + f(ip(x, "yb") - r() * 2.5);
   d += " Q" + f(x1 + 4) + "," + f((ip(x1, "yb") + ip(x1, "yt")) / 2) + " " + f(x1 - 4) + "," + f(ip(x1, "yt"));
-  for (let x = x1 - st; x > x0 + 4; x -= st) { const yt = ip(x, "yt"), hh = ip(x, "yb") - yt; d += " Q" + f(x + st / 2) + "," + f(yt - Math.min(4, hh * 0.25) * r()) + " " + f(x) + "," + f(yt + r() * Math.min(2, hh * 0.15)); }
+  // 15/12 (Jakob): ovansidan lite trasig (taggig) i stället för runda bullar
+  for (let x = x1 - st; x > x0 + 4; x -= st) { const yt = ip(x, "yt"), hh = ip(x, "yb") - yt, hack = r() < 0.2 ? Math.min(7, hh * 0.2) : 0; d += " L" + f(x + (r() - 0.5) * 4) + "," + f(yt + r() * Math.min(4, hh * 0.15) + hack); }
   d += " Q" + f(x0 - 6) + "," + f((ip(x0, "yb") + ip(x0, "yt")) / 2) + " " + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
   // några långa streck inne i flaket
   for (let k = 0; k < Math.round((x1 - x0) / 90); k++) { const xa = x0 + 10 + r() * (x1 - x0 - 60), y = (ip(xa, "yb") + ip(xa, "yt")) / 2 + (r() - 0.5) * 3; d += " M" + f(xa) + "," + f(y) + " l" + f(25 + r() * 35) + ",0"; }
@@ -342,14 +344,17 @@ function tsRita() {
   const seg = tsHuvud(T), extra = T.grupper.filter(g => g.typ === "TEMPO" || g.typ === "PROB");
   // högsta TAF-bas per timme (under den vinner TAF:en)
   // ritad topp för ett TAF-skikt (median av modellens topp under gruppens timmar, annars schablon)
+  // 15/12: konvektivt = TAF:en har skurar, åska, CB eller TCU någonstans (då bubbelmoln, annars trasiga skikt)
+  const konv = T.grupper.some(g => (g.d.wx || []).some(w => /SH|TS/.test(w)) || (g.d.moln || []).some(m => m.typ));
   const lagerTopp = (s, m) => { let topp = NaN; if (mOK) { const tt = []; for (let t = Math.ceil(s.fran / 3600e3) * 3600e3; t < s.till; t += 3600e3) { const i = tsMi(t); if (i >= 0) { const v = tsTopp(i, m.h); if (isFinite(v)) tt.push(v); } } if (tt.length) topp = tt.sort((a, b) => a - b)[Math.floor(tt.length / 2)]; }
     if (!isFinite(topp) || topp <= m.h) topp = m.typ === "CB" ? 30000 : m.typ === "TCU" ? 12000 : m.h + (m.h < 1000 ? 700 : m.h < 3000 ? 1500 : 2500);
     if (m.typ === "CB") topp = Math.max(topp, 25000); return topp; };
-  const tafRitTopp = t => { let mx = 0; for (const s of [...seg, ...extra]) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, lagerTopp(s, m)); return mx; };
+  // 15/12: samma tak som molnRita (gruppmoln ~18 px, skiktmoln ~40 px) - annars försvann modellmolnen under ett "osynligt" högt TAF-moln
+  const ritTopp = (s, m, tempo) => { const t0 = lagerTopp(s, m); if (m.typ) return t0; const yb = tsY(m.h), px = tempo ? 18 : konv ? Infinity : 40; return isFinite(px) ? Math.min(t0, tsHojd(yb - px)) : t0; };
+  const tafRitTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, false));
+    for (const s of extra) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, true)); return mx; };
   const tafTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln) mx = Math.max(mx, m.h); for (const g of extra) if (g.fran <= t && g.till > t) for (const m of g.d.moln) mx = Math.max(mx, m.h); return mx; };
 
-  // 15/12: konvektivt = TAF:en har skurar, åska, CB eller TCU någonstans (då bubbelmoln, annars trasiga skikt)
-  const konv = T.grupper.some(g => (g.d.wx || []).some(w => /SH|TS/.test(w)) || (g.d.moln || []).some(m => m.typ));
   // --- modellobjekt ---
   if (mOK) {
     // 5/12 (Jakob): schematiska moln i stället för suddiga fält. Per timme: skikt = sammanhängande nivåer med minst 40 %
@@ -377,7 +382,8 @@ function tsRita() {
       // 15/12 (Jakob): schematiskt som i exemplet - höga = bara cirruskrokar, medelhöga = tunt platt band vid basen,
       // låga = trasiga skikt (bubbelmoln bara när TAF:en har skurar/åska/CB/TCU)
       if (bM >= 18000) tsCirrus(gm, ren[0].x + 6, ren[ren.length - 1].x - 30, Math.max(TS_Y0 + 16, tsY(bM) - 4), fro);
-      else if (bM >= 6500 || tjock > 6000) { const yc = Math.max(TS_Y0 + 10, tsY(bM) - 9); gm.append(tsEl("path", { d: tsBandPath(ren[0].x + 2, ren[ren.length - 1].x - 2, yc, 13, tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
+      else if (tjock > 6000) gm.append(tsEl("path", { d: tsFlakPath(ren, fro), fill: "url(#tsFlakGr)", stroke: "#222", "stroke-width": 0.9 }));   // djupt (front): hela djupet
+      else if (bM >= 6500) { const yc = Math.max(TS_Y0 + 10, tsY(bM) - 9); gm.append(tsEl("path", { d: tsBandPath(ren[0].x + 2, ren[ren.length - 1].x - 2, yc, 13, tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
       else if (!konv) { const r = tsSlump(fro), x0 = ren[0].x, x1 = ren[ren.length - 1].x, yb = tsY(bM), yt = Math.max(tsY(tM), yb - 30);
         if (cov < 0.75) { const bw = 70, antal = Math.max(1, Math.round((x1 - x0) * cov / bw)), steg = (x1 - x0) / antal; let d = "";
           for (let k = 0; k < antal; k++) { const c = x0 + steg * (k + 0.5) + (r() - 0.5) * steg * 0.25, bb = Math.min(steg * 0.9, bw * (0.8 + r() * 0.4)); d += tsSkiktPath(c - bb / 2, c + bb / 2, yb, yt, r) + " "; }
