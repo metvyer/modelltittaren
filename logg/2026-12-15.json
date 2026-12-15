@@ -1045,5 +1045,11 @@
   "period": "1522/1606",
   "utfardad": "152233Z",
   "korning": "20261215T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T23:04:27+00:00",
+  "tid": "152304Z",
+  "motivering": "Senaste METAR 2250Z ger 24005KT, 2000 m i fuktdis och OVC002 – en tillfällig försämring som ryms i förslagets TEMPO 1500 -DZ BR OVC002, medan vägstationerna närmast fältet har kvar 6–7 km och Kristianstad har lyft till 500 ft. Dimrisken efter midnatt finns redan med som PROB40 och regnområdet över Bornholm går söder om Blekinge, så förslaget står sig."
  }
 ]
