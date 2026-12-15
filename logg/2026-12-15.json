@@ -178,5 +178,11 @@
   "period": "1507/1515",
   "utfardad": "150733Z",
   "korning": "20261215T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T08:11:13+00:00",
+  "tid": "150811Z",
+  "motivering": "Kallinge 0750Z: 18007KT, sikt över 10 km, BKN005, +2/+1 – molnbasen sjunker i den takt som den pågående BECMG 1508/1510 mot BKN003 och 3000 m beskriver, så passagen av 500 ft är redan täckt. Kristianstad (1200 m, OVC002) och Sturup (150 m dimma) stöder fortsatt försämring enligt förslaget; underlaget var från 0726Z eftersom en nyare omgång inte gick att få fram, men METAR är färsk."
  }
 ]
