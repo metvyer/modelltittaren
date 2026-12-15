@@ -273,7 +273,9 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
   $("karta").addEventListener("mousemove", ev => { if (STR.valj !== 2 || lage !== "led") return; STR.mus = kartPunkt(ev); strKartLinje(); strMiniLinje(); });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && STR.valj) { STR.valj = 0; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", "false"); strStatus("Avbrutet."); strKartLinje(); strMini(); } });
   for (const id of ["strSvg", "strPeSvg"]) { const S_ = $(id); let drar = false;
-    const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); return Math.round(Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp))); };
+    const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); const z = Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp));
+      // 15/12 (Jakob): dragen antenn i jämna steg - 10 m upp till 100 m, 50 m upp till 1000 m, sedan 100 m (rutan tar hela meter)
+      const st = z < 100 ? 10 : z < 1000 ? 50 : 100; return Math.max(10, Math.min(4500, Math.round(z / st) * st)); };
     S_.addEventListener("pointerdown", ev => { const A = S_._ant; if (!A || ev.target !== A.ant) return; drar = true; S_.setPointerCapture(ev.pointerId); ev.preventDefault(); });
     S_.addEventListener("pointermove", ev => { if (!drar) return; const z = zUr(ev); if (!isFinite(z)) return;
       for (const id2 of ["strSvg", "strPeSvg"]) { const A = $(id2)._ant; if (A) A.ant.setAttribute("cy", A.yP(Math.min(z, A.hTopp))); }   // båda prickarna följer med
