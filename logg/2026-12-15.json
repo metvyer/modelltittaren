@@ -54,5 +54,15 @@
   "t": "2026-12-15T03:34:00+00:00",
   "tid": "150334Z",
   "motivering": "METAR 0320Z vindstilla, 9999 och lägsta tak 11000 ft vid -3 grader, alltså fortsatt CAVOK som förslaget säger, och radarn 0310Z visar inga ekon över Blekinge. Stratusen ligger kvar uppströms (Hanö bas ca 1100 ft, Kristianstad BKN010, Rönne OVC007) och väntas in 05–07Z som BECMG-gruppen redan anger; samma MEPS-körning ger bara 12 % för bas under 1000 ft kl 04Z, så inget kriterium väntas passeras före gruppen."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T04:04:16+00:00",
+  "tid": "150404Z",
+  "motivering": "Stratusen kommer in ungefär en timme tidigare än förslaget räknade med: Kallinge fick BKN016 redan 0350Z, och Kristianstad, som ligger uppströms i den svaga sydliga strömningen, gick från BKN018 kl 0220Z till OVC014 kl 0250Z, BKN010 kl 0320Z och BKN007 kl 0350Z. Med samma förlopp passerar taket här 1500 ft strax efter 04Z och 1000 ft före 05Z, alltså innan den tidigare BECMG-gruppen började, och MEPS 00Z ligger efter (bara 12 % under 1000 ft kl 04Z). Därför börjar sänkningen till BKN006 nu och är klar till 06Z; sikten är fortsatt god i stratusens framkant (Kristianstad 9999, Sturup 8000 m under OVC003) så 5000 m står kvar som nedre gräns. Resten av förloppet mot 1200 m OVC002 08–10Z och dimma 0400 m VV001 10–12Z behålls, det stöds fortfarande av ensemblen och av den mättade mildluften i Skåne. Radarn visar inga ekon över Blekinge, skurarna ligger över Småland.",
+  "taf": "TAF AMD ESDF 150403Z 1504/1512 VRB02KT 9999 BKN015 BECMG 1504/1506 5000 BR BKN006 BECMG 1508/1510 1200 BR OVC002 BECMG 1510/1512 0400 FG VV001",
+  "period": "1504/1512",
+  "utfardad": "150403Z",
+  "korning": "20261215T00Z"
  }
 ]
