@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T13:34:50+00:00",
- "tid": "151334Z",
- "motivering": "Kallinge har på en timme gått från 7000 m och BKN003 till 1500 m i dis med OVC001 (1320Z), så taket har passerat 200 ft nedåt redan före den dimrisk som förslaget hade från 15Z. Stratusen ligger nu på marken runt fältet: Bredåkra anger molnbas 30 m, vägstationerna i närheten har 1–3,5 km och Sturup, Ljungbyhed och Szczecin har dimma med 300–1000 m, medan kusten (Karlskrona, Hanö, Bornholm) håller bättre sikt under 200–500 ft. Grundläget sänks därför till 1500 m och 100 ft, med tillfälligt dimma 500 m och vertikalsikt 100 ft när skymningen kommer och vinden mojnar, vilket ensemblen (MEPS 09Z) stöder med 80–100 % dimma fram till 17Z. Tillfälliga lättnader till 3000 m och 200 ft behålls eftersom grannarna i väster ligger där och en del medlemmar lyfter basen när vinden vrider mot väst under kvällen.",
- "taf": "TAF AMD ESDF 151334Z 1513/1521 24006KT 1500 BR OVC001 TEMPO 1513/1521 0500 FG VV001 TEMPO 1513/1521 3000 BR OVC002",
- "period": "1513/1521",
- "utfardad": "151334Z",
- "korning": "20261215T09Z"
+ "typ": "TAF",
+ "t": "2026-12-15T14:34:48+00:00",
+ "tid": "151434Z",
+ "motivering": "Ensemblen (MEPS 12Z) har tät dimma med omkring 100–250 m och bas på marken hela perioden, med 100 % sannolikhet nu och 45–70 % under kvällen. Det är för pessimistiskt just nu: Kallinge har legat på 1000 m i dis med tak 200 ft i två observationer, Bredåkra anger 1200 m och vägstationerna runt fältet 1,3–3,5 km. Grundläget sätts därför till 1000 m och OVC002 i svag västlig vind. Dimman finns dock nära – Hanö har 200 m, Ängelholm och Bornholm 300 m, Kastrup 500 m – och med mörker, 4/4 grader och avtagande vind bör den tidvis nå fältet, så dimma 400 m med vertikalsikt 100 ft tas med tillfälligt hela perioden; värdet är valt mellan modellens och grannarnas. Uppströms i väster har Kristianstad 9000 m under 400 ft, och en fjärdedel av medlemmarna ger bättre sikt kring 20–21Z, så tillfälliga lättnader till 1500 m eller mer behålls fram till 21Z. Största osäkerheten är om dimman blir bestående redan under kvällen, som modellen vill, eller om västvinden håller sikten kring 1000 m till efter midnatt.",
+ "taf": "TAF ESDF 151430Z 1515/1524 26006KT 1000 BR OVC002 TEMPO 1515/1524 0400 FG VV001 TEMPO 1515/1521 1500 BR",
+ "period": "1515/1524",
+ "utfardad": "151430Z",
+ "korning": "20261215T12Z"
 }
