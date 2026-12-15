@@ -4163,7 +4163,7 @@ function ritaMarkorer() {
   const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
   const forhNu = visaForh && (lage === "th" || lage === "m0") && !obsL && !tafL && !klVy;   // 13/12 (Jakob): bara i Profil if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
   const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
-  const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 6.4, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.2" }), m.children[1] || null); m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
+  const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 4.6, style: "fill:none;stroke:var(--mkhamt);stroke-width:1.3;opacity:.8" }), m.children[1] || null);   /* 15/12 (Jakob): mindre - med alla förhämtade punkter är hämtat-markeringen mindre viktig */ m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   if (flygNu) FLYG.forEach((f, i) => {
     const fk = stdICAO.has(f[0]) && !obsL && !tafL ? Math.max(1, f[4]) : f[4];
     if (egnaICAO.has(f[0]) || (fk === 0 && !smaOK)) return;
@@ -4211,7 +4211,7 @@ function ritaMarkorer() {
     const kk = tillKarta(ll.lat, ll.lon); if (kk.x < vb.x || kk.x > vb.x + vb.w || kk.y < vb.y || kk.y > vb.y + vb.h) continue;
     const m = el("g", { class: "mk", "data-id": "r" + k, transform: "translate(" + kk.x + "," + kk.y + ") scale(" + s + ")" });
     m.dataset.tips = "Punkt " + ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E";
-    m.appendChild(el("circle", { r: 8, style: "fill:transparent" })); m.appendChild(el("circle", { r: 2.4, style: "fill:var(--mkhamt)" }));
+    m.appendChild(el("circle", { r: 8, style: "fill:transparent" })); m.appendChild(el("circle", { r: 1.7, style: "fill:var(--mkhamt)" }));
     ring(m, k); g.appendChild(m); }
   // 11/12: gitterpunkterna (förhämtade, R2) som små gröna prickar när Förhämtat är på
   const fidx = FORH && FORH.idx;
