@@ -1,43 +1,4 @@
 {
- "2026-12-14T10Z": [
-  {
-   "fran": "2026-12-14T10Z",
-   "till": "2026-12-14T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.55,
-     18.7
-    ],
-    [
-     66.55,
-     19.7
-    ],
-    [
-     66.0,
-     20.0
-    ],
-    [
-     65.45,
-     19.8
-    ],
-    [
-     65.35,
-     19.0
-    ],
-    [
-     65.6,
-     18.4
-    ],
-    [
-     66.1,
-     18.4
-    ]
-   ],
-   "motivering": "Arvidsjaur–Tjåkaape: stratus under 400 ft ligger kvar i svag NV-vind, ensemblen 0 % – 09:50Z ESNX -SN BKN003 BKN012 (BKN/OVC003 sedan 04Z); 09Z Arvidsjaur 394 ft 1700 m, Tjåkaape 492 ft 2000 m, Buresjön 459 ft. Kiruna (ESNQ 9999 FEW003, Kiruna fpl 1280 ft) och Härjedalens dalar (ESNZ BKN006, ESND BKN009, Föllinge 790 ft) har lättat över dagergränsen och är inte längre tillagda"
-  }
- ],
- "2026-12-14T18Z": [],
  "2026-12-14T16Z": [
   {
    "fran": "2026-12-14T16Z",
@@ -72,96 +33,7 @@
    "motivering": "Uppsala–Arlanda: snöbyar och stratus under mörkergränsen 1200 ft i NV-vind, ensemblen 2–23 % – 15:20Z ESSA -SN BKN005 OVC008; 15Z Arlanda 690 ft, Uppsala 690 ft, Film 980 ft. Bromma/Enköping (1280 ft), Svanberga, Gävle och Sala har lättat och ligger utanför. Tidigare tillägg för Jämtland–Härjedalen (ESNZ OVC021, ESND OVC024, Sveg/Föllinge/Hunge) och Överkalix–Paharova (molnfritt) borttagna"
   }
  ],
- "2026-12-15T00Z": [
-  {
-   "fran": "2026-12-15T00Z",
-   "till": "2026-12-15T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.6,
-     26.3
-    ],
-    [
-     64.6,
-     28.6
-    ],
-    [
-     63.6,
-     30.2
-    ],
-    [
-     62.4,
-     30.6
-    ],
-    [
-     61.0,
-     29.0
-    ],
-    [
-     60.9,
-     27.5
-    ],
-    [
-     61.6,
-     25.2
-    ],
-    [
-     62.3,
-     24.9
-    ],
-    [
-     63.4,
-     25.4
-    ]
-   ],
-   "motivering": "Inre Finland: stratus under 1200 ft ligger kvar i svag vind och mörker (23:20Z EFJY OVC005, EFKU OVC006, EFKI OVC008, EFLP BKN008; rgb_fog visar platt lågt molnfält över mellersta Finland), ensemblen 0 %"
-  },
-  {
-   "fran": "2026-12-15T00Z",
-   "till": "2026-12-15T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     62.6,
-     21.4
-    ],
-    [
-     62.6,
-     23.0
-    ],
-    [
-     62.3,
-     25.0
-    ],
-    [
-     61.6,
-     25.3
-    ],
-    [
-     60.9,
-     25.2
-    ],
-    [
-     60.45,
-     24.4
-    ],
-    [
-     60.35,
-     22.6
-    ],
-    [
-     60.6,
-     21.4
-    ],
-    [
-     61.5,
-     21.3
-    ]
-   ],
-   "motivering": "Sydvästra Finland: stratus EFTU BKN008 (23:50Z), EFPO OVC004/Pori 2300 m, EFTP OVC007 i svag vind, väntas ligga kvar natten, ensemblen nära 0 %"
-  }
- ],
+ "2026-12-14T18Z": [],
  "2026-12-14T22Z": [
   {
    "fran": "2026-12-14T22Z",
@@ -252,5 +124,132 @@
    "motivering": "Sydvästra Finland (Pori–Tampere–Turku–Kauhajoki): samma stratusfält når västkusten, under mörkergränsen 1200 ft – 21:50Z EFPO 4200 -SN OVC004, EFTP OVC007, EFTU OVC010; Kauhajoki 700 m, Tampere Härmälä 3800 m; kartan har bara små ringar runt stationerna. Helsingfors (EFHK BKN015) och Vasa (CAVOK) utanför. rgb_fog söder om ca 62°N var trasig i bildmosaiken och användes inte"
   }
  ],
- "2026-12-15T06Z": []
+ "2026-12-15T02Z": [
+  {
+   "fran": "2026-12-15T02Z",
+   "till": "2026-12-15T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.6,
+     26.3
+    ],
+    [
+     64.6,
+     28.6
+    ],
+    [
+     63.6,
+     30.2
+    ],
+    [
+     62.4,
+     30.6
+    ],
+    [
+     61.0,
+     29.0
+    ],
+    [
+     60.9,
+     27.5
+    ],
+    [
+     61.6,
+     25.2
+    ],
+    [
+     62.3,
+     24.9
+    ],
+    [
+     63.4,
+     25.4
+    ]
+   ],
+   "motivering": "Inre Finland: stratus under mörkergränsen 1200 ft ligger kvar i svag vind (01:50Z EFJY -SN OVC005, EFKU OVC009, EFKI OVC010, EFLP OVC006; rgb_fog visar platt lågt molnfält), ensemblen 0 %"
+  },
+  {
+   "fran": "2026-12-15T02Z",
+   "till": "2026-12-15T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     62.6,
+     21.4
+    ],
+    [
+     62.6,
+     23.0
+    ],
+    [
+     62.3,
+     25.0
+    ],
+    [
+     61.6,
+     25.3
+    ],
+    [
+     60.9,
+     25.2
+    ],
+    [
+     60.45,
+     24.4
+    ],
+    [
+     60.35,
+     22.6
+    ],
+    [
+     60.6,
+     21.4
+    ],
+    [
+     61.5,
+     21.3
+    ]
+   ],
+   "motivering": "Sydvästra Finland: stratus i svag vind (01:50Z EFTU OVC006, EFPO/EFTP OVC004–007 vid 00Z), ensemblen nära 0 %"
+  }
+ ],
+ "2026-12-15T06Z": [
+  {
+   "fran": "2026-12-15T06Z",
+   "till": "2026-12-15T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     68.6,
+     23.8
+    ],
+    [
+     68.6,
+     27.5
+    ],
+    [
+     67.6,
+     29.6
+    ],
+    [
+     66.0,
+     29.7
+    ],
+    [
+     65.9,
+     27.0
+    ],
+    [
+     66.2,
+     24.3
+    ],
+    [
+     67.2,
+     23.8
+    ]
+   ],
+   "motivering": "Finska Lappland: stratus under 1200 ft i kall stillastående luft, ligger kvar under mörkertimmarna 06–08Z (01:50Z EFRO OVC006, EFIV OVC009, EFET -SN OVC010, EFKS OVC011; rgb_fog visar lågt molnfält), ensemblen under 20 %"
+  }
+ ]
 }
