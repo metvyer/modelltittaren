@@ -47,7 +47,7 @@ function ledFText(f) { if (!isFinite(f)) return "–"; return f >= 1e9 ? ledKomm
 const LED_BAND = [[3e7, "HF"], [3e8, "VHF"], [1e9, "UHF"], [2e9, "L"], [4e9, "S"], [8e9, "C"], [12e9, "X"], [18e9, "Ku"], [27e9, "K"], [40e9, "Ka"], [1e99, "mm-våg"]];
 function ledBand(f) { if (!isFinite(f)) return ""; for (const [g, n] of LED_BAND) if (f < g) return n; return ""; }
 // 28/11 kvall (Jakob): ALLT som visar frekvens ar slackt tills vidare - koden ligger kvar, satt true for att tanda igen
-const LED_FREKV = false;
+const LED_FREKV = true;   // 15/12 Jakob: påslagen igen
 const ledFTill = (f, sep) => LED_FREKV && isFinite(f) ? sep + ledFangar(f) : "";
 const ledFangar = f => isFinite(f) ? "fångar ≳ " + ledFText(f) + " (" + ledBand(f) + (["HF", "VHF", "UHF"].includes(ledBand(f)) ? "" : "-band") + " och högre)" : "";
 // stabilitetsfunktioner (psi_m, psi_h): instabilt Businger-Dyer, stabilt Beljaars & Holtslag (1991)

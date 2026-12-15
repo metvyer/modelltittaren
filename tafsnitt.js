@@ -286,15 +286,15 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
     const ints = w[0] === "-" ? 0.55 : w[0] === "+" ? 1.6 : 1, k = w.replace(/^[-+]/, "");
     const g = tsObj(par, "vader", w);
     if (/FG|BR/.test(k)) { const w = x1 - x0, xs = siktTxt ? [x0 + Math.min(30, w * 0.2)] : w < 140 ? [x0 + w * 0.8] : [x0 + w * 0.2, x0 + w * 0.8];
-      for (const x of xs) for (let j = 0; j < (k.includes("FG") ? 3 : 2); j++) g.append(tsEl("line", { x1: x - 9, x2: x + 9, y1: TS_Y1 - 10 - j * 5, y2: TS_Y1 - 10 - j * 5, stroke: farg, "stroke-width": 2.2 }));
+      for (const x of xs) for (let j = 0; j < (k.includes("FG") ? 3 : 2); j++) g.append(tsEl("line", { x1: x - 9, x2: x + 9, y1: TS_Y1 - 32 - j * 5, y2: TS_Y1 - 32 - j * 5, stroke: farg, "stroke-width": 2.2 }));
       if (siktTxt) { tsText(g, xs[0] + 13, TS_Y1 - 10, siktTxt, { f: farg, fs: 15, w: 700, a: "start" }); siktTxt = null; }
-      if (k.startsWith("FZ")) tsText(g, (x0 + x1) / 2, TS_Y1 - 20, "FZFG", { f: farg, fs: 9 }); continue; }
+      if (k.startsWith("FZ")) tsText(g, (x0 + x1) / 2, TS_Y1 - 48, "FZFG", { f: farg, fs: 9 }); continue; }
     if (/TS/.test(k)) { const n = Math.max(1, Math.round((x1 - x0) / 60)); for (let i = 0; i < n; i++) tsBlixt(g, x0 + (i + 0.5) * (x1 - x0) / n, Math.min(TS_Y1 - 30, ytop + 18), farg); }
     const typer = []; if (/SN|SG/.test(k)) typer.push("sn"); if (/RA/.test(k)) typer.push("ra"); if (/DZ/.test(k)) typer.push("dz"); if (/GR|GS|PL/.test(k)) typer.push("gr");
     if (!typer.length) continue;
     const fz = /FZ/.test(k), sh = /SH/.test(k), yt = Math.min(TS_Y1 - 12, ytop + 4), n = Math.round((x1 - x0) * (TS_Y1 - yt) / (typer.length === 1 && typer[0] === "sn" ? 1600 : 700) * ints);
     for (let i = 0; i < Math.max(2, Math.min(80, n)); i++) {
-      const x = x0 + 4 + r() * (x1 - x0 - 8), y = yt + 6 + r() * (TS_Y1 - yt - 10), ty = typer[i % typer.length];
+      const x = x0 + 4 + r() * (x1 - x0 - 8), y = yt + 6 + r() * Math.max(4, TS_Y1 - 26 - yt - 6), ty = typer[i % typer.length];
       const fz_ = fz ? "#c0392b" : TS_GRON;
       if (ty === "sn") tsStjarna(g, x, y, 4.5);
       else if (ty === "ra") g.append(tsEl("line", { x1: x + 2.5, y1: y - 5, x2: x - 2.5, y2: y + 5, stroke: fz_, "stroke-width": 1.4, "stroke-linecap": "round" }));
@@ -353,6 +353,8 @@ function tsRita() {
   const ritTopp = (s, m, tempo) => { const t0 = lagerTopp(s, m); if (m.typ) return t0; const yb = tsY(m.h), px = tempo ? 18 : konv ? Infinity : 40; return isFinite(px) ? Math.min(t0, tsHojd(yb - px)) : t0; };
   const tafRitTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, false));
     for (const s of extra) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, true)); return mx; };
+  const tafBas = t => { let mn = Infinity; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) if (m.n === "BKN" || m.n === "OVC") mn = Math.min(mn, m.h); return mn; };
+  const ihop = [], djupt = [];   // tidsintervall där modellmolnet sitter ihop med TAF-molnet / där molnen är djupa (front)
   const tafTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln) mx = Math.max(mx, m.h); for (const g of extra) if (g.fran <= t && g.till > t) for (const m of g.d.moln) mx = Math.max(mx, m.h); return mx; };
 
   // --- modellobjekt ---
@@ -367,9 +369,12 @@ function tsRita() {
       const L = i >= 0 ? tsMoln(i) : null;
       if (L) { let cur = null; for (const l of L) { if (l.c >= 40) { if (!cur) cur = { b: l.ft0, t: l.ft1, c: l.c }; else { cur.t = l.ft1; cur.c = Math.max(cur.c, l.c); } } else if (cur) { sk.push(cur); cur = null; } } if (cur) sk.push(cur); }
       sk = sk.map(k => ({ b: Math.max(k.b, gr), t: Math.min(k.t, 31000), c: k.c })).filter(k => k.t - k.b >= 200 && tsY(k.b) - tsY(k.t) >= 4);
+      // 15/12 (Jakob): molnen sitter ihop - skiktet som tar vid direkt ovanför TAF-molnet förlängs ner till TAF:ens lägsta BKN/OVC-bas
+      const tb_ = tafBas(Math.min(t, T.till - 1)); if (gr > 0 && isFinite(tb_) && sk.length && sk[0].b <= gr + 300) { sk[0].b = tb_; sk[0].ihop = true; }
       const fortsatt = new Set();
       for (const k of sk) { const o = oppna.find(o => !fortsatt.has(o) && o.sist === t - 3600e3 && k.b < o.p[o.p.length - 1].t && k.t > o.p[o.p.length - 1].b);
-        if (o) { o.p.push({ tid: t, ...k }); o.sist = t; fortsatt.add(o); } else { const n = { p: [{ tid: t, ...k }], sist: t }; oppna.push(n); fortsatt.add(n); } }
+        const kopplas = o => k.ihop ? o.p[o.p.length - 1].ihop : !o.p[o.p.length - 1].ihop;
+        if (o && kopplas(o)) { o.p.push({ tid: t, ...k }); o.sist = t; fortsatt.add(o); } else { const n = { p: [{ tid: t, ...k }], sist: t }; oppna.push(n); fortsatt.add(n); } }
       for (let j = oppna.length - 1; j >= 0; j--) if (!fortsatt.has(oppna[j])) klara.push(...oppna.splice(j, 1)); }
     klara.push(...oppna);
     klara.forEach((o, nr_) => { const P = o.p, pts = P.map(p => ({ x: Math.max(TS_X0, Math.min(TS_X1, tsX(p.tid))), yb: tsY(p.b), yt: tsY(p.t) }));
@@ -379,10 +384,11 @@ function tsRita() {
       // typ: höga (bas >= 18000 ft) = cirrus, medelhöga eller mycket tjocka = flak, låga = bubbelmoln (separata vid S, ihop vid B/O)
       const med = a => { const v = [...a].sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
       const bM = med(P.map(p => p.b)), tM = med(P.map(p => p.t)), tjock = tM - bM, cov = P.reduce((m, p) => m + p.c, 0) / P.length / 100, fro = 104729 * (nr_ + 1);
+      const omf = [P[0].tid - 1800e3, P[P.length - 1].tid + 1800e3]; if (P.some(p => p.ihop)) ihop.push(omf); if (tjock > 6000) djupt.push(omf);
       // 15/12 (Jakob): schematiskt som i exemplet - höga = bara cirruskrokar, medelhöga = tunt platt band vid basen,
       // låga = trasiga skikt (bubbelmoln bara när TAF:en har skurar/åska/CB/TCU)
       if (bM >= 18000) tsCirrus(gm, ren[0].x + 6, ren[ren.length - 1].x - 30, Math.max(TS_Y0 + 16, tsY(bM) - 4), fro);
-      else if (tjock > 6000) gm.append(tsEl("path", { d: tsFlakPath(ren, fro), fill: "url(#tsFlakGr)", stroke: "#222", "stroke-width": 0.9 }));   // djupt (front): hela djupet
+      else if (tjock > 6000 || P.some(p => p.ihop)) gm.append(tsEl("path", { d: tsFlakPath(ren, fro), fill: "url(#tsFlakGr)", stroke: "#222", "stroke-width": 0.9 }));   // djupt (front): hela djupet
       else if (bM >= 6500) { const yc = Math.max(TS_Y0 + 10, tsY(bM) - 9); gm.append(tsEl("path", { d: tsBandPath(ren[0].x + 2, ren[ren.length - 1].x - 2, yc, 13, tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
       else if (!konv) { const r = tsSlump(fro), x0 = ren[0].x, x1 = ren[ren.length - 1].x, yb = tsY(bM), yt = Math.max(tsY(tM), yb - 30);
         if (cov < 0.75) { const bw = 70, antal = Math.max(1, Math.round((x1 - x0) * cov / bw)), steg = (x1 - x0) / antal; let d = "";
@@ -432,15 +438,18 @@ function tsRita() {
   const siktT = (d, fr, ti) => d.sikt >= 9999 ? sikt9999(fr, ti) : tsSiktTxt(d.sikt);
   // 15/12 (Jakob, rapport 22): TEMPO/PROB som litet moln i gruppens färg (inte ett helt streckat moln), TEMPO-värden inom
   // parentes, PROB utan parentes med procenten under basen. Bas för lägsta BKN/OVC samt FEW/SCT som ligger under den.
+  const inom = (L, a, b) => L.some(([c, e]) => c <= a + 1 && e >= b - 1), overl = (L, a, b) => L.some(([c, e]) => c < b && e > a);
   const molnRita = (s, d, farg, x0, x1, tempo, titel) => {
+    const tackt = !tempo && inom(ihop, s.fran, s.till), gra = overl(djupt, s.fran, s.till);
     const par = tempo && !s.prob, pt = t => par ? "(" + t + ")" : t, lagst = [];
     for (const m of d.moln) {
       const topp = lagerTopp(s, m), kv = m.typ || konv;
+      if (tackt && !m.typ && (m.n === "BKN" || m.n === "OVC")) { lagst.push(m); continue; }   // ritas av modellmolnet som sitter ihop med det
       const g = tsObj(obj, "moln", titel + ": " + m.n + tsP2(m.h / 100).padStart(3, "0") + m.typ), yb = tsY(m.h);
       let yt = Math.min(yb - 5, tsY(topp)); if (tempo && !m.typ) yt = Math.max(yt, yb - 18); else if (!kv) yt = Math.max(yt, yb - 40);   // skiktmoln hålls tunna - modellmolnen fyller ovanför
       const dd = m.typ === "CB" ? tsCbPath(x0 + 4, x1 - 4, yb, yt) : kv ? tsMolnPath(x0 + 2, x1 - 2, yb, yt, nr++ * 7919, m.n, !tempo)
         : tsSkiktBitar(x0 + 2, x1 - 2, yb, yt, nr++ * 7919, m.n);
-      g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
+      g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
       if (m.typ) tsText(g, (x0 + x1) / 2, (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 });
       if (m.n === "BKN" || m.n === "OVC" || m.typ) lagst.push(m);
     }
@@ -459,11 +468,11 @@ function tsRita() {
       else tsText(g, x1 - 6, tsY(1600) - 8, s.prob + "%", { a: "end", fs: 11, f: farg, w: 700 }); }
     if (!d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
       tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
-    const lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : d.vv !== undefined ? d.vv : 5000;
+    const tb0 = tafBas((s.fran + s.till) / 2), lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : d.vv !== undefined ? d.vv : isFinite(tb0) ? tb0 : 5000;   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
     // 15/12 (Jakob): sikten skrivs bredvid dimma-/distecknet
     const dimma = (d.wx || []).some(w => /FG|BR/.test(w)) && d.sikt !== undefined;
-    if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729, dimma ? pt(siktT(d, s.fran, s.till)) : null);
-    return dimma;
+    if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729, null); void dimma;
+    return false;
   };
   seg.forEach((s, k) => { const x0 = tsX(s.fran), x1 = tsX(s.till); s.dimma = molnRita(s, s.d, k ? s.g.farg : T.grupper[0].farg, x0, x1, false, k ? (s.g.typ === "FM" ? "FM" : "BECMG") : "Huvudläge"); });
   extra.forEach(g => { const x0 = tsX(g.fran), x1 = tsX(g.till), titel = (g.typ === "PROB" ? "PROB" + g.prob : (g.prob ? "PROB" + g.prob + " " : "") + "TEMPO");
@@ -471,8 +480,13 @@ function tsRita() {
     // ram runt gruppens period i dess färg
     /* 5/12: ingen streckad ram/lodrät linje per grupp längre (Jakob) */ });
   // sikt (km): huvudläget nere i bilden, TEMPO/PROB inom parentes en rad upp
-  seg.forEach((s, k) => { if (s.d.sikt === undefined || s.dimma) return; const g = tsObj(obj, "sikt", "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : "")); tsText(g, (tsX(s.fran) + tsX(s.till)) / 2, TS_Y1 - 8, siktT(s.d, s.fran, s.till), { fs: 17, w: 700, f: k ? s.g.farg : TS_BLA }); });
-  extra.forEach((x, k) => { if (x.d.sikt === undefined || x.dimma) return; const g = tsObj(obj, "sikt", "Sikt (km) i gruppen"); let yv = TS_Y1 - 30 - (k % 2) * 18; const lb = (x.d.moln || []).filter(m => m.h !== undefined).map(m => m.h).sort((p, q) => p - q)[0]; if (lb !== undefined && tsY(lb) + 11 > yv - 16) yv = Math.max(TS_Y0 + 16, tsY(lb) - 8); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, yv, (x.prob ? siktT(x.d, x.fran, x.till) : "(" + siktT(x.d, x.fran, x.till) + ")"), { fs: 15, w: 700, f: x.farg }); });
+  // 15/12 (Jakob): all sikt på nedersta raden - huvudsikten (blå) först längst till vänster i sin period, gruppernas efter.
+  // Texterna skjuts åt höger så att de inte krockar med varandra (bredden uppskattas ur antal tecken).
+  { const rad = [], fs = 15, br = t => t.length * fs * 0.58 + 8;
+    seg.forEach((s, k) => { if (s.d.sikt === undefined) return; rad.push({ x: tsX(s.fran) + 5, t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
+    extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); rad.push({ x: tsX(x.fran) + 5, t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });
+    rad.sort((a, b) => a.x - b.x || a.hv - b.hv); let fri = TS_X0 + 4;
+    for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start" }); fri = x + br(r.t); } }
   // T-markeringar på tidsraden (start/slut för TEMPO/PROB i färg, BECMG svart)
   const gT = tsObj(obj, "tmark", "Gruppernas start och slut");
   // B = BECMG, T = TEMPO, P = PROB, TP = PROB TEMPO, FM - i gruppens färg på tidsraden som i exemplen ("15B … B17P … P18Z"):
@@ -494,6 +508,8 @@ function tsRita() {
       const fmt = t => t ? tsP2(new Date(t).getUTCHours()) + ":" + tsP2(new Date(t).getUTCMinutes()) : "–";
       dagar.push(a || b ? fmt(a) + "–" + fmt(b) + "Z" : (polSol(dd + 432e5, lat, lon) > 0 ? "ljust hela dygnet" : "mörkt hela dygnet")); }
     const g = tsObj(obj, "dag", "Dagsljus: solen över -6° (civil skymning), UTC"); tsText(g, TS_X0 + 4, RY.dag, "(-6°): " + [...new Set(dagar)].join("  /  "), { a: "start", fs: 10 }); }
+  // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"]')]) obj.append(g);
   TS.ritad = true; tsKopplaRedigering();
 }
 
