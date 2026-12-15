@@ -275,13 +275,13 @@ function tsMolnPath(x0, x1, yb, yt, fro, n, inre = true) {
 function tsKant(xk, ya, yb_, dir, ins, r, losa) {
   const f = v => v.toFixed(1); if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(ya) + " L" + f(xk) + "," + f(yb_);   /* vid bildkanten: rak lodrät kant */
   // skikt med olika tjocklek; varje skikt en rundad tunga som sticker ut olika långt (aldrig utanför xk)
-  const H = ya - yb_, hs = []; let kvar = Math.abs(H); while (kvar > 0) { const h = Math.min(kvar, 12 + r() * 16); hs.push(h); kvar -= h; }
+  const H = ya - yb_, hs = []; let kvar = Math.abs(H); while (kvar > 0) { const h = Math.min(kvar, 18 + r() * 16); hs.push(h); kvar -= h; }
   // tungorna: nästan vågrät undersida ut till en spetsig, lite rundad ände, sluttande ovansida tillbaka; längden varierar mycket
   let p = "", y0 = ya, nt = xk - dir * ins * (0.6 + r() * 0.4); p += " L" + f(nt) + "," + f(y0);
   for (const hh of hs) { const h = Math.sign(H) * hh, ext = r(), tip = xk - dir * ins * (1 - ext) * 0.85 + dir * 5 * ext * ext, ym = y0 - h * (0.25 + r() * 0.2);
     const nt2 = xk - dir * ins * (0.55 + r() * 0.45);
-    p += " L" + f(tip - dir * 4) + "," + f(ym + h * 0.08) + " Q" + f(tip + dir * 1.5) + "," + f(ym) + " " + f(tip - dir * 3) + "," + f(ym - h * 0.12) + " L" + f(nt2) + "," + f(y0 - h); nt = nt2;
-    if (losa && r() < 0.35) { const w_ = 10 + r() * 16, xl = xk + dir * (6 + r() * 18), yl = ym; if (xl > TS_X0 + 4 && xl < TS_X1 - 4) losa.push([dir > 0 ? xl : xl - w_, yl, w_]); }
+    p += " Q" + f((nt + tip) / 2) + "," + f(ym + h * 0.15) + " " + f(tip - dir * 3) + "," + f(ym + h * 0.06) + " Q" + f(tip + dir * 2) + "," + f(ym) + " " + f(tip - dir * 3) + "," + f(ym - h * 0.1) + " Q" + f((tip + nt2) / 2) + "," + f(y0 - h * 0.85) + " " + f(nt2) + "," + f(y0 - h); nt = nt2;   /* rundade tungor */
+    if (losa && r() < 0.2) { const w_ = 10 + r() * 16, xl = xk + dir * (6 + r() * 18), yl = ym; if (xl > TS_X0 + 4 && xl < TS_X1 - 4) losa.push([dir > 0 ? xl : xl - w_, yl, w_]); }
     y0 -= h; }
   return p + " L" + f(xk - dir * 4) + "," + f(yb_);
 }
@@ -336,16 +336,19 @@ function tsFlakPath(pts, fro) {
   const x0 = pts[0].x, x1 = pts[pts.length - 1].x, f = v => v.toFixed(1), st = 12;
   const vk = x0 <= TS_X0 + 2;   /* 15/12 (Jakob): vid bildkanten lodrätt längs y-axeln */
   let d = "M" + f(vk ? x0 : x0 + 4) + "," + f(ip(x0, "yb"));
-  // 15/12 (Jakob, exempel "front"): undersidan också trasig - små vågor och ibland en tunga som hänger ner eller ett hack
-  for (let x = x0 + st; x < x1 - 4; x += st) { const yb = ip(x, "yb"), hh = yb - ip(x, "yt"), u = r();
-    if (u < 0.12 && hh > 30) d += " L" + f(x - 3) + "," + f(yb + 2) + " Q" + f(x + 2) + "," + f(yb + 7) + " " + f(x + 6) + "," + f(yb + 1);
-    else if (u < 0.22 && hh > 30) d += " L" + f(x) + "," + f(yb - Math.min(8, hh * 0.15));
-    else d += " L" + f(x) + "," + f(yb - r() * 3); }
+  // 15/12 (Jakob: "ser AI-gjort ut, jämnare"): under- och ovansida UTJÄMNADE (medel över ±16 px, så timvisa hopp i modellens
+  // topp blir mjuka sluttningar) och ritade som mjuka kurvor (kvadratiska genom mittpunkter) med lugna vågor i stället för taggar
+  const sm = (x, k) => { let a = 0; for (const dx of [-16, -8, 0, 8, 16]) a += ip(Math.max(x0, Math.min(x1, x + dx)), k); return a / 5; };
+  const mjuk = P => { let q = " L" + f(P[0][0]) + "," + f(P[0][1]); for (let i = 1; i < P.length - 1; i++) q += " Q" + f(P[i][0]) + "," + f(P[i][1]) + " " + f((P[i][0] + P[i + 1][0]) / 2) + "," + f((P[i][1] + P[i + 1][1]) / 2); return q + " L" + f(P[P.length - 1][0]) + "," + f(P[P.length - 1][1]); };
+  const ph = r() * 6, ph2 = r() * 6, Pb = [];
+  for (let x = x0 + 4; x < x1 - 4; x += 9) { const yb = sm(x, "yb"), hh = yb - sm(x, "yt"); Pb.push([x, yb - (hh > 20 ? 1.6 * (1 + Math.sin(x / 8 + ph)) : 0)]); }
+  if (Pb.length > 1) d += mjuk(Pb);
   // 15/12 (Jakob): kant inne i bilden trasig och skiktad (tungor åt sidan + lösa flak), vid bildkanten rak
-  const ins = Math.min(34, (x1 - x0) * 0.12), losa = [], kant = (xk, ya, yb_, dir) => tsKant(xk, ya, yb_, dir, ins, r, losa);
+  const ins = Math.min(22, (x1 - x0) * 0.1), losa = [], kant = (xk, ya, yb_, dir) => tsKant(xk, ya, yb_, dir, ins, r, losa);
   d += kant(x1, ip(x1, "yb"), ip(x1, "yt"), 1);
   // 15/12 (Jakob): ovansidan lite trasig (taggig) i stället för runda bullar
-  for (let x = x1 - st; x > x0 + 4; x -= st) { const yt = ip(x, "yt"), hh = ip(x, "yb") - yt, hack = r() < 0.2 ? Math.min(7, hh * 0.2) : 0; d += " L" + f(x + (r() - 0.5) * 4) + "," + f(yt + r() * Math.min(4, hh * 0.15) + hack); }
+  { const Pt = []; for (let x = x1 - 6; x > x0 + 4; x -= 9) { const yt = sm(x, "yt"), hh = sm(x, "yb") - yt; Pt.push([x, yt + Math.min(3, hh * 0.12) * (1 + Math.sin(x / 11 + ph2)) + r() * 0.8]); }
+    if (Pt.length > 1) d += mjuk(Pt); }
   { const ya = ip(x0, "yt"), yb_ = ip(x0, "yb"); if (vk) d += " L" + f(x0) + "," + f(ya) + " L" + f(x0) + "," + f(yb_);
     else { // vänsterkanten nerifrån och upp, sedan baklänges - samma tungor fast speglade
       const k = kant(x0, yb_, ya, -1).trim().split(" L").filter(Boolean).reverse(); d += " L" + f(x0 + 4) + "," + f(ya) + k.map(q => " L" + q).join(""); } }
@@ -444,7 +447,7 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
         tsStjarna(gs, x, tsY(z), 4); } }
     const etk = (fz ? "FZ" : "") + (sh ? "SH" : "");
     // 15/12 (Jakob): FZ-texten större och nära marken - FZRA/FZDZ betyder underkylt vid marken
-    if (fz) tsText(g, (x0 + x1) / 2, TS_Y1 - 50, (sh ? "▽ " : "") + w, { f: "#c0392b", fs: 13, w: 700, halo: 3.5 });
+    if (fz) { const e = tsText(g, (x0 + x1) / 2, TS_Y1 - 50, (sh ? "▽ " : "") + w, { f: "#c0392b", fs: 13, w: 700, halo: 3.5 }); e.classList.add("fzt"); e.dataset.x0 = x0; e.dataset.x1 = x1; }   /* flyttas om den krockar (slutet av tsRita) */
     else if (etk) tsText(g, (x0 + x1) / 2, yt + 2, (sh ? "▽ " : "") + w, { f: farg, fs: 9 });
   }
 }
@@ -787,12 +790,18 @@ function tsRita() {
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
   // 15/12: PROB-procenten mitt i perioden om det är fritt, annars närmaste lediga läge åt sidan (inom perioden)
   { const krock = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    const hinder = () => [...obj.querySelectorAll('g.tso:not([data-typ="prob"]) text, g.tso[data-typ="vader"] line, g.tso[data-typ="vader"] path')].map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
+    const hinder = () => [...obj.querySelectorAll('g.tso:not([data-typ="prob"]) text:not(.fzt), g.tso[data-typ="vader"] line, g.tso[data-typ="vader"] path')].map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
     const H_ = hinder(), klara = [];
     for (const g of obj.querySelectorAll('g.tso[data-typ="prob"]')) { const t = g.querySelector("text"); if (!t) continue; const x0 = +g.dataset.x0 || 0, x1 = +g.dataset.x1 || TS_W, xm = (x0 + x1) / 2;
       let bast = null; for (const dx of [0, 25, -25, 50, -50, 80, -80, 120, -120, 170, -170, 230, -230]) { const x = xm + dx; if (x < x0 + 12 || x > x1 - 12) continue;
         t.setAttribute("x", x); const b = t.getBBox(); if (![...H_, ...klara].some(h => krock(b, h))) { bast = x; break; } }
-      t.setAttribute("x", bast !== null ? bast : xm); klara.push(t.getBBox()); } }
+      t.setAttribute("x", bast !== null ? bast : xm); klara.push(t.getBBox()); }
+    // 15/12 (Jakob: "FZRA bakom O/004"): FZ-texten flyttas i sid- och höjdled tills den inte ligger omlott med andra texter
+    const texter = [...obj.querySelectorAll('g.tso text:not(.fzt)')].filter(e => !e.closest('g.tso[data-typ="vader"]') || e.classList.contains("fzt")).map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
+    for (const t of obj.querySelectorAll("text.fzt")) { const x0 = +t.dataset.x0, x1 = +t.dataset.x1, xm = (x0 + x1) / 2, y0 = +t.getAttribute("y"); let ok = false;
+      for (const dy of [0, -18, 18, -36, -54, -72]) { for (const dx of [0, 20, -20, 40, -40, 70, -70, 100, -100, 150, -150]) { const x = xm + dx; if (x < x0 + 8 || x > x1 - 8) continue;
+          t.setAttribute("x", x); t.setAttribute("y", y0 + dy); const b = t.getBBox(); if (![...texter, ...klara].some(h => krock(b, h))) { ok = true; break; } } if (ok) break; }
+      if (!ok) { t.setAttribute("x", xm); t.setAttribute("y", y0); } klara.push(t.getBBox()); } }
   TS.ritad = true; tsKopplaRedigering();
 }
 
