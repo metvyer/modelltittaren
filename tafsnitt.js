@@ -120,7 +120,7 @@ function tsHuvud(T) {
     let d;
     if (g.typ === "FM") d = { moln: [], wx: [], sikt: 9999, ...n };
     else d = { ...fore, vind: n.vind || fore.vind, sikt: n.sikt !== undefined ? n.sikt : fore.sikt,
-      moln: n.moln.length || n.nsc ? n.moln : fore.moln, vv: n.moln.length || n.nsc || n.vv !== undefined ? n.vv : fore.vv,
+      moln: n.moln.length || n.nsc || n.vv !== undefined ? n.moln : fore.moln,   /* 15/12 (Jakob): VV i BECMG ersätter molnen - BKN008 före ska inte följa med */ vv: n.moln.length || n.nsc || n.vv !== undefined ? n.vv : fore.vv,
       wx: n.wx.length ? n.wx : n.nsw || n.cavok ? [] : fore.wx, cavok: n.cavok };
     seg.push({ fran: g.typ === "FM" ? g.fran : (g.fran + g.till) / 2, d, g });
   }
