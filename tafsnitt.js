@@ -321,7 +321,7 @@ function tsRita() {
     if (i) bas.append(tsEl("line", { x1: TS_X0, x2: TS_X1, y1: y, y2: y, stroke: "#ffffff", "stroke-width": 0.7, opacity: 0.8 }));
     if (TS_VNAMN[i]) { tsText(bas, TS_X0 - 6, y + 4, TS_VNAMN[i], { a: "end", fs: 10.5 }); tsText(bas, TS_X1 + 6, y + 4, TS_KM[i], { a: "start", fs: 10.5 }); } }
   bas.append(tsEl("rect", { x: TS_X0, y: TS_Y0, width: TS_X1 - TS_X0, height: TS_Y1 - TS_Y0, fill: "none", stroke: "#1f3b63", "stroke-width": 1.2 }));
-  tsText(bas, TS_X0 - 6, TS_Y0 - 8, "Height (IU)", { a: "end", fs: 9, w: 400, f: "#334" }); tsText(bas, TS_X1 + 6, TS_Y0 - 8, "Height (km)", { a: "start", fs: 9, w: 400, f: "#334" });
+  tsText(bas, TS_X0 - 6, TS_Y0 - 8, "ft AGL · FL", { a: "end", fs: 9, w: 400, f: "#334" }); tsText(bas, TS_X1 + 6, TS_Y0 - 8, "km AGL", { a: "start", fs: 9, w: 400, f: "#334" });
   // rubrik
   const namn = TS.plats ? TS.plats.namn : T.icao, d0 = new Date(T.fran);
   tsText(bas, 14, 22, "Time Cross Section " + namn, { a: "start", fs: 16, w: 700, f: "#1f3b63" });
