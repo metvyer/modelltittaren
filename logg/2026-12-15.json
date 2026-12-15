@@ -470,7 +470,64 @@
   "taf": "TAF AMD ESDF 150933Z 1509/1518 18009KT 3000 DZ OVC003 BECMG 1509/1511 2000 DZ BR OVC002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
   "period": "1509/1518",
   "utfardad": "150933Z",
-  "korning": "20261215T06Z"
+  "korning": "20261215T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 3,
+    "amd": [
+     {
+      "metar": "METAR ESDF 150950Z 18009KT 3000 -RASN BR OVC002 03/03 Q1016",
+      "skal": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 151020Z COR 19011KT 2000 -RA BR OVC003 04/03 Q1015",
+      "skal": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 151120Z COR 20010KT 4000 RA BR SCT002 OVC004 04/04 Q1015",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 151120Z COR 20010KT 4000 RA BR SCT002 OVC004 04/04 Q1015",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 75,
+    "sikt_proc": 94,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 25,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 94,
+    "total_proc": 98,
+    "gallde": "150934Z–151134Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -498,7 +555,53 @@
   "taf": "TAF ESDF 151130Z 1512/1521 20008KT 3000 RA BR OVC003 TEMPO 1512/1514 1500 RA BR OVC002 BECMG 1514/1516 1500 BR OVC002 TEMPO 1514/1521 0300 FG VV001",
   "period": "1512/1521",
   "utfardad": "151130Z",
-  "korning": "20261215T09Z"
+  "korning": "20261215T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 151220Z 22009KT 7000 -DZ SCT002 BKN003 05/04 Q1014",
+      "skal": [
+       "sikt",
+       "väder"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 151220Z 22009KT 7000 -DZ SCT002 BKN003 05/04 Q1014",
+      "miss": [
+       "sikt",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 50,
+    "total_proc": 69,
+    "gallde": "151200Z–151234Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -514,7 +617,63 @@
   "taf": "TAF AMD ESDF 151233Z 1512/1521 22008KT 5000 BR BKN003 TEMPO 1512/1521 2000 BR OVC002 PROB30 TEMPO 1515/1521 0400 FG VV001",
   "period": "1512/1521",
   "utfardad": "151233Z",
-  "korning": "20261215T09Z"
+  "korning": "20261215T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 151250Z 22007KT 3000 BR BKN002 04/04 Q1014",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 151320Z 24007KT 1500 BR OVC001 04/04 Q1014",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 151250Z 22007KT 3000 BR BKN002 04/04 Q1014",
+      "miss": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 151320Z 24007KT 1500 BR OVC001 04/04 Q1014",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 75,
+    "tak_traff": 50,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 88,
+    "gallde": "151234Z–151334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
