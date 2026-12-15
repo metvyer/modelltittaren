@@ -179,7 +179,9 @@ function tsVindHojd(i, ft) {
 // ---------- SVG-hjälp ----------
 function tsEl(tag, a, txt) { const e = document.createElementNS(TS_SVG, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; }
 function tsObj(par, typ, titel) { const g = tsEl("g", { class: "tso", "data-typ": typ }); if (titel) g.append(tsEl("title", {}, titel)); par.append(g); return g; }
-function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t); g.append(e); return e; }
+function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t);
+  if (o.halo) { e.setAttribute("stroke", "#fff"); e.setAttribute("stroke-width", o.halo); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); }   // 15/12 (Jakob): vit kant så texten syns mot moln och regn
+  g.append(e); return e; }
 // molnform: platt bas, bucklig topp
 // 5/12 (Jakob, efter exemplen): moln som i PP-bilderna - vit fyllning, svart kant, runda bubblor upptill och några
 // små inre bågar. Ett moln = en sluten kontur (medsols: vänster sida upp, bubblor åt höger, höger sida ner, platt botten).
@@ -302,7 +304,9 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
       else g.append(tsEl("path", { d: "M" + x + "," + (y - 3) + " L" + (x + 3) + "," + (y + 2) + " L" + (x - 3) + "," + (y + 2) + " Z", fill: "#111" }));
     }
     const etk = (fz ? "FZ" : "") + (sh ? "SH" : "");
-    if (etk) tsText(g, (x0 + x1) / 2, yt + 2, (sh ? "▽ " : "") + w, { f: fz ? "#c0392b" : farg, fs: 9 });
+    // 15/12 (Jakob): FZ-texten större och nära marken - FZRA/FZDZ betyder underkylt vid marken
+    if (fz) tsText(g, (x0 + x1) / 2, TS_Y1 - 50, (sh ? "▽ " : "") + w, { f: "#c0392b", fs: 13, w: 700, halo: 3.5 });
+    else if (etk) tsText(g, (x0 + x1) / 2, yt + 2, (sh ? "▽ " : "") + w, { f: farg, fs: 9 });
   }
 }
 
@@ -475,8 +479,8 @@ function tsRita() {
       if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5 }); if (!probY) probY = [lx, y + 12]; }
     if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet");
       g.dataset.x0 = x0; g.dataset.x1 = x1;   // 15/12 (Jakob): procenten mitt i perioden, flyttas åt sidan om den krockar (se slutet av tsRita)
-      if (probY) tsText(g, (x0 + x1) / 2, probY[1], s.prob + "%", { a: "middle", fs: 11, f: farg, w: 700 });
-      else tsText(g, x1 - 6, tsY(1600) - 8, s.prob + "%", { a: "end", fs: 11, f: farg, w: 700 }); }
+      if (probY) tsText(g, (x0 + x1) / 2, probY[1], s.prob + "%", { a: "middle", fs: 12.5, f: farg, w: 700, halo: 3.5 });
+      else tsText(g, x1 - 6, tsY(1600) - 8, s.prob + "%", { a: "end", fs: 12.5, f: farg, w: 700, halo: 3.5 }); }
     if (molnText && !d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
       tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
     const tb0 = tafBas((s.fran + s.till) / 2), lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : d.vv !== undefined ? d.vv : isFinite(tb0) ? tb0 : 5000;   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
