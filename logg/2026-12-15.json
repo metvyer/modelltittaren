@@ -4,5 +4,11 @@
   "t": "2026-12-15T00:04:04+00:00",
   "tid": "150004Z",
   "motivering": "Kallinge 2350Z: vindstilla, sikt över 10 km, mulet på 9800 ft, −4/−5 – helt enligt förslaget. Snöområdet följer tidtabellen (Kristianstad 6000 m i lätt snöfall 2350Z, radarns framkant över östra Skåne/västra Blekinge 2340Z), så snö och lägre bas 01–03Z står sig och inget ändringskriterium passeras tidigare än förslaget anger."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T00:34:04+00:00",
+  "tid": "150034Z",
+  "motivering": "ESDF 0020Z: svag vind, över 10 km sikt, BKN074/OVC110 och −4/−5 – inom det förslaget anger före BECMG 1501/1503. Snöfallet har nått Kristianstad (0020Z 3300 m -SN VV018) och radarn 0010Z har framkanten strax väster om Blekinge, vilket stämmer med den lagda försämringen till 3000 m -SN BKN010 kl 01–03Z, så förslaget står sig."
  }
 ]
