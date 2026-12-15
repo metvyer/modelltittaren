@@ -1013,5 +1013,15 @@
   "period": "1521/1606",
   "utfardad": "152030Z",
   "korning": "20261215T18Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T21:27:32+00:00",
+  "tid": "152127Z",
+  "motivering": "Kallinge har de två senaste observationerna haft 8 km och nu över 10 km sikt med molnbasen uppe på 500 ft, vilket ligger över förslagets 3000 m och 300 ft och passerar både 5000 m och 500 ft. Duggregnet 2020Z var tillfälligt, radarn är tom över Blekinge och vägstationerna runt fältet har 8–18 km, så grundläget höjs till minst 5000 m och 500 ft. Försämringarna behålls som tillfälliga: Karlskrona har 2600 m, Kalmar 2700 m med 100 ft och Hanö runt 300 m, så 1500 m och 200 ft i duggregn kan återkomma när som helst. Ensemblen (MEPS 18Z) har fortfarande över 90 % för tät dimma från 01Z men är för kall och för tidig, så dimman står kvar som 40 % från 00Z när vinden mojnar och vrider mot sydväst.",
+  "taf": "TAF AMD ESDF 152127Z 1521/1606 29005KT 5000 BR BKN005 TEMPO 1521/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
+  "period": "1521/1606",
+  "utfardad": "152127Z",
+  "korning": "20261215T18Z"
  }
 ]
