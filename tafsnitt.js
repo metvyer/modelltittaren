@@ -255,7 +255,7 @@ function tsMolnPath(x0, x1, yb, yt, fro, n, inre = true) {
 // 15/12 (Jakob): moln som tar slut inne i bilden får en trasig, skiktad kant - tungor åt sidan och lösa flak utanför.
 // xk = kantens läge, ritas från y=ya till y=yb_, dir = +1 högerkant / -1 vänsterkant, ins = hur djupt tungorna går in.
 function tsKant(xk, ya, yb_, dir, ins, r, losa) {
-  const f = v => v.toFixed(1); if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(yb_);
+  const f = v => v.toFixed(1); if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(ya) + " L" + f(xk) + "," + f(yb_);   /* vid bildkanten: rak lodrät kant */
   // skikt med olika tjocklek; varje skikt en rundad tunga som sticker ut olika långt (aldrig utanför xk)
   const H = ya - yb_, hs = []; let kvar = Math.abs(H); while (kvar > 0) { const h = Math.min(kvar, 12 + r() * 16); hs.push(h); kvar -= h; }
   // tungorna: nästan vågrät undersida ut till en spetsig, lite rundad ände, sluttande ovansida tillbaka; längden varierar mycket
@@ -316,7 +316,8 @@ function tsStjarna(g, x, y, s = 4.5, farg = "#111") {
 function tsFlakPath(pts, fro) {
   const r = tsSlump(fro), ip = (x, k) => { if (x <= pts[0].x) return pts[0][k]; for (let i = 1; i < pts.length; i++) if (x <= pts[i].x) { const a = pts[i - 1], b = pts[i]; return a[k] + (b[k] - a[k]) * (x - a.x) / Math.max(1e-6, b.x - a.x); } return pts[pts.length - 1][k]; };
   const x0 = pts[0].x, x1 = pts[pts.length - 1].x, f = v => v.toFixed(1), st = 12;
-  let d = "M" + f(x0 + 4) + "," + f(ip(x0, "yb"));
+  const vk = x0 <= TS_X0 + 2;   /* 15/12 (Jakob): vid bildkanten lodrätt längs y-axeln */
+  let d = "M" + f(vk ? x0 : x0 + 4) + "," + f(ip(x0, "yb"));
   // 15/12 (Jakob, exempel "front"): undersidan också trasig - små vågor och ibland en tunga som hänger ner eller ett hack
   for (let x = x0 + st; x < x1 - 4; x += st) { const yb = ip(x, "yb"), hh = yb - ip(x, "yt"), u = r();
     if (u < 0.12 && hh > 30) d += " L" + f(x - 3) + "," + f(yb + 2) + " Q" + f(x + 2) + "," + f(yb + 7) + " " + f(x + 6) + "," + f(yb + 1);
@@ -327,7 +328,7 @@ function tsFlakPath(pts, fro) {
   d += kant(x1, ip(x1, "yb"), ip(x1, "yt"), 1);
   // 15/12 (Jakob): ovansidan lite trasig (taggig) i stället för runda bullar
   for (let x = x1 - st; x > x0 + 4; x -= st) { const yt = ip(x, "yt"), hh = ip(x, "yb") - yt, hack = r() < 0.2 ? Math.min(7, hh * 0.2) : 0; d += " L" + f(x + (r() - 0.5) * 4) + "," + f(yt + r() * Math.min(4, hh * 0.15) + hack); }
-  { const ya = ip(x0, "yt"), yb_ = ip(x0, "yb"); if (x0 <= TS_X0 + 2) d += " L" + f(x0) + "," + f(yb_);
+  { const ya = ip(x0, "yt"), yb_ = ip(x0, "yb"); if (vk) d += " L" + f(x0) + "," + f(ya) + " L" + f(x0) + "," + f(yb_);
     else { // vänsterkanten nerifrån och upp, sedan baklänges - samma tungor fast speglade
       const k = kant(x0, yb_, ya, -1).trim().split(" L").filter(Boolean).reverse(); d += " L" + f(x0 + 4) + "," + f(ya) + k.map(q => " L" + q).join(""); } }
   d += " L" + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
@@ -693,8 +694,8 @@ function tsRita() {
   const hog = {}, vanst = {};
   for (const g of T.grupper.slice(1)) { if (g.fran >= T.fran && g.fran < T.till) (hog[g.fran] = hog[g.fran] || []).push(g); if (g.typ !== "FM" && g.till > T.fran && g.till <= T.till) (vanst[g.till] = vanst[g.till] || []).push(g); }
   const etk = t => tidTxt(+t).length * 2.9 + 0.8;   // halva tidssiffrans bredd - bokstäverna direkt intill ("T21BP")
-  for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "start" }); x += g.bokst.length * 7.2; } }
-  for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x, RY.tid, g.bokst, { f: g.farg, fs: 10.5, w: 700, a: "end" }); x -= g.bokst.length * 7.2; } }
+  for (const t in hog) { let x = tsX(+t) + etk(t); for (const g of hog[t]) { tsText(gT, x + 1, RY.tid + 1, g.bokst, { f: g.farg, fs: 14, w: 800, a: "start" }); x += g.bokst.length * 9.8; } }   /* 15/12 (Jakob): bokstäverna större, tiderna oförändrade */
+  for (const t in vanst) { let x = tsX(+t) - etk(t); for (const g of vanst[t]) { tsText(gT, x - 1, RY.tid + 1, g.bokst, { f: g.farg, fs: 14, w: 800, a: "end" }); x -= g.bokst.length * 9.8; } }
   // vind: huvudläget vid start och varje ändring, TEMPO/PROB inom parentes
   seg.forEach((s, k) => { if (!s.d.vind || (k && seg[k - 1].d.vind && seg[k - 1].d.vind.txt === s.d.vind.txt)) return; const g = tsObj(obj, "vind", "Vind (TAF)"); tsText(g, Math.max(TS_X0 + 28, tsX(s.fran) + 30), RY.vind, s.d.vind.txt, { fs: 10, f: k ? s.g.farg : "#111" }); });
   extra.forEach(x => { if (!x.d.vind) return; const g = tsObj(obj, "vind", "Vind i gruppen"); tsText(g, (tsX(x.fran) + tsX(x.till)) / 2, RY.vind, x.prob ? x.d.vind.txt : "(" + x.d.vind.txt + ")", { fs: 10, f: x.farg }); });
