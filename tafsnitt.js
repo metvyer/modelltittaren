@@ -15,7 +15,7 @@ const TS = { mork: (() => { try { return localStorage.getItem("mt:tsMork") === "
 const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
-const TS_KM = ["", "0,06", "0,15", "0,3", "0,5", "1", "3", "5", "10"];
+const TS_KM = ["", "0.06", "0.15", "0.3", "0.5", "1", "3", "5", "10"];   // 15/12: decimalpunkt (flygväder)
 // 5/12: gruppfärger - en egen färg per grupp. Nyanser per innebörd: sämre = bruna, bättre = gröna (mörka, regnet är ljusare
 // grönt), isigt = röda; tar en kategori slut fortsätter det med lila/blågrå. Huvudläget svart, startsikten blå.
 const TS_BLA = "#1f3b9a", TS_SVART = "#111111";
@@ -127,7 +127,8 @@ function tsHuvud(T) {
   for (let i = 0; i < seg.length; i++) seg[i].till = i + 1 < seg.length ? seg[i + 1].fran : T.till;
   return seg.filter(s => s.till > s.fran);
 }
-const tsSiktTxt = s => s === undefined ? "" : s >= 9999 ? ">10" : s >= 5000 ? String(Math.round(s / 1000)) : (s / 1000).toFixed(s < 1000 ? 1 : 1).replace(/\.0$/, "").replace(".", ",");
+// 15/12 (Jakob): flygväder - engelska regler, decimalpunkt (0.5, +4.6°), inte svenskt komma
+const tsSiktTxt = s => s === undefined ? "" : s >= 9999 ? ">10" : s >= 5000 ? String(Math.round(s / 1000)) : (s / 1000).toFixed(s < 1000 ? 1 : 1).replace(/\.0$/, "");
 
 // ---------- modell (MEPS medlem 0 via Tid-höjd) ----------
 async function tsModell(lat, lon) {
@@ -614,14 +615,14 @@ function tsRita() {
           if (!mx || N_.tx > mx.N.tx) mx = { x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), N: N_ };
           if (TS.underkylt && (tafNb(Math.min(t, T.till - 1)) || nbTim(i) >= 0.1)) { runs[runs.length - 1].push({ x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), zb, zt: N_.zl }); continue; } }
         if (runs[runs.length - 1].length) runs.push([]); }
-      const gn = tsObj(obj, "nasa", "Underkylt skikt: minusskiktet under ett varmt skikt i luften, när nederbörd faller igenom (modellen" + (mx ? ", näsan högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C" : "") + ")");
+      const gn = tsObj(obj, "nasa", "Underkylt skikt: minusskiktet under ett varmt skikt i luften, när nederbörd faller igenom (modellen" + (mx ? ", näsan högst +" + mx.N.tx.toFixed(1) + " °C" : "") + ")");
       for (const r of runs.filter(r => r.length)) {   /* ändarna spetsas till en halvtimme utåt (skiktet tunnar ut, som konturen) */
         const sp = (p, dx) => { const x = Math.max(TS_X0, Math.min(TS_X1, p.x + dx)), m = (p.zb + p.zt) / 2; return x !== p.x ? { x, zb: m, zt: m } : null; };
         const hx = (tsX(T.fran + 1800e3) - tsX(T.fran)) || 10, a0 = sp(r[0], -hx), a1 = sp(r[r.length - 1], hx); if (a0) r.unshift(a0); if (a1) r.push(a1);
         if (r.length === 1) { const p = r[0]; r.splice(0, 1, { ...p, x: Math.max(TS_X0, p.x - 12) }, { ...p, x: Math.min(TS_X1, p.x + 12) }); }
         const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.zt).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + (p.zb > 0 ? tsY(p.zb) : TS_Y1).toFixed(1)).join(" L") + " Z";
         gn.append(tsEl("path", { d, fill: "#2563eb", "fill-opacity": 0.16, stroke: "none", "pointer-events": "none" })); }
-      if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
+      if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1) + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
     // isbildning: var 3:e timme
     // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index.
     // 15/12 (Jakob "kör"): nivåerna delas i SKIKT (glapp > 1000 ft = nytt skikt), varje skikt får egen symbol mitt i skiktet med
@@ -640,7 +641,7 @@ function tsRita() {
     const baraSpar = !isLista.some(o => isKl(o.sk.mx, o.K) >= 2);
     for (const { t, sk, K, kalla } of isLista) { const x = tsX(t);
       { const gr = isKl(sk.mx, K); if (gr === 0 && !baraSpar) continue; const ym = (tsY(sk.zb) + tsY(sk.zt)) / 2, tjockt = sk.zt - sk.zb > 3000;
-        const gi = tsObj(obj, "is", "Isbildning ur modellen (" + kalla + ", " + isNamn(gr) + ", " + Math.round(sk.zb / 100) * 100 + "–" + Math.round(sk.zt / 100) * 100 + " ft, högst " + sk.mx.toFixed(1).replace(".", ",") + (kalla === "egen beräkning" ? " cm/h" : "") + ")");
+        const gi = tsObj(obj, "is", "Isbildning ur modellen (" + kalla + ", " + isNamn(gr) + ", " + Math.round(sk.zb / 100) * 100 + "–" + Math.round(sk.zt / 100) * 100 + " ft, högst " + sk.mx.toFixed(1) + (kalla === "egen beräkning" ? " cm/h" : "") + ")");
         if (tjockt) { const xs = x + 16, y0 = tsY(sk.zb), y1 = tsY(sk.zt);
           gi.append(tsEl("path", { d: "M" + (xs - 3) + "," + y0 + " L" + xs + "," + y0 + " L" + xs + "," + y1 + " L" + (xs - 3) + "," + y1, fill: "none", stroke: "#d62728", "stroke-width": 1.6 })); }
         tsIsSym(gi, x, ym, gr, "#d62728"); } }
