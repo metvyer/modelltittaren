@@ -593,7 +593,11 @@ function tsRita() {
       if (tackt && !m.typ && (m.n === "BKN" || m.n === "OVC")) { lagst.push(m); continue; }   // ritas av modellmolnet som sitter ihop med det
       const g = tsObj(obj, "moln", titel + ": " + m.n + tsP2(m.h / 100).padStart(3, "0") + m.typ), yb = tsY(m.h);
       let yt = Math.min(yb - 5, tsY(topp)); if (tempo && !m.typ) yt = Math.max(yt, yb - 18); else if (!kv) yt = Math.max(yt, yb - 40);   // skiktmoln hålls tunna - modellmolnen fyller ovanför
-      const bitar = !tempo && !m.typ && (m.n === "BKN" || m.n === "OVC") ? fria().map(([a, b]) => [tsX(a), tsX(b)]) : [[x0, x1]];
+      let bitar = !tempo && !m.typ && (m.n === "BKN" || m.n === "OVC") ? fria().map(([a, b]) => [tsX(a), tsX(b)]) : [[x0, x1]];
+      // 15/12 (Jakob): TEMPO-moln är tillfälliga - 2-4 bitar med luckor; PROB behöver inte heller täcka hela perioden (1-2 bitar)
+      if (tempo && !m.typ && x1 - x0 > 50) { const rr = tsSlump(nr * 13 + 5), w = x1 - x0, n = s.typ === "TEMPO" ? Math.max(2, Math.min(4, Math.round(w / 90))) : w > 160 ? 2 : 1, st = w / n;
+        bitar = []; for (let k = 0; k < n; k++) { const bw = Math.max(24, st * (s.typ === "TEMPO" ? 0.55 + rr() * 0.2 : 0.7 + rr() * 0.15)), c = x0 + st * (k + 0.5) + (rr() - 0.5) * (st - bw) * 0.8;
+          bitar.push([Math.max(x0, c - bw / 2), Math.min(x1, c + bw / 2)]); } }
       let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
         : tsSkiktBitar(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n)) + " ";
       g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
@@ -657,7 +661,8 @@ function tsRita() {
   // 15/12 (Jakob "kör", knapp "Byteslinjer"): tunn grå lodrät linje där ett nytt huvudväder börjar gälla (BECMG-periodens mitt, FM)
   if (TS.byten) for (const s of seg.slice(1)) { const x = tsX(s.fran); if (x <= TS_X0 + 2 || x >= TS_X1 - 2) continue;
     const g = tsObj(obj, "byte", "Nytt huvudväder från " + tsP2(new Date(s.fran).getUTCHours()) + ":" + tsP2(new Date(s.fran).getUTCMinutes()) + "Z (" + s.g.typ + ")");
-    g.append(tsEl("line", { x1: x, x2: x, y1: TS_Y0 + 14, y2: TS_Y1, stroke: "#6b7280", "stroke-width": 1.2, "stroke-dasharray": "2 3", "pointer-events": "none" }));
+    g.append(tsEl("line", { x1: x, x2: x, y1: TS_Y0 + 14, y2: TS_Y1, stroke: "#fff", "stroke-width": 4, opacity: 0.8, "pointer-events": "none" }));   /* 15/12 (Jakob): tydligare - vit kant under */
+    g.append(tsEl("line", { x1: x, x2: x, y1: TS_Y0 + 14, y2: TS_Y1, stroke: "#374151", "stroke-width": 1.8, "stroke-dasharray": "6 4", "pointer-events": "none" }));
     tsText(g, x, TS_Y0 + 11, s.g.typ, { fs: 9.5, f: "#4b5563", w: 700 }); }
   // T-markeringar på tidsraden (start/slut för TEMPO/PROB i färg, BECMG svart)
   const gT = tsObj(obj, "tmark", "Gruppernas start och slut");
@@ -689,7 +694,7 @@ function tsRita() {
       if (ok) runs[runs.length - 1].push(tsX(t)); else if (runs[runs.length - 1].length) runs.push([]); }
     for (const r of runs.filter(r => r.length)) { const g = tsObj(obj, "fzvarn", "Modellen: varmt skikt över minusgrader vid marken - underkylt regn möjligt, TAF:en har inget FZ");
       tsText(g, (r[0] + r[r.length - 1]) / 2, TS_Y1 - 68, "FZRA?", { f: "#6b7280", fs: 12, w: 700, halo: 3 }); } }
-  for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"]')]) obj.append(g);   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"], g.tso[data-typ="byte"]')]) obj.append(g);   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
   // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
   // 15/12: PROB-procenten mitt i perioden om det är fritt, annars närmaste lediga läge åt sidan (inom perioden)
