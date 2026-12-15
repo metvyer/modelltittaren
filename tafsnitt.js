@@ -197,6 +197,7 @@ const tsTint = (P, z) => { const n = P.z.length; if (z <= 0) return P.T[0]; for 
 // Bourgouins metod med grader·meter: smälter delvis efter 156 °C·m (5,6 J/kg), helt efter 367 (13,2 J/kg); fryser
 // om till iskorn när kalla ytan under överstiger 1389 + 0,66 · smältytan (50 + 0,66·PA J/kg), annars underkylt.
 const TS_FASTOPP = 12000;
+const TS_SNOFAS = false;   // 15/12 (Jakob): uträknade snöflingor (ovanför 0° och där modellen säger snö) avstängda tills vidare - true slår på
 function tsFasRad(i) {
   const P = tsProf(i); if (!P) return null; TS._fc = TS._fc && TS._fc.nyck === TS._pc.nyck ? TS._fc : { nyck: TS._pc.nyck }; if (TS._fc[i]) return TS._fc[i];
   const n = TS_FASTOPP / 50, ut = new Array(n + 1), dz = 50 / 3.28084; let st = tsTint(P, TS_FASTOPP) > 0 ? "ra" : "sn", E = st === "ra" ? 999 : 0, N = 0;
@@ -410,13 +411,13 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
       // 15/12 (Jakob): ovanför 300 ft avgör modellens temperatur fasen - snö ovanför 0°, regn i varma skikt, underkylt
       // (rött) i minusskikt under ett varmt skikt. Närmast marken gäller TAF:ens väder.
       if (mod && ty !== "gr") { const z = tsHojd(y), f = z > 300 ? tsFas(tsTid(x), z) : null;
-        if (f) { const fl = ty === "dz" ? "dz" : "ra"; ty = f === "sn" ? "sn" : f === "mix" ? (i % 2 ? "sn" : fl) : fl; fz_ = f === "fz" || f === "pl" ? "#c0392b" : TS_GRON; } }   /* 15/12 (Jakob): inga iskorn - omfrusen (pl) visas som underkylt */
+        if (f) { const fl = ty === "dz" ? "dz" : "ra"; ty = !TS_SNOFAS ? (ty === "sn" ? "sn" : fl) : f === "sn" ? "sn" : f === "mix" ? (i % 2 ? "sn" : fl) : fl; fz_ = f === "fz" || f === "pl" ? "#c0392b" : TS_GRON; } }   /* 15/12 (Jakob): inga iskorn - omfrusen (pl) visas som underkylt */
       if (ty === "sn") tsStjarna(g, x, y, 4.5);
       else if (ty === "ra") g.append(tsEl("line", { x1: x + 2.5, y1: y - 5, x2: x - 2.5, y2: y + 5, stroke: fz_, "stroke-width": 1.4, "stroke-linecap": "round" }));
       else if (ty === "dz") g.append(tsEl("path", { d: "M" + (x + 2.2) + "," + y + " a2.2,2.2 0 1 1 0,-0.01 Z M" + (x + 2) + "," + (y + 0.6) + " q0.4,3.2 -2.6,4.6", fill: fz_, stroke: fz_, "stroke-width": 1.3, "stroke-linecap": "round" }));   // 15/12 (Jakob): duggkomma, tydligare
       else g.append(tsEl("path", { d: "M" + x + "," + (y - 3) + " L" + (x + 3) + "," + (y + 2) + " L" + (x - 3) + "," + (y + 2) + " Z", fill: "#111" }));
     }
-    if (TS.modell && TS.mOK && /RA|DZ|SN/.test(k) && !par.querySelector('g[data-snoover="' + x0.toFixed(0) + '"]')) {   // 15/12: övergången till snö ovanför 0°
+    if (TS_SNOFAS && TS.modell && TS.mOK && /RA|DZ|SN/.test(k) && !par.querySelector('g[data-snoover="' + x0.toFixed(0) + '"]')) {   // 15/12: övergången till snö ovanför 0°
       const gs = tsObj(par, "vader", "Modellen: nederbörden är snö ovanför 0°-nivån"); gs.dataset.snoover = x0.toFixed(0); const m = Math.max(3, Math.min(14, Math.round(n * 0.25)));
       for (let j = 0; j < m; j++) { const x = x0 + 4 + r() * (x1 - x0 - 8), i_ = tsMi(tsTid(x)), z0 = tsNoll(i_); if (!isFinite(z0) || tsY(z0) > ytop) continue;
         // 15/12 (Jakob): lite längre ner - snön smälter inte direkt under 0°; fasen ur modellen avgör hur långt (snö/blandat)
