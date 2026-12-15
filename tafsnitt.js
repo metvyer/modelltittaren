@@ -440,6 +440,7 @@ function tsRita() {
   const ritTopp = (s, m, tempo) => { const t0 = lagerTopp(s, m); if (m.typ) return t0; const yb = tsY(m.h), px = tempo ? 18 : konv ? Infinity : 40; return isFinite(px) ? Math.min(t0, tsHojd(yb - px)) : t0; };
   const tafRitTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, false));
     for (const s of extra) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) mx = Math.max(mx, ritTopp(s, m, true)); return mx; };
+  const tafBasHog = t => { let mx = -Infinity; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) if (m.n === "BKN" || m.n === "OVC") mx = Math.max(mx, m.h); return mx > -Infinity ? mx : NaN; };
   const tafBas = t => { let mn = Infinity; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln || []) if (m.n === "BKN" || m.n === "OVC") mn = Math.min(mn, m.h); return mn; };
   const ihop = [], djupt = [];   // tidsintervall där modellmolnet sitter ihop med TAF-molnet / där molnen är djupa (front)
   const tafTopp = t => { let mx = 0; for (const s of seg) if (s.fran <= t && s.till > t) for (const m of s.d.moln) mx = Math.max(mx, m.h); for (const g of extra) if (g.fran <= t && g.till > t) for (const m of g.d.moln) mx = Math.max(mx, m.h); return mx; };
@@ -452,15 +453,17 @@ function tsRita() {
     const gm = tsObj(obj, "modellmoln", "Moln ur modellen (MEPS medlem 0) ovanför högsta TAF-bas - schematiskt");
     const defs = tsEl("defs"); defs.innerHTML = '<linearGradient id="tsFlakGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#f4f4f4"/><stop offset="1" stop-color="#b9b9b9"/></linearGradient>'; svg.prepend(defs);
     const oppna = [], klara = [];
-    for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), tr_ = tafRitTopp(Math.min(t, T.till - 1)), gr = tr_ > 0 ? tr_ - 50 : 0;   /* 5/12: modellmolnen tar vid direkt där TAF-molnet slutar (ett tjockt lager, inget mellanrum) */ let sk = [];
+    for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), tr_ = tafRitTopp(Math.min(t, T.till - 1)), tbh = tafBasHog(Math.min(t, T.till - 1)), gr = tr_ > 0 ? (isFinite(tbh) ? Math.min(tr_ - 50, tbh + 100) : tr_ - 50) : 0;   /* 15/12 (Jakob, ESSA): modellens djupa moln tas med från strax över TAF:ens BKN/OVC-bas (det ritade TAF-molnet kan nå högt i en logaritmisk skala) */   /* 5/12: modellmolnen tar vid direkt där TAF-molnet slutar (ett tjockt lager, inget mellanrum) */ let sk = [];
       const L = i >= 0 ? tsMoln(i) : null;
       if (L) { let cur = null; for (const l of L) { if (l.c >= 40) { if (!cur) cur = { b: l.ft0, t: l.ft1, c: l.c }; else { cur.t = l.ft1; cur.c = Math.max(cur.c, l.c); } } else if (cur) { sk.push(cur); cur = null; } } if (cur) sk.push(cur); }
+      // 15/12 (Jakob, ESSA): tunna glipor (< 1500 ft) i ett djupt molnsystem fylls - schematiskt ett sammanhängande moln
+      sk = sk.reduce((a, k) => { const f = a[a.length - 1]; if (f && k.b - f.t < 1500 && f.t - f.b + k.t - k.b > 2500) { f.t = k.t; f.c = Math.max(f.c, k.c); } else a.push({ ...k }); return a; }, []);
       sk = sk.map(k => ({ b: Math.max(k.b, gr), t: Math.min(k.t, 31000), c: k.c })).filter(k => k.t - k.b >= 200 && tsY(k.b) - tsY(k.t) >= 4);
       // 15/12 (Jakob): molnen sitter ihop - skiktet som tar vid direkt ovanför TAF-molnet förlängs ner till TAF:ens lägsta BKN/OVC-bas
       const tb_ = tafBas(Math.min(t, T.till - 1)); if (gr > 0 && isFinite(tb_) && sk.length && sk[0].b <= gr + 300) { sk[0].b = tb_; sk[0].ihop = true; }
       const fortsatt = new Set();
       for (const k of sk) { const o = oppna.find(o => !fortsatt.has(o) && o.sist === t - 3600e3 && k.b < o.p[o.p.length - 1].t && k.t > o.p[o.p.length - 1].b);
-        const kopplas = o => k.ihop ? o.p[o.p.length - 1].ihop : !o.p[o.p.length - 1].ihop;
+        const kopplas = o => true;   // 15/12: ihopsatta och fristående timmar får höra till samma moln (annars glipor timme för timme)
         if (o && kopplas(o)) { o.p.push({ tid: t, ...k }); o.sist = t; fortsatt.add(o); } else { const n = { p: [{ tid: t, ...k }], sist: t }; oppna.push(n); fortsatt.add(n); } }
       for (let j = oppna.length - 1; j >= 0; j--) if (!fortsatt.has(oppna[j])) klara.push(...oppna.splice(j, 1)); }
     klara.push(...oppna);
