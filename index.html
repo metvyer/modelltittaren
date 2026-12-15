@@ -1283,6 +1283,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <span class="tsLagg" id="tsLagg">Lägg till: <button class="sek liten" data-t="moln">☁ Moln</button><button class="sek liten" data-t="cb">CB</button><button class="sek liten" data-t="sno">✱ Snö</button><button class="sek liten" data-t="regn">• Regn</button><button class="sek liten" data-t="is">Is</button><button class="sek liten" data-t="turb">Turbulens</button><button class="sek liten" data-t="ts">Åska</button><button class="sek liten" data-t="dimma">≡ Dimma</button><button class="sek liten" data-t="text">Text</button></span>
     <button class="sek liten" id="tsTaBort" disabled title="Ta bort valt objekt (Delete)">Ta bort</button>
     <button class="sek liten" id="tsTidKnapp" aria-pressed="true" title="Anpassad: tider där mycket händer får mer plats på tidsaxeln (styckvis linjär mellan gruppernas tider). Jämn: linjär tid.">Tid: anpassad</button>
+    <button class="sek liten" id="tsBytKnapp" aria-pressed="true" title="Tunn grå lodrät linje där ett nytt huvudväder börjar gälla (mitten av BECMG-perioden, FM). Huvudvädrets sikt och molnbas är alltid understrukna.">Byteslinjer</button>
     <span class="tsExp"><button class="sek liten" id="tsPng">Spara PNG</button><button class="sek liten" id="tsPptx" title="PowerPoint i mallens storlek: bakgrunden som bild, varje objekt som egen bild, texter som textrutor">Spara PowerPoint</button></span>
   </div>
   <p class="dim" id="tsStatus">Klistra in en TAF eller skriv en ICAO-kod och tryck Hämta TAF.</p>
@@ -4224,7 +4225,7 @@ function ritaMarkorer() {
     m.appendChild(el("circle", { r: 6, style: "fill:transparent" })); m.appendChild(el("circle", { r: 1.9, style: "fill:var(--mkhamt);opacity:.85" }));
     g.appendChild(m);
   }
-  const lat = parseFloat($("lat").value.replace(",", ".")), lon = parseFloat($("lon").value.replace(",", "."));
+  const lat = parseFloat($("lat").value.replace(",", ".")), lon = parseFloat($("lon").value.replace(",", ".")); let flyttMal = null;
   // 11/12: flyttad till gitterpunkt -> grön ring där datat kommer ifrån + streckad linje från vald plats
   // 12/12 (Jakob: linje från ett nytt klick söder om Gotland upp till Visby): raden "Punkt" låg kvar från förra platsen medan
   // den nya hämtades - linjen ritas nu bara när vald plats är just den som flyttades (GFLYTT.lat0/lon0), till flyttens punkt.
@@ -4232,11 +4233,13 @@ function ritaMarkorer() {
       && Math.abs(lat - GFLYTT.lat0) < 1e-4 && Math.abs(lon - GFLYTT.lon0) < 1e-4) {
     const a = tillKarta(lat, lon), b = tillKarta(GFLYTT.lat, GFLYTT.lon);
     g.appendChild(el("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3;pointer-events:none", "vector-effect": "non-scaling-stroke" }));
-    const v = el("g", { transform: "translate(" + b.x + "," + b.y + ") scale(" + s + ")", style: "pointer-events:none" });
-    v.appendChild(el("circle", { r: 6, style: "fill:none;stroke:var(--mkhamt);stroke-width:2.4" })); g.appendChild(v);
+    // 15/12 (Jakob): det röda siktet hamnar där datat hämtas ifrån (gitterpunkten) - där man klickade blir bara en liten prick
+    const v = el("g", { transform: "translate(" + a.x + "," + a.y + ") scale(" + s + ")", style: "pointer-events:none" });
+    v.appendChild(el("circle", { r: 2.6, style: "fill:var(--mkhamt)" })); g.appendChild(v);
+    flyttMal = b;
   }
   if (!obsL && !tafL && isFinite(lat) && isFinite(lon) && ruta(lat, lon)) {
-    const k = tillKarta(lat, lon), v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")", style: "pointer-events:none" });
+    const k = flyttMal || tillKarta(lat, lon), v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")", style: "pointer-events:none" });
     v.appendChild(el("circle", { r: 7, style: "fill:none;stroke:var(--red);stroke-width:2" }));
     v.appendChild(el("path", { d: "M-11,0h6M5,0h6M0,-11v6M0,5v6", style: "stroke:var(--red);stroke-width:1.8" }));
     g.appendChild(v);
