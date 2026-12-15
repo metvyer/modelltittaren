@@ -10,5 +10,11 @@
   "t": "2026-12-15T00:34:04+00:00",
   "tid": "150034Z",
   "motivering": "ESDF 0020Z: svag vind, över 10 km sikt, BKN074/OVC110 och −4/−5 – inom det förslaget anger före BECMG 1501/1503. Snöfallet har nått Kristianstad (0020Z 3300 m -SN VV018) och radarn 0010Z har framkanten strax väster om Blekinge, vilket stämmer med den lagda försämringen till 3000 m -SN BKN010 kl 01–03Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T01:08:12+00:00",
+  "tid": "150108Z",
+  "motivering": "METAR 0050Z: vindstilla, 9999, BKN082/OVC098, −4/−5 – inget kriterium passerat, och försämringen ligger inom den pågående BECMG 1501/1503. Radarn 0050Z har snöområdets framkant vid västra Blekinge med Kristianstad nere på 2100 m och VV015, så snö med 3000 m och bas kring 1000 ft väntas omkring 0130–0200Z precis som förslaget säger."
  }
 ]
