@@ -442,14 +442,17 @@ function tsRita() {
   const molnRita = (s, d, farg, x0, x1, tempo, titel, egna = null) => {   // egna = gruppens egna element (BECMG/FM: bara det som ändras får text)
     const molnText = !egna || (egna.moln && egna.moln.length) || egna.vv !== undefined || egna.cavok || egna.nsc;
     const tackt = !tempo && inom(ihop, s.fran, s.till), gra = overl(djupt, s.fran, s.till);
+    // 15/12: delvis ihopsatt - BKN/OVC ritas bara där modellmolnet inte redan börjar vid TAF-basen
+    const fria = () => { let L = [[s.fran, s.till]]; if (tempo) return L; for (const [c, e] of ihop) L = L.flatMap(([a, b]) => c >= b || e <= a ? [[a, b]] : [[a, Math.max(a, c)], [Math.min(b, e), b]].filter(([p, q]) => q - p > 20 * 60e3)); return L; };
     const par = tempo && !s.prob, pt = t => par ? "(" + t + ")" : t, lagst = [];
     for (const m of d.moln) {
       const topp = lagerTopp(s, m), kv = m.typ || konv;
       if (tackt && !m.typ && (m.n === "BKN" || m.n === "OVC")) { lagst.push(m); continue; }   // ritas av modellmolnet som sitter ihop med det
       const g = tsObj(obj, "moln", titel + ": " + m.n + tsP2(m.h / 100).padStart(3, "0") + m.typ), yb = tsY(m.h);
       let yt = Math.min(yb - 5, tsY(topp)); if (tempo && !m.typ) yt = Math.max(yt, yb - 18); else if (!kv) yt = Math.max(yt, yb - 40);   // skiktmoln hålls tunna - modellmolnen fyller ovanför
-      const dd = m.typ === "CB" ? tsCbPath(x0 + 4, x1 - 4, yb, yt) : kv ? tsMolnPath(x0 + 2, x1 - 2, yb, yt, nr++ * 7919, m.n, !tempo)
-        : tsSkiktBitar(x0 + 2, x1 - 2, yb, yt, nr++ * 7919, m.n);
+      const bitar = !tempo && !m.typ && (m.n === "BKN" || m.n === "OVC") ? fria().map(([a, b]) => [tsX(a), tsX(b)]) : [[x0, x1]];
+      let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
+        : tsSkiktBitar(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n)) + " ";
       g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
       if (m.typ) tsText(g, (x0 + x1) / 2, (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 });
       if (m.n === "BKN" || m.n === "OVC" || m.typ) lagst.push(m);
@@ -629,7 +632,13 @@ async function tsKor() {
   TS.modell = $("tsModell").checked; TS.mOK = false;
   tsRita();   // först bara TAF:en - modellen fylls på när den kommit
   if (TS.modell && isFinite(TS.plats.lat)) {
-    const ok = await tsModell(TS.plats.lat, TS.plats.lon);
+    // 15/12 (Jakob): snurra + Profilens status medan modelldatan hämtas, och rita med det som redan kommit (förhämtat/sparat)
+    const r0 = ruta(TS.plats.lat, TS.plats.lon), snurr = "◐◓◑◒"; let n_ = 0, klar = false, ritT = 0;
+    const tick = setInterval(() => { if (klar || TS.T !== T) return; const st = ($("iStatus") || {}).textContent || "";
+      tsStatus(snurr[n_++ % 4] + " Hämtar modelldata för punkten (MEPS medlem 0) – " + (st || "letar senaste körningen …"));
+      const har = typeof M !== "undefined" && M && M.tid && r0 && M.iy === r0.iy && M.ix === r0.ix && M.ytaOK && M.ytaOK.some(Boolean);
+      if (har && Date.now() - ritT > 4000) { ritT = Date.now(); TS.mOK = true; tsRita(); } }, 700);
+    let ok = false; try { ok = await tsModell(TS.plats.lat, TS.plats.lon); } finally { klar = true; clearInterval(tick); }
     if (ok && TS.T === T) { TS.mOK = true; const tack = [...Array(Math.round((T.till - T.fran) / 3600e3))].map((_, h) => tsMi(T.fran + h * 3600e3)).filter(i => i >= 0).length;
       tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar). Dra i objekten, dubbelklicka på texter för att skriva om."); }
     else tsStatus("Ritat efter TAF:en. Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + "."));
