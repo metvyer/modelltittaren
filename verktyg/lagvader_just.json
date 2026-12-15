@@ -242,5 +242,39 @@
    "motivering": "Oulu–Pudasjärvi–Kuusamo: luckan mellan Lappland och inre Finland ligger under samma låga molnfält (rgb_fog sammanhängande ljust gulgrönt), 03:50Z EFOU BKN008, EFKS OVC005, EFKI OVC007; ensemblen 0–40 %"
   }
  ],
- "2026-12-15T06Z": []
+ "2026-12-15T06Z": [
+  {
+   "fran": "2026-12-15T06Z",
+   "till": "2026-12-15T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.2,
+     23.1
+    ],
+    [
+     61.75,
+     22.9
+    ],
+    [
+     62.15,
+     23.7
+    ],
+    [
+     62.2,
+     25.2
+    ],
+    [
+     61.6,
+     25.6
+    ],
+    [
+     61.1,
+     24.6
+    ]
+   ],
+   "motivering": "Tampere–Halli: stratus under dagergränsen 400 ft ligger kvar i svag vind, ensemblen 0–35 % men stiger mot 12Z – 05:50Z EFTP OVC003 (även 05:20Z), EFHA 4200 BR OVC002 FZDZ. Jyväskylä (BKN006) och Helsingfors (BKN012) utanför; rgb_fog söder om ca 62°N trasig i bildmosaiken och användes inte"
+  }
+ ],
+ "2026-12-15T12Z": []
 }
