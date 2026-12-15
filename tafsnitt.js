@@ -539,12 +539,16 @@ function tsRita() {
   // 15/12 (Jakob "kör"): månsymbol med fas och belyst andel där månen är uppe när det är mörkt (med knappen Mörker)
   if (TS.mork && isFinite(lat) && typeof polSol === "function") { const upp = [[]];
     for (let t = T.fran; t <= T.till; t += 900e3) { const m = tsMane(t, lat, lon), mork = polSol(t, lat, lon) < -6; if (m.alt > 0 && mork) upp[upp.length - 1].push({ t, m }); else if (upp[upp.length - 1].length) upp.push([]); }
-    for (const u of upp.filter(u => u.length >= 2)) { const b = u.reduce((a, q) => q.m.alt > a.m.alt ? q : a, u[0]), x = Math.max(TS_X0 + 60, Math.min(TS_X1 - 40, tsX(b.t))), y = TS_Y0 - 8.5, R_ = 6, k = b.m.k;   /* 15/12 (Jakob): ovanför bilden */
+    for (const u of upp.filter(u => u.length >= 2)) { const b = u.reduce((a, q) => q.m.alt > a.m.alt ? q : a, u[0]), x = Math.max(TS_X0 + 60, Math.min(TS_X1 - 140, tsX(b.t))), y = TS_Y0 - 8.5, R_ = 6, k = b.m.k;   /* 15/12 (Jakob): ovanför bilden */
       const g = tsObj(obj, "mane", "Månen: " + Math.round(k * 100) + " % belyst, " + (b.m.vax ? "tilltagande" : "avtagande") + ", högst " + Math.round(b.m.alt) + "° över horisonten");
       g.append(tsEl("circle", { cx: x, cy: y, r: R_, fill: "#1e293b", stroke: "#e5e7eb", "stroke-width": 1 }));
       const sid = b.m.vax ? 1 : -1, rx = Math.abs(1 - 2 * k) * R_;   /* belyst del: halvcirkel på den belysta sidan + terminatorellips */
       g.append(tsEl("path", { d: "M" + x + "," + (y - R_) + " A" + R_ + "," + R_ + " 0 0 " + (sid > 0 ? 1 : 0) + " " + x + "," + (y + R_) + " A" + rx.toFixed(2) + "," + R_ + " 0 0 " + ((k > 0.5) === (sid > 0) ? 1 : 0) + " " + x + "," + (y - R_) + " Z", fill: "#fef9c3" }));
-      tsText(g, x + R_ + 4, y + 3.5, Math.round(k * 100) + " %", { a: "start", fs: 10, f: "#111", halo: 0 }); } }
+      // 15/12 (Jakob): upp- och nedgång bakom procenten (UTC), sökt i 5-minuterssteg högst 18 h bakåt/framåt
+      const hm = t => { const d = new Date(t); return tsP2(d.getUTCHours()) + tsP2(d.getUTCMinutes()) + "Z"; }; let upp = null, ned = null;
+      for (let t = b.t; t > b.t - 18 * 3600e3; t -= 300e3) if (tsMane(t - 300e3, lat, lon).alt <= 0) { upp = t; break; }
+      for (let t = b.t; t < b.t + 18 * 3600e3; t += 300e3) if (tsMane(t + 300e3, lat, lon).alt <= 0) { ned = t; break; }
+      tsText(g, x + R_ + 4, y + 3.5, Math.round(k * 100) + " %" + (upp ? "  ↑" + hm(upp) : "") + (ned ? "  ↓" + hm(ned) : ""), { a: "start", fs: 10, f: "#111", halo: 0 }); } }
   const seg = tsHuvud(T), extra = T.grupper.filter(g => g.typ === "TEMPO" || g.typ === "PROB");
   // högsta TAF-bas per timme (under den vinner TAF:en)
   // ritad topp för ett TAF-skikt (median av modellens topp under gruppens timmar, annars schablon)
