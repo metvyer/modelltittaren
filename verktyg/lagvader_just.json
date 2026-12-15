@@ -1,39 +1,4 @@
 {
- "2026-12-14T16Z": [
-  {
-   "fran": "2026-12-14T16Z",
-   "till": "2026-12-14T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     60.35,
-     17.4
-    ],
-    [
-     60.35,
-     18.2
-    ],
-    [
-     59.95,
-     18.35
-    ],
-    [
-     59.55,
-     18.1
-    ],
-    [
-     59.55,
-     17.55
-    ],
-    [
-     59.85,
-     17.3
-    ]
-   ],
-   "motivering": "Uppsala–Arlanda: snöbyar och stratus under mörkergränsen 1200 ft i NV-vind, ensemblen 2–23 % – 15:20Z ESSA -SN BKN005 OVC008; 15Z Arlanda 690 ft, Uppsala 690 ft, Film 980 ft. Bromma/Enköping (1280 ft), Svanberga, Gävle och Sala har lättat och ligger utanför. Tidigare tillägg för Jämtland–Härjedalen (ESNZ OVC021, ESND OVC024, Sveg/Föllinge/Hunge) och Överkalix–Paharova (molnfritt) borttagna"
-  }
- ],
- "2026-12-14T18Z": [],
  "2026-12-14T22Z": [
   {
    "fran": "2026-12-14T22Z",
@@ -274,6 +239,84 @@
     ]
    ],
    "motivering": "Tampere–Halli: stratus under dagergränsen 400 ft ligger kvar i svag vind, ensemblen 0–35 % men stiger mot 12Z – 05:50Z EFTP OVC003 (även 05:20Z), EFHA 4200 BR OVC002 FZDZ. Jyväskylä (BKN006) och Helsingfors (BKN012) utanför; rgb_fog söder om ca 62°N trasig i bildmosaiken och användes inte"
+  }
+ ],
+ "2026-12-15T08Z": [
+  {
+   "fran": "2026-12-15T08Z",
+   "till": "2026-12-15T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.95,
+     13.1
+    ],
+    [
+     57.95,
+     14.4
+    ],
+    [
+     57.6,
+     14.9
+    ],
+    [
+     57.1,
+     15.2
+    ],
+    [
+     56.7,
+     15.0
+    ],
+    [
+     56.65,
+     13.9
+    ],
+    [
+     56.9,
+     13.3
+    ],
+    [
+     57.5,
+     13.0
+    ]
+   ],
+   "motivering": "Sydsvenska höglandet (Jönköping–Växjö–Ljungby): molntaket sjunker i fuktig sydlig vind och ensemblen har 60–100 % per timme från 09Z (100 % i nästa period) – 07:50Z ESMX OVC003, 07:20Z ESGJ 2700 BR BKN004; 07Z Tomtabacken och Rångedala 330 ft, Ljungby 430 ft. Obsrättningen kl 07 (taken 400–700 ft) hade tagit bort området"
+  },
+  {
+   "fran": "2026-12-15T08Z",
+   "till": "2026-12-15T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     64.35,
+     14.6
+    ],
+    [
+     64.35,
+     16.5
+    ],
+    [
+     63.95,
+     16.7
+    ],
+    [
+     63.5,
+     16.2
+    ],
+    [
+     63.45,
+     15.0
+    ],
+    [
+     63.6,
+     14.2
+    ],
+    [
+     64.0,
+     14.1
+    ]
+   ],
+   "motivering": "Norra Jämtland (Föllinge–Hoting–Gubbhögen): obsrättningen kl 07 räknade 790 ft-tak med mörkergränsen, men 08–12Z gäller dagergränsen 400 ft; ensemblen själv 0–40 % – Föllinge och Hallhåxåsen 790 ft med sikt 85–94 km, Flykälen 6,9 km, Gubbhögen 57 km, Hoting 3,2 km, ESNZ NSC"
   }
  ],
  "2026-12-15T12Z": []
