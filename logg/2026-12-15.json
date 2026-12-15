@@ -724,5 +724,15 @@
   "t": "2026-12-15T16:04:24+00:00",
   "tid": "151604Z",
   "motivering": "Senaste METAR 1550Z: 26005KT 2000 BR OVC002, sikten har långsamt ökat från 1000 till 2000 m med oförändrat tak 200 ft. Det ryms i gruppen TEMPO 1515/1521 1500 BR och inget kriterium är passerat; uppströms är bilden blandad (Kristianstad 9999 under 600 ft men Hanö tät dimma och Karlskrona 1200 m), så en ökning över 3000 m är inte tillräckligt säker för en ändring."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T16:34:38+00:00",
+  "tid": "151634Z",
+  "motivering": "Sikten på Kallinge har stigit stadigt från 1000 m till 3000 m (1620Z) och ligger därmed över både grundläget 1000 m och lättnadsgruppen 1500 m, medan taket står kvar på 200 ft. Förbättringen kommer västerifrån med mildare luft (5/5 grader): Kristianstad har gått från 1200 till 5000 m på en timme, Ljungbyhed och Ängelholm har över 10 km under 500–700 ft och vägstationerna väster om fältet 3–12 km. Ensemblen (MEPS 12Z) ligger kvar i tät dimma och är 2–3 grader för kall, så den väger lätt. Grundläget höjs till 3000 m med tillfälligt 5000 m eller mer och tak 500 ft; risken för återfall mot 1000 m och 100 ft sent i kväll, när vinden mojnar och dimman ligger kvar över Hanöbukten och vid Karlskrona, behålls som 30 %.",
+  "taf": "TAF AMD ESDF 151633Z 1516/1524 26006KT 3000 BR OVC002 TEMPO 1516/1524 5000 BR BKN005 PROB30 TEMPO 1520/1524 1000 BR OVC001",
+  "period": "1516/1524",
+  "utfardad": "151633Z",
+  "korning": "20261215T12Z"
  }
 ]
