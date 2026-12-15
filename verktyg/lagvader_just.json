@@ -166,19 +166,19 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     61.45,
-     13.5
+     61.3,
+     13.4
     ],
     [
-     61.45,
-     16.0
+     61.3,
+     15.4
     ],
     [
-     61.0,
-     17.4
+     61.05,
+     17.0
     ],
     [
-     60.6,
+     60.75,
      17.6
     ],
     [
@@ -194,11 +194,11 @@
      13.2
     ],
     [
-     61.1,
+     61.0,
      13.3
     ]
    ],
-   "motivering": "Södra Dalarna–Gävleborg: stratus under mörkergränsen 1200 ft i svag västlig vind som ensemblen helt missar (0–10 % redan nu) – 15–16Z Malung 690 ft, Gävle 850, Borlänge/ESSD OVC009–010, Åmot 950, Edsbyn 1050, Mora 1080, Kerstinbo 390, ESKS FZFG; bör ligga kvar åtminstone första timmarna. Ansluter till modellens område i Mälardalen"
+   "motivering": "Södra Dalarna–Gävleborg: stratus under mörkergränsen 1200 ft ligger kvar i svag vind, ensemblen 0–13 % per timme – 17Z Malung 590 ft, Gävle 950, Åmot 980, Borlänge 1080 (ESSD BKN010→FEW012), Älvdalen 3,6 km, ESKS FZFG 400 m. Norra kanten sänkt till 61,3° (Mora, Edsbyn, Hamra klart)"
   }
  ],
  "2026-12-15T16Z": [
@@ -245,6 +245,44 @@
     ]
    ],
    "motivering": "Norrbotten Luleå–Älvsbyn–Gällivare–Pajala–Kiruna: snöfallet ligger kvar under mörkergränserna (5000 m/1200 ft) – 15:50Z ESPA 1600 -SN VV006, ESUT 2100 -SN, ESNQ 2100 -SN BKN003; ensemblen 70–100 % längs kusten men 33–53 % Kiruna–Gällivare. Umeåtillägget struket (ESNU CAVOK, snöbandet har dragit norrut)"
+  }
+ ],
+ "2026-12-16T00Z": [
+  {
+   "fran": "2026-12-16T00Z",
+   "till": "2026-12-16T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.4,
+     17.5
+    ],
+    [
+     66.4,
+     21.5
+    ],
+    [
+     65.85,
+     22.6
+    ],
+    [
+     65.4,
+     22.5
+    ],
+    [
+     65.35,
+     21.2
+    ],
+    [
+     65.4,
+     19.0
+    ],
+    [
+     65.5,
+     17.5
+    ]
+   ],
+   "motivering": "Inre Norrbotten Arjeplog–Arvidsjaur–Vidsel–Luleå: låg stratus/snö under mörkergränserna i svag vind som ensemblen saknar (0–28 %) – 17Z ESNX OVC007, Arvidsjaur 890 ft, Buresjön 920, Arjeplog och Tjåkaape 790, Lakaträsk 4,4 km, Vidsel 2,1 km, ESPA 2100 -SN BKN006; väntas ligga kvar under natten"
   }
  ]
 }
