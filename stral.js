@@ -17,9 +17,9 @@ const STR_BETA = 3;           // antennens halveffektsbredd (grader) i PE
 const STR_STD = 0.118;        // standardgradient dM/dz (M per m) = dN/dz -39 N/km, anvands utanfor profilen
 const STR_FREKV = [[1e8, "100 MHz"], [3e8, "300 MHz"], [1e9, "1 GHz"], [3e9, "3 GHz"], [5.6e9, "5,6 GHz"], [9.4e9, "9,4 GHz"]];
 let STR = (() => { let o = {}; try { o = JSON.parse(lasa("mt:stral") || "{}"); } catch (e) {}
-  return { pa: o.pa === true, ant: o.ant || 20, vink: o.vink || "lag", km: o.km || 200, hmax: o.hmax || 1000, lage: o.lage || "punkt", pe: o.pe === true, f: o.f || 3e9,
+  return { pa: o.pa === true, ant: o.ant || 20, vink: o.vink || "lag", v0: isFinite(o.v0) ? o.v0 : -0.5, v1: isFinite(o.v1) ? o.v1 : 1, km: o.km || 200, hmax: o.hmax || 1000, lage: o.lage || "punkt", pe: o.pe === true, f: o.f || 3e9,
     linje: o.linje || null, valj: 0, ldata: null, lnyck: "", lpagar: "", peRes: null, peNyck: "", peRaknar: false }; })();
-const strSpara = () => lagra("mt:stral", JSON.stringify({ pa: STR.pa, ant: STR.ant, vink: STR.vink, km: STR.km, hmax: STR.hmax, lage: STR.lage, pe: STR.pe, f: STR.f, linje: STR.linje }));
+const strSpara = () => lagra("mt:stral", JSON.stringify({ pa: STR.pa, ant: STR.ant, vink: STR.vink, v0: STR.v0, v1: STR.v1, km: STR.km, hmax: STR.hmax, lage: STR.lage, pe: STR.pe, f: STR.f, linje: STR.linje }));
 // 15/12 (Jakob): snurra medan något pågår (text som slutar med "…"), och samma text mitt i diagrammet som väntar
 let strSnurrT = 0, strSnurrN = 0;
 const strStatus = (t, svgId) => { const e = $("strStatus"); clearInterval(strSnurrT); if (!e) return; t = t || "";
@@ -180,7 +180,8 @@ async function strRita() {
   const km = km0 || U.km, W = 900, H = 300, G = { xL: 52, xR: W - 14, yT: 22, yB: H - 32 };
   // --- strålar ---
   const S = $("strSvg"); S.textContent = ""; S.setAttribute("viewBox", "0 0 " + W + " " + H);
-  const vink = STR_VINK[STR.vink] || STR_VINK.lag, R = strStralar(U, km, STR.ant, vink);
+  // 15/12 (Jakob): fria vinklar - lägsta och högsta väljs själv (snabbvalen fyller i dem), ca 30 strålar
+  const st_ = Math.max(0.005, (STR.v1 - STR.v0) / 30), vink = [STR.v0, STR.v1, st_, ledKomma(STR.v0, 2).replace(/,?0+$/, "").replace(/,$/, "") + "° till " + (STR.v1 > 0 ? "+" : "") + ledKomma(STR.v1, 2).replace(/,?0+$/, "").replace(/,$/, "") + "°"], R = strStralar(U, km, STR.ant, vink);
   strAxlar(S, G, km, hTopp, "Strålgång " + (STR.lage === "linje" ? "längs linjen (" + Math.round(km) + " km)" : "i punktens profil") + " · " + ledTidText(LED.t) + " · antenn " + STR.ant + " m, " + vink[3]);
   const cp = el("clipPath", { id: "strKlipp" }); cp.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT })); const defs = el("defs"); defs.appendChild(cp); S.appendChild(defs);
   const g = el("g", { "clip-path": "url(#strKlipp)" }); S.appendChild(g);
@@ -262,7 +263,12 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
   kn.addEventListener("click", () => { STR.pa = !STR.pa; kn.setAttribute("aria-pressed", String(STR.pa)); strSpara(); strRita(); if (STR.pa) setTimeout(() => $("strRam").scrollIntoView({ behavior: "smooth", block: "nearest" }), 50); });
   const sel = (id, lista, nyckel, tal) => { const s = $(id); for (const [v, t] of lista) s.add(new Option(t, v)); s.value = String(STR[nyckel]); if (s.selectedIndex < 0) s.selectedIndex = 0;
     s.addEventListener("change", () => { STR[nyckel] = tal ? +s.value : s.value; strSpara(); strRita(); }); };
-  sel("strVink", Object.entries(STR_VINK).map(([k, v]) => [k, v[3]]), "vink", false);
+  sel("strVink", [["egen", "Egna"], ...Object.entries(STR_VINK).map(([k, v]) => [k, v[3]])], "vink", false);
+  const v0 = $("strV0"), v1 = $("strV1"); v0.value = STR.v0; v1.value = STR.v1;
+  const vinkNy = () => { let a = +v0.value, b = +v1.value; if (!isFinite(a) || !isFinite(b)) return; a = Math.max(-5, Math.min(10, a)); b = Math.max(-5, Math.min(10, b)); if (b <= a) b = a + 0.1;
+    STR.v0 = a; STR.v1 = b; v0.value = a; v1.value = +b.toFixed(3); STR.vink = "egen"; $("strVink").value = "egen"; strSpara(); strRita(); };
+  v0.addEventListener("change", vinkNy); v1.addEventListener("change", vinkNy);
+  $("strVink").addEventListener("change", () => { const p_ = STR_VINK[$("strVink").value]; if (!p_) return; STR.v0 = p_[0]; STR.v1 = p_[1]; v0.value = p_[0]; v1.value = p_[1]; strSpara(); strRita(); });
   sel("strKm", [[50, "50 km"], [100, "100 km"], [200, "200 km"], [300, "300 km"]], "km", true);
   sel("strH", STR_HOJDER.map(h => [h, h + " m"]), "hmax", true);
   sel("strLage", [["punkt", "Punktens profil (samma överallt)"], ["linje", "Längs en linje på kartan"]], "lage", false);

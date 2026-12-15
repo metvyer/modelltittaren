@@ -418,7 +418,17 @@ function ledRita() {
   else { $("ledTH2").hidden = true; ledRitaTH("ledTH", "g", "dN/dz – svart linje: dM/dz = 0 (ledskiktets topp/bas)"); }
   ledRitaProfil();
   $("ledTid").textContent = ledTidText(LED.t); $("ledReglage").max = D.nt - 1; $("ledReglage").value = LED.t;
-  ledMarkor(); ledVindKoll(); if (typeof ledKRita === "function") ledKRita(); if (typeof strRitaSnart === "function") strRitaSnart();   // 28/11: stralgang (stral.js)
+  ledMarkor(); ledVindKoll(); ledRiStatus(); if (typeof ledKRita === "function") ledKRita(); if (typeof strRitaSnart === "function") strRitaSnart();   // 28/11: stralgang (stral.js)
+}
+// 15/12 (Jakob): vid turbulensknappen - finns vind att räkna Ri ur, och hittades något i bilden?
+function ledRiStatus() {
+  const e = $("ledRiStatus"), D = LED.data; if (!e) return; if (!D) { e.textContent = ""; return; }
+  if (!D.u) { e.textContent = D.vindPagar ? "· vinden hämtas – Ri räknas när den kommit" : "· ingen vind hämtad än – Ri kan inte räknas"; return; }
+  let zv = 0, n = 0;
+  for (let t = LED.tA; t <= LED.tB; t++) { const pr = D.prof[t]; if (!pr) continue;
+    for (const a of pr.pt) if (a.u !== undefined && isFinite(a.u)) zv = Math.max(zv, a.z);
+    if (ledSkikt(pr, LED.med2).sk.some(sk => sk.r && sk.r.ri < 0.25 && sk.z1 >= LED.z0 && sk.z0 <= LED.z1)) n++; }
+  e.textContent = "· vind finns upp till ca " + Math.round(zv / 50) * 50 + " m" + (n ? " · Ri < 0,25 i " + n + " av " + (LED.tB - LED.tA + 1) + " timmar i bilden" : " · inga skikt med Ri < 0,25 i bilden (ingen turbulens)") + (D.vindPagar ? " · mer vind hämtas …" : "");
 }
 let ledRaf = 0; const ledRitaSnart = () => { if (!ledRaf) ledRaf = requestAnimationFrame(() => { ledRaf = 0; ledRita(); }); };
 // laddningslage: snurra + stapel i status, gamla diagram slacks
