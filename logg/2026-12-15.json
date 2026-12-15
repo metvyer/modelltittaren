@@ -335,7 +335,63 @@
   "taf": "TAF AMD ESDF 150733Z 1507/1515 15005KT 9999 -DZ BKN007 BECMG 1508/1510 3000 BR BKN003 BECMG 1510/1512 0700 FG VV002 BECMG 1512/1514 0200 FG VV001",
   "period": "1507/1515",
   "utfardad": "150733Z",
-  "korning": "20261215T03Z"
+  "korning": "20261215T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 150750Z 18007KT 9999 BKN005 02/01 Q1017",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 150820Z 18007KT 9999 BKN005 02/01 Q1017",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 150750Z 18007KT 9999 BKN005 02/01 Q1017",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 150820Z 18007KT 9999 BKN005 02/01 Q1017",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "150734Z–150834Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -351,7 +407,54 @@
   "taf": "TAF ESDF 150830Z 1509/1518 18007KT 9999 BKN005 BECMG 1509/1511 2000 BR -DZ BKN002 BECMG 1511/1513 0400 FG VV001 TEMPO 1513/1518 0200 FG VV001",
   "period": "1509/1518",
   "utfardad": "150830Z",
-  "korning": "20261215T06Z"
+  "korning": "20261215T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 150920Z 18010KT 3000 DZ OVC003 03/02 Q1016",
+      "skal": [
+       "sikt",
+       "tak",
+       "väder"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 150920Z 18010KT 3000 DZ OVC003 03/02 Q1016",
+      "miss": [
+       "sikt",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 50,
+    "total_proc": 69,
+    "gallde": "150900Z–150934Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
