@@ -803,13 +803,18 @@ function tsPlats(icao) {
   if (typeof tafPlats === "function") { const f = tafPlats(icao); if (f && isFinite(f[1])) return { namn: f[0], icao, lat: f[1], lon: f[2] }; }
   return { namn: icao, icao, lat: NaN, lon: NaN };
 }
-async function tsHamtaTaf() {
+// 15/12 (Jakob): knappen lyser gult med snurra medan TAF:en (och modellen) hämtas - lätt att missa statustexten annars
+async function tsHamtaTaf() { const b = $("tsHamta"); if (b && b.classList.contains("tsHamtar")) return;
+  if (b) { b.classList.add("tsHamtar"); b.dataset.txt = b.textContent; b.textContent = "Hämtar …"; }
+  try { await tsHamtaTaf0(); } finally { if (b) { b.classList.remove("tsHamtar"); b.textContent = b.dataset.txt || "Hämta TAF"; } }
+}
+async function tsHamtaTaf0() {
   const icao = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { tsStatus("Skriv en ICAO-kod, t.ex. ESCF."); return; }
   tsStatus("Hämtar TAF för " + icao + " …");
   const j = typeof tafHamtaJson === "function" ? await tafHamtaJson("taf", [icao]) : null;
   const t = (j || []).filter(d => d.icaoId === icao && d.rawTAF).sort((a, b) => (b.issueTime || "").localeCompare(a.issueTime || ""))[0];
   if (!t) { tsStatus("Hittade ingen gällande TAF för " + icao + " – klistra in en själv."); return; }
-  $("tsTaf").value = t.rawTAF.replace(/\s+(BECMG|TEMPO|PROB\d{2}|FM\d{6})/g, "\n$1"); tsKor();
+  $("tsTaf").value = t.rawTAF.replace(/\s+(BECMG|TEMPO|PROB\d{2}|FM\d{6})/g, "\n$1"); await tsKor();
 }
 async function tsKor() {
   const raw = $("tsTaf").value.trim(); if (!raw) { tsStatus("Klistra in en TAF eller hämta en."); return; }
