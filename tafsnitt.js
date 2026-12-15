@@ -585,16 +585,25 @@ function tsRita() {
         const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.zt).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + (p.zb > 0 ? tsY(p.zb) : TS_Y1).toFixed(1)).join(" L") + " Z";
         gn.append(tsEl("path", { d, fill: "#2563eb", "fill-opacity": 0.16, stroke: "none", "pointer-events": "none" })); }
       if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
-    // isbildning: var 3:e timme, största indexet
-    // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index
+    // isbildning: var 3:e timme
+    // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index.
+    // 15/12 (Jakob "kör"): nivåerna delas i SKIKT (glapp > 1000 ft = nytt skikt), varje skikt får egen symbol mitt i skiktet med
+    // skiktets egen klass; skikt tjockare än 3000 ft får en tunn röd stapel från under- till översidan. Skikt vars symboler
+    // skulle krocka (< 24 px) slås ihop.
+    const isKl = (v, K) => v >= K[3] ? 4 : v >= K[2] ? 3 : v >= K[1] ? 2 : 0, isNamn = gr => gr === 4 ? "svår" : gr === 3 ? "måttlig" : gr === 2 ? "lätt" : "spår";
     for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0) continue;
-      const ip = typeof isbProfil === "function" ? isbProfil(i) : null; let mx = 0, hs = [], gr = 0, txt = "";
-      if (ip) { const lag = ip.niv.filter(n => n.r >= ISB_K[0]); if (!lag.length) continue; mx = ip.max; hs = lag.map(n => n.z * 3.28084);
-        gr = mx >= ISB_K[3] ? 4 : mx >= ISB_K[2] ? 3 : mx >= ISB_K[1] ? 2 : 0; txt = "egen beräkning, högst " + mx.toFixed(1).replace(".", ",") + " cm/h"; }
-      else { if (!M.iceHar) continue; for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) { mx = Math.max(mx, v); hs.push(M.h5[j] * 3.28084); } }
-        if (!mx) continue; gr = mx >= IS[3] ? 4 : mx >= IS[2] ? 3 : mx >= IS[1] ? 2 : 0; txt = "met.no:s index " + mx.toFixed(1); }
-      const h = hs[Math.floor(hs.length / 2)];
-      const gi = tsObj(obj, "is", "Isbildning ur modellen (" + txt + ", " + (gr === 4 ? "svår" : gr === 3 ? "måttlig" : gr === 2 ? "lätt" : "spår") + ")"); tsIsSym(gi, tsX(t), tsY(h), gr, "#d62728"); }
+      const ip = typeof isbProfil === "function" ? isbProfil(i) : null; let niv = [], K = null, kalla = "";
+      if (ip) { niv = ip.niv.filter(n => n.r >= ISB_K[0]).map(n => ({ z: n.z * 3.28084, v: n.r })); K = ISB_K; kalla = "egen beräkning"; }
+      else if (M.iceHar) { for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) niv.push({ z: M.h5[j] * 3.28084, v }); } K = IS; kalla = "met.no:s index"; }
+      if (!niv.length) continue; niv.sort((a, b) => a.z - b.z); const glapp = K === IS ? 3000 : 1000;   /* met.no:s index finns bara på glesa höjder (ca 2500 ft) - grannhöjder hör ihop */
+      const skikt = []; for (const n of niv) { const f = skikt[skikt.length - 1]; if (f && n.z - f.zt <= glapp) { f.zt = n.z; f.mx = Math.max(f.mx, n.v); } else skikt.push({ zb: n.z, zt: n.z, mx: n.v }); }
+      for (let k = skikt.length - 1; k > 0; k--) { const a = skikt[k - 1], b = skikt[k]; if (tsY((a.zb + a.zt) / 2) - tsY((b.zb + b.zt) / 2) < 24) { a.zt = b.zt; a.mx = Math.max(a.mx, b.mx); skikt.splice(k, 1); } }
+      const x = tsX(t);
+      for (const sk of skikt) { const gr = isKl(sk.mx, K), ym = (tsY(sk.zb) + tsY(sk.zt)) / 2, tjockt = sk.zt - sk.zb > 3000;
+        const gi = tsObj(obj, "is", "Isbildning ur modellen (" + kalla + ", " + isNamn(gr) + ", " + Math.round(sk.zb / 100) * 100 + "–" + Math.round(sk.zt / 100) * 100 + " ft, högst " + sk.mx.toFixed(1).replace(".", ",") + (kalla === "egen beräkning" ? " cm/h" : "") + ")");
+        if (tjockt) { const xs = x + 16, y0 = tsY(sk.zb), y1 = tsY(sk.zt);
+          gi.append(tsEl("path", { d: "M" + (xs - 3) + "," + y0 + " L" + xs + "," + y0 + " L" + xs + "," + y1 + " L" + (xs - 3) + "," + y1, fill: "none", stroke: "#d62728", "stroke-width": 1.6 })); }
+        tsIsSym(gi, x, ym, gr, "#d62728"); } }
     // QNH (lägsta under perioden) med trend
     let qmin = Infinity, q0 = NaN, q1 = NaN;
     for (let t = T.fran; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const q = tsQnh(i); if (!isFinite(q)) continue; if (!isFinite(q0)) q0 = q; q1 = q; qmin = Math.min(qmin, q); }
@@ -637,7 +646,7 @@ function tsRita() {
     }
     const b = lagst.sort((a, c) => a.h - c.h)[0], bas3 = h => String(h / 100).padStart(3, "0");
     let probY = null;
-    const lx = tempo ? x1 - 8 : x0 + 8, la = tempo ? "end" : "start";   // gruppernas etiketter i högra änden - krockar inte med huvudvädrets
+    const lx = tempo ? x1 - 8 : x0 + (x0 <= TS_X0 + 2 ? Math.max(8, Math.min(30, (x1 - x0) * 0.06)) : 8), la = tempo ? "end" : "start";   /* 15/12 (Jakob): huvudvädret från start en bit in från y-axeln */   // gruppernas etiketter i högra änden - krockar inte med huvudvädrets
     if (b && molnText) { const g = tsObj(obj, "bas", titel + ": molnbas"), y = tsY(b.h) + 11; tsText(g, lx, y, pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h)), { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; }
     // FEW/SCT under lägsta BKN/OVC får egen bas ("F/005", "S/008")
     for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11;
@@ -677,7 +686,7 @@ function tsRita() {
   // 15/12 (Jakob): all sikt på nedersta raden - huvudsikten (blå) först längst till vänster i sin period, gruppernas efter.
   // Texterna skjuts åt höger så att de inte krockar med varandra (bredden uppskattas ur antal tecken).
   { const rad = [], fs = 15, br = t => t.length * fs * 0.58 + 8;
-    seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + 5, t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
+    seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + (k ? 5 : Math.max(5, Math.min(30, (tsX(s.till) - tsX(s.fran)) * 0.06))), t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
     extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); const w_ = tsX(x.till) - tsX(x.fran); rad.push({ x: tsX(x.fran) + Math.max(5, Math.min(60, w_ * 0.18)), t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });   /* 15/12 (Jakob): gruppens sikt en bit in i perioden */
     rad.sort((a, b) => a.x - b.x || a.hv - b.hv); let fri = TS_X0 + 4;
     for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start", under: !r.hv }); fri = x + br(r.t); }
