@@ -70,7 +70,8 @@ function strLinjePunkter() {   // rutor langs linjen var ~2,5 km (start = antenn
 }
 async function strHamtaLinje() {
   const LP = strLinjePunkter(); if (!LP || !LED.data) return null;
-  const t = LED.t, nyck = M0F.dtg + ":" + t + ":" + STR.linje.map(v => v.toFixed(3)).join(",");
+  const t = LED.t, nyck = "terr2:" + M0F.dtg + ":" + t + ":" + STR.linje.map(v => v.toFixed(3)).join(",");
+  if (typeof terrLadda === "function") await terrLadda();   // 15/12: modellterrängen (sparad hos oss, ingen hämtning från met.no)
   if (STR.ldata && STR.lnyck === nyck) return STR.ldata; if (STR.lpagar === nyck) return null; STR.lpagar = nyck;
   const ab = await expAB(), kTop = LED.data.kTop, nk = EXP_NIV - kTop;
   let y0 = 1e9, y1 = -1, x0 = 1e9, x1 = -1; for (const q of LP.u) { y0 = Math.min(y0, q.iy); y1 = Math.max(y1, q.iy); x0 = Math.min(x0, q.ix); x1 = Math.max(x1, q.ix); }
@@ -84,7 +85,9 @@ async function strHamtaLinje() {
     const prof = [];
     for (const q of LP.u) { const c = (q.iy - y0) * nx + (q.ix - x0), ps = PS[c], Tk = [], Qk = [], Pk = [];
       for (let k = EXP_NIV - 1; k >= kTop; k--) { const j = (k - kTop) * n + c; Tk.push(T[j]); Qk.push(Math.max(0, Q[j])); Pk.push(ab.ap[k] + ab.b[k] * ps); }
-      const kol = strKolumn(Tk, Qk, Pk, ps, SST ? SST[c] : NaN, WS ? WS[c] : NaN); if (kol) prof.push({ r: q.r, kol }); }
+      const kol = strKolumn(Tk, Qk, Pk, ps, SST ? SST[c] : NaN, WS ? WS[c] : NaN);
+      const zt = typeof terrH === "function" ? Math.max(0, terrH(q.ix, q.iy) || 0) : 0, land = typeof terrL === "function" ? terrL(q.ix, q.iy) >= 50 : !(kol && kol.hav);
+      if (kol) prof.push({ r: q.r, kol, zt, land }); }
     STR.ldata = { km: LP.km, prof, t, dtg: M0F.dtg }; STR.lnyck = nyck;
     strStatus("Linjen klar på " + ((performance.now() - t0) / 1000).toFixed(1) + " s: " + prof.length + " profiler, " + prof.filter(p => p.kol.hav).length + " över hav.");
     return STR.ldata;
@@ -97,9 +100,15 @@ async function strHamtaLinje() {
 function strUnderlag(hTopp) {
   const nz = Math.ceil(hTopp) + 1;
   if (STR.lage === "linje") { const L = STR.ldata; if (!L || L.t !== LED.t || L.dtg !== M0F.dtg) return null;
-    return { r: L.prof.map(p => p.r), g: L.prof.map(p => strGrid(p.kol, 1, nz)), dz: 1, nz, km: L.km, hav: L.prof.map(p => p.kol.hav) }; }
+    // 15/12 (Jakob): höjd över havet - varje profil flyttas upp med terrängen (M ökar med 0,157/m, så M-nivån följer med)
+    const g = L.prof.map(p => { const G = strGrid(p.kol, 1, nz), zt = Math.round(p.zt || 0); if (!zt) return G; const H = new Float64Array(nz);
+      for (let z = 0; z < nz; z++) H[z] = z < zt ? G[0] + 0.157 * zt - 0.118 * (zt - z) : G[Math.min(nz - 1, z - zt)] + 0.157 * zt; return H; });
+    return { r: L.prof.map(p => p.r), g, dz: 1, nz, km: L.km, hav: L.prof.map(p => p.kol.hav), zt: L.prof.map(p => p.zt || 0), land: L.prof.map(p => p.land), msl: true }; }
   const k = strPunktKol(); if (!k) return null; return { r: [0], g: [strGrid(k, 1, nz)], dz: 1, nz, km: STR.km, hav: [k.hav] };
 }
+// terrängen (m ö. havet) och om det är land vid x km längs linjen
+function strTerr(U, x) { if (!U.zt) return [0, false]; let i = 0; while (i + 2 < U.r.length && U.r[i + 1] < x) i++;
+  const f = Math.max(0, Math.min(1, (x - U.r[i]) / (U.r[i + 1] - U.r[i] || 1))), j = i + 1 < U.r.length ? i + 1 : i; return [(1 - f) * U.zt[i] + f * U.zt[j], f < 0.5 ? U.land[i] : U.land[j]]; }
 // M och dM/dz i (x km, z m) - linjar interpolation i avstand mellan profilerna
 function strMvid(U, x) { if (U.r.length === 1) return [U.g[0], U.g[0], 0]; let i = 0; while (i + 2 < U.r.length && U.r[i + 1] < x) i++;
   const f = Math.max(0, Math.min(1, (x - U.r[i]) / (U.r[i + 1] - U.r[i] || 1))); return [U.g[i], U.g[i + 1], f]; }
@@ -110,10 +119,14 @@ function strStralar(U, km, h0, vink) {
   const dMdz = (G, z) => { const i = Math.max(0, Math.min(zMax - 1, Math.floor(z))); return G[i + 1] - G[i]; };
   // 15/12: tan/cos i stegen så att även branta vinklar (utbildning, upp till ±89°) blir rätt
   for (let a = a0; a <= a1 + 1e-9; a += st) {
-    let z = h0, th = a * Math.PI / 180; const pts = [[0, z]];
+    let z = h0, th = a * Math.PI / 180, stopp = false; const pts = [[0, z]];
     for (let s = 1; s <= nsteg; s++) { const x = s * dx / 1000, [G1, G2, f] = strMvid(U, x), g = (1 - f) * dMdz(G1, z) + f * dMdz(G2, z);
-      th += 1e-6 * g * dx * Math.cos(th); z += Math.tan(th) * dx; if (z < 0) { z = -z; th = -th; } if (z > zMax) { pts.push([x, z]); break; } if (s % 5 === 0) pts.push([x, z]); }
-    ut.push({ a, pts });
+      th += 1e-6 * g * dx * Math.cos(th); z += Math.tan(th) * dx;
+      // 15/12 (Jakob): mot ytan - studs över vatten, stopp (kryss) över land och mot terräng som reser sig
+      const [zt, land] = strTerr(U, x);
+      if (z < zt) { if (land) { pts.push([x, zt]); stopp = true; break; } z = 2 * zt - z; th = -th; }
+      if (z > zMax) { pts.push([x, z]); break; } if (s % 5 === 0) pts.push([x, z]); }
+    ut.push({ a, pts, stopp });
   }
   return ut;
 }
@@ -150,6 +163,7 @@ async function strPE(U, km, h0, f, hTopp, avbryt) {
     for (let j = 0; j < N; j++) { const ph = k * dx * (mz[j] - m0), cr = Math.cos(ph) * fon[j], ci = Math.sin(ph) * fon[j], a = re[j], b = im[j];
       re[j] = a * cr - b * ci; im[j] = a * ci + b * cr; if (j) { re[L - j] = -re[j]; im[L - j] = -im[j]; } }
     re[0] = 0; im[0] = 0; re[N] = 0; im[N] = 0;
+    if (U.zt) { const zt = strTerr(U, x / 1000)[0]; if (zt > 0) { const jt = Math.min(N - 1, Math.ceil(zt / dz)); for (let j = 1; j <= jt; j++) { re[j] = 0; im[j] = 0; re[L - j] = 0; im[L - j] = 0; } } }   // 15/12: terrängen skuggar (trappsteg)
     for (let r = 0; r < nr; r++) { const z = (r + 0.5) / nr * hTopp, j = Math.min(N - 2, Math.floor(z / dz)), w = z / dz - j, a = Math.hypot(re[j] * (1 - w) + re[j + 1] * w, im[j] * (1 - w) + im[j + 1] * w);
       F[(s - 1) * nr + r] = 20 * Math.log10(a + 1e-30) + 10 * Math.log10(x) + 10 * Math.log10(lam); }
     if (s % 25 === 0) { strStatus("Räknar PE " + Math.round(s / nsteg * 100) + " % (" + N + " punkter i höjdled, Δz " + ledKomma(dz, 2) + " m) …", s === 25 ? "strPeSvg" : null);
@@ -160,7 +174,7 @@ async function strPE(U, km, h0, f, hTopp, avbryt) {
 
 // ---------------- ritning ----------------
 const strFFarg = v => { const S = [[-40, "#1e1b4b"], [-30, "#312e81"], [-20, "#3b82f6"], [-10, "#93c5fd"], [-3, "#f1f5f9"], [3, "#fde68a"], [6, "#f59e0b"], [10, "#dc2626"], [1e9, "#7f1d1d"]]; for (const [g, c] of S) if (v < g) return c; return "#7f1d1d"; };
-function strAxlar(S, G, km, hTopp, rubrik) {
+function strAxlar(S, G, km, hTopp, rubrik, msl) {
   const fg = ledFarg("--fg"), dim = ledFarg("--dim"), grid = ledFarg("--grid");
   const sh = ledStegM(hTopp); for (let z = 0; z <= hTopp + 1e-6; z += sh) { const y = G.yB - z / hTopp * (G.yB - G.yT);
     S.appendChild(el("line", { x1: G.xL, x2: G.xR, y1: y, y2: y, stroke: grid, "stroke-width": 0.5 })); S.appendChild(el("text", { x: G.xL - 4, y: y + 3, "font-size": 10, "text-anchor": "end", fill: dim }, String(z))); }
@@ -169,52 +183,63 @@ function strAxlar(S, G, km, hTopp, rubrik) {
   S.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT, fill: "none", stroke: fg }));
   S.appendChild(el("text", { x: G.xL, y: 13, "font-size": 11.5, "font-weight": 700, fill: fg }, rubrik));
   S.appendChild(el("text", { x: G.xR, y: G.yB + 27, "font-size": 10, "text-anchor": "end", fill: dim }, "km från antennen"));
-  S.appendChild(el("text", { x: 2, y: G.yT - 6, "font-size": 9.5, fill: dim }, "m ö. ytan"));
+  S.appendChild(el("text", { x: 2, y: G.yT - 6, "font-size": 9.5, fill: dim }, msl ? "m ö. havet" : "m ö. ytan"));
 }
 async function strRita() {
   const ram = $("strRam"); if (!ram) return; ram.hidden = !(STR_PA && STR.pa); if (ram.hidden || lage !== "led" || !LED.data) { strKartLinje(); return; }
   strKartLinje();
-  const hTopp = STR.hmax, km0 = STR.lage === "linje" ? null : STR.km;
+  let hTopp = STR.hmax; const km0 = STR.lage === "linje" ? null : STR.km;
   if (STR.lage === "linje") { if (!STR.linje) { strStatus("Välj en linje: tryck ”✏ Välj linje” och klicka start (antennen) och slut på kartan."); $("strSvg").textContent = ""; $("strPeSvg").textContent = ""; return; }
     const L = await strHamtaLinje(); if (!L) return; }
-  const U = strUnderlag(Math.max(hTopp * 2.2, 6000)); if (!U) { strStatus("Profilen saknas för timmen."); return; }
+  const U = strUnderlag(Math.max(hTopp * 2.2, 6000) + 2500); if (!U) { strStatus("Profilen saknas för timmen."); return; }
+  // 15/12 (Jakob): längs linjen höjd över havet - antennen står på terrängen vid startpunkten, diagrammet minst 300 m över högsta terrängen
+  const zt0 = U.msl ? U.zt[0] : 0, h0 = STR.ant + zt0, tMax = U.msl ? Math.max(...U.zt) : 0;
+  if (U.msl && (tMax + 300 > hTopp || h0 * 1.2 > hTopp)) hTopp = STR_HOJDER.find(h => h >= Math.max(tMax + 300, h0 * 1.2)) || 5000;
   const km = km0 || U.km, W = 900, H = 300, G = { xL: 52, xR: W - 14, yT: 22, yB: H - 32 };
   // --- strålar ---
   const S = $("strSvg"); S.textContent = ""; S.setAttribute("viewBox", "0 0 " + W + " " + H);
   // 15/12 (Jakob): fria vinklar - lägsta och högsta väljs själv (snabbvalen fyller i dem), ca 30 strålar
-  const st_ = Math.max(0.005, (STR.v1 - STR.v0) / 30), vink = [STR.v0, STR.v1, st_, ledKomma(STR.v0, 2).replace(/,?0+$/, "").replace(/,$/, "") + "° till " + (STR.v1 > 0 ? "+" : "") + ledKomma(STR.v1, 2).replace(/,?0+$/, "").replace(/,$/, "") + "°"], R = strStralar(U, km, STR.ant, vink);
-  strAxlar(S, G, km, hTopp, "Strålgång " + (STR.lage === "linje" ? "längs linjen (" + Math.round(km) + " km)" : "i punktens profil") + " · " + ledTidText(LED.t) + " · antenn " + STR.ant + " m, " + vink[3]);
+  const st_ = Math.max(0.005, (STR.v1 - STR.v0) / 30), vink = [STR.v0, STR.v1, st_, ledKomma(STR.v0, 2).replace(/,?0+$/, "").replace(/,$/, "") + "° till " + (STR.v1 > 0 ? "+" : "") + ledKomma(STR.v1, 2).replace(/,?0+$/, "").replace(/,$/, "") + "°"], R = strStralar(U, km, h0, vink);
+  strAxlar(S, G, km, hTopp, "Strålgång " + (STR.lage === "linje" ? "längs linjen (" + Math.round(km) + " km)" : "i punktens profil") + " · " + ledTidText(LED.t) + " · antenn " + STR.ant + " m" + (zt0 > 5 ? " över marken (" + Math.round(h0) + " m ö.h.)" : "") + ", " + vink[3], U.msl);
   const cp = el("clipPath", { id: "strKlipp" }); cp.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT })); const defs = el("defs"); defs.appendChild(cp); S.appendChild(defs);
   const g = el("g", { "clip-path": "url(#strKlipp)" }); S.appendChild(g);
-  if (STR.lage === "linje" && STR.ldata) { const L = STR.ldata; for (let i = 0; i + 1 < L.prof.length; i++) if (!L.prof[i].kol.hav) {   // land langs linjen: gra kant nertill
-    g.appendChild(el("rect", { x: G.xL + L.prof[i].r / km * (G.xR - G.xL), y: G.yB - 5, width: (L.prof[i + 1].r - L.prof[i].r) / km * (G.xR - G.xL) + 0.5, height: 5, fill: "#9ca3af" })); } }
   const xP = x => G.xL + x / km * (G.xR - G.xL), yP = z => G.yB - z / hTopp * (G.yB - G.yT);
+  // 15/12: terrängen längs linjen (modellterrängen) - land brungrått, vatten blått
+  const terrRita = (par, ovanpa) => { if (!U.msl) return; const gt = el("g", { "clip-path": "url(#" + (par === S ? "strKlipp" : "strKlippP") + ")" });
+    let d = "M" + xP(0).toFixed(1) + " " + G.yB; for (let i = 0; i < U.r.length; i++) d += "L" + xP(U.r[i]).toFixed(1) + " " + yP(U.zt[i]).toFixed(1); d += "L" + xP(U.r[U.r.length - 1]).toFixed(1) + " " + G.yB + "Z";
+    gt.appendChild(el("path", { d, fill: "#a8a29e", stroke: "#57534e", "stroke-width": 1, opacity: ovanpa ? 0.95 : 1 }));
+    for (let i = 0; i + 1 < U.r.length; i++) if (!U.land[i]) gt.appendChild(el("rect", { x: xP(U.r[i]), y: yP(U.zt[i]) - 2, width: xP(U.r[i + 1]) - xP(U.r[i]) + 0.5, height: 4, fill: "#60a5fa" }));
+    par.appendChild(gt); };
   for (const r of R) { let d = ""; for (const [x, z] of r.pts) d += (d ? "L" : "M") + xP(x).toFixed(1) + " " + yP(z).toFixed(1);
     const fang = r.pts.length > 3 && Math.max(...r.pts.slice(Math.floor(r.pts.length / 2)).map(p => p[1])) < hTopp * 0.8 && r.pts[r.pts.length - 1][0] >= km * 0.98;
     const t = (r.a - vink[0]) / (vink[1] - vink[0]); g.appendChild(el("path", { d, fill: "none", stroke: "hsl(" + Math.round(260 - 220 * t) + ",70%," + (fang ? 35 : 55) + "%)", "stroke-width": fang ? 1.3 : 0.8, opacity: 0.9 })); }
-  const ant = el("circle", { cx: xP(0) + 2, cy: yP(STR.ant), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));
-  S.appendChild(ant); S._ant = { ant, G, hTopp, yP };
-  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen"));
+  terrRita(S, false);
+  for (const r of R) if (r.stopp) { const [x, z] = r.pts[r.pts.length - 1], X = xP(x), Y = yP(z);
+    g.appendChild(el("path", { d: "M" + (X - 3) + " " + (Y - 3) + "L" + (X + 3) + " " + (Y + 3) + "M" + (X - 3) + " " + (Y + 3) + "L" + (X + 3) + " " + (Y - 3), stroke: "#7f1d1d", "stroke-width": 1.4 })); }
+  const ant = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));
+  S.appendChild(ant); S._ant = { ant, G, hTopp, yP, zt0 };
+  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen" + (U.msl ? " · × = stoppad mot land (studs bara över vatten)" : "")));
   // --- PE ---
   const P = $("strPeSvg"); $("strPeRam").hidden = !STR.pe; if (!STR.pe) { P.textContent = ""; return; }
-  const nyck = [STR.lage, STR.lnyck, LED.t, M0F.dtg, STR.ant, STR.f, hTopp, km, LED.data.ry, LED.data.rx].join("|");
+  const nyck = [STR.lage, STR.lnyck, LED.t, M0F.dtg, STR.ant, STR.f, hTopp, km, LED.data.ry, LED.data.rx, "t2"].join("|");
   if (STR.peNyck !== nyck || !STR.peRes) {
     if (STR.peRaknar) { STR.peVantar = true; return; } STR.peRaknar = true; $("strPeSvg")._E = null; const egen = ++STR.peNr; const t0 = performance.now();
-    try { const res = await strPE(U, km, STR.ant, STR.f, hTopp, () => egen !== STR.peNr); if (!res) return; STR.peRes = res; STR.peNyck = nyck;
+    try { const res = await strPE(U, km, h0, STR.f, hTopp, () => egen !== STR.peNr); if (!res) return; STR.peRes = res; STR.peNyck = nyck;
       strStatus("PE klar på " + ((performance.now() - t0) / 1000).toFixed(1) + " s (" + res.N + " punkter i höjdled, Δz " + ledKomma(res.dz, 2) + " m, vinklar upp till " + ledKomma(res.thMax, 1) + "°)."); }
     finally { STR.peRaknar = false; if (STR.peVantar) { STR.peVantar = false; setTimeout(strRita, 0); } }
   }
   const E = STR.peRes; P.textContent = ""; P.setAttribute("viewBox", "0 0 " + W + " " + H);
-  strAxlar(P, G, km, hTopp, "Utbredningsfaktor F (dB mot fritt rum) – " + ledFText(STR.f) + ", PE, antenn " + STR.ant + " m (lob " + STR_BETA + "°, horisontell pol.)");
+  strAxlar(P, G, km, hTopp, "Utbredningsfaktor F (dB mot fritt rum) – " + ledFText(STR.f) + ", PE, antenn " + STR.ant + " m (lob " + STR_BETA + "°, horisontell pol.)" + (U.msl ? " · terrängen skuggar" : ""), U.msl);
   const cv = document.createElement("canvas"); cv.width = E.nk; cv.height = E.nr; const cx = cv.getContext("2d"), img = cx.createImageData(E.nk, E.nr), px = img.data;
   for (let c = 0; c < E.nk; c++) for (let r = 0; r < E.nr; r++) { const v = E.F[c * E.nr + r], col = strFFarg(v), o = ((E.nr - 1 - r) * E.nk + c) * 4;
     px[o] = parseInt(col.slice(1, 3), 16); px[o + 1] = parseInt(col.slice(3, 5), 16); px[o + 2] = parseInt(col.slice(5, 7), 16); px[o + 3] = 255; }
   cx.putImageData(img, 0, 0);
   P.insertBefore(el("image", { href: cv.toDataURL("image/png"), x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT, preserveAspectRatio: "none" }), P.firstChild.nextSibling);
   P._E = E; P._G = G;
+  { const cp2 = el("clipPath", { id: "strKlippP" }); cp2.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT })); const d2 = el("defs"); d2.appendChild(cp2); P.appendChild(d2); terrRita(P, true); }
   // 15/12 (Jakob): antennen även i PE-diagrammet - samma värde som i strålgången, dras i vilket som helst av dem
-  const antP = el("circle", { cx: xP(0) + 2, cy: yP(STR.ant), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); antP.appendChild(el("title", {}, "Dra antennen upp eller ner"));
-  P.appendChild(antP); P._ant = { ant: antP, G, hTopp, yP };
+  const antP = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); antP.appendChild(el("title", {}, "Dra antennen upp eller ner"));
+  P.appendChild(antP); P._ant = { ant: antP, G, hTopp, yP, zt0 };
   const lg = $("strPeLeg"); if (lg) { lg.textContent = ""; for (const [v, t] of [[-35, "< −30"], [-25, "−30…−20"], [-15, "−20…−10"], [-5, "−10…−3"], [0, "±3 (som fritt rum)"], [4, "+3…+6"], [8, "+6…+10"], [12, "> +10 (fångat)"]]) {
     const sp = document.createElement("span"), i = document.createElement("i"); i.style.background = strFFarg(v); sp.append(i, t + " dB"); lg.append(sp); } }
 }
@@ -280,12 +305,12 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
   $("karta").addEventListener("mousemove", ev => { if (STR.valj !== 2 || lage !== "led") return; STR.mus = kartPunkt(ev); strKartLinje(); strMiniLinje(); });
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && STR.valj) { STR.valj = 0; STR.nyStart = null; STR.mus = null; $("strValj").setAttribute("aria-pressed", "false"); strStatus("Avbrutet."); strKartLinje(); strMini(); } });
   for (const id of ["strSvg", "strPeSvg"]) { const S_ = $(id); let drar = false;
-    const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); const z = Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp));
+    const zUr = ev => { const A = S_._ant; if (!A) return NaN; const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(S_.getScreenCTM().inverse()); const z = Math.max(1, Math.min(4500, (A.G.yB - p.y) / (A.G.yB - A.G.yT) * A.hTopp - (A.zt0 || 0)));
       // 15/12 (Jakob): dragen antenn i jämna steg - 10 m upp till 100 m, 50 m upp till 1000 m, sedan 100 m (rutan tar hela meter)
       const st = z < 100 ? 10 : z < 1000 ? 50 : 100; return Math.max(10, Math.min(4500, Math.round(z / st) * st)); };
     S_.addEventListener("pointerdown", ev => { const A = S_._ant; if (!A || ev.target !== A.ant) return; drar = true; S_.setPointerCapture(ev.pointerId); ev.preventDefault(); });
     S_.addEventListener("pointermove", ev => { if (!drar) return; const z = zUr(ev); if (!isFinite(z)) return;
-      for (const id2 of ["strSvg", "strPeSvg"]) { const A = $(id2)._ant; if (A) A.ant.setAttribute("cy", A.yP(Math.min(z, A.hTopp))); }   // båda prickarna följer med
+      for (const id2 of ["strSvg", "strPeSvg"]) { const A = $(id2)._ant; if (A) A.ant.setAttribute("cy", A.yP(Math.min(z + (A.zt0 || 0), A.hTopp))); }   // båda prickarna följer med
       strStatus("Antenn " + z + " m – släpp för att räkna om"); });
     S_.addEventListener("pointerup", ev => { if (!drar) return; drar = false; const z = zUr(ev); if (!isFinite(z)) return; STR.ant = z; $("strAnt").value = z; strHojdFoljer(); strSpara(); strRita(); }); }
   { const M_ = $("strMini"), pt = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(M_.getScreenCTM().inverse());
