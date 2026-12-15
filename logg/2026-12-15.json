@@ -740,5 +740,15 @@
   "t": "2026-12-15T17:04:16+00:00",
   "tid": "151704Z",
   "motivering": "Senaste METAR 1650Z: 27004KT 4000 BR OVC002, 5/5 grader – inom grundläget 3000 m och tak 200 ft. Den fortsatta förbättringen västerifrån (Kristianstad 9999 OVC006, vägstationerna närmast väster om fältet 9–17 km) täcks av TEMPO 5000 BKN005, och dimman vid Karlskrona och Hanö av PROB30-gruppen senare i kväll, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-15T17:34:34+00:00",
+  "tid": "151734Z",
+  "motivering": "Ensemblen (MEPS 15Z) ligger kvar i tät dimma hela natten med bas under 200 ft och sikt 150–250 m, men den är 2–3 grader för kall och stämmer dåligt mot läget nu: Kallinge har 5000 m och OVC002 vid 6/5 grader, och sikten har stigit stadigt sedan eftermiddagen. Västerifrån, där luften kommer ifrån, är det bättre – Kristianstad har över 10 km under 600 ft, Kalmar 600 ft och vägstationerna närmast väster om fältet 4–11 km – så grundläget hålls på 5000 m och 200 ft med tillfälligt tak 500 ft under kvällen. Vinden är svag och under 10 kt hela perioden, så ingen vindgrupp. Radarn visar skurar över danska öarna och södra Östersjön som går söder om Blekinge, och ensemblens regn kommer först efter periodens slut. Största osäkerheten är natten: tät dimma ligger kvar vid kusten (Hanö 240 m, Karlskrona 300 m) och när vinden mojnar och vrider mot sydväst–syd efter midnatt kan den dras in över fältet, vilket ensemblen ger över 90 % för. Eftersom modellen hittills överdrivit dimman tas det med som 40 % från 23Z med 400 m och vertikalsikt 100 ft.",
+  "taf": "TAF ESDF 151730Z 1518/1603 26005KT 5000 BR OVC002 TEMPO 1518/1524 BKN005 PROB40 1523/1603 0400 FG VV001",
+  "period": "1518/1603",
+  "utfardad": "151730Z",
+  "korning": "20261215T15Z"
  }
 ]

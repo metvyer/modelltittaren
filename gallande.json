@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T16:34:38+00:00",
- "tid": "151634Z",
- "motivering": "Sikten på Kallinge har stigit stadigt från 1000 m till 3000 m (1620Z) och ligger därmed över både grundläget 1000 m och lättnadsgruppen 1500 m, medan taket står kvar på 200 ft. Förbättringen kommer västerifrån med mildare luft (5/5 grader): Kristianstad har gått från 1200 till 5000 m på en timme, Ljungbyhed och Ängelholm har över 10 km under 500–700 ft och vägstationerna väster om fältet 3–12 km. Ensemblen (MEPS 12Z) ligger kvar i tät dimma och är 2–3 grader för kall, så den väger lätt. Grundläget höjs till 3000 m med tillfälligt 5000 m eller mer och tak 500 ft; risken för återfall mot 1000 m och 100 ft sent i kväll, när vinden mojnar och dimman ligger kvar över Hanöbukten och vid Karlskrona, behålls som 30 %.",
- "taf": "TAF AMD ESDF 151633Z 1516/1524 26006KT 3000 BR OVC002 TEMPO 1516/1524 5000 BR BKN005 PROB30 TEMPO 1520/1524 1000 BR OVC001",
- "period": "1516/1524",
- "utfardad": "151633Z",
- "korning": "20261215T12Z"
+ "typ": "TAF",
+ "t": "2026-12-15T17:34:34+00:00",
+ "tid": "151734Z",
+ "motivering": "Ensemblen (MEPS 15Z) ligger kvar i tät dimma hela natten med bas under 200 ft och sikt 150–250 m, men den är 2–3 grader för kall och stämmer dåligt mot läget nu: Kallinge har 5000 m och OVC002 vid 6/5 grader, och sikten har stigit stadigt sedan eftermiddagen. Västerifrån, där luften kommer ifrån, är det bättre – Kristianstad har över 10 km under 600 ft, Kalmar 600 ft och vägstationerna närmast väster om fältet 4–11 km – så grundläget hålls på 5000 m och 200 ft med tillfälligt tak 500 ft under kvällen. Vinden är svag och under 10 kt hela perioden, så ingen vindgrupp. Radarn visar skurar över danska öarna och södra Östersjön som går söder om Blekinge, och ensemblens regn kommer först efter periodens slut. Största osäkerheten är natten: tät dimma ligger kvar vid kusten (Hanö 240 m, Karlskrona 300 m) och när vinden mojnar och vrider mot sydväst–syd efter midnatt kan den dras in över fältet, vilket ensemblen ger över 90 % för. Eftersom modellen hittills överdrivit dimman tas det med som 40 % från 23Z med 400 m och vertikalsikt 100 ft.",
+ "taf": "TAF ESDF 151730Z 1518/1603 26005KT 5000 BR OVC002 TEMPO 1518/1524 BKN005 PROB40 1523/1603 0400 FG VV001",
+ "period": "1518/1603",
+ "utfardad": "151730Z",
+ "korning": "20261215T15Z"
 }
