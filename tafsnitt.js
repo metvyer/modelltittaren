@@ -336,14 +336,14 @@ function tsSkiktBitar(x0, x1, yb, yt, fro, n) {
 // 15/12 (Jakob, exemplet "Time Cross Section MAL/SAB"): medelhöga/höga skikt som tunna, platta band med småvågig kant
 // 15/12 (Jakob, exempel "altocumulus"): typiskt flak - en lång tunn lins med spetsiga ändar, lite bucklig ovansida
 // och ett par utdragna streck i bakkanten
-function tsBandPath(x0, x1, yc, h, r) {
+function tsBandPath(x0, x1, yc, h, r, utanStreck) {
   const f = v => v.toFixed(1), w = Math.max(20, x1 - x0), st = 10, top = x => yc - h * 0.55 * Math.pow(Math.sin(Math.PI * (x - x0) / w), 0.6), bot = x => yc + h * 0.3 * Math.pow(Math.sin(Math.PI * (x - x0) / w), 0.8);
   let d = "M" + f(x0) + "," + f(yc);
   for (let x = x0 + st; x < x1; x += st) d += " Q" + f(x - st / 2) + "," + f(bot(x - st / 2) + r() * 1.2) + " " + f(x) + "," + f(bot(x));
   d += " L" + f(x1) + "," + f(yc);
   for (let x = x1 - st; x > x0; x -= st) d += " Q" + f(x + st / 2) + "," + f(top(x + st / 2) - 1 - r() * 2.2) + " " + f(x) + "," + f(top(x));
   d += " Z";
-  for (let k = 0; k < 2; k++) { const y = yc - 1 + k * 3; d += " M" + f(x1 - 4) + "," + f(y) + " q" + f(9 + r() * 6) + "," + f(0.5 + r()) + " " + f(16 + r() * 10) + "," + f(k ? 2 : -1); }   // streck i bakkanten
+  if (!utanStreck && w >= 80) for (let k = 0; k < 2; k++) { const y = yc - 1 + k * 3; d += " M" + f(x1 - 4) + "," + f(y) + " q" + f(9 + r() * 6) + "," + f(0.5 + r()) + " " + f(16 + r() * 10) + "," + f(k ? 2 : -1); }   // streck i bakkanten
   return d;
 }
 function tsBandPathGammal(x0, x1, yc, h, r) {
@@ -532,12 +532,12 @@ function tsRita() {
   // 15/12 (Jakob "kör"): månsymbol med fas och belyst andel där månen är uppe när det är mörkt (med knappen Mörker)
   if (TS.mork && isFinite(lat) && typeof polSol === "function") { const upp = [[]];
     for (let t = T.fran; t <= T.till; t += 900e3) { const m = tsMane(t, lat, lon), mork = polSol(t, lat, lon) < -6; if (m.alt > 0 && mork) upp[upp.length - 1].push({ t, m }); else if (upp[upp.length - 1].length) upp.push([]); }
-    for (const u of upp.filter(u => u.length >= 2)) { const b = u.reduce((a, q) => q.m.alt > a.m.alt ? q : a, u[0]), x = Math.max(TS_X0 + 26, Math.min(TS_X1 - 40, tsX(b.t))), y = TS_Y0 + 20, R_ = 8, k = b.m.k;
+    for (const u of upp.filter(u => u.length >= 2)) { const b = u.reduce((a, q) => q.m.alt > a.m.alt ? q : a, u[0]), x = Math.max(TS_X0 + 60, Math.min(TS_X1 - 40, tsX(b.t))), y = TS_Y0 - 8.5, R_ = 6, k = b.m.k;   /* 15/12 (Jakob): ovanför bilden */
       const g = tsObj(obj, "mane", "Månen: " + Math.round(k * 100) + " % belyst, " + (b.m.vax ? "tilltagande" : "avtagande") + ", högst " + Math.round(b.m.alt) + "° över horisonten");
       g.append(tsEl("circle", { cx: x, cy: y, r: R_, fill: "#1e293b", stroke: "#e5e7eb", "stroke-width": 1 }));
       const sid = b.m.vax ? 1 : -1, rx = Math.abs(1 - 2 * k) * R_;   /* belyst del: halvcirkel på den belysta sidan + terminatorellips */
       g.append(tsEl("path", { d: "M" + x + "," + (y - R_) + " A" + R_ + "," + R_ + " 0 0 " + (sid > 0 ? 1 : 0) + " " + x + "," + (y + R_) + " A" + rx.toFixed(2) + "," + R_ + " 0 0 " + ((k > 0.5) === (sid > 0) ? 1 : 0) + " " + x + "," + (y - R_) + " Z", fill: "#fef9c3" }));
-      tsText(g, x + R_ + 4, y + 4, Math.round(k * 100) + " %", { a: "start", fs: 10.5, f: "#111", halo: 3 }); } }
+      tsText(g, x + R_ + 4, y + 3.5, Math.round(k * 100) + " %", { a: "start", fs: 10, f: "#111", halo: 0 }); } }
   const seg = tsHuvud(T), extra = T.grupper.filter(g => g.typ === "TEMPO" || g.typ === "PROB");
   // högsta TAF-bas per timme (under den vinner TAF:en)
   // ritad topp för ett TAF-skikt (median av modellens topp under gruppens timmar, annars schablon)
@@ -592,6 +592,9 @@ function tsRita() {
       if (bM < 100 && tafFG) return;
       if (bM >= 18000) tsCirrus(gm, ren[0].x + 6, ren[ren.length - 1].x - 30, Math.max(TS_Y0 + 16, tsY(bM) - 4), fro);
       else if (tjock > 6000 || P.some(p => p.ihop)) gm.append(tsEl("path", { d: tsFlakPath(ren, fro), fill: "url(#tsFlakGr)", stroke: "#222", "stroke-width": 0.9 }));   // djupt (front): hela djupet
+      else if (bM >= 16000 && ren[ren.length - 1].x - ren[0].x < 56) tsCirrus(gm, ren[0].x - 10, ren[ren.length - 1].x + 30, Math.max(TS_Y0 + 16, tsY(bM) - 4), fro);   /* 15/12 (Jakob): kort och högt -> cirruskrok */
+      else if (bM >= 6500 && ren[ren.length - 1].x - ren[0].x < 56) { const xm = (ren[0].x + ren[ren.length - 1].x) / 2, yc = Math.max(TS_Y0 + 10, tsY(bM) - 9);   /* kort flak: minst 56 px brett */
+        gm.append(tsEl("path", { d: tsBandPath(Math.max(TS_X0 + 2, xm - 28), Math.min(TS_X1 - 2, xm + 28), yc, 13, tsSlump(fro), true), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
       else if (bM >= 6500) { const yc = Math.max(TS_Y0 + 10, tsY(bM) - 9); gm.append(tsEl("path", { d: tsBandPath(ren[0].x + 2, ren[ren.length - 1].x - 2, yc, 13, tsSlump(fro)), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 0.9 })); }
       else if (!konv) { const r = tsSlump(fro), x0 = ren[0].x, x1 = ren[ren.length - 1].x, yb = tsY(bM), yt = Math.max(tsY(tM), yb - 30);
         if (cov < 0.75) { const bw = 70, antal = Math.max(1, Math.round((x1 - x0) * cov / bw)), steg = (x1 - x0) / antal; let d = "";
