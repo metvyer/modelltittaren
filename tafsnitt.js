@@ -772,8 +772,11 @@ function tsRita() {
           let tp = NaN; for (const l of L) { if (l.ft0 > 150 && !isFinite(tp)) break; if (l.c >= 40) tp = l.ft1; else if (isFinite(tp)) break; } if (isFinite(tp) && tp < 3000) tt.push(tp); }
         if (tt.length) topp = tt.sort((a, b) => a - b)[Math.floor(tt.length / 2)]; }
       if (!isFinite(topp)) topp = d.vv !== undefined ? Math.max(d.vv * 1.5, 150) : 250;
+      // 15/12 (Jakob: dimman sticker upp över stratusen): toppen under lägsta BKN/OVC-basen som gäller under perioden
+      { let tak = Infinity; for (const q of [...seg, ...extra]) if (q.fran < s.till && q.till > s.fran) for (const m of q.d.moln || []) if ((m.n === "BKN" || m.n === "OVC") && m.h > 0) tak = Math.min(tak, m.h);
+        for (const m of d.moln || []) if (m.h > 0) tak = Math.min(tak, m.h); if (isFinite(tak)) topp = Math.min(topp, Math.max(80, tak * 0.85)); }
       const gd = tsObj(obj, "dimmoln", titel + ": dimma från marken (topp " + Math.round(topp / 10) * 10 + " ft" + (TS.modell && TS.mOK ? ", ur modellen när den har dimskikt" : "") + ")");
-      gd.append(tsEl("path", { d: tsPuff(x0 + 2, x1 - 2, TS_Y1, Math.min(TS_Y1 - 14, tsY(topp)), tsSlump(nr++ * 31 + 7), false), fill: "#eef1f4", "fill-opacity": tempo ? 0.7 : 0.9, stroke: tempo ? farg : "#555", "stroke-width": tempo ? 1.3 : 1 })); }
+      gd.append(tsEl("path", { d: tsPuff(x0 + 2, x1 - 2, TS_Y1, Math.min(TS_Y1 - 14, tsY(topp)), tsSlump(nr++ * 31 + 7), false), fill: "#eef1f4", "clip-path": "url(#tsYtaKlipp)", "fill-opacity": tempo ? 0.7 : 0.9, stroke: tempo ? farg : "#555", "stroke-width": tempo ? 1.3 : 1 })); }
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
       if (!dimMoln) g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, "pointer-events": "none" }));   // 15/12 (Jakob): ingen streckad kant, ytan går inte att ta tag i - dra i VV-texten
       if (molnText) tsText(g, tempo ? (x0 + x1) / 2 : lx, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5, halo: 3, a: tempo ? "middle" : "start", under: !tempo });   /* 15/12 (Jakob): huvudvädrets VV i början som molnbasen, understruken */ if (!probY) probY = [lx, y + 12]; }
