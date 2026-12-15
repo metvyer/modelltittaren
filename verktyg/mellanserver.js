@@ -712,6 +712,36 @@ export default {
     // NYTT 24/11 kvall: IDELADAN. POST /ide {text, namn?, flik?} fran sidan (bara tillatna sidor) -> sparas i D1 (tabell ideer).
     // Spam: hogst 2000 tecken, 5 per timme och avsandare (IP lagras bara som kort hash) och 100 per dygn totalt.
     // GET /ide med X-Mt-Nyckel = STAT_NYCKEL -> de senaste 300 (las pa statistiksidan). Ingen e-post nagonstans.
+    // 15/12 (Jakob): BESTÄLLD TAF. Sidans knapp "Beställ TAF" lägger EN beställning i kön (först till kvarn: finns en
+    // obehandlad avvisas nästa). Ett schemalagt uppdrag (Claude) läser kön direkt i D1 kl 04:45, 07:45 och 10:45Z, skriver
+    // TAF:en (9 h) med motivering och sparar den i samma rad (status klar). Sidan visar kön och de senaste TAF:arna.
+    //  POST /tafbestall {icao}  -> {ok, id} | 409 {fel} (en beställning väntar redan)
+    //  GET  /tafbestall          -> {vantar: {id, icao, tid} | null, klara: [{id, icao, tid, klar, taf, motiv}] (senaste 5)}
+    if (url.pathname === "/tafbestall") {
+      const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+      if (!env.DB) return json({ fel: "ingen databas" }, 500);
+      const DB = env.DB, nu = Date.now();
+      await DB.prepare("CREATE TABLE IF NOT EXISTS tafbestall (id INTEGER PRIMARY KEY AUTOINCREMENT, tid INTEGER, icao TEXT, status TEXT, klar INTEGER, taf TEXT, motiv TEXT, iph TEXT)").run();
+      if (req.method === "POST") {
+        if (!ok) return json({ fel: "fel ursprung" }, 403);
+        let b; try { b = JSON.parse((await req.text()).slice(0, 2000)); } catch (e) { return json({ fel: "trasig" }, 400); }
+        const icao = String(b.icao || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+        const TILLATNA = ["ESIB", "ESCF", "ESCM", "ESDF", "ESMV", "ESSA", "ESGG", "ESMS", "ESSV", "ESPA", "ESPE", "ESIA"];
+        if (!TILLATNA.includes(icao)) return json({ fel: "bara standardflygplatserna: " + TILLATNA.join(" ") }, 400);
+        const v = await DB.prepare("SELECT id, icao FROM tafbestall WHERE status = 'ny' ORDER BY id LIMIT 1").first();
+        if (v) return json({ fel: "Det finns redan en beställning i kön (" + v.icao + ") – först till kvarn, försök efter nästa omgång." }, 409);
+        const ip = req.headers.get("CF-Connecting-IP") || "", h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + (env.STAT_NYCKEL || "mt")));
+        const iph = [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+        const egen = await DB.prepare("SELECT COUNT(*) n FROM tafbestall WHERE iph = ? AND tid > ?").bind(iph, nu - 86400e3).first();
+        if (egen && egen.n >= 6) return json({ fel: "för många beställningar i dag" }, 429);
+        const r = await DB.prepare("INSERT INTO tafbestall (tid, icao, status, iph) VALUES (?, ?, 'ny', ?)").bind(nu, icao, iph).run();
+        return json({ ok: true, id: r.meta && r.meta.last_row_id });
+      }
+      const vantar = await DB.prepare("SELECT id, icao, tid FROM tafbestall WHERE status = 'ny' ORDER BY id LIMIT 1").first();
+      const klara = (await DB.prepare("SELECT id, icao, tid, klar, taf, motiv, status FROM tafbestall WHERE status IN ('klar', 'fel') ORDER BY klar DESC LIMIT 5").all()).results;
+      return json({ vantar: vantar || null, klara });
+    }
+
     if (url.pathname === "/ide") {
       const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
       if (!env.DB) return json({ fel: "ingen databas" }, 500);

@@ -1026,6 +1026,30 @@ async function tsSkrivUtkast() {
     tsStatus("UTKAST skrivet av sidan (regler, inte en meteorolog): " + (oOk ? "första 2 h från METAR " + tsP2(new Date(o.t).getUTCHours()) + tsP2(new Date(o.t).getUTCMinutes()) + "Z, sedan " : "") + "MEPS " + M.dtg + ". Kontrollera och redigera i rutan, tryck sedan Rita.");
   } finally { if (b) { b.classList.remove("tsHamtar"); b.disabled = false; } }
 }
+// ---------- 15/12 (Jakob): BESTÄLLD TAF (skrivs av Claude i schemalagda omgångar 04:45, 07:45, 10:45Z) ----------
+// En beställning åt gången (först till kvarn) för en av standardflygplatserna, 9 h. Resultatet kommer i rutan nedanför
+// knapparna med "Rita PP". Mellanservern /tafbestall (D1-tabellen tafbestall).
+const TB_OMG = [4.75, 7.75, 10.75];   // UTC-timmar för omgångarna
+function tbNasta() { const n = new Date(), h = n.getUTCHours() + n.getUTCMinutes() / 60; const o = TB_OMG.find(x => x > h); const d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + (o === undefined ? 1 : 0)));
+  const hh = o === undefined ? TB_OMG[0] : o; return tsP2(Math.floor(hh)) + ":" + tsP2(Math.round((hh % 1) * 60)) + "Z" + (o === undefined ? " i morgon" : ""); }
+async function tbVisa() {
+  const r_ = $("tsBest"); if (!r_) return;
+  let j = null; try { j = await (await fetch(MELLAN_ROT + "tafbestall", { cache: "no-store" })).json(); } catch (e) { r_.textContent = "Beställda TAF: kunde inte läsas just nu."; return; }
+  r_.textContent = "";
+  const rad = (html) => { const d = document.createElement("div"); d.className = "tbRad"; d.innerHTML = html; r_.append(d); return d; };
+  rad(j.vantar ? "<b>I kön:</b> " + tsEsc(j.vantar.icao) + " (beställd " + new Date(j.vantar.tid).toISOString().slice(11, 16) + "Z) – skrivs i nästa omgång " + tbNasta() + "." : "<b>Beställd TAF:</b> kön är tom – nästa omgång " + tbNasta() + ". En beställning per omgång (04:45, 07:45, 10:45Z), först till kvarn.");
+  for (const k of (j.klara || []).slice(0, 3)) {
+    const d = rad("<span class=\"dim\">" + tsEsc(k.icao) + ", skriven " + (k.klar ? new Date(k.klar).toISOString().slice(5, 16).replace("T", " ") + "Z" : "–") + (k.status === "fel" ? " (gick inte)" : "") + ":</span> <code>" + tsEsc(k.taf || "") + "</code> " +
+      (k.taf ? "<button class=\"sek liten tbRita\">Rita PP</button> " : "") + (k.motiv ? "<details><summary>Motivering</summary>" + tsEsc(k.motiv) + "</details>" : ""));
+    const b = d.querySelector(".tbRita"); if (b) b.addEventListener("click", () => { $("tsTaf").value = k.taf.replace(/\s+(BECMG|TEMPO|PROB\d{2}|FM\d{6})/g, "\n$1"); tsKor(); });
+  }
+}
+async function tbBestall() {
+  const icao = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { tsStatus("Skriv ICAO-koden för flygplatsen först."); return; }
+  try { const r = await fetch(MELLAN_ROT + "tafbestall", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ icao }) }); const j = await r.json();
+    tsStatus(j.ok ? "Beställt: TAF för " + icao + " skrivs i nästa omgång " + tbNasta() + "." : "Beställningen gick inte: " + (j.fel || r.status)); } catch (e) { tsStatus("Beställningen gick inte: " + e.message); }
+  tbVisa();
+}
 function tsPlats(icao) {
   const p = PUNKTER.find(x => x[1] === icao); if (p) return { namn: p[0], icao, lat: p[2], lon: p[3] };
   if (typeof tafPlats === "function") { const f = tafPlats(icao); if (f && isFinite(f[1])) return { namn: f[0], icao, lat: f[1], lon: f[2] }; }
@@ -1075,7 +1099,7 @@ function tsLage(nytt) {
 (function tsInit() {
   const b = $("flikTS"); if (!b) return;
   b.addEventListener("click", () => bytLage("tsn"));
-  $("tsRita").addEventListener("click", tsKor); if ($("tsUtkast")) $("tsUtkast").addEventListener("click", tsSkrivUtkast); $("tsHamta").addEventListener("click", tsHamtaTaf);
+  $("tsRita").addEventListener("click", tsKor); if ($("tsUtkast")) $("tsUtkast").addEventListener("click", tsSkrivUtkast); if ($("tsBestKnapp")) $("tsBestKnapp").addEventListener("click", tbBestall); tbVisa(); $("tsHamta").addEventListener("click", tsHamtaTaf);
   $("tsIcao").addEventListener("keydown", e => { if (e.key === "Enter") tsHamtaTaf(); });
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };

@@ -10,9 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       del:
-        description: "underlag, officiell, utfall, dag eller esdf (14/12: löpande TAF för ESDF, underlag var 30:e minut)"
+        description: "underlag, officiell, utfall, dag, esdf (14/12: löpande TAF för ESDF) eller best (15/12: beställd TAF, se icao)"
         default: "underlag"
         required: true
+      icao:
+        description: "best: flygplatsen (en av standardorterna)"
+        default: ""
+        required: false
 
 permissions:
   contents: write
@@ -29,7 +33,7 @@ jobs:
       - name: Hämta koden
         uses: actions/checkout@v5
       - name: Playwright (för skärmbilderna)
-        if: inputs.del == 'underlag' || inputs.del == 'esdf'
+        if: inputs.del == 'underlag' || inputs.del == 'esdf' || inputs.del == 'best'
         run: |
           python3 -m pip install -q numpy playwright || python3 -m pip install -q --break-system-packages numpy playwright
           python3 -m playwright install --with-deps chromium > /dev/null
@@ -39,6 +43,9 @@ jobs:
       - name: Underlag ESDF (löpande TAF)
         if: inputs.del == 'esdf'
         run: python3 verktyg/taf_underlag.py esdf
+      - name: Underlag beställd TAF
+        if: inputs.del == 'best'
+        run: python3 verktyg/taf_underlag.py best "${{ inputs.icao }}"
       - name: Utfall
         if: inputs.del == 'utfall'
         run: python3 verktyg/taf_utfall.py utfall

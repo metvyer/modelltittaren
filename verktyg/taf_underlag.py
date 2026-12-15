@@ -26,6 +26,14 @@ R = 2   # grannar ±R rutor med steg 2 (= ±10 km)
 ESDF = len(sys.argv) > 1 and sys.argv[1] == "esdf"
 if ESDF:
     FLYG = {"ESDF": FLYG["ESDF"]}
+# 15/12 (Jakob): BESTÄLLD TAF. "python3 verktyg/taf_underlag.py best ESCF" = samma underlag som ESDF-läget (nu + 12 h)
+# för en av standardflygplatserna, till ut/taf/best/<ICAO>/ (grenen taf-data best/<ICAO>/). Startas av det schemalagda
+# uppdraget som skriver beställda TAF:ar (04:45, 07:45, 10:45Z).
+BEST = len(sys.argv) > 2 and sys.argv[1] == "best"
+if BEST:
+    BIC = sys.argv[2].upper()
+    if BIC not in FLYG: print("okänd flygplats", BIC, "- bara", ",".join(FLYG)); sys.exit(1)
+    FLYG = {BIC: FLYG[BIC]}
     GRANNAR = "ESMK,ESMQ,ESMX,ESMS,ESMV,ESGJ,ESSV,ESCF,EKRN,EKCH,EPKO,EPSC"
 
 def get(url, t=90, bin_=False):
@@ -46,9 +54,9 @@ def main():
     if nu.hour >= 6: dag += timedelta(days=1)   # körs efter 06Z (prov för hand) -> morgondagen
     datum = dag.strftime("%Y-%m-%d"); ut = "ut/taf/" + datum
     GILT = [dag + timedelta(hours=h) for h in range(6, 16)]; giltig = "06-15Z"
-    if ESDF:   # nu-timmen och 12 timmar framåt
+    if ESDF or BEST:   # nu-timmen och 12 timmar framåt
         h0 = nu.replace(minute=0, second=0, microsecond=0); GILT = [h0 + timedelta(hours=h) for h in range(0, 13)]
-        datum = nu.strftime("%Y-%m-%d"); ut = "ut/taf/esdf"; giltig = GILT[0].strftime("%d%H") + "-" + GILT[-1].strftime("%d%H") + "Z"
+        datum = nu.strftime("%Y-%m-%d"); ut = "ut/taf/best/" + BIC if BEST else "ut/taf/esdf"; giltig = GILT[0].strftime("%d%H") + "-" + GILT[-1].strftime("%d%H") + "Z"
     os.makedirs(ut, exist_ok=True)
     U = {"datum": datum, "skapad": nu.strftime("%Y-%m-%dT%H:%MZ"), "giltig": giltig, "flygplatser": {}}
     for k, (n, la, lo) in FLYG.items(): U["flygplatser"][k] = {"namn": n, "lat": la, "lon": lo}
@@ -108,7 +116,7 @@ def main():
                 msl = [x / 100 for x in serie("air_pressure_at_sea_level", tt)]
                 # vindriktning: medelriktning (vektor) i stället för median
                 su = sum(math.sin(math.radians(x)) * f for x, f in zip(dd, ff)); cu = sum(math.cos(math.radians(x)) * f for x, f in zip(dd, ff))
-                tim.append({"tid": gt.strftime("%d%H" if ESDF else "%H") + "Z", "vind_dir": round((math.degrees(math.atan2(su, cu)) + 360) % 360) if ff else None,
+                tim.append({"tid": gt.strftime("%d%H" if ESDF or BEST else "%H") + "Z", "vind_dir": round((math.degrees(math.atan2(su, cu)) + 360) % 360) if ff else None,
                     "vind_kt": [pct(ff, 10), pct(ff, 50), pct(ff, 90)], "by_kt": [pct(by, 50), pct(by, 90)], "P_by_ge25": andel(by, lambda x: x >= 25), "P_by_ge35": andel(by, lambda x: x >= 35),
                     "T2": [pct(t2, 10), pct(t2, 50), pct(t2, 90)], "Td": [pct(td, 10), pct(td, 50), pct(td, 90)],
                     "bas_ft": [pct(bas, 10), pct(bas, 25), pct(bas, 50), pct(bas, 90)], "P_bas_lt": {g_: andel(bas, lambda x, g_=g_: x < g_) for g_ in (200, 500, 1000, 1500, 3000)},
@@ -178,7 +186,7 @@ def main():
                         if lg in ("rad", "sat"):
                             try: await s.get_by_role("button", name="Senaste").first.click(); await s.wait_for_timeout(3000)
                             except Exception as e: print("senaste-knapp", e)
-                        for del_, v in ([("syd", "170, 470, 580"), ("nara", "300, 690, 260")] if ESDF else [("syd", "170, 470, 580"), ("nord", "230, 60, 580")]):   # nara = Blekinge/södra Östersjön kring ESDF
+                        for del_, v in ([("syd", "170, 470, 580"), ("nara", "300, 690, 260")] if ESDF else ([("syd" if list(FLYG.values())[0][1] < 62 else "nord", "170, 470, 580" if list(FLYG.values())[0][1] < 62 else "230, 60, 580"), ("nara", "...(() => { const k = tillKarta(%s, %s); return [k.x - 130, k.y - 90, 260]; })()" % tuple(list(FLYG.values())[0][1:3]))] if BEST else [("syd", "170, 470, 580"), ("nord", "230, 60, 580")])):   # nara = Blekinge/södra Östersjön kring ESDF
                             await s.evaluate("document.querySelectorAll('#testskylt').forEach(e => e.hidden = true); satVb(" + v + ")"); await s.wait_for_timeout(4000)
                             await s.evaluate("$('karta').scrollIntoView({block: 'start'})"); await s.wait_for_timeout(800)
                             await (await s.query_selector(".kartram")).screenshot(path=f"{ut}/{fil}_{del_}.png"); print("bild", fil, del_, flush=True)
