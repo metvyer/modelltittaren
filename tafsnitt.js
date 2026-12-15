@@ -638,7 +638,7 @@ function tsRita() {
       if (tempo && !m.typ && x1 - x0 > 50) { const rr = tsSlump(nr * 13 + 5), w = x1 - x0, n = s.typ === "TEMPO" ? Math.max(2, Math.min(4, Math.round(w / 90))) : w > 160 ? 2 : 1, st = w / n;
         bitar = []; for (let k = 0; k < n; k++) { const bw = Math.max(24, st * (s.typ === "TEMPO" ? 0.55 + rr() * 0.2 : 0.7 + rr() * 0.15)), c = x0 + st * (k + 0.5) + (rr() - 0.5) * (st - bw) * 0.8;
           bitar.push([Math.max(x0, c - bw / 2), Math.min(x1, c + bw / 2)]); } }
-      let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
+      m._bitar = bitar; let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
         : tsSkiktBitar(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n)) + " ";
       g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
       if (m.typ) tsText(g, (x0 + x1) / 2, (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 });
@@ -647,7 +647,13 @@ function tsRita() {
     const b = lagst.sort((a, c) => a.h - c.h)[0], bas3 = h => String(h / 100).padStart(3, "0");
     let probY = null;
     const lx = tempo ? x1 - 8 : x0 + (x0 <= TS_X0 + 2 ? Math.max(8, Math.min(30, (x1 - x0) * 0.06)) : 8), la = tempo ? "end" : "start";   /* 15/12 (Jakob): huvudvädret från start en bit in från y-axeln */   // gruppernas etiketter i högra änden - krockar inte med huvudvädrets
-    if (b && molnText) { const g = tsObj(obj, "bas", titel + ": molnbas"), y = tsY(b.h) + 11; tsText(g, lx, y, pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h)), { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; }
+    if (b && molnText) { const y = tsY(b.h) + 11, txt = pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h));
+      // 15/12 (Jakob): TEMPO/PROB-molnbasen under molnen den hör till - under första biten, och under sista om perioden är lång
+      const bi = tempo && b._bitar && b._bitar.length ? b._bitar : null;
+      if (bi) { const pl = [bi[0]]; if (bi.length > 1 && bi[bi.length - 1][0] - bi[0][1] > 120) pl.push(bi[bi.length - 1]);
+        for (const [xa, xb] of pl) { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, (xa + xb) / 2, y, txt, { f: farg, fs: 10.5, a: "middle" }); }
+        probY = [(bi[0][0] + bi[0][1]) / 2, y + 13]; }
+      else { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, lx, y, txt, { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; } }
     // FEW/SCT under lägsta BKN/OVC får egen bas ("F/005", "S/008")
     for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11;
       tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, y + 13]; }
