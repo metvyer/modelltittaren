@@ -146,5 +146,11 @@
   "period": "1506/1515",
   "utfardad": "150530Z",
   "korning": "20261215T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T06:04:16+00:00",
+  "tid": "150604Z",
+  "motivering": "METAR 0550Z ger 13006KT 9999 BKN009 M02/M04, i samma intervall som förslagets BKN008, och basen fortsätter sjunka (011 till 009 på en halvtimme) i den takt som BECMG 1506/1508 till BKN004 räknar med. Uppströms har Kristianstad OVC004 med god sikt och radarn visar ingen nederbörd av betydelse nära Blekinge, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
  }
 ]
