@@ -70,5 +70,11 @@
   "t": "2026-12-15T04:34:16+00:00",
   "tid": "150434Z",
   "motivering": "METAR 0420Z: 12004KT 9999 -SN FEW022 BKN100 M03/M05 – stratusen har tillfälligt spruckit upp till FEW022, men sänkningen ligger inom den pågående BECMG 1504/1506 mot BKN006 och uppströms fortsätter den (Kristianstad OVC006, Hanö bas ca 650 ft, Bornholm OVC006), så förslaget står sig. Lätt snöfall från svaga ekon över västra Blekinge är inget ändringskriterium; underkyld nederbörd (Växjö -FZRA automatiskt) bevakas men observatören i Kallinge rapporterar snö."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T05:04:26+00:00",
+  "tid": "150504Z",
+  "motivering": "Senaste METAR 0450Z: 11004KT 9999 -SN BKN013 M03/M05 – taket har passerat 1500 ft, men det ligger inom den pågående BECMG 1504/1506 mot BKN006, och Kristianstad uppströms (OVC005 kl 0450Z, sikt 9999) följer samma förlopp en dryg timme före. Den lätta snön är inget ändringskriterium, och den underkylda nederbörden vid Växjö och Halmstad ligger inte uppströms i den sydliga strömningen (Kristianstad utan nederbörd), så förslaget står sig."
  }
 ]
