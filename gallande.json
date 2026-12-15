@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-15T19:34:42+00:00",
- "tid": "151934Z",
- "motivering": "Taket har lyft stadigt från 200 ft till 300, 400 och nu 500 ft medan sikten ökat till 8000 m, så grundläget OVC002 stämmer inte längre och 500 ft täcktes bara som tillfälligt. Uppströms har Kristianstad legat stabilt på 500–600 ft med över 10 km i flera timmar och vägstationerna runt fältet har 13–18 km, så 500 ft och minst 5000 m blir nytt grundläge med tillfälligt 300 ft under natten. Ensemblen (MEPS 15Z) ligger fortfarande i tät dimma men är 2–3 grader för kall och har haft fel hela kvällen; även kusten har lättat (Karlskrona 900 m, Hanö 5 km). Dimma finns kvar över södra Skåne och Bornholm och kan dras in när vinden vrider mot sydväst–syd efter midnatt, därför behålls den som 30 % från 00Z.",
- "taf": "TAF AMD ESDF 151933Z 1519/1603 26005KT 5000 BR BKN005 TEMPO 1519/1603 BKN003 PROB30 1600/1603 0400 FG VV001",
- "period": "1519/1603",
- "utfardad": "151933Z",
- "korning": "20261215T15Z"
+ "typ": "TAF",
+ "t": "2026-12-15T20:34:20+00:00",
+ "tid": "152034Z",
+ "motivering": "Ensemblen (MEPS 18Z) ligger kvar i tät dimma hela natten med över 90 % för sikt under 800 m och bas under 200 ft från 01Z, men den är fortfarande cirka 2 grader för kall och har haft dimman för tidigt hela kvällen. Verkligheten har dock börjat gå åt modellens håll: efter ett par timmar med 8–9 km och 400–500 ft har Kallinge nu 3500 m i duggregn och OVC003, Kalmar har sjunkit till 1600 m med OVC002, Hanö har runt 300 m och Karlskrona 2600 m. Uppströms i väster är det däremot bättre, Kristianstad ligger stabilt på 500 ft med över 10 km och vägstationerna närmast fältet har fortfarande god sikt. Grundläget sätts därför till 3000 m och 300 ft, med tillfälligt 1200 m och 200 ft i duggregn hela perioden. Dimma med sikt kring 300 m och vertikalsikt 100 ft tas med som 40 % från 00Z när vinden mojnar och vrider mot sydväst–syd, klart lägre än ensemblens sannolikhet eftersom modellen är för kall. Största osäkerheten är om dimman från havet och södra Skåne faktiskt når fältet eller om det blir kvar låg stratus med måttlig sikt, samt att sikten tidvis kan gå över 5000 m igen mellan duggregnsområdena.",
+ "taf": "TAF ESDF 152030Z 1521/1606 27005KT 3000 BR OVC003 TEMPO 1521/1606 1200 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
+ "period": "1521/1606",
+ "utfardad": "152030Z",
+ "korning": "20261215T18Z"
 }

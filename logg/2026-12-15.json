@@ -897,5 +897,15 @@
   "t": "2026-12-15T20:04:46+00:00",
   "tid": "152004Z",
   "motivering": "Senaste METAR 1950Z: 26006KT 9000 SCT003 BKN004, taket pendlar mellan 400 och 500 ft med sikt 8–9 km, vilket ryms i grundläget BKN005 med TEMPO BKN003. Uppströms ligger Kristianstad stabilt på 500 ft med över 10 km och vägstationerna närmast fältet har god sikt, så inget kriterium väntas passeras de närmaste timmarna; dimrisken efter midnatt finns redan med."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-15T20:34:20+00:00",
+  "tid": "152034Z",
+  "motivering": "Ensemblen (MEPS 18Z) ligger kvar i tät dimma hela natten med över 90 % för sikt under 800 m och bas under 200 ft från 01Z, men den är fortfarande cirka 2 grader för kall och har haft dimman för tidigt hela kvällen. Verkligheten har dock börjat gå åt modellens håll: efter ett par timmar med 8–9 km och 400–500 ft har Kallinge nu 3500 m i duggregn och OVC003, Kalmar har sjunkit till 1600 m med OVC002, Hanö har runt 300 m och Karlskrona 2600 m. Uppströms i väster är det däremot bättre, Kristianstad ligger stabilt på 500 ft med över 10 km och vägstationerna närmast fältet har fortfarande god sikt. Grundläget sätts därför till 3000 m och 300 ft, med tillfälligt 1200 m och 200 ft i duggregn hela perioden. Dimma med sikt kring 300 m och vertikalsikt 100 ft tas med som 40 % från 00Z när vinden mojnar och vrider mot sydväst–syd, klart lägre än ensemblens sannolikhet eftersom modellen är för kall. Största osäkerheten är om dimman från havet och södra Skåne faktiskt når fältet eller om det blir kvar låg stratus med måttlig sikt, samt att sikten tidvis kan gå över 5000 m igen mellan duggregnsområdena.",
+  "taf": "TAF ESDF 152030Z 1521/1606 27005KT 3000 BR OVC003 TEMPO 1521/1606 1200 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
+  "period": "1521/1606",
+  "utfardad": "152030Z",
+  "korning": "20261215T18Z"
  }
 ]
