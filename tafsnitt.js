@@ -744,6 +744,7 @@ function tsRita() {
       if (tackt && !m.typ && (m.n === "BKN" || m.n === "OVC")) { lagst.push(m); continue; }   // ritas av modellmolnet som sitter ihop med det
       const g = tsObj(obj, "moln", titel + ": " + m.n + tsP2(m.h / 100).padStart(3, "0") + m.typ), yb = tsY(m.h);
       let yt = Math.min(yb - 5, tsY(topp)); if (tempo && !m.typ) yt = Math.max(yt, yb - 18); else if (!kv) yt = Math.max(yt, yb - 40);   // skiktmoln hålls tunna - modellmolnen fyller ovanför
+      { const ov = d.moln.filter(o => o !== m && o.h > m.h).map(o => o.h); if (ov.length && !m.typ) yt = Math.max(yt, Math.min(yb - 5, tsY(Math.min(...ov)) + 2)); }   /* 15/12 (Jakob, ESDF SCT002 BKN004): ett lägre skikt slutar under nästa skikts bas */
       let bitar = !tempo && !m.typ && (m.n === "BKN" || m.n === "OVC") ? fria().map(([a, b]) => [tsX(a), tsX(b)]) : [[x0, x1]];
       // 15/12 (Jakob): TEMPO-moln är tillfälliga - 2-4 bitar med luckor; PROB behöver inte heller täcka hela perioden (1-2 bitar)
       if (tempo && !m.typ && x1 - x0 > 50) { const rr = tsSlump(nr * 13 + 5), w = x1 - x0, n = s.typ === "TEMPO" ? Math.max(2, Math.min(4, Math.round(w / 90))) : w > 160 ? 2 : 1, st = w / n;
@@ -758,7 +759,11 @@ function tsRita() {
     const b = lagst.sort((a, c) => a.h - c.h)[0], bas3 = h => String(h / 100).padStart(3, "0");
     let probY = null;
     const lx = tempo ? x1 - 8 : x0 + (x0 <= TS_X0 + 2 ? Math.max(8, Math.min(30, (x1 - x0) * 0.06)) : 8), la = tempo ? "end" : "start";   /* 15/12 (Jakob): huvudvädret från start en bit in från y-axeln */   // gruppernas etiketter i högra änden - krockar inte med huvudvädrets
-    if (b && molnText) { const y0_ = tsY(b.h) + 11, y = y0_ > TS_Y1 - 26 ? tsY(b.h) - 24 : y0_, txt = pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h));
+    /* 15/12 (Jakob, ESDF SCT002 BKN004): baserna staplas i höjdordning - lägre bas står alltid under högre */
+    const yLag = h => tsY(h) + 11 > TS_Y1 - 26 ? tsY(h) - 24 : tsY(h) + 11;
+    const lagre = (molnText ? d.moln : []).filter(m => (m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)).sort((p, q) => p.h - q.h), yLagre = lagre.map(m => yLag(m.h));
+    for (let k = 1; k < yLagre.length; k++) yLagre[k] = Math.min(yLagre[k], yLagre[k - 1] - 12);
+    if (b && molnText) { const y0_ = tsY(b.h) + 11, y = Math.min(y0_ > TS_Y1 - 26 ? tsY(b.h) - 24 : y0_, yLagre.length ? yLagre[yLagre.length - 1] - 12 : 1e9), txt = pt((b.n === "OVC" ? "O" : "B") + "/" + bas3(b.h));
       // 15/12 (Jakob): TEMPO/PROB-molnbasen under molnen den hör till - under första biten, och under sista om perioden är lång
       const bi = tempo && b._bitar && b._bitar.length ? b._bitar : null;
       if (bi) { const pl = [bi[0]]; if (bi.length > 1 && bi[bi.length - 1][0] - bi[0][1] > 120) pl.push(bi[bi.length - 1]);
@@ -766,8 +771,8 @@ function tsRita() {
         probY = [(bi[0][0] + bi[0][1]) / 2, y + 13]; }
       else { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, lx, y, txt, { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; } }
     // FEW/SCT under lägsta BKN/OVC får egen bas ("F/005", "S/008")
-    for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11 > TS_Y1 - 26 ? tsY(m.h) - 24 : tsY(m.h) + 11;   /* 15/12: låg bas - ovanför molnet, inte i siktraden */
-      tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, y + 13]; }
+    lagre.forEach((m, k) => { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = yLagre[k];   /* 15/12: låg bas - ovanför molnet, inte i siktraden */
+      tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, y + 13]; });
     // 15/12 (Jakob, exempel): dimma = moln som står på marken med bubblig topp där modellen har dimmans översida
     // (lägsta molnskiktet som börjar vid marken), annars vid VV-höjden. Ersätter den grå VV-ytan.
     const dimMoln = (d.wx || []).some(w => /FG/.test(w) && !/BCFG|MIFG|PRFG|VCFG/.test(w));
