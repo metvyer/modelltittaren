@@ -11,7 +11,7 @@
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
 // Steg 2 (senare): dra i TAF-objekt -> TAF-strängen ändras. Steg 3: modellförslag till TAF.
-const TS = { byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
+const TS = { underkylt: (() => { try { return localStorage.getItem("mt:tsUnderkylt") !== "av"; } catch (e) { return true; } })(), byten: (() => { try { return localStorage.getItem("mt:tsByten") === "pa"; } catch (e) { return false; } })(), raw: "", T: null, plats: null, modell: true, vald: null, ritad: false, anpassad: (() => { try { return localStorage.getItem("mt:tsTid") !== "jamn"; } catch (e) { return true; } })(), skala: null };
 const TS_W = 660, TS_H = 404, TS_X0 = 84, TS_X1 = 606, TS_Y0 = 56, TS_Y1 = 328;
 const TS_NIV = [0, 200, 500, 1000, 1600, 3300, 10000, 16000, 33000];            // ft, lika avstånd i bilden
 const TS_VNAMN = ["", "200", "500", "1000", "1600", "3300", "FL100", "FL160", "FL330"];
@@ -557,26 +557,30 @@ function tsRita() {
       if (hela.length) { const g0 = tsObj(obj, "noll", "0°-isotermen (modellen) - alla 0°-gränser som i tid-höjd");
         for (const b of hela) g0.append(tsEl("polyline", { points: b.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
         // etiketten vid vänstra änden av den längsta linjen
-        const lang = L => L.reduce((m, p, n) => n ? m + Math.abs(p[0] - L[n - 1][0]) : 0, 0), Lm = hela.slice().sort((a, b) => lang(b) - lang(a))[0];   /* etiketten på den längsta linjen (i tid) */
+        const lang = L => L.reduce((m, p, n) => n ? m + Math.abs(p[0] - L[n - 1][0]) : 0, 0), lmax = Math.max(...hela.map(lang)), medz = L => L.reduce((m, p) => m + p[2], 0) / L.length,
+          Lm = hela.filter(L => lang(L) >= 0.4 * lmax).sort((a, b) => medz(b) - medz(a))[0];   /* etiketten på den översta av de långa linjerna (övre 0°) */
         const v = Lm.reduce((a, p) => p[0] < a[0] - 0.5 || (Math.abs(p[0] - a[0]) <= 0.5 && p[2] > a[2]) ? p : a, Lm[0]);
         const z0 = v[2] > 3000 ? Math.round(v[2] / 500) * 500 : v[2], et = "0°/" + String(Math.round(z0 / 100)).padStart(3, "0");   // 15/12: hela 500 ft över 3000 ft
         g0.append(tsEl("rect", { x: v[0] + 4, y: v[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, v[0] + 26, v[1] - 6, et, { fs: 10.5 }); } }
-    // 15/12 (Jakob "kör"): plusgradsnäsan - svagt rött band mellan nedre och övre 0°, nedre gränsen streckad, högsta temperaturen utskriven
+    // 15/12 (Jakob "kör"): UNDERKYLT SKIKT - det kalla skiktet under en plusgradsnäsa färgas genomskinligt blått, bara när
+    // nederbörd faller igenom (gällande TAF-grupp har RA/DZ/SN/PL/GR/GS/UP eller modellen ≥ 0,1 mm/h). Där blir nederbörd som
+    // smält i näsan underkyld (FZRA/FZDZ, isbildning). Näsans högsta temperatur står kvar som text. Knappen "Underkylt skikt".
     { const runs = [[]]; let mx = null;
-      for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), N_ = i >= 0 ? tsNasa(i) : null;
-        if (!N_) { if (runs[runs.length - 1].length) runs.push([]); continue; }
-        const x = Math.max(TS_X0, Math.min(TS_X1, tsX(t))); runs[runs.length - 1].push({ x, t, N: N_ }); if (!mx || N_.tx > mx.N.tx) mx = { x, N: N_ }; }
-      // 15/12 (Jakob: "varför tar det bara slut?"): när minusskiktet vid marken försvinner (marken blir plus) sluter sig
-      // nedre 0°-linjen ner mot marken timmen efter/före - som i tid-höjd - i stället för en tvär kant
-      const slut = t => { const i = tsMi(t); if (i < 0 || tsNasa(i)) return null; const P = tsProf(i), z0 = tsNoll(i); if (!P || !(P.T[0] > 0) || !isFinite(z0) || z0 < 50) return null;
-        return { x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), t, N: { zl: 0, zh: z0, tx: 0 } }; };
-      for (const r of runs) { if (!r.length) continue; const a = slut(r[0].t - 3600e3), b = slut(r[r.length - 1].t + 3600e3); if (a && a.x < r[0].x) r.unshift(a); if (b && b.x > r[r.length - 1].x) r.push(b); }
-      const hela = runs.filter(r => r.length > 1);
-      if (hela.length) { const gn = tsObj(obj, "nasa", "Varmt skikt i luften (plusgradsnäsa) i modellen, högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C - nederbörd som smälter där kan bli underkyld i minusskiktet under"); gn.dataset.fram = "1";
-        for (const r of hela) { const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zh).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" L") + " Z";
-          gn.append(tsEl("path", { d, fill: "#e53935", "fill-opacity": 0.14, stroke: "none", "pointer-events": "none" }));
-          }   /* 15/12: nedre gränsen ritas nu av 0°-konturen */
-        tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); } }
+      const nbTim = i => { const a = M.yta[7]; return a && i > 0 && isFinite(a[i]) && isFinite(a[i - 1]) ? a[i] - a[i - 1] : 0; };
+      const tafNb = t => [...seg.filter(q => q.fran <= t && t < q.till).map(q => q.d), ...extra.filter(g => g.fran <= t && t < g.till).map(g => g.d)].some(d => (d.wx || []).some(w => /RA|DZ|SN|PL|GR|GS|UP/.test(w)));
+      for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), N_ = i >= 0 ? tsNasa(i) : null, P = N_ ? tsProf(i) : null;
+        if (N_ && P) { let zb = 0; for (let k = P.z.length - 1; k > 0; k--) { if (P.z[k] >= N_.zl) continue; if (P.T[k] > 0) { zb = P.z[k]; break; } }   /* kalla skiktets undersida: närmaste plusnivå under näsan */
+          if (!mx || N_.tx > mx.N.tx) mx = { x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), N: N_ };
+          if (TS.underkylt && (tafNb(Math.min(t, T.till - 1)) || nbTim(i) >= 0.1)) { runs[runs.length - 1].push({ x: Math.max(TS_X0, Math.min(TS_X1, tsX(t))), zb, zt: N_.zl }); continue; } }
+        if (runs[runs.length - 1].length) runs.push([]); }
+      const gn = tsObj(obj, "nasa", "Underkylt skikt: minusskiktet under ett varmt skikt i luften, när nederbörd faller igenom (modellen" + (mx ? ", näsan högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C" : "") + ")");
+      for (const r of runs.filter(r => r.length)) {   /* ändarna spetsas till en halvtimme utåt (skiktet tunnar ut, som konturen) */
+        const sp = (p, dx) => { const x = Math.max(TS_X0, Math.min(TS_X1, p.x + dx)), m = (p.zb + p.zt) / 2; return x !== p.x ? { x, zb: m, zt: m } : null; };
+        const hx = (tsX(T.fran + 1800e3) - tsX(T.fran)) || 10, a0 = sp(r[0], -hx), a1 = sp(r[r.length - 1], hx); if (a0) r.unshift(a0); if (a1) r.push(a1);
+        if (r.length === 1) { const p = r[0]; r.splice(0, 1, { ...p, x: Math.max(TS_X0, p.x - 12) }, { ...p, x: Math.min(TS_X1, p.x + 12) }); }
+        const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.zt).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + (p.zb > 0 ? tsY(p.zb) : TS_Y1).toFixed(1)).join(" L") + " Z";
+        gn.append(tsEl("path", { d, fill: "#2563eb", "fill-opacity": 0.16, stroke: "none", "pointer-events": "none" })); }
+      if (mx) tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); }
     // isbildning: var 3:e timme, största indexet
     // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index
     for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0) continue;
@@ -875,6 +879,8 @@ function tsLage(nytt) {
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
     satt(); b.addEventListener("click", () => { TS.anpassad = !TS.anpassad; lagra("mt:tsTid", TS.anpassad ? "anpassad" : "jamn"); satt(); if (TS.T) tsRita(); }); } }
+  { const b = $("tsUkKnapp"); if (b) { const satt = () => b.setAttribute("aria-pressed", String(TS.underkylt));
+    satt(); b.addEventListener("click", () => { TS.underkylt = !TS.underkylt; try { localStorage.setItem("mt:tsUnderkylt", TS.underkylt ? "pa" : "av"); } catch (e) {} satt(); if (TS.T) tsRita(); }); } }
   { const b = $("tsBytKnapp"); if (b) { const satt = () => b.setAttribute("aria-pressed", String(TS.byten));
     satt(); b.addEventListener("click", () => { TS.byten = !TS.byten; try { localStorage.setItem("mt:tsByten", TS.byten ? "pa" : "av"); } catch (e) {} satt(); if (TS.T) tsRita(); }); } }
   for (const k of $("tsLagg").querySelectorAll("button")) k.addEventListener("click", () => tsLaggTill(k.dataset.t));
