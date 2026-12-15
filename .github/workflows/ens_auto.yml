@@ -1,16 +1,16 @@
-# Modelltittaren - AUTOMATISK ensemblehämtning för scenarierna (15/12, Jakob "kör alt 1").
-# Tisdag + torsdag: AIFS 12Z (+ senaste Bris). Onsdag + fredag: IFS 00Z (+ senaste AIFS + senaste Bris).
-# IFS 12Z finns inte hos dynamical.org (bara 00Z). Tryck och vind hämtas, sedan räknas klustren om. Varje timme i
-# fönstret kollas om målkörningen är komplett; första gången den är det körs allt och körningen markeras i R2 (auto/<DTG>.json).
+# Modelltittaren - AUTOMATISK ensemblehämtning för scenarierna (15/12, Jakob).
+# Onsdag + fredag morgon: dagens 00Z. AIFS 00Z hämtas så fort den är komplett; när IFS 00Z är komplett hämtas den +
+# senaste Bris (+ AIFS om den inte redan är hämtad) och klustren räknas om. Tryck och vind (ingen nederbörd).
+# Varje timme 06-15 UTC kollas läget; markeringar i R2 auto/aifs_<DTG>.json och auto/ifs_<DTG>.json.
+# (IFS 12Z finns inte hos dynamical.org - bara 00Z.)
 name: Ensemble automatiskt (scenarier)
 
 on:
   schedule:
-    - cron: "23 6-15 * * 3,5"     # onsdag, fredag: IFS 00Z (ECMWF ca 07:40Z + dynamical.org)
-    - cron: "23 19-23 * * 2,4"    # tisdag, torsdag: AIFS 12Z (ECMWF ca 19:20Z + dynamical.org)
+    - cron: "23 6-15 * * 3,5"
   workflow_dispatch:
     inputs:
-      tvang: { description: "ifs eller aifs = kör nu oavsett veckodag/markering (dagens 00Z resp 12Z)", required: false, default: "" }
+      tvang: { description: "1 = dagens 00Z nu, oavsett veckodag och markeringar", required: false, default: "" }
 
 concurrency:
   group: ens-auto
@@ -22,16 +22,15 @@ env:
   AWS_DEFAULT_REGION: auto
   AWS_REQUEST_CHECKSUM_CALCULATION: when_required
   AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+  R2: https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com
 
 jobs:
   kolla:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
-      kor: ${{ steps.k.outputs.kor }}
-      ifs_dtg: ${{ steps.k.outputs.ifs_dtg }}
-      aifs_dtg: ${{ steps.k.outputs.aifs_dtg }}
-      mal: ${{ steps.k.outputs.mal }}
+      aifs: ${{ steps.k.outputs.aifs }}
+      ifs: ${{ steps.k.outputs.ifs }}
     steps:
       - uses: actions/checkout@v5
       - id: k
@@ -40,45 +39,58 @@ jobs:
           python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
           python3 verktyg/ens_auto.py
 
-  hamta:
+  aifs:
     needs: kolla
-    if: needs.kolla.outputs.kor == '1'
+    if: needs.kolla.outputs.aifs != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        modell: [ifs, aifs, bris]
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
-      - name: Tryck och vind
-        env:
-          MODELL: ${{ matrix.modell }}
-          IFS_DTG: ${{ needs.kolla.outputs.ifs_dtg }}
-          AIFS_DTG: ${{ needs.kolla.outputs.aifs_dtg }}
+      - name: AIFS tryck och vind
+        env: { MODELL: aifs, DTG: "${{ needs.kolla.outputs.aifs }}" }
         run: |
-          # IFS bara på IFS-dagar; AIFS = målkörningen (AIFS-dagar) eller senaste kompletta; Bris = senaste
-          if [ "$MODELL" = "ifs" ] && [ -z "$IFS_DTG" ]; then echo "Ingen IFS i dag."; exit 0; fi
-          if [ "$MODELL" = "ifs" ]; then export DTG="$IFS_DTG"; elif [ "$MODELL" = "aifs" ]; then export DTG="$AIFS_DTG"; else export DTG=""; fi
-          if [ "$MODELL" = "bris" ]; then
-            python3 -m pip install --quiet numpy
-            VAD=p python3 verktyg/bris.py; VAD=v python3 verktyg/bris.py
-          else
-            python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
-            VAD=p python3 verktyg/dyn_ens.py; VAD=v python3 verktyg/dyn_ens.py
-          fi
+          python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
+          VAD=p python3 verktyg/dyn_ens.py; VAD=v python3 verktyg/dyn_ens.py
+          echo "{\"klar\": \"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > m.json
+          aws s3 cp m.json "s3://modelltittaren-data/auto/aifs_$DTG.json" --endpoint-url $R2 --content-type application/json --only-show-errors
+
+  ifs:
+    needs: kolla
+    if: needs.kolla.outputs.ifs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: IFS tryck och vind
+        env: { MODELL: ifs, DTG: "${{ needs.kolla.outputs.ifs }}" }
+        run: |
+          python3 -m pip install --quiet numpy dynamical-catalog xarray zarr icechunk
+          VAD=p python3 verktyg/dyn_ens.py; VAD=v python3 verktyg/dyn_ens.py
+
+  bris:
+    needs: kolla
+    if: needs.kolla.outputs.ifs != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - name: Bris (senaste) tryck och vind
+        env: { MODELL: bris, DTG: "" }
+        run: |
+          python3 -m pip install --quiet numpy
+          VAD=p python3 verktyg/bris.py; VAD=v python3 verktyg/bris.py
 
   kluster:
-    needs: [kolla, hamta]
-    if: always() && needs.kolla.outputs.kor == '1'
+    needs: [kolla, aifs, ifs, bris]
+    if: always() && needs.kolla.outputs.ifs != '' && needs.ifs.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
-      - name: Räkna om klustren och markera dagen
-        env: { MODELL: kluster, VAD: bada, MAL: "${{ needs.kolla.outputs.mal }}" }
+      - name: Räkna om klustren och markera IFS-körningen
+        env: { MODELL: kluster, VAD: bada, MAL: "${{ needs.kolla.outputs.ifs }}" }
         run: |
           python3 -m pip install --quiet numpy
           python3 verktyg/kluster.py
-          echo "{\"klar\": \"$(date -u +%Y-%m-%dT%H:%MZ)\", \"ifs\": \"${{ needs.kolla.outputs.ifs_dtg }}\", \"aifs\": \"${{ needs.kolla.outputs.aifs_dtg }}\"}" > auto.json
-          aws s3 cp auto.json "s3://modelltittaren-data/auto/$MAL.json" --endpoint-url https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com --content-type application/json --only-show-errors
+          echo "{\"klar\": \"$(date -u +%Y-%m-%dT%H:%MZ)\"}" > m.json
+          aws s3 cp m.json "s3://modelltittaren-data/auto/ifs_$MAL.json" --endpoint-url $R2 --content-type application/json --only-show-errors
