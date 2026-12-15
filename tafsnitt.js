@@ -475,7 +475,7 @@ function tsRita() {
     for (const m of molnText ? d.moln : []) if ((m.n === "FEW" || m.n === "SCT") && !m.typ && (!b || m.h < b.h)) { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = tsY(m.h) + 11;
       tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la }); if (!probY) probY = [lx, y + 13]; }
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
-      g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, stroke: tempo ? farg : "none", "stroke-dasharray": "3 2" }));
+      g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, "pointer-events": "none" }));   // 15/12 (Jakob): ingen streckad kant, ytan går inte att ta tag i - dra i VV-texten
       if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5 }); if (!probY) probY = [lx, y + 12]; }
     if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet");
       g.dataset.x0 = x0; g.dataset.x1 = x1;   // 15/12 (Jakob): procenten mitt i perioden, flyttas åt sidan om den krockar (se slutet av tsRita)
