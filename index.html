@@ -1401,7 +1401,16 @@ body.rosKarta #karta { cursor: crosshair; }
 <div id="meteoNedre"></div>
 <!-- NYTT 24/11: Ledskikt (led.js) -->
 <section id="ledRuta" class="ledruta" hidden>
-  <div class="pkontroller" style="margin-bottom:4px"><button class="sek liten" id="ledRiK" aria-pressed="false" title="Turbulens: skikt med Richardsontal under 0,25 snedstreckade i tid-höjd (tätare under 0 = instabilt). Vinden på modellnivåerna hämtas upp till zoomens topp.">Turbulens (Ri)</button> <span class="dim">gäller tid-höjd-diagrammet nedan</span></div>   <!-- 15/12 (Jakob): turbulensknappen vid tid-höjd -->
+  <div class="pkontroller" style="margin-bottom:4px"><button class="sek liten" id="ledRiK" aria-pressed="false" title="Turbulens: skikt med Richardsontal under 0,25 snedstreckade i tid-höjd (tätare under 0 = instabilt). Vinden på modellnivåerna hämtas upp till zoomens topp.">Turbulens (Ri)</button> <span class="dim">gäller tid-höjd-diagrammet nedan</span></div>
+  <details class="expinfo ledinfo" id="ledRiInfo" style="margin:0 0 6px">   <!-- 15/12 (Jakob): hur turbulensen ska tolkas -->
+    <summary>ⓘ Hur ska turbulensen tolkas?</summary>
+    <p>Randade fält = Richardsontal Ri &lt; 0,25 i skiktet mellan två modellnivåer: vindskjuvningen är stark nog att blanda om luften (Ri &lt; 0 = instabilt). Det som avgör för ett ledskikt är turbulensen <b>i själva ledskiktet</b> och precis i dess över- och underkant.</p>
+    <p><b>Turbulens i ledskiktet:</b> gradienterna i temperatur och fukt blandas ut just där – ledskiktet försvagas troligen och är kortlivat. Den viktigaste signalen.</p>
+    <p><b>Turbulens under ledskiktet</b> (t.ex. nära ytan med ett upplyft ledskikt ovanför): bryter inte ner det direkt. Ett ledskikt sitter nästan alltid i en inversion, och den är stabil (högt Ri). Men ett omblandat gränsskikt kan med tiden äta sig upp i inversionen underifrån – ledskiktet lyfts, blir tunnare eller försvinner (t.ex. när solen värmer eller vinden ökar). Se det som en varning om att läget kan ändras, och följ i tid-höjd om basen kryper uppåt.</p>
+    <p><b>Turbulens ovanför:</b> liten betydelse för fångningen.</p>
+    <p><b>Avdunstningsskiktet</b> närmast havsytan bygger på turbulensen i ytskiktet och bryts inte ner av den. Instabil skiktning (havet varmare än luften) ger ett lägre avdunstningsskikt, stabil ett högre.</p>
+    <p class="dim">Förbehåll: Ri räknas mellan modellnivåerna – ett tunt ledskikt och en tunn turbulent zon kan hamna i samma nivåintervall, och nivåerna är grova. Använd det som en indikation.</p>
+  </details>   <!-- 15/12 (Jakob): turbulensknappen vid tid-höjd -->
   <div class="ledleg"><span><i style="background:#93c5fd"></i>Sub (dN/dz &gt; 0)</span><span><i style="background:transparent"></i>Normal (0 till −79)</span><span><i style="background:#fcd34d"></i>Super (−79 till −157)</span><span><i style="background:#f87171"></i>Ledskikt (&lt; −157, dM/dz &lt; 0)</span><span><i style="background:#991b1b"></i>Starkt (&lt; −300)</span><span>━ dM/dz = 0 (topp/bas)</span><span><i style="background:#0d9488"></i>Avdunstningsskikt (hav, ytskiktsmodell)</span><span><i style="background:repeating-linear-gradient(45deg,#555 0 1px,transparent 1px 4px)"></i>Ri &lt; 0,25 (turbulens)</span><span class="dim">Ljusare = skiktet 2 m–lägsta nivån (diagnostiskt)</span></div>
   <svg id="ledTH"></svg><svg id="ledTH2" hidden></svg>
   <!-- NYTT 28/11 kvall: strålgång (stral.js), egen brytare STR_PA -->
@@ -4548,7 +4557,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-0950"></script><script src="stral.js?v=20261215-1110"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-1115"></script><script src="stral.js?v=20261215-1110"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261210-1420"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261214-1730"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

@@ -423,10 +423,32 @@ function ledRita() {
 let ledRaf = 0; const ledRitaSnart = () => { if (!ledRaf) ledRaf = requestAnimationFrame(() => { ledRaf = 0; ledRita(); }); };
 // laddningslage: snurra + stapel i status, gamla diagram slacks
 function ledLaddar(klara, av) {
-  document.body.classList.toggle("ledLaddar", klara !== null);
+  document.body.classList.toggle("ledLaddar", klara !== null && !(LED.data && LED.data.forh && LED.pagar));   // 15/12: förhämtat ritat - tona inte ner medan resten hämtas
   const e = $("ledStatus"); if (!e) return; if (klara === null) return;
-  e.innerHTML = "<span class='ledsnurr'></span> Hämtar " + (av ? klara + " av " + av + " delar (12 timmar var, alla nivåer upp till ca 5 km)" : "…") +
+  e.innerHTML = "<span class='ledsnurr'></span> " + (LED.data && LED.data.forh ? "Förhämtat visas – hämtar resten från met.no: " : "Hämtar ") + (av ? klara + " av " + av + " delar (12 timmar var, alla nivåer upp till ca 5 km)" : "…") +
     (av ? " <span class='ledstapel'><i style='width:" + Math.round(klara / av * 100) + "%'></i></span>" : "");
+}
+// 15/12 (Jakob): FÖRHÄMTAT FÖRST. Ligger en förhämtad flygplats/gitterpunkt (samma körning) inom ca 10 km ritas profil och
+// tid-höjd direkt ur den (T, q och markvärden, +3..+23 timvis och var 3:e timme till +45, upp till FL200) - sedan hämtas allt
+// från met.no som vanligt och ersätter den. Profilens förhämtning laddas med samma kod som Profil/TAF-snittet (hamtaAllt).
+async function ledForhamtat(nr) {
+  if (typeof forhamtatIndex !== "function" || typeof hamtaAllt !== "function") return null;
+  const idx = await forhamtatIndex(), r = ruta(LED.lat, LED.lon); if (!idx || !r || idx.dtg !== M0F.dtg) return null;
+  const nk0 = r.iy + ":" + r.ix; let g = idx.punkter && idx.punkter[nk0] || gitterHar(idx, r.iy, r.ix) ? { iy: r.iy, ix: r.ix, km: 0 } : gitterNarmast(idx, r);
+  if (!g || g.forra || g.km > 10) return null;
+  const ll = franRuta(g.ix, g.iy), har = () => typeof M !== "undefined" && M && M.tid && M.iy === g.iy && M.ix === g.ix && M.dtg === M0F.dtg;
+  if (!har()) { $("punkt").value = "egen"; $("lat").value = ll.lat.toFixed(4); $("lon").value = ll.lon.toFixed(4);
+    for (let k = 0; k < 30 && typeof upptagen !== "undefined" && upptagen; k++) await new Promise(r_ => setTimeout(r_, 500));
+    ledStatus("Laddar förhämtad punkt" + (g.km ? " " + g.km.toFixed(0) + " km bort" : "") + " …"); try { await hamtaAllt(); } catch (e) {} }
+  if (!har() || nr !== LED.hamtar) return null;
+  const ab = await expAB(), nt = M0F.nt; let kTop = 0; for (let k = 0; k < ab.ap.length; k++) if (ab.ap[k] + ab.b[k] * 101325 >= LED_PTOPP) { kTop = Math.max(0, k - 1); break; }
+  const nk = EXP_NIV - kTop, T = new Float64Array(nt * nk).fill(NaN), q = new Float64Array(nt * nk).fill(NaN), ps = new Float64Array(nt).fill(NaN), t2 = new Float64Array(nt).fill(NaN), rh2 = new Float64Array(nt).fill(NaN), ws = new Float64Array(nt).fill(NaN);
+  let timmar = 0;
+  for (let t = 0; t < Math.min(nt, M.nt); t++) { if (!M.ytaOK[t] || !M.tqHar[t * NIV + NIV - 1]) continue; timmar++;
+    ps[t] = M.yta[0][t]; t2[t] = M.yta[1][t]; rh2[t] = M.yta[2][t]; ws[t] = M.yta[3][t];
+    for (let k = kTop; k < EXP_NIV; k++) if (M.tqHar[t * NIV + k]) { T[t * nk + k - kTop] = M.ta[t * NIV + k]; q[t * nk + k - kTop] = M.qv[t * NIV + k]; } }
+  if (!timmar) return null;
+  return { dtg: M0F.dtg, nt, kTop, nk, ab, iy: g.iy, ix: g.ix, glat: ll.lat, glon: ll.lon, T, q, ps, t2, rh2, sst: null, ts0: null, ws, prof: [], forh: { timmar, km: g.km } };
 }
 async function ledUppdatera() {
   if (lage !== "led") return;
@@ -439,6 +461,12 @@ async function ledUppdatera() {
   LED.pagar = nyckel; const nr = ++LED.hamtar, t0 = performance.now();
   $("ledPlats").textContent = (platsNamn(LED.lat, LED.lon) || "") + " " + LED.lat.toFixed(2) + ", " + LED.lon.toFixed(2);
   ledLaddar(0, Math.ceil(M0F.nt / 12));
+  try { const F = await ledForhamtat(nr);
+    if (F && nr === LED.hamtar) { F.ry = LED.lat; F.rx = LED.lon; ledBerakna(F); LED.data = F;
+      const tn = Math.max(0, Math.round((Date.now() - M0F.t0) / 3600e3)); LED.t = F.prof[tn] ? tn : F.prof.findIndex(Boolean); LED.tA = 0; LED.tB = F.nt - 1;
+      $("ledPlats").textContent = (platsNamn(F.glat, F.glon) || "") + " " + F.glat.toFixed(2) + ", " + F.glon.toFixed(2) + " (förhämtad punkt" + (F.forh.km ? ", " + F.forh.km.toFixed(0) + " km bort" : "") + ")";
+      ledRita(); ledLaddar(0, Math.ceil(M0F.nt / 12)); }
+  } catch (e) {}
   try {
     const D = await ledHamta(nr, ac.signal); if (nr !== LED.hamtar) return;
     D.ry = LED.lat; D.rx = LED.lon; ledBerakna(D); LED.data = D;
