@@ -869,5 +869,11 @@
   "t": "2026-12-15T18:04:48+00:00",
   "tid": "151804Z",
   "motivering": "Senaste METAR 1750Z: 28006KT 5000 OVC002 06/06, precis som grundläget (5000 m, OVC002, svag västlig vind). Uppströms är det oförändrat eller bättre (Kristianstad 10 km OVC006, Kalmar 10 km OVC003, vägstationerna nära fältet 3–13 km), regnet på radarn går söder om Blekinge och kustdimman (Hanö, Karlskrona) täcks av PROB40 från 23Z – inget kriterium passerat eller på väg att passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T18:34:11+00:00",
+  "tid": "151834Z",
+  "motivering": "Senaste METAR 1820Z: 27005KT 7000 OVC003 – sikten har fortsatt stiga och molnbasen ligger kvar i intervallet 200–400 ft, allt inom grundläget 5000 m/OVC002, och ett lyft till 500 ft täcks av TEMPO-gruppen. Uppströms (Kristianstad 600 ft och god sikt, Växjö 200 ft, 8 km) och på radar finns inget som passerar något kriterium de närmaste timmarna; dimrisken efter 23Z finns redan med."
  }
 ]
