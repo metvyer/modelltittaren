@@ -1023,5 +1023,11 @@
   "period": "1521/1606",
   "utfardad": "152127Z",
   "korning": "20261215T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-15T21:34:01+00:00",
+  "tid": "152134Z",
+  "motivering": "Senaste METAR 2120Z har 29005KT, över 10 km och BKN005, vilket ligger inom det nyss ändrade förslagets 5000 m och 500 ft. Radarn är tom över Blekinge och vägstationerna runt fältet har 6–20 km, medan dimman vid Hanö och duggregnsrisken täcks av TEMPO-gruppen och dimgruppen från 00Z."
  }
 ]
