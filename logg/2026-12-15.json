@@ -168,5 +168,15 @@
   "period": "1507/1515",
   "utfardad": "150703Z",
   "korning": "20261215T03Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-15T07:34:34+00:00",
+  "tid": "150734Z",
+  "motivering": "Kallinge gick 0720Z ned till BKN007 med lätt duggregn, alltså under 1000 ft redan före den BECMG som skulle börja 08Z – stratusen kom en dryg timme tidigare än förra ändringen räknade med. MEPS 03Z (median 660 ft kl 07Z) ligger nu rätt på molnbasen, så förskjutningen på en till två timmar tas bort och försämringen läggs tillbaka nära ensemblens tidtabell: BKN003 med 3000 m till 10Z, dimma med 700 m till 12Z och 200 m till 14Z. Uppströms stöder det: Kristianstad har på en timme gått från 7000 m till 1200 m med OVC002, Sturup ligger i 150 m dimma, Hanö har bas kring 350 ft och mildluften (+2 till +3) har nått vägstationerna strax söder om fältet. Sikten håller jag något bättre än ensemblen den första timmen eftersom den är för pessimistisk just nu (modellen 2500–6000 m, observerat över 10 km). Duggregnet faller vid 0 grader men rapporteras inte som underkylt och temperaturen stiger, så ingen FZDZ-grupp.",
+  "taf": "TAF AMD ESDF 150733Z 1507/1515 15005KT 9999 -DZ BKN007 BECMG 1508/1510 3000 BR BKN003 BECMG 1510/1512 0700 FG VV002 BECMG 1512/1514 0200 FG VV001",
+  "period": "1507/1515",
+  "utfardad": "150733Z",
+  "korning": "20261215T03Z"
  }
 ]
