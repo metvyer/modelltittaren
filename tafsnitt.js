@@ -288,9 +288,12 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
     const ints = w[0] === "-" ? 0.55 : w[0] === "+" ? 1.6 : 1, k = w.replace(/^[-+]/, "");
     const g = tsObj(par, "vader", w);
     if (/FG|BR/.test(k)) { const w = x1 - x0, xs = siktTxt ? [x0 + Math.min(30, w * 0.2)] : w < 140 ? [x0 + w * 0.8] : [x0 + w * 0.2, x0 + w * 0.8];
-      for (const x of xs) for (let j = 0; j < (k.includes("FG") ? 3 : 2); j++) g.append(tsEl("line", { x1: x - 9, x2: x + 9, y1: TS_Y1 - 32 - j * 5, y2: TS_Y1 - 32 - j * 5, stroke: farg, "stroke-width": 2.2 }));
+      // 15/12 (Jakob): dimtecknet på samma höjd som siktraden; flyttas i sidled om det krockar med en sikttext (slutet av tsRita)
+      const nl = k.includes("FG") ? 3 : 2;
+      for (const x of xs) { const gs = tsEl("g", { class: "dimsym", "data-x0": x0, "data-x1": x1 }); g.append(gs);
+        for (let j = 0; j < nl; j++) { const yy = TS_Y1 - 13 + (j - (nl - 1) / 2) * 5; gs.append(tsEl("line", { x1: x - 9, x2: x + 9, y1: yy, y2: yy, stroke: farg, "stroke-width": 2.2 })); } }
       if (siktTxt) { tsText(g, xs[0] + 13, TS_Y1 - 10, siktTxt, { f: farg, fs: 15, w: 700, a: "start" }); siktTxt = null; }
-      if (k.startsWith("FZ")) tsText(g, (x0 + x1) / 2, TS_Y1 - 48, "FZFG", { f: farg, fs: 9 }); continue; }
+      if (k.startsWith("FZ")) tsText(g, (x0 + x1) / 2, TS_Y1 - 30, "FZFG", { f: "#c0392b", fs: 11, w: 700, halo: 3 }); continue; }
     if (/TS/.test(k)) { const n = Math.max(1, Math.round((x1 - x0) / 60)); for (let i = 0; i < n; i++) tsBlixt(g, x0 + (i + 0.5) * (x1 - x0) / n, Math.min(TS_Y1 - 30, ytop + 18), farg); }
     const typer = []; if (/SN|SG/.test(k)) typer.push("sn"); if (/RA/.test(k)) typer.push("ra"); if (/DZ/.test(k)) typer.push("dz"); if (/GR|GS|PL/.test(k)) typer.push("gr");
     if (!typer.length) continue;
@@ -501,7 +504,15 @@ function tsRita() {
     seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + 5, t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
     extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); rad.push({ x: tsX(x.fran) + 5, t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });
     rad.sort((a, b) => a.x - b.x || a.hv - b.hv); let fri = TS_X0 + 4;
-    for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start" }); fri = x + br(r.t); } }
+    for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start" }); fri = x + br(r.t); }
+    // dimtecknen i siktraden: närmaste lediga läge i sidled inom gruppens period
+    const krock = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+    const upptagna = [...obj.querySelectorAll('g.tso[data-typ="sikt"] text')].map(e => { try { return e.getBBox(); } catch (x) { return null; } }).filter(Boolean);
+    for (const gs of obj.querySelectorAll("g.dimsym")) { let b; try { b = gs.getBBox(); } catch (x) { continue; } const x0 = +gs.dataset.x0, x1 = +gs.dataset.x1;
+      let dxOk = null; for (const dx of [0, 15, -15, 30, -30, 50, -50, 75, -75, 110, -110, 150, -150, 200, -200]) { const bb = { x: b.x + dx, y: b.y, width: b.width, height: b.height };
+        if (bb.x < x0 + 2 || bb.x + bb.width > x1 - 2) continue; if (!upptagna.some(u => krock(bb, u))) { dxOk = dx; break; } }
+      if (dxOk === null) { gs.remove(); continue; }   // ingen plats - sikttexten säger ändå FG/BR-läget
+      if (dxOk) gs.setAttribute("transform", "translate(" + dxOk + ",0)"); upptagna.push({ x: b.x + dxOk, y: b.y, width: b.width, height: b.height }); } }
   // T-markeringar på tidsraden (start/slut för TEMPO/PROB i färg, BECMG svart)
   const gT = tsObj(obj, "tmark", "Gruppernas start och slut");
   // B = BECMG, T = TEMPO, P = PROB, TP = PROB TEMPO, FM - i gruppens färg på tidsraden som i exemplen ("15B … B17P … P18Z"):
