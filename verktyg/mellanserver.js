@@ -728,6 +728,7 @@ export default {
         const icao = String(b.icao || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
         const TILLATNA = ["ESIB", "ESCF", "ESCM", "ESDF", "ESMV", "ESSA", "ESGG", "ESMS", "ESSV", "ESPA", "ESPE", "ESIA"];
         if (!TILLATNA.includes(icao)) return json({ fel: "bara standardflygplatserna: " + TILLATNA.join(" ") }, 400);
+        if (icao === "ESDF" && nu < Date.UTC(2026, 11, 24)) return json({ fel: "ESDF skrivs redan löpande var 3:e timme till 24/12 (Experiment → TAF-förslag) – beställ en annan flygplats." }, 400);   // 15/12 (Jakob)
         const v = await DB.prepare("SELECT id, icao FROM tafbestall WHERE status = 'ny' ORDER BY id LIMIT 1").first();
         if (v) return json({ fel: "Det finns redan en beställning i kön (" + v.icao + ") – först till kvarn, försök efter nästa omgång." }, 409);
         const ip = req.headers.get("CF-Connecting-IP") || "", h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip + "|" + (env.STAT_NYCKEL || "mt")));

@@ -131,10 +131,12 @@ function tsHuvud(T) {
 const tsSiktTxt = s => s === undefined ? "" : s >= 9999 ? ">10" : s >= 5000 ? String(Math.round(s / 1000)) : (s / 1000).toFixed(s < 1000 ? 1 : 1).replace(/\.0$/, "");
 
 // ---------- modell (MEPS medlem 0 via Tid-höjd) ----------
+// 15/12 (EKCH): punkten kan flyttas till närmaste förhämtade gitterpunkt (inom ca 10 km) - räkna den som samma plats
+const tsNara = r => typeof M !== "undefined" && M && r && Math.hypot(M.iy - r.iy, M.ix - r.ix) <= 8.5;   /* GITTER_MAX = 8 rutor (20 km) */
 async function tsModell(lat, lon) {
   if (typeof hamtaAllt !== "function" || !isFinite(lat)) return false;
   const r = ruta(lat, lon); if (!r) return false;
-  const har = () => typeof M !== "undefined" && M && M.stat && M.iy === r.iy && M.ix === r.ix;
+  const har = () => typeof M !== "undefined" && M && M.stat && tsNara(r);
   if (har() && Date.now() - (TS.mT || 0) < 20 * 60e3) return true;
   const sel = $("punkt"), i = PUNKTER.findIndex(p => Math.abs(p[2] - lat) < 0.01 && Math.abs(p[3] - lon) < 0.01);
   if (i >= 0) sel.value = String(i); else { sel.value = "egen"; $("lat").value = lat.toFixed(4); $("lon").value = lon.toFixed(4); }
@@ -1008,7 +1010,8 @@ function utkText(s, mot) {   // mot = huvudläget (null = allt): bara det som ä
 }
 async function tsSkrivUtkast() {
   const icao = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { tsStatus("Skriv en ICAO-kod först."); return; }
-  const pl = tsPlats(icao); if (!isFinite(pl.lat)) { tsStatus("Okänd position för " + icao + " – kan inte skriva utkast."); return; }
+  let pl = tsPlats(icao); if (!isFinite(pl.lat) && typeof tafLaddaEuropa === "function") { try { await tafLaddaEuropa(); } catch (e) {} pl = tsPlats(icao); }
+  if (!isFinite(pl.lat)) { tsStatus("Okänd position för " + icao + " – kan inte skriva utkast."); return; }
   const b = $("tsUtkast"); if (b) { b.classList.add("tsHamtar"); b.disabled = true; }
   try {
     tsStatus("Utkast: hämtar METAR och modell för " + icao + " …");
@@ -1084,6 +1087,8 @@ async function tsKor() {
   const raw = $("tsTaf").value.trim(); if (!raw) { tsStatus("Klistra in en TAF eller hämta en."); return; }
   const T = tsTolka(raw.replace(/\s+/g, " ")); if (!T || !T.grupper.length) { tsStatus("Kunde inte tolka TAF:en – kontrollera giltighetstiden (ddhh/ddhh)."); return; }
   TS.T = T; TS.raw = raw; TS.plats = tsPlats(T.icao); $("tsIcao").value = T.icao; lagra("mt:tsTaf", raw);
+  // 15/12 (Jakob: "bara svenska flygplatser?"): okänd position -> läs Europa-listan (ca 1000 flygplatser) och försök igen
+  if (!isFinite(TS.plats.lat) && typeof tafLaddaEuropa === "function") { try { await tafLaddaEuropa(); } catch (e) {} TS.plats = tsPlats(T.icao); }
   TS.modell = $("tsModell").checked; TS.mOK = false;
   tsRita();   // först bara TAF:en - modellen fylls på när den kommit
   if (TS.modell && isFinite(TS.plats.lat)) {
@@ -1091,7 +1096,7 @@ async function tsKor() {
     const r0 = ruta(TS.plats.lat, TS.plats.lon), snurr = "◐◓◑◒"; let n_ = 0, klar = false, ritT = 0;
     const tick = setInterval(() => { if (klar || TS.T !== T) return; const st = ($("iStatus") || {}).textContent || "";
       tsStatus(snurr[n_++ % 4] + " Hämtar modelldata för punkten (MEPS medlem 0) – " + (st || "letar senaste körningen …"));
-      const har = typeof M !== "undefined" && M && M.tid && r0 && M.iy === r0.iy && M.ix === r0.ix && M.ytaOK && M.ytaOK.some(Boolean);
+      const har = typeof M !== "undefined" && M && M.tid && r0 && tsNara(r0) && M.ytaOK && M.ytaOK.some(Boolean);
       if (har && Date.now() - ritT > 4000) { ritT = Date.now(); TS.mOK = true; tsRita(); } }, 700);
     let ok = false; try { ok = await tsModell(TS.plats.lat, TS.plats.lon); } finally { klar = true; clearInterval(tick); }
     // 15/12: senaste METAR (temperaturen) för justeringen nära marken
@@ -1101,7 +1106,7 @@ async function tsKor() {
         TS.obs = { icao: T.icao, t: m.obsTime * 1000, T: tc, raw: m.rawOb }; } } catch (e) { /* ingen METAR - ingen justering */ }
     if (ok && TS.T === T) { TS.mOK = true; const tack = [...Array(Math.round((T.till - T.fran) / 3600e3))].map((_, h) => tsMi(T.fran + h * 3600e3)).filter(i => i >= 0).length;
       tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar)" + tsObjsTxt() + ". Dra i objekten, dubbelklicka på texter för att skriva om."); }
-    else tsStatus("Ritat efter TAF:en. Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + "."));
+    else tsStatus("Ritat efter TAF:en. " + (isFinite(TS.plats.lat) && !ruta(TS.plats.lat, TS.plats.lon) ? T.icao + " ligger utanför MEPS-området – ingen modell, bara TAF:en." : "Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + ".")));
   } else tsStatus("Ritat efter TAF:en" + (TS.modell ? " (okänd position för " + T.icao + " – ingen modell)" : "") + ". Dra i objekten, dubbelklicka på texter för att skriva om.");
 }
 function tsLage(nytt) {
