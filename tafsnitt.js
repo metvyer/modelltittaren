@@ -219,6 +219,8 @@ function tsNasa(i) {
 const tsTid = x => { const T = TS.T; let a = T.fran, b = T.till; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (tsX(m) < x) a = m; else b = m; } return (a + b) / 2; };
 
 function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t);
+  // 15/12 (Jakob): alla texter inne i bilden får en vit kant (blanking)
+  if (o.halo === undefined && x >= TS_X0 && x <= TS_X1 && y >= TS_Y0 && y <= TS_Y1 + 2) o.halo = 2.5;
   if (o.halo) { e.setAttribute("stroke", "#fff"); e.setAttribute("stroke-width", o.halo); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); }   // 15/12 (Jakob): vit kant så texten syns mot moln och regn
   g.append(e); return e; }
 // molnform: platt bas, bucklig topp
@@ -311,7 +313,7 @@ function tsFlakPath(pts, fro) {
   d += " L" + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
   d += tsLosa(losa);   // lösa flak utanför kanten
   // några långa streck inne i flaket
-  for (let k = 0; k < Math.round((x1 - x0) / 90); k++) { const xa = x0 + 10 + r() * (x1 - x0 - 60), y = (ip(xa, "yb") + ip(xa, "yt")) / 2 + (r() - 0.5) * 3; d += " M" + f(xa) + "," + f(y) + " l" + f(25 + r() * 35) + ",0"; }
+  for (let k = 0; k < Math.round((x1 - x0) / 90); k++) { const xa = x0 + 10 + r() * (x1 - x0 - 60), y = (ip(xa, "yb") + ip(xa, "yt")) / 2 + (r() - 0.5) * 3; const L_ = 25 + r() * 35, b_ = (r() < 0.5 ? -1 : 1) * (2 + r() * 3); d += " M" + f(xa) + "," + f(y) + " q" + f(L_ / 2) + "," + f(b_) + " " + f(L_) + "," + f(r() * 2 - 1); }   // 15/12 (Jakob): lätt böjda streck, åt olika håll
   return d;
 }
 // cirrus: krokar (lång båge som svänger upp i en krok i högra änden)
