@@ -179,6 +179,45 @@ function tsVindHojd(i, ft) {
 // ---------- SVG-hjälp ----------
 function tsEl(tag, a, txt) { const e = document.createElementNS(TS_SVG, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt !== undefined) e.textContent = txt; return e; }
 function tsObj(par, typ, titel) { const g = tsEl("g", { class: "tso", "data-typ": typ }); if (titel) g.append(tsEl("title", {}, titel)); par.append(g); return g; }
+// ---------- 15/12 (Jakob "kör 1-3"): nederbördens fas per höjd och plusgradsnäsan ur modellens temperatur ----------
+// Temperaturprofil (ft över marken, °C) från marken uppåt, samma nivåer som 0°-linjen.
+function tsProf(i) {
+  TS._pc = TS._pc && TS._pc.dtg === M.dtg ? TS._pc : { dtg: M.dtg }; if (i in TS._pc) return TS._pc[i];
+  let ut = null;
+  if (M.ytaOK && M.ytaOK[i] && M.tqHar[i * NIV + NIV - 1]) { let k0 = NIV - 1; while (k0 > 0 && M.tqHar[i * NIV + k0 - 1]) k0--;
+    const z = hojder(i, k0); if (z) { const zf = [0], T = [M.yta[1][i] - 273.15];
+      for (let k = NIV - 1; k >= k0; k--) { const t = M.ta[i * NIV + k] - 273.15; if (!isFinite(t) || !(z[k] > 0)) continue; zf.push(z[k] * 3.28084); T.push(t); if (z[k] * 3.28084 > 13000) break; }
+      if (zf.length > 3) ut = { z: zf, T }; } }
+  return (TS._pc[i] = ut);
+}
+const tsTint = (P, z) => { const n = P.z.length; if (z <= 0) return P.T[0]; for (let k = 1; k < n; k++) if (z <= P.z[k]) return P.T[k - 1] + (P.T[k] - P.T[k - 1]) * (z - P.z[k - 1]) / (P.z[k] - P.z[k - 1]); return P.T[n - 1]; };
+// Fasen (sn snö, mix blandat, ra regn, fz underkylt regn, pl iskorn) för nederbörd som faller från 12 000 ft, var 50:e fot.
+// Bourgouins metod med grader·meter: smälter delvis efter 156 °C·m (5,6 J/kg), helt efter 367 (13,2 J/kg); fryser
+// om till iskorn när kalla ytan under överstiger 1389 + 0,66 · smältytan (50 + 0,66·PA J/kg), annars underkylt.
+const TS_FASTOPP = 12000;
+function tsFasRad(i) {
+  const P = tsProf(i); if (!P) return null; TS._fc = TS._fc && TS._fc.dtg === M.dtg ? TS._fc : { dtg: M.dtg }; if (TS._fc[i]) return TS._fc[i];
+  const n = TS_FASTOPP / 50, ut = new Array(n + 1), dz = 50 / 3.28084; let st = tsTint(P, TS_FASTOPP) > 0 ? "ra" : "sn", E = st === "ra" ? 999 : 0, N = 0;
+  for (let k = n; k >= 0; k--) { const T = tsTint(P, k * 50);
+    if (T > 0) { E += T * dz; N = 0; if (st === "fz") st = "ra"; else if (st !== "ra") st = E >= 367 ? "ra" : E >= 156 ? "mix" : st; }
+    else if (st === "ra" || st === "fz") { N -= T * dz; st = N > 1389 + 0.66 * Math.min(E, 3000) ? "pl" : "fz"; }
+    else if (st === "mix") st = "pl";
+    ut[k] = st; }
+  return (TS._fc[i] = ut);
+}
+function tsFas(t, z) { const i = tsMi(t); if (i < 0) return null; const r = tsFasRad(i); return r ? r[Math.max(0, Math.min(r.length - 1, Math.round(z / 50)))] : null; }
+// Varmt skikt i luften (plusgrader med minusgrader under): det största, minst 300 ft tjockt och minst +0,5 °C
+function tsNasa(i) {
+  const P = tsProf(i); if (!P) return null; let bast = null;
+  for (let k = 1; k < P.z.length; k++) { if (!(P.T[k] > 0 && P.T[k - 1] <= 0) || P.z[k] > TS_FASTOPP) continue;
+    const zl = P.z[k - 1] + (P.z[k] - P.z[k - 1]) * (0 - P.T[k - 1]) / (P.T[k] - P.T[k - 1]); let j = k, tx = 0, yta = 0;
+    while (j < P.z.length && P.T[j] > 0) { tx = Math.max(tx, P.T[j]); yta += P.T[j] * (P.z[j] - P.z[j - 1]); j++; }
+    const zh = j < P.z.length ? P.z[j - 1] + (P.z[j] - P.z[j - 1]) * P.T[j - 1] / (P.T[j - 1] - P.T[j]) : P.z[P.z.length - 1];
+    if (zh - zl >= 300 && tx >= 0.5 && (!bast || yta > bast.yta)) bast = { zl, zh, tx, yta }; }
+  return bast;
+}
+const tsTid = x => { const T = TS.T; let a = T.fran, b = T.till; for (let k = 0; k < 30; k++) { const m = (a + b) / 2; if (tsX(m) < x) a = m; else b = m; } return (a + b) / 2; };
+
 function tsText(g, x, y, t, o) { o = o || {}; const e = tsEl("text", { x, y, "font-size": o.fs || 11, fill: o.f || "#111", "text-anchor": o.a || "middle", "font-weight": o.w || 600, class: "tst", "font-family": "Arial, Helvetica, sans-serif" }, t);
   if (o.halo) { e.setAttribute("stroke", "#fff"); e.setAttribute("stroke-width", o.halo); e.setAttribute("paint-order", "stroke"); e.setAttribute("stroke-linejoin", "round"); }   // 15/12 (Jakob): vit kant så texten syns mot moln och regn
   g.append(e); return e; }
@@ -207,8 +246,29 @@ function tsMolnPath(x0, x1, yb, yt, fro, n, inre = true) {
   return d;
 }
 // 15/12 (Jakob): skiktmoln med platt undersida och lite trasig ovansida (inga runda bullar när det inte är konvektivt)
+// 15/12 (Jakob): moln som tar slut inne i bilden får en trasig, skiktad kant - tungor åt sidan och lösa flak utanför.
+// xk = kantens läge, ritas från y=ya till y=yb_, dir = +1 högerkant / -1 vänsterkant, ins = hur djupt tungorna går in.
+function tsKant(xk, ya, yb_, dir, ins, r, losa) {
+  const f = v => v.toFixed(1); if (dir > 0 ? xk >= TS_X1 - 2 : xk <= TS_X0 + 2) return " L" + f(xk) + "," + f(yb_);
+  // skikt med olika tjocklek; varje skikt en rundad tunga som sticker ut olika långt (aldrig utanför xk)
+  const H = ya - yb_, hs = []; let kvar = Math.abs(H); while (kvar > 0) { const h = Math.min(kvar, 12 + r() * 16); hs.push(h); kvar -= h; }
+  // tungorna: nästan vågrät undersida ut till en spetsig, lite rundad ände, sluttande ovansida tillbaka; längden varierar mycket
+  let p = "", y0 = ya, nt = xk - dir * ins * (0.6 + r() * 0.4); p += " L" + f(nt) + "," + f(y0);
+  for (const hh of hs) { const h = Math.sign(H) * hh, ext = r(), tip = xk - dir * ins * (1 - ext) * 0.85 + dir * 5 * ext * ext, ym = y0 - h * (0.25 + r() * 0.2);
+    const nt2 = xk - dir * ins * (0.55 + r() * 0.45);
+    p += " L" + f(tip - dir * 4) + "," + f(ym + h * 0.08) + " Q" + f(tip + dir * 1.5) + "," + f(ym) + " " + f(tip - dir * 3) + "," + f(ym - h * 0.12) + " L" + f(nt2) + "," + f(y0 - h); nt = nt2;
+    if (losa && r() < 0.35) { const w_ = 10 + r() * 16, xl = xk + dir * (6 + r() * 18), yl = ym; if (xl > TS_X0 + 4 && xl < TS_X1 - 4) losa.push([dir > 0 ? xl : xl - w_, yl, w_]); }
+    y0 -= h; }
+  return p + " L" + f(xk - dir * 4) + "," + f(yb_);
+}
+const tsLosa = losa => losa.map(([xl, yl, w_]) => " M" + xl.toFixed(1) + "," + yl.toFixed(1) + " q" + (w_ / 2).toFixed(1) + ",-3.2 " + w_.toFixed(1) + ",0 q-" + (w_ / 2).toFixed(1) + ",2.4 -" + w_.toFixed(1) + ",0 Z").join("");   // tunna linsformade flak
 function tsSkiktPath(x0, x1, yb, yt, r) {
   const f = v => v.toFixed(1), h = Math.max(5, yb - yt), st = 7, amp = Math.min(5, h * 0.3);
+  if (h > 40) {   // 15/12: tjocka skikt (t.ex. TAF-moln som når modellens topp) - trasiga ändar
+    const ins = Math.min(30, (x1 - x0) * 0.12), losa = []; let d = "M" + f(x0 + 3) + "," + f(yb) + " L" + f(x1 - 3) + "," + f(yb) + tsKant(x1, yb, yt + 2, 1, ins, r, losa);
+    for (let x = x1 - st; x > x0 + 2; x -= st) { const hack = r() < 0.18 ? amp * 1.6 : 0; d += " L" + f(x + (r() - 0.5) * 3) + "," + f(yt + r() * amp + hack); }
+    const k = tsKant(x0, yb, yt + 2, -1, ins, r, losa).trim().split(" L").filter(Boolean).reverse();
+    return d + (x0 <= TS_X0 + 2 ? " L" + f(x0) + "," + f(yb) : k.map(q => " L" + q).join("") + " L" + f(x0 + 3) + "," + f(yb)) + " Z" + tsLosa(losa); }
   let d = "M" + f(x0 + 3) + "," + f(yb) + " L" + f(x1 - 3) + "," + f(yb) + " Q" + f(x1 + 1) + "," + f(yb) + " " + f(x1) + "," + f(yt + h * 0.35);
   for (let x = x1 - st; x > x0 + 2; x -= st) { const hack = r() < 0.18 ? amp * 1.6 : 0; d += " L" + f(x + (r() - 0.5) * 3) + "," + f(yt + r() * amp + hack); }
   return d + " L" + f(x0) + "," + f(yt + h * 0.35) + " Q" + f(x0 - 1) + "," + f(yb) + " " + f(x0 + 3) + "," + f(yb) + " Z";
@@ -240,10 +300,16 @@ function tsFlakPath(pts, fro) {
   const x0 = pts[0].x, x1 = pts[pts.length - 1].x, f = v => v.toFixed(1), st = 12;
   let d = "M" + f(x0 + 4) + "," + f(ip(x0, "yb"));
   for (let x = x0 + st; x < x1 - 4; x += st) d += " L" + f(x) + "," + f(ip(x, "yb") - r() * 2.5);
-  d += " Q" + f(x1 + 4) + "," + f((ip(x1, "yb") + ip(x1, "yt")) / 2) + " " + f(x1 - 4) + "," + f(ip(x1, "yt"));
+  // 15/12 (Jakob): kant inne i bilden trasig och skiktad (tungor åt sidan + lösa flak), vid bildkanten rak
+  const ins = Math.min(34, (x1 - x0) * 0.12), losa = [], kant = (xk, ya, yb_, dir) => tsKant(xk, ya, yb_, dir, ins, r, losa);
+  d += kant(x1, ip(x1, "yb"), ip(x1, "yt"), 1);
   // 15/12 (Jakob): ovansidan lite trasig (taggig) i stället för runda bullar
   for (let x = x1 - st; x > x0 + 4; x -= st) { const yt = ip(x, "yt"), hh = ip(x, "yb") - yt, hack = r() < 0.2 ? Math.min(7, hh * 0.2) : 0; d += " L" + f(x + (r() - 0.5) * 4) + "," + f(yt + r() * Math.min(4, hh * 0.15) + hack); }
-  d += " Q" + f(x0 - 6) + "," + f((ip(x0, "yb") + ip(x0, "yt")) / 2) + " " + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
+  { const ya = ip(x0, "yt"), yb_ = ip(x0, "yb"); if (x0 <= TS_X0 + 2) d += " L" + f(x0) + "," + f(yb_);
+    else { // vänsterkanten nerifrån och upp, sedan baklänges - samma tungor fast speglade
+      const k = kant(x0, yb_, ya, -1).trim().split(" L").filter(Boolean).reverse(); d += " L" + f(x0 + 4) + "," + f(ya) + k.map(q => " L" + q).join(""); } }
+  d += " L" + f(x0 + 4) + "," + f(ip(x0, "yb")) + " Z";
+  d += tsLosa(losa);   // lösa flak utanför kanten
   // några långa streck inne i flaket
   for (let k = 0; k < Math.round((x1 - x0) / 90); k++) { const xa = x0 + 10 + r() * (x1 - x0 - 60), y = (ip(xa, "yb") + ip(xa, "yt")) / 2 + (r() - 0.5) * 3; d += " M" + f(xa) + "," + f(y) + " l" + f(25 + r() * 35) + ",0"; }
   return d;
@@ -273,10 +339,11 @@ function tsCbPath(x0, x1, yb, yt) {   // CB: torn med städ (städet hålls inom
   return "M" + x0 + "," + yb + " L" + x1 + "," + yb + " Q" + (x1 + 4) + "," + (yb + yt) / 2 + " " + (m + w * 0.3) + "," + (yt + 14) + " L" + (m + sw * 0.75) + "," + (yt + 4) + " L" + (m + sw * 0.6) + "," + yt +
     " L" + (m - sw * 0.6) + "," + yt + " L" + (m - sw * 0.75) + "," + (yt + 4) + " L" + (m - w * 0.3) + "," + (yt + 14) + " Q" + (x0 - 4) + "," + (yb + yt) / 2 + " " + x0 + "," + yb + " Z";
 }
-function tsIsSym(g, x, y, gr, farg) {   // isbildning: Ψ (som i exemplen); gr 0 = spår (inom parentes), 3 = måttlig/svår (dubbel)
-  const ett = xx => { g.append(tsEl("path", { d: "M" + (xx - 7) + "," + (y - 6) + " Q" + (xx - 7) + "," + (y + 3) + " " + xx + "," + (y + 3) + " Q" + (xx + 7) + "," + (y + 3) + " " + (xx + 7) + "," + (y - 6) +
-      " M" + xx + "," + (y - 8) + " L" + xx + "," + (y + 9), fill: "none", stroke: farg, "stroke-width": 1.8, "stroke-linecap": "round" })); };
-  if (gr >= 3) { ett(x - 8); ett(x + 8); } else ett(x);
+// 15/12 (Jakob): standardsymbolen - en skål, antal lodräta streck = styrka (1 lätt, 2 måttlig, 3 svår); gr 0 = spår (inom parentes)
+function tsIsSym(g, x, y, gr, farg) {
+  const n = gr >= 4 ? 3 : gr === 3 ? 2 : 1, b = n === 3 ? 9 : 8, xs = n === 1 ? [x] : n === 2 ? [x - 2.5, x + 2.5] : [x - 4, x, x + 4];
+  g.append(tsEl("path", { d: "M" + (x - b) + "," + (y - 6) + " Q" + (x - b) + "," + (y + 3) + " " + x + "," + (y + 3) + " Q" + (x + b) + "," + (y + 3) + " " + (x + b) + "," + (y - 6) +
+      xs.map(xx => " M" + xx + "," + (y - 8) + " L" + xx + "," + (y + 9)).join(""), fill: "none", stroke: farg, "stroke-width": 1.8, "stroke-linecap": "round" }));
   if (gr === 0) { tsText(g, x - 11, y + 4, "(", { f: farg, fs: 13, w: 400 }); tsText(g, x + 11, y + 4, ")", { f: farg, fs: 13, w: 400 }); }
 }
 function tsBlixt(g, x, y, farg) { g.append(tsEl("path", { d: "M" + (x + 2) + "," + (y - 8) + " L" + (x - 3) + "," + y + " L" + (x + 1) + "," + y + " L" + (x - 2) + "," + (y + 8) + " L" + (x + 4) + "," + (y - 2) + " L" + x + "," + (y - 2) + " Z", fill: farg })); }
@@ -298,14 +365,25 @@ function tsVader(par, wx, x0, x1, ytop, farg, fro, siktTxt = null) {
     const typer = []; if (/SN|SG/.test(k)) typer.push("sn"); if (/RA/.test(k)) typer.push("ra"); if (/DZ/.test(k)) typer.push("dz"); if (/GR|GS|PL/.test(k)) typer.push("gr");
     if (!typer.length) continue;
     const fz = /FZ/.test(k), sh = /SH/.test(k), yt = Math.min(TS_Y1 - 12, ytop + 4), n = Math.round((x1 - x0) * (TS_Y1 - yt) / (typer.length === 1 && typer[0] === "sn" ? 1600 : 700) * ints);
+    const mod = TS.modell && TS.mOK;
     for (let i = 0; i < Math.max(2, Math.min(80, n)); i++) {
-      const x = x0 + 4 + r() * (x1 - x0 - 8), y = yt + 6 + r() * Math.max(4, TS_Y1 - 26 - yt - 6), ty = typer[i % typer.length];
-      const fz_ = fz ? "#c0392b" : TS_GRON;
+      const x = x0 + 4 + r() * (x1 - x0 - 8), y = yt + 6 + r() * Math.max(4, TS_Y1 - 26 - yt - 6);
+      let ty = typer[i % typer.length], fz_ = fz ? "#c0392b" : TS_GRON;
+      // 15/12 (Jakob): ovanför 300 ft avgör modellens temperatur fasen - snö ovanför 0°, regn i varma skikt, underkylt
+      // (rött) i minusskikt under ett varmt skikt. Närmast marken gäller TAF:ens väder.
+      if (mod && ty !== "gr") { const z = tsHojd(y), f = z > 300 ? tsFas(tsTid(x), z) : null;
+        if (f) { const fl = ty === "dz" ? "dz" : "ra"; ty = f === "sn" ? "sn" : f === "pl" ? "gr" : f === "mix" ? (i % 2 ? "sn" : fl) : fl; fz_ = f === "fz" ? "#c0392b" : TS_GRON; } }
       if (ty === "sn") tsStjarna(g, x, y, 4.5);
       else if (ty === "ra") g.append(tsEl("line", { x1: x + 2.5, y1: y - 5, x2: x - 2.5, y2: y + 5, stroke: fz_, "stroke-width": 1.4, "stroke-linecap": "round" }));
-      else if (ty === "dz") tsText(g, x, y + 3, ",", { f: fz_, fs: 14, w: 700 });
+      else if (ty === "dz") g.append(tsEl("path", { d: "M" + (x + 2.2) + "," + y + " a2.2,2.2 0 1 1 0,-0.01 Z M" + (x + 2) + "," + (y + 0.6) + " q0.4,3.2 -2.6,4.6", fill: fz_, stroke: fz_, "stroke-width": 1.3, "stroke-linecap": "round" }));   // 15/12 (Jakob): duggkomma, tydligare
       else g.append(tsEl("path", { d: "M" + x + "," + (y - 3) + " L" + (x + 3) + "," + (y + 2) + " L" + (x - 3) + "," + (y + 2) + " Z", fill: "#111" }));
     }
+    if (TS.modell && TS.mOK && /RA|DZ|SN/.test(k) && !par.querySelector('g[data-snoover="' + x0.toFixed(0) + '"]')) {   // 15/12: övergången till snö ovanför 0°
+      const gs = tsObj(par, "vader", "Modellen: nederbörden är snö ovanför 0°-nivån"); gs.dataset.snoover = x0.toFixed(0); const m = Math.max(3, Math.min(14, Math.round(n * 0.25)));
+      for (let j = 0; j < m; j++) { const x = x0 + 4 + r() * (x1 - x0 - 8), i_ = tsMi(tsTid(x)), z0 = tsNoll(i_); if (!isFinite(z0) || tsY(z0) > ytop) continue;
+        // 15/12 (Jakob): lite längre ner - snön smälter inte direkt under 0°; fasen ur modellen avgör hur långt (snö/blandat)
+        const z = z0 - 1300 + r() * 2000, L = tsMoln(i_) || [], f_ = tsFas(tsTid(x), z); if (!L.some(l => l.c >= 40 && l.ft0 <= z && z <= l.ft1) || (f_ !== "sn" && f_ !== "mix") || tsY(z) > ytop - 4) continue;   // bara inne i modellens moln
+        tsStjarna(gs, x, tsY(z), 4); } }
     const etk = (fz ? "FZ" : "") + (sh ? "SH" : "");
     // 15/12 (Jakob): FZ-texten större och nära marken - FZRA/FZDZ betyder underkylt vid marken
     if (fz) tsText(g, (x0 + x1) / 2, TS_Y1 - 50, (sh ? "▽ " : "") + w, { f: "#c0392b", fs: 13, w: 700, halo: 3.5 });
@@ -424,16 +502,27 @@ function tsRita() {
       for (const b of hela) g0.append(tsEl("polyline", { points: b.map(p => p.map(v => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.6, "stroke-dasharray": "6 4" }));
       const p0 = hela[0][0], z0 = nollH[0] > 3000 ? Math.round(nollH[0] / 500) * 500 : nollH[0], et = "0°/" + String(Math.round(z0 / 100)).padStart(3, "0");   // 15/12: hela 500 ft över 3000 ft
       g0.append(tsEl("rect", { x: p0[0] + 4, y: p0[1] - 17, width: 44, height: 14, fill: "#fff", stroke: "#111", "stroke-width": 0.9 })); tsText(g0, p0[0] + 26, p0[1] - 6, et, { fs: 10.5 }); }
+    // 15/12 (Jakob "kör"): plusgradsnäsan - svagt rött band mellan nedre och övre 0°, nedre gränsen streckad, högsta temperaturen utskriven
+    { const runs = [[]]; let mx = null;
+      for (let t = Math.floor(T.fran / 3600e3) * 3600e3; t <= T.till; t += 3600e3) { const i = tsMi(t), N_ = i >= 0 ? tsNasa(i) : null;
+        if (!N_) { if (runs[runs.length - 1].length) runs.push([]); continue; }
+        const x = Math.max(TS_X0, Math.min(TS_X1, tsX(t))); runs[runs.length - 1].push({ x, N: N_ }); if (!mx || N_.tx > mx.N.tx) mx = { x, N: N_ }; }
+      const hela = runs.filter(r => r.length > 1);
+      if (hela.length) { const gn = tsObj(obj, "nasa", "Varmt skikt i luften (plusgradsnäsa) i modellen, högst +" + mx.N.tx.toFixed(1).replace(".", ",") + " °C - nederbörd som smälter där kan bli underkyld i minusskiktet under"); gn.dataset.fram = "1";
+        for (const r of hela) { const d = "M" + r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zh).toFixed(1)).join(" L") + " L" + r.slice().reverse().map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" L") + " Z";
+          gn.append(tsEl("path", { d, fill: "#e53935", "fill-opacity": 0.14, stroke: "none", "pointer-events": "none" }));
+          gn.append(tsEl("polyline", { points: r.map(p => p.x.toFixed(1) + "," + tsY(p.N.zl).toFixed(1)).join(" "), fill: "none", stroke: "#111", "stroke-width": 1.2, "stroke-dasharray": "4 4", "pointer-events": "none" })); }
+        tsText(gn, mx.x + (mx.x < TS_X0 + 30 ? 22 : 0), (tsY(mx.N.zl) + tsY(mx.N.zh)) / 2 + 4, "+" + mx.N.tx.toFixed(1).replace(".", ",") + "°", { f: "#c62828", fs: 11.5, w: 700, halo: 3 }); } }
     // isbildning: var 3:e timme, största indexet
     // 15/12 (Jakob "kör"): egen beräkning (Makkonen, samma som MBR0-kartan) ur T + molnvatten när de finns, annars met.no:s index
     for (let t = Math.ceil(T.fran / 10800e3) * 10800e3 + 5400e3; t < T.till; t += 10800e3) { const i = tsMi(t); if (i < 0) continue;
       const ip = typeof isbProfil === "function" ? isbProfil(i) : null; let mx = 0, hs = [], gr = 0, txt = "";
       if (ip) { const lag = ip.niv.filter(n => n.r >= ISB_K[0]); if (!lag.length) continue; mx = ip.max; hs = lag.map(n => n.z * 3.28084);
-        gr = mx >= ISB_K[2] ? 3 : mx >= ISB_K[1] ? 2 : 0; txt = "egen beräkning, högst " + mx.toFixed(1).replace(".", ",") + " cm/h"; }
+        gr = mx >= ISB_K[3] ? 4 : mx >= ISB_K[2] ? 3 : mx >= ISB_K[1] ? 2 : 0; txt = "egen beräkning, högst " + mx.toFixed(1).replace(".", ",") + " cm/h"; }
       else { if (!M.iceHar) continue; for (let j = 0; j < NIS; j++) { if (!M.iceHar[i * NIS + j]) continue; const v = M.ice[i * NIS + j]; if (v >= IS[0]) { mx = Math.max(mx, v); hs.push(M.h5[j] * 3.28084); } }
-        if (!mx) continue; gr = mx >= IS[2] ? 3 : mx >= IS[1] ? 2 : 0; txt = "met.no:s index " + mx.toFixed(1); }
+        if (!mx) continue; gr = mx >= IS[3] ? 4 : mx >= IS[2] ? 3 : mx >= IS[1] ? 2 : 0; txt = "met.no:s index " + mx.toFixed(1); }
       const h = hs[Math.floor(hs.length / 2)];
-      const gi = tsObj(obj, "is", "Isbildning ur modellen (" + txt + ", " + (gr === 3 ? "måttlig eller svår" : gr === 2 ? "lätt" : "spår") + ")"); tsIsSym(gi, tsX(t), tsY(h), gr, "#d62728"); }
+      const gi = tsObj(obj, "is", "Isbildning ur modellen (" + txt + ", " + (gr === 4 ? "svår" : gr === 3 ? "måttlig" : gr === 2 ? "lätt" : "spår") + ")"); tsIsSym(gi, tsX(t), tsY(h), gr, "#d62728"); }
     // QNH (lägsta under perioden) med trend
     let qmin = Infinity, q0 = NaN, q1 = NaN;
     for (let t = T.fran; t <= T.till; t += 3600e3) { const i = tsMi(t); if (i < 0) continue; const q = tsQnh(i); if (!isFinite(q)) continue; if (!isFinite(q0)) q0 = q; q1 = q; qmin = Math.min(qmin, q); }
@@ -479,14 +568,15 @@ function tsRita() {
       tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la }); if (!probY) probY = [lx, y + 13]; }
     if (d.vv !== undefined) { const g = tsObj(obj, "vv", titel + ": vertikal sikt"), y = tsY(Math.max(d.vv, 60));
       g.append(tsEl("rect", { x: x0 + 1, y, width: x1 - x0 - 2, height: TS_Y1 - y, fill: "#b8c2cc", opacity: tempo ? 0.35 : 0.5, "pointer-events": "none" }));   // 15/12 (Jakob): ingen streckad kant, ytan går inte att ta tag i - dra i VV-texten
-      if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5 }); if (!probY) probY = [lx, y + 12]; }
+      if (molnText) tsText(g, (x0 + x1) / 2, y - 4, pt("VV/" + bas3(d.vv)), { f: farg, fs: 10.5, halo: 3 }); if (!probY) probY = [lx, y + 12]; }
     if (s.prob) { const g = tsObj(obj, "prob", titel + ": sannolikhet");
       g.dataset.x0 = x0; g.dataset.x1 = x1;   // 15/12 (Jakob): procenten mitt i perioden, flyttas åt sidan om den krockar (se slutet av tsRita)
       if (probY) tsText(g, (x0 + x1) / 2, probY[1], s.prob + "%", { a: "middle", fs: 12.5, f: farg, w: 700, halo: 3.5 });
       else tsText(g, x1 - 6, tsY(1600) - 8, s.prob + "%", { a: "end", fs: 12.5, f: farg, w: 700, halo: 3.5 }); }
     if (molnText && !d.moln.length && d.vv === undefined && (d.cavok || d.nsc)) { const g = tsObj(obj, "cavok", titel + ": inga moln");
       tsText(g, (x0 + x1) / 2, tsY(1600) + 4, d.cavok ? "CAVOK" : "NSC", { f: farg, fs: 11.5, w: 700 }); }
-    const tb0 = tafBas((s.fran + s.till) / 2), lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : d.vv !== undefined ? d.vv : isFinite(tb0) ? tb0 : 5000;   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
+    // 15/12 (Jakob): nederbörden faller från molnen - en grupp med bara VV (dimma) får regnet från molnbasen ovanför
+    const tb0 = tafBas((s.fran + s.till) / 2), lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : isFinite(tb0) ? Math.max(tb0, d.vv || 0) : d.vv !== undefined ? d.vv : 5000;   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
     // 15/12 (Jakob): sikten skrivs bredvid dimma-/distecknet
     const dimma = (d.wx || []).some(w => /FG|BR/.test(w)) && d.sikt !== undefined;
     if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729, null); void dimma;
@@ -534,6 +624,16 @@ function tsRita() {
       const fmt = t => t ? tsP2(new Date(t).getUTCHours()) + ":" + tsP2(new Date(t).getUTCMinutes()) : "–";
       dagar.push(a || b ? fmt(a) + "–" + fmt(b) + "Z" : (polSol(dd + 432e5, lat, lon) > 0 ? "ljust hela dygnet" : "mörkt hela dygnet")); }
     const g = tsObj(obj, "dag", "Dagsljus: solen över -6° (civil skymning), UTC"); tsText(g, TS_X0 + 4, RY.dag, "(-6°): " + [...new Set(dagar)].join("  /  "), { a: "start", fs: 10 }); }
+  // 15/12 (Jakob "kör"): modellen ser underkylt regn (varmt skikt över minusgrader vid marken) men TAF:en har nederbörd utan FZ
+  if (mOK) { const runs = [[]];
+    for (let t = Math.floor(T.fran / 3600e3) * 3600e3 + 1800e3; t < T.till; t += 3600e3) {
+      const akt = [...seg.filter(s => s.fran <= t && t < s.till).map(s => s.d), ...extra.filter(g => g.fran <= t && t < g.till).map(g => g.d)], wx = akt.flatMap(d => d.wx || []);
+      const i = tsMi(t), nas = i >= 0 ? tsNasa(i) : null, P = i >= 0 ? tsProf(i) : null;
+      const ok = nas && nas.tx >= 1 && P && P.T[0] <= 0 && tsFas(t, 50) === "fz" && wx.some(w => /RA|DZ|SN/.test(w)) && !wx.some(w => /FZ/.test(w));
+      if (ok) runs[runs.length - 1].push(tsX(t)); else if (runs[runs.length - 1].length) runs.push([]); }
+    for (const r of runs.filter(r => r.length)) { const g = tsObj(obj, "fzvarn", "Modellen: varmt skikt över minusgrader vid marken - underkylt regn möjligt, TAF:en har inget FZ");
+      tsText(g, (r[0] + r[r.length - 1]) / 2, TS_Y1 - 68, "FZRA?", { f: "#6b7280", fs: 12, w: 700, halo: 3 }); } }
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"]')]) obj.append(g);   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
   // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
   // 15/12: PROB-procenten mitt i perioden om det är fritt, annars närmaste lediga läge åt sidan (inom perioden)
