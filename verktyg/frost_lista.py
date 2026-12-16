@@ -19,8 +19,8 @@ for s in src.get("data") or []:
     sn = s.get("id")
     if sn not in aktiv or not s.get("geometry"): continue
     lo, la = s["geometry"]["coordinates"][:2]
-    if s.get("country") not in ("Norge", "Norway", "NO"): continue   # Frost har även stationer i andra länder (SMHI, DMI ...) - bara Norge
-    land = "NO"
+    land = {"Norge": "NO", "Norway": "NO", "Svalbard og Jan Mayen": "SJ"}.get(s.get("country"))
+    if not land: continue   # Frost har även stationer i andra länder (SMHI, DMI ...) - bara Norge, Svalbard och Jan Mayen
     namn = " ".join((s.get("name") or sn).split()).title().replace(" Lufthavn", " lufthavn")
     r = {"id": "N" + sn[2:], "namn": namn, "lat": round(la, 4), "lon": round(lo, 4), "land": land, "kalla": "frost"}
     if s.get("icaoCodes"): r["icao"] = s["icaoCodes"][0]

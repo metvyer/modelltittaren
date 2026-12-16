@@ -66,9 +66,9 @@ const KL_UKALLA = { ghcnh: { kort: "NOAA", ger: "moln, sikt, väder, temperatur,
   dmi: { kort: "DMI", ger: "byvind, nederbörd, vind, temperatur", tid: "5–8 min", fran: "DMI" },
   // 16/12 (Jakob "kör"): MET Norways Frost - norska stationer med byvind och nederbörd (flygplatser även sikt och lägsta molnbas)
   frost: { kort: "MET", ger: "byvind, nederbörd, vind, temperatur, tryck (flygplatser även sikt och molnbas)", tid: "3–10 min", fran: "MET Norway (Frost, CC BY 4.0)" } };
-const KL_LAND = { NO: "Norge", FI: "Finland", DK: "Danmark", EE: "Estland", LV: "Lettland", LT: "Litauen", PL: "Polen", DE: "Tyskland", GB: "Storbritannien", IS: "Island", NL: "Nederländerna", BE: "Belgien",
+const KL_LAND = { NO: "Norge", SJ: "Svalbard och Jan Mayen", FI: "Finland", DK: "Danmark", EE: "Estland", LV: "Lettland", LT: "Litauen", PL: "Polen", DE: "Tyskland", GB: "Storbritannien", IS: "Island", NL: "Nederländerna", BE: "Belgien",
   FR: "Frankrike", RU: "Ryssland", BY: "Belarus", UA: "Ukraina", IE: "Irland", FO: "Färöarna", GL: "Grönland", AT: "Österrike", CH: "Schweiz", CZ: "Tjeckien", SK: "Slovakien", HU: "Ungern", ES: "Spanien", IT: "Italien", RO: "Rumänien" };
-const KL_LANDORDN = ["NO", "FI", "DK", "EE", "LV", "LT", "PL", "DE", "IS", "FO", "GB", "IE", "NL", "BE", "RU", "BY"];   // närmast först, övriga i bokstavsordning efter
+const KL_LANDORDN = ["NO", "SJ", "FI", "DK", "EE", "LV", "LT", "PL", "DE", "IS", "FO", "GB", "IE", "NL", "BE", "RU", "BY"];   // närmast först, övriga i bokstavsordning efter
 const klArUtland = s => { const k = s && s.kalla; return k === "ghcnh" || k === "fmi" || k === "dmi" || k === "frost"; };
 const klGrupp = s => klArUtland(s) ? "utland" : (s.kalla || "smhi");
 const klKat = () => KL.kalla === "utland" ? KL.utland : KL.smhi;          // listan att välja ur (även stationer som inte hämtats än)
