@@ -146,7 +146,12 @@ async function tsModell(lat, lon) {
   const sel = $("punkt"), i = PUNKTER.findIndex(p => Math.abs(p[2] - lat) < 0.01 && Math.abs(p[3] - lon) < 0.01);
   if (i >= 0) sel.value = String(i); else { sel.value = "egen"; $("lat").value = lat.toFixed(4); $("lon").value = lon.toFixed(4); }
   if (i >= 0 && typeof sattPunkt === "function") sattPunkt();
-  tsStatus("Hämtar modelldata (MEPS medlem 0) för punkten – samma som Profil …");
+  // 16/12 (Jakob "kör 5"): för en äldre TAF används en äldre körning som inte ligger i förhämtningen - säg att det tar tid
+  const gammal = vill !== "senaste" && alla.length && vill !== alla[alla.length - 1];
+  const tsKorn = d => { const x = dtgDatum(d); return String(x.getUTCHours()).padStart(2, "0") + "Z"; };
+  TS.gammalTxt = gammal ? "äldre körning " + tsKorn(vill) + " (TAF:en började " + new Date(T_.fran).toISOString().slice(11, 13) + "Z) – finns den inte förhämtad hämtas den direkt från met.no, ca 2–5 min" : "";
+  tsStatus(gammal ? "TAF:en började " + new Date(T_.fran).toISOString().slice(11, 13) + "Z – använder körning " + tsKorn(vill) + ", som inte ligger i förhämtningen. Hämtas direkt från met.no – tar ca 2–5 min …"
+    : "Hämtar modelldata (MEPS medlem 0) för punkten – samma som Profil …");
   for (let k = 0; k < 60 && typeof upptagen !== "undefined" && upptagen; k++) await new Promise(r_ => setTimeout(r_, 1000));
   try { await hamtaAllt(); } catch (e) {}
   if (ks && vill !== "senaste") ks.value = "senaste";   // Profilen fortsätter med senaste körningen nästa gång
@@ -155,7 +160,7 @@ async function tsModell(lat, lon) {
   if (har() && T_ && typeof skewDelar === "function" && typeof hamta === "function") {
     const a0 = Math.max(0, tsMi(T_.fran)), b0 = tsMi(T_.till - 1) >= 0 ? tsMi(T_.till - 1) : M.nt - 1;
     for (let a = a0; a <= b0; a += 6) { const b = Math.min(b0, a + 5); let behov = false; for (let t = a; t <= b; t++) if (!M.tqHar[t * NIV + NIV - 1]) behov = true; if (!behov) continue;
-      tsStatus("Hämtar modellens temperatur på nivåerna (" + M.dtg + ", +" + a + "–" + b + " h) …");
+      tsStatus("Hämtar modellens temperatur på nivåerna (" + M.dtg + ", +" + a + "–" + b + " h)" + (gammal ? " – äldre körning, direkt från met.no, kan ta några minuter" : "") + " …");
       try { const bu = skewDelar(a, b); if (!bu) continue; const res = await hamta(bu.url); if (res.st === 200) { if (typeof sparaBit === "function") await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); } } catch (e) {} } }
   TS.mT = Date.now(); return har();
 }
@@ -1121,9 +1126,10 @@ async function tsKor() {
   tsRita();   // först bara TAF:en - modellen fylls på när den kommit
   if (TS.modell && isFinite(TS.plats.lat)) {
     // 15/12 (Jakob): snurra + Profilens status medan modelldatan hämtas, och rita med det som redan kommit (förhämtat/sparat)
+    TS.gammalTxt = "";
     const r0 = ruta(TS.plats.lat, TS.plats.lon), snurr = "◐◓◑◒"; let n_ = 0, klar = false, ritT = 0;
     const tick = setInterval(() => { if (klar || TS.T !== T) return; const st = ($("iStatus") || {}).textContent || "";
-      tsStatus(snurr[n_++ % 4] + " Hämtar modelldata för punkten (MEPS medlem 0) – " + (st || "letar senaste körningen …"));
+      tsStatus(snurr[n_++ % 4] + " Hämtar modelldata för punkten (MEPS medlem 0) – " + (TS.gammalTxt ? TS.gammalTxt + " · " : "") + (st || "letar senaste körningen …"));
       const har = typeof M !== "undefined" && M && M.tid && r0 && tsNara(r0) && M.ytaOK && M.ytaOK.some(Boolean);
       if (har && Date.now() - ritT > 4000) { ritT = Date.now(); TS.mOK = true; tsRita(); } }, 700);
     let ok = false; try { ok = await tsModell(TS.plats.lat, TS.plats.lon); } finally { klar = true; clearInterval(tick); }
