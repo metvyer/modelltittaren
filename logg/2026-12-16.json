@@ -1027,5 +1027,11 @@
   "period": "1622/1706",
   "utfardad": "162203Z",
   "korning": "20261216T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T22:34:31+00:00",
+  "tid": "162234Z",
+  "motivering": "Kallinge 2220Z: 21007KT, 4900 m och OVC005, alltså inom grundlägets 3000 m och OVC005, och den långsamma siktförbättringen mot 5000 m täcks av PROB40 TEMPO 5000 BR BKN010. Radarn visar nederbörden långt norrut över Götaland och inget uppströms (Kristianstad BKN013, Karlskrona ca 1200 ft) tyder på att något kriterium passeras utanför förslaget inom 1–2 timmar; ensemblen saknades i underlaget denna gång."
  }
 ]
