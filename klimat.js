@@ -65,7 +65,7 @@ const KL_UKALLA = { ghcnh: { kort: "NOAA", ger: "moln, sikt, väder, temperatur,
   fmi: { kort: "FMI", ger: "byvind, nederbörd, vind, temperatur (från ca 2003)", tid: "ca 5 min", fran: "Finlands meteorologiska institut" },
   dmi: { kort: "DMI", ger: "byvind, nederbörd, vind, temperatur", tid: "5–8 min", fran: "DMI" },
   // 16/12 (Jakob "kör"): MET Norways Frost - norska stationer med byvind och nederbörd (flygplatser även sikt och lägsta molnbas)
-  frost: { kort: "MET", ger: "byvind, nederbörd, vind, temperatur, tryck (flygplatser även sikt och molnbas)", tid: "3–10 min", fran: "MET Norway (Frost, CC BY 4.0)" } };
+  frost: { kort: "MET", ger: "byvind, nederbörd, vind, temperatur, tryck; flygplatser även molntak, molnbas och sikt ur METAR från ca 1995; synop var 6:e timme från 1957", tid: "5–15 min", fran: "MET Norway (Frost, CC BY 4.0)" } };
 const KL_LAND = { NO: "Norge", SJ: "Svalbard och Jan Mayen", FI: "Finland", DK: "Danmark", EE: "Estland", LV: "Lettland", LT: "Litauen", PL: "Polen", DE: "Tyskland", GB: "Storbritannien", IS: "Island", NL: "Nederländerna", BE: "Belgien",
   FR: "Frankrike", RU: "Ryssland", BY: "Belarus", UA: "Ukraina", IE: "Irland", FO: "Färöarna", GL: "Grönland", AT: "Österrike", CH: "Schweiz", CZ: "Tjeckien", SK: "Slovakien", HU: "Ungern", ES: "Spanien", IT: "Italien", RO: "Rumänien" };
 const KL_LANDORDN = ["NO", "SJ", "FI", "DK", "EE", "LV", "LT", "PL", "DE", "IS", "FO", "GB", "IE", "NL", "BE", "RU", "BY"];   // närmast först, övriga i bokstavsordning efter

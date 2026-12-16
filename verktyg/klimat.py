@@ -384,9 +384,8 @@ def frost_station(st):
     for x in (ts or {}).get("data") or []:
         e = x.get("elementId"); y = int((x.get("validFrom") or "2100")[:4])
         if e in FROST_EL: fran[e] = min(fran.get(e, 9999), y)
-    if not fran: print("station", st, "- inga timserier hos Frost"); return None
-    el = sorted(fran); y0 = max(1950, min(fran.values()))
-    print("  Frost %s: %s, från %d" % (sn, ", ".join(el), y0))
+    el = sorted(fran); y0 = max(1950, min(fran.values())) if fran else 9999
+    print("  Frost %s: %s, från %s" % (sn, ", ".join(el) or "inga timserier", y0))
     for ar in range(y0, ar1 + 1):
         n = 0
         for halv in ((1, 7), (7, 13)):
@@ -410,9 +409,98 @@ def frost_station(st):
                     S[p][h] = float(v); n += 1
             time.sleep(0.2)
         print("  %d: %d värden" % (ar, n))
+    for p in (900, 16, 13): S.setdefault(p, {})
+    frost_metar(sn, S); frost_synop(sn, S)
     for h in list(S[3]):
         if not S[4].get(h): del S[3][h]
     return skriv_utland(st, "frost", S, utland_katalog(st))
+
+# 16/12 (Jakob "kör 1 och 2"): METAR-serien (PT30M, flygplatser från ca 1995) och synop var 6:e timme (PT6H, 1957-2023).
+# METAR: observationen närmast hel timme (högst 30 min ifrån, som GHCNh). Ger molntak (900), lägsta molnbas (36), molnmängd
+# (16, i %), sikt (12) - de går före automatens sikt/molnbas - och fyller temperatur, vind och by där automaten saknas (före 2013).
+# Synop fyller bara timmar som fortfarande saknas: 00/06/12/18Z, och väder (13, ww-kod).
+FROST_METAR = ["air_temperature", "dew_point_temperature", "wind_from_direction", "wind_speed", "max(wind_speed_of_gust PT10M)", "ceiling_and_visibility_ok",
+               "visibility_in_air_predominant", "visibility_in_air_vertical_direction"] + ["cloud_area_fraction%d" % k for k in range(1, 5)] + ["cloud_base_height%d" % k for k in range(1, 5)]
+FROST_SYNOP = {"air_temperature": 1, "dew_point_temperature": 39, "wind_from_direction": 3, "wind_speed": 4, "wind_speed_of_gust": 21, "air_pressure_at_sea_level": 9,
+               "visibility_in_air_poorest_direction": 12, "cloud_area_fraction": 16, "cloud_base_height": 36, "weather_type": 13}
+def frost_serier(sn, tr):
+    import urllib.parse
+    t = (frost_get("https://frost.met.no/observations/availableTimeSeries/v0.jsonld?sources=%s&timeresolutions=%s" % (sn, tr)) or {}).get("data") or []
+    e = {}
+    for x in t:
+        a = (x.get("validFrom") or "9999")[:4]; b = (x.get("validTo") or "9999")[:4]; k = x.get("elementId")
+        e[k] = (min(e.get(k, ("9999", ""))[0], a), max(e.get(k, ("", "0000"))[1], b))
+    return e
+
+def frost_metar(sn, S):
+    import urllib.parse
+    e = frost_serier(sn, "PT30M"); el = [x for x in FROST_METAR if x in e]
+    if not any(x.startswith("cloud_") or x.startswith("visibility") for x in el): return
+    y0 = max(1990, int(min(e[x][0] for x in el))); y1 = min(time.gmtime().tm_year, int(max(e[x][1] for x in el)))
+    print("  Frost METAR %s: %d-%d, %d element" % (sn, y0, y1, len(el))); bas = {p: set(S[p]) for p in (1, 39, 3, 4, 21)}
+    for ar in range(y0, y1 + 1):
+        n = 0; obs = {}      # timme -> (avstånd s, {element: värde})
+        for man in range(1, 13):
+            if (ar, man) > (time.gmtime().tm_year, time.gmtime().tm_mon): break
+            a = "%d-%02d-01" % (ar, man); b = "%d-%02d-01" % ((ar, man + 1) if man < 12 else (ar + 1, 1))
+            j = frost_get("https://frost.met.no/observations/v0.jsonld?sources=%s&referencetime=%s/%s&timeresolutions=PT30M&elements=%s&fields=referenceTime,elementId,value" % (
+                sn, a, b, urllib.parse.quote(",".join(el))))
+            for x in (j or {}).get("data") or []:
+                try: t = calendar.timegm(time.strptime(x["referenceTime"][:16], "%Y-%m-%dT%H:%M"))
+                except Exception: continue
+                h = (t + 1800) // 3600; d = abs(t - h * 3600)
+                if d > 1800 or (h in obs and obs[h][0] < d): continue
+                if h not in obs or obs[h][0] > d: obs[h] = (d, {})
+                for o in x.get("observations") or []:
+                    if o.get("value") is not None: obs[h][1][o["elementId"]] = o["value"]
+            time.sleep(0.15)
+        for h, (d, v) in obs.items():
+            f = lambda k: fl(v.get(k)) if v.get(k) is not None else None
+            for k, p in (("air_temperature", 1), ("dew_point_temperature", 39), ("wind_speed", 4), ("max(wind_speed_of_gust PT10M)", 21)):
+                x = f(k)
+                if x is not None and h not in bas[p]: S[p][h] = x
+            dd = f("wind_from_direction")
+            if dd is not None and 0 < dd <= 360 and h not in bas[3]: S[3][h] = dd
+            cavok = f("ceiling_and_visibility_ok") == 1; vs = f("visibility_in_air_predominant")
+            if vs is not None and 0 <= vs <= 75000: S[12][h] = vs
+            elif cavok: S[12][h] = 10000.0
+            lag = []
+            for k in range(1, 5):
+                o = f("cloud_area_fraction%d" % k); z = f("cloud_base_height%d" % k)
+                if o is not None and z is not None and 0 < o <= 9 and 0 <= z < 20000: lag.append((min(o, 8), z))
+            vv = f("visibility_in_air_vertical_direction")
+            if vv is not None and 0 <= vv < 3000: lag.append((8, vv))
+            if lag or cavok or vs is not None:
+                if lag: S[36][h] = min(z for o, z in lag)
+                tak = [z for o, z in lag if o >= 5]; S[900][h] = min(tak) if tak else 9999.0
+                S[16][h] = max([o for o, z in lag] or [0]) * 12.5; n += 1
+        print("  METAR %d: %d timmar" % (ar, n))
+
+def frost_synop(sn, S):
+    import urllib.parse
+    e = frost_serier(sn, "PT6H"); el = [x for x in FROST_SYNOP if x in e]
+    if not el: return
+    y0 = max(1950, int(min(e[x][0] for x in el))); y1 = min(time.gmtime().tm_year, int(max(e[x][1] for x in el)))
+    print("  Frost synop %s: %d-%d, %d element" % (sn, y0, y1, len(el)))
+    for ar in range(y0, y1 + 1):
+        j = frost_get("https://frost.met.no/observations/v0.jsonld?sources=%s&referencetime=%d-01-01/%d-01-01&timeresolutions=PT6H&elements=%s&fields=referenceTime,elementId,value" % (
+            sn, ar, ar + 1, urllib.parse.quote(",".join(el)))); n = 0
+        for x in (j or {}).get("data") or []:
+            rt = x.get("referenceTime") or ""
+            if rt[14:16] != "00": continue
+            try: h = calendar.timegm(time.strptime(rt[:13], "%Y-%m-%dT%H")) // 3600
+            except Exception: continue
+            for o in x.get("observations") or []:
+                p = FROST_SYNOP.get(o.get("elementId")); v = fl(o.get("value"))
+                if p is None or v is None or h in S[p]: continue
+                if p == 9 and not (900 < v < 1090): continue
+                if p == 16:
+                    if not (0 <= v <= 9): continue
+                    v = min(v, 8) * 12.5
+                if p == 13 and not (0 <= v <= 99): continue
+                if p in (12, 36) and v < 0: continue
+                S[p][h] = v; n += 1
+        print("  synop %d: %d värden" % (ar, n)); time.sleep(0.2)
 
 RE_GHCN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}"); RE_FMI = re.compile(r"F\d{5,7}"); RE_DMI = re.compile(r"D\d{5}"); RE_FROST = re.compile(r"N\d{2,6}")
 def bygg(st):
