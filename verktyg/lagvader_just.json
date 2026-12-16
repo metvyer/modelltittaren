@@ -1,40 +1,5 @@
 {
- "2026-12-16T00Z": [],
  "2026-12-16T06Z": [],
- "2026-12-16T04Z": [
-  {
-   "fran": "2026-12-16T04Z",
-   "till": "2026-12-16T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.55,
-     20.3
-    ],
-    [
-     66.55,
-     22.4
-    ],
-    [
-     66.9,
-     22.6
-    ],
-    [
-     67.35,
-     22.0
-    ],
-    [
-     67.35,
-     20.3
-    ],
-    [
-     67.0,
-     20.1
-    ]
-   ],
-   "motivering": "Gällivare–Nattavaara–Paharova: ihållande låga moln i mörker, ESNG OVC006 sedan 02Z, Nattavaara A 390 ft, Paharova A sikt 4 km; ansluter till Tornedalens stratus (ESUP OVC003, Pajala/Ylinenjärvi 800–1000 ft). Kartan 10–40 %."
-  }
- ],
  "2026-12-16T12Z": [],
  "2026-12-16T08Z": [],
  "2026-12-16T10Z": [],
@@ -45,19 +10,31 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     66.4,
+     66.5,
      17.3
     ],
     [
-     66.4,
+     66.5,
      19.6
     ],
     [
-     65.3,
-     20.0
+     65.9,
+     19.9
     ],
     [
-     64.7,
+     65.3,
+     20.4
+    ],
+    [
+     64.8,
+     21.3
+    ],
+    [
+     64.4,
+     21.3
+    ],
+    [
+     64.3,
      19.9
     ],
     [
@@ -65,19 +42,19 @@
      18.8
     ],
     [
-     63.9,
+     63.8,
      17.0
     ],
     [
      64.3,
-     16.6
+     16.4
     ],
     [
      65.3,
      17.0
     ]
    ],
-   "motivering": "Västerbottens inland–södra Norrbotten: utbrett lågväder i mörker och svag vind 16Z – Gunnarn 200 ft, Åsele 100 ft, Arjeplog/Tjåkaape/Buresjön/Petisträsk 360–390 ft, Fredrika 590 ft, Lycksele 300 m -SN, Norsjö 3 km. Modellen underskattar (3–30 % per timme just nu) och släpper området 18–00Z till 5–25 %; läget väntas bestå."
+   "motivering": "Västerbottens inland–Skelleftebygden: lågväder i mörker och svag vind består 18Z – ESNL FZFG 200 m, ESNX OVC004, Skellefteå 300 ft, Tjåkaape/Malå-Brännan/Buresjön sikt 200–430 m, Arjeplog/Åsele 100–200 ft, Petisträsk/Norsjö/Lycksele/Junsele sikt 1–1,4 km. Modellen bara 0–20 %."
   }
  ],
  "2026-12-16T14Z": [
@@ -122,5 +99,59 @@
    "motivering": "Skåne/södra Halland: utbredda låga moln i SW-flöde och mörker från ca 15Z – ESMT BKN004, Hästveda 200 ft, Hörby 430 ft, Sturup 490 ft, Skillinge 460 ft, Ängelholm 790 ft (alla < 1200 ft). Ensemblen 70–80 % per timme 16–18Z men obsrättningen (dagergränser) sänkte kartan till ~25 %."
   }
  ],
- "2026-12-16T16Z": []
+ "2026-12-16T16Z": [],
+ "2026-12-17T00Z": [
+  {
+   "fran": "2026-12-17T00Z",
+   "till": "2026-12-17T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     66.5,
+     17.3
+    ],
+    [
+     66.5,
+     19.6
+    ],
+    [
+     65.9,
+     19.9
+    ],
+    [
+     65.3,
+     20.4
+    ],
+    [
+     64.8,
+     21.3
+    ],
+    [
+     64.4,
+     21.3
+    ],
+    [
+     64.3,
+     19.9
+    ],
+    [
+     64.0,
+     18.8
+    ],
+    [
+     63.8,
+     17.0
+    ],
+    [
+     64.3,
+     16.4
+    ],
+    [
+     65.3,
+     17.0
+    ]
+   ],
+   "motivering": "Fortsättning natt: samma lågväder (ESNL FZFG, ESNX OVC004, ett tiotal stationer < 1200 ft/5 km) i kall, nästan vindstilla luft sedan eftermiddagen; modellen underskattar (0–20 %) och väntas inte bryta upp det före 06Z."
+  }
+ ]
 }
