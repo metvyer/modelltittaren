@@ -63,17 +63,21 @@ async function klIndex() {
 // Arkivet har samma format och parameternummer som SMHI-stationerna (verktyg/klimat.py), så resten av koden är densamma.
 const KL_UKALLA = { ghcnh: { kort: "NOAA", ger: "moln, sikt, väder, temperatur, vind", tid: "2–4 min", fran: "NOAA (GHCNh)" },
   fmi: { kort: "FMI", ger: "byvind, nederbörd, vind, temperatur (från ca 2003)", tid: "ca 5 min", fran: "Finlands meteorologiska institut" },
-  dmi: { kort: "DMI", ger: "byvind, nederbörd, vind, temperatur", tid: "5–8 min", fran: "DMI" } };
+  dmi: { kort: "DMI", ger: "byvind, nederbörd, vind, temperatur", tid: "5–8 min", fran: "DMI" },
+  // 16/12 (Jakob "kör"): MET Norways Frost - norska stationer med byvind och nederbörd (flygplatser även sikt och lägsta molnbas)
+  frost: { kort: "MET", ger: "byvind, nederbörd, vind, temperatur, tryck (flygplatser även sikt och molnbas)", tid: "3–10 min", fran: "MET Norway (Frost, CC BY 4.0)" } };
 const KL_LAND = { NO: "Norge", FI: "Finland", DK: "Danmark", EE: "Estland", LV: "Lettland", LT: "Litauen", PL: "Polen", DE: "Tyskland", GB: "Storbritannien", IS: "Island", NL: "Nederländerna", BE: "Belgien",
   FR: "Frankrike", RU: "Ryssland", BY: "Belarus", UA: "Ukraina", IE: "Irland", FO: "Färöarna", GL: "Grönland", AT: "Österrike", CH: "Schweiz", CZ: "Tjeckien", SK: "Slovakien", HU: "Ungern", ES: "Spanien", IT: "Italien", RO: "Rumänien" };
 const KL_LANDORDN = ["NO", "FI", "DK", "EE", "LV", "LT", "PL", "DE", "IS", "FO", "GB", "IE", "NL", "BE", "RU", "BY"];   // närmast först, övriga i bokstavsordning efter
-const klArUtland = s => { const k = s && s.kalla; return k === "ghcnh" || k === "fmi" || k === "dmi"; };
+const klArUtland = s => { const k = s && s.kalla; return k === "ghcnh" || k === "fmi" || k === "dmi" || k === "frost"; };
 const klGrupp = s => klArUtland(s) ? "utland" : (s.kalla || "smhi");
 const klKat = () => KL.kalla === "utland" ? KL.utland : KL.smhi;          // listan att välja ur (även stationer som inte hämtats än)
 const klUtl = id => KL.utland.find(x => x.id === String(id)) || (KL.idx && KL.idx.stationer.find(x => x.id === String(id) && klArUtland(x))) || null;
 async function klUtlandLadda() {
   if (KL.utland.length) return;
-  try { const j = await (await fetch("klimat_utland.json?v=20261213")).json(); KL.utland = (j.stationer || []).map(x => ({ ...x, aktiv: true })); } catch (e) { klStatus("Kunde inte läsa listan över utländska stationer (" + e.message + ")."); }
+  try { const j = await (await fetch("klimat_utland.json?v=20261216")).json(); KL.utland = (j.stationer || []).map(x => ({ ...x, aktiv: true }));
+    // 16/12: en norsk NOAA-station utan flygplatskod med en Frost-station inom 5 km visas inte (samma plats, Frost har byvind och nederbörd)
+    { const fr = KL.utland.filter(x => x.kalla === "frost"); for (const x of KL.utland) if (x.kalla === "ghcnh" && x.land === "NO" && !x.icao && fr.some(f => Math.hypot((f.lon - x.lon) * 55, (f.lat - x.lat) * 111) < 5)) x.aktiv = false; } } catch (e) { klStatus("Kunde inte läsa listan över utländska stationer (" + e.message + ")."); }
 }
 const klUtlText = s => { const K = KL_UKALLA[s.kalla]; return K ? K.kort + " – " + K.ger : ""; };
 // SMHI:s titel ser ut som "Lufttemperatur - Uppsala Flygplats: Välj tidsutsnitt" - plocka ut stationsnamnet
@@ -88,7 +92,7 @@ function klStationLista() {
     for (const s of klArkiv("utland")) g1.appendChild(new Option(klNamn(s.id, s.namn) + " · från " + new Date(s.fran).getUTCFullYear(), s.id)); sel.append(g1);
     const lander = [...new Set(KL.utland.map(s => s.land || "XX"))].sort((a, b) => { const ia = KL_LANDORDN.indexOf(a), ib = KL_LANDORDN.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (KL_LAND[a] || a).localeCompare(KL_LAND[b] || b, "sv"); });
     for (const L of lander) { const g = document.createElement("optgroup"); g.label = (KL_LAND[L] || (L === "XX" ? "Övriga" : L)) + " (hämtas vid val)";
-      for (const s of KL.utland.filter(s => (s.land || "XX") === L && !klIArkiv(s.id)).sort((a, b) => (a.namn || "").localeCompare(b.namn || "", "sv"))) g.appendChild(new Option(s.namn + " · " + (KL_UKALLA[s.kalla] || {}).kort + (s.icao ? " " + s.icao : ""), s.id));
+      for (const s of KL.utland.filter(s => (s.land || "XX") === L && s.aktiv !== false && !klIArkiv(s.id)).sort((a, b) => (a.namn || "").localeCompare(b.namn || "", "sv"))) g.appendChild(new Option(s.namn + " · " + (KL_UKALLA[s.kalla] || {}).kort + (s.icao ? " " + s.icao : ""), s.id));
       if (g.children.length) sel.append(g); }
     sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; } return; }
   for (const s of klArkiv("smhi")) g1.appendChild(new Option(klNamn(s.id, s.namn) + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
@@ -112,7 +116,7 @@ function klRitaKarta() {
   if (KL.valjGrad) for (const s of KL.tryckSt) { if (!s.aktiv) continue; const p = tillKarta(s.lat, s.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 3 * px, fill: "#93c5fd", stroke: "#1d4ed8", "stroke-width": 0.6 * px })); }
   if (KL.kalla === "metar") { for (const s of klArkiv("metar")) { if (!isFinite(s.lat)) continue; const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
       g.appendChild(el("rect", { x: p.x - 5 * px, y: p.y - 5 * px, width: 10 * px, height: 10 * px, fill: "#16a34a", stroke: v ? "#7c3aed" : "#14532d", "stroke-width": (v ? 2.5 : 1) * px })); } return; }
-  const utl = KL.kalla === "utland", UF = { ghcnh: "#94a3b8", fmi: "#7dd3fc", dmi: "#fca5a5" };   // utland: grå = NOAA, ljusblå = FMI, ljusröd = DMI
+  const utl = KL.kalla === "utland", UF = { ghcnh: "#94a3b8", fmi: "#7dd3fc", dmi: "#fca5a5", frost: "#fde047" };   // utland: grå = NOAA, ljusblå = FMI, ljusröd = DMI, gul = MET Norway
   for (const s of klKat()) { if (!s.aktiv || klIArkiv(s.id)) continue; const p = tillKarta(s.lat, s.lon);
     g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 2.4 * px, fill: utl ? UF[s.kalla] || "#94a3b8" : "#94a3b8", stroke: "#475569", "stroke-width": 0.5 * px })); }
   for (const s of klArkiv(utl ? "utland" : "smhi")) { if (!isFinite(s.lat)) continue; const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
@@ -641,7 +645,8 @@ function klLasTaf(txt) {
 }
 // flygplats -> närmaste SMHI-station (helst "Flygplats" i namnet inom 15 km)
 function klStationFor(icao) {
-  if (KL.kalla === "utland") { const u = KL.utland.find(s => s.icao === icao && s.kalla === "ghcnh"); if (u) return u; }   // 13/12: utland - NOAA-stationen med samma flygplatskod
+  // TAF-kontroll: NOAA (METAR) först - den har molntak; annars Frost-stationen med samma flygplatskod (16/12)
+  if (KL.kalla === "utland") { const u = KL.utland.find(s => s.icao === icao && s.kalla === "ghcnh") || KL.utland.find(s => s.icao === icao && s.kalla === "frost"); if (u) return u; }   // 13/12: utland - NOAA-stationen med samma flygplatskod
   const f = (typeof FLYG !== "undefined" ? FLYG : []).find(x => x[0] === icao); if (!f || !klKat().length) return null;
   if (KL.kalla === "utland") { const km0 = s => Math.hypot((s.lon - f[3]) * 111.32 * Math.cos(f[2] * Math.PI / 180), (s.lat - f[2]) * 110.57);
     const n = KL.utland.filter(s => s.kalla === "ghcnh").map(s => ({ s, d: km0(s) })).sort((a, b) => a.d - b.d)[0]; return n && n.d < 25 ? n.s : null; }
