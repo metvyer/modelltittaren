@@ -414,7 +414,7 @@ async function klRakna() {
   }
   klStatus("Läser " + beh.size + " parametrar …");
   for (const p of beh) { const f = await klSerie(p); if (f) D[p] = f; }
-  const saknas = M.grad ? false : M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
+  const saknas = M.grad ? false : M.p.every(p => !D[p]); if (saknas) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "." + (M.p && M.p.includes(7) && /^[A-Z]{4}$/.test(KL.meta.id) ? " METAR anger ingen nederbördsmängd – välj en SMHI-station (SMHI i steg 1), t.ex. en nära flygplatsen." : "")); return; }
   for (const v of KL.villkor) if (!(KL.lage === "fragaplus" && v.st && v.st !== KL.st) && !KL_STOR[v.s].grad && (v.s === "bas" || v.s === "tak" ? KL_STOR[v.s].p.every(p => !D[p]) : KL_STOR[v.s].p.some(p => !D[p]))) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " saknar " + KL_STOR[v.s].n.toLowerCase() + " – ta bort det villkoret."); return; }
   const fx = (s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
   // 30/11: Fråga+ - villkor på annan station (tidsmatchat) och/eller timmar tidigare
@@ -585,6 +585,15 @@ function klIter(m, mittDag, dd, ar0, ar1, cb) {
   }
 }
 const klDygnTxt = () => +KL.dagar >= 183 ? " · hela året" : " ± " + KL.dagar + " dygn";   // 16/12
+// 16/12 (Jakob: "händer inget" med nederbörd i Extremer): statusraden står högst upp, långt från knappen. Nu blir knappen gul
+// med snurra medan det räknas, och blir det inget resultat visas orsaken (statusraden) som en ruta där resultatet skulle stått.
+async function klKorMedInfo(knappId, txt, fn) {
+  const b = $(knappId), ut = $("klResultat"); if (b.classList.contains("tsHamtar")) return; const t0 = b.textContent;
+  b.classList.add("tsHamtar"); b.textContent = "Räknar …"; ut.textContent = ""; klSnurra(txt); await klVila();
+  try { await fn(); } catch (e) { klStatus("Fel: " + e.message); }
+  finally { b.classList.remove("tsHamtar"); b.textContent = t0; $("klSnurra").hidden = true; if (/^(Räknar|Letar|Läser)/.test($("klStInfo").textContent)) klStatus("Klart.");
+    if (!ut.firstChild) { const d = document.createElement("div"); d.className = "klGammal"; d.textContent = "ⓘ Inget resultat: " + ($("klStInfo").textContent || "okänd orsak"); ut.appendChild(d); } }
+}
 const klMittDag = d => (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / KL_DAG;
 async function klLadda(stor) { const D = {}; for (const s of stor) for (const p of KL_STOR[s].p || []) if (!D[p]) { const f = await klSerie(p); if (f) D[p] = f; } return D; }
 const klV = (D, s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
@@ -745,10 +754,10 @@ async function klForloppRakna() {
   if ($("klLageExtrem")) { $("klLageExtrem").addEventListener("click", () => klLageVal("extrem"));
     const es = $("klExSt"); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad && x !== "dd") es.add(new Option(o.n + " (" + o.e + ")", x)); es.value = lasa("mt:klExSt") || "fx";
     es.addEventListener("change", () => lagra("mt:klExSt", es.value));
-    $("klExKnapp").addEventListener("click", async () => { klSnurra("Letar extremer …"); await klVila(); try { await klExtremRakna(); } catch (e) { klStatus("Fel: " + e.message); } finally { $("klSnurra").hidden = true; } }); }
+    $("klExKnapp").addEventListener("click", () => klKorMedInfo("klExKnapp", "Letar extremer …", klExtremRakna)); }
   for (const id of ["klF1s", "klF2s"]) { const s = $(id); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad) s.add(new Option(o.n + " (" + o.e + ")", x)); }
   $("klF1s").value = "vis"; $("klF1op").value = "<="; $("klF1v").value = 1000; $("klF2s").value = "vis"; $("klF2op").value = ">="; $("klF2v").value = 3000; $("klFT1").value = 6; $("klFT2").value = 9;
-  $("klForloppKnapp").addEventListener("click", async () => { klSnurra("Räknar förloppet …"); await klVila(); try { await klForloppRakna(); } catch (e) { klStatus("Fel: " + e.message); } finally { $("klSnurra").hidden = true; if (/^Räknar/.test($("klStInfo").textContent)) klStatus("Klart."); } });
+  $("klForloppKnapp").addEventListener("click", () => klKorMedInfo("klForloppKnapp", "Räknar förloppet …", klForloppRakna));
   KL.plus = lasa("mt:klimPlus") === "1";
   klLageVal(lasa("mt:klimLage") || "taf");   // 14/12 (Jakob): TAF-kontroll är förvald för den som kommer första gången
 })();
@@ -771,7 +780,7 @@ async function klExtremRakna() {
   if (!KL.meta) { klStatus("Välj en station som finns i arkivet först (grön på kartan) – eller hämta den till arkivet."); return; }
   const s = $("klExSt").value, M = KL_STOR[s], N = +$("klExAnt").value || 10, perDygn = $("klExDygn").checked;
   klStatus("Läser " + M.n.toLowerCase() + " …"); const D = await klLadda([s]);
-  if ((M.p || []).every(p => !D[p])) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
+  if ((M.p || []).every(p => !D[p])) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "." + (M.p && M.p.includes(7) && /^[A-Z]{4}$/.test(KL.meta.id) ? " METAR anger ingen nederbördsmängd – välj en SMHI-station (SMHI i steg 1), t.ex. en nära flygplatsen." : "")); return; }
   const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dd = Math.min(183, +KL.dagar || 0);
   const h0 = +KL.h0, h1 = +KL.h1, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
   const dyg = new Map(), arH = new Map(), arL = new Map(), alla = []; let n = 0;
