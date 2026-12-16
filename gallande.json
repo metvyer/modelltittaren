@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-16T19:04:45+00:00",
- "tid": "161904Z",
- "motivering": "Kallinge gick 1850Z ned till 5000 m och BKN006 med SCT003 under, från 6000 m och BKN011 en halvtimme tidigare, så taket ligger nu under det förslaget tillät och PROB30-gruppen med lägre moln började först 20Z. Vägstationerna närmast visar 2,5–3,9 km, Karlskrona 3800 m med bas kring 500 ft, Utklippan 2900 m med bas 300 ft och Hanö har dimma, samtidigt som bandet med lätt regn från Skåne nu når västra Blekinge. Trenden pekar därför tydligt mot sikt under 5000 m och tak kring eller under 500 ft inom någon timme, och grundläget sänks till 4000 m och BKN005 med 2000 m och BKN003 som TEMPO hela natten. Ensemblen (MEPS 15Z) är fortsatt för pessimistisk med medianbas 200 ft och sikt under 2 km, så dimma under 800 m tas inte med.",
- "taf": "TAF AMD ESDF 161903Z 1619/1703 21008KT 4000 BR BKN005 TEMPO 1619/1703 2000 BR BKN003",
- "period": "1619/1703",
- "utfardad": "161903Z",
+ "t": "2026-12-16T20:05:21+00:00",
+ "tid": "162005Z",
+ "motivering": "Kallinge har i två METAR i rad (1920Z och 1950Z) haft OVC004 och 3500 m, senast med SCT003 under, så taket ligger stadigt under de 500 ft som grundläget angav och är inte längre något tillfälligt. Ronneby-Bredåkra mäter bas kring 300 ft, Utklippan likaså, Kalmar har OVC003 och vägstationerna närmast visar 2,7–3,5 km med enstaka ned mot 1,4 km, medan nederbörden på radar ligger kvar långt norrut och inte spelar in. Grundläget sänks därför till 3000 m och OVC004, med 1500 m och BKN003 som TEMPO resten av perioden. Ensemblen (MEPS 15Z) ligger fortsatt för lågt med medianbas kring 200 ft och sikt under 2 km, så dimma under 800 m tas inte med – det är också största osäkerheten, då Hanö har dimma.",
+ "taf": "TAF AMD ESDF 162004Z 1620/1703 22009KT 3000 BR OVC004 TEMPO 1620/1703 1500 BR BKN003",
+ "period": "1620/1703",
+ "utfardad": "162004Z",
  "korning": "20261216T15Z"
 }
