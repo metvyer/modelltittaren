@@ -54,5 +54,11 @@
   "t": "2026-12-16T03:34:08+00:00",
   "tid": "160334Z",
   "motivering": "Senaste METAR 0320Z ger 17003KT, sikt 100 m i dimma och vertikalsikt 200 ft, vilket ryms i grundläget 0100 FG VV001 med TEMPO VV002; stationerna runt fältet ligger kvar på 100–340 m och vinden är fortsatt svag. Kristianstad har lyft till BKN008 i sydvästvinden men vid Kallinge finns ännu inget tecken på att förbättringen kommer före den BECMG som redan ligger från 09Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T04:04:22+00:00",
+  "tid": "160404Z",
+  "motivering": "Senaste METAR 0350Z: 20005KT, sikt 150 m i dimma och vertikalsikt 200 ft – inom grundläget 0100 FG VV001 med TEMPO 0200 FG VV002. Ensemblen (MEPS 00Z) håller tät dimma till minst 08Z, vinden är fortsatt svag och radarn visar bara spridda svaga ekon, så inget kriterium väntas passeras de närmaste timmarna."
  }
 ]
