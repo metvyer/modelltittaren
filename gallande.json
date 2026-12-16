@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T13:34:49+00:00",
- "tid": "161334Z",
- "motivering": "Sedan förslaget skrevs har sikten vid fältet ökat från 1000 till 6000 m och taket lyft från 100 till 500 ft (1320Z), vilket passerar både 5000 m och 500 ft och inte täcks av TEMPO-gruppen 3000 BKN002. Förbättringen är inte lokal: uppströms i sydvästflödet har Kristianstad 9999 och OVC009 sedan 1220Z, Hanö har gått från tät dimma till drygt 4000 m med bas kring 1000 ft och vägstationerna runt Kallinge visar 5–19 km. Ensemblen (MEPS 09Z) ligger kvar med mediansikt kring 300 m och tak under 200 ft och är tydligt för pessimistisk, så den vägs ned. Grundläget sätts till 5000 m och BKN005, dimgruppen stryks, och återfall efter mörkrets inbrott mot det som fortfarande ligger vid kusten (Karlskrona 2000 m och bas 200 ft, Utklippan 1100 m) täcks med TEMPO 1500 BKN002. Största osäkerheten är om stratusen sänker sig under 500 ft igen mer varaktigt under kvällen.",
- "taf": "TAF AMD ESDF 161333Z 1613/1621 23007KT 5000 BR BKN005 TEMPO 1613/1621 1500 BR BKN002",
- "period": "1613/1621",
- "utfardad": "161333Z",
- "korning": "20261216T09Z"
+ "typ": "TAF",
+ "t": "2026-12-16T14:34:47+00:00",
+ "tid": "161434Z",
+ "motivering": "Ensemblen (MEPS 12Z) ligger kvar med mediansikt på några hundra meter och tak under 200–300 ft hela kvällen, med störst dimrisk kring 20–21Z, men den har varit klart för pessimistisk hela eftermiddagen: fältet har sedan 1320Z haft 6000 m och BKN005 med 8 KT sydvästvind. Uppströms i den milda och fuktiga sydvästströmmen är det bättre än vid fältet, Kristianstad har 9999 och OVC010, Ljungbyhed OVC013 och Hanö bas kring 1000 ft, och vägstationerna runt Kallinge visar 3–8 km. Därför behålls grundläget 5000 m och BKN005, och de närmaste timmarna täcks tillfälliga lyft mot 1000 ft med en TEMPO-grupp. Efter mörkrets inbrott väntas stratusen åter sänka sig något i den nästan mättade luften (spread under 1 grad), vilket täcks med TEMPO 3000 m och BKN003 från 18Z – modellens dimma tonas ned eftersom vinden håller sig kring 8 KT och ingen dimma finns över land uppströms. Radarn visar ingen nederbörd av betydelse i närheten, bara möjligt lätt duggregn. Största osäkerheten är hur lågt taket går under sen kväll: det som ligger vid kusten (Utklippan 700 m, bas 400 ft) kan ge 200 ft och sikt under 1500 m om det drar in över fältet.",
+ "taf": "TAF ESDF 161430Z 1615/1624 22008KT 5000 BR BKN005 TEMPO 1615/1618 BKN010 TEMPO 1618/1624 3000 BR BKN003",
+ "period": "1615/1624",
+ "utfardad": "161430Z",
+ "korning": "20261216T12Z"
 }
