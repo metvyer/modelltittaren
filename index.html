@@ -2179,9 +2179,13 @@ function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste pu
   if (idx && !idx._alla) {   // 11/12: flygplatserna (idx.punkter) räknas också - klick nära ESCM ger ESCM:s data
     idx._alla = ((idx.gitter) || []).slice();
     if (idx.forra) for (const g of idx.forra.gitter) idx._alla.push([g[0], g[1], g[2], g[3], 1]);   // 13/12: förra körningens gitter (femte värdet = 1)
-    for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon]); }
+    for (const k of Object.keys(idx.punkter || {})) { const [iy, ix] = k.split(":").map(Number), ll = franRuta(ix, iy); idx._alla.push([iy, ix, ll.lat, ll.lon, 0, 1]); }   // sjätte värdet = flygplats
   }
   for (const g of (idx && idx._alla) || []) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < bd) { bd = d; bast = g; } }
+  /* 16/12 (Jakob, Malmen): en förhämtad flygplats inom ca 8 km vinner över en gitterpunkt som råkar ligga närmare - klick nära
+     flygplatsen ska ge flygplatsens punkt, inte gitterpunkten några km bredvid */
+  { let fb = null, fd = Infinity; for (const g of (idx && idx._alla) || []) if (g[5]) { const d = Math.hypot(g[0] - r.iy, g[1] - r.ix); if (d < fd) { fd = d; fb = g; } }
+    if (fb && fd <= 3.2 && fb !== bast) { bast = fb; bd = fd; } }
   return bast && GITTER_MAX > 0 && (utanGrans || bd <= GITTER_MAX) ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
 let GLANGT = null;  // 14/12: platsen som fick beskedet "ingen förhämtad punkt inom gränsen" {lat, lon}
