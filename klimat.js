@@ -594,6 +594,12 @@ async function klKorMedInfo(knappId, txt, fn) {
   finally { b.classList.remove("tsHamtar"); b.textContent = t0; $("klSnurra").hidden = true; if (/^(Räknar|Letar|Läser)/.test($("klStInfo").textContent)) klStatus("Klart.");
     if (!ut.firstChild) { const d = document.createElement("div"); d.className = "klGammal"; d.textContent = "ⓘ Inget resultat: " + ($("klStInfo").textContent || "okänd orsak"); ut.appendChild(d); } }
 }
+// 16/12: vindvalet i TAF-kontroll (sparas i mt:klTafVind)
+function klTafVindVal() { const egen = $("klTafEgenKn") && $("klTafEgenKn").getAttribute("aria-pressed") === "true";
+  return { ingen: !egen && $("klTafVind") && $("klTafVind").value === "ingen", egen, dd: klNum($("klTafEgDd") ? $("klTafEgDd").value : ""), ff: klNum($("klTafEgFf") ? $("klTafEgFf").value : ""),
+    tD: +($("klTafVtD") ? $("klTafVtD").value : 30) || 30, tF: +($("klTafVtF") ? $("klTafVtF").value : 5) || 5 }; }
+function klTafVindTxt() { const V = klTafVindVal(); if (V.ingen) return " · alla vindar (inget vindfilter)";
+  return (V.egen ? " · egen vind " + (isFinite(V.dd) ? p3(Math.round(V.dd)) + "°" : "") + (isFinite(V.ff) ? " " + Math.round(V.ff) + " kt" : "") : " · TAF:ens vind") + " ± " + V.tD + "° och ± " + V.tF + " kt"; }
 const klMittDag = d => (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / KL_DAG;
 async function klLadda(stor) { const D = {}; for (const s of stor) for (const p of KL_STOR[s].p || []) if (!D[p]) { const f = await klSerie(p); if (f) D[p] = f; } return D; }
 const klV = (D, s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
@@ -667,8 +673,10 @@ async function klTafKoll() {
     const tKl = villT ? klTKlass(pT) : null, sOk = villS && isFinite(pS);
     const tempOk = i => { if (tKl) { const t = klV(D, "T", i); if (!isFinite(t) || klTKlass(t) !== tKl) return false; }
       if (sOk) { const t = klV(D, "T", i), d_ = klV(D, "Td", i); if (!isFinite(t) || !isFinite(d_)) return false; const s_ = t - d_; if (s_ < pS - 1.5 || s_ > pS + 1.5) return false; } return true; };
-    const vindOk = i => { if (!harVind) return true; const ff = klV(D, "ff", i), d_ = klV(D, "dd", i); if (!isFinite(ff) || Math.abs(ff - e.ff) > 5) return false;
-      if (e.dd == null || e.ff < 5 || ff < 5) return true; if (!isFinite(d_)) return false; const x = Math.abs(d_ - e.dd); return Math.min(x, 360 - x) <= 30; };
+    // 16/12 (Jakob): vinden kan vara TAF:ens, egen (samma för alla grupper) eller inget filter; toleranser valbara
+    const VV = klTafVindVal(), ev = VV.egen ? { dd: VV.dd, ff: VV.ff } : { dd: e.dd, ff: e.ff }, harV = !VV.ingen && isFinite(ev.ff);
+    const vindOk = i => { if (!harV) return true; const ff = klV(D, "ff", i), d_ = klV(D, "dd", i); if (!isFinite(ff) || Math.abs(ff - ev.ff) > VV.tF) return false;
+      if (ev.dd == null || !isFinite(ev.dd) || ev.ff < 5 || ff < 5) return true; if (!isFinite(d_)) return false; const x = Math.abs(d_ - ev.dd); return Math.min(x, 360 - x) <= VV.tD; };
     // påståenden att kolla i gruppen
     const pst = [];
     const takV = g.typ === "Grundläge" || g.el.tak !== undefined ? e.tak : undefined;
@@ -684,22 +692,23 @@ async function klTafKoll() {
     klSnurra("Kontrollerar " + g.typ.toLowerCase() + " (grupp " + (rad.length + 1) + " av " + T.grupper.length + ") …"); await klVila();
     klIter(m, mitt, dd, ar0, ar1, (i, tt, dk, h) => { if (!tim.has(h)) return; if (!isFinite(klV(D, "ff", i))) return; nAlla++; if (!vindOk(i)) return; nVind++; if (!tempOk(i)) return; nTemp++;
       pst.forEach((p, k) => { const v = p.f(i); if (v === null) return; R[k].n++; R[k].dagar.add(dk); if (v) { R[k].ja++; R[k].dagarJa.add(dk); } }); });
-    const prob = /^PROB(\d0)/.exec(g.typ), vindT = harVind ? (e.dd == null ? "VRB" : String(e.dd).padStart(3, "0")) + "/" + e.ff + " kt" : "–";
+    const prob = /^PROB(\d0)/.exec(g.typ), vindT = (VV.ingen ? "<s>" : "") + (harVind ? (e.dd == null ? "VRB" : String(e.dd).padStart(3, "0")) + "/" + e.ff + " kt" : "–") + (VV.ingen ? "</s><br><span class='karttips'>inget vindfilter</span>" : VV.egen ? "<br><span class='karttips'>räknat med egen " + (isFinite(ev.dd) ? p3(Math.round(ev.dd)) : "–") + "/" + (isFinite(ev.ff) ? Math.round(ev.ff) : "–") + " kt</span>" : "");
     rad.push({ g, vindT, vindAndel: nAlla ? 100 * nVind / nAlla : NaN, nVind, nTemp, tKl, pT, pS: sOk ? pS : NaN, pK: [...pK], R, pst, prob: prob ? +prob[1] : null });
   }
   // visning
   const p0 = document.createElement("p"); p0.style.margin = "6px 0";
   p0.textContent = T.icao + " → " + klNamn(KL.st, KL.meta.namn) + (metar ? " (METAR)" : KL.kalla === "utland" ? "" : " (SMHI-station)") + " · " + (dd >= 183 ? "hela året" : datum.toISOString().slice(0, 10) + " ± " + dd + " dygn") +
-    " · vind ± 30° och ± 5 kt" + (villT ? " · temperaturläge som väntat" : "") + (villS ? " · T − Td ± 1,5 °C" : "") + (P ? " (väntat enligt: " + (P.metar ? "METAR " + new Date(P.metar.t).toISOString().slice(11, 16) + "Z för de närmaste timmarna" : "") + (P.metar && P.modNamn ? ", sedan " : "") + (P.modNamn || "") + ")" : (villT || villS) ? " (ingen prognos – TAF:en gäller inte nu eller prognosen gick inte att hämta; villkoren används inte)" : "") + " · " + (takS === "tak" ? "molntak = lägsta BKN/OVC/VV" + (metar ? "" : " (" + (KL.kalla === "utland" ? "NOAA" : "SMHI") + ": ur molnlagren; saknas lagren används lägsta molnbas när totala molnmängden är minst 5/8 – en uppskattning)") : "lägsta molnbas = alla molnmängder (även FEW/SCT) – strängare än molntak");
+    klTafVindTxt() + (villT ? " · temperaturläge som väntat" : "") + (villS ? " · T − Td ± 1,5 °C" : "") + (P ? " (väntat enligt: " + (P.metar ? "METAR " + new Date(P.metar.t).toISOString().slice(11, 16) + "Z för de närmaste timmarna" : "") + (P.metar && P.modNamn ? ", sedan " : "") + (P.modNamn || "") + ")" : (villT || villS) ? " (ingen prognos – TAF:en gäller inte nu eller prognosen gick inte att hämta; villkoren används inte)" : "") + " · " + (takS === "tak" ? "molntak = lägsta BKN/OVC/VV" + (metar ? "" : " (" + (KL.kalla === "utland" ? "NOAA" : "SMHI") + ": ur molnlagren; saknas lagren används lägsta molnbas när totala molnmängden är minst 5/8 – en uppskattning)") : "lägsta molnbas = alla molnmängder (även FEW/SCT) – strängare än molntak");
   ut.appendChild(p0);
   const tab = document.createElement("table"); tab.className = "obvstat"; tab.innerHTML = "<tr><th>Grupp</th><th>Vind</th><th>Temp · T − Td<br><span class='karttips'>prognos</span></th><th>Underlag</th><th>Påstående (när vind" + (villT || villS ? ", temperatur och fukt" : "") + " var liknande)</th></tr>";
+  const VV0 = klTafVindVal();
   const bed = (x, n) => n < 30 ? "för litet underlag" : x < 2 ? "mycket ovanligt" : x < 10 ? "ovanligt" : x < 30 ? "förekommer" : "vanligt";
   for (const r of rad) {
     const tr = document.createElement("tr"), td = h => { const c = document.createElement("td"); c.innerHTML = h; tr.appendChild(c); return c; };
     td("<b>" + tfEscK(r.g.typ) + "</b><br><span class='karttips'>" + tfEscK(r.g.tok.join(" ")) + "</span>"); td(r.vindT);
     td(isFinite(r.pT) ? klTal(r.pT, 1) + " °C" + (r.tKl ? "<br><span class='karttips'>" + KL_TKLASS[r.tKl].split(" (")[0] + "</span>" : "") + (isFinite(r.pS) ? "<br>T − Td " + klTal(r.pS, 1) : "") + "<br><span class='karttips'>" + r.pK.join("/") + "</span>" : "–");
     const sista = r.tKl || isFinite(r.pS) ? r.nTemp : r.nVind;
-    td(isFinite(r.vindAndel) ? "vind som TAF:en: " + pr(r.vindAndel) + " av timmarna (" + r.nVind + " tim)" + (r.tKl || isFinite(r.pS) ? "<br>+ temp/fukt: <b" + (sista < 30 ? " style='color:#c2410c'" : "") + ">" + r.nTemp + " tim</b>" : "") : "–");
+    td(isFinite(r.vindAndel) ? (VV0.ingen ? "alla vindar: " : VV0.egen ? "vind som den egna: " : "vind som TAF:en: ") + pr(r.vindAndel) + " av timmarna (" + r.nVind + " tim)" + (r.tKl || isFinite(r.pS) ? "<br>+ temp/fukt: <b" + (sista < 30 ? " style='color:#c2410c'" : "") + ">" + r.nTemp + " tim</b>" : "") : "–");
     td(r.pst.map((p, k) => { const q = r.R[k], x = q.n ? 100 * q.ja / q.n : NaN, xd = q.dagar.size ? 100 * q.dagarJa.size / q.dagar.size : NaN;
       const b = bed(x, q.n), farg = b === "mycket ovanligt" ? "#dc2626" : b === "ovanligt" ? "#c2410c" : "inherit";
       return tfEscK(p.n) + ": <b style='color:" + farg + "'>" + (isFinite(x) ? pr(x) : "–") + "</b> av timmarna, " + (isFinite(xd) ? pr(xd) : "–") + " av dygnen (" + q.n + " tim) – <i>" + b + "</i>" +
@@ -751,6 +760,14 @@ async function klForloppRakna() {
   $("klLageFraga").addEventListener("click", () => klLageVal(KL.plus ? "fragaplus" : "fraga")); $("klLagePlus").addEventListener("click", () => klLageVal(KL.plus ? "fraga" : "fragaplus")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));   // 13/12: Flera stationer/tider är en knapp inne i Fördelning
   const mn = $("klTafManad"); ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"].forEach((x, k) => mn.add(new Option(x, k))); mn.value = new Date().getUTCMonth();
   $("klTafKolla").addEventListener("click", () => klTafKollSnurra());
+  { const ids = ["klTafVind", "klTafVtD", "klTafVtF", "klTafEgDd", "klTafEgFf"], kn = $("klTafEgenKn");
+    let sp = {}; try { sp = JSON.parse(lasa("mt:klTafVind") || "{}"); } catch (e) {}
+    for (const id of ids) if (sp[id] != null && $(id)) $(id).value = sp[id];
+    const syn = () => { const pa = kn.getAttribute("aria-pressed") === "true"; $("klTafEgen").hidden = !pa; $("klTafVind").disabled = pa; };
+    if (kn) { kn.setAttribute("aria-pressed", String(!!sp.egen)); syn();
+      kn.addEventListener("click", () => { kn.setAttribute("aria-pressed", String(kn.getAttribute("aria-pressed") !== "true")); syn(); spara(); if (KL_TAFK.klar) klTafKnapp("gammal"); }); }
+    function spara() { const o = { egen: kn && kn.getAttribute("aria-pressed") === "true" }; for (const id of ids) if ($(id)) o[id] = $(id).value; lagra("mt:klTafVind", JSON.stringify(o)); }
+    for (const id of ids) if ($(id)) $(id).addEventListener("change", spara); }
   if ($("klLageExtrem")) { $("klLageExtrem").addEventListener("click", () => klLageVal("extrem"));
     const es = $("klExSt"); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad && x !== "dd") es.add(new Option(o.n + " (" + o.e + ")", x)); es.value = lasa("mt:klExSt") || "fx";
     es.addEventListener("change", () => lagra("mt:klExSt", es.value));
@@ -803,9 +820,11 @@ async function klExtremRakna() {
   const rub = document.createElement("p"); rub.style.margin = "6px 0"; rub.textContent = klNamn(KL.meta.id, KL.meta.namn) + " · " + M.n + " · " + datT + " · " + hT + (ar.length ? " · " + ar[0] + "–" + ar[ar.length - 1] + " (" + ar.length + " år)" : "") + " · " + n + " " + ((m.steg || 60) === 30 ? "halvtimmar" : "timmar");
   ut.appendChild(rub);
   const tab = document.createElement("table"); tab.className = "obvstat"; tab.style.width = "100%";
-  const tr0 = document.createElement("tr"); for (const t of ["", "Högsta", "", "Lägsta", ""]) { const th = document.createElement("th"); th.textContent = t; tr0.appendChild(th); } tab.appendChild(tr0);
+  // 16/12 (Jakob): lägsta byvind säger inget (byar rapporteras bara när de finns) - bara Högsta för byvind
+  const utanLag = s === "fx"; if (utanLag) { lag.length = 0; arL.clear(); }
+  const tr0 = document.createElement("tr"); for (const t of utanLag ? ["", "Högsta", ""] : ["", "Högsta", "", "Lägsta", ""]) { const th = document.createElement("th"); th.textContent = t; tr0.appendChild(th); } tab.appendChild(tr0);
   for (let k = 0; k < Math.min(N, Math.max(hog.length, lag.length)); k++) { const tr = document.createElement("tr");
-    for (const c of [String(k + 1) + ".", hog[k] ? fv(hog[k][0]) : "", hog[k] ? tid(hog[k][1]) : "", lag[k] ? fv(lag[k][0]) : "", lag[k] ? tid(lag[k][1]) : ""]) { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }
+    for (const c of [String(k + 1) + ".", hog[k] ? fv(hog[k][0]) : "", hog[k] ? tid(hog[k][1]) : ""].concat(utanLag ? [] : [lag[k] ? fv(lag[k][0]) : "", lag[k] ? tid(lag[k][1]) : ""])) { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }
     tab.appendChild(tr); }
   ut.appendChild(tab);
   // varje års rekord: staplar (högsta) och prickar (lägsta)
@@ -819,7 +838,7 @@ async function klExtremRakna() {
       if (ll) { const c = el("circle", { cx: x0 + bw / 2, cy: Y(ll[0]), r: Math.max(1.6, Math.min(3, bw / 3)), fill: "#2563eb" }); c.appendChild(el("title", {}, a + ": lägsta " + fv(ll[0]) + " " + tid(ll[1]))); sv.appendChild(c); }
       if (ar.length <= 25 || j % Math.ceil(ar.length / 12) === 0) sv.appendChild(el("text", { x: x0 + bw / 2, y: yB + 11, "font-size": 8.5, "text-anchor": "middle", fill: dim }, String(a).slice(ar.length > 25 ? 2 : 0))); });
     sv.appendChild(el("line", { x1: xL, x2: xR, y1: yB, y2: yB, stroke: fg, "stroke-width": 0.8 }));
-    sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, "Varje års högsta (orange stapel) och lägsta (blå prick) – " + M.n.toLowerCase() + " (" + M.e + ") · hovra för datum")); }
+    sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, (utanLag ? "Varje års högsta (orange stapel) – " : "Varje års högsta (orange stapel) och lägsta (blå prick) – ") + M.n.toLowerCase() + " (" + M.e + ") · hovra för datum")); }
   const not = document.createElement("p"); not.className = "karttips"; not.style.margin = "4px 0";
   not.textContent = "Mätsätten har bytts genom åren (manuellt → automat), och enstaka felvärden finns i arkiven – kontrollera ett misstänkt rekord mot timmarna runt omkring." + (s === "tak" ? " Molntak: timmar utan tak räknas inte." : "");
   $("klLista").appendChild(not); klStatus("Extremer klara.");
