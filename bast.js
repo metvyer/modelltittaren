@@ -48,7 +48,10 @@ function bmRad(text, klass) {
       s.appendChild(new Option("Ritade områden …", "")); for (const o of slutna) s.appendChild(new Option(o.L.text || "Område " + (o.i + 1), String(o.i)));
       s.addEventListener("change", () => { const L = RIT.linjer[+s.value]; if (L) { BM.omr = L.p.map(q => [q[0], q[1]]); bmSpara(); bmKor(); } }); r.appendChild(s); }
     knapp("Mot tröskel: " + (BM.trosk ? "på" : "av"), "Av: snittfel mot observationerna (sikt och molnbas som förhållande, byvind i kt). På: hur ofta medlemmen hamnar på rätt sida om vald tröskel.", () => { BM.trosk = !BM.trosk; bmSpara(); bmKor(); }, BM.trosk);
-  } else knapp("Avbryt", "Avbryt ritningen", () => { if (typeof ritAvbryt === "function") ritAvbryt(); });
+  } else {   /* 16/12 (felrapport 28): Ritas egen ruta (färg, text) döljs - bara våra knappar */
+    knapp("Ångra punkt", "Ta bort senast klickade punkt", () => { if (RIT.ritar && RIT.ritar.p.length) { RIT.ritar.p.pop(); ritRita(); } });
+    knapp("Klar", "Området är klart (samma som att klicka på första punkten)", () => { if (typeof ritKlar === "function") ritKlar(); });
+    knapp("Avbryt", "Avbryt ritningen", () => { if (typeof ritAvbryt === "function") ritAvbryt(); }); }
   knapp("ⓘ", "Hur valet görs och vilka data som används", () => { BM.info = !BM.info; bmInfo(); }, BM.info);
   knapp("✕", "Stäng Bästa medlem (tillbaka till MBR0)", () => { const v = BM.v; bmAv(); if (v && typeof favM0 === "function") favM0(v); });
   bmInfo();
@@ -68,12 +71,16 @@ function bmInfo() {
 function bmStart(v) {
   if (typeof favOvrAv === "function") favOvrAv();
   if (typeof komboVal === "function" && $("pKombo").value) komboVal("");
-  BM.pa = true; BM.v = v; bmMarkera();
+  BM.pa = true; BM.v = v; BM.res = null;
+  /* 16/12 (felrapport 27): byt parameter direkt (MBR0 under tiden) så att rätt rad markeras medan man ritar och räknar */
+  const sel = $("pParam"); if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event("change")); }
+  if (P.detalj && typeof favDetaljAv === "function") favDetaljAv();
+  $("pVisa").value = "m0"; sattParam(true); favMarkera(); ritaOmrade(); probVisa(); bmMarkera();
   if (!BM.omr) bmRita(); else bmKor();
 }
 function bmRita() {
   if (typeof ritBorja !== "function") { bmRad("Ritverktyget saknas.", "fel"); return; }
-  BM.ritar = true; ritBorja(); bmRad("Rita området: klicka punkt för punkt på kartan, klicka på första punkten igen (eller Enter) när du är klar.");
+  BM.ritar = true; bmRad(); ritBorja(); bmRad("Rita området: klicka punkt för punkt på kartan, klicka på första punkten igen (eller Enter) när du är klar.");
 }
 function bmAv() {
   if (!BM.pa) return;
@@ -91,6 +98,7 @@ function bmAv() {
     if (L && L.p.length >= 3) { BM.omr = L.p.map(q => [q[0], q[1]]); RIT.linjer.pop(); RIT.vald = -1; ritSpara(); ritRita(); ritRad(); bmSpara(); bmKor(); }
     else { if (L) { RIT.linjer.pop(); RIT.vald = -1; ritSpara(); ritRita(); ritRad(); } if (BM.omr) bmKor(); else bmRad("Området behöver minst 3 punkter – tryck Rita nytt område.", "fel"); }
   };
+  const r0 = ritRad; ritRad = function () { r0.apply(this, arguments); if (BM.ritar && $("ritRad")) $("ritRad").hidden = true; };
   ritAvbryt = function () { a0.apply(this, arguments); if (BM.ritar) { BM.ritar = false; if (BM.omr) bmKor(); else bmAv(); } };
 })();
 
