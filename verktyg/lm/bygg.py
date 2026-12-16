@@ -13,7 +13,9 @@ def rdp(P, tol):
 def sv(R, tol, stang=False):
     d = ""
     for ring in R:
-        P = [karta(x, y) for x, y in ring]; P = rdp(P, tol)
+        P = [karta(x, y) for x, y in ring]
+        if stang and len(P) > 4: h = len(P) // 2; P = rdp(P[:h+1], tol)[:-1] + rdp(P[h:], tol)   # sluten ring: förenkla i två halvor
+        else: P = rdp(P, tol)
         if len(P) < (3 if stang else 2): continue
         d += "M" + "L".join(f"{x:.2f} {y:.2f}".replace(".00", "") for x, y in P) + ("Z" if stang else "")
     return d
@@ -73,3 +75,8 @@ json.dump({"vagar": V2}, gzip.open("/tmp/lmv/lm_vagar.json.gz", "wt", encoding="
 json.dump({"vatten": A2}, gzip.open("/tmp/lmv/lm_vatten.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump({"granser": G2}, gzip.open("/tmp/lmv/lm_granser.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("ihop", len(V2), len(A2), len(G2))
+# 16/12: sjöar (ytor) ur 1M marktäcke, objekttyp Vattenyta (hav utelämnas - kusten finns redan). Ritas under vattendragen.
+S = lager("/tmp/lm/mark/mark_sverige.gpkg", "mark", None, 0.05, stang=True, filt=lambda r: r["objekttyp"] == "Vattenyta", typ=lambda r: "S")
+A2 = slaihop(S, 60000) + slaihop(A)
+json.dump({"vatten": A2}, gzip.open("/tmp/lmv/lm_vatten.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+print("sjöar", len(S), os.path.getsize("/tmp/lmv/lm_vatten.json.gz"))

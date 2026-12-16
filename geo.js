@@ -17,7 +17,7 @@ const GEO_LAGER = [
   // 16/12 (Jakob "Kör 4"): Lantmäteriets Topografi (CC0) - detaljerade svenska lager
   { id: "lmnamn", namn: "Namn ur Lantmäteriets karta (orter, sjöar, terräng)", farg: "#0f766e", lm: true },
   { id: "lmvag", namn: "Vägar och järnvägar (Lantmäteriet)", farg: "#c2410c", lm: true },
-  { id: "lmvatten", namn: "Vattendrag (Lantmäteriet)", farg: "#1d4ed8", lm: true },
+  { id: "lmvatten", namn: "Sjöar och vattendrag (Lantmäteriet)", farg: "#1d4ed8", lm: true },
   { id: "lmgr", namn: "Gränser: riks, län, kommun (Lantmäteriet)", farg: "#7c3aed", lm: true },
 ];
 const GEO_KOD = { h: "Stad/huvudort", o: "Ort", s: "Sjö", v: "Vattendrag", f: "Fjord/vik/sund", b: "Berg", i: "Ö", a: "Flygplats" };
@@ -55,7 +55,7 @@ function geoLm(f) {
 const GEO_LM_LINJE = { lmgr: ["lm_granser.json.gz", "granser"], lmvag: ["lm_vagar.json.gz", "vagar"], lmvatten: ["lm_vatten.json.gz", "vatten"] };
 const GEO_LM_STIL = { r: ["#4c1d95", 1.6, ""], l: ["#7c3aed", 1.1, "6 3"], k: ["#a78bfa", 0.7, "2 2"],   // gränser: riks, län, kommun
   E: ["#b91c1c", 1.5, ""], R: ["#c2410c", 1.1, ""], V: ["#d97706", 0.7, ""], J: ["#374151", 0.9, "4 2"],   // vägar: europaväg, riksväg, övrig väg, järnväg
-  S: ["#1d4ed8", 0.6, ""], A: ["#2563eb", 0.8, ""] };   // sjö (yta), vattendrag
+  S: ["#1d4ed8", 0.5, ""], A: ["#2563eb", 0.8, ""] };   // sjö (yta), vattendrag
 const GEO_LM_TYP = { r: "Riksgräns", l: "Länsgräns", k: "Kommungräns", E: "Europaväg", R: "Riksväg", V: "Väg", J: "Järnväg", S: "Sjö", A: "Vattendrag" };
 // sökbar form: små bokstäver, utan accenter (Göteborg = goteborg; å ä ö behålls som a a o så "gavle" hittar Gävle)
 const geoNorm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss");
@@ -79,7 +79,7 @@ async function geoRita() {
     if (!GEO.pa.includes(id)) continue;
     const gg = el("g", { class: "geo geo-" + id });
     for (const [i, f] of (D[nyck] || []).entries()) { const st = GEO_LM_STIL[f.t] || ["#555", 0.8, ""];
-      gg.appendChild(el("path", { d: f.d, "data-lm": id + ":" + i, "data-t": f.t, fill: f.t === "S" ? "rgba(37,99,235,0.10)" : "none", stroke: st[0], "stroke-width": st[1], ...(st[2] ? { "stroke-dasharray": st[2] } : {}),
+      gg.appendChild(el("path", { d: f.d, "data-lm": id + ":" + i, "data-t": f.t, fill: f.t === "S" ? "rgba(37,99,235,0.22)" : "none", "fill-rule": "evenodd", stroke: st[0], "stroke-width": st[1], ...(st[2] ? { "stroke-dasharray": st[2] } : {}),
         opacity: 0.85, "vector-effect": "non-scaling-stroke" })); }
     g.appendChild(gg);
   }
