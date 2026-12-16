@@ -177,6 +177,9 @@ body.favOvr:not(.m0) #kartTidM0.baraM0 { display: block !important; } body.favOv
 body.obs #kProb, body.obs #kSiff, body.obs #kartTid { display: none !important; }
 .frknapp { margin-left: 6px; border: 1px solid #fca5a5; background: #fff; color: #b91c1c; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
 .frknapp:hover { background: #fef2f2; }
+.bmrad { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 8px; margin: 4px 0; font-size: 13px; }
+.bmrad .bmText { flex: 1 1 320px; } .bmrad .bmText.fel { color: #b91c1c; }
+.bminfo { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 0 0 4px; font-size: 13px; } .bminfo p { margin: 4px 0; }   /* 16/12 */
 .kmknapp { border-color: #93c5fd; color: #1d4ed8; } .kmknapp:hover { background: #eff6ff; }   /* 16/12: Kommentar */
 .frDialog { max-width: 560px; width: 92vw; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
 .frDialog::backdrop { background: rgba(17,24,39,.35); } .frDialog h3 { margin: 0 0 8px; }
@@ -777,6 +780,9 @@ body.rosKarta #karta { cursor: crosshair; }
     <span class="kartpos" id="kartPos"></span>
   </div>
   <div class="delarad bsrad" id="bildRad" hidden></div>
+  <!-- 16/12 (Jakob "Kör"): Bästa medlem (bast.js) -->
+  <div class="delarad bmrad" id="bastRad" hidden></div>
+  <div class="bminfo" id="bastInfo" hidden></div>
   <div class="kartram">
   <div class="karttid baraP" id="kartTid" aria-live="polite"></div>
   <div class="karttid" id="kartTidBris" hidden></div>
@@ -4612,6 +4618,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.ser
   <p id="frSvar" class="frSvar"></p>
 </dialog>
 <script src="felrapport.js?v=20261216-1100"></script>
+<script src="bast.js?v=20261216-1230"></script>
 <!-- 16/12 (Jakob "Kör"): kort kommentar till JIn (mellanserverns /ide, tabell ideer) -->
 <dialog id="kmDialog" class="frDialog">
   <h3>Kommentar till JIn</h3>
