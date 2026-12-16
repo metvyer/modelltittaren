@@ -139,8 +139,12 @@ async function bmKor() {
   // VViS (bara sikt, halv vikt) - bara senaste
   if (v === "sikt") { const vv = await bmJson(typeof VVIS_URL !== "undefined" ? VVIS_URL : "https://modelltittaren.metvyer.workers.dev/vvis");
     if (nr !== BM.kor) return;
-    for (const x of Array.isArray(vv) ? vv : []) { if (!fin(x.lat) || !fin(x.lon) || !fin(x.s) || !x.t) continue; const T = bmTimme(x.t), t = Math.round((T - t0) / 3600e3);
-      if (Math.abs(new Date(x.t).getTime() - T) > 20 * 60e3 || T > nu || !idx.tider.includes(t)) continue;
+    /* 16/12 (felrapport 29: bara 3 stationer): VViS mäter var 10-30:e min - mätningen kopplas till närmaste timme som redan varit
+       (högst 45 min ifrån). Förut föll de flesta bort: 11:35 avrundades till 12Z (framtiden) och 11:25 låg mer än 20 min från 11Z. */
+    for (const x of Array.isArray(vv) ? vv : []) { if (!fin(x.lat) || !fin(x.lon) || !fin(x.s) || !x.t) continue;
+      const tx = new Date(x.t).getTime(); if (!isFinite(tx) || nu - tx > 90 * 60e3) continue;
+      let T = bmTimme(tx); if (T > nu) T -= 3600e3; const t = Math.round((T - t0) / 3600e3);
+      if (Math.abs(tx - T) > 45 * 60e3 || !idx.tider.includes(t)) continue;
       if (!perT.has(t)) perT.set(t, []); perT.get(t).push({ typ: "v", id: "vv" + x.id, n: x.n || "", lat: x.lat, lon: x.lon, vis: x.s, vikt: 0.5 }); } }
   const tider = [...perT.keys()].sort((a, b) => b - a).slice(0, 3).sort((a, b) => a - b);
   if (!tider.length) { bmRad("Körning " + idx.dtg.slice(9, 12) + " har inga timmar med observationer ännu – den gäller från " + idx.dtg.slice(9, 12) + " och observationerna kommer ca 40 min efter hel timme.", "fel"); return; }
