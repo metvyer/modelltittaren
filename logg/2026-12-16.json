@@ -491,5 +491,11 @@
   "t": "2026-12-16T12:04:32+00:00",
   "tid": "161204Z",
   "motivering": "Senaste METAR 1150Z: 23008KT, 1000 m i fuktdis och OVC001 – inom förslagets grundläge (1200 BR OVC001, sikt i intervallet 800–1500 m, tak 100 ft). Hanö ligger kvar i tät dimma och vägstationerna runt fältet visar 1000–4700 m, vilket ryms i TEMPO 3000 och PROB40 TEMPO 0500 FG; radarn visar ingen nederbörd över Blekinge, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T12:35:14+00:00",
+  "tid": "161235Z",
+  "motivering": "Senaste METAR 1220Z ger 23007KT, 1500 m i fuktdis och OVC002, alltså en tillfällig lättnad från 1000 m och OVC001 som ryms i förslagets TEMPO 3000 BKN002. Hanö har fortsatt tät dimma (ca 350 m) och Utklippan drygt 900 m, vilket täcks av PROB40 TEMPO 0500 FG VV001, radarn visar ingen nederbörd över Blekinge och vinden ligger under 10 knop – förslaget står sig."
  }
 ]
