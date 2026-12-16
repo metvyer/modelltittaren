@@ -38,16 +38,24 @@ function bmRad(text, klass) {
   const r = $("bastRad"); if (!r) return;
   r.hidden = !BM.pa; if (!BM.pa) return;
   r.textContent = "";
+  if (klass === "snurr") { const sp = document.createElement("span"); sp.className = "bmSnurr"; r.appendChild(sp); }
   const t = document.createElement("span"); t.className = "bmText" + (klass ? " " + klass : ""); t.textContent = text || ""; r.appendChild(t);
   const knapp = (txt, tit, fn, pressed) => { const b = document.createElement("button"); b.type = "button"; b.className = "sek liten"; b.textContent = txt; b.title = tit;
     if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed)); b.addEventListener("click", fn); r.appendChild(b); return b; };
   if (!BM.ritar) {
-    knapp("Rita nytt område", "Klicka punkt för punkt på kartan, klicka på första punkten igen (eller Enter) när du är klar", bmRita);
+    knapp(BM.omr ? "Rita nytt område" : "Rita område", "Klicka punkt för punkt på kartan, klicka på första punkten igen (eller Enter) när du är klar", bmRita);
+    if (BM.omr) knapp("Kartan som syns", "Släpp det ritade området och räkna på det som syns i kartan (zooma först)", () => { BM.omr = null; bmSpara(); bmKor(); });
     const slutna = typeof RIT !== "undefined" ? RIT.linjer.map((L, i) => ({ L, i })).filter(o => o.L.sluten && o.L.p.length >= 3) : [];
     if (slutna.length) { const s = document.createElement("select"); s.className = "liten"; s.title = "Använd ett område du ritat med ✏ Rita";
       s.appendChild(new Option("Ritade områden …", "")); for (const o of slutna) s.appendChild(new Option(o.L.text || "Område " + (o.i + 1), String(o.i)));
       s.addEventListener("change", () => { const L = RIT.linjer[+s.value]; if (L) { BM.omr = L.p.map(q => [q[0], q[1]]); bmSpara(); bmKor(); } }); r.appendChild(s); }
     knapp("Mot tröskel: " + (BM.trosk ? "på" : "av"), "Av: snittfel mot observationerna (sikt och molnbas som förhållande, byvind i kt). På: hur ofta medlemmen hamnar på rätt sida om vald tröskel.", () => { BM.trosk = !BM.trosk; bmSpara(); bmKor(); }, BM.trosk);
+    if (BM.trosk && BM.v) {   /* 16/12 (Jakob): rutan för tröskeln bredvid - samma tröskel som Ensemble-raden */
+      const pa = PPARAM[BM.v], i = document.createElement("input"); i.className = "koord"; i.inputMode = "decimal"; i.style.width = "5em";
+      i.value = favEnsTrosk(BM.v).toLocaleString("sv-SE"); i.title = "Tröskel för " + BM_NAMN[BM.v] + " (" + pa.enhet + ") – skriv ett värde och tryck Enter";
+      const gor = () => { const g = parseFloat(i.value.replace(/\s/g, "").replace(",", ".")); if (!isFinite(g) || (pa.villkor === "<" && g <= 0) || g === favEnsTrosk(BM.v)) return; lagra("mt:favEns:" + BM.v, String(g)); bmKor(); };
+      i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); gor(); } }); i.addEventListener("change", gor);
+      const e = document.createElement("span"); e.className = "enhet"; e.textContent = pa.villkor + " … " + pa.enhet; r.append(i, e); }
   } else {   /* 16/12 (felrapport 28): Ritas egen ruta (färg, text) döljs - bara våra knappar */
     knapp("Ångra punkt", "Ta bort senast klickade punkt", () => { if (RIT.ritar && RIT.ritar.p.length) { RIT.ritar.p.pop(); ritRita(); } });
     knapp("Klar", "Området är klart (samma som att klicka på första punkten)", () => { if (typeof ritKlar === "function") ritKlar(); });
@@ -76,7 +84,7 @@ function bmStart(v) {
   const sel = $("pParam"); if (sel.value !== v) { sel.value = v; sel.dispatchEvent(new Event("change")); }
   if (P.detalj && typeof favDetaljAv === "function") favDetaljAv();
   $("pVisa").value = "m0"; sattParam(true); favMarkera(); ritaOmrade(); probVisa(); bmMarkera();
-  if (!BM.omr) bmRita(); else bmKor();
+  bmKor();   /* 16/12 (Jakob): utan ritat område räknas det som syns i kartan direkt - ritat område ligger kvar och används */
 }
 function bmRita() {
   if (typeof ritBorja !== "function") { bmRad("Ritverktyget saknas.", "fel"); return; }
@@ -96,10 +104,10 @@ function bmAv() {
     if (!BM.ritar) return; BM.ritar = false;
     const L = RIT.linjer.length > n ? RIT.linjer[RIT.linjer.length - 1] : null;
     if (L && L.p.length >= 3) { BM.omr = L.p.map(q => [q[0], q[1]]); RIT.linjer.pop(); RIT.vald = -1; ritSpara(); ritRita(); ritRad(); bmSpara(); bmKor(); }
-    else { if (L) { RIT.linjer.pop(); RIT.vald = -1; ritSpara(); ritRita(); ritRad(); } if (BM.omr) bmKor(); else bmRad("Området behöver minst 3 punkter – tryck Rita nytt område.", "fel"); }
+    else { if (L) { RIT.linjer.pop(); RIT.vald = -1; ritSpara(); ritRita(); ritRad(); } bmKor(); }
   };
   const r0 = ritRad; ritRad = function () { r0.apply(this, arguments); if (BM.ritar && $("ritRad")) $("ritRad").hidden = true; };
-  ritAvbryt = function () { a0.apply(this, arguments); if (BM.ritar) { BM.ritar = false; if (BM.omr) bmKor(); else bmAv(); } };
+  ritAvbryt = function () { a0.apply(this, arguments); if (BM.ritar) { BM.ritar = false; bmKor(); } };
 })();
 
 // ---------- hjälp ----------
@@ -109,6 +117,7 @@ function bmInne(lat, lon, P_) {   // punkt i polygon (lat/lon räcker för små 
     if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inne = !inne; }
   return inne;
 }
+function bmISyn(lat, lon) { const k = tillKarta(lat, lon); return k.x >= BM.syn.x && k.x <= BM.syn.x + BM.syn.w && k.y >= BM.syn.y && k.y <= BM.syn.y + BM.syn.h; }
 const bmTimme = t => Math.round(new Date(t).getTime() / 3600e3) * 3600e3;
 async function bmJson(u) { try { const r = await fetch(u); return r.ok ? await r.json() : null; } catch (e) { return null; } }
 function bmFel(v, o, m, troskel) {
@@ -122,7 +131,8 @@ const bmVisaFel = (v, s, troskel) => troskel !== null ? Math.round((1 - s) * 100
 // ---------- räkningen ----------
 async function bmKor() {
   if (!BM.pa) return; const nr = ++BM.kor, v = BM.v, pa = PPARAM[v], KV = pa.kalla || v;
-  bmRad("Bästa medlem – " + BM_NAMN[v] + ": räknar …"); bmRitaOmr(null);
+  BM.syn = { x: vb.x, y: vb.y, w: vb.w, h: vb.h };   // utan ritat område: kartan som syns när man trycker
+  bmRad("Bästa medlem – " + BM_NAMN[v] + " räknas ut (" + (BM.omr ? "ritat område" : "kartan som syns") + ") – hämtar observationer och jämför 30 medlemmar, tar ca 5–20 s …", "snurr"); bmRitaOmr(null);
   const idx = await svIndex();
   if (nr !== BM.kor) return;
   if (!idx || !svHarV(idx, v)) { bmRad("Den förhämtade ensemblen svarar inte just nu – försök igen om en stund.", "fel"); return; }
@@ -140,11 +150,11 @@ async function bmKor() {
   if (v === "sikt") { const vv = await bmJson(typeof VVIS_URL !== "undefined" ? VVIS_URL : "https://modelltittaren.metvyer.workers.dev/vvis");
     if (nr !== BM.kor) return;
     /* 16/12 (felrapport 29: bara 3 stationer): VViS mäter var 10-30:e min - mätningen kopplas till närmaste timme som redan varit
-       (högst 45 min ifrån). Förut föll de flesta bort: 11:35 avrundades till 12Z (framtiden) och 11:25 låg mer än 20 min från 11Z. */
+       (högst 60 min ifrån - stationerna rapporterar ofta :35 och :50). Förut föll de flesta bort: 11:35 avrundades till 12Z (framtiden) och 11:25 låg mer än 20 min från 11Z. */
     for (const x of Array.isArray(vv) ? vv : []) { if (!fin(x.lat) || !fin(x.lon) || !fin(x.s) || !x.t) continue;
       const tx = new Date(x.t).getTime(); if (!isFinite(tx) || nu - tx > 90 * 60e3) continue;
       let T = bmTimme(tx); if (T > nu) T -= 3600e3; const t = Math.round((T - t0) / 3600e3);
-      if (Math.abs(tx - T) > 45 * 60e3 || !idx.tider.includes(t)) continue;
+      if (Math.abs(tx - T) > 60 * 60e3 || !idx.tider.includes(t)) continue;
       if (!perT.has(t)) perT.set(t, []); perT.get(t).push({ typ: "v", id: "vv" + x.id, n: x.n || "", lat: x.lat, lon: x.lon, vis: x.s, vikt: 0.5 }); } }
   const tider = [...perT.keys()].sort((a, b) => b - a).slice(0, 3).sort((a, b) => a - b);
   if (!tider.length) { bmRad("Körning " + idx.dtg.slice(9, 12) + " har inga timmar med observationer ännu – den gäller från " + idx.dtg.slice(9, 12) + " och observationerna kommer ca 40 min efter hel timme.", "fel"); return; }
@@ -156,7 +166,7 @@ async function bmKor() {
     if (!d || d.length < ENS_MEDL * n) continue;
     const varde = k => k === ms ? NaN : T ? T[k] : k * pa.steg;
     for (const s of perT.get(t)) {
-      if (BM.omr && !bmInne(s.lat, s.lon, BM.omr)) continue;
+      if (BM.omr ? !bmInne(s.lat, s.lon, BM.omr) : !bmISyn(s.lat, s.lon)) continue;
       let o = v === "sikt" ? s.vis : v === "bas" ? (s.bas === Infinity ? 5000 : s.bas) : s.fx;
       if (!fin(o) || (v !== "by" && o <= 0)) continue;
       const f = rutaF(s.lat, s.lon), gx = Math.round((f.fx - idx.x0) / S), gy = Math.round((f.fy - idx.y0) / S);
@@ -172,7 +182,7 @@ async function bmKor() {
   if (nr !== BM.kor) return;
   const stn = new Set(punkter.map(q => q.s.typ + q.s.id)).size, stnV = new Set(punkter.filter(q => q.s.typ === "v").map(q => q.s.id)).size;
   const rank = poang.map((p, m) => ({ m, s: p.w ? p.s / p.w : Infinity, w: p.w })).filter(x => x.w > 0 && fin(x.s)).sort((a, b) => a.s - b.s);
-  if (!rank.length || !stn) { bmRad("Inga observationer av " + BM_NAMN[v] + " i området de senaste timmarna – rita ett större område eller välj en annan parameter.", "fel"); bmRitaOmr(null); return; }
+  if (!rank.length || !stn) { bmRad("Inga observationer av " + BM_NAMN[v] + " i " + (BM.omr ? "området" : "kartan som syns") + " de senaste timmarna – rita ett större område, zooma ut eller välj en annan parameter.", "fel"); bmRitaOmr(null); return; }
   const b = rank[0], tv = rank[1], alla = rank.reduce((a, x) => a + x.s, 0) / rank.length;
   BM.res = { v, m: b.m, punkter, troskel, tider, dtg: idx.dtg };
   // visa medlemmen
@@ -183,7 +193,7 @@ async function bmKor() {
   const tydlig = tv ? (troskel !== null ? tv.s - b.s >= 0.05 : v === "by" ? tv.s - b.s >= 0.5 : tv.s - b.s >= 0.03) : true;
   bmRad("Bästa medlem – " + BM_NAMN[v] + ": medlem " + b.m + (b.m >= ENS_NYA ? " (förra körningens " + (b.m - ENS_NYA) + ")" : "") + " · " + (troskel !== null ? "" : "snittfel ") + bmVisaFel(v, b.s, troskel) +
     (tv ? " (tvåan m" + tv.m + " " + bmVisaFel(v, tv.s, troskel) + ", alla " + bmVisaFel(v, alla, troskel) + ")" : "") + (tydlig ? "" : " – ingen medlem sticker ut") +
-    " · " + stn + " stationer" + (stnV ? " (varav " + stnV + " VViS)" : "") + ", " + (tider.length === 1 ? hh(tider[0]) + "Z" : hh(tider[0]) + "–" + hh(tider[tider.length - 1]) + "Z") + (troskel !== null ? " · tröskel " + troskel.toLocaleString("sv-SE") + " " + pa.enhet : ""));
+    " · " + (BM.omr ? "ritat område" : "kartan som syns") + ", " + stn + " stationer" + (stnV ? " (varav " + stnV + " VViS)" : "") + ", " + (tider.length === 1 ? hh(tider[0]) + "Z" : hh(tider[0]) + "–" + hh(tider[tider.length - 1]) + "Z") + (troskel !== null ? " · tröskel " + troskel.toLocaleString("sv-SE") + " " + pa.enhet : ""));
   bmRitaOmr(BM.res);
 }
 

@@ -178,7 +178,7 @@ body.obs #kProb, body.obs #kSiff, body.obs #kartTid { display: none !important; 
 .frknapp { margin-left: 6px; border: 1px solid #fca5a5; background: #fff; color: #b91c1c; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
 .frknapp:hover { background: #fef2f2; }
 .bmrad { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 5px 8px; margin: 4px 0; font-size: 13px; }
-.bmrad .bmText { flex: 1 1 320px; } .bmrad .bmText.fel { color: #b91c1c; }
+.bmrad .bmText { flex: 1 1 320px; } .bmSnurr { width: 14px; height: 14px; border: 2px solid #93c5fd; border-top-color: #1d4ed8; border-radius: 50%; animation: bmSnurr .8s linear infinite; flex: none; } @keyframes bmSnurr { to { transform: rotate(360deg); } } .bmrad .bmText.fel { color: #b91c1c; }
 .bminfo { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 0 0 4px; font-size: 13px; } .bminfo p { margin: 4px 0; }   /* 16/12 */
 .kmknapp { border-color: #93c5fd; color: #1d4ed8; } .kmknapp:hover { background: #eff6ff; }   /* 16/12: Kommentar */
 .frDialog { max-width: 560px; width: 92vw; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
@@ -4618,7 +4618,7 @@ if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.ser
   <p id="frSvar" class="frSvar"></p>
 </dialog>
 <script src="felrapport.js?v=20261216-1100"></script>
-<script src="bast.js?v=20261216-1310"></script>
+<script src="bast.js?v=20261216-1305"></script>
 <!-- 16/12 (Jakob "Kör"): kort kommentar till JIn (mellanserverns /ide, tabell ideer) -->
 <dialog id="kmDialog" class="frDialog">
   <h3>Kommentar till JIn</h3>
