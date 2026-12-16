@@ -320,5 +320,15 @@
   "period": "1611/1618",
   "utfardad": "161103Z",
   "korning": "20261216T06Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-16T11:40:39+00:00",
+  "tid": "161140Z",
+  "motivering": "Ensemblen (MEPS 09Z) har tak under 500 ft med nära 100 % sannolikhet fram till kvällen och medianbas kring 100 ft, men ger också 35–55 % för sikt under 800 m hela perioden, med bara långsam förbättring i den övre delen av spridningen. Mot METAR har modellen legat rätt på taket men för lågt på sikten under förmiddagen; nu har dock sikten sjunkit stegvis från 3000 till 1000 m och taket från 200 till 100 ft (1120Z), så skillnaden har krympt. Uppströms i sydvästflödet ligger Hanö i tät dimma (ca 200 m) och Utklippan har 1400 m, medan vägstationerna runt fältet visar 1300–4700 m och radarn ingen nederbörd av betydelse över Blekinge. Grundläget sätts därför till 1200 m och OVC001, med tillfälliga lättnader till 3000 m och tak 200–400 ft som under förmiddagen. Risken för att havsdimman driver in över fältet tas med som PROB40 TEMPO 0500 m FG; med 9–10 knops vind väntas den inte bli lika tät som i natt. Vinden ligger kvar kring sydväst under 10 knop och ger ingen ändringsgrupp. Största osäkerheten är om dimman från Hanöbukten når in till Kallinge efter mörkrets inbrott eller om sikten håller sig kring 1000–3000 m.",
+  "taf": "TAF ESDF 161130Z 1612/1621 23009KT 1200 BR OVC001 TEMPO 1612/1621 3000 BKN002 PROB40 TEMPO 1612/1621 0500 FG VV001",
+  "period": "1612/1621",
+  "utfardad": "161130Z",
+  "korning": "20261216T09Z"
  }
 ]

@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T11:04:30+00:00",
- "tid": "161104Z",
- "motivering": "METAR 1050Z har sikten nere på 1500 m vid OVC002, vilket ligger under grundlägets 3000 m och inte täcks av TEMPO-gruppen. Sikten har pendlat mellan 1500 och 3000 m hela förmiddagen och vägstationerna närmast fältet visar nu 2200–3400 m (Norr Rödeby under 1000 m), så grundläget sänks till 2000 m med tillfälligt 4000 m och tak 300 ft. Taket ligger kvar på 200 ft i det fuktiga sydvästflödet och radarn visar ingen nederbörd av betydelse. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk med tät dimma men ger långsam förbättring under eftermiddagen; största osäkerheten är om sikten tillfälligt går under 1500 m igen efter mörkrets inbrott.",
- "taf": "TAF AMD ESDF 161103Z 1611/1618 23010KT 2000 BR OVC002 TEMPO 1611/1618 4000 BKN003",
- "period": "1611/1618",
- "utfardad": "161103Z",
- "korning": "20261216T06Z"
+ "typ": "TAF",
+ "t": "2026-12-16T11:40:39+00:00",
+ "tid": "161140Z",
+ "motivering": "Ensemblen (MEPS 09Z) har tak under 500 ft med nära 100 % sannolikhet fram till kvällen och medianbas kring 100 ft, men ger också 35–55 % för sikt under 800 m hela perioden, med bara långsam förbättring i den övre delen av spridningen. Mot METAR har modellen legat rätt på taket men för lågt på sikten under förmiddagen; nu har dock sikten sjunkit stegvis från 3000 till 1000 m och taket från 200 till 100 ft (1120Z), så skillnaden har krympt. Uppströms i sydvästflödet ligger Hanö i tät dimma (ca 200 m) och Utklippan har 1400 m, medan vägstationerna runt fältet visar 1300–4700 m och radarn ingen nederbörd av betydelse över Blekinge. Grundläget sätts därför till 1200 m och OVC001, med tillfälliga lättnader till 3000 m och tak 200–400 ft som under förmiddagen. Risken för att havsdimman driver in över fältet tas med som PROB40 TEMPO 0500 m FG; med 9–10 knops vind väntas den inte bli lika tät som i natt. Vinden ligger kvar kring sydväst under 10 knop och ger ingen ändringsgrupp. Största osäkerheten är om dimman från Hanöbukten når in till Kallinge efter mörkrets inbrott eller om sikten håller sig kring 1000–3000 m.",
+ "taf": "TAF ESDF 161130Z 1612/1621 23009KT 1200 BR OVC001 TEMPO 1612/1621 3000 BKN002 PROB40 TEMPO 1612/1621 0500 FG VV001",
+ "period": "1612/1621",
+ "utfardad": "161130Z",
+ "korning": "20261216T09Z"
 }
