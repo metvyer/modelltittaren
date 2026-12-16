@@ -1,46 +1,4 @@
 {
- "2026-12-15T10Z": [
-  {
-   "fran": "2026-12-15T10Z",
-   "till": "2026-12-15T12Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     63.8,
-     22.3
-    ],
-    [
-     63.8,
-     24.2
-    ],
-    [
-     62.8,
-     26.4
-    ],
-    [
-     61.8,
-     26.4
-    ],
-    [
-     60.85,
-     25.3
-    ],
-    [
-     60.85,
-     22.0
-    ],
-    [
-     61.3,
-     21.9
-    ],
-    [
-     62.6,
-     22.2
-    ]
-   ],
-   "motivering": "Tampere–Halli–Seinäjoki–Jyväskylä: stratusen har lättat, inget under dagergränsen 400 ft/2000 m – 09:50Z EFTP 9999 FEW005, EFHA 9999 BKN005, EFJY OVC004 (stigande), EFTU BKN021; FMI-sikt 13–51 km i Tampere, Halli, Seinäjoki, Kauhava, Ähtäri, Alajärvi; ensemblen 0–27 % före 12Z (snön når först 12–13Z, ligger i nästa period). Vasakusten (EFVA 1600 m -SN) utanför. Tidigare tillägg Tampere–Halli, Sydsvenska höglandet (har modellen nu själv) och borttagning i Jämtland (modellen har det inte längre) är strukna"
-  }
- ],
  "2026-12-15T16Z": [
   {
    "fran": "2026-12-15T16Z",
