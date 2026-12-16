@@ -56,6 +56,9 @@ async function pfUppdatera() {
       const kl = vardeKlass(v, w); if (kl < 0) continue; const c = fr[kl], i = ((NY - 1 - y) * NX + x) * 4;
       px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
     }
+    /* 16/12 (Jakob, felrapport 25/26: regn över molnbas/sikt i Favoriter): hämtningen ovan kan ta flera sekunder - har man
+       hunnit lämna Profil/TAF under tiden ska fältet inte ritas in i en annan flik */
+    if (!(typeof lage !== "undefined" && (lage === "th" || lage === "taf") && PF.v === v)) { g.textContent = ""; tx.hidden = true; f.textContent = ""; PF.nyckel = ""; return; }
     cx.putImageData(img, 0, 0); g.textContent = "";
     g.appendChild(el("image", { href: skarpaRutor(cv), x: idx.x0 - S / 2, y: KY - 1 - idx.y1 - S / 2, width: NX * S, height: NY * S, preserveAspectRatio: "none", style: "image-rendering:pixelated;image-rendering:crisp-edges", opacity: 0.85 }));
     const tid = new Date(t0 + t * 3600e3), hh = String(tid.getUTCHours()).padStart(2, "0") + "Z", dag = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][tid.getUTCDay()];

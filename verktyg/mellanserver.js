@@ -500,6 +500,16 @@ async function felbilderTillR2(env) {
       await env.R2.put("felrapport/" + r.id + (m[1] === "png" ? ".png" : ".jpg"), bin, { httpMetadata: { contentType: "image/" + m[1] } }); }
     await env.DB.prepare("INSERT OR IGNORE INTO felbild_r2 (id) VALUES (?)").bind(r.id).run();
   }
+  // 16/12: skärmdumparna (felskarm) -> felrapport/<id>_skarm.jpg
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS felskarm (id INTEGER PRIMARY KEY, bild TEXT)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS felskarm_r2 (id INTEGER PRIMARY KEY)").run();
+  const sk = (await env.DB.prepare("SELECT b.id, b.bild FROM felskarm b WHERE b.id NOT IN (SELECT id FROM felskarm_r2) ORDER BY b.id LIMIT 10").all()).results || [];
+  for (const r of sk) {
+    const m = /^data:image\/(jpeg|png);base64,(.+)$/.exec(r.bild || ""); if (m) {
+      const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+      await env.R2.put("felrapport/" + r.id + "_skarm" + (m[1] === "png" ? ".png" : ".jpg"), bin, { httpMetadata: { contentType: "image/" + m[1] } }); }
+    await env.DB.prepare("INSERT OR IGNORE INTO felskarm_r2 (id) VALUES (?)").bind(r.id).run();
+  }
   return rader.length;
 }
 
@@ -780,7 +790,7 @@ export default {
       await DB.prepare("CREATE TABLE IF NOT EXISTS felbilder (id INTEGER PRIMARY KEY, bild TEXT)").run();
       if (req.method === "POST") {
         if (!ok) return json({ fel: "fel ursprung" }, 403);
-        const raa = await req.text(); if (raa.length > 2200000) return json({ fel: "för stor (högst ca 1,5 MB bild)" }, 413);
+        const raa = await req.text(); if (raa.length > 4400000) return json({ fel: "för stor (högst ca 1,5 MB per bild)" }, 413);   // 16/12: kartbild + skärmdump
         let b; try { b = JSON.parse(raa); } catch (e) { return json({ fel: "trasig" }, 400); }
         const ren = (t, n) => String(t || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").trim().slice(0, n);
         const js = (o, n) => { try { return JSON.stringify(o === undefined ? null : o).slice(0, n); } catch (e) { return "null"; } };
@@ -792,10 +802,12 @@ export default {
         const alla = await DB.prepare("SELECT COUNT(*) n FROM felrapporter WHERE tid > ?").bind(nu - 86400e3).first();
         if ((egen && egen.n >= 6) || (alla && alla.n >= 60)) return json({ fel: "för många rapporter just nu – försök senare" }, 429);
         const bild = typeof b.bild === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(b.bild) && b.bild.length < 2000000 ? b.bild : "";
+        const skarmbild = typeof b.skarmbild === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(b.skarmbild) && b.skarmbild.length < 2000000 ? b.skarmbild : "";   // 16/12 (Jakob): riktig skärmdump
         const r = await DB.prepare("INSERT INTO felrapporter (tid, namn, text, flik, lage, klick, fel, status, ver, ua, skarm, harbild, iph) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-          .bind(nu, namn, text, flik, js(b.lage, 30000), js(b.klick, 20000), js(b.fel, 20000), js(b.status, 10000), ren(b.ver, 200), ren(b.ua, 300), ren(b.skarm, 60), bild ? 1 : 0, iph).run();
+          .bind(nu, namn, text, flik, js(b.lage, 30000), js(b.klick, 20000), js(b.fel, 20000), js(b.status, 10000), ren(b.ver, 200), ren(b.ua, 300), ren(b.skarm, 60), (bild ? 1 : 0) + (skarmbild ? 2 : 0), iph).run();   // harbild: 1 kartbild, 2 skärmdump, 3 båda
         const id = r && r.meta && r.meta.last_row_id;
         if (bild && id) await DB.prepare("INSERT INTO felbilder (id, bild) VALUES (?, ?)").bind(id, bild).run();
+        if (skarmbild && id) { await DB.prepare("CREATE TABLE IF NOT EXISTS felskarm (id INTEGER PRIMARY KEY, bild TEXT)").run(); await DB.prepare("INSERT INTO felskarm (id, bild) VALUES (?, ?)").bind(id, skarmbild).run(); }
         return json({ ok: true, id });
       }
       const rn = x => String(x || "").replace(/[^\x21-\x7e]/g, ""), ratt = rn(env.STAT_NYCKEL);

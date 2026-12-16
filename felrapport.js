@@ -74,6 +74,22 @@ async function frKartBild() {
   } catch (e) { frRing(FR.fel, { t: frTid(), fel: "kartbild: " + frKort(e && e.message || e, 120) }, 20); return ""; }
   finally { URL.revokeObjectURL(url); }
 }
+// ---------- 16/12 (Jakob): riktig skärmdump - webbläsaren frågar vilken flik/vilket fönster; en enda bild, sedan stängs delningen ----------
+async function frSkarmBild() {
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia)) return { fel: "webbläsaren kan inte ta skärmdump" };
+  let st = null;
+  try {
+    st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser" }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include", surfaceSwitching: "exclude" });
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = st; await v.play();
+    await new Promise(r => setTimeout(r, 400));   // låt första bilden komma fram (och delningsraden lägga sig)
+    const w0 = v.videoWidth, h0 = v.videoHeight; if (!w0 || !h0) return { fel: "tom bild" };
+    const k = Math.min(1, 1920 / w0), W = Math.round(w0 * k), H = Math.round(h0 * k);
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H; cv.getContext("2d").drawImage(v, 0, 0, W, H);
+    let q = 0.8, d = cv.toDataURL("image/jpeg", q); while (d.length > 1400000 && q > 0.35) { q -= 0.15; d = cv.toDataURL("image/jpeg", q); }
+    return { bild: d };
+  } catch (e) { return { fel: e && e.name === "NotAllowedError" ? "skärmdumpen avbröts" : "skärmdump: " + frKort(e && e.message || e, 80) }; }
+  finally { if (st) st.getTracks().forEach(t => t.stop()); }
+}
 // ---------- rutan ----------
 function frOppna() {
   const d = $("frDialog"); if (!d) return;
@@ -90,14 +106,16 @@ async function frSkicka() {
   const d = $("frDialog"), bildMed = $("frBild").checked;
   if (d.close) d.close(); else d.removeAttribute("open");   // stäng först så att rutan inte kommer med i bilden
   const bild = bildMed ? await frKartBild() : "";
+  const sk = $("frSkarm") && $("frSkarm").checked ? await frSkarmBild() : null, skarmbild = sk && sk.bild || "";
+  if (sk && sk.fel) frRing(FR.fel, { t: frTid(), fel: sk.fel }, 20);
   if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   const kropp = { text, namn: $("frNamn").value.trim(), flik: typeof lage !== "undefined" ? lage : "", lage: frLage(), klick: FR.klick, fel: FR.fel, status: FR.status,
     ver: [...document.scripts].map(s => (s.src.match(/\/([a-z0-9]+)\.js\?v=([0-9-]+)/) || []).slice(1).join("@")).filter(Boolean).join(" "),
-    ua: navigator.userAgent, skarm: innerWidth + "x" + innerHeight + "@" + (devicePixelRatio || 1), bild };
+    ua: navigator.userAgent, skarm: innerWidth + "x" + innerHeight + "@" + (devicePixelRatio || 1), bild, skarmbild };
   try {
     const r = await fetch(FR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kropp) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { svar.textContent = "Tack! Rapport nr " + j.id + " är sparad" + (bild ? " med kartbild" : "") + ". Säg till Claude: \"kolla felrapporter\"."; $("frText").value = ""; }
+    if (r.ok && j.ok) { svar.textContent = "Tack! Rapport nr " + j.id + " är sparad" + (bild ? " med kartbild" : "") + (skarmbild ? (bild ? " och skärmdump" : " med skärmdump") : sk ? " (utan skärmdump: " + sk.fel + ")" : "") + ". Säg till Claude: \"kolla felrapporter\"."; $("frText").value = ""; }
     else { svar.textContent = "Gick inte att skicka: " + (j.fel || ("svar " + r.status)); $("frSkicka").disabled = false; }
   } catch (e) { svar.textContent = "Gick inte att skicka (" + frKort(e.message, 80) + ")."; $("frSkicka").disabled = false; }
 }

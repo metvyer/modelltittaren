@@ -4573,7 +4573,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="blixt.js?v=20261213-1900"></script>
 
 <script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261215-1150"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
-<script src="profilfalt.js?v=20261210-1420"></script>
+<script src="profilfalt.js?v=20261216-0710"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261214-1730"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
@@ -4605,11 +4605,12 @@ if ("serviceWorker" in navigator) addEventListener("load", () => { navigator.ser
   <textarea id="frText" rows="5" maxlength="4000" placeholder="T.ex. Bytte till byvind i Favoriter och tillbaka – kartan blev tom."></textarea>
   <div class="frRad"><label for="frNamn">Namn (valfritt)</label><input id="frNamn" maxlength="60" placeholder="t.ex. JIn"></div>
   <label class="frKryss"><input type="checkbox" id="frBild" checked> Bifoga bild av kartan</label>
-  <p class="dim frInfo">Skickas med: flik och val (körning, parameter, period, upplösning, Detalj …), de senaste ca 40 klicken och valen på sidan, felmeddelanden och statusrader, sidans inställningar (mt:…), version, webbläsare och skärmstorlek. Sparas hos mellanservern (Cloudflare), inte i GitHub. Radar- och satellitbilder kommer inte med i kartbilden.</p>
+  <label class="frKryss" id="frSkarmRad"><input type="checkbox" id="frSkarm"> Bifoga en riktig skärmdump (webbläsaren frågar vilken flik eller vilket fönster – välj den här fliken)</label>
+  <p class="dim frInfo">Skickas med: flik och val (körning, parameter, period, upplösning, Detalj …), de senaste ca 40 klicken och valen på sidan, felmeddelanden och statusrader, sidans inställningar (mt:…), version, webbläsare och skärmstorlek. Sparas hos mellanservern (Cloudflare), inte i GitHub. Radar- och satellitbilder kommer inte med i kartbilden – men i skärmdumpen syns allt som är på skärmen.</p>
   <div class="frKnappar"><button class="sek" id="frAvbryt" type="button">Avbryt</button><button id="frSkicka" type="button">Skicka</button></div>
   <p id="frSvar" class="frSvar"></p>
 </dialog>
-<script src="felrapport.js?v=20261214-1330"></script>
+<script src="felrapport.js?v=20261216-0720"></script>
 <script>document.querySelectorAll(".satAr").forEach(e => e.textContent = new Date().getUTCFullYear());</script>
 </body>
 </html>

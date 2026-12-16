@@ -22,7 +22,7 @@ jobs:
           mkdir -p bilder
           aws s3 cp --recursive s3://modelltittaren-data/felrapport/ bilder/ --endpoint-url https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com --only-show-errors
           F="${{ github.event.inputs.fran }}"
-          if [ -n "$F" ]; then for f in bilder/*; do n=$(basename "$f" | cut -d. -f1); [ "$n" -lt "$F" ] && rm "$f"; done; fi
+          if [ -n "$F" ]; then for f in bilder/*; do n=$(basename "$f" | cut -d. -f1 | cut -d_ -f1); [ "$n" -lt "$F" ] && rm "$f"; done; fi
           ls -la bilder
       - uses: actions/upload-artifact@v6
         with:
