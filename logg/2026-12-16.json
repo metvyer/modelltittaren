@@ -112,5 +112,11 @@
   "period": "1606/1615",
   "utfardad": "160530Z",
   "korning": "20261216T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T06:04:11+00:00",
+  "tid": "160604Z",
+  "motivering": "METAR 0550Z: 18006KT 0300 FG OVC002, 06/06 – precis det grundläge förslaget från 0534Z anger (300 m, tak 200 ft, svag sydlig vind). Vägstationerna närmast ligger kvar på 250–700 m och havsdimman vid Hanö och Utklippan under 500 m, så inget kriterium väntas passeras de närmaste 1–2 timmarna utöver den förbättring som BECMG 1608/1610 redan beskriver."
  }
 ]
