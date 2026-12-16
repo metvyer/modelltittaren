@@ -6,11 +6,12 @@ import os, sys, json, time, re
 sys.path.insert(0, os.path.dirname(__file__)); from klimat import frost_get
 B = "https://frost.met.no"
 d1 = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 30 * 86400))
-ts = frost_get(B + "/observations/availableTimeSeries/v0.jsonld?elements=wind_speed&timeresolutions=PT1H&referencetime=%s/now" % d1) or {}
+ts = frost_get(B + "/observations/availableTimeSeries/v0.jsonld?elements=wind_speed&timeresolutions=PT1H") or {}
 aktiv = {}
 for x in ts.get("data") or []:
     sn = (x.get("sourceId") or "").split(":")[0]
-    if sn.startswith("SN"): aktiv[sn] = min(aktiv.get(sn, "9999"), (x.get("validFrom") or "")[:10])
+    if not sn.startswith("SN") or (x.get("validTo") and x["validTo"][:10] < d1): continue   # pågående serie (eller slut senaste månaden)
+    aktiv[sn] = min(aktiv.get(sn, "9999"), (x.get("validFrom") or "")[:10])
 print("stationer med timvind senaste månaden:", len(aktiv))
 src = frost_get(B + "/sources/v0.jsonld?types=SensorSystem&fields=id,name,geometry,icaocodes,wmoid,country,masl") or {}
 ut = []

@@ -369,7 +369,9 @@ def frost_get(u):
         except urllib.error.HTTPError as e:
             if e.code in (404, 412): return None          # 412 = inga data för perioden
             if e.code == 429 or e.code >= 500: time.sleep(15 * (i + 1)); continue
-            raise RuntimeError("Frost HTTP %d" % e.code)
+            try: msg = e.read()[:300].decode("utf-8", "replace")
+            except Exception: msg = ""
+            raise RuntimeError("Frost HTTP %d: %s" % (e.code, msg))
         except Exception as e:
             print("  Frost försök", i + 1, type(e).__name__); time.sleep(10 * (i + 1))
     return None
