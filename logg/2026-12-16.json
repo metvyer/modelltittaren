@@ -990,7 +990,37 @@
   "taf": "TAF AMD ESDF 162004Z 1620/1703 22009KT 3000 BR OVC004 TEMPO 1620/1703 1500 BR BKN003",
   "period": "1620/1703",
   "utfardad": "162004Z",
-  "korning": "20261216T15Z"
+  "korning": "20261216T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "162005Z–162034Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -1000,7 +1030,44 @@
   "taf": "TAF ESDF 162030Z 1621/1706 22009KT 3000 BR OVC003 TEMPO 1621/1706 1500 BR BKN002",
   "period": "1621/1706",
   "utfardad": "162030Z",
-  "korning": "20261216T18Z"
+  "korning": "20261216T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 162120Z 22009KT 3500 BR OVC004 07/06 Q1010",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "162100Z–162134Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -1016,7 +1083,51 @@
   "taf": "TAF AMD ESDF 162133Z 1621/1706 22009KT 3000 BR OVC004 TEMPO 1621/1706 1500 BR BKN002",
   "period": "1621/1706",
   "utfardad": "162133Z",
-  "korning": "20261216T18Z"
+  "korning": "20261216T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 162150Z 22008KT 4000 BR OVC005 07/06 Q1010",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 162150Z 22008KT 4000 BR OVC005 07/06 Q1010",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 94,
+    "gallde": "162134Z–162205Z"
+   }
+  }
  },
  {
   "typ": "AMD",
