@@ -14,6 +14,11 @@ const GEO_LAGER = [
   { id: "alvar", namn: "Vattendrag", farg: "#2563eb" },
   { id: "sjoar", namn: "Sjöar (namn vid hovring)", farg: "#3b82f6" },
   { id: "ovrigt", namn: "Berg, öar, flygplatser (namn)", farg: "#6b7280" },
+  // 16/12 (Jakob "Kör 4"): Lantmäteriets Topografi (CC0) - detaljerade svenska lager
+  { id: "lmnamn", namn: "Namn ur Lantmäteriets karta (orter, sjöar, terräng)", farg: "#0f766e", lm: true },
+  { id: "lmvag", namn: "Vägar och järnvägar (Lantmäteriet)", farg: "#c2410c", lm: true },
+  { id: "lmvatten", namn: "Vattendrag (Lantmäteriet)", farg: "#1d4ed8", lm: true },
+  { id: "lmgr", namn: "Gränser: riks, län, kommun (Lantmäteriet)", farg: "#7c3aed", lm: true },
 ];
 const GEO_KOD = { h: "Stad/huvudort", o: "Ort", s: "Sjö", v: "Vattendrag", f: "Fjord/vik/sund", b: "Berg", i: "Ö", a: "Flygplats" };
 try { const a = JSON.parse(lasa("mt:geo") || "[]"); if (Array.isArray(a)) GEO.pa = a.filter(x => GEO_LAGER.some(L => L.id === x)); } catch (e) {}
@@ -41,6 +46,17 @@ function geoLinjer() {
   if (!GEO.lofte.linjer) GEO.lofte.linjer = geoLas("linjer.json.gz").then(t => (GEO.linjer = JSON.parse(t))).catch(e => { GEO.lofte.linjer = null; throw e; });
   return GEO.lofte.linjer;
 }
+// 16/12: Lantmäteriets lager (geo/lm_*.json.gz, geo/lmnamn.txt.gz) - laddas först när de tänds
+function geoLm(f) {
+  if (!GEO.lofte[f]) GEO.lofte[f] = geoLas(f).then(t => (GEO[f] = f.endsWith(".json.gz") ? JSON.parse(t) : t.split("\n").map(r => { const p = r.split("|"); return { n: p[0], x: +p[1], y: +p[2], k: p[3], st: +p[4] }; })))
+    .catch(e => { GEO.lofte[f] = null; throw e; });
+  return GEO.lofte[f];
+}
+const GEO_LM_LINJE = { lmgr: ["lm_granser.json.gz", "granser"], lmvag: ["lm_vagar.json.gz", "vagar"], lmvatten: ["lm_vatten.json.gz", "vatten"] };
+const GEO_LM_STIL = { r: ["#4c1d95", 1.6, ""], l: ["#7c3aed", 1.1, "6 3"], k: ["#a78bfa", 0.7, "2 2"],   // gränser: riks, län, kommun
+  E: ["#b91c1c", 1.5, ""], R: ["#c2410c", 1.1, ""], V: ["#d97706", 0.7, ""], J: ["#374151", 0.9, "4 2"],   // vägar: europaväg, riksväg, övrig väg, järnväg
+  S: ["#1d4ed8", 0.6, ""], A: ["#2563eb", 0.8, ""] };   // sjö (yta), vattendrag
+const GEO_LM_TYP = { r: "Riksgräns", l: "Länsgräns", k: "Kommungräns", E: "Europaväg", R: "Riksväg", V: "Väg", J: "Järnväg", S: "Sjö", A: "Vattendrag" };
 // sökbar form: små bokstäver, utan accenter (Göteborg = goteborg; å ä ö behålls som a a o så "gavle" hittar Gävle)
 const geoNorm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ø/g, "o").replace(/æ/g, "ae").replace(/ß/g, "ss");
 
@@ -58,17 +74,28 @@ async function geoRita() {
       g.appendChild(gg);
     }
   }
-  if (GEO.pa.includes("orter") || GEO.pa.includes("ovrigt")) { try { await geoOrter(); } catch (e) { return; } geoEtiketter(); }
+  for (const id of Object.keys(GEO_LM_LINJE).filter(k => GEO.pa.includes(k))) {
+    const [fil, nyck] = GEO_LM_LINJE[id]; let D; try { D = await geoLm(fil); } catch (e) { continue; }
+    if (!GEO.pa.includes(id)) continue;
+    const gg = el("g", { class: "geo geo-" + id });
+    for (const [i, f] of (D[nyck] || []).entries()) { const st = GEO_LM_STIL[f.t] || ["#555", 0.8, ""];
+      gg.appendChild(el("path", { d: f.d, "data-lm": id + ":" + i, "data-t": f.t, fill: f.t === "S" ? "rgba(37,99,235,0.10)" : "none", stroke: st[0], "stroke-width": st[1], ...(st[2] ? { "stroke-dasharray": st[2] } : {}),
+        opacity: 0.85, "vector-effect": "non-scaling-stroke" })); }
+    g.appendChild(gg);
+  }
+  if (GEO.pa.includes("orter") || GEO.pa.includes("ovrigt")) { try { await geoOrter(); } catch (e) { return; } }
+  if (GEO.pa.includes("lmnamn")) { try { await geoLm("lmnamn.txt.gz"); } catch (e) {} }
+  geoEtiketter();
 }
 // Namnen: bara de som får plats i vyn, viktigast först, inga överlapp. Ritas om vid zoom/flytt.
 let geoEtikNyckel = "";
 function geoEtiketter() {
-  const g = $("kGeoData"); if (!g || !GEO.orter) return;
+  const g = $("kGeoData"); if (!g) return;
   g.querySelectorAll(".geoetik").forEach(e => e.remove());
-  const visaO = GEO.pa.includes("orter"), visaA = GEO.pa.includes("ovrigt"); if (!visaO && !visaA) return;
+  const visaO = GEO.pa.includes("orter"), visaA = GEO.pa.includes("ovrigt"); if (!visaO && !visaA && !GEO.pa.includes("lmnamn")) return;
   const rekt = $("karta").getBoundingClientRect(); if (!rekt.width) return;
   const ppu = rekt.width / vb.w, fs = 11 / ppu, max = 90, satta = [], gg = el("g", { class: "geoetik" });
-  for (const [ix, a] of GEO.orter.entries()) {
+  for (const [ix, a] of (GEO.orter || []).entries()) {
     if (satta.length >= max) break;
     const ort = a.k === "h" || a.k === "o"; if (ort ? !visaO : !visaA) continue;
     if (a.k === "s" || a.k === "v") continue;   // sjöar/vattendrag: namn vid hovring på linjerna i stället
@@ -81,14 +108,29 @@ function geoEtiketter() {
     gg.appendChild(el("text", { x: a.x + 4 / ppu, y: a.y, "font-size": (a.k === "h" ? 1.1 : 0.95) * fs, "dominant-baseline": "central", "font-weight": a.k === "h" ? 700 : 500,
       fill: a.k === "a" ? "#5b21b6" : a.k === "b" ? "#4b5563" : "#111827", stroke: "#fff", "stroke-width": fs / 4, "paint-order": "stroke", "data-gn": ix }, a.n));
   }
+  // 16/12: Lantmäteriets namn - större textklass först, fler när man zoomar in
+  const L = GEO["lmnamn.txt.gz"];
+  if (GEO.pa.includes("lmnamn") && L) { const min = vb.w > 500 ? 6 : vb.w > 250 ? 4 : vb.w > 120 ? 3 : vb.w > 50 ? 2 : 1; let nlm = 0;
+    const F = { t: ["#111827", 700, 1.05, ""], b: ["#374151", 500, 0.9, ""], h: ["#1d4ed8", 500, 0.9, "italic"], n: ["#78350f", 500, 0.85, ""], s: ["#15803d", 500, 0.85, "italic"], a: ["#4b5563", 500, 0.85, ""] };
+    for (const [ix, a] of L.entries()) {
+      if (nlm >= 120) break; if (a.st < min) break;   // sorterad efter textklass
+      if (a.x < vb.x || a.x > vb.x + vb.w || a.y < vb.y || a.y > vb.y + vb.h) continue;
+      const f = F[a.k] || F.b, fs2 = fs * f[2], bx = a.n.length * fs2 * 0.55 + fs2, by = fs2 * 1.3;
+      if (satta.some(([x, y, w]) => Math.abs(x - a.x) < (w + bx) / 2 && Math.abs(y - a.y) < by)) continue;
+      satta.push([a.x, a.y, bx]); nlm++;
+      gg.appendChild(el("text", { x: a.x, y: a.y, "font-size": fs2, "text-anchor": "middle", "dominant-baseline": "central", "font-weight": f[1], "font-style": f[3] || "normal",
+        fill: f[0], stroke: "#fff", "stroke-width": fs2 / 4, "paint-order": "stroke", "data-lmn": ix }, a.n)); } }
   g.appendChild(gg);
 }
 // ---------- Hovring ----------
 function geoTips(e) {
   if (!GEO.pa.length || e.pointerType === "touch") return false;
-  const m = e.target && e.target.closest ? e.target.closest("[data-gl],[data-gn]") : null; if (!m) return false;
+  const m = e.target && e.target.closest ? e.target.closest("[data-gl],[data-gn],[data-lm],[data-lmn]") : null; if (!m) return false;
   let t = "";
-  if (m.dataset.gn !== undefined && GEO.orter) { const a = GEO.orter[+m.dataset.gn]; if (a) t = geoText(a); }
+  if (m.dataset.lm) { const [id, i] = m.dataset.lm.split(":"), D = GEO[GEO_LM_LINJE[id][0]], f = D && D[GEO_LM_LINJE[id][1]][+i];
+    if (f) t = (f.n ? f.n + "\n" : "") + (GEO_LM_TYP[f.t] || "") + "\nKälla: Lantmäteriet (CC0)"; }
+  else if (m.dataset.lmn !== undefined && GEO["lmnamn.txt.gz"]) { const a = GEO["lmnamn.txt.gz"][+m.dataset.lmn]; if (a) t = a.n + "\n" + ({ t: "Tätort", b: "Bebyggelse", h: "Vatten", n: "Terrängnamn", s: "Skyddad natur", a: "Anläggning" }[a.k] || "") + "\nKälla: Lantmäteriet (CC0)"; }
+  else if (m.dataset.gn !== undefined && GEO.orter) { const a = GEO.orter[+m.dataset.gn]; if (a) t = geoText(a); }
   else if (m.dataset.gl && GEO.linjer) { const f = GEO.linjer[m.dataset.gl][+m.dataset.gi], L = GEO_LAGER.find(x => x.id === m.dataset.gl);
     t = (f && f.n ? f.n : "(namn saknas)") + "\n" + L.namn.replace(/ \(.*\)$/, "") + "\nKälla: Natural Earth"; }
   if (!t) return false;
@@ -127,13 +169,16 @@ function geoGaTill(a) {
     lb.append(cb, pr, L.namn); m.appendChild(lb);
   }
   const not = document.createElement("div"); not.className = "dim";
-  not.textContent = "Fler namn syns när man zoomar in. Hovra över en linje eller ett namn för namnet. Sjöar, vattendrag, öar och vikar finns i sökrutan. Källor: GeoNames (CC BY 4.0), Natural Earth (public domain).";
+  not.textContent = "Fler namn syns när man zoomar in. Hovra över en linje eller ett namn för namnet. Sjöar, vattendrag, öar och vikar finns i sökrutan. Källor: GeoNames (CC BY 4.0), Natural Earth (public domain), Lantmäteriet Topografi 250/1M (CC0).";
   m.appendChild(not);
   k.setAttribute("aria-pressed", String(GEO.pa.length > 0));
   k.addEventListener("click", ev => { ev.stopPropagation(); m.hidden = !m.hidden; });
   document.addEventListener("click", ev => { if (!m.hidden && !m.contains(ev.target) && ev.target !== k) m.hidden = true; });
   if (GEO.pa.length) geoRita();
-  setInterval(() => { if (!GEO.pa.some(x => x === "orter" || x === "ovrigt") || !GEO.orter) return;
+  // 16/12: utzoomat (mer än ca 600 km brett) döljs småvägar, kommungränser och vattendrag - annars blir kartan grå
+  const utz = () => g.classList.toggle("geoUt", vb.w > 240); utz();
+  new MutationObserver(utz).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
+  setInterval(() => { if (!GEO.pa.some(x => x === "orter" || x === "ovrigt" || x === "lmnamn")) return;
     const n = [vb.x, vb.y, vb.w].map(Math.round).join(",") + GEO.pa.join(); if (n !== geoEtikNyckel) { geoEtikNyckel = n; geoEtiketter(); } }, 600);
   // sökrutan
   const inp = $("geoSok"), lista = $("geoTraff"); if (!inp || !lista) return;
