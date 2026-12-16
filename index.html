@@ -67,7 +67,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .skewhuvud #skewInfo { flex: 1 0 100%; order: 99; min-height: 1.35em; line-height: 1.35em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 8/12 (Jakob): egen rad med fast höjd - diagrammet hoppar inte när hovringstexten kommer och går */
 #skewSvg { width: 100%; max-width: 820px; height: auto; display: block; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .skewforkl { font-size: 11.5px; margin-top: 4px; }
-.skewlyft { font-size: 12.5px; font-weight: 600; color: #c2410c; margin-top: 4px; }
+.skewlyft { font-size: 12.5px; font-weight: 600; color: #c2410c; margin-top: 4px; white-space: pre-line; } .skewcapeinfo { font-size: 12.5px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 6px; padding: 6px 9px; margin-top: 4px; }
 svg text { font-family: var(--font); }
 svg text:not([fill]) { fill: var(--fg); }   /* egen fill (rod T, magenta obs ...) ska inte skrivas over */
 .forklaring { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 2px; font-size: 12px; color: var(--dim); align-items: center; }
@@ -1401,14 +1401,20 @@ body.rosKarta #karta { cursor: crosshair; }
     <button class="sek liten" id="skew5000" aria-pressed="false" title="Markera var modellens profil når 5000 ft över modellens mark (AGL) – räknat ur temperaturen i profilen (hypsometriskt)">5000 ft AGL</button>
     <button class="sek liten" id="skewIs" aria-pressed="false" title="Daggpunkten räknas gradvis mot ismättnad (frostpunkt) när det blir kallare: över vatten vid 0 °C, helt över is vid −20 °C och kallare. I iskalla moln (cirrus) visar det bättre när luften är mättad – där Td-kurvan når T-kurvan är luften mättad mot is.">Td mot is</button>
     <button class="sek liten" id="skewHodo" aria-pressed="false" title="Hodograf uppe till höger: vindvektorns spets per modellnivå 0–10 km (färg efter höjd), skjuvning 0–1/0–6 km, Bunkers stormrörelse och stormrelativ helicitet (SRH). Peka i skew-T så markeras höjden.">Hodograf</button>
-    <button class="sek liten" id="skewLyft" aria-pressed="false" title="Lyftkurva från marken (2 m-värden), LCL, LFC, EL, CAPE och CIN – och isbildningsindex som röda staplar till höger">Lyft/CAPE</button>
+    <button class="sek liten" id="skewLyft" aria-pressed="false" title="Lyftkurva från marken (2 m-värden), LCL, LFC, EL, CAPE och CIN – och isbildningsindex som röda staplar till höger">Lyft/CAPE</button><select id="skewPaket" class="liten" title="Vilket paket som lyfts och ritas (textraden under visar alltid alla): SB = från marken (2 m), ML = blandat lägsta 50 hPa, MU = mest instabila i lägsta 300 hPa (fångar upplyft konvektion över en markinversion), DCAPE = fallvindspotential (paket från lägst θe 700–500 hPa sjunker till marken)."><option value="sb">SBCAPE</option><option value="ml">MLCAPE</option><option value="mu">MUCAPE</option><option value="dc">DCAPE</option></select><button class="sek liten" id="skewCapeInfo" type="button" title="Om CAPE i skew-T och skillnaden mot CAPE-kartan">ⓘ</button>
     <button class="sek liten" id="skewIFS" aria-pressed="false" title="IFS – ECMWF:s globala modell (0,25°, ca 25 km) som orange kurvor i samma diagram: heldragen = temperatur, streckad = daggpunkt, på tryckytorna 1000–100 hPa + 2 m. Via Open-Meteo, interpolerad till punkten och timmen. Grövre än MEPS – jämför formen, inte detaljerna.">IFS</button>
     <span id="skewInfo" class="dim"></span>
     <button class="sek liten" id="skewStang" title="Stäng skew-T">✕</button>
   </div>
   <svg id="skewSvg" viewBox="0 0 640 540" preserveAspectRatio="xMidYMid meet"></svg>
   <div id="skewLyftText" class="skewlyft" hidden></div>
-  <div class="dim skewforkl">Heldragen svart = temperatur (prick per modellnivå), streckad = daggpunkt (MEPS medlem 0). Mörkröda 45°-linjer = isotermer (0 °C blå), bruna = torradiabater, gröna = fuktadiabater, gröna streckade = blandningskvot g/kg. Röd/grön prick vid marken = T/Td 2 m. Lyft/CAPE: orange streckad = lyftkurva från marken, röd yta = CAPE, blå = CIN, röda staplar till höger = isbildningsindex (TRC eller mer). Remsan längst till vänster: modellens molnmängd per nivå. Höger: vindflaggor. <b>Molnvatten</b>/<b>Graupel</b> (knappar): staplar per nivå i g/kg (full stapel = 0,5 g/kg), lila = underkylt vatten (T under 0 °C), under stapeln: största värdet i g/kg (lila om det är underkylt; är det största värdet inte underkylt står det största underkylda på en lila rad under) och ∑ = integrerat i hela kolumnen upp till 400 hPa i g/m² (lila om allt är underkylt). Modellens eget molnvatten – en uppskattning, inte en mätning. <b>Bara skew-T</b> (bredvid Hämta): hämtar bara skew-T-data, ett dygn per tryck i 6 h-bitar. Zooma med + − eller mushjulet (två fingrar på mobil), dra för att flytta, dubbelklicka eller Hela för att återställa. Klicka på en annan timme i tid-höjd eller stega med ◀ ▶. Klickar du en ny plats på kartan följer skew-T med (samma timme).</div>
+  <div id="skewCapeText" class="skewcapeinfo" hidden><b>CAPE i skew-T</b> räknas här ur MEPS-profilen (medlem 0) för den valda punkten och timmen: paketet lyfts torradiabatiskt till LCL och sedan längs pseudoadiabaten, med virtuell temperatur, över modellnivåerna.
+  <br>• <b>SB</b> – från marken med 2 m-temperatur och -daggpunkt. Överdriver lätt en varm, fuktig eftermiddag.
+  <br>• <b>ML</b> – medel av θ och fukt i lägsta 50 hPa. Oftast det mest representativa dagtid.
+  <br>• <b>MU</b> – det paket i lägsta 300 hPa som har högst θe. Visar CAPE också när en kall markinversion stänger ytpaketet (nattåska, snöbyar från havet). Startnivån markeras med ▲.
+  <br>• <b>DCAPE</b> – hur mycket energi ett regnkylt paket får när det sjunker till marken (från lägst θe 700–500 hPa). Över ca 800–1000 J/kg: risk för kraftiga fallvindar och byar.
+  <br><b>Skillnad mot CAPE-kartan (MBR0):</b> kartlagret är MEPS eget beräknade värde. Vilket paket och vilka antaganden modellen använder står inte i filen, och den räknar på modellens alla nivåer och tidssteg. Siffran här kan därför skilja – oftast ligger kartan närmast SB eller MU. Jämför formen och storleksordningen, inte exakta J/kg.</div>
+  <div class="dim skewforkl">Heldragen svart = temperatur (prick per modellnivå), streckad = daggpunkt (MEPS medlem 0). Mörkröda 45°-linjer = isotermer (0 °C blå), bruna = torradiabater, gröna = fuktadiabater, gröna streckade = blandningskvot g/kg. Röd/grön prick vid marken = T/Td 2 m. Lyft/CAPE: orange streckad = lyftkurva för valt paket (SB/ML/MU), röd yta = CAPE, blå = CIN, lila prickad + lila yta = DCAPE, röda staplar till höger = isbildningsindex (TRC eller mer). Remsan längst till vänster: modellens molnmängd per nivå. Höger: vindflaggor. <b>Molnvatten</b>/<b>Graupel</b> (knappar): staplar per nivå i g/kg (full stapel = 0,5 g/kg), lila = underkylt vatten (T under 0 °C), under stapeln: största värdet i g/kg (lila om det är underkylt; är det största värdet inte underkylt står det största underkylda på en lila rad under) och ∑ = integrerat i hela kolumnen upp till 400 hPa i g/m² (lila om allt är underkylt). Modellens eget molnvatten – en uppskattning, inte en mätning. <b>Bara skew-T</b> (bredvid Hämta): hämtar bara skew-T-data, ett dygn per tryck i 6 h-bitar. Zooma med + − eller mushjulet (två fingrar på mobil), dra för att flytta, dubbelklicka eller Hela för att återställa. Klicka på en annan timme i tid-höjd eller stega med ◀ ▶. Klickar du en ny plats på kartan följer skew-T med (samma timme).</div>
 </div>
 
 <div class="forklaring" id="fVind" hidden>
@@ -3038,7 +3044,8 @@ const VATTEN_FARG = "#0284c7", UNDERKYLT_FARG = "#c026d3", GRAUPEL_FARG = "#b453
 let baraSkew = lasa("mt:baraSkew") === "ja", visaVatten = lasa("mt:skewVatten") === "ja", visaGraupel = lasa("mt:skewGraupel") === "ja";
 let visaHodo = lasa("mt:visaHodo") === "ja";
 let hodoS = Math.max(120, Math.min(420, +lasa("mt:hodoS") || 176));   // 4/12: hodografens storlek (dra i nedre vänstra hörnet)   // 4/12: hodograf uppe till höger i skew-T
-let visaLyft = lasa("mt:visaLyft") === "ja";   // NYTT 19/11 kvall: lyftkurva/CAPE/isbildning i skew-T (av som standard)
+let visaLyft = lasa("mt:visaLyft") === "ja";
+const SKEW_PAKET = { v: lasa("mt:skewPaket") || "sb" };   // 16/12: vilket lyftpaket som ritas: sb, ml, mu eller dc (DCAPE)   // NYTT 19/11 kvall: lyftkurva/CAPE/isbildning i skew-T (av som standard)
 let SKZ = { z: 1, pB: 0, TL: 0, M: null, geo: null };   // zoomlage i skew-T (pB = 0 -> utgangslage)
 const SKZ_MAX = 8;
 // skarmpunkt (i viewBox-enheter) <-> (temperatur, tryck)
@@ -3232,42 +3239,86 @@ function ritaSkewT() {
   const td2 = daggpunktK(M.yta[1][t], M.yta[2][t]);
   if (isFinite(t2)) g("circle", { cx: xT(t2, ps / 100), cy: yM, r: 3.2, fill: "#dc2626" });
   if (isFinite(td2)) g("circle", { cx: xT(td2, ps / 100), cy: yM, r: 3.2, fill: "#16a34a" });
-  // ---- Lyft/CAPE (knappen Lyft/CAPE, NYTT 19/11 kvall) ----
-  // Paket fran marken med 2 m-temperatur och -daggpunkt: torradiabatiskt till LCL (Bolton), sedan fuktadiabatiskt
-  // (pseudoadiabat). CAPE/CIN med virtuell temperatur over modellnivaerna: CAPE = Rd * sum((Tvp - Tve) * dln p).
-  // Rott = positiv yta ovanfor LFC, blatt = CIN under LFC. Isbildningsindex (>= TRC) som roda staplar till hoger.
-  let lyftText = "", capeV = NaN;   // 4/12: CAPE till hodografen (bara när Lyft/CAPE är på)
+  // ---- Lyft/CAPE (knappen Lyft/CAPE, NYTT 19/11 kvall; paketval SB/ML/MU + DCAPE 16/12, Jakob "Kör allt med CAPE") ----
+  // Paket: torradiabatiskt till LCL (Bolton), sedan fuktadiabatiskt (pseudoadiabat). CAPE/CIN med virtuell temperatur
+  // over modellnivaerna: CAPE = Rd * sum((Tvp - Tve) * dln p). Rott = positiv yta ovanfor LFC, blatt = CIN under LFC.
+  //  SB = ytpaket (2 m T/Td). ML = medel av theta och q i lagsta 50 hPa (2 m + modellnivaer). MU = hogst theta-e i lagsta
+  //  300 hPa. DCAPE = paket fran lagst theta-e i 700-500 hPa, vatkulletemperatur, sjunker fuktadiabatiskt till marken.
+  // Isbildningsindex (>= TRC) som roda staplar till hoger.
+  let lyftText = "", capeV = NaN;   // 4/12: CAPE till hodografen (det valda paketet)
   if ((visaLyft || visaHodo) && pT.length && isFinite(t2) && isFinite(td2)) {   // 4/12: räknas även för hodografen (Bunkers), ritas bara med Lyft/CAPE
-    const p0 = ps / 100, T0 = t2 + 273.15, D0 = td2 + 273.15;
-    const TL = 1 / (1 / (D0 - 56) + Math.log(T0 / D0) / 800) + 56, pL = p0 * (TL / T0) ** (1 / 0.2857);
-    const e0 = 6.112 * Math.exp(17.67 * td2 / (td2 + 243.5)), q0 = 0.622 * e0 / (p0 - 0.378 * e0);
-    // paketets T pa ett fint tryckgaller (1 hPa)
-    const parc = []; let T = T0;
-    for (let p = p0; p >= pTopp - 2; p -= 1) {
-      if (p >= pL) { T = T0 * (p / p0) ** 0.2857; parc.push([p, T, q0]); }
-      else { const tc = T - 273.15, rs = 0.622 * es(tc) / (p - es(tc)); parc.push([p, T, rs / (1 + rs)]);
-        const dT = (287.05 * T + 2.501e6 * rs) / (1004 + 2.501e6 * 2.501e6 * rs * 0.622 / (287.05 * T * T)) / p; T -= dT; }
-    }
-    const parcVid = p => { const i = Math.min(parc.length - 1, Math.max(0, Math.round(p0 - p))); return parc[i]; };
-    if (visaLyft) linje(parc.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "7 3" });
-    // CAPE/CIN over modellnivaerna
-    const lev = []; for (let k = NIV - 1; k >= k1; k--) if (M.tqHar[t * NIV + k]) { const p = pk(k); if (p > p0) continue;
-      const [, Tp, qp] = parcVid(p), Te = M.ta[t * NIV + k], qe = M.qv[t * NIV + k] || 0; lev.push({ p, Tp, Te, b: Tp * (1 + 0.61 * qp) - Te * (1 + 0.61 * qe) }); }
-    // LFC = forsta nivan ovanfor LCL dar paketet blir varmare; CIN raknas bara om LFC finns (annars meningslos)
-    let cape = 0, cin = 0, lfc = null, el_ = null;
-    for (let i = 0; i + 1 < lev.length && lfc === null; i++) if (lev[i + 1].p < pL && lev[i].b <= 0 && lev[i + 1].b > 0) lfc = lev[i + 1].p;
-    if (lfc === null && lev.length && lev[0].b > 0) lfc = Math.min(lev[0].p, pL);   // redan positivt vid marken
-    for (let i = 0; i + 1 < lev.length; i++) { const a = lev[i], b = lev[i + 1], dl = Math.log(a.p / b.p), m = (a.b + b.b) / 2 * 287.05 * dl;
-      let fyll = null;
-      if (lfc !== null && b.p <= lfc && m > 0) { cape += m; el_ = b.p; fyll = "#ef4444"; }
-      else if (lfc !== null && a.p > lfc && m < 0) { cin += m; fyll = "#3b82f6"; }
-      if (fyll && visaLyft) k_("path", { d: "M" + xT(a.Tp - 273.15, a.p) + " " + yP(a.p) + "L" + xT(b.Tp - 273.15, b.p) + " " + yP(b.p) + "L" + xT(b.Te - 273.15, b.p) + " " + yP(b.p) + "L" + xT(a.Te - 273.15, a.p) + " " + yP(a.p) + "Z", fill: fyll, opacity: 0.22, stroke: "none" });
-    }
-    capeV = lfc !== null ? cape : 0;
+    const p0 = ps / 100, RD = 287.05, LV = 2.501e6, CP = 1004;
+    const blk = (T, p) => { const e = es(T - 273.15); return 0.622 * e / (p - e); };   // mattnadsblandningskvot
+    const fuktDT = (T, p) => { const rs = blk(T, p); return (RD * T + LV * rs) / (CP + LV * LV * rs * 0.622 / (RD * T * T)) / p; };   // dT/dp langs pseudoadiabaten
+    const qTillTd = (q, p) => { const e = Math.max(1e-4, q * p / (0.622 + 0.378 * q)), l = Math.log(e / 6.112); return 243.5 * l / (17.67 - l) + 273.15; };
+    const thetaE = (T, Td, p) => { const e = 6.112 * Math.exp(17.67 * (Td - 273.15) / (Td - 30.65)), r = 0.622 * e / (p - e), TL = 1 / (1 / (Td - 56) + Math.log(T / Td) / 800) + 56;
+      return T * (1000 / p) ** (0.2854 * (1 - 0.28 * r)) * Math.exp((3.376 / TL - 0.00254) * r * 1000 * (1 + 0.81 * r)); };
+    // omgivningen: 2 m + modellnivaer under marktrycket, nerifran och upp
+    const omg = [{ p: p0, T: t2 + 273.15, Td: td2 + 273.15, q: NaN }];
+    for (let k = NIV - 1; k >= k1; k--) if (M.tqHar[t * NIV + k]) { const p = pk(k); if (p >= p0) continue; const T = M.ta[t * NIV + k], q = Math.max(1e-6, M.qv[t * NIV + k] || 0); omg.push({ p, T, Td: Math.min(T, qTillTd(q, p)), q }); }
+    { const e0 = es(td2); omg[0].q = 0.622 * e0 / (p0 - 0.378 * e0); }
+    const tvOmg = o => o.T * (1 + 0.61 * o.q);
+    // ett lyft fran (pS, TS, TdS): paketets T var 1 hPa, CAPE/CIN/LCL/LFC/EL, ritas om rita = true
+    const lyft = (pS, TS, TdS, rita) => {
+      const TL = 1 / (1 / (TdS - 56) + Math.log(TS / TdS) / 800) + 56, pL = pS * (TL / TS) ** (1 / 0.2857);
+      const eS = es(TdS - 273.15), qS = 0.622 * eS / (pS - 0.378 * eS);
+      const parc = []; let T = TS;
+      for (let p = pS; p >= pTopp - 2; p -= 1) {
+        if (p >= pL) { T = TS * (p / pS) ** 0.2857; parc.push([p, T, qS]); }
+        else { const rs = blk(T, p); parc.push([p, T, rs / (1 + rs)]); T -= fuktDT(T, p); }
+      }
+      const vid = p => parc[Math.min(parc.length - 1, Math.max(0, Math.round(pS - p)))];
+      if (rita && visaLyft) linje(parc.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "7 3" });
+      const lev = []; for (const o of omg) { if (o.p > pS) continue; const [, Tp, qp] = vid(o.p); lev.push({ p: o.p, Tp, Te: o.T, b: Tp * (1 + 0.61 * qp) - tvOmg(o) }); }
+      if (!lev.length || lev[0].p < pS - 0.5) { const [, Tp, qp] = vid(pS); lev.unshift({ p: pS, Tp, Te: TS, b: Tp * (1 + 0.61 * qp) - TS * (1 + 0.61 * qS) }); }
+      let cape = 0, cin = 0, lfc = null, el_ = null;
+      for (let i = 0; i + 1 < lev.length && lfc === null; i++) if (lev[i + 1].p < pL && lev[i].b <= 0 && lev[i + 1].b > 0) lfc = lev[i + 1].p;
+      if (lfc === null && lev.length && lev[0].b > 0) lfc = Math.min(lev[0].p, pL);   // redan positivt vid startnivan
+      for (let i = 0; i + 1 < lev.length; i++) { const a = lev[i], b = lev[i + 1], m = (a.b + b.b) / 2 * RD * Math.log(a.p / b.p);
+        let fyll = null;
+        if (lfc !== null && b.p <= lfc && m > 0) { cape += m; el_ = b.p; fyll = "#ef4444"; }
+        else if (lfc !== null && a.p > lfc && m < 0) { cin += m; fyll = "#3b82f6"; }
+        if (fyll && rita && visaLyft) k_("path", { d: "M" + xT(a.Tp - 273.15, a.p) + " " + yP(a.p) + "L" + xT(b.Tp - 273.15, b.p) + " " + yP(b.p) + "L" + xT(b.Te - 273.15, b.p) + " " + yP(b.p) + "L" + xT(a.Te - 273.15, a.p) + " " + yP(a.p) + "Z", fill: fyll, opacity: 0.22, stroke: "none" });
+      }
+      if (cape < 1) { lfc = null; el_ = null; }   // ingen märkbar positiv yta - visas som "ingen LFC"
+      return { pS, pL, lfc, el: el_, cape: lfc !== null ? cape : 0, cin: lfc !== null ? cin : 0 };
+    };
+    // startpaket
+    const pak = { sb: { p: p0, T: t2 + 273.15, Td: td2 + 273.15 } };
+    { let sth = 0, sq = 0, sw = 0; for (let i = 0; i < omg.length; i++) { const o = omg[i]; if (o.p < p0 - 50) break; const nx = omg[i + 1], w = nx && nx.p >= p0 - 50 ? (o.p - nx.p) : 1;
+        sth += o.T * (1000 / o.p) ** 0.2857 * w; sq += o.q * w; sw += w; }
+      if (sw > 0) { const T = sth / sw * (p0 / 1000) ** 0.2857; pak.ml = { p: p0, T, Td: Math.min(T, qTillTd(sq / sw, p0)) }; } }
+    { let bast = null; for (const o of omg) { if (o.p < p0 - 300) break; const te = thetaE(o.T, o.Td, o.p); if (!bast || te > bast.te) bast = { p: o.p, T: o.T, Td: o.Td, te }; } if (bast) pak.mu = bast; }
+    const val = SKEW_PAKET.v === "dc" ? "dc" : SKEW_PAKET.v in pak ? SKEW_PAKET.v : "sb", res = {};
+    for (const k of Object.keys(pak)) res[k] = lyft(pak[k].p, pak[k].T, pak[k].Td, k === val);
+    const R = res[val === "dc" ? "sb" : val]; capeV = R.cape;
+    // DCAPE: lagst theta-e i 700-500 hPa (eller i de ovre 150 hPa av skiktet marken-500 om marken ligger hogt)
+    let dcape = NaN, dStart = null;
+    { const pa = Math.min(700, p0 - 50), pb = 500; let min = null; for (const o of omg) { if (o.p > pa || o.p < pb) continue; const te = thetaE(o.T, o.Td, o.p); if (!min || te < min.te) min = { ...o, te }; }
+      if (min) { // vatkulletemperaturen: lyft till LCL, sedan fuktadiabatiskt ner till startnivan
+        const TL = 1 / (1 / (min.Td - 56) + Math.log(min.T / min.Td) / 800) + 56, pL = min.p * (TL / min.T) ** (1 / 0.2857);
+        let T = TL; for (let p = pL; p < min.p; p += 1) T += fuktDT(T, p);
+        const ned = [[min.p, T]]; for (let p = min.p; p < p0; p += 1) { T += fuktDT(T, p); ned.push([p + 1, T]); }
+        let s = 0; for (let i = 0; i + 1 < omg.length; i++) { const a = omg[i], b = omg[i + 1]; if (b.p < min.p) break;
+          const tp = p => { const j = Math.min(ned.length - 1, Math.max(0, Math.round(p - min.p))); const Tp = ned[j][1]; return Tp * (1 + 0.61 * blk(Tp, p)); };
+          const m = ((tvOmg(a) - tp(a.p)) + (tvOmg(b) - tp(b.p))) / 2 * RD * Math.log(a.p / b.p); if (m > 0) s += m;
+          if (visaLyft && val === "dc" && m > 0) k_("path", { d: "M" + xT(ned[Math.round(a.p - min.p)]?.[1] - 273.15, a.p) + " " + yP(a.p) + "L" + xT(ned[Math.min(ned.length - 1, Math.round(b.p - min.p))][1] - 273.15, b.p) + " " + yP(b.p) + "L" + xT(b.T - 273.15, b.p) + " " + yP(b.p) + "L" + xT(a.T - 273.15, a.p) + " " + yP(a.p) + "Z", fill: "#7c3aed", opacity: 0.18, stroke: "none" }); }
+        dcape = s; dStart = min.p;
+        if (visaLyft && val === "dc") linje(ned.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#7c3aed", "stroke-width": 1.8, "stroke-dasharray": "2 3" });
+      } }
     const flAv = p => "FL" + p3(Math.max(0, Math.round((1 - (p / 1013.25) ** 0.190263) * 145366.45 / 100)));
-    const markera = (p, txt) => { if (!visaLyft || p > pBott || p < pTopp) return; const y = yP(p); g("line", { x1: X1 - 60, x2: X1, y1: y, y2: y, stroke: "#ea580c", "stroke-width": 1.5 }); g("text", { x: X1 - 62, y: y + 3.5, "font-size": 10, "font-weight": 700, "text-anchor": "end", fill: "#c2410c" }, txt); };
-    markera(pL, "LCL " + flAv(pL)); if (lfc) markera(lfc, "LFC " + flAv(lfc)); if (el_ && cape > 1) markera(el_, "EL " + flAv(el_));
-    if (visaLyft) lyftText = "Lyft från marken: LCL " + flAv(pL) + " (" + Math.round(pL) + " hPa)" + (lfc ? ", LFC " + flAv(lfc) : ", ingen LFC") + (el_ && cape > 1 ? ", EL " + flAv(el_) : "") + (lfc !== null ? " · CAPE " + Math.round(cape) + " J/kg · CIN " + Math.round(cin) + " J/kg" : " · CAPE 0 J/kg (paketet blir aldrig varmare än omgivningen)");
+    const markera = (p, txt, f = "#ea580c") => { if (!visaLyft || p > pBott || p < pTopp) return; const y = yP(p); g("line", { x1: X1 - 60, x2: X1, y1: y, y2: y, stroke: f, "stroke-width": 1.5 }); g("text", { x: X1 - 62, y: y + 3.5, "font-size": 10, "font-weight": 700, "text-anchor": "end", fill: f === "#ea580c" ? "#c2410c" : f }, txt); };
+    if (val === "dc") { if (dStart) markera(dStart, "DCAPE-start " + flAv(dStart), "#7c3aed"); }
+    else { markera(R.pL, "LCL " + flAv(R.pL)); if (R.lfc) markera(R.lfc, "LFC " + flAv(R.lfc)); if (R.el && R.cape > 1) markera(R.el, "EL " + flAv(R.el));
+      if (val === "mu" && R.pS < p0 - 1) markera(R.pS, "▲ MU-start " + flAv(R.pS)); }
+    if (visaLyft) {
+      const namn = { sb: "Ytpaket (SB)", ml: "Blandat 0–50 hPa (ML)", mu: "Mest instabila (MU)", dc: "DCAPE" }[val];
+      const RR = val === "dc" ? res.sb : R;
+      lyftText = (val === "dc" ? "DCAPE " + (isFinite(dcape) ? Math.round(dcape) + " J/kg från " + flAv(dStart) + " (lägst θe 700–500 hPa)" : "– (ingen nivå 700–500 hPa)")
+          : namn + ": LCL " + flAv(RR.pL) + " (" + Math.round(RR.pL) + " hPa)" + (RR.lfc ? ", LFC " + flAv(RR.lfc) : ", ingen LFC") + (RR.el && RR.cape > 1 ? ", EL " + flAv(RR.el) : "") + (RR.lfc !== null ? " · CAPE " + Math.round(RR.cape) + " J/kg · CIN " + Math.round(RR.cin) + " J/kg" : " · CAPE 0 J/kg (paketet blir aldrig varmare än omgivningen)"))
+        + "\nAlla: SB " + Math.round(res.sb.cape) + (res.ml ? " · ML " + Math.round(res.ml.cape) : "") + (res.mu ? " · MU " + Math.round(res.mu.cape) + (res.mu.pS < p0 - 1 && res.mu.cape >= 1 ? " (från " + flAv(res.mu.pS) + ")" : "") : "") + " J/kg" + (isFinite(dcape) ? " · DCAPE " + Math.round(dcape) + " J/kg" : "")
+        + " · CAPE-kartan (MBR0) är modellens eget värde och kan skilja – se ⓘ.";
+    }
     // isbildningsindex (10 hojder over marken) som roda staplar vid hogerkanten
     const zz = visaLyft ? hojder(t, 0) : null, ipS = visaLyft ? isbProfil(t) : null;
     if (ipS) for (const n of ipS.niv) { if (!(n.r >= ISB_K[0])) continue; const pa = n.k === NIV - 1 ? pk(n.k) : (pk(n.k) + pk(n.k + 1)) / 2, pb = n.k > 0 ? (pk(n.k) + pk(n.k - 1)) / 2 : pk(n.k);
@@ -3279,6 +3330,7 @@ function ritaSkewT() {
     }
   }
   $("skewLyftText").textContent = lyftText; $("skewLyftText").hidden = !lyftText;
+  $("skewPaket").hidden = $("skewCapeInfo").hidden = !visaLyft; if (!visaLyft) $("skewCapeText").hidden = true;   // 16/12
   // moln (smal remsa till vanster)
   const farg = [null, c("--few"), c("--sct"), c("--bkn"), c("--ovc")];
   for (let k = NIV - 1; k >= k1; k--) { const v = M.cl[t * NIV + k]; if (!M.clHar[t * NIV + k] || !isFinite(v)) continue;
@@ -4542,7 +4594,11 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
     $("skewHodo").setAttribute("aria-pressed", String(visaHodo));
     $("skewHodo").addEventListener("click", e => { visaHodo = !visaHodo; lagra("mt:visaHodo", visaHodo ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaHodo)); if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); else ritaSkewT(); });   // 4/12: hämtar vinden på alla nivåer
     $("skewLyft").setAttribute("aria-pressed", String(visaLyft));
-    $("skewLyft").addEventListener("click", e => { visaLyft = !visaLyft; lagra("mt:visaLyft", visaLyft ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaLyft)); ritaSkewT(); });
+    $("skewLyft").addEventListener("click", e => { visaLyft = !visaLyft; lagra("mt:visaLyft", visaLyft ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaLyft)); $("skewPaket").hidden = $("skewCapeInfo").hidden = !visaLyft; if (!visaLyft) $("skewCapeText").hidden = true; ritaSkewT(); });
+    // 16/12: paketval SB/ML/MU/DCAPE + ⓘ (syns bara med Lyft/CAPE på)
+    $("skewPaket").value = SKEW_PAKET.v; $("skewPaket").hidden = $("skewCapeInfo").hidden = !visaLyft;
+    $("skewPaket").addEventListener("change", e => { SKEW_PAKET.v = e.target.value; lagra("mt:skewPaket", SKEW_PAKET.v); ritaSkewT(); });
+    $("skewCapeInfo").addEventListener("click", () => { $("skewCapeText").hidden = !$("skewCapeText").hidden; });
     $("skewIFS").setAttribute("aria-pressed", String(SKIFS.pa));   // 8/12: IFS i skew-T
     $("skewIFS").addEventListener("click", e => { SKIFS.pa = !SKIFS.pa; lagra("mt:skewIFS", SKIFS.pa ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(SKIFS.pa)); if (skewT !== null) ritaSkewT(); });
     $("skewKarta").addEventListener("click", () => document.querySelector(".kartpanel").scrollIntoView({ behavior: "smooth", block: "start" }));
