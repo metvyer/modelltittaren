@@ -1,8 +1,5 @@
 {
- "2026-12-16T06Z": [],
  "2026-12-16T12Z": [],
- "2026-12-16T08Z": [],
- "2026-12-16T10Z": [],
  "2026-12-16T14Z": [
   {
    "fran": "2026-12-16T14Z",
@@ -53,47 +50,39 @@
    "typ": "lagg_till",
    "polygon": [
     [
-     65.9,
+     65.35,
      18.9
     ],
     [
-     66.05,
-     19.8
+     65.75,
+     18.9
     ],
     [
-     66.0,
-     20.6
-    ],
-    [
-     65.6,
-     21.2
-    ],
-    [
-     65.1,
-     21.5
-    ],
-    [
-     64.6,
-     21.8
-    ],
-    [
-     64.3,
-     21.0
-    ],
-    [
-     64.4,
+     66.1,
      19.6
     ],
     [
-     64.9,
-     19.0
+     66.1,
+     20.6
     ],
     [
-     65.4,
-     18.8
+     65.95,
+     21.4
+    ],
+    [
+     65.6,
+     21.6
+    ],
+    [
+     65.35,
+     21.0
+    ],
+    [
+     65.3,
+     19.8
     ]
    ],
-   "motivering": "Fortsättning natt: samma dimma/låga moln Arvidsjaur–Vidsel–Skellefteå väntas ligga kvar i svag vind och kyla; modellen utan justering 0–20 %."
+   "motivering": "Arvidsjaur–Vidsel–Älvsbyn: dimma/låga moln i kall, svag vind 23Z – ESNX FZFG 200 m, Vidsel 200 ft, Lakaträsk 1160 m, Älvsbyn 790 ft (Boden/Luleå 400–600 m redan med). Modellen bara 0–40 %. Södra delen (Norsjö, Petisträsk, Skellefteå flygplats) nu klar och borttagen ur området."
   }
  ],
  "2026-12-16T20Z": [],
@@ -146,5 +135,6 @@
    ],
    "motivering": "Arvidsjaur–Vidsel–Norsjö–Skellefteå–Älvsbyn: dimma/låga moln ligger kvar i kall, svag vind 21–22Z – ESNX BR 550 m OVC002, Arvidsjaur 170 m, Vidsel 300 m, Lakaträsk 760 m, Skellefteå 200 ft, Älvsbyn 590 ft, Bjuröklubb 390 ft. Modellen bara 0–20 % här. Utvidgat mot Vidsel/Älvsbyn; Lycksele/Petisträsk klart och ligger utanför."
   }
- ]
+ ],
+ "2026-12-17T06Z": []
 }
