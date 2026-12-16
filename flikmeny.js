@@ -12,12 +12,13 @@
     ["Konvektion", ["flikKonv", "flikLyft"]],   // 13/12 (Jakob): egen rubrik - fler konvektionsflikar läggs här
     ["Labb", ["flikExp", "flikTS", "flikFall"]]
   ];
-  const STANDARD = ["flikF", "flikTH", "flikP", "flikRad", "flikSat", "flikObsv", "flikTAF", "flikKlim"];   // 10/12 kväll: MBR0 till Mer ▾ (fälten finns i Favoriter → Övriga fält)
+  const STANDARD = ["flikF", "flikTH", "flikRad", "flikSat", "flikObsv", "flikTAF", "flikKlim"];   // 10/12 kväll: MBR0 till Mer ▾ (fälten finns i Favoriter → Övriga fält)
   const alla = GRUPPER.flatMap(g => g[1]).filter(id => $(id));
   // flikar som finns i raden men inte i någon grupp (nya i framtiden) hamnar i Labb och är alltid fästa tills de sorterats in
   for (const b of rad.querySelectorAll('button[role="tab"]')) if (!alla.includes(b.id)) { GRUPPER[GRUPPER.length - 1][1].push(b.id); alla.push(b.id); STANDARD.push(b.id); }
   let nal = STANDARD.slice(); try { const x = JSON.parse(lasa("mt:flikNal") || "null"); if (Array.isArray(x)) nal = x.filter(id => alla.includes(id)); } catch (e) {}
   const spara = () => lagra("mt:flikNal", JSON.stringify(nal));
+  if (!lasa("mt:flikEnsUt")) { nal = nal.filter(id => id !== "flikP"); spara(); lagra("mt:flikEnsUt", "1"); }   // 16/12 (Jakob "Kör 1"): Ensemble till Mer ▾ / Prognos (en gång - går att fästa igen med 📌)
   if (!lasa("mt:flikM0Ut")) { nal = nal.filter(id => id !== "flikM0"); spara(); lagra("mt:flikM0Ut", "1"); }   // 10/12 kväll: en gång - MBR0 lossas från raden
   if (!lasa("mt:flikStatIn")) { if (!nal.includes("flikKlim") && $("flikKlim")) { const i = nal.indexOf("flikTAF"); nal.splice(i < 0 ? nal.length : i + 1, 0, "flikKlim"); } spara(); lagra("mt:flikStatIn", "1"); }   // 13/12: en gång - Statistik fästs i raden efter TAF (även hos dem som ordnat raden själva)
   const namn = id => { const e = $(id), l = e.querySelector(".fl"); return (l || e).textContent.trim(); };   // 14/12: flikar med långt och kort namn (.fl/.fk)

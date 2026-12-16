@@ -527,14 +527,15 @@ const KL_DAG = 86400e3;
 const KL_LAGETEXT = {   // 13/12: en rad om vad läget gör och vad man fyller i
   fraga: "Hur har en storhet (t.ex. lägsta molnbas) fördelat sig när villkoren var uppfyllda? Välj station i listan eller på kartan (grön = finns i arkivet, grå = kan hämtas), årstid, villkor och vad du vill titta på – tryck Räkna.",
   taf: "Klicka på en flygplats på kartan – gällande TAF hämtas och för varje grupp visas hur vanligt vädret i gruppen har varit vid samma årstid, vind, temperaturläge och T − Td (flygplatsens METAR-arkiv). Du kan också klistra in en TAF.",
+  extrem: "Högsta och lägsta värden för en storhet vid stationen – välj station, årstid (± 183 dygn = hela året), timmar och år, och storheten – tryck Räkna. Datum och tid för varje fall och årets rekord.",
   forlopp: "Ett villkor vid en tid och ett utfall senare samma dygn, t.ex. hur ofta och när morgondimman lättar. Välj station i listan eller på kartan, årstid och de två raderna – tryck Räkna." };
 function klLageVal(l) {
   KL.lage = l; lagra("mt:klimLage", l);
-  const frag = l === "fraga" || l === "fragaplus", taf = l === "taf", forl = l === "forlopp"; if (frag) { KL.plus = l === "fragaplus"; lagra("mt:klimPlus", KL.plus ? "1" : ""); }
-  $("klLageFraga").setAttribute("aria-pressed", String(frag)); $("klLagePlus").setAttribute("aria-pressed", String(l === "fragaplus")); $("klLageTaf").setAttribute("aria-pressed", String(taf)); $("klLageForlopp").setAttribute("aria-pressed", String(forl));
+  const frag = l === "fraga" || l === "fragaplus", taf = l === "taf", forl = l === "forlopp", ext = l === "extrem"; if (frag) { KL.plus = l === "fragaplus"; lagra("mt:klimPlus", KL.plus ? "1" : ""); }
+  $("klLageFraga").setAttribute("aria-pressed", String(frag)); $("klLagePlus").setAttribute("aria-pressed", String(l === "fragaplus")); $("klLageTaf").setAttribute("aria-pressed", String(taf)); $("klLageForlopp").setAttribute("aria-pressed", String(forl)); if ($("klLageExtrem")) { $("klLageExtrem").setAttribute("aria-pressed", String(ext)); $("klExtremDel").hidden = $("klExtremSteg").hidden = !ext; }
   $("klFragaDel").hidden = !frag; $("klTafDel").hidden = $("klTafSteg").hidden = !taf; $("klForloppDel").hidden = $("klForloppSteg").hidden = !forl;
   // TAF-koll tar stationen ur TAF:ens flygplatskod och dagen ur TAF:en - stationslistan och datumet styr inget där
-  $("klTimRad").hidden = !frag; $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = KL.kalla !== "metar" || taf;
+  $("klTimRad").hidden = !(frag || ext); $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = KL.kalla !== "metar" || taf;
   $("klSteg2Text").textContent = taf ? "Källa (stationen tas ur TAF:en)" : "Station";
   if (taf) { klStatus("Stationen väljs ur TAF:ens flygplatskod när du trycker Kolla TAF."); $("klStDet").hidden = true; }
   else if (KL.meta) { const m = KL.meta, st = (m.steg || 60) * 60e3; klStatus(klNamn(m.id, m.namn) + " · " + new Date(m.t0).getUTCFullYear() + "–" + new Date(m.t0 + (m.n - 1) * st).getUTCFullYear()); $("klStDet").hidden = false; }
@@ -711,9 +712,76 @@ async function klForloppRakna() {
   $("klLageFraga").addEventListener("click", () => klLageVal(KL.plus ? "fragaplus" : "fraga")); $("klLagePlus").addEventListener("click", () => klLageVal(KL.plus ? "fraga" : "fragaplus")); $("klLageTaf").addEventListener("click", () => klLageVal("taf")); $("klLageForlopp").addEventListener("click", () => klLageVal("forlopp"));   // 13/12: Flera stationer/tider är en knapp inne i Fördelning
   const mn = $("klTafManad"); ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"].forEach((x, k) => mn.add(new Option(x, k))); mn.value = new Date().getUTCMonth();
   $("klTafKolla").addEventListener("click", () => klTafKollSnurra());
+  if ($("klLageExtrem")) { $("klLageExtrem").addEventListener("click", () => klLageVal("extrem"));
+    const es = $("klExSt"); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad && x !== "dd") es.add(new Option(o.n + " (" + o.e + ")", x)); es.value = lasa("mt:klExSt") || "fx";
+    es.addEventListener("change", () => lagra("mt:klExSt", es.value));
+    $("klExKnapp").addEventListener("click", async () => { klSnurra("Letar extremer …"); await klVila(); try { await klExtremRakna(); } catch (e) { klStatus("Fel: " + e.message); } finally { $("klSnurra").hidden = true; } }); }
   for (const id of ["klF1s", "klF2s"]) { const s = $(id); for (const [x, o] of Object.entries(KL_STOR)) if (!o.grad) s.add(new Option(o.n + " (" + o.e + ")", x)); }
   $("klF1s").value = "vis"; $("klF1op").value = "<="; $("klF1v").value = 1000; $("klF2s").value = "vis"; $("klF2op").value = ">="; $("klF2v").value = 3000; $("klFT1").value = 6; $("klFT2").value = 9;
   $("klForloppKnapp").addEventListener("click", async () => { klSnurra("Räknar förloppet …"); await klVila(); try { await klForloppRakna(); } catch (e) { klStatus("Fel: " + e.message); } finally { $("klSnurra").hidden = true; if (/^Räknar/.test($("klStInfo").textContent)) klStatus("Klart."); } });
   KL.plus = lasa("mt:klimPlus") === "1";
   klLageVal(lasa("mt:klimLage") || "taf");   // 14/12 (Jakob): TAF-kontroll är förvald för den som kommer första gången
 })();
+
+// 16/12 (Jakob "Kör 2"): Hämta TAF i steg 4 - ICAO-ruta + knapp (gul med snurra medan den hämtar). Inklistring fungerar som förut.
+(function klTafHamtaInit() {
+  const b = $("klTafHamta"), i = $("klTafIcao"); if (!b || !i) { setTimeout(klTafHamtaInit, 300); return; }
+  if (b._klar) return; b._klar = true;
+  const kor = async () => { const icao = (i.value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(icao)) { klStatus("Skriv en ICAO-kod, t.ex. ESCF."); return; }
+    if (b.classList.contains("tsHamtar")) return; b.classList.add("tsHamtar"); b.textContent = "Hämtar …";
+    try { await klTafValj(icao); } catch (e) { klStatus("Kunde inte hämta TAF: " + e.message); } finally { b.classList.remove("tsHamtar"); b.textContent = "Hämta TAF"; } };
+  b.addEventListener("click", kor); i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); kor(); } });
+  // klick på en flygplats i kartan fyller också i rutan
+  const k0 = klTafValj; klTafValj = function (icao) { if (i && icao) i.value = icao; return k0.apply(this, arguments); };
+})();
+
+// 16/12 (Jakob "Kör 3"): EXTREMER - högsta och lägsta värden för en storhet (årstid, timmar, år som i steg 3), med datum och tid,
+// och varje års högsta/lägsta som staplar. Molntak: "inget tak" räknas inte som högsta.
+async function klExtremRakna() {
+  if (!KL.meta) { klStatus("Välj en station som finns i arkivet först (grön på kartan) – eller hämta den till arkivet."); return; }
+  const s = $("klExSt").value, M = KL_STOR[s], N = +$("klExAnt").value || 10, perDygn = $("klExDygn").checked;
+  klStatus("Läser " + M.n.toLowerCase() + " …"); const D = await klLadda([s]);
+  if ((M.p || []).every(p => !D[p])) { klStatus(klNamn(KL.meta.id, KL.meta.namn) + " har inte " + M.n.toLowerCase() + "."); return; }
+  const m = KL.meta, dat = $("klDatum").value ? new Date($("klDatum").value + "T12:00:00Z") : new Date(), dd = Math.min(183, +KL.dagar || 0);
+  const h0 = +KL.h0, h1 = +KL.h1, ar0 = +KL.ar0 || 0, ar1 = +KL.ar1 || 9999;
+  const dyg = new Map(), arH = new Map(), arL = new Map(), alla = []; let n = 0;
+  klIter(m, klMittDag(dat), dd, ar0, ar1, (i, tt, dk, h) => {
+    if (h0 <= h1 ? (h < h0 || h > h1) : (h < h0 && h > h1)) return;
+    const x = klV(D, s, i); if (!isFinite(x)) return; const ingetTak = s === "tak" && x >= 99999; n++;
+    const ar = new Date(tt).getUTCFullYear();
+    if (!ingetTak) { const a = arH.get(ar); if (!a || x > a[0]) arH.set(ar, [x, tt]); }
+    { const a = arL.get(ar); if (!ingetTak && (!a || x < a[0])) arL.set(ar, [x, tt]); }
+    if (perDygn) { const q = dyg.get(dk) || {}; if (!ingetTak && (!q.h || x > q.h[0])) q.h = [x, tt]; if (!ingetTak && (!q.l || x < q.l[0])) q.l = [x, tt]; dyg.set(dk, q); }
+    else if (!ingetTak) alla.push([x, tt]);
+  });
+  if (!n) { klStatus("Inga timmar med " + M.n.toLowerCase() + " i den valda årstiden och åren."); return; }
+  const hog = perDygn ? [...dyg.values()].map(q => q.h).filter(Boolean) : alla.slice(), lag = perDygn ? [...dyg.values()].map(q => q.l).filter(Boolean) : alla.slice();
+  hog.sort((a, b) => b[0] - a[0]); lag.sort((a, b) => a[0] - b[0]);
+  const d = M.e === "ft" || M.e === "m" ? 0 : 1, fv = x => klTal(x, d) + " " + M.e, tid = t => klDatumText(t).replace(/(\d\d)Z$/, (q, h) => h + ":" + p2(new Date(t).getUTCMinutes()) + "Z");
+  const ut = $("klResultat"); ut.textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
+  const datT = dd >= 183 ? "hela året" : ($("klDatum").value || "i dag") + " ± " + dd + " dygn", hT = h0 === 0 && h1 === 23 ? "alla timmar" : "kl " + p2(h0) + "–" + p2(h1) + "Z";
+  const ar = [...new Set([...arH.keys(), ...arL.keys()])].sort((a, b) => a - b);
+  const rub = document.createElement("p"); rub.style.margin = "6px 0"; rub.textContent = klNamn(KL.meta.id, KL.meta.namn) + " · " + M.n + " · " + datT + " · " + hT + (ar.length ? " · " + ar[0] + "–" + ar[ar.length - 1] + " (" + ar.length + " år)" : "") + " · " + n + " " + ((m.steg || 60) === 30 ? "halvtimmar" : "timmar");
+  ut.appendChild(rub);
+  const tab = document.createElement("table"); tab.className = "obvstat"; tab.style.width = "100%";
+  const tr0 = document.createElement("tr"); for (const t of ["", "Högsta", "", "Lägsta", ""]) { const th = document.createElement("th"); th.textContent = t; tr0.appendChild(th); } tab.appendChild(tr0);
+  for (let k = 0; k < Math.min(N, Math.max(hog.length, lag.length)); k++) { const tr = document.createElement("tr");
+    for (const c of [String(k + 1) + ".", hog[k] ? fv(hog[k][0]) : "", hog[k] ? tid(hog[k][1]) : "", lag[k] ? fv(lag[k][0]) : "", lag[k] ? tid(lag[k][1]) : ""]) { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); }
+    tab.appendChild(tr); }
+  ut.appendChild(tab);
+  // varje års rekord: staplar (högsta) och prickar (lägsta)
+  const sv = $("klHist"); if (ar.length) {
+    const W = 380, H = 170, xL = 40, xR = W - 6, yT = 10, yB = H - 30, vals = [...arH.values(), ...arL.values()].map(q => q[0]), lo = Math.min(...vals), hi = Math.max(...vals), sp = Math.max(1e-6, hi - lo);
+    const y0 = lo - sp * 0.08, y1 = hi + sp * 0.08, Y = v => yB - (v - y0) / (y1 - y0) * (yB - yT), bw = (xR - xL) / ar.length, dim = ledFarg("--dim"), fg = ledFarg("--fg");
+    sv.setAttribute("viewBox", "0 0 " + W + " " + H); sv.style.width = "100%";
+    for (const q of [y0 + (y1 - y0) * 0.05, (y0 + y1) / 2, y1 - (y1 - y0) * 0.05]) sv.appendChild(el("text", { x: xL - 4, y: Y(q) + 3, "font-size": 9, "text-anchor": "end", fill: dim }, klTal(q, d)));
+    ar.forEach((a, j) => { const x0 = xL + j * bw, hh = arH.get(a), ll = arL.get(a);
+      if (hh) { const r = el("rect", { x: x0 + 1, y: Y(hh[0]), width: Math.max(1, bw - 2), height: Math.max(1, yB - Y(hh[0])), fill: "#f97316", opacity: 0.85 }); r.appendChild(el("title", {}, a + ": högsta " + fv(hh[0]) + " " + tid(hh[1]))); sv.appendChild(r); }
+      if (ll) { const c = el("circle", { cx: x0 + bw / 2, cy: Y(ll[0]), r: Math.max(1.6, Math.min(3, bw / 3)), fill: "#2563eb" }); c.appendChild(el("title", {}, a + ": lägsta " + fv(ll[0]) + " " + tid(ll[1]))); sv.appendChild(c); }
+      if (ar.length <= 25 || j % Math.ceil(ar.length / 12) === 0) sv.appendChild(el("text", { x: x0 + bw / 2, y: yB + 11, "font-size": 8.5, "text-anchor": "middle", fill: dim }, String(a).slice(ar.length > 25 ? 2 : 0))); });
+    sv.appendChild(el("line", { x1: xL, x2: xR, y1: yB, y2: yB, stroke: fg, "stroke-width": 0.8 }));
+    sv.appendChild(el("text", { x: (xL + xR) / 2, y: yB + 24, "font-size": 9.5, "text-anchor": "middle", fill: dim }, "Varje års högsta (orange stapel) och lägsta (blå prick) – " + M.n.toLowerCase() + " (" + M.e + ") · hovra för datum")); }
+  const not = document.createElement("p"); not.className = "karttips"; not.style.margin = "4px 0";
+  not.textContent = "Mätsätten har bytts genom åren (manuellt → automat), och enstaka felvärden finns i arkiven – kontrollera ett misstänkt rekord mot timmarna runt omkring." + (s === "tak" ? " Molntak: timmar utan tak räknas inte." : "");
+  $("klLista").appendChild(not); klStatus("Extremer klara.");
+}

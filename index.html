@@ -52,7 +52,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .stOk::before { content: "✓ "; font-weight: 700; }
 @keyframes stSnurr { to { transform: rotate(360deg); } }
 .tbRuta { margin: 4px 0; font-size: 13px; } .tbRuta .tbRad { margin: 2px 0; } .tbRuta code { font-size: 12px; white-space: pre-wrap; } .tbRuta details { display: inline; }
-#tsUtkast.tsHamtar, #tsHamta.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsUtkast.tsHamtar::before, #tsHamta.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
+#tsUtkast.tsHamtar, #tsHamta.tsHamtar, #klTafHamta.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsUtkast.tsHamtar::before, #tsHamta.tsHamtar::before, #klTafHamta.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
 @media (prefers-color-scheme: dark) { .stVant { color: #fb923c; } .stOk { color: #4ade80; } }
 .diagram { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .axel { flex: 0 0 auto; border-right: 1px solid var(--line); }
@@ -1213,7 +1213,7 @@ body.rosKarta #karta { cursor: crosshair; }
 </div>
 <div id="vyKlim" hidden>
   <div class="klSteg"><span class="klNr">1</span><b>Vad vill du göra?</b></div>
-  <div class="pkontroller" role="group" aria-label="Läge"><button class="sek" id="klLageTaf" aria-pressed="true" title="Klicka på en flygplats på kartan (gällande TAF hämtas) eller klistra in en TAF – se hur vanligt varje grupp är vid samma årstid, vind, temperatur och fukt">TAF-kontroll</button><button class="sek" id="klLageFraga" aria-pressed="false" title="Villkor (vind, riktning, T − Td, årstid …) och fördelningen för en storhet, t.ex. lägsta molnbas">Fördelning</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button></div>
+  <div class="pkontroller" role="group" aria-label="Läge"><button class="sek" id="klLageTaf" aria-pressed="true" title="Klicka på en flygplats på kartan (gällande TAF hämtas) eller klistra in en TAF – se hur vanligt varje grupp är vid samma årstid, vind, temperatur och fukt">TAF-kontroll</button><button class="sek" id="klLageFraga" aria-pressed="false" title="Villkor (vind, riktning, T − Td, årstid …) och fördelningen för en storhet, t.ex. lägsta molnbas">Fördelning</button><button class="sek" id="klLageForlopp" aria-pressed="false" title="Villkor vid en tid och när utfallet inträffar, t.ex. när morgondimman lättar">Förlopp</button><button class="sek" id="klLageExtrem" aria-pressed="false" title="Högsta och lägsta värden för en storhet vid en station – under en årstid eller hela året, alla år – med datum och tid">Extremer</button></div>
   <p class="karttips" id="klLageText" style="margin:2px 0 4px"></p>
   <div class="klSteg"><span class="klNr">2</span><b><span id="klSteg2Text">Station</span></b></div>
   <div class="pkontroller"><span class="karttips">Källa:</span><button class="sek liten" id="klKallaSmhi" aria-pressed="true" title="SMHI:s stationsobservationer (synop/automat) – hela historiken, oftast från 1940–60-talet">SMHI-station</button><button class="sek liten" id="klKallaMetar" aria-pressed="false" title="METAR från flygplatsen – historik från Iowa Environmental Mesonet (Iowa State University), oftast från 1970-talet. Molntak BKN/OVC/VV och QNH som i METAR.">METAR (Iowa)</button><button class="sek liten" id="klKallaUtland" aria-pressed="false" title="Stationer utanför Sverige. NOAA (GHCNh): SYNOP och METAR från hela Europa – molnbas, molntak, sikt, väder, temperatur, vind (byvind bara när den rapporterats). FMI och DMI: timvärden med byvind och nederbörd för Finland och Danmark. Hämtas till arkivet vid första valet.">Utland</button>
@@ -1231,11 +1231,21 @@ body.rosKarta #karta { cursor: crosshair; }
   </div>
   <div id="klTafSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>TAF</b></div></div>
   <div id="klTafDel" hidden>
+    <div class="pkontroller" style="margin-bottom:2px"><label>Flygplats <input id="klTafIcao" list="tsIcaoLista" maxlength="4" size="6" placeholder="ESCF" autocomplete="off"></label><button class="sek liten" id="klTafHamta" type="button" title="Hämtar gällande TAF för flygplatsen och kontrollerar den mot flygplatsens METAR-arkiv (samma som att klicka på flygplatsen i kartan). Du kan också klistra in en TAF i rutan.">Hämta TAF</button></div>
     <div class="falt"><label for="klTafText">TAF</label><textarea id="klTafText" rows="4" style="width:100%;font-family:monospace;font-size:12.5px" placeholder="TAF ESCF 120500Z 1206/1215 18020KT 9999 BKN004 TEMPO 1206/1209 2000 -SN BKN002 ..."></textarea></div>
     <div class="pkontroller"><div class="falt"><label for="klTafManad">Månad (TAF:en har bara dag)</label><select id="klTafManad"></select></div><div class="falt"><label for="klTafMoln">Molnbas mot</label><select id="klTafMoln"><option value="tak">Molntak (BKN/OVC/VV)</option><option value="bas">Lägsta molnbas (alla mängder)</option></select></div><button id="klTafKolla">Kolla TAF</button></div>
     <div class="pkontroller"><label title="Arkivtimmar bara i samma temperaturläge som väntas för gruppens timmar (TAF:en har ingen temperatur – sidan hämtar den själv): minusgrader (under −1 °C), runt noll (−1 till +1 °C) eller plusgrader (över +1 °C). Prognosen: senaste METAR för de närmaste timmarna, sedan MET Nordic/MEPS."><input type="checkbox" id="klTafTemp" checked> Temperaturläge som väntat (METAR/MEPS)</label>
       <label title="Arkivtimmar bara med daggpunktsspridning (T − Td) inom ± 1,5 °C från det som väntas för gruppens timmar (senaste METAR, sedan MET Nordic/MEPS) – skiljer fuktig luft från torr vid samma temperatur."><input type="checkbox" id="klTafSpr" checked> T − Td som väntat (± 1,5 °C)</label></div>
     <p class="karttips" style="margin:2px 0"><b>Klicka på en flygplats på kartan</b> (fyrkanterna = flygplatser med TAF): gällande TAF hämtas och kontrolleras mot flygplatsens METAR-arkiv – finns det inte än hämtas det först (3–5 min). Du kan också klistra in en TAF; då kopplas den till källan ovan. Årstiden = TAF:ens datum ± dygn ovan. Varje grupp kollas för sina timmar, sin vind (± 30°, ± 5 kt) och – med rutorna ovan – temperaturläge och T − Td.</p>
+  </div>
+  <!-- 16/12 (Jakob "Kör 3"): Extremer -->
+  <div id="klExtremSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>Extremer</b></div></div>
+  <div id="klExtremDel" hidden>
+    <div class="pkontroller"><div class="falt"><label for="klExSt">Storhet</label><select id="klExSt"></select></div>
+      <div class="falt"><label for="klExAnt">Antal</label><select id="klExAnt"><option>10</option><option>20</option><option>50</option></select></div>
+      <label title="Bara ett värde per dygn (dygnets högsta/lägsta) – annars kan samma händelse ta flera platser"><input type="checkbox" id="klExDygn" checked> Ett per dygn</label>
+      <button id="klExKnapp">Räkna</button></div>
+    <p class="karttips" style="margin:2px 0">Hela året: sätt ± dygn till 183. Årstiden, timmarna och åren i steg 3 gäller. Lista med högsta och lägsta (datum och tid UTC) och varje års rekord som staplar.</p>
   </div>
   <div id="klForloppSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>Villkor och utfall</b></div></div>
   <div id="klForloppDel" hidden>
@@ -4585,7 +4595,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 
 <script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261216-1430"></script><script src="dem.js?v=20261216-1430"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261201-1330"></script><script src="terrang.js?v=20261205-2310"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261216-0710"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261214-1730"></script><script src="tafforslag.js?v=20261214-2220"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>
