@@ -1,13 +1,1108 @@
 {
  "datum": "2026-12-16",
- "skapad": "2026-12-16T01:56Z",
- "giltig": "1601-1613Z",
+ "skapad": "2026-12-16T02:26Z",
+ "giltig": "1602-1614Z",
  "flygplatser": {
   "ESDF": {
    "namn": "Kallinge (Ronneby)",
    "lat": 56.2667,
    "lon": 15.265,
+   "ensemble": [
+    {
+     "tid": "1602Z",
+     "vind_dir": 218,
+     "vind_kt": [
+      1.46,
+      2.42,
+      3.6
+     ],
+     "by_kt": [
+      7.56,
+      10.62
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      3.06,
+      4.02,
+      4.99
+     ],
+     "Td": [
+      3.06,
+      4.02,
+      4.91
+     ],
+     "bas_ft": [
+      39.08,
+      39.13,
+      39.22,
+      118.73
+     ],
+     "P_bas_lt": {
+      "200": 93,
+      "500": 97,
+      "1000": 97,
+      "1500": 97,
+      "3000": 97
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      117.65,
+      147.37,
+      200.73
+     ],
+     "P_sikt_lt": {
+      "800": 93,
+      "1500": 97,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 97,
+      "1500": 97,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.01,
+      0.03
+     ],
+     "P_nb": 3,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 87,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1016.59,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "215/2",
+      "T2": 4.2
+     }
+    },
+    {
+     "tid": "1603Z",
+     "vind_dir": 198,
+     "vind_kt": [
+      1.64,
+      2.62,
+      3.55
+     ],
+     "by_kt": [
+      7.01,
+      9.03
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      3.16,
+      3.9,
+      4.95
+     ],
+     "Td": [
+      3.12,
+      3.9,
+      4.95
+     ],
+     "bas_ft": [
+      39.04,
+      39.12,
+      39.25,
+      118.69
+     ],
+     "P_bas_lt": {
+      "200": 93,
+      "500": 93,
+      "1000": 93,
+      "1500": 93,
+      "3000": 93
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      129.42,
+      153.81,
+      175.26
+     ],
+     "P_sikt_lt": {
+      "800": 90,
+      "1500": 93,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 100,
+      "1500": 100,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.01,
+      0.06
+     ],
+     "P_nb": 0,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 83,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1016.0,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "209/3",
+      "T2": 4.2
+     }
+    },
+    {
+     "tid": "1604Z",
+     "vind_dir": 184,
+     "vind_kt": [
+      1.92,
+      2.62,
+      3.6
+     ],
+     "by_kt": [
+      7.07,
+      9.05
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      3.17,
+      4.12,
+      5.15
+     ],
+     "Td": [
+      3.17,
+      4.12,
+      5.15
+     ],
+     "bas_ft": [
+      39.05,
+      39.15,
+      39.21,
+      39.98
+     ],
+     "P_bas_lt": {
+      "200": 100,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      110.81,
+      132.35,
+      191.42
+     ],
+     "P_sikt_lt": {
+      "800": 100,
+      "1500": 100,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 100,
+      "1500": 100,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.03,
+      0.28
+     ],
+     "P_nb": 27,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 97,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1015.44,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "195/2",
+      "T2": 4.4
+     }
+    },
+    {
+     "tid": "1605Z",
+     "vind_dir": 192,
+     "vind_kt": [
+      2.33,
+      3.11,
+      4.37
+     ],
+     "by_kt": [
+      8.14,
+      10.52
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      3.34,
+      4.49,
+      5.41
+     ],
+     "Td": [
+      3.34,
+      4.49,
+      5.41
+     ],
+     "bas_ft": [
+      39.09,
+      39.15,
+      39.55,
+      39.96
+     ],
+     "P_bas_lt": {
+      "200": 100,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      92.01,
+      121.08,
+      140.55
+     ],
+     "P_sikt_lt": {
+      "800": 100,
+      "1500": 100,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 100,
+      "1500": 100,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.1,
+      0.45
+     ],
+     "P_nb": 50,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 100,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1014.8,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "195/3",
+      "T2": 4.8
+     }
+    },
+    {
+     "tid": "1606Z",
+     "vind_dir": 206,
+     "vind_kt": [
+      2.72,
+      4.04,
+      5.67
+     ],
+     "by_kt": [
+      9.9,
+      13.32
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      3.54,
+      5.14,
+      6.29
+     ],
+     "Td": [
+      3.54,
+      5.14,
+      6.29
+     ],
+     "bas_ft": [
+      39.07,
+      39.23,
+      39.77,
+      39.99
+     ],
+     "P_bas_lt": {
+      "200": 100,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      96.08,
+      112.88,
+      139.46
+     ],
+     "P_sikt_lt": {
+      "800": 100,
+      "1500": 100,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 100,
+      "1500": 100,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.07,
+      0.49
+     ],
+     "P_nb": 43,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 97,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1014.36,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "216/4",
+      "T2": 5.5
+     }
+    },
+    {
+     "tid": "1607Z",
+     "vind_dir": 213,
+     "vind_kt": [
+      3.07,
+      4.88,
+      6.09
+     ],
+     "by_kt": [
+      11.94,
+      14.63
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      4.23,
+      5.77,
+      6.63
+     ],
+     "Td": [
+      4.23,
+      5.77,
+      6.63
+     ],
+     "bas_ft": [
+      39.08,
+      39.65,
+      39.78,
+      39.98
+     ],
+     "P_bas_lt": {
+      "200": 100,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      99.44,
+      108.13,
+      146.29
+     ],
+     "P_sikt_lt": {
+      "800": 97,
+      "1500": 97,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 100,
+      "1500": 100,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.04,
+      0.38
+     ],
+     "P_nb": 23,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 93,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1013.93,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "214/5",
+      "T2": 5.9
+     }
+    },
+    {
+     "tid": "1608Z",
+     "vind_dir": 216,
+     "vind_kt": [
+      3.7,
+      5.67,
+      7.0
+     ],
+     "by_kt": [
+      13.8,
+      16.46
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.09,
+      6.23,
+      7.52
+     ],
+     "Td": [
+      5.09,
+      6.23,
+      7.43
+     ],
+     "bas_ft": [
+      39.51,
+      39.71,
+      39.82,
+      285.14
+     ],
+     "P_bas_lt": {
+      "200": 86,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 100,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      106.97,
+      119.38,
+      165.62
+     ],
+     "P_sikt_lt": {
+      "800": 83,
+      "1500": 90,
+      "3000": 100,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 97,
+      "1500": 97,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.03,
+      0.08
+     ],
+     "P_nb": 7,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 80,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1013.7,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "215/6",
+      "T2": 6.2
+     }
+    },
+    {
+     "tid": "1609Z",
+     "vind_dir": 222,
+     "vind_kt": [
+      4.51,
+      6.62,
+      7.66
+     ],
+     "by_kt": [
+      15.92,
+      18.02
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.69,
+      6.48,
+      7.65
+     ],
+     "Td": [
+      5.69,
+      6.47,
+      7.52
+     ],
+     "bas_ft": [
+      39.58,
+      39.74,
+      39.9,
+      285.82
+     ],
+     "P_bas_lt": {
+      "200": 72,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 90,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      115.98,
+      181.23,
+      303.73
+     ],
+     "P_sikt_lt": {
+      "800": 66,
+      "1500": 76,
+      "3000": 93,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 86,
+      "1500": 90,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.02,
+      0.14
+     ],
+     "P_nb": 10,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 57,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1013.62,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "220/7",
+      "T2": 6.7
+     }
+    },
+    {
+     "tid": "1610Z",
+     "vind_dir": 227,
+     "vind_kt": [
+      5.3,
+      6.6,
+      8.13
+     ],
+     "by_kt": [
+      16.33,
+      18.9
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.79,
+      6.49,
+      7.55
+     ],
+     "Td": [
+      5.79,
+      6.49,
+      7.47
+     ],
+     "bas_ft": [
+      39.59,
+      39.73,
+      39.83,
+      285.88
+     ],
+     "P_bas_lt": {
+      "200": 79,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 86,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      126.62,
+      191.93,
+      278.14
+     ],
+     "P_sikt_lt": {
+      "800": 66,
+      "1500": 76,
+      "3000": 93,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 86,
+      "1500": 86,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.03,
+      0.3
+     ],
+     "P_nb": 23,
+     "P_nb_1mm": 3,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 60,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1013.32,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "228/7",
+      "T2": 6.6
+     }
+    },
+    {
+     "tid": "1611Z",
+     "vind_dir": 230,
+     "vind_kt": [
+      5.53,
+      6.82,
+      8.42
+     ],
+     "by_kt": [
+      16.74,
+      19.43
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.63,
+      6.56,
+      7.52
+     ],
+     "Td": [
+      5.63,
+      6.56,
+      7.52
+     ],
+     "bas_ft": [
+      39.58,
+      39.66,
+      39.76,
+      285.94
+     ],
+     "P_bas_lt": {
+      "200": 79,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 86,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      115.7,
+      152.24,
+      193.24
+     ],
+     "P_sikt_lt": {
+      "800": 79,
+      "1500": 83,
+      "3000": 93,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 86,
+      "1500": 86,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.02,
+      0.26
+     ],
+     "P_nb": 13,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 73,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1012.58,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "234/7",
+      "T2": 6.6
+     }
+    },
+    {
+     "tid": "1612Z",
+     "vind_dir": 232,
+     "vind_kt": [
+      5.48,
+      6.76,
+      8.2
+     ],
+     "by_kt": [
+      16.88,
+      19.47
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.53,
+      6.56,
+      7.54
+     ],
+     "Td": [
+      5.53,
+      6.56,
+      7.54
+     ],
+     "bas_ft": [
+      39.62,
+      39.69,
+      39.85,
+      285.6
+     ],
+     "P_bas_lt": {
+      "200": 83,
+      "500": 100,
+      "1000": 100,
+      "1500": 100,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 90,
+      "500": 100,
+      "1000": 100
+     },
+     "sikt_m": [
+      110.4,
+      136.17,
+      193.7
+     ],
+     "P_sikt_lt": {
+      "800": 72,
+      "1500": 83,
+      "3000": 97,
+      "5000": 100
+     },
+     "P_sikt_lt_grannar": {
+      "800": 86,
+      "1500": 86,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.02,
+      0.17
+     ],
+     "P_nb": 13,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 73,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1012.22,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "235/6",
+      "T2": 6.7
+     }
+    },
+    {
+     "tid": "1613Z",
+     "vind_dir": 233,
+     "vind_kt": [
+      5.4,
+      6.53,
+      8.32
+     ],
+     "by_kt": [
+      16.64,
+      19.74
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.53,
+      6.62,
+      7.69
+     ],
+     "Td": [
+      5.53,
+      6.53,
+      7.54
+     ],
+     "bas_ft": [
+      39.49,
+      39.67,
+      39.88,
+      374.16
+     ],
+     "P_bas_lt": {
+      "200": 76,
+      "500": 97,
+      "1000": 97,
+      "1500": 97,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 76,
+      "500": 97,
+      "1000": 100
+     },
+     "sikt_m": [
+      113.46,
+      138.85,
+      214.35
+     ],
+     "P_sikt_lt": {
+      "800": 76,
+      "1500": 76,
+      "3000": 83,
+      "5000": 97
+     },
+     "P_sikt_lt_grannar": {
+      "800": 76,
+      "1500": 79,
+      "5000": 100
+     },
+     "nb_mm": [
+      0.02,
+      0.04
+     ],
+     "P_nb": 3,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 70,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1012.01,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "243/6",
+      "T2": 6.8
+     }
+    },
+    {
+     "tid": "1614Z",
+     "vind_dir": 235,
+     "vind_kt": [
+      5.29,
+      6.49,
+      7.89
+     ],
+     "by_kt": [
+      16.77,
+      19.99
+     ],
+     "P_by_ge25": 0,
+     "P_by_ge35": 0,
+     "T2": [
+      5.53,
+      6.78,
+      7.57
+     ],
+     "Td": [
+      5.53,
+      6.55,
+      7.21
+     ],
+     "bas_ft": [
+      39.54,
+      39.78,
+      39.92,
+      673.08
+     ],
+     "P_bas_lt": {
+      "200": 69,
+      "500": 90,
+      "1000": 97,
+      "1500": 97,
+      "3000": 100
+     },
+     "P_bas_lt_grannar": {
+      "200": 79,
+      "500": 90,
+      "1000": 97
+     },
+     "sikt_m": [
+      107.21,
+      129.95,
+      272.32
+     ],
+     "P_sikt_lt": {
+      "800": 62,
+      "1500": 66,
+      "3000": 83,
+      "5000": 90
+     },
+     "P_sikt_lt_grannar": {
+      "800": 76,
+      "1500": 79,
+      "5000": 97
+     },
+     "nb_mm": [
+      0.02,
+      0.03
+     ],
+     "P_nb": 3,
+     "P_nb_1mm": 0,
+     "sno_mm": [
+      0.0,
+      0.0
+     ],
+     "P_sno": 0,
+     "P_dimma50": 63,
+     "laga_moln_okta": [
+      8.0
+     ],
+     "totalt_okta": [
+      8.0
+     ],
+     "msl_hPa": 1011.85,
+     "medlem0": {
+      "bas_ft": null,
+      "sikt_m": null,
+      "vind": "245/7",
+      "T2": 7.1
+     }
+    }
+   ],
    "metar": [
+    "METAR ESDF 160220Z AUTO 16003KT 0100 R01/0400N R19/0400V0550N FG VV001 06/05 Q1016",
     "METAR ESDF 160150Z AUTO 18004KT 0150 R01/0600V0800N R19/0600N FG OVC001/// 06/05 Q1016",
     "METAR ESDF 160120Z AUTO 21004KT 0150 R01/0600N R19/0600N FG VV002 06/05 Q1016",
     "METAR ESDF 160050Z AUTO 21004KT 0200 0150// R01/0600N R19/0650N FG BKN001/// OVC003/// 06/05 Q1016",
@@ -30,71 +1125,70 @@
     "METAR ESDF 151620Z 26007KT 3000 BR OVC002 05/05 Q1015",
     "METAR ESDF 151550Z 26005KT 2000 BR OVC002 05/04 Q1014",
     "METAR ESDF 151520Z 27005KT 1500 BR OVC002 04/04 Q1014",
-    "METAR ESDF 151450Z COR 28005KT 1500 BR OVC002 04/04 Q1014",
-    "METAR ESDF 151420Z 27007KT 1000 BR OVC002 04/04 Q1014"
+    "METAR ESDF 151450Z COR 28005KT 1500 BR OVC002 04/04 Q1014"
    ],
    "smhi": [
     {
      "namn": "Ronneby-Bredåkra",
      "lat": 56.267,
      "lon": 15.265,
-     "T": 5.7,
-     "tid": 1797382800000,
-     "Td": 5.4,
+     "T": 5.6,
+     "tid": 1797386400000,
+     "Td": 5.3,
      "vind_ms": 2.0,
-     "dir": 210.0,
-     "by_ms": 4.0,
-     "sikt_m": 100.0,
-     "vader_kod": 134.0,
-     "moln_proc": 113.0,
-     "bas_m": 60.0,
+     "dir": 170.0,
+     "by_ms": 3.0,
+     "sikt_m": 200.0,
+     "vader_kod": 133.0,
+     "moln_proc": 100.0,
+     "bas_m": 30.0,
      "km": 0
     },
     {
      "namn": "Karlskrona-Söderstjerna",
      "lat": 56.15,
      "lon": 15.589,
-     "T": 4.8,
-     "tid": 1797382800000,
-     "Td": 4.8,
-     "vind_ms": 2.0,
-     "dir": 260.0,
+     "T": 4.9,
+     "tid": 1797386400000,
+     "Td": 4.9,
+     "vind_ms": 0.0,
+     "dir": 0.0,
      "by_ms": 5.0,
      "sikt_m": 200.0,
-     "vader_kod": 133.0,
-     "bas_m": 180.0,
+     "vader_kod": 130.0,
+     "bas_m": 120.0,
      "km": 24
     },
     {
      "namn": "Hanö A",
      "lat": 56.0135,
      "lon": 14.8463,
-     "T": 5.3,
-     "tid": 1797382800000,
-     "Td": 5.1,
-     "vind_ms": 4.7,
-     "dir": 222.0,
-     "by_ms": 5.4,
-     "sikt_m": 136.0,
+     "T": 5.5,
+     "tid": 1797386400000,
+     "Td": 5.3,
+     "vind_ms": 6.3,
+     "dir": 214.0,
+     "by_ms": 8.6,
+     "sikt_m": 159.0,
      "vader_kod": 133.0,
      "moln_proc": 113.0,
-     "bas_m": 40.0,
+     "bas_m": 50.0,
      "km": 38
     },
     {
      "namn": "Utklippan A",
      "lat": 55.9557,
      "lon": 15.7048,
-     "T": 5.8,
-     "tid": 1797382800000,
-     "Td": 5.7,
-     "vind_ms": 4.1,
-     "dir": 244.0,
-     "by_ms": 6.3,
-     "sikt_m": 576.0,
-     "vader_kod": 134.0,
+     "T": 5.9,
+     "tid": 1797386400000,
+     "Td": 5.9,
+     "vind_ms": 5.3,
+     "dir": 224.0,
+     "by_ms": 7.0,
+     "sikt_m": 908.0,
+     "vader_kod": 133.0,
      "moln_proc": 113.0,
-     "bas_m": 2160.0,
+     "bas_m": 50.0,
      "km": 44
     }
    ],
@@ -102,231 +1196,113 @@
     {
      "namn": "Galtsjön",
      "km": 6,
-     "tid": "2026-12-16T02:50:03.001+01:00",
+     "tid": "2026-12-16T03:20:03.001+01:00",
      "luft": 5.6,
-     "dagg": 5.4,
+     "dagg": 5.5,
      "vag": 3.8,
-     "rh": 98.9,
-     "sikt": 253,
-     "vind_ms": 1,
-     "by_ms": 1.9,
+     "rh": 99.1,
+     "sikt": 172,
+     "vind_ms": 1.1,
+     "by_ms": 2.6,
      "nb": "no"
     },
     {
      "namn": "Backaryd",
      "km": 8,
-     "tid": "2026-12-16T02:50:03.001+01:00",
-     "luft": 5.1,
-     "dagg": 5.1,
-     "vag": 1.8,
+     "tid": "2026-12-16T03:20:03.000+01:00",
+     "luft": 4.5,
+     "dagg": 4.5,
+     "vag": 1.7,
      "rh": 100,
-     "sikt": 264,
-     "vind_ms": 1,
-     "by_ms": 1.7,
+     "sikt": 220,
+     "vind_ms": 0.9,
+     "by_ms": 1.8,
      "nb": "no"
     },
     {
      "namn": "Bräkne-Hoby",
      "km": 11,
-     "tid": "2026-12-16T02:50:03.002+01:00",
-     "luft": 5.5,
-     "dagg": 5.5,
-     "vag": 3.7,
+     "tid": "2026-12-16T03:20:03.000+01:00",
+     "luft": 5.4,
+     "dagg": 5.4,
+     "vag": 3.8,
      "rh": 100,
-     "sikt": 128,
-     "vind_ms": 0.9,
-     "by_ms": 1.5,
+     "sikt": 163,
+     "vind_ms": 1.4,
+     "by_ms": 2.9,
      "nb": "no"
     },
     {
      "namn": "Bokön",
      "km": 19,
-     "tid": "2026-12-16T02:50:03.001+01:00",
-     "luft": 4.9,
-     "dagg": 4.9,
+     "tid": "2026-12-16T03:20:03.001+01:00",
+     "luft": 4.8,
+     "dagg": 4.8,
      "vag": 1.8,
      "rh": 100,
-     "sikt": 227,
+     "sikt": 214,
      "vind_ms": 0.4,
-     "by_ms": 1,
+     "by_ms": 1.4,
      "nb": "no"
     },
     {
      "namn": "Rosenholm K.krona",
      "km": 20,
-     "tid": "2026-12-16T02:50:03.001+01:00",
-     "luft": 4.7,
+     "tid": "2026-12-16T03:20:03.000+01:00",
+     "luft": 5.2,
      "dagg": null,
-     "vag": 3.4,
+     "vag": 3.3,
      "rh": null,
-     "sikt": 237,
-     "vind_ms": 0.9,
-     "by_ms": 2.2,
+     "sikt": 385,
+     "vind_ms": 0.7,
+     "by_ms": 1.6,
      "nb": "no"
     },
     {
      "namn": "Norr Rödeby",
      "km": 20,
-     "tid": "2026-12-16T02:50:03.001+01:00",
-     "luft": 5.3,
+     "tid": "2026-12-16T03:20:03.000+01:00",
+     "luft": 5.4,
      "dagg": 5.3,
      "vag": 3.1,
-     "rh": 100,
-     "sikt": 263,
-     "vind_ms": 0.6,
-     "by_ms": 1.9,
+     "rh": 99.3,
+     "sikt": 396,
+     "vind_ms": 1,
+     "by_ms": 3.2,
      "nb": "no"
     },
     {
      "namn": "Eringsboda",
      "km": 20,
-     "tid": "2026-12-16T02:50:03.000+01:00",
-     "luft": 4.3,
+     "tid": "2026-12-16T03:20:03.000+01:00",
+     "luft": 4.4,
      "dagg": 4.3,
-     "vag": 1.6,
-     "rh": 99.9,
-     "sikt": 330,
-     "vind_ms": 0.6,
+     "vag": 1.7,
+     "rh": 99,
+     "sikt": 293,
+     "vind_ms": 0.3,
      "by_ms": 1.4,
      "nb": "no"
     },
     {
      "namn": "Karlshamn",
      "km": 24,
-     "tid": "2026-12-16T02:50:03.001+01:00",
-     "luft": 5.4,
-     "dagg": 5.2,
+     "tid": "2026-12-16T03:20:03.001+01:00",
+     "luft": 5.7,
+     "dagg": 5.4,
      "vag": 3.6,
-     "rh": 98.5,
-     "sikt": 225,
-     "vind_ms": 0.7,
-     "by_ms": 1.4,
+     "rh": 98.1,
+     "sikt": 314,
+     "vind_ms": 0.9,
+     "by_ms": 2.4,
      "nb": "no"
     }
    ]
   }
  },
- "ensemble": null,
+ "ensemble": "20261216T00Z",
  "metar_grannar": [
-  "METAR ESMK 160150Z AUTO 23007KT 8000 OVC004/// 06/06 Q1016",
-  "METAR ESMK 160120Z AUTO VRB01KT 0450 R01/P2000N R19/1400N BR BKN006/// OVC044/// 05/05 Q1016",
-  "METAR ESMK 160050Z AUTO 00000KT 1000 R01/P2000N R19/P2000N OVC048/// 05/05 Q1017",
-  "METAR ESMK 160020Z AUTO 12002KT 3600 BR OVC066/// 05/05 Q1017",
-  "METAR ESMK 152350Z AUTO 24003KT 3800 BR SCT059/// OVC084/// 06/06 Q1017",
-  "METAR ESMK 152320Z AUTO 27002KT 2100 SCT007/// OVC059/// 06/06 Q1017",
-  "METAR ESMK 152250Z AUTO 24003KT 9000 OVC005/// 07/07 Q1018",
-  "METAR ESMK 152220Z AUTO 26004KT 6000 OVC003/// 07/07 Q1017",
-  "METAR ESMK 152150Z AUTO 27004KT 8000 OVC004/// 07/07 Q1018",
-  "METAR ESMK 152120Z AUTO 25005KT 9000 OVC004/// 07/07 Q1017",
-  "METAR ESMK 152050Z AUTO 26004KT 8000 OVC004/// 07/07 Q1017",
-  "METAR ESMK 152020Z AUTO 27005KT 240V310 9999 OVC005/// 07/07 Q1018",
-  "METAR ESMK 151950Z AUTO 29005KT 9999 OVC005/// 07/07 Q1017",
-  "METAR ESMK 151920Z AUTO 27005KT 9999 OVC005/// 08/08 Q1017",
-  "METAR ESMK 151850Z AUTO 28006KT 250V310 9999 OVC005/// 08/08 Q1017",
-  "METAR ESMK 151820Z 28008KT 9999 OVC006 08/08 Q1017",
-  "METAR ESMK 151750Z 28006KT 9999 OVC006 08/08 Q1016",
-  "METAR ESMK 151720Z 28008KT 9999 OVC006 08/08 Q1016",
-  "METAR ESMK 151650Z 29008KT 9999 OVC006 08/08 Q1016",
-  "METAR ESMK 151620Z 28009KT 9999 OVC007 08/08 Q1016",
-  "METAR ESMK 151550Z 27008KT 9999 OVC006 07/07 Q1016",
-  "METAR ESMK 151520Z 26006KT 9999 OVC006 07/07 Q1016",
-  "METAR ESMK 151450Z 27007KT 9999 BKN005 OVC006 07/07 Q1015",
-  "METAR ESMK 151420Z 28007KT 240V300 9000 OVC004 07/07 Q1015",
-  "METAR ESSB 160150Z AUTO 23005KT 9999 OVC002/// 02/02 Q1012",
-  "METAR ESSB 160120Z AUTO 24006KT 9999 OVC002/// 02/01 Q1011",
-  "METAR ESSB 160050Z AUTO 24006KT 9999 OVC003/// 02/01 Q1012",
-  "METAR ESSB 160020Z AUTO 25006KT 210V280 9999 OVC004/// 02/01 Q1012",
-  "METAR ESSB 152350Z AUTO 26007KT 9999 OVC005/// 02/01 Q1012",
-  "METAR ESSB 152320Z AUTO 26006KT 9999 OVC006/// 02/01 Q1012",
-  "METAR ESSB 152250Z AUTO 27007KT 9999 OVC005/// 02/01 Q1012",
-  "METAR ESSB 152220Z AUTO 27008KT 9999 OVC005/// 02/01 Q1011",
-  "METAR ESSB 152150Z AUTO 27009KT 9999 OVC005/// 02/01 Q1011",
-  "METAR ESSB 152120Z AUTO 27010KT 9999 OVC004/// 02/01 Q1011",
-  "METAR ESSB 152050Z 26008KT 9999 BKN004 02/01 Q1010",
-  "METAR ESSB 152020Z 26008KT 9999 BKN004 02/01 Q1010",
-  "METAR ESSB 151950Z 26010KT 9999 BKN003 02/01 Q1010",
-  "METAR ESSB 151920Z 26012KT 9999 BKN004 02/01 Q1010",
-  "METAR ESSB 151850Z 27010KT 9999 BKN004 02/01 Q1010",
-  "METAR ESSB 151820Z 26010KT 9999 BKN004 02/01 Q1009",
-  "METAR ESSB 151750Z 25010KT 9999 BKN005 02/01 Q1009",
-  "METAR ESSB 151720Z 25008KT 7000 BKN004 01/01 Q1009",
-  "METAR ESSB 151650Z 24009KT 6000 BKN003 01/01 Q1009",
-  "METAR ESSB 151620Z 24008KT 6000 BKN005 01/01 Q1009",
-  "METAR ESSB 151550Z 23007KT 7000 SCT005 01/01 Q1009",
-  "METAR ESSB 151520Z 23007KT 4500 BR BKN003 01/01 Q1009",
-  "METAR ESSB 151450Z 22006KT 4000 BR BKN004 01/00 Q1009",
-  "METAR ESSB 151420Z 23006KT 9999 BKN006 01/00 Q1009",
-  "METAR ESGT 160150Z AUTO 17007KT 1100 R15/P2000N R33/P2000N -RA OVC002/// 05/05 Q1011",
-  "METAR ESGT 160120Z AUTO 18008KT 1300 R15/P2000N R33/P2000N -RA OVC001/// 06/06 Q1012",
-  "METAR ESGT 160050Z AUTO 19008KT 0650 R15/1800N R33/P2000N FG OVC001/// 06/06 Q1012",
-  "METAR ESGT 160020Z AUTO 18007KT 0400 R15/1200N R33/1500U FG OVC001/// 06/06 Q1012",
-  "METAR ESGT 152320Z AUTO 16008KT 0600 R15/1800U R33/1600N FG OVC001/// 05/05 Q1013",
-  "METAR ESGT 152250Z AUTO 15007KT 0350 R15/1600D R33/1100N FG OVC001/// 04/04 Q1013",
-  "METAR ESGT 152220Z AUTO 15007KT 2100 BR OVC002/// 05/05 Q1013",
-  "METAR ESGT 152150Z AUTO 20005KT 8000 OVC004/// 06/06 Q1014",
-  "METAR ESGT 152120Z AUTO 22007KT 9999 OVC004/// 06/06 Q1014",
-  "METAR ESGT 152050Z AUTO 22009KT 9999 OVC004/// 06/06 Q1014",
-  "METAR ESGT 152020Z AUTO 22008KT 9999 OVC004/// 06/06 Q1014",
-  "METAR ESGT 151950Z AUTO 19006KT 9000 OVC004/// 05/05 Q1014",
-  "METAR ESGT 151920Z AUTO 14005KT 8000 OVC003/// 05/04 Q1014",
-  "METAR ESGT 151850Z AUTO 20006KT 170V230 9999 OVC003/// 05/05 Q1014",
-  "METAR ESGT 151820Z 18004KT 140V200 9999 OVC004 05/05 Q1014",
-  "METAR ESGT 151750Z 18006KT 9999 OVC005 05/05 Q1013",
-  "METAR ESGT 151720Z 19007KT 9999 OVC005 05/05 Q1013",
-  "METAR ESGT 151650Z 22005KT 180V250 9999 BKN005 05/04 Q1013",
-  "METAR ESGT 151620Z 24005KT 9999 SCT007 BKN150 06/05 Q1013",
-  "METAR ESGT 151550Z 24006KT 9999 BKN006 06/05 Q1013",
-  "METAR ESGT 151520Z 23006KT 210V270 9999 OVC005 06/05 Q1013",
-  "METAR ESGT 151450Z 24008KT 220V280 9999 OVC006 06/05 Q1012",
-  "METAR ESGT 151420Z 24008KT 210V280 9999 OVC006 06/05 Q1012",
-  "METAR ESGJ 160150Z AUTO 22009KT 6000 OVC002/// 05/04 Q1012",
-  "METAR ESGJ 160120Z 22009KT 6000 BKN003 05/04 Q1013",
-  "METAR ESGJ 160050Z 22010KT 7000 BKN002 05/04 Q1013",
-  "METAR ESGJ 160020Z 22009KT 2500 BR BKN003 05/04 Q1013",
-  "METAR ESGJ 152350Z 22009KT 2000 BR BKN003 04/04 Q1014",
-  "METAR ESGJ 152320Z 22009KT 4300 BR BKN003 04/04 Q1014",
-  "METAR ESGJ 152250Z 22006KT 7000 BKN003 04/03 Q1014",
-  "METAR ESGJ 152220Z 22007KT 5000 BR BKN003 04/04 Q1014",
-  "METAR ESGJ 152150Z 23007KT 9999 BKN004 04/04 Q1014",
-  "METAR ESGJ 152120Z 22007KT 9000 SCT006 04/03 Q1014",
-  "METAR ESGJ 152050Z 20004KT 9999 SCT005 04/03 Q1014",
-  "METAR ESGJ 152020Z 23005KT 9999 BKN005 04/03 Q1014",
-  "METAR ESGJ 151950Z 23006KT 9999 FEW005 04/03 Q1013",
-  "METAR ESGJ 151920Z 23007KT 9999 FEW005 04/03 Q1013",
-  "METAR ESGJ 151850Z 25007KT 9999 SCT005 BKN120 04/03 Q1013",
-  "METAR ESGJ 151820Z 26008KT 9999 SCT005 BKN120 04/04 Q1013",
-  "METAR ESGJ 151750Z 26007KT 9999 SCT005 BKN120 04/03 Q1013",
-  "METAR ESGJ 151720Z 25008KT 9999 FEW006 OVC130 04/03 Q1013",
-  "METAR ESGJ 151650Z 26007KT CAVOK 04/03 Q1013",
-  "METAR ESGJ 151620Z 26008KT 230V290 9999 FEW005 OVC130 04/03 Q1012",
-  "METAR ESGJ 151550Z 26007KT 9999 SCT005 OVC140 03/03 Q1012",
-  "METAR ESGJ 151520Z 27008KT 9999 BKN003 03/03 Q1012",
-  "METAR ESGJ 151450Z 25009KT 230V290 3000 BR OVC002 03/02 Q1011",
-  "METAR ESGJ 151420Z 24009KT 2000 BR OVC002 03/02 Q1011",
-  "METAR ESKM 160150Z AUTO 00000KT 9999 OVC110/// M02/M02 Q1008",
-  "METAR ESKM 160120Z AUTO VRB01KT 9999 BKN100/// M03/M03 Q1008",
-  "METAR ESKM 160050Z AUTO VRB03KT 9999 FEW120/// M01/M01 Q1008",
-  "METAR ESKM 160020Z AUTO 31003KT 9999 NCD M03/M03 Q1008",
-  "METAR ESKM 152350Z AUTO 27006KT 9999 NCD M02/M02 Q1009",
-  "METAR ESKM 152320Z AUTO 27004KT 230V290 9999 NCD M02/M02 Q1009",
-  "METAR ESKM 152250Z AUTO 27005KT 9999 NCD M02/M02 Q1009",
-  "METAR ESKM 152220Z AUTO 28006KT 9999 NCD M03/M03 Q1009",
-  "METAR ESKM 152150Z AUTO VRB01KT 9999 BCFG NCD M06/M06 Q1009",
-  "METAR ESKM 152120Z AUTO 22003KT 0300 R16/P2000D R34/P2000N BCFG NCD M03/M03 Q1009",
-  "METAR ESKM 152050Z AUTO 23004KT 200V260 0450 R16/P2000N R34/P2000D NCD M02/M02 Q1009",
-  "METAR ESKM 152020Z AUTO 04002KT 9999 FZFG NCD M06/M06 Q1008",
-  "METAR ESKM 151950Z AUTO VRB02KT 9999 NCD M03/M03 Q1008",
-  "METAR ESKM 151920Z AUTO 23005KT 210V270 5000 NCD M02/M02 Q1008",
-  "METAR ESKM 151850Z COR 25004KT 9999 VCFG NSC M01/M01 Q1008",
-  "METAR ESKM 151820Z AUTO 25004KT 9999 NCD M01/M01 Q1008",
-  "METAR ESKM 151750Z 26005KT 240V300 9999 BCFG NSC M01/M01 Q1007",
-  "METAR ESKM 151720Z AUTO 28004KT 9999 NCD M00/M00 Q1007",
-  "METAR ESKM 151650Z AUTO 27004KT 240V310 9999 NCD M00/M00 Q1007",
-  "METAR ESKM 151620Z 25005KT 210V270 CAVOK 00/M00 Q1007",
-  "METAR ESKM 151550Z 23004KT 9999 FEW014 M00/M00 Q1007",
-  "METAR ESKM 151520Z AUTO 25003KT 170V290 9999 SCT011/// 01/00 Q1006",
-  "METAR ESKM 151450Z AUTO 25006KT 220V290 9999 BKN011/// BKN014/// 01/00 Q1006",
-  "METAR ESKM 151420Z AUTO 26003KT 210V320 9999 OVC011/// 01/01 Q1006",
+  "METAR ESKN 160220Z 23003KT 2800 BR BKN003 02/02 Q1012",
   "METAR ESKN 160150Z 22003KT 2500 BR BKN002 02/02 Q1012",
   "METAR ESKN 160120Z 20003KT 3500 BR BKN003 02/02 Q1012",
   "METAR ESKN 160050Z 21003KT 3500 BR BKN003 02/02 Q1012",
@@ -350,7 +1326,7 @@
   "METAR ESKN 151550Z 24006KT 4500 BR OVC003 00/00 Q1010",
   "METAR ESKN 151520Z 24006KT 6000 BKN003 00/00 Q1010",
   "METAR ESKN 151450Z 23005KT 7000 BKN003 00/00 Q1010",
-  "METAR ESKN 151420Z 21006KT 6000 -RA BKN003 00/00 Q1010",
+  "METAR ESOW 160220Z AUTO 20006KT 0350 R01/1100N R19/1100N FG OVC001/// 02/02 Q1011",
   "METAR ESOW 160150Z AUTO 21006KT 1300 R01/P2000N R19/P2000N OVC002/// 02/02 Q1012",
   "METAR ESOW 160120Z AUTO 22006KT 6000 OVC003/// 02/02 Q1012",
   "METAR ESOW 160050Z AUTO 21005KT 0600 R01/P2000N R19/1700N FG OVC002/// 01/01 Q1011",
@@ -374,127 +1350,126 @@
   "METAR ESOW 151550Z AUTO 21004KT 180V250 4500 BR OVC004/// 01/01 Q1009",
   "METAR ESOW 151520Z AUTO 21004KT 170V240 4400 BR OVC003/// 01/00 Q1009",
   "METAR ESOW 151450Z AUTO 20005KT 170V230 4300 BR OVC004/// 00/00 Q1009",
-  "METAR ESOW 151420Z 20007KT 9000 OVC005 00/M00 Q1009",
-  "METAR ESKS 160150Z AUTO 11004KT 9999 FEW032/// BKN068/// OVC087/// M02/M02 Q1006",
-  "METAR ESKS 160120Z AUTO 13004KT 9999 FEW008/// OVC083/// M03/M03 Q1006",
-  "METAR ESKS 160050Z AUTO 12005KT 9999 FEW004/// OVC094/// M02/M02 Q1006",
-  "METAR ESKS 160020Z AUTO 11004KT 9999 BKN005/// OVC098/// M02/M02 Q1006",
-  "METAR ESKS 152350Z AUTO 08004KT 9999 OVC003/// M02/M02 Q1007",
-  "METAR ESKS 152320Z AUTO 12004KT 6000 BKN002/// OVC005/// M02/M02 Q1007",
-  "METAR ESKS 152250Z AUTO 15005KT 9999 FEW002/// OVC004/// M02/M02 Q1007",
-  "METAR ESKS 152220Z AUTO 16004KT 0200 R15/0700N R33/1000U FZFG VV002 M02/M02 Q1007",
-  "METAR ESKS 152150Z AUTO VRB02KT 0150 R15/P2000N R33/0550N BR VV002 M02/M02 Q1008",
-  "METAR ESKS 152120Z AUTO 30002KT 0150 R15/0600N R33/0900N FZFG VV002 M02/M02 Q1008",
-  "METAR ESKS 152050Z AUTO 00000KT 0200 R15/0800N R33/0800N FZFG VV002 M02/M02 Q1008",
-  "METAR ESKS 152020Z AUTO 20003KT 0300 R15/1100D R33/1000D FZFG VV002 M02/M02 Q1008",
-  "METAR ESKS 151950Z AUTO VRB03KT 0450 R15/1500N R33/1400U FZFG VV003 M02/M02 Q1007",
-  "METAR ESKS 151920Z AUTO 20003KT 180V230 4100 OVC002/// M01/M01 Q1008",
-  "METAR ESKS 151850Z AUTO 00000KT 9999 OVC003/// M01/M01 Q1007",
-  "METAR ESKS 151820Z AUTO 00000KT 4500 BKN002/// OVC005/// M01/M01 Q1007",
-  "METAR ESKS 151750Z AUTO VRB02KT 0200 R15/P2000N R33/0700N BR VV003 M01/M01 Q1007",
-  "METAR ESKS 151720Z AUTO VRB03KT 0400 R15/P2000N R33/1600D BR VV002 M01/M01 Q1007",
-  "METAR ESKS 151650Z AUTO VRB02KT 0500 R15/1500U R33/1600U FZFG VV003 M01/M01 Q1007",
-  "METAR ESKS 151620Z AUTO 00000KT 0550 R15/P2000N R33/1600U BR VV003 M01/M01 Q1007",
-  "METAR ESKS 151550Z AUTO VRB02KT 0500 R15/1500N R33/1900D FZFG VV003 M01/M01 Q1007",
-  "METAR ESKS 151520Z AUTO 27003KT 0550 R15/1600D R33/1900N FZFG VV003 M02/M02 Q1006",
-  "METAR ESKS 151450Z AUTO 25005KT 220V290 1700 BR BKN002/// OVC005/// M01/M01 Q1006",
-  "METAR ESKS 151420Z AUTO VRB03KT 1000 R15/P2000N R33/P2000N BR BKN002/// OVC006/// M01/M01 Q1006",
-  "METAR ESNO 160150Z AUTO 25004KT 9999 NCD M02/M02 Q1004",
-  "METAR ESNO 160120Z AUTO 25004KT 9999 NCD M03/M03 Q1003",
-  "METAR ESNO 160050Z AUTO 20006KT 9999 NCD M02/M03 Q1003",
-  "METAR ESNO 160020Z AUTO 24007KT 9999 NCD M02/M03 Q1003",
-  "METAR ESNO 152350Z AUTO 25009KT 9999 NCD M02/M03 Q1003",
-  "METAR ESNO 152320Z AUTO 26009KT 9999 NCD M01/M03 Q1003",
-  "METAR ESNO 152250Z AUTO 26011KT 9999 NCD 00/M02 Q1003",
-  "METAR ESNO 152220Z AUTO 27009KT 9999 NCD 00/M02 Q1003",
-  "METAR ESNO 152150Z AUTO 26012KT 9999 NCD 00/M02 Q1002",
-  "METAR ESNO 152120Z AUTO 26010KT 9999 NCD M00/M02 Q1002",
-  "METAR ESNO 152050Z AUTO 26013KT 9999 FEW140/// 00/M02 Q1002",
-  "METAR ESNO 152020Z AUTO 29007G17KT 230V330 9999 OVC130/// 01/M00 Q1002",
-  "METAR ESNO 151950Z AUTO 27008KT 9999 OVC120/// M00/M01 Q1002",
-  "METAR ESNO 151920Z AUTO 27010KT 9999 OVC120/// M01/M02 Q1002",
-  "METAR ESNO 151850Z AUTO 27006KT 230V310 9999 BKN100/// OVC130/// M04/M05 Q1002",
-  "METAR ESNO 151820Z AUTO 27003KT 230V340 9999 OVC110/// M04/M04 Q1001",
-  "METAR ESNO 151750Z AUTO 19003KT 9999 BKN120/// M04/M04 Q1001",
-  "METAR ESNO 151720Z AUTO 22004KT 9999 BKN130/// M03/M04 Q1002",
-  "METAR ESNO 151650Z AUTO 23005KT 9999 FEW062/// OVC120/// M03/M03 Q1002",
-  "METAR ESNO 151620Z AUTO 23007KT 9999 OVC066/// M02/M03 Q1002",
-  "METAR ESNO 151550Z AUTO 24005KT 9999 SCT038/// BKN059/// OVC070/// M03/M03 Q1002 RESHUP",
-  "METAR ESNO 151520Z AUTO 23006KT 9999 OVC051/// M03/M03 Q1002 RESHUP REUP",
-  "METAR ESNO 151450Z 24004KT 9999 BKN045 OVC094 M03/M03 Q1002",
-  "METAR ESNO 151420Z 23004KT 9999 BKN041 M02/M03 Q1002",
-  "METAR ESNQ 160150Z AUTO 25002KT 9999 SCT080/// BKN094/// M12/M13 Q0995",
-  "METAR ESNQ 160120Z AUTO 23003KT 9999 FEW074/// M11/M13 Q0995",
-  "METAR ESNQ 160050Z AUTO 21005KT 9999 OVC078/// M11/M12 Q0995",
-  "METAR ESNQ 160020Z AUTO 22003KT 9999 OVC074/// M11/M12 Q0995",
-  "METAR ESNQ 152350Z AUTO 20005KT 9999 OVC072/// M11/M12 Q0995 RESN",
-  "METAR ESNQ 152320Z AUTO 20004KT 9999 FEW005/// OVC068/// M11/M12 Q0995",
-  "METAR ESNQ 152250Z 20006KT 9999 -SN FEW019 BKN035 M10/M12 Q0995",
-  "METAR ESNQ 152220Z 20004KT 9999 FEW009 SCT040 M10/M12 Q0995",
-  "METAR ESNQ 152150Z 19005KT 9999 FEW009 SCT040 M10/M11 Q0995",
-  "METAR ESNQ 152120Z AUTO 19004KT 9999 FEW043/// OVC100/// M10/M11 Q0995",
-  "METAR ESNQ 152050Z AUTO 19004KT 9999 SG FEW066/// OVC098/// M10/M11 Q0995 RESN",
-  "METAR ESNQ 152020Z AUTO 18003KT 9999 FEW006/// OVC098/// M10/M12 Q0995",
-  "METAR ESNQ 151950Z AUTO 18004KT 9999 -SN FEW007/// SCT011/// BKN086/// M11/M12 Q0995",
-  "METAR ESNQ 151920Z AUTO 19007KT 9999 BKN008/// OVC098/// M10/M12 Q0995",
-  "METAR ESNQ 151850Z AUTO 17005KT 9999 -SN BKN006/// OVC008/// M10/M12 Q0995",
-  "METAR ESNQ 151820Z AUTO 18005KT 9999 SG FEW006/// OVC009/// M10/M12 Q0995",
-  "METAR ESNQ 151750Z 18008KT 9999 -SN FEW005 BKN010 M10/M12 Q0995",
-  "METAR ESNQ 151720Z AUTO 18010KT 9999 FEW007/// OVC011/// M10/M12 Q0995",
-  "METAR ESNQ 151650Z AUTO 18009KT 9999 SG SCT006/// BKN012/// OVC120/// M10/M12 Q0995",
-  "METAR ESNQ 151620Z AUTO 18009KT 6000 -SN BKN004/// BKN019/// OVC084/// M10/M11 Q0995",
-  "METAR ESNQ 151550Z AUTO 18010KT 2100 -SN BKN003/// OVC005/// M09/M11 Q0995",
-  "METAR ESNQ 151520Z AUTO 18012KT 2500 -SN BKN004/// OVC014/// M09/M12 Q0996",
-  "METAR ESNQ 151450Z AUTO 19010KT 9999 -SN OVC004/// M10/M12 Q0996",
-  "METAR ESNQ 151420Z AUTO 19012KT 9000 -SN OVC005/// M10/M12 Q0996",
-  "METAR ESNU 160150Z AUTO VRB03KT 6000 NCD M10/M11 Q1003",
-  "METAR ESNU 160120Z AUTO 16002KT 9999 FEW120/// M09/M10 Q1003",
-  "METAR ESNU 160050Z AUTO 16003KT 9999 NCD M10/M11 Q1003",
-  "METAR ESNU 160020Z AUTO VRB02KT 9999 NCD M09/M10 Q1003",
-  "METAR ESNU 152350Z AUTO VRB03KT 0550 R14/P2000N R32/P2000N NCD M08/M09 Q1003",
-  "METAR ESNU 152320Z AUTO 14002KT 0300 R14/P2000N R32/1600D BCFG NCD M06/M06 Q1002",
-  "METAR ESNU 152250Z AUTO 19002KT 0400 R14/P2000D R32/P2000N BCFG NCD M06/M06 Q1002",
-  "METAR ESNU 152220Z AUTO VRB02KT 0350 R14/P2000N R32/P2000N BCFG NCD M06/M06 Q1003",
-  "METAR ESNU 152150Z VRB02KT CAVOK M06/M06 Q1002",
-  "METAR ESNU 152120Z 21003KT CAVOK M04/M05 Q1002",
-  "METAR ESNU 152050Z 18003KT CAVOK M03/M04 Q1002",
-  "METAR ESNU 152020Z 21003KT CAVOK M04/M04 Q1002",
-  "METAR ESNU 151950Z 15003KT CAVOK M04/M04 Q1002",
-  "METAR ESNU 151920Z 17003KT CAVOK M04/M05 Q1002",
-  "METAR ESNU 151850Z 19002KT CAVOK M04/M04 Q1002",
-  "METAR ESNU 151820Z 23004KT 200V270 CAVOK M03/M03 Q1002",
-  "METAR ESNU 151750Z 21003KT 180V240 9999 -SN NSC M03/M03 Q1002",
-  "METAR ESNU 151720Z VRB02KT CAVOK M03/M03 Q1002",
-  "METAR ESNU 151650Z 22005KT 9999 BKN048 M02/M02 Q1002",
-  "METAR ESNU 151620Z 23004KT 190V250 9999 -SN FEW012 M02/M02 Q1002",
-  "METAR ESNU 151550Z 20005G73KT CAVOK M02/M03 Q1002",
-  "METAR ESNU 151520Z 22003KT 9999 -SN SCT019 M02/M02 Q1002",
-  "METAR ESNU 151450Z 23004KT 4500 -SN FEW022 BKN027 M01/M01 Q1002",
-  "METAR ESNU 151420Z 20004KT 180V240 9999 -SN FEW010 BKN022 M01/M01 Q1002",
-  "METAR ESMX 160150Z AUTO 19005KT 0250 R01/0800N R19/0900N FG VV002 05/05 Q1014",
-  "METAR ESMX 160120Z AUTO 21006KT 0250 R01/0900N R19/0900N FG VV002 05/05 Q1015",
-  "METAR ESMX 160050Z AUTO 17005KT 0200 R01/0750N R19/0800N FG VV002 05/05 Q1015",
-  "METAR ESMX 160020Z AUTO 22005KT 0250 R01/0900U R19/0900N FG VV003 05/05 Q1015",
-  "METAR ESMX 152350Z AUTO 20005KT 0200 R01/1000U R19/0700N FG VV002 05/05 Q1016",
-  "METAR ESMX 152320Z AUTO 21004KT 0200 R01/0900U R19/0750N FG VV002 05/05 Q1016",
-  "METAR ESMX 152250Z AUTO 22007KT 0400 R01/1200N R19/1500D FG OVC001/// 05/05 Q1016",
-  "METAR ESMX 152220Z AUTO VRB03KT 1100 R01/P2000N R19/P2000N BR OVC001/// 05/05 Q1015",
-  "METAR ESMX 152150Z AUTO 23003KT 1800 BR OVC002/// 05/05 Q1016",
-  "METAR ESMX 152120Z AUTO 25006KT 2100 BR OVC002/// 05/05 Q1016",
-  "METAR ESMX 152050Z AUTO 25007KT 220V280 2700 BR OVC001/// 05/05 Q1016",
-  "METAR ESMX 152020Z AUTO 25008KT 1600 BR OVC002/// 05/05 Q1015",
-  "METAR ESMX 151950Z AUTO 25005KT 210V280 5000 BR OVC002/// 05/05 Q1015",
-  "METAR ESMX 151920Z AUTO 25006KT 210V280 9000 OVC002/// 05/05 Q1015",
-  "METAR ESMX 151850Z AUTO 25006KT 230V290 9000 OVC002/// 05/05 Q1015",
-  "METAR ESMX 151820Z AUTO 26007KT 230V290 8000 OVC002/// 05/05 Q1014",
-  "METAR ESMX 151750Z 26008KT 9999 OVC003 05/05 Q1014",
-  "METAR ESMX 151720Z VRB05KT 9999 OVC003 05/05 Q1014",
-  "METAR ESMX 151650Z 26007KT 230V300 9999 BKN003 05/05 Q1014",
-  "METAR ESMX 151620Z 25009KT 5000 BR BKN002 05/05 Q1014",
-  "METAR ESMX 151550Z 25008KT 2500 BR BKN002 05/05 Q1013",
-  "METAR ESMX 151520Z 25006KT 1200 R01/P2000N R19/P2000N BR BKN002 05/05 Q1013",
-  "METAR ESMX 151450Z 24007KT 2000 BR BKN002 04/04 Q1013",
-  "METAR ESMX 151420Z 24006KT 210V270 1500 BR BKN002 04/04 Q1013",
+  "METAR ESGJ 160220Z AUTO 21008KT 9999 OVC003/// 05/04 Q1012",
+  "METAR ESGJ 160150Z AUTO 22009KT 6000 OVC002/// 05/04 Q1012",
+  "METAR ESGJ 160120Z 22009KT 6000 BKN003 05/04 Q1013",
+  "METAR ESGJ 160050Z 22010KT 7000 BKN002 05/04 Q1013",
+  "METAR ESGJ 160020Z 22009KT 2500 BR BKN003 05/04 Q1013",
+  "METAR ESGJ 152350Z 22009KT 2000 BR BKN003 04/04 Q1014",
+  "METAR ESGJ 152320Z 22009KT 4300 BR BKN003 04/04 Q1014",
+  "METAR ESGJ 152250Z 22006KT 7000 BKN003 04/03 Q1014",
+  "METAR ESGJ 152220Z 22007KT 5000 BR BKN003 04/04 Q1014",
+  "METAR ESGJ 152150Z 23007KT 9999 BKN004 04/04 Q1014",
+  "METAR ESGJ 152120Z 22007KT 9000 SCT006 04/03 Q1014",
+  "METAR ESGJ 152050Z 20004KT 9999 SCT005 04/03 Q1014",
+  "METAR ESGJ 152020Z 23005KT 9999 BKN005 04/03 Q1014",
+  "METAR ESGJ 151950Z 23006KT 9999 FEW005 04/03 Q1013",
+  "METAR ESGJ 151920Z 23007KT 9999 FEW005 04/03 Q1013",
+  "METAR ESGJ 151850Z 25007KT 9999 SCT005 BKN120 04/03 Q1013",
+  "METAR ESGJ 151820Z 26008KT 9999 SCT005 BKN120 04/04 Q1013",
+  "METAR ESGJ 151750Z 26007KT 9999 SCT005 BKN120 04/03 Q1013",
+  "METAR ESGJ 151720Z 25008KT 9999 FEW006 OVC130 04/03 Q1013",
+  "METAR ESGJ 151650Z 26007KT CAVOK 04/03 Q1013",
+  "METAR ESGJ 151620Z 26008KT 230V290 9999 FEW005 OVC130 04/03 Q1012",
+  "METAR ESGJ 151550Z 26007KT 9999 SCT005 OVC140 03/03 Q1012",
+  "METAR ESGJ 151520Z 27008KT 9999 BKN003 03/03 Q1012",
+  "METAR ESGJ 151450Z 25009KT 230V290 3000 BR OVC002 03/02 Q1011",
+  "METAR ESKM 160220Z AUTO 13003KT 9999 OVC100/// M03/M03 Q1007",
+  "METAR ESKM 160150Z AUTO 00000KT 9999 OVC110/// M02/M02 Q1008",
+  "METAR ESKM 160120Z AUTO VRB01KT 9999 BKN100/// M03/M03 Q1008",
+  "METAR ESKM 160050Z AUTO VRB03KT 9999 FEW120/// M01/M01 Q1008",
+  "METAR ESKM 160020Z AUTO 31003KT 9999 NCD M03/M03 Q1008",
+  "METAR ESKM 152350Z AUTO 27006KT 9999 NCD M02/M02 Q1009",
+  "METAR ESKM 152320Z AUTO 27004KT 230V290 9999 NCD M02/M02 Q1009",
+  "METAR ESKM 152250Z AUTO 27005KT 9999 NCD M02/M02 Q1009",
+  "METAR ESKM 152220Z AUTO 28006KT 9999 NCD M03/M03 Q1009",
+  "METAR ESKM 152150Z AUTO VRB01KT 9999 BCFG NCD M06/M06 Q1009",
+  "METAR ESKM 152120Z AUTO 22003KT 0300 R16/P2000D R34/P2000N BCFG NCD M03/M03 Q1009",
+  "METAR ESKM 152050Z AUTO 23004KT 200V260 0450 R16/P2000N R34/P2000D NCD M02/M02 Q1009",
+  "METAR ESKM 152020Z AUTO 04002KT 9999 FZFG NCD M06/M06 Q1008",
+  "METAR ESKM 151950Z AUTO VRB02KT 9999 NCD M03/M03 Q1008",
+  "METAR ESKM 151920Z AUTO 23005KT 210V270 5000 NCD M02/M02 Q1008",
+  "METAR ESKM 151850Z COR 25004KT 9999 VCFG NSC M01/M01 Q1008",
+  "METAR ESKM 151820Z AUTO 25004KT 9999 NCD M01/M01 Q1008",
+  "METAR ESKM 151750Z 26005KT 240V300 9999 BCFG NSC M01/M01 Q1007",
+  "METAR ESKM 151720Z AUTO 28004KT 9999 NCD M00/M00 Q1007",
+  "METAR ESKM 151650Z AUTO 27004KT 240V310 9999 NCD M00/M00 Q1007",
+  "METAR ESKM 151620Z 25005KT 210V270 CAVOK 00/M00 Q1007",
+  "METAR ESKM 151550Z 23004KT 9999 FEW014 M00/M00 Q1007",
+  "METAR ESKM 151520Z AUTO 25003KT 170V290 9999 SCT011/// 01/00 Q1006",
+  "METAR ESKM 151450Z AUTO 25006KT 220V290 9999 BKN011/// BKN014/// 01/00 Q1006",
+  "METAR ESGT 160220Z AUTO 17009KT 9999 -RA OVC005/// 06/05 Q1010",
+  "METAR ESGT 160150Z AUTO 17007KT 1100 R15/P2000N R33/P2000N -RA OVC002/// 05/05 Q1011",
+  "METAR ESGT 160120Z AUTO 18008KT 1300 R15/P2000N R33/P2000N -RA OVC001/// 06/06 Q1012",
+  "METAR ESGT 160050Z AUTO 19008KT 0650 R15/1800N R33/P2000N FG OVC001/// 06/06 Q1012",
+  "METAR ESGT 160020Z AUTO 18007KT 0400 R15/1200N R33/1500U FG OVC001/// 06/06 Q1012",
+  "METAR ESGT 152320Z AUTO 16008KT 0600 R15/1800U R33/1600N FG OVC001/// 05/05 Q1013",
+  "METAR ESGT 152250Z AUTO 15007KT 0350 R15/1600D R33/1100N FG OVC001/// 04/04 Q1013",
+  "METAR ESGT 152220Z AUTO 15007KT 2100 BR OVC002/// 05/05 Q1013",
+  "METAR ESGT 152150Z AUTO 20005KT 8000 OVC004/// 06/06 Q1014",
+  "METAR ESGT 152120Z AUTO 22007KT 9999 OVC004/// 06/06 Q1014",
+  "METAR ESGT 152050Z AUTO 22009KT 9999 OVC004/// 06/06 Q1014",
+  "METAR ESGT 152020Z AUTO 22008KT 9999 OVC004/// 06/06 Q1014",
+  "METAR ESGT 151950Z AUTO 19006KT 9000 OVC004/// 05/05 Q1014",
+  "METAR ESGT 151920Z AUTO 14005KT 8000 OVC003/// 05/04 Q1014",
+  "METAR ESGT 151850Z AUTO 20006KT 170V230 9999 OVC003/// 05/05 Q1014",
+  "METAR ESGT 151820Z 18004KT 140V200 9999 OVC004 05/05 Q1014",
+  "METAR ESGT 151750Z 18006KT 9999 OVC005 05/05 Q1013",
+  "METAR ESGT 151720Z 19007KT 9999 OVC005 05/05 Q1013",
+  "METAR ESGT 151650Z 22005KT 180V250 9999 BKN005 05/04 Q1013",
+  "METAR ESGT 151620Z 24005KT 9999 SCT007 BKN150 06/05 Q1013",
+  "METAR ESGT 151550Z 24006KT 9999 BKN006 06/05 Q1013",
+  "METAR ESGT 151520Z 23006KT 210V270 9999 OVC005 06/05 Q1013",
+  "METAR ESGT 151450Z 24008KT 220V280 9999 OVC006 06/05 Q1012",
+  "METAR ESMK 160220Z AUTO 24008KT 9999 FEW004/// OVC006/// 08/08 Q1016",
+  "METAR ESMK 160150Z AUTO 23007KT 8000 OVC004/// 06/06 Q1016",
+  "METAR ESMK 160120Z AUTO VRB01KT 0450 R01/P2000N R19/1400N BR BKN006/// OVC044/// 05/05 Q1016",
+  "METAR ESMK 160050Z AUTO 00000KT 1000 R01/P2000N R19/P2000N OVC048/// 05/05 Q1017",
+  "METAR ESMK 160020Z AUTO 12002KT 3600 BR OVC066/// 05/05 Q1017",
+  "METAR ESMK 152350Z AUTO 24003KT 3800 BR SCT059/// OVC084/// 06/06 Q1017",
+  "METAR ESMK 152320Z AUTO 27002KT 2100 SCT007/// OVC059/// 06/06 Q1017",
+  "METAR ESMK 152250Z AUTO 24003KT 9000 OVC005/// 07/07 Q1018",
+  "METAR ESMK 152220Z AUTO 26004KT 6000 OVC003/// 07/07 Q1017",
+  "METAR ESMK 152150Z AUTO 27004KT 8000 OVC004/// 07/07 Q1018",
+  "METAR ESMK 152120Z AUTO 25005KT 9000 OVC004/// 07/07 Q1017",
+  "METAR ESMK 152050Z AUTO 26004KT 8000 OVC004/// 07/07 Q1017",
+  "METAR ESMK 152020Z AUTO 27005KT 240V310 9999 OVC005/// 07/07 Q1018",
+  "METAR ESMK 151950Z AUTO 29005KT 9999 OVC005/// 07/07 Q1017",
+  "METAR ESMK 151920Z AUTO 27005KT 9999 OVC005/// 08/08 Q1017",
+  "METAR ESMK 151850Z AUTO 28006KT 250V310 9999 OVC005/// 08/08 Q1017",
+  "METAR ESMK 151820Z 28008KT 9999 OVC006 08/08 Q1017",
+  "METAR ESMK 151750Z 28006KT 9999 OVC006 08/08 Q1016",
+  "METAR ESMK 151720Z 28008KT 9999 OVC006 08/08 Q1016",
+  "METAR ESMK 151650Z 29008KT 9999 OVC006 08/08 Q1016",
+  "METAR ESMK 151620Z 28009KT 9999 OVC007 08/08 Q1016",
+  "METAR ESMK 151550Z 27008KT 9999 OVC006 07/07 Q1016",
+  "METAR ESMK 151520Z 26006KT 9999 OVC006 07/07 Q1016",
+  "METAR ESMK 151450Z 27007KT 9999 BKN005 OVC006 07/07 Q1015",
+  "METAR ESSB 160220Z AUTO 23005KT 9000 OVC002/// 02/02 Q1012",
+  "METAR ESSB 160150Z AUTO 23005KT 9999 OVC002/// 02/02 Q1012",
+  "METAR ESSB 160120Z AUTO 24006KT 9999 OVC002/// 02/01 Q1011",
+  "METAR ESSB 160050Z AUTO 24006KT 9999 OVC003/// 02/01 Q1012",
+  "METAR ESSB 160020Z AUTO 25006KT 210V280 9999 OVC004/// 02/01 Q1012",
+  "METAR ESSB 152350Z AUTO 26007KT 9999 OVC005/// 02/01 Q1012",
+  "METAR ESSB 152320Z AUTO 26006KT 9999 OVC006/// 02/01 Q1012",
+  "METAR ESSB 152250Z AUTO 27007KT 9999 OVC005/// 02/01 Q1012",
+  "METAR ESSB 152220Z AUTO 27008KT 9999 OVC005/// 02/01 Q1011",
+  "METAR ESSB 152150Z AUTO 27009KT 9999 OVC005/// 02/01 Q1011",
+  "METAR ESSB 152120Z AUTO 27010KT 9999 OVC004/// 02/01 Q1011",
+  "METAR ESSB 152050Z 26008KT 9999 BKN004 02/01 Q1010",
+  "METAR ESSB 152020Z 26008KT 9999 BKN004 02/01 Q1010",
+  "METAR ESSB 151950Z 26010KT 9999 BKN003 02/01 Q1010",
+  "METAR ESSB 151920Z 26012KT 9999 BKN004 02/01 Q1010",
+  "METAR ESSB 151850Z 27010KT 9999 BKN004 02/01 Q1010",
+  "METAR ESSB 151820Z 26010KT 9999 BKN004 02/01 Q1009",
+  "METAR ESSB 151750Z 25010KT 9999 BKN005 02/01 Q1009",
+  "METAR ESSB 151720Z 25008KT 7000 BKN004 01/01 Q1009",
+  "METAR ESSB 151650Z 24009KT 6000 BKN003 01/01 Q1009",
+  "METAR ESSB 151620Z 24008KT 6000 BKN005 01/01 Q1009",
+  "METAR ESSB 151550Z 23007KT 7000 SCT005 01/01 Q1009",
+  "METAR ESSB 151520Z 23007KT 4500 BR BKN003 01/01 Q1009",
+  "METAR ESSB 151450Z 22006KT 4000 BR BKN004 01/00 Q1009",
+  "METAR ESOK 160220Z AUTO 18007KT 0200 R03/0800N R21/0800N -RA VV001 04/04 Q1009",
   "METAR ESOK 160150Z AUTO 17009KT 0250 R03/0800N R21/0900N -RA VV001 04/04 Q1009",
   "METAR ESOK 160120Z AUTO 17006KT 0450 R03/P2000D R21/1400U -RA VV002 03/03 Q1010",
   "METAR ESOK 160050Z AUTO 14004KT 0600 R03/P2000N R21/1900D -RA OVC002/// 02/02 Q1010",
@@ -518,7 +1493,7 @@
   "METAR ESOK 151550Z 24004KT 0500 R03/1700U R21/1900N FG OVC002 01/01 Q1010",
   "METAR ESOK 151520Z 23003KT 210V270 0200 R03/0900N R21/0800N FG VV002 01/01 Q1009",
   "METAR ESOK 151450Z 23004KT 0200 R03/1400U R21/0800N FG VV002 01/01 Q1009",
-  "METAR ESOK 151420Z 22004KT 0250 R03/1000N R21/0900N FG VV002 01/01 Q1009",
+  "METAR ESMQ 160220Z AUTO 15004KT 6000 BKN005/// BKN069/// 04/04 Q1015",
   "METAR ESMQ 160150Z AUTO 17006KT 7000 BKN006/// BKN091/// 04/04 Q1016",
   "METAR ESMQ 160120Z AUTO 17005KT 9999 OVC005/// 05/04 Q1016",
   "METAR ESMQ 160050Z AUTO 19004KT 9999 OVC005/// 05/05 Q1016",
@@ -542,7 +1517,126 @@
   "METAR ESMQ 151550Z 25004KT 9999 FEW004 OVC005 05/05 Q1013",
   "METAR ESMQ 151520Z 23006KT 9999 OVC004 04/04 Q1013",
   "METAR ESMQ 151450Z 22007KT 9999 FEW003 OVC004 04/04 Q1013",
-  "METAR ESMQ 151420Z 21006KT 5000 BR BKN002 OVC004 04/04 Q1013",
+  "METAR ESKS 160220Z AUTO 10005KT 9999 -SN SCT043/// OVC052/// M02/M02 Q1005",
+  "METAR ESKS 160150Z AUTO 11004KT 9999 FEW032/// BKN068/// OVC087/// M02/M02 Q1006",
+  "METAR ESKS 160120Z AUTO 13004KT 9999 FEW008/// OVC083/// M03/M03 Q1006",
+  "METAR ESKS 160050Z AUTO 12005KT 9999 FEW004/// OVC094/// M02/M02 Q1006",
+  "METAR ESKS 160020Z AUTO 11004KT 9999 BKN005/// OVC098/// M02/M02 Q1006",
+  "METAR ESKS 152350Z AUTO 08004KT 9999 OVC003/// M02/M02 Q1007",
+  "METAR ESKS 152320Z AUTO 12004KT 6000 BKN002/// OVC005/// M02/M02 Q1007",
+  "METAR ESKS 152250Z AUTO 15005KT 9999 FEW002/// OVC004/// M02/M02 Q1007",
+  "METAR ESKS 152220Z AUTO 16004KT 0200 R15/0700N R33/1000U FZFG VV002 M02/M02 Q1007",
+  "METAR ESKS 152150Z AUTO VRB02KT 0150 R15/P2000N R33/0550N BR VV002 M02/M02 Q1008",
+  "METAR ESKS 152120Z AUTO 30002KT 0150 R15/0600N R33/0900N FZFG VV002 M02/M02 Q1008",
+  "METAR ESKS 152050Z AUTO 00000KT 0200 R15/0800N R33/0800N FZFG VV002 M02/M02 Q1008",
+  "METAR ESKS 152020Z AUTO 20003KT 0300 R15/1100D R33/1000D FZFG VV002 M02/M02 Q1008",
+  "METAR ESKS 151950Z AUTO VRB03KT 0450 R15/1500N R33/1400U FZFG VV003 M02/M02 Q1007",
+  "METAR ESKS 151920Z AUTO 20003KT 180V230 4100 OVC002/// M01/M01 Q1008",
+  "METAR ESKS 151850Z AUTO 00000KT 9999 OVC003/// M01/M01 Q1007",
+  "METAR ESKS 151820Z AUTO 00000KT 4500 BKN002/// OVC005/// M01/M01 Q1007",
+  "METAR ESKS 151750Z AUTO VRB02KT 0200 R15/P2000N R33/0700N BR VV003 M01/M01 Q1007",
+  "METAR ESKS 151720Z AUTO VRB03KT 0400 R15/P2000N R33/1600D BR VV002 M01/M01 Q1007",
+  "METAR ESKS 151650Z AUTO VRB02KT 0500 R15/1500U R33/1600U FZFG VV003 M01/M01 Q1007",
+  "METAR ESKS 151620Z AUTO 00000KT 0550 R15/P2000N R33/1600U BR VV003 M01/M01 Q1007",
+  "METAR ESKS 151550Z AUTO VRB02KT 0500 R15/1500N R33/1900D FZFG VV003 M01/M01 Q1007",
+  "METAR ESKS 151520Z AUTO 27003KT 0550 R15/1600D R33/1900N FZFG VV003 M02/M02 Q1006",
+  "METAR ESKS 151450Z AUTO 25005KT 220V290 1700 BR BKN002/// OVC005/// M01/M01 Q1006",
+  "METAR ESNQ 160220Z AUTO 22006KT 9999 BKN084/// M12/M13 Q0995",
+  "METAR ESNQ 160150Z AUTO 25002KT 9999 SCT080/// BKN094/// M12/M13 Q0995",
+  "METAR ESNQ 160120Z AUTO 23003KT 9999 FEW074/// M11/M13 Q0995",
+  "METAR ESNQ 160050Z AUTO 21005KT 9999 OVC078/// M11/M12 Q0995",
+  "METAR ESNQ 160020Z AUTO 22003KT 9999 OVC074/// M11/M12 Q0995",
+  "METAR ESNQ 152350Z AUTO 20005KT 9999 OVC072/// M11/M12 Q0995 RESN",
+  "METAR ESNQ 152320Z AUTO 20004KT 9999 FEW005/// OVC068/// M11/M12 Q0995",
+  "METAR ESNQ 152250Z 20006KT 9999 -SN FEW019 BKN035 M10/M12 Q0995",
+  "METAR ESNQ 152220Z 20004KT 9999 FEW009 SCT040 M10/M12 Q0995",
+  "METAR ESNQ 152150Z 19005KT 9999 FEW009 SCT040 M10/M11 Q0995",
+  "METAR ESNQ 152120Z AUTO 19004KT 9999 FEW043/// OVC100/// M10/M11 Q0995",
+  "METAR ESNQ 152050Z AUTO 19004KT 9999 SG FEW066/// OVC098/// M10/M11 Q0995 RESN",
+  "METAR ESNQ 152020Z AUTO 18003KT 9999 FEW006/// OVC098/// M10/M12 Q0995",
+  "METAR ESNQ 151950Z AUTO 18004KT 9999 -SN FEW007/// SCT011/// BKN086/// M11/M12 Q0995",
+  "METAR ESNQ 151920Z AUTO 19007KT 9999 BKN008/// OVC098/// M10/M12 Q0995",
+  "METAR ESNQ 151850Z AUTO 17005KT 9999 -SN BKN006/// OVC008/// M10/M12 Q0995",
+  "METAR ESNQ 151820Z AUTO 18005KT 9999 SG FEW006/// OVC009/// M10/M12 Q0995",
+  "METAR ESNQ 151750Z 18008KT 9999 -SN FEW005 BKN010 M10/M12 Q0995",
+  "METAR ESNQ 151720Z AUTO 18010KT 9999 FEW007/// OVC011/// M10/M12 Q0995",
+  "METAR ESNQ 151650Z AUTO 18009KT 9999 SG SCT006/// BKN012/// OVC120/// M10/M12 Q0995",
+  "METAR ESNQ 151620Z AUTO 18009KT 6000 -SN BKN004/// BKN019/// OVC084/// M10/M11 Q0995",
+  "METAR ESNQ 151550Z AUTO 18010KT 2100 -SN BKN003/// OVC005/// M09/M11 Q0995",
+  "METAR ESNQ 151520Z AUTO 18012KT 2500 -SN BKN004/// OVC014/// M09/M12 Q0996",
+  "METAR ESNQ 151450Z AUTO 19010KT 9999 -SN OVC004/// M10/M12 Q0996",
+  "METAR ESNU 160220Z AUTO VRB02KT 0500 R14/P2000N R32/P2000N NCD M09/M10 Q1003",
+  "METAR ESNU 160150Z AUTO VRB03KT 6000 NCD M10/M11 Q1003",
+  "METAR ESNU 160120Z AUTO 16002KT 9999 FEW120/// M09/M10 Q1003",
+  "METAR ESNU 160050Z AUTO 16003KT 9999 NCD M10/M11 Q1003",
+  "METAR ESNU 160020Z AUTO VRB02KT 9999 NCD M09/M10 Q1003",
+  "METAR ESNU 152350Z AUTO VRB03KT 0550 R14/P2000N R32/P2000N NCD M08/M09 Q1003",
+  "METAR ESNU 152320Z AUTO 14002KT 0300 R14/P2000N R32/1600D BCFG NCD M06/M06 Q1002",
+  "METAR ESNU 152250Z AUTO 19002KT 0400 R14/P2000D R32/P2000N BCFG NCD M06/M06 Q1002",
+  "METAR ESNU 152220Z AUTO VRB02KT 0350 R14/P2000N R32/P2000N BCFG NCD M06/M06 Q1003",
+  "METAR ESNU 152150Z VRB02KT CAVOK M06/M06 Q1002",
+  "METAR ESNU 152120Z 21003KT CAVOK M04/M05 Q1002",
+  "METAR ESNU 152050Z 18003KT CAVOK M03/M04 Q1002",
+  "METAR ESNU 152020Z 21003KT CAVOK M04/M04 Q1002",
+  "METAR ESNU 151950Z 15003KT CAVOK M04/M04 Q1002",
+  "METAR ESNU 151920Z 17003KT CAVOK M04/M05 Q1002",
+  "METAR ESNU 151850Z 19002KT CAVOK M04/M04 Q1002",
+  "METAR ESNU 151820Z 23004KT 200V270 CAVOK M03/M03 Q1002",
+  "METAR ESNU 151750Z 21003KT 180V240 9999 -SN NSC M03/M03 Q1002",
+  "METAR ESNU 151720Z VRB02KT CAVOK M03/M03 Q1002",
+  "METAR ESNU 151650Z 22005KT 9999 BKN048 M02/M02 Q1002",
+  "METAR ESNU 151620Z 23004KT 190V250 9999 -SN FEW012 M02/M02 Q1002",
+  "METAR ESNU 151550Z 20005G73KT CAVOK M02/M03 Q1002",
+  "METAR ESNU 151520Z 22003KT 9999 -SN SCT019 M02/M02 Q1002",
+  "METAR ESNU 151450Z 23004KT 4500 -SN FEW022 BKN027 M01/M01 Q1002",
+  "METAR ESNO 160220Z AUTO 21004KT 9999 NCD M02/M03 Q1003",
+  "METAR ESNO 160150Z AUTO 25004KT 9999 NCD M02/M02 Q1004",
+  "METAR ESNO 160120Z AUTO 25004KT 9999 NCD M03/M03 Q1003",
+  "METAR ESNO 160050Z AUTO 20006KT 9999 NCD M02/M03 Q1003",
+  "METAR ESNO 160020Z AUTO 24007KT 9999 NCD M02/M03 Q1003",
+  "METAR ESNO 152350Z AUTO 25009KT 9999 NCD M02/M03 Q1003",
+  "METAR ESNO 152320Z AUTO 26009KT 9999 NCD M01/M03 Q1003",
+  "METAR ESNO 152250Z AUTO 26011KT 9999 NCD 00/M02 Q1003",
+  "METAR ESNO 152220Z AUTO 27009KT 9999 NCD 00/M02 Q1003",
+  "METAR ESNO 152150Z AUTO 26012KT 9999 NCD 00/M02 Q1002",
+  "METAR ESNO 152120Z AUTO 26010KT 9999 NCD M00/M02 Q1002",
+  "METAR ESNO 152050Z AUTO 26013KT 9999 FEW140/// 00/M02 Q1002",
+  "METAR ESNO 152020Z AUTO 29007G17KT 230V330 9999 OVC130/// 01/M00 Q1002",
+  "METAR ESNO 151950Z AUTO 27008KT 9999 OVC120/// M00/M01 Q1002",
+  "METAR ESNO 151920Z AUTO 27010KT 9999 OVC120/// M01/M02 Q1002",
+  "METAR ESNO 151850Z AUTO 27006KT 230V310 9999 BKN100/// OVC130/// M04/M05 Q1002",
+  "METAR ESNO 151820Z AUTO 27003KT 230V340 9999 OVC110/// M04/M04 Q1001",
+  "METAR ESNO 151750Z AUTO 19003KT 9999 BKN120/// M04/M04 Q1001",
+  "METAR ESNO 151720Z AUTO 22004KT 9999 BKN130/// M03/M04 Q1002",
+  "METAR ESNO 151650Z AUTO 23005KT 9999 FEW062/// OVC120/// M03/M03 Q1002",
+  "METAR ESNO 151620Z AUTO 23007KT 9999 OVC066/// M02/M03 Q1002",
+  "METAR ESNO 151550Z AUTO 24005KT 9999 SCT038/// BKN059/// OVC070/// M03/M03 Q1002 RESHUP",
+  "METAR ESNO 151520Z AUTO 23006KT 9999 OVC051/// M03/M03 Q1002 RESHUP REUP",
+  "METAR ESNO 151450Z 24004KT 9999 BKN045 OVC094 M03/M03 Q1002",
+  "METAR ESMX 160220Z AUTO 19009KT 0600 R01/1700U R19/1800U FG SCT001/// OVC002/// 05/05 Q1014",
+  "METAR ESMX 160150Z AUTO 19005KT 0250 R01/0800N R19/0900N FG VV002 05/05 Q1014",
+  "METAR ESMX 160120Z AUTO 21006KT 0250 R01/0900N R19/0900N FG VV002 05/05 Q1015",
+  "METAR ESMX 160050Z AUTO 17005KT 0200 R01/0750N R19/0800N FG VV002 05/05 Q1015",
+  "METAR ESMX 160020Z AUTO 22005KT 0250 R01/0900U R19/0900N FG VV003 05/05 Q1015",
+  "METAR ESMX 152350Z AUTO 20005KT 0200 R01/1000U R19/0700N FG VV002 05/05 Q1016",
+  "METAR ESMX 152320Z AUTO 21004KT 0200 R01/0900U R19/0750N FG VV002 05/05 Q1016",
+  "METAR ESMX 152250Z AUTO 22007KT 0400 R01/1200N R19/1500D FG OVC001/// 05/05 Q1016",
+  "METAR ESMX 152220Z AUTO VRB03KT 1100 R01/P2000N R19/P2000N BR OVC001/// 05/05 Q1015",
+  "METAR ESMX 152150Z AUTO 23003KT 1800 BR OVC002/// 05/05 Q1016",
+  "METAR ESMX 152120Z AUTO 25006KT 2100 BR OVC002/// 05/05 Q1016",
+  "METAR ESMX 152050Z AUTO 25007KT 220V280 2700 BR OVC001/// 05/05 Q1016",
+  "METAR ESMX 152020Z AUTO 25008KT 1600 BR OVC002/// 05/05 Q1015",
+  "METAR ESMX 151950Z AUTO 25005KT 210V280 5000 BR OVC002/// 05/05 Q1015",
+  "METAR ESMX 151920Z AUTO 25006KT 210V280 9000 OVC002/// 05/05 Q1015",
+  "METAR ESMX 151850Z AUTO 25006KT 230V290 9000 OVC002/// 05/05 Q1015",
+  "METAR ESMX 151820Z AUTO 26007KT 230V290 8000 OVC002/// 05/05 Q1014",
+  "METAR ESMX 151750Z 26008KT 9999 OVC003 05/05 Q1014",
+  "METAR ESMX 151720Z VRB05KT 9999 OVC003 05/05 Q1014",
+  "METAR ESMX 151650Z 26007KT 230V300 9999 BKN003 05/05 Q1014",
+  "METAR ESMX 151620Z 25009KT 5000 BR BKN002 05/05 Q1014",
+  "METAR ESMX 151550Z 25008KT 2500 BR BKN002 05/05 Q1013",
+  "METAR ESMX 151520Z 25006KT 1200 R01/P2000N R19/P2000N BR BKN002 05/05 Q1013",
+  "METAR ESMX 151450Z 24007KT 2000 BR BKN002 04/04 Q1013",
   "METAR ESNS 152250Z AUTO 20004KT 170V240 9999 SCT064/// M07/M08 Q1001",
   "METAR ESNS 152220Z AUTO 22003KT 9999 FEW062/// SCT100/// M07/M08 Q1001",
   "METAR ESNS 152150Z 20002KT CAVOK M06/M08 Q1001",
@@ -560,53 +1654,53 @@
   "METAR ESNS 151550Z 18007KT 160V220 9999 OVC015 M03/M04 Q1001 RESG",
   "METAR ESNS 151520Z 18006KT 150V220 9999 BKN010 OVC015 M03/M05 Q1001",
   "METAR ESNS 151450Z 16008KT 130V200 9999 -SN FEW010 BKN020 OVC045 M03/M04 Q1002",
-  "METAR ESNS 151420Z 17009KT 130V200 6000 -SN BKN009 M03/M04 Q1002",
-  "METAR ESOE 160150Z AUTO 19005KT 0200 R01/1000U R19/0700N FG VV001 04/04 Q1011 REUP",
-  "METAR ESOE 160120Z AUTO 21007KT 0300 R01/1100D R19/1000D FG VV001 04/04 Q1011",
-  "METAR ESOE 160050Z AUTO 21007KT 1000 R01/P2000N R19/P2000N VV002 04/04 Q1011",
-  "METAR ESOE 160020Z AUTO 22008KT 0500 R01/1700N R19/P2000N BR VV002 04/04 Q1011",
-  "METAR ESOE 152350Z AUTO 23009KT 4100 BR VV003 04/04 Q1012",
-  "METAR ESOE 152320Z AUTO 23007KT 9999 VV004 04/04 Q1012",
-  "METAR ESOE 152250Z AUTO 24008KT 9999 FEW005/// BKN140/// 04/03 Q1012",
-  "METAR ESOE 152220Z AUTO 24008KT 210V270 9999 BKN150/// 03/03 Q1011",
-  "METAR ESOE 152150Z AUTO 24007KT 210V290 9999 FEW150/// 03/03 Q1012",
-  "METAR ESOE 152120Z AUTO 25008KT 220V280 9999 BKN006/// BKN008/// 03/03 Q1012",
-  "METAR ESOE 152050Z 25007KT 220V290 9999 BKN006 03/03 Q1011",
-  "METAR ESOE 152020Z 25007KT 200V280 9999 BKN006 03/03 Q1011",
-  "METAR ESOE 151950Z 24007KT 200V290 9999 BKN006 03/03 Q1011",
-  "METAR ESOE 151920Z 24006KT 200V280 9999 BKN006 03/03 Q1011",
-  "METAR ESOE 151850Z 26006KT 210V310 9999 BKN005 03/03 Q1011",
-  "METAR ESOE 151820Z 25010KT 220V280 9999 BKN006 03/02 Q1010",
-  "METAR ESOE 151750Z 24010KT 210V280 9999 BKN006 03/02 Q1010",
-  "METAR ESOE 151720Z 25016KT 210V270 9999 BKN006 03/02 Q1010",
-  "METAR ESOE 151650Z 25012KT 220V280 9999 BKN005 03/03 Q1010",
-  "METAR ESOE 151620Z 24011KT 210V280 9999 BKN005 03/03 Q1010",
-  "METAR ESOE 151550Z 24007KT 210V270 9999 BKN004 02/02 Q1009",
-  "METAR ESOE 151520Z 23008KT 200V270 5000 BR VV003 02/01 Q1009",
-  "METAR ESOE 151450Z 22007KT 3000 DZ BR VV003 01/01 Q1009",
-  "METAR ESOE 151420Z 23007KT 3300 -DZ BR VV003 01/01 Q1009",
-  "METAR ESSL 160150Z AUTO VRB02KT 9999 FEW100/// SCT130/// 03/03 Q1013",
-  "METAR ESSL 160120Z AUTO 16004KT 9999 NCD 03/03 Q1012",
-  "METAR ESSL 160050Z AUTO 21003KT 9999 NCD 03/03 Q1013",
-  "METAR ESSL 160020Z AUTO 22005KT 9999 SCT110/// BKN150/// 03/03 Q1013",
-  "METAR ESSL 152350Z AUTO 23006KT 9999 BKN150/// 03/03 Q1013",
-  "METAR ESSL 152320Z AUTO 24009KT 9999 NCD 04/04 Q1013",
-  "METAR ESSL 152250Z AUTO 25007KT 9999 NCD 04/04 Q1013",
-  "METAR ESSL 152220Z AUTO 26008KT 9999 NCD 04/04 Q1013",
-  "METAR ESSL 152150Z 26010KT CAVOK 04/04 Q1013",
-  "METAR ESSL 152120Z 25010KT CAVOK 04/04 Q1013",
-  "METAR ESSL 152050Z AUTO 27009KT 9999 SCT010/// 04/04 Q1013",
-  "METAR ESSL 152020Z AUTO 27009KT 9999 OVC008/// 04/04 Q1013",
-  "METAR ESSL 151950Z AUTO 25008KT 9999 FEW007/// SCT009/// BKN130/// 04/04 Q1012",
-  "METAR ESSL 151920Z AUTO 26009KT 9999 SCT008/// BKN130/// 04/04 Q1012",
-  "METAR ESSL 151850Z AUTO 27012KT 9999 BKN008/// OVC010/// 04/04 Q1012",
-  "METAR ESSL 151820Z AUTO 26010KT 9999 BKN008/// 04/04 Q1012",
-  "METAR ESSL 151750Z AUTO 28008KT 9999 OVC008/// 04/04 Q1012",
-  "METAR ESSL 151720Z 28011KT 9999 OVC008 05/05 Q1011",
-  "METAR ESSL 151650Z 27012KT 9999 OVC007 05/05 Q1011",
-  "METAR ESSL 151620Z 27013KT 9999 OVC005 05/05 Q1011",
-  "METAR ESSL 151550Z 26011KT 8000 OVC003 03/03 Q1010",
-  "METAR ESSL 151520Z 23007KT 4700 DZ OVC003 03/03 Q1010",
-  "METAR ESSL 151450Z 25005KT 3100 DZ OVC003 02/02 Q1010"
+  "METAR EKCH 160220Z 23014KT 3000 BR OVC003 08/08 Q1016 TEMPO 6000 NSW BKN006",
+  "METAR EKCH 160150Z 22010KT 8000 OVC003 08/08 Q1017 TEMPO 3000",
+  "METAR EKCH 160120Z 23009KT 2500 BR OVC003 08/08 Q1017 TEMPO 3000",
+  "METAR EKCH 160051Z 23010KT 2500 -DZ BR OVC003 08/08 Q1017 TEMPO 3000",
+  "METAR EKCH 160020Z 23010KT 1500 BR VV002 08/08 Q1017 TEMPO 0600",
+  "METAR EKCH 152350Z 22008KT 1500 BR VV002 08/08 Q1017 TEMPO 0600",
+  "METAR EKCH 152320Z 23006KT 0400 R22L/1400U R04L/P1500U R12/1100U FG VV002 07/07 Q1018 TEMPO 0800",
+  "METAR EKCH 152250Z 25005KT 220V280 0600 R22L/P1500D R04L/P1500D R12/P1500D FG OVC002 07/07 Q1018 TEMPO 0400",
+  "METAR EKCH 152220Z 24008KT 0800 R22L/P1500N R04L/P1500N R12/P1500N FG OVC002 08/08 Q1018 TEMPO 0400",
+  "METAR EKCH 152150Z 23006KT 0800 R22L/1100D R04L/P1500U R12/1100N FG OVC002 07/07 Q1018 TEMPO 0400",
+  "METAR EKCH 152120Z 23007KT 0800 R22L/P1500N R04L/1300N R12/P1500N FG OVC002 07/07 Q1018 TEMPO 0400",
+  "METAR EKCH 152050Z 23007KT 0400 R22L/1300N R04L/P1500N R12/1100N FG OVC002 07/07 Q1018 TEMPO 1200 BR",
+  "METAR EKCH 152020Z 24007KT 0400 R22L/1000N R04L/P1500U R12/0750N FG OVC002 07/07 Q1018 TEMPO 1200 BR",
+  "METAR EKCH 151950Z 23008KT 0400 R22L/0800D R04L/1100N R12/0700N FG OVC002 07/07 Q1018 TEMPO 1200 BR",
+  "METAR EKCH 151920Z 23007KT 0600 R22L/1200N R04L/P1500N R12/1200U FG OVC002 07/07 Q1018 TEMPO 1200 BR",
+  "METAR EKCH 151910Z 23006KT 0800 R22L/P1500D R04L/P1500D R12/P1500D FG OVC002 07/07 Q1018 TEMPO 0500 BKN001",
+  "METAR EKCH 151853Z 22005KT 1200 R22L/P1500N R04L/P1500N R12/P1500N BR OVC002 07/07 Q1018 TEMPO 0500 FG BKN001",
+  "METAR EKCH 151850Z 22006KT 1200 R22L/P1500N R04L/P1500N R12/P1500N BR OVC000 07/07 Q1018 TEMPO 0500 FG BKN001",
+  "METAR EKCH 151819Z 22006KT 4000 BR BKN003 07/07 Q1018 TEMPO 1200",
+  "METAR EKCH 151750Z 23006KT 5000 BR BKN006 07/07 Q1018 TEMPO 1200 BKN003",
+  "METAR EKCH 151720Z 25007KT 6000 OVC006 07/07 Q1018 TEMPO 1200 BR BKN003",
+  "METAR EKCH 151650Z 25006KT 6000 OVC007 07/07 Q1018 TEMPO 1200 BR BKN003",
+  "METAR EKCH 151620Z 26006KT 7000 OVC006 08/08 Q1018 TEMPO 1200 BR BKN003",
+  "METAR EKCH 151520Z 25007KT 4000 BR OVC006 07/07 Q1018 TEMPO 1200 BKN002",
+  "METAR EKCH 151450Z 25006KT 2000 BR OVC002 07/07 Q1017 TEMPO 0500 FG",
+  "METAR ESNX 160220Z AUTO 12003KT 9999 NCD M13/M14 Q0998",
+  "METAR ESNX 160150Z AUTO 15004KT 9999 NCD M09/M09 Q0998",
+  "METAR ESNX 160120Z AUTO VRB02KT 9999 NCD M11/M11 Q0998",
+  "METAR ESNX 160050Z AUTO 15002KT 9999 NCD M08/M08 Q0998",
+  "METAR ESNX 160020Z AUTO VRB02KT 9999 NCD M08/M08 Q0998",
+  "METAR ESNX 152350Z AUTO VRB02KT 9999 NCD M10/M10 Q0998",
+  "METAR ESNX 152320Z AUTO 15004KT 9999 SCT030/// BKN042/// M09/M09 Q0998",
+  "METAR ESNX 152250Z AUTO 11003KT 9999 SCT031/// BKN044/// M10/M11 Q0998",
+  "METAR ESNX 152220Z AUTO 13002KT 9999 FEW059/// SCT074/// M11/M11 Q0998",
+  "METAR ESNX 152150Z AUTO 29002KT 9999 SCT084/// BKN100/// M10/M10 Q0998",
+  "METAR ESNX 152120Z AUTO VRB02KT 9999 FEW064/// M09/M09 Q0998",
+  "METAR ESNX 152050Z AUTO VRB02KT 9999 FEW080/// M09/M09 Q0998",
+  "METAR ESNX 152020Z AUTO 13003KT 9999 NCD M09/M09 Q0998",
+  "METAR ESNX 151950Z AUTO VRB01KT 9999 FEW055/// M11/M11 Q0998",
+  "METAR ESNX 151920Z AUTO 00000KT 9000 NCD M08/M08 Q0998",
+  "METAR ESNX 151850Z 11002KT 9999 SCT008 M08/M08 Q0998",
+  "METAR ESNX 151820Z 12003KT 9999 OVC008 M07/M07 Q0997",
+  "METAR ESNX 151750Z VRB02KT 9999 OVC007 M06/M06 Q0998",
+  "METAR ESNX 151720Z 17003KT 9999 OVC007 M07/M07 Q0998",
+  "METAR ESNX 151650Z 15004KT 9999 OVC008 M06/M06 Q0998",
+  "METAR ESNX 151620Z 14004KT 9999 OVC006 M07/M07 Q0998",
+  "METAR ESNX 151550Z 15005KT 9999 BKN007 OVC012 M07/M07 Q0998",
+  "METAR ESNX 151520Z 14005KT 9999 FEW011 BKN044 M07/M07 Q0998"
  ]
 }
