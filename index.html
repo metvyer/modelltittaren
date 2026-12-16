@@ -258,7 +258,7 @@ body.led #kProb, body.led #kM0, body.led #kSiff, body.led #kOmr { display: none;
 .baraLed { display: none !important; } body.led .baraLed { display: inline-flex !important; gap: 4px; align-items: center; }
 .ledKartVal select { max-width: 230px; font-size: 13px; padding: 3px 6px; }
 body.obsv #kProb, body.obsv #kM0, body.obsv #kSiff, body.obsv #kOmr { display: none; }
-body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; } body.klimEU #kMark, body.klimTaf #kMark { display: none; }   /* 14/12: TAF-kontrollen visar egna flygplatsrutor */   /* 13/12: Statistik med källan Utland - sidans egna punkter (Sverige) skymmer annars stationerna */
+body.klim .baraTH, body.klim .baraP, body.klim .ejTaf { display: none !important; } body.klim #kProb, body.klim #kM0, body.klim #kSiff, body.klim #kOmr { display: none; } body.klim #kMark, body.klim #kHov { display: none; }   /* 16/12 (Jakob): sidans egna MEPS-punkter syns inte alls i TAF-kontroll-fliken */   /* 14/12: TAF-kontrollen visar egna flygplatsrutor */   /* 13/12: Statistik med källan Utland - sidans egna punkter (Sverige) skymmer annars stationerna */
 body.rymd .baraTH, body.rymd .baraP, body.rymd .ejTaf { display: none !important; } body.rymd #kProb, body.rymd #kM0, body.rymd #kSiff, body.rymd #kOmr { display: none; }
 body.rymd .kartpanel { display: none !important; } body.rymd .arbete { display: block !important; } body.rymd .arbete > section, body.rymd .arbete > div { max-width: none !important; width: auto !important; }
 #flikRymd.rmLarm { color: #b91c1c; font-weight: 700; } #flikRymd.rmLarm::after { content: " ⚠"; }
@@ -4384,7 +4384,7 @@ function kartTips(e) {
   if (!mk && lage === "fjall" && e.pointerType !== "touch" && typeof fjTips === "function" && fjTips(e)) return;   /* 2/12: Fjällvind */
   if (!mk && lage === "ljus" && e.pointerType !== "touch" && typeof ljTips === "function" && ljTips(e)) return;   /* 1/12: Ljus */
   if (!mk && lage === "lyft" && e.pointerType !== "touch" && typeof lyTips === "function" && lyTips(e)) return;   /* 13/12: Lyft (lyft.js) */
-  if ((!mk || document.body.classList.contains("klimEU") || document.body.classList.contains("klimTaf")) && lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
+  if (lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;
   if (!mk && lage === "exp" && e.pointerType !== "touch" && typeof lagTips === "function" && lagTips(e)) return;   /* 4/12: Lågväder (lagvader.js) */   /* 28/11: ledskiktskartan (led.js) */
