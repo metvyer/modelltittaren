@@ -16,5 +16,15 @@
   "t": "2026-12-16T01:04:06+00:00",
   "tid": "160104Z",
   "motivering": "Senaste METAR 0050Z: 21004KT, sikt 200 m i dimma, BKN001 – dimman har tätnat som väntat och ligger inom TEMPO-gruppen 0200 FG VV001, medan grundläget 0500 FG VV001 gällde vid 0020Z. Ensemblen håller kvar tät dimma och bas under 200 ft med svag vind till minst 08Z och grannarna (Kristianstad, Halmstad, Hanö) visar samma läge, så inget kriterium passeras utanför det förslaget redan täcker."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T01:34:45+00:00",
+  "tid": "160134Z",
+  "motivering": "Dimman har tätnat mer än grundläget angav: sikten har legat på 150–200 m i två METAR i rad och vertikalsikten har gått upp till 200 ft, vilket passerar 200-fotsgränsen mot förslagets VV001. Stationen på fältet anger 100 m, Hanö under 150 m och vägstationerna runt om 230–330 m, och Växjö har samma läge med 250 m och VV002, så det täta läget är varaktigt och inte tillfälligt. Grundläget sätts därför till 200 m med VV002, och stunderna med sikt under 150 m och vertikalsikt 100 ft läggs i en TEMPO. Möjligheten till lätt regn och bättre sikt mot morgonen står kvar oförändrad; ensembledata saknades i underlaget vid den här kontrollen, så den delen bygger på föregående körning. Radarn visar ingen nederbörd i närheten ännu.",
+  "taf": "TAF AMD ESDF 160133Z 1601/1609 22005KT 0200 FG VV002 TEMPO 1601/1609 0100 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
+  "period": "1601/1609",
+  "utfardad": "160133Z",
+  "korning": "20261215T21Z"
  }
 ]

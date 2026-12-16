@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-15T23:34:25+00:00",
- "tid": "152334Z",
- "motivering": "Ensemblen (MEPS 21Z) ger tät dimma hela natten: sikt 100–200 m och bas under 200 ft i över 90 % av medlemmarna från 01Z, med en viss lättnad först efter 08Z. Den har tidigare under kvällen varit för tidig och för tät, men nu har utvecklingen kommit i gång på riktigt: sikten på fältet har fallit från 8 km till 750 m på en timme med OVC001, Hanö har 150 m, vägstationerna intill ligger på 400–1400 m och dimma med 100–400 m rapporteras i Skåne och på Bornholm. Grundläget sätts därför till dimma med 500 m och vertikalsikt 100 ft, lite försiktigare än ensemblens 150 m eftersom svag sydvästvind på 5 knop och 6 graders luft från havet ofta ger något bättre sikt än modellen, och de tätaste stunderna läggs i en TEMPO med 200 m. Mot morgonen kommer lätt regn in söderifrån i ungefär hälften av medlemmarna samtidigt som vinden ökar något, vilket kan lyfta sikten till omkring 1500 m och basen till 200 ft – det får 30 %. Vinden är svag hela perioden och kräver ingen grupp. Största osäkerheten är hur tät dimman blir på fältet, alltså om sikten stannar kring 500–700 m eller går ner mot 200 m mer varaktigt.",
- "taf": "TAF ESDF 152330Z 1600/1609 24005KT 0500 FG VV001 TEMPO 1600/1609 0200 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
- "period": "1600/1609",
- "utfardad": "152330Z",
+ "typ": "AMD",
+ "t": "2026-12-16T01:34:45+00:00",
+ "tid": "160134Z",
+ "motivering": "Dimman har tätnat mer än grundläget angav: sikten har legat på 150–200 m i två METAR i rad och vertikalsikten har gått upp till 200 ft, vilket passerar 200-fotsgränsen mot förslagets VV001. Stationen på fältet anger 100 m, Hanö under 150 m och vägstationerna runt om 230–330 m, och Växjö har samma läge med 250 m och VV002, så det täta läget är varaktigt och inte tillfälligt. Grundläget sätts därför till 200 m med VV002, och stunderna med sikt under 150 m och vertikalsikt 100 ft läggs i en TEMPO. Möjligheten till lätt regn och bättre sikt mot morgonen står kvar oförändrad; ensembledata saknades i underlaget vid den här kontrollen, så den delen bygger på föregående körning. Radarn visar ingen nederbörd i närheten ännu.",
+ "taf": "TAF AMD ESDF 160133Z 1601/1609 22005KT 0200 FG VV002 TEMPO 1601/1609 0100 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
+ "period": "1601/1609",
+ "utfardad": "160133Z",
  "korning": "20261215T21Z"
 }
