@@ -118,5 +118,11 @@
   "t": "2026-12-16T06:04:11+00:00",
   "tid": "160604Z",
   "motivering": "METAR 0550Z: 18006KT 0300 FG OVC002, 06/06 – precis det grundläge förslaget från 0534Z anger (300 m, tak 200 ft, svag sydlig vind). Vägstationerna närmast ligger kvar på 250–700 m och havsdimman vid Hanö och Utklippan under 500 m, så inget kriterium väntas passeras de närmaste 1–2 timmarna utöver den förbättring som BECMG 1608/1610 redan beskriver."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T06:34:24+00:00",
+  "tid": "160634Z",
+  "motivering": "METAR 0620Z: 19006KT 0300 FG OVC002, oförändrat sedan 0420Z och inom förslagets grundläge (0300 FG VV002). Vägstationerna runt fältet ligger kvar på 200–500 m i norr och flera kilometer mot kusten, Hanö och Utklippan under 500 m, ingen nederbörd på radarn över Blekinge – inget kriterium passerat och inget som tyder på avvikelse från den väntade förbättringen 08–10Z."
  }
 ]
