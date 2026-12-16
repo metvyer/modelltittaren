@@ -71,7 +71,44 @@
   "taf": "TAF ESDF 160230Z 1603/1612 20004KT 0100 FG VV001 TEMPO 1603/1609 0200 FG VV002 BECMG 1609/1611 0400 FG OVC002 PROB40 TEMPO 1609/1612 1500 BR OVC003",
   "period": "1603/1612",
   "utfardad": "160230Z",
-  "korning": "20261216T00Z"
+  "korning": "20261216T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 0200 FG VV002",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "160300Z–160534Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -111,7 +148,44 @@
   "taf": "TAF ESDF 160530Z 1606/1615 20006KT 0300 FG VV002 PROB30 TEMPO 1606/1608 0100 FG VV001 BECMG 1608/1610 0800 BR OVC002 TEMPO 1610/1615 3000 BR OVC005",
   "period": "1606/1615",
   "utfardad": "160530Z",
-  "korning": "20261216T03Z"
+  "korning": "20261216T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 160650Z 20007KT 0400 R01/1300N R19/0750V1100U FG OVC002 06/06 Q1013",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "160600Z–160704Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -133,7 +207,51 @@
   "taf": "TAF AMD ESDF 160703Z 1607/1615 20007KT 0400 FG OVC002 PROB30 TEMPO 1607/1609 0200 FG VV001 BECMG 1607/1609 0800 BR OVC002 TEMPO 1609/1615 3000 BR OVC005",
   "period": "1607/1615",
   "utfardad": "160703Z",
-  "korning": "20261216T03Z"
+  "korning": "20261216T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 160750Z 22009KT 1500 BR OVC002 07/07 Q1013",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 160750Z 22009KT 1500 BR OVC002 07/07 Q1013",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 88,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 88,
+    "total_proc": 97,
+    "gallde": "160704Z–160804Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
