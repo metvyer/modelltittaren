@@ -136,14 +136,27 @@ const tsNara = r => typeof M !== "undefined" && M && r && Math.hypot(M.iy - r.iy
 async function tsModell(lat, lon) {
   if (typeof hamtaAllt !== "function" || !isFinite(lat)) return false;
   const r = ruta(lat, lon); if (!r) return false;
-  const har = () => typeof M !== "undefined" && M && M.stat && tsNara(r);
+  /* 16/12 (Jakob, ESSA 151130Z sedd dagen efter: 0°-linjen och modellmolnen saknades de första 18 h): en äldre TAF ritas med
+     den senaste körningen som startat senast vid TAF:ens början (Profilens lista Körning, ca ett dygn bakåt) - inte med den nyaste */
+  const T_ = TS.T, ks = $("korning"), alla = ks ? [...ks.options].map(o => o.value).filter(v => /^\d{8}T\d\dZ$/.test(v)).sort() : [];
+  let vill = "senaste"; if (T_ && alla.length && dtgDatum(alla[alla.length - 1]).getTime() > T_.fran) { const f = alla.filter(v => dtgDatum(v).getTime() <= T_.fran); vill = f.length ? f[f.length - 1] : alla[0]; }
+  const har = () => typeof M !== "undefined" && M && M.stat && tsNara(r) && (vill === "senaste" || M.dtg === vill);
   if (har() && Date.now() - (TS.mT || 0) < 20 * 60e3) return true;
+  if (ks && ks.value !== vill) ks.value = vill;
   const sel = $("punkt"), i = PUNKTER.findIndex(p => Math.abs(p[2] - lat) < 0.01 && Math.abs(p[3] - lon) < 0.01);
   if (i >= 0) sel.value = String(i); else { sel.value = "egen"; $("lat").value = lat.toFixed(4); $("lon").value = lon.toFixed(4); }
   if (i >= 0 && typeof sattPunkt === "function") sattPunkt();
   tsStatus("Hämtar modelldata (MEPS medlem 0) för punkten – samma som Profil …");
   for (let k = 0; k < 60 && typeof upptagen !== "undefined" && upptagen; k++) await new Promise(r_ => setTimeout(r_, 1000));
   try { await hamtaAllt(); } catch (e) {}
+  if (ks && vill !== "senaste") ks.value = "senaste";   // Profilen fortsätter med senaste körningen nästa gång
+  /* 16/12: temperatur/fukt på nivåerna (0°-linjen, fas, isbildning) finns bara i förhämtade punkter - för en annan körning
+     hämtas de här för TAF:ens timmar, 6 h i taget (samma hämtning som skew-T i Profil) */
+  if (har() && T_ && typeof skewDelar === "function" && typeof hamta === "function") {
+    const a0 = Math.max(0, tsMi(T_.fran)), b0 = tsMi(T_.till - 1) >= 0 ? tsMi(T_.till - 1) : M.nt - 1;
+    for (let a = a0; a <= b0; a += 6) { const b = Math.min(b0, a + 5); let behov = false; for (let t = a; t <= b; t++) if (!M.tqHar[t * NIV + NIV - 1]) behov = true; if (!behov) continue;
+      tsStatus("Hämtar modellens temperatur på nivåerna (" + M.dtg + ", +" + a + "–" + b + " h) …");
+      try { const bu = skewDelar(a, b); if (!bu) continue; const res = await hamta(bu.url); if (res.st === 200) { if (typeof sparaBit === "function") await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); } } catch (e) {} } }
   TS.mT = Date.now(); return har();
 }
 const tsMi = t => { if (!M || !M.tid) return -1; const i = Math.round((t / 1000 - M.tid[0]) / 3600); return i >= 0 && i < M.nt ? i : -1; };
@@ -201,6 +214,7 @@ function tsProf(i) {
   // timmarna av körningen lånar närmaste senare timme med profil (högst 3 h), så linjerna börjar vid TAF:ens start
   if (TS._lanar) return ut;   /* bara egen profil när någon lånar - och cacha inte */
   if (!ut) for (let j = i + 1; j <= i + 3 && j < M.nt; j++) { TS._lanar = true; let P = null; try { P = j in TS._pc && TS._pc[j] && !TS._pc[j].lanad ? TS._pc[j] : tsProf(j); } finally { TS._lanar = false; } if (P) { ut = { z: P.z, T: P.T, lanad: j - i }; break; } }
+  if (!ut) return null;   /* 16/12: tom profil sparas inte - temperaturen kan hämtas in efteråt (äldre körning) */
   return (TS._pc[i] = ut);
 }
 // skillnad METAR - modellens 2 m-temperatur vid obs-tiden (null = ingen justering)
@@ -601,7 +615,8 @@ function tsRita() {
       // typ: höga (bas >= 18000 ft) = cirrus, medelhöga eller mycket tjocka = flak, låga = bubbelmoln (separata vid S, ihop vid B/O)
       const med = a => { const v = [...a].sort((p, q) => p - q); return v[Math.floor(v.length / 2)]; };
       const bM = med(P.map(p => p.b)), tM = med(P.map(p => p.t)), tjock = tM - bM, cov = P.reduce((m, p) => m + p.c, 0) / P.length / 100, fro = 104729 * (nr_ + 1);
-      const omf = [P[0].tid - 1800e3, P[P.length - 1].tid + 1800e3]; if (P.some(p => p.ihop)) ihop.push(omf); if (tjock > 6000) djupt.push(omf);
+      const omf = [P[0].tid - 1800e3, P[P.length - 1].tid + 1800e3]; /* 16/12 (Jakob, ESSA BECMG 1606/1608 BKN005 saknades): bara de timmar där modellmolnet verkligen når ner till TAF-basen räknas som ihopsatta - förut hela modellmolnet, och då ritades inte TAF-molnet där modellens bas låg högt */
+      for (const p of P) if (p.ihop) { const a_ = p.tid - 1800e3, b_ = p.tid + 1800e3, f_ = ihop.find(q => a_ <= q[1] && b_ >= q[0]); if (f_) { f_[0] = Math.min(f_[0], a_); f_[1] = Math.max(f_[1], b_); } else ihop.push([a_, b_]); } if (tjock > 6000) djupt.push(omf);
       // 15/12 (Jakob): schematiskt som i exemplet - höga = bara cirruskrokar, medelhöga = tunt platt band vid basen,
       // låga = trasiga skikt (bubbelmoln bara när TAF:en har skurar/åska/CB/TCU)
       // 15/12 (Jakob, ESGG "O/000"): modellmoln som står på marken är dimma - när TAF:en har FG under tiden ritar dimmolnet det, inte modellen
