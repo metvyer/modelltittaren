@@ -1001,5 +1001,11 @@
   "period": "1621/1706",
   "utfardad": "162030Z",
   "korning": "20261216T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T21:04:20+00:00",
+  "tid": "162104Z",
+  "motivering": "METAR 2050Z ger 22007KT 3000 BR OVC003, precis som grundläget, och Ronneby-Bredåkra, Hanö och vägstationerna närmast (1,9–4,5 km, bas 300–500 ft) ligger inom grundläget och TEMPO-gruppen. Radarn är torr över Blekinge med nederbörden kvar långt norrut, vinden är svag och inget uppströms tyder på att något kriterium passeras de närmaste timmarna."
  }
 ]
