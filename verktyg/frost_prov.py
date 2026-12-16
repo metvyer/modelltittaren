@@ -8,4 +8,10 @@ for sn in sys.argv[1].split(","):
     for x in t:
         k = x.get("timeResolution"); r = R[k]; r[0] = min(r[0], (x.get("validFrom") or "")[:10]); r[1] = max(r[1], (x.get("validTo") or "pågår")[:10]); r[2].add(x.get("elementId"))
     print("==", sn)
-    for k, (a, b, e) in sorted(R.items(), key=lambda q: q[1][0]): print("  %-6s %s -> %s  %d element: %s" % (k, a, b, len(e), ", ".join(sorted(e))[:400]))
+    for k, (a, b, e) in sorted(R.items(), key=lambda q: q[1][0]): print("  %-6s %s -> %s  %d element: %s" % (k, a, b, len(e), ", ".join(sorted(e))))
+# exempel: en timme ur METAR-serien (PT30M) och synop (PT6H) - värden och enheter
+import json
+for sn in sys.argv[1].split(",")[:1]:
+    for tr, tid in (("PT30M", "2005-01-10T06:00/2005-01-10T07:00"), ("PT6H", "2005-01-10T06:00/2005-01-10T07:00")):
+        j = frost_get("https://frost.met.no/observations/v0.jsonld?sources=%s&referencetime=%s&timeresolutions=%s&elements=%s" % (sn, tid, tr, ",".join(sorted(R[tr][2])) if R.get(tr) else "")) if R.get(tr) else None
+        print("== exempel", tr); [print("  ", x["referenceTime"], o["elementId"], o.get("value"), o.get("unit"), o.get("level", {}).get("value", "")) for x in (j or {}).get("data") or [] for o in x["observations"]]
