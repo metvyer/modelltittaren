@@ -652,5 +652,11 @@
   "period": "1615/1624",
   "utfardad": "161430Z",
   "korning": "20261216T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T15:04:35+00:00",
+  "tid": "161504Z",
+  "motivering": "Senaste METAR 1450Z: 23008KT 7000 BKN006, alltså inom grundlägets 5000 m och BKN005 (samma sikt- och molnbasintervall), och uppströms ligger taken på 1000–1300 ft med god sikt, vilket täcks av TEMPO BKN010. Radarn är torr kring Blekinge och den låga stratusen med sämre sikt ligger kvar ute vid kusten (Utklippan), så inget kriterium väntas passeras de närmaste 1–2 timmarna utöver det som kvällens TEMPO redan har med."
  }
 ]
