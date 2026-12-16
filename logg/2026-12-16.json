@@ -812,5 +812,11 @@
   "period": "1618/1703",
   "utfardad": "161825Z",
   "korning": "20261216T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T18:34:23+00:00",
+  "tid": "161834Z",
+  "motivering": "Ingen ny METAR sedan ändringen 1825Z: senaste är 1820Z med 21006KT, 6000 m och BKN011, vilket ligger inom grundläget 6000 BKN008 med TEMPO 4000 BR BKN010. Vägstationerna närmast visar 3,5–7 km och regnbandet från Skåne är på väg som väntat, så sikt under 5000 m och risken för lägre stratus är redan täckta."
  }
 ]
