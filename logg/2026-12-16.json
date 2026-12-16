@@ -664,5 +664,11 @@
   "t": "2026-12-16T15:34:27+00:00",
   "tid": "161534Z",
   "motivering": "METAR 1520Z: 23007KT 8000 BKN007, alltså långsam förbättring med sikt över 5000 m och tak som ligger mellan grundlägets BKN005 och TEMPO-gruppens BKN010 fram till 18Z – inget kriterium är passerat utanför det förslaget redan täcker. Uppströms ligger stratusen kvar på 400–700 ft i Skåne och västra Blekinge, ingen nederbörd av betydelse på radarn och vinden är under 10 KT, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T16:11:13+00:00",
+  "tid": "161611Z",
+  "motivering": "Senaste METAR 1550Z: 24009KT 9999 BKN009 – taket har lyft från 500 till 900 ft men ligger kvar i samma intervall som grundlägets BKN005, och fortsatt lyft över 1000 ft täcks av TEMPO 1615/1618 BKN010 (uppströms har Kristianstad OVC012, Ängelholm OVC009, Hanö och Karlskrona bas 1100–1200 ft, alltså inget över 1500 ft på väg in); sikt och vind inom ramarna. Underlaget var från 1526Z och gick inte att förnya, så bedömningen bygger på det och på METAR från 1550Z."
  }
 ]
