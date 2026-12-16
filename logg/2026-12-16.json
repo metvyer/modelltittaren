@@ -1007,5 +1007,15 @@
   "t": "2026-12-16T21:04:20+00:00",
   "tid": "162104Z",
   "motivering": "METAR 2050Z ger 22007KT 3000 BR OVC003, precis som grundläget, och Ronneby-Bredåkra, Hanö och vägstationerna närmast (1,9–4,5 km, bas 300–500 ft) ligger inom grundläget och TEMPO-gruppen. Radarn är torr över Blekinge med nederbörden kvar långt norrut, vinden är svag och inget uppströms tyder på att något kriterium passeras de närmaste timmarna."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T21:34:34+00:00",
+  "tid": "162134Z",
+  "motivering": "Kallinge rapporterade 2120Z OVC004 med 3500 m, alltså över förslagets OVC003, och basen har sedan 19Z pendlat mellan 300 och 400 ft. Ensemblen (MEPS 18Z) ger en långsam höjning under natten med medianbas från knappt 300 till omkring 370 ft, och uppströms är basen högre (Karlskrona och Utklippan 1300–1500 ft, Kristianstad OVC004), så grundläget höjs till OVC004. TEMPO 1500 m och BKN002 står kvar hela perioden och täcker både återgångar till 300 ft och de sämre stunder som förekom tidigare i samma luftmassa. Sikten ligger kvar på 3000–3500 m med 2,8–4,5 km på vägstationerna närmast, vinden 220/9 kt och nederbörden på radar finns långt norrut, så inget annat ändras.",
+  "taf": "TAF AMD ESDF 162133Z 1621/1706 22009KT 3000 BR OVC004 TEMPO 1621/1706 1500 BR BKN002",
+  "period": "1621/1706",
+  "utfardad": "162133Z",
+  "korning": "20261216T18Z"
  }
 ]

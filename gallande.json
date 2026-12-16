@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-16T20:34:41+00:00",
- "tid": "162034Z",
- "motivering": "Fuktig sydvästlig luftström med stratus och fuktdis ligger kvar hela natten. Ensemblen (MEPS 18Z) ger medianbas 200–300 ft och över 65 % sannolikhet för tak under 500 ft ända till morgonen, medan sikten i modellen ligger för lågt – median under 1 km nu mot 3000 m i senaste METAR – och först mot morgonen närmar sig 3 km. Kallinge har sjunkit från OVC004 till OVC003 med 3000 m, Ronneby-Bredåkra mäter bas kring 300 ft och vägstationerna närmast visar 2–4,5 km, så grundläget sätts till 3000 m och OVC003. Under förmiddagen i samma luftmassa var det tidvis 1000–2000 m och OVC001–002, därför TEMPO 1500 m och BKN002 hela perioden. Nederbörden på radar ligger kvar långt norrut och vinden håller sig kring 220/8–10 kt utan något kriterium. Dimma under 800 m tas inte med eftersom modellens siktprognos inte stämmer mot observationerna. Största osäkerheten är åt det bättre hållet: över havet och i Kristianstad är basen 1000 ft eller högre med god sikt, så taket kan tidvis lyfta till 400–600 ft.",
- "taf": "TAF ESDF 162030Z 1621/1706 22009KT 3000 BR OVC003 TEMPO 1621/1706 1500 BR BKN002",
+ "typ": "AMD",
+ "t": "2026-12-16T21:34:34+00:00",
+ "tid": "162134Z",
+ "motivering": "Kallinge rapporterade 2120Z OVC004 med 3500 m, alltså över förslagets OVC003, och basen har sedan 19Z pendlat mellan 300 och 400 ft. Ensemblen (MEPS 18Z) ger en långsam höjning under natten med medianbas från knappt 300 till omkring 370 ft, och uppströms är basen högre (Karlskrona och Utklippan 1300–1500 ft, Kristianstad OVC004), så grundläget höjs till OVC004. TEMPO 1500 m och BKN002 står kvar hela perioden och täcker både återgångar till 300 ft och de sämre stunder som förekom tidigare i samma luftmassa. Sikten ligger kvar på 3000–3500 m med 2,8–4,5 km på vägstationerna närmast, vinden 220/9 kt och nederbörden på radar finns långt norrut, så inget annat ändras.",
+ "taf": "TAF AMD ESDF 162133Z 1621/1706 22009KT 3000 BR OVC004 TEMPO 1621/1706 1500 BR BKN002",
  "period": "1621/1706",
- "utfardad": "162030Z",
+ "utfardad": "162133Z",
  "korning": "20261216T18Z"
 }
