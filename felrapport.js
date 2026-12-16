@@ -108,16 +108,20 @@ async function frSkicka() {
   const bild = bildMed ? await frKartBild() : "";
   const sk = $("frSkarm") && $("frSkarm").checked ? await frSkarmBild() : null, skarmbild = sk && sk.bild || "";
   if (sk && sk.fel) frRing(FR.fel, { t: frTid(), fel: sk.fel }, 20);
-  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+  /* 16/12 (Jakob): rutan öppnas inte igen - svaret visas som en kort lapp nere till höger; bara vid fel kommer rutan tillbaka med texten kvar */
+  const lapp = t => { let e = $("frLapp"); if (!e) { e = document.createElement("div"); e.id = "frLapp"; e.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:9999;max-width:420px;background:#111827;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25)"; document.body.appendChild(e); }
+    e.textContent = t; e.hidden = false; clearTimeout(e._t); e._t = setTimeout(() => { e.hidden = true; }, 7000); };
+  const igen = t => { svar.textContent = t; $("frSkicka").disabled = false; if (d.showModal) d.showModal(); else d.setAttribute("open", ""); };
+  lapp("Skickar felrapporten …");
   const kropp = { text, namn: $("frNamn").value.trim(), flik: typeof lage !== "undefined" ? lage : "", lage: frLage(), klick: FR.klick, fel: FR.fel, status: FR.status,
     ver: [...document.scripts].map(s => (s.src.match(/\/([a-z0-9]+)\.js\?v=([0-9-]+)/) || []).slice(1).join("@")).filter(Boolean).join(" "),
     ua: navigator.userAgent, skarm: innerWidth + "x" + innerHeight + "@" + (devicePixelRatio || 1), bild, skarmbild };
   try {
     const r = await fetch(FR_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kropp) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { svar.textContent = "Tack! Rapport nr " + j.id + " är sparad" + (bild ? " med kartbild" : "") + (skarmbild ? (bild ? " och skärmdump" : " med skärmdump") : sk ? " (utan skärmdump: " + sk.fel + ")" : "") + ". Säg till Claude: \"kolla felrapporter\"."; $("frText").value = ""; }
-    else { svar.textContent = "Gick inte att skicka: " + (j.fel || ("svar " + r.status)); $("frSkicka").disabled = false; }
-  } catch (e) { svar.textContent = "Gick inte att skicka (" + frKort(e.message, 80) + ")."; $("frSkicka").disabled = false; }
+    if (r.ok && j.ok) { lapp("Tack! Rapport nr " + j.id + " är sparad" + (bild ? " med kartbild" : "") + (skarmbild ? (bild ? " och skärmdump" : " med skärmdump") : sk ? " (utan skärmdump: " + sk.fel + ")" : "") + "."); $("frText").value = ""; }
+    else { lapp("Felrapporten gick inte att skicka."); igen("Gick inte att skicka: " + (j.fel || ("svar " + r.status))); }
+  } catch (e) { lapp("Felrapporten gick inte att skicka."); igen("Gick inte att skicka (" + frKort(e.message, 80) + ")."); }
 }
 (function frInit() {
   const k = $("frKnapp"); if (!k) return;
