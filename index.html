@@ -1227,8 +1227,8 @@ body.rosKarta #karta { cursor: crosshair; }
   <div class="klSteg"><span class="klNr">3</span><b>Årstid och år</b></div>
   <div class="pkontroller">
     <div class="falt" id="klDatumFalt"><label for="klDatum">Datum (mitt)</label><input id="klDatum" type="date"></div>
-    <div class="falt"><label for="klDagar">± dygn</label><input id="klDagar" class="koord" inputmode="numeric" style="width:4em"></div>
-    <div class="falt" id="klTimRad"><label>Timmar UTC</label><div class="rad"><input id="klH0" class="koord" inputmode="numeric" style="width:3em">–<input id="klH1" class="koord" inputmode="numeric" style="width:3em"></div></div>
+    <div class="falt"><label for="klDagar">± dygn</label><div class="rad"><input id="klDagar" class="koord" inputmode="numeric" style="width:4em"><button class="sek liten" id="klHelaAret" type="button" aria-pressed="false" title="Hela året: ± 183 dygn – alla årstider räknas. Tryck igen för att gå tillbaka till ± 15 dygn.">Hela året</button></div></div>
+    <div class="falt" id="klTimRad"><label>Timmar UTC</label><div class="rad"><input id="klH0" class="koord" inputmode="numeric" style="width:3em">–<input id="klH1" class="koord" inputmode="numeric" style="width:3em"><button class="sek liten" id="klAllaTider" type="button" aria-pressed="false" title="Alla tider på dygnet: 00–23 UTC">Alla tider</button></div></div>
     <div class="falt"><label>År (tomt = alla)</label><div class="rad"><input id="klAr0" class="koord" inputmode="numeric" style="width:4.5em">–<input id="klAr1" class="koord" inputmode="numeric" style="width:4.5em"></div></div>
   </div>
   <div id="klTafSteg" hidden><div class="klSteg"><span class="klNr">4</span><b>TAF</b></div></div>

@@ -461,7 +461,7 @@ function klVisa(R) {
     (KL.lage === "fragaplus" && v.st && v.st !== KL.st ? " på " + klNamn(v.st) : "") + (KL.lage === "fragaplus" && +v.dt ? " " + v.dt + " h tidigare" : "")).join(", ");
   const dat = $("klDatum").value || "i dag", h = +KL.h0 === 0 && +KL.h1 === 23 ? "alla timmar" : "kl " + p2(+KL.h0) + "–" + p2(+KL.h1) + "Z";
   const rub = document.createElement("p"); rub.style.margin = "6px 0"; rub.innerHTML = "";
-  rub.append(klNamn(KL.meta.id, KL.meta.namn) + " · " + dat + " ± " + KL.dagar + " dygn · " + h + (R.ar.length ? " · " + R.ar[0] + "–" + R.ar[R.ar.length - 1] + " (" + R.ar.length + " år)" : "") + (villT ? " · när " + villT : ""));
+  rub.append(klNamn(KL.meta.id, KL.meta.namn) + " · " + dat + klDygnTxt() + " · " + h + (R.ar.length ? " · " + R.ar[0] + "–" + R.ar[R.ar.length - 1] + " (" + R.ar.length + " år)" : "") + (villT ? " · när " + villT : ""));
   box.appendChild(rub);
   if (!R.n) { box.append("Inga timmar uppfyller villkoren (och har " + M.n.toLowerCase() + "). Vidga villkoren eller årstiden."); return; }
   const v = R.varden.sort((a, b) => a - b), pc = q => v[Math.min(v.length - 1, Math.floor(q * (v.length - 1)))], d = M.e === "ft" || M.e === "m" ? 0 : 1;
@@ -512,6 +512,12 @@ function klimLage(nytt) {
   if (!$("flikKlim")) return;
   const fyll = (id, k) => { const e = $(id); e.value = KL[k]; e.addEventListener("input", () => { KL[k] = e.value; klSpara(); }); };
   fyll("klDagar", "dagar"); fyll("klH0", "h0"); fyll("klH1", "h1"); fyll("klAr0", "ar0"); fyll("klAr1", "ar1"); fyll("klMalV", "malV");
+  // 16/12 (Jakob): knappar Hela året (± 183 dygn) och Alla tider (00-23 UTC). Knappen visas intryckt när värdet stämmer.
+  { const ha = $("klHelaAret"), at = $("klAllaTider"), syn = () => { if (ha) ha.setAttribute("aria-pressed", +KL.dagar >= 183); if (at) at.setAttribute("aria-pressed", +KL.h0 === 0 && +KL.h1 === 23); };
+    const satt = (id, k, v) => { const e = $(id); e.value = v; KL[k] = v; e.dispatchEvent(new Event("input", { bubbles: true })); };
+    if (ha) ha.addEventListener("click", () => { satt("klDagar", "dagar", +KL.dagar >= 183 ? 15 : 183); syn(); });
+    if (at) at.addEventListener("click", () => { if (+KL.h0 === 0 && +KL.h1 === 23) { const h = new Date().getUTCHours(); satt("klH0", "h0", (h + 21) % 24); satt("klH1", "h1", (h + 3) % 24); } else { satt("klH0", "h0", 0); satt("klH1", "h1", 23); } syn(); });
+    for (const id of ["klDagar", "klH0", "klH1"]) $(id).addEventListener("input", syn); syn(); }
   const ms = $("klMal"); for (const [x, o] of Object.entries(KL_STOR)) if (x !== "dd" && x !== "gd") ms.add(new Option(o.n, x)); ms.value = KL.mal;
   const enh = () => { $("klMalEnh").textContent = KL_STOR[KL.mal].e; }; enh();
   ms.addEventListener("change", () => { KL.mal = ms.value; klGradSyn(); const std = { bas: 500, vis: 1500, ff: 25, fx: 35, T: 0, Td: 0, spr: 1, N: 7, p: 1000, rr: 1 }; KL.malV = std[KL.mal] ?? 0; $("klMalV").value = KL.malV; KL.malOp = ["bas", "vis", "T", "spr", "p"].includes(KL.mal) ? "<" : ">="; $("klMalOp").value = KL.malOp; enh(); klSpara(); });
@@ -578,6 +584,7 @@ function klIter(m, mittDag, dd, ar0, ar1, cb) {
     for (let i = i0; i < Math.min(m.n, i0 + perDag); i++) { const tt = m.t0 + i * stg; cb(i, tt, Math.floor(tt / KL_DAG), Math.floor(tt / 3600e3) % 24, Math.floor(tt / 60e3) % 60); }
   }
 }
+const klDygnTxt = () => +KL.dagar >= 183 ? " · hela året" : " ± " + KL.dagar + " dygn";   // 16/12
 const klMittDag = d => (Date.UTC(2001, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(2001, 0, 1)) / KL_DAG;
 async function klLadda(stor) { const D = {}; for (const s of stor) for (const p of KL_STOR[s].p || []) if (!D[p]) { const f = await klSerie(p); if (f) D[p] = f; } return D; }
 const klV = (D, s, i) => { try { return KL_STOR[s].f(D, i); } catch (e) { return NaN; } };
@@ -673,7 +680,7 @@ async function klTafKoll() {
   }
   // visning
   const p0 = document.createElement("p"); p0.style.margin = "6px 0";
-  p0.textContent = T.icao + " → " + klNamn(KL.st, KL.meta.namn) + (metar ? " (METAR)" : KL.kalla === "utland" ? "" : " (SMHI-station)") + " · " + datum.toISOString().slice(0, 10) + " ± " + dd + " dygn" +
+  p0.textContent = T.icao + " → " + klNamn(KL.st, KL.meta.namn) + (metar ? " (METAR)" : KL.kalla === "utland" ? "" : " (SMHI-station)") + " · " + (dd >= 183 ? "hela året" : datum.toISOString().slice(0, 10) + " ± " + dd + " dygn") +
     " · vind ± 30° och ± 5 kt" + (villT ? " · temperaturläge som väntat" : "") + (villS ? " · T − Td ± 1,5 °C" : "") + (P ? " (väntat enligt: " + (P.metar ? "METAR " + new Date(P.metar.t).toISOString().slice(11, 16) + "Z för de närmaste timmarna" : "") + (P.metar && P.modNamn ? ", sedan " : "") + (P.modNamn || "") + ")" : (villT || villS) ? " (ingen prognos – TAF:en gäller inte nu eller prognosen gick inte att hämta; villkoren används inte)" : "") + " · " + (takS === "tak" ? "molntak = lägsta BKN/OVC/VV" + (metar ? "" : " (" + (KL.kalla === "utland" ? "NOAA" : "SMHI") + ": ur molnlagren; saknas lagren används lägsta molnbas när totala molnmängden är minst 5/8 – en uppskattning)") : "lägsta molnbas = alla molnmängder (även FEW/SCT) – strängare än molntak");
   ut.appendChild(p0);
   const tab = document.createElement("table"); tab.className = "obvstat"; tab.innerHTML = "<tr><th>Grupp</th><th>Vind</th><th>Temp · T − Td<br><span class='karttips'>prognos</span></th><th>Underlag</th><th>Påstående (när vind" + (villT || villS ? ", temperatur och fukt" : "") + " var liknande)</th></tr>";
@@ -711,7 +718,7 @@ async function klForloppRakna() {
   const med = [...dagar.values()].filter(q => q.ok), ja = med.filter(q => q.forst !== null);
   const fn = s => KL_STOR[s].n.toLowerCase(), opT = v => v.op === ">=" ? "≥" : v.op === "<=" ? "≤" : "mellan";
   const p = document.createElement("p"); p.style.margin = "6px 0";
-  p.textContent = klNamn(KL.meta.id, KL.meta.namn) + " · " + (($("klDatum").value) || "i dag") + " ± " + KL.dagar + " dygn · dygn med " + fn(v1.s) + " " + opT(v1) + " " + v1.a + " " + KL_STOR[v1.s].e + " kl " + p2(T1) + "Z";
+  p.textContent = klNamn(KL.meta.id, KL.meta.namn) + " · " + (($("klDatum").value) || "i dag") + klDygnTxt() + " · dygn med " + fn(v1.s) + " " + opT(v1) + " " + v1.a + " " + KL_STOR[v1.s].e + " kl " + p2(T1) + "Z";
   ut.appendChild(p);
   if (!med.length) { ut.append("Inga dygn uppfyller villkoret (eller data saknas kl " + p2(T1) + "Z)."); return; }
   const tab = document.createElement("table"); tab.className = "obvstat";
