@@ -202,9 +202,18 @@ async function klAwc(typ, fraga) {
 }
 async function klTafPlatser() {
   if (KL.tafPl && KL.tafPl.length) return KL.tafPl;
-  try { const c = JSON.parse(lasa("mt:klTafPl") || "null"); if (c && Date.now() - c.t < 86400e3 && c.l.length) return (KL.tafPl = c.l); } catch (e) {}
+  // 16/12 (Jakob: ESCF, ESCM, ESIB, ESDF gick inte att klicka): militära flygplatser har bara TAF under öppettid. Förut sparades
+  // listan i 24 h - byggd en kväll/helg saknades de hela nästa dag. Nu: listan är unionen av alla flygplatser som haft TAF
+  // senaste 30 dygnen, och den frågas om i bakgrunden efter 30 min (kartan ritas om när svaret kommer).
+  let gml = null; try { gml = JSON.parse(lasa("mt:klTafPl") || "null"); } catch (e) {}
+  if (gml && gml.l && gml.l.length && gml.v === 2) { KL.tafPl = gml.l;
+    if (Date.now() - gml.t > 1800e3 && !KL.tafPlP) { KL.tafPlP = klTafPlatserHamta(gml.l); KL.tafPlP.then(() => { if (KL.lage === "taf") klRitaKarta(); }); }
+    return KL.tafPl; }
   if (KL.tafPlP) return KL.tafPlP;
-  return (KL.tafPlP = (async () => {
+  return (KL.tafPlP = klTafPlatserHamta([]));
+}
+async function klTafPlatserHamta(gamla) {
+  {
     klSnurra("Letar flygplatser med TAF …");
     let fl = typeof FLYG !== "undefined" && FLYG.length ? FLYG : null; if (!fl) { try { fl = await (await fetch("flygplatser.json")).json(); } catch (e) { fl = []; } }
     const es = fl.filter(f => /^ES/.test(f[0])).map(f => f[0]), svar = [];
@@ -212,10 +221,13 @@ async function klTafPlatser() {
     delar.push(klAwc("taf", "bbox=53.5,3,71,33"));
     for (const j of await Promise.all(delar)) if (Array.isArray(j)) svar.push(...j);
     const m = new Map(); for (const x of svar) if (x && x.icaoId && isFinite(x.lat) && !m.has(x.icaoId)) { const f = fl.find(q => q[0] === x.icaoId); m.set(x.icaoId, { id: x.icaoId, namn: f ? f[1] : (x.name || ""), lat: +x.lat, lon: +x.lon }); }
+    const nu = Date.now(); for (const x of m.values()) x.s = nu;   // s = senast sedd med TAF
+    for (const g of gamla) if (!m.has(g.id) && nu - (g.s || 0) < 30 * 86400e3) m.set(g.id, g);
+    if (!svar.length && gamla.length) { KL.tafPlP = null; klSnurra(false); return (KL.tafPl = gamla); }   // AWC svarade inte - behåll
     KL.tafPl = [...m.values()]; KL.tafPlP = null; klSnurra(false);
-    if (KL.tafPl.length) lagra("mt:klTafPl", JSON.stringify({ t: Date.now(), l: KL.tafPl }));
+    if (KL.tafPl.length) lagra("mt:klTafPl", JSON.stringify({ v: 2, t: nu, l: KL.tafPl }));
     klStatus(KL.tafPl.length ? KL.tafPl.length + " flygplatser med TAF – klicka på en för att hämta och kontrollera dess TAF." : "Hittade inga TAF just nu (aviationweather.gov svarar inte?) – klistra in en TAF i stället.");
-    return KL.tafPl; })());
+    return KL.tafPl; }
 }
 // klick på en flygplats: källa METAR, flygplatsens arkiv, gällande TAF in i rutan och kontroll (arkivet hämtas först vid behov)
 async function klTafValj(icao) {
@@ -231,7 +243,18 @@ async function klTafValj(icao) {
   KL.efterBestall = icao; klSnurra(icao + " finns inte i METAR-arkivet än – hämtas från Iowa (3–5 min), sedan kontrolleras TAF:en automatiskt …"); await klBestall();
 }
 function klEfterBestall(st) { if (KL.efterBestall && KL.efterBestall === st && KL.lage === "taf") { KL.efterBestall = null; klTafKollSnurra(); } }
-async function klTafKollSnurra() { klSnurra("Kontrollerar TAF:en …"); try { await klTafKoll(); } catch (e) { klStatus("Fel: " + e.message); } finally { const s = $("klSnurra"); if (s) s.hidden = true; if (/^(Kontrollerar|Läser|Hämtar senaste)/.test($("klStInfo").textContent)) klStatus("Klart."); } }
+// 16/12 (Jakob): Kolla TAF-knappen blir gul med snurra medan den räknar. Ändras en inställning efter en körning
+// räknas INTE om automatiskt - knappen blir orange "Kolla TAF igen" och en rad över resultatet säger att det gäller de gamla inställningarna.
+const KL_TAFK = { kor: false, klar: false };
+function klTafKnapp(lage) { const b = $("klTafKolla"); if (!b) return; b.classList.toggle("tsHamtar", lage === "kor"); b.classList.toggle("klInaktuell", lage === "gammal");
+  b.textContent = lage === "kor" ? "Räknar …" : lage === "gammal" ? "Kolla TAF igen ↻" : "Kolla TAF";
+  const r = $("klResultat"); let n = $("klGammal");
+  if (lage === "gammal" && r && r.firstChild) { if (!n) { n = document.createElement("div"); n.id = "klGammal"; n.className = "klGammal"; n.textContent = "⚠ Du har ändrat inställningarna – resultatet nedan gäller de gamla. Tryck Kolla TAF igen för att räkna om."; } r.prepend(n); }
+  else if (n) n.remove(); }
+document.addEventListener("change", klTafAndrad, true); document.addEventListener("input", klTafAndrad, true);
+function klTafAndrad(e) { const id = e.target && e.target.id || ""; if (!KL_TAFK.klar || KL_TAFK.kor || KL.lage !== "taf") return;
+  if (!/^kl/.test(id) || /^(klTafIcao|klEx|klF[12T]|klLage)/.test(id)) return; klTafKnapp("gammal"); }
+async function klTafKollSnurra() { if (KL_TAFK.kor) return; KL_TAFK.kor = true; klTafKnapp("kor"); klSnurra("Kontrollerar TAF:en …"); try { await klTafKoll(); KL_TAFK.klar = true; } catch (e) { klStatus("Fel: " + e.message); } finally { KL_TAFK.kor = false; klTafKnapp(""); const s = $("klSnurra"); if (s) s.hidden = true; if (/^(Kontrollerar|Läser|Hämtar senaste)/.test($("klStInfo").textContent)) klStatus("Klart."); } }
 // Prognos för TAF:ens timmar: senaste METAR för timmar inom 1,5 h från observationen, annars MET Nordic (MEPS-baserad,
 // Open-Meteo). Returnerar null om TAF:en inte gäller nu (gammal eller inklistrad från ett annat datum).
 async function klTafPrognos(T, lat, lon) {

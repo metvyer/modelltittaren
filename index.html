@@ -52,7 +52,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .stOk::before { content: "✓ "; font-weight: 700; }
 @keyframes stSnurr { to { transform: rotate(360deg); } }
 .tbRuta { margin: 4px 0; font-size: 13px; } .tbRuta .tbRad { margin: 2px 0; } .tbRuta code { font-size: 12px; white-space: pre-wrap; } .tbRuta details { display: inline; }
-#tsUtkast.tsHamtar, #tsHamta.tsHamtar, #klTafHamta.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsUtkast.tsHamtar::before, #tsHamta.tsHamtar::before, #klTafHamta.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
+#tsUtkast.tsHamtar, #tsHamta.tsHamtar, #klTafHamta.tsHamtar, #klTafKolla.tsHamtar { background: #fde68a; border-color: #d97706; color: #78350f; } #tsUtkast.tsHamtar::before, #tsHamta.tsHamtar::before, #klTafHamta.tsHamtar::before, #klTafKolla.tsHamtar::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 2px solid #b45309; border-right-color: transparent; border-radius: 50%; animation: stSnurr .8s linear infinite; vertical-align: -1px; }   /* 15/12: Hämta TAF pågår */
 @media (prefers-color-scheme: dark) { .stVant { color: #fb923c; } .stOk { color: #4ade80; } }
 .diagram { display: flex; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .axel { flex: 0 0 auto; border-right: 1px solid var(--line); }
@@ -143,6 +143,7 @@ body:not(.sat) #kHavAF, body:not(.sat) #kGeoAF, body:not(.sat) #kKustAF { displa
 .flikar button[aria-selected="true"] { color: var(--acc); border-bottom-color: var(--acc); }
 /* 14/12 (Jakob): långa fliknamn kortas när raden blir trång (flikmeny.js sätter .tajt) */
 .flikar .fk { display: none; } .flikar.tajt .fl { display: none; } .flikar.tajt .fk { display: inline; }
+#klTafKolla.klInaktuell { background: #f97316; border-color: #c2410c; color: #fff; font-weight: 700; } .klGammal { background: #ffedd5; border: 1px solid #fb923c; color: #7c2d12; border-radius: 6px; padding: 5px 8px; margin: 4px 0; font-size: 13px; }   /* 16/12 */
 .klSnurra { display: inline-block; width: 13px; height: 13px; border: 2px solid #cbd5e1; border-top-color: var(--acc, #2563eb); border-radius: 50%; animation: klSn .8s linear infinite; vertical-align: -2px; margin-right: 6px; }
 @keyframes klSn { to { transform: rotate(360deg); } }
 body.p .baraTH { display: none; }
