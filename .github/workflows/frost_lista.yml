@@ -1,0 +1,26 @@
+# 16/12: norska stationer från MET Norways Frost till klimat_utland.json (klient-id = secret FROST_ID, skrivs aldrig ut).
+# Körs för hand, och en gång i halvåret (nya/nedlagda stationer).
+name: Frost (stationslista)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 4 3 1,7 *"
+permissions:
+  contents: write
+concurrency:
+  group: frost-lista
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Hämta stationslistan
+        env:
+          FROST_ID: ${{ secrets.FROST_ID }}
+        run: python3 verktyg/frost_lista.py
+      - name: Spara
+        run: |
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add klimat_utland.json
+          if git diff --cached --quiet; then echo "Inga ändringar."; else git commit -m "Statistik: norska stationer från Frost (MET Norway)" && git pull -q --rebase && git push; fi

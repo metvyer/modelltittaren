@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       stationer:
-        description: "Stationer med komma emellan: SMHI-nummer (97530), ICAO (ESCM), GHCN-id (FIMU0002974), F+fmisid, D+DMI-nr. Tomt = uppdatera alla"
+        description: "Stationer med komma emellan: SMHI-nummer (97530), ICAO (ESCM), GHCN-id (FIMU0002974), F+fmisid, D+DMI-nr, N+Frost-nr (N18700). Tomt = uppdatera alla"
         default: "97530"
         required: false
   schedule:
@@ -31,4 +31,5 @@ jobs:
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          FROST_ID: ${{ secrets.FROST_ID }}
         run: bash verktyg/klimat_till_r2.sh "${{ inputs.stationer }}"

@@ -351,11 +351,73 @@ def dmi_station(st):
         if not S[4].get(h): del S[3][h]
     return skriv_utland(st, "dmi", S, utland_katalog(st))
 
-RE_GHCN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}"); RE_FMI = re.compile(r"F\d{5,7}"); RE_DMI = re.compile(r"D\d{5}")
+# FROST (MET Norway, id = N + stationsnummer utan "SN"): 16/12 (Jakob "kör"). Timvärden (hel timme, PT1H) från stationens
+# start: temperatur, daggpunkt, vind, byvind (timmens högsta), nederbörd (timsumma), tryck (havsnivå), och på flygplatser
+# sikt (MOR) och lägsta molnbas. Klient-id i miljövariabeln FROST_ID (GitHub-secret) - skrivs aldrig ut. Licens NLOD/CC BY 4.0.
+FROST_EL = {"air_temperature": 1, "dew_point_temperature": 39, "wind_from_direction": 3, "wind_speed": 4, "max(wind_speed_of_gust PT1H)": 21,
+            "sum(precipitation_amount PT1H)": 7, "air_pressure_at_sea_level": 9, "visibility_in_air_mor": 12, "min(cloud_base_height PT1H)": 36}
+def frost_get(u):
+    import base64
+    fid = os.environ.get("FROST_ID", "").strip()
+    if not fid: raise RuntimeError("FROST_ID saknas")
+    h = {"Authorization": "Basic " + base64.b64encode((fid + ":").encode()).decode(), "User-Agent": UA["User-Agent"], "Accept-Encoding": "gzip"}
+    for i in range(4):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=300); b = r.read()
+            if r.headers.get("Content-Encoding") == "gzip": b = gzip.decompress(b)
+            return json.loads(b)
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 412): return None          # 412 = inga data för perioden
+            if e.code == 429 or e.code >= 500: time.sleep(15 * (i + 1)); continue
+            raise RuntimeError("Frost HTTP %d" % e.code)
+        except Exception as e:
+            print("  Frost försök", i + 1, type(e).__name__); time.sleep(10 * (i + 1))
+    return None
+
+def frost_station(st):
+    import urllib.parse
+    sn = "SN" + st[1:]; S = {p: {} for p in set(FROST_EL.values())}; ar1 = time.gmtime().tm_year
+    ts = frost_get("https://frost.met.no/observations/availableTimeSeries/v0.jsonld?sources=%s&timeresolutions=PT1H&elements=%s" % (sn, urllib.parse.quote(",".join(FROST_EL))))
+    fran = {}
+    for x in (ts or {}).get("data") or []:
+        e = x.get("elementId"); y = int((x.get("validFrom") or "2100")[:4])
+        if e in FROST_EL: fran[e] = min(fran.get(e, 9999), y)
+    if not fran: print("station", st, "- inga timserier hos Frost"); return None
+    el = sorted(fran); y0 = max(1950, min(fran.values()))
+    print("  Frost %s: %s, från %d" % (sn, ", ".join(el), y0))
+    for ar in range(y0, ar1 + 1):
+        n = 0
+        for halv in ((1, 7), (7, 13)):
+            a = "%d-%02d-01" % (ar, halv[0]); b = "%d-%02d-01" % ((ar, halv[1]) if halv[1] < 13 else (ar + 1, 1))
+            e_ = [e for e in el if fran[e] <= ar]
+            if not e_: continue
+            u = "https://frost.met.no/observations/v0.jsonld?sources=%s&referencetime=%s/%s&timeresolutions=PT1H&timeoffsets=PT0H&elements=%s&fields=referenceTime,elementId,value,timeSeriesId,qualityCode" % (
+                sn, a, b, urllib.parse.quote(",".join(e_)))
+            j = frost_get(u)
+            for x in (j or {}).get("data") or []:
+                rt = x.get("referenceTime") or ""
+                if rt[14:16] != "00": continue
+                try: h = calendar.timegm(time.strptime(rt[:13], "%Y-%m-%dT%H")) // 3600
+                except Exception: continue
+                for o in x.get("observations") or []:
+                    p = FROST_EL.get(o.get("elementId")); v = o.get("value")
+                    if p is None or v is None or (o.get("qualityCode") or 0) >= 5: continue   # 5+ = ikke kontrollert/forkastet enligt MET
+                    if h in S[p] and (o.get("timeSeriesId") or 0) != 0: continue          # tidsserie 0 först
+                    if p == 9 and not (900 < v < 1090): continue
+                    if p == 7 and v < 0: continue
+                    S[p][h] = float(v); n += 1
+            time.sleep(0.2)
+        print("  %d: %d värden" % (ar, n))
+    for h in list(S[3]):
+        if not S[4].get(h): del S[3][h]
+    return skriv_utland(st, "frost", S, utland_katalog(st))
+
+RE_GHCN = re.compile(r"[A-Z]{2}[A-Z0-9]{9}"); RE_FMI = re.compile(r"F\d{5,7}"); RE_DMI = re.compile(r"D\d{5}"); RE_FROST = re.compile(r"N\d{2,6}")
 def bygg(st):
     if RE_GHCN.fullmatch(st): return ghcnh_station(st)
     if RE_FMI.fullmatch(st): return fmi_station(st)
     if RE_DMI.fullmatch(st): return dmi_station(st)
+    if RE_FROST.fullmatch(st): return frost_station(st)
     return metar_station(st) if st.isalpha() else station(st)
 
 if __name__ == "__main__":
@@ -363,10 +425,10 @@ if __name__ == "__main__":
     try: idx = json.load(open("ut/klimat_index.json"))
     except Exception: idx = {"stationer": []}
     lista = [s.strip().upper() for s in (sys.argv[1] if len(sys.argv) > 1 else "").split(",") if s.strip().isdigit() or re.fullmatch(r"[A-Za-z]{4}", s.strip())
-             or RE_GHCN.fullmatch(s.strip().upper()) or RE_FMI.fullmatch(s.strip().upper()) or RE_DMI.fullmatch(s.strip().upper())]
+             or RE_GHCN.fullmatch(s.strip().upper()) or RE_FMI.fullmatch(s.strip().upper()) or RE_DMI.fullmatch(s.strip().upper()) or RE_FROST.fullmatch(s.strip().upper())]
     alla = not lista; start = time.time()
     if alla:   # manadskorningen: SMHI och METAR forst, sedan utland med den aldst byggda forst (de tar 2-8 min styck och ryms kanske inte alla)
-        utl = lambda x: x.get("kalla") in ("ghcnh", "fmi", "dmi")
+        utl = lambda x: x.get("kalla") in ("ghcnh", "fmi", "dmi", "frost")
         lista = [x["id"] for x in idx["stationer"] if not utl(x)] + [x["id"] for x in sorted((x for x in idx["stationer"] if utl(x)), key=lambda x: x.get("byggd") or "")]
         print("uppdaterar alla", len(lista))
     for st in (lista if alla else lista[:40]):   # tak per bestallning; manadskorningen styrs av tiden
