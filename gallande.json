@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-16T10:34:19+00:00",
- "tid": "161034Z",
- "motivering": "METAR 1020Z har åter OVC002 vid 3000 m – lyftet till 300 ft kl. 0950Z blev bara tillfälligt, och 200 ft täcks varken av grundläget OVC003 eller av TEMPO BKN005. Taket har legat på 200 ft i stort sett hela förmiddagen, Kristianstad har samtidigt sjunkit från 600 till 400 ft och Ängelholm pendlar mellan 200 och 300 ft, så det fuktiga sydvästflödet ger inget varaktigt lyft ännu. Grundläget sätts därför till OVC002 med tillfälligt 300 ft och 5000 m; sikten håller sig kring 3000 m med vägstationer runt fältet på 3200–5200 m. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk med tät dimma men stöder mycket låga moln hela perioden. Största osäkerheten är om taket under eftermiddagen ändå hinner lyfta till 400–500 ft.",
- "taf": "TAF AMD ESDF 161033Z 1610/1618 23010KT 3000 BR OVC002 TEMPO 1610/1618 5000 BKN003",
- "period": "1610/1618",
- "utfardad": "161033Z",
+ "t": "2026-12-16T11:04:30+00:00",
+ "tid": "161104Z",
+ "motivering": "METAR 1050Z har sikten nere på 1500 m vid OVC002, vilket ligger under grundlägets 3000 m och inte täcks av TEMPO-gruppen. Sikten har pendlat mellan 1500 och 3000 m hela förmiddagen och vägstationerna närmast fältet visar nu 2200–3400 m (Norr Rödeby under 1000 m), så grundläget sänks till 2000 m med tillfälligt 4000 m och tak 300 ft. Taket ligger kvar på 200 ft i det fuktiga sydvästflödet och radarn visar ingen nederbörd av betydelse. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk med tät dimma men ger långsam förbättring under eftermiddagen; största osäkerheten är om sikten tillfälligt går under 1500 m igen efter mörkrets inbrott.",
+ "taf": "TAF AMD ESDF 161103Z 1611/1618 23010KT 2000 BR OVC002 TEMPO 1611/1618 4000 BKN003",
+ "period": "1611/1618",
+ "utfardad": "161103Z",
  "korning": "20261216T06Z"
 }
