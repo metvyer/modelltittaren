@@ -25,7 +25,37 @@
   "taf": "TAF AMD ESDF 160133Z 1601/1609 22005KT 0200 FG VV002 TEMPO 1601/1609 0100 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
   "period": "1601/1609",
   "utfardad": "160133Z",
-  "korning": "20261215T21Z"
+  "korning": "20261215T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "160134Z–160234Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
