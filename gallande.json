@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T20:05:21+00:00",
- "tid": "162005Z",
- "motivering": "Kallinge har i två METAR i rad (1920Z och 1950Z) haft OVC004 och 3500 m, senast med SCT003 under, så taket ligger stadigt under de 500 ft som grundläget angav och är inte längre något tillfälligt. Ronneby-Bredåkra mäter bas kring 300 ft, Utklippan likaså, Kalmar har OVC003 och vägstationerna närmast visar 2,7–3,5 km med enstaka ned mot 1,4 km, medan nederbörden på radar ligger kvar långt norrut och inte spelar in. Grundläget sänks därför till 3000 m och OVC004, med 1500 m och BKN003 som TEMPO resten av perioden. Ensemblen (MEPS 15Z) ligger fortsatt för lågt med medianbas kring 200 ft och sikt under 2 km, så dimma under 800 m tas inte med – det är också största osäkerheten, då Hanö har dimma.",
- "taf": "TAF AMD ESDF 162004Z 1620/1703 22009KT 3000 BR OVC004 TEMPO 1620/1703 1500 BR BKN003",
- "period": "1620/1703",
- "utfardad": "162004Z",
- "korning": "20261216T15Z"
+ "typ": "TAF",
+ "t": "2026-12-16T20:34:41+00:00",
+ "tid": "162034Z",
+ "motivering": "Fuktig sydvästlig luftström med stratus och fuktdis ligger kvar hela natten. Ensemblen (MEPS 18Z) ger medianbas 200–300 ft och över 65 % sannolikhet för tak under 500 ft ända till morgonen, medan sikten i modellen ligger för lågt – median under 1 km nu mot 3000 m i senaste METAR – och först mot morgonen närmar sig 3 km. Kallinge har sjunkit från OVC004 till OVC003 med 3000 m, Ronneby-Bredåkra mäter bas kring 300 ft och vägstationerna närmast visar 2–4,5 km, så grundläget sätts till 3000 m och OVC003. Under förmiddagen i samma luftmassa var det tidvis 1000–2000 m och OVC001–002, därför TEMPO 1500 m och BKN002 hela perioden. Nederbörden på radar ligger kvar långt norrut och vinden håller sig kring 220/8–10 kt utan något kriterium. Dimma under 800 m tas inte med eftersom modellens siktprognos inte stämmer mot observationerna. Största osäkerheten är åt det bättre hållet: över havet och i Kristianstad är basen 1000 ft eller högre med god sikt, så taket kan tidvis lyfta till 400–600 ft.",
+ "taf": "TAF ESDF 162030Z 1621/1706 22009KT 3000 BR OVC003 TEMPO 1621/1706 1500 BR BKN002",
+ "period": "1621/1706",
+ "utfardad": "162030Z",
+ "korning": "20261216T18Z"
 }
