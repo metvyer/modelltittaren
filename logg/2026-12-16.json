@@ -785,7 +785,44 @@
   "taf": "TAF AMD ESDF 161633Z 1616/1624 24008KT 9999 BKN010 TEMPO 1616/1624 4000 BR BKN005",
   "period": "1616/1624",
   "utfardad": "161633Z",
-  "korning": "20261216T12Z"
+  "korning": "20261216T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 161720Z 23007KT 9999 BKN009 08/07 Q1011",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "161634Z–161735Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -801,7 +838,37 @@
   "taf": "TAF ESDF 161730Z 1618/1703 23008KT 9999 BKN008 TEMPO 1618/1703 BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
   "period": "1618/1703",
   "utfardad": "161730Z",
-  "korning": "20261216T15Z"
+  "korning": "20261216T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "161800Z–161825Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -811,7 +878,44 @@
   "taf": "TAF AMD ESDF 161825Z 1618/1703 22007KT 6000 BKN008 TEMPO 1618/1703 4000 BR BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
   "period": "1618/1703",
   "utfardad": "161825Z",
-  "korning": "20261216T15Z"
+  "korning": "20261216T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 161850Z 21008KT 5000 SCT003 BKN006 07/06 Q1010",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "161825Z–161904Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -827,7 +931,50 @@
   "taf": "TAF AMD ESDF 161903Z 1619/1703 21008KT 4000 BR BKN005 TEMPO 1619/1703 2000 BR BKN003",
   "period": "1619/1703",
   "utfardad": "161903Z",
-  "korning": "20261216T15Z"
+  "korning": "20261216T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 161920Z 22009KT 3500 BR OVC004 07/06 Q1010",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 161950Z 23010KT 3500 BR SCT003 OVC004 07/06 Q1010",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "161904Z–162005Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
