@@ -503,5 +503,15 @@
   "t": "2026-12-16T13:04:18+00:00",
   "tid": "161304Z",
   "motivering": "Senaste METAR (1250Z) 24006KT 4000 BR BKN003 efter 1500 m OVC002 vid 1220Z – en lättnad som ryms i förslagets TEMPO 3000 BKN002 (sikt 3000–5000 m, tak 200–500 ft). Hanö har fortfarande tät dimma (ca 350 m) och Utklippan under 1000 m uppströms, vinden avtar och skymningen närmar sig, så grundläget 1200 m OVC001 med risk för dimma står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T13:34:49+00:00",
+  "tid": "161334Z",
+  "motivering": "Sedan förslaget skrevs har sikten vid fältet ökat från 1000 till 6000 m och taket lyft från 100 till 500 ft (1320Z), vilket passerar både 5000 m och 500 ft och inte täcks av TEMPO-gruppen 3000 BKN002. Förbättringen är inte lokal: uppströms i sydvästflödet har Kristianstad 9999 och OVC009 sedan 1220Z, Hanö har gått från tät dimma till drygt 4000 m med bas kring 1000 ft och vägstationerna runt Kallinge visar 5–19 km. Ensemblen (MEPS 09Z) ligger kvar med mediansikt kring 300 m och tak under 200 ft och är tydligt för pessimistisk, så den vägs ned. Grundläget sätts till 5000 m och BKN005, dimgruppen stryks, och återfall efter mörkrets inbrott mot det som fortfarande ligger vid kusten (Karlskrona 2000 m och bas 200 ft, Utklippan 1100 m) täcks med TEMPO 1500 BKN002. Största osäkerheten är om stratusen sänker sig under 500 ft igen mer varaktigt under kvällen.",
+  "taf": "TAF AMD ESDF 161333Z 1613/1621 23007KT 5000 BR BKN005 TEMPO 1613/1621 1500 BR BKN002",
+  "period": "1613/1621",
+  "utfardad": "161333Z",
+  "korning": "20261216T09Z"
  }
 ]

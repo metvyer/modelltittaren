@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-16T11:40:39+00:00",
- "tid": "161140Z",
- "motivering": "Ensemblen (MEPS 09Z) har tak under 500 ft med nära 100 % sannolikhet fram till kvällen och medianbas kring 100 ft, men ger också 35–55 % för sikt under 800 m hela perioden, med bara långsam förbättring i den övre delen av spridningen. Mot METAR har modellen legat rätt på taket men för lågt på sikten under förmiddagen; nu har dock sikten sjunkit stegvis från 3000 till 1000 m och taket från 200 till 100 ft (1120Z), så skillnaden har krympt. Uppströms i sydvästflödet ligger Hanö i tät dimma (ca 200 m) och Utklippan har 1400 m, medan vägstationerna runt fältet visar 1300–4700 m och radarn ingen nederbörd av betydelse över Blekinge. Grundläget sätts därför till 1200 m och OVC001, med tillfälliga lättnader till 3000 m och tak 200–400 ft som under förmiddagen. Risken för att havsdimman driver in över fältet tas med som PROB40 TEMPO 0500 m FG; med 9–10 knops vind väntas den inte bli lika tät som i natt. Vinden ligger kvar kring sydväst under 10 knop och ger ingen ändringsgrupp. Största osäkerheten är om dimman från Hanöbukten når in till Kallinge efter mörkrets inbrott eller om sikten håller sig kring 1000–3000 m.",
- "taf": "TAF ESDF 161130Z 1612/1621 23009KT 1200 BR OVC001 TEMPO 1612/1621 3000 BKN002 PROB40 TEMPO 1612/1621 0500 FG VV001",
- "period": "1612/1621",
- "utfardad": "161130Z",
+ "typ": "AMD",
+ "t": "2026-12-16T13:34:49+00:00",
+ "tid": "161334Z",
+ "motivering": "Sedan förslaget skrevs har sikten vid fältet ökat från 1000 till 6000 m och taket lyft från 100 till 500 ft (1320Z), vilket passerar både 5000 m och 500 ft och inte täcks av TEMPO-gruppen 3000 BKN002. Förbättringen är inte lokal: uppströms i sydvästflödet har Kristianstad 9999 och OVC009 sedan 1220Z, Hanö har gått från tät dimma till drygt 4000 m med bas kring 1000 ft och vägstationerna runt Kallinge visar 5–19 km. Ensemblen (MEPS 09Z) ligger kvar med mediansikt kring 300 m och tak under 200 ft och är tydligt för pessimistisk, så den vägs ned. Grundläget sätts till 5000 m och BKN005, dimgruppen stryks, och återfall efter mörkrets inbrott mot det som fortfarande ligger vid kusten (Karlskrona 2000 m och bas 200 ft, Utklippan 1100 m) täcks med TEMPO 1500 BKN002. Största osäkerheten är om stratusen sänker sig under 500 ft igen mer varaktigt under kvällen.",
+ "taf": "TAF AMD ESDF 161333Z 1613/1621 23007KT 5000 BR BKN005 TEMPO 1613/1621 1500 BR BKN002",
+ "period": "1613/1621",
+ "utfardad": "161333Z",
  "korning": "20261216T09Z"
 }
