@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-16T21:34:34+00:00",
- "tid": "162134Z",
- "motivering": "Kallinge rapporterade 2120Z OVC004 med 3500 m, alltså över förslagets OVC003, och basen har sedan 19Z pendlat mellan 300 och 400 ft. Ensemblen (MEPS 18Z) ger en långsam höjning under natten med medianbas från knappt 300 till omkring 370 ft, och uppströms är basen högre (Karlskrona och Utklippan 1300–1500 ft, Kristianstad OVC004), så grundläget höjs till OVC004. TEMPO 1500 m och BKN002 står kvar hela perioden och täcker både återgångar till 300 ft och de sämre stunder som förekom tidigare i samma luftmassa. Sikten ligger kvar på 3000–3500 m med 2,8–4,5 km på vägstationerna närmast, vinden 220/9 kt och nederbörden på radar finns långt norrut, så inget annat ändras.",
- "taf": "TAF AMD ESDF 162133Z 1621/1706 22009KT 3000 BR OVC004 TEMPO 1621/1706 1500 BR BKN002",
- "period": "1621/1706",
- "utfardad": "162133Z",
+ "t": "2026-12-16T22:05:08+00:00",
+ "tid": "162205Z",
+ "motivering": "Kallinge rapporterade 2150Z OVC005 med 4000 m, och basen har stigit stadigt från 300 ft 2050Z via 400 ft till 500 ft, vilket passerar 500-fotsgränsen över förslagets OVC004. Uppströms har den låga stratusen spruckit upp: Kristianstad har gått från OVC010 till SCT014 med tak på 5500 ft, och Karlskrona och Utklippan ligger på 1300–1500 ft. Ensemblen (MEPS 18Z) ligger för lågt just nu med medianbas under 300 ft och sikt kring 1000 m, så den vägs ned mot observationerna. Grundläget höjs därför till OVC005, TEMPO 1500 m och BKN003 täcker återgångar till det sämre som förekom tidigare i kväll, och PROB40 TEMPO BKN010 med 5000 m tar höjd för att lättnaden från sydväst når fram. Största osäkerheten är om Kallinge följer med uppströms eller ligger kvar i sin lokala låga stratus.",
+ "taf": "TAF AMD ESDF 162203Z 1622/1706 22009KT 3000 BR OVC005 TEMPO 1622/1706 1500 BR BKN003 PROB40 TEMPO 1623/1706 5000 BR BKN010",
+ "period": "1622/1706",
+ "utfardad": "162203Z",
  "korning": "20261216T18Z"
 }
