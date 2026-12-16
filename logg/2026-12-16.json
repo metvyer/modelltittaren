@@ -66,5 +66,11 @@
   "t": "2026-12-16T04:41:25+00:00",
   "tid": "160441Z",
   "motivering": "Senaste METAR 0420Z: 18005KT, sikt 300 m i dimma, VV002 – det ligger inom TEMPO-gruppen 0200 FG VV002 och inget ändringskriterium är passerat; fältets station, Hanö och vägstationerna runt om visar fortsatt 100–350 m och ensemblen håller tät dimma till minst 08Z, så förslaget står sig. Underlaget var från 0356Z (nytt bygge kom inte fram trots omstart), men METAR är färska."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T05:04:14+00:00",
+  "tid": "160504Z",
+  "motivering": "Senaste METAR 0450Z: 18005KT 0300 FG VV002, alltså inom det som TEMPO-gruppen 0200 FG VV002 tillåter (sikt 150–350 m, vertikalsikt 200 ft). Vägstationerna runt fältet ligger kvar på 180–300 m, Hanö 240 m och den nya ensemblen (MEPS 03Z) håller tät dimma till minst 08Z, så inget kriterium väntas passeras de närmaste timmarna och förslaget står sig."
  }
 ]
