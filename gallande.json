@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-16T17:35:24+00:00",
- "tid": "161735Z",
- "motivering": "Ensemblen (MEPS 15Z) håller fast vid mycket låg stratus och dimma hela natten, med 60–90 % sannolikhet för tak under 500 ft och median kring 200 ft, men den har legat fel hela eftermiddagen: 1720Z rapporterade Kallinge 9999 och BKN009 och modellen är dessutom drygt en grad för kall. Taket har sedan 1550Z pendlat mellan 900 och 1200 ft, alltså precis kring 1000-fotsgränsen, och uppströms i sydvästlig strömning är läget likadant (Kristianstad OVC009, Bornholm omkring 1200 ft, vägstationerna 6–12 km sikt). Grundläget sätts därför till BKN008 med TEMPO BKN010 hela perioden så att båda sidor om gränsen täcks. Samma fuktiga luftmassa ligger kvar utan nederbörd på radarn, vinden håller sig sydvästlig under 10 kt och ingen vindgrupp behövs. Lägre stratus finns kvar i närheten – Växjö BKN005 efter duggregn, Göteborgstrakten och Malmö 300–400 ft, Utklippan mycket låg bas och 2 km sikt – och med nattlig avkylning kan den komma tillbaka som i eftermiddags, vilket täcks med PROB30 TEMPO 4000 BR BKN004 från 20Z. Största osäkerheten är om taket sjunker under 500 ft igen under natten, som ensemblen vill, eller ligger kvar kring 1000 ft.",
- "taf": "TAF ESDF 161730Z 1618/1703 23008KT 9999 BKN008 TEMPO 1618/1703 BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
+ "typ": "AMD",
+ "t": "2026-12-16T18:25:43+00:00",
+ "tid": "161825Z",
+ "motivering": "Sikten i Kallinge har sjunkit stadigt, 9999 m 1720Z, 8000 m 1750Z och 6000 m 1820Z, och vägstationerna närmast har samtidigt gått ned till 3,5–6 km. Med den takten passeras 5000 m inom någon timme, och dessutom närmar sig ett smalt band med lätt regn från Skåne där Kristianstad fick 4400 m 1750Z; bandet bör nå Kallinge omkring 20Z. Det tidigare förslaget hade sikt under 5000 m först från 20Z och bara som PROB30, så sikten 4000 m i fuktdis läggs nu som TEMPO från början. Taket pendlar fortsatt kring 1000 ft (BKN007 1750Z, BKN011 1820Z), vilket grundläge BKN008 med BKN010 i TEMPO täcker, och risken för stratus under 500 ft senare i natt står kvar som PROB30. Ensemblen (MEPS 15Z) är fortfarande för pessimistisk med både tak och sikt.",
+ "taf": "TAF AMD ESDF 161825Z 1618/1703 22007KT 6000 BKN008 TEMPO 1618/1703 4000 BR BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
  "period": "1618/1703",
- "utfardad": "161730Z",
+ "utfardad": "161825Z",
  "korning": "20261216T15Z"
 }

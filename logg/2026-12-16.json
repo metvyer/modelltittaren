@@ -802,5 +802,15 @@
   "period": "1618/1703",
   "utfardad": "161730Z",
   "korning": "20261216T15Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T18:25:43+00:00",
+  "tid": "161825Z",
+  "motivering": "Sikten i Kallinge har sjunkit stadigt, 9999 m 1720Z, 8000 m 1750Z och 6000 m 1820Z, och vägstationerna närmast har samtidigt gått ned till 3,5–6 km. Med den takten passeras 5000 m inom någon timme, och dessutom närmar sig ett smalt band med lätt regn från Skåne där Kristianstad fick 4400 m 1750Z; bandet bör nå Kallinge omkring 20Z. Det tidigare förslaget hade sikt under 5000 m först från 20Z och bara som PROB30, så sikten 4000 m i fuktdis läggs nu som TEMPO från början. Taket pendlar fortsatt kring 1000 ft (BKN007 1750Z, BKN011 1820Z), vilket grundläge BKN008 med BKN010 i TEMPO täcker, och risken för stratus under 500 ft senare i natt står kvar som PROB30. Ensemblen (MEPS 15Z) är fortfarande för pessimistisk med både tak och sikt.",
+  "taf": "TAF AMD ESDF 161825Z 1618/1703 22007KT 6000 BKN008 TEMPO 1618/1703 4000 BR BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
+  "period": "1618/1703",
+  "utfardad": "161825Z",
+  "korning": "20261216T15Z"
  }
 ]
