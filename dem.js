@@ -14,15 +14,19 @@ async function demHojder(ll) {
   const ut = new Array(ll.length).fill(NaN), saknas = [];
   ll.forEach((q, i) => { const k = q[0].toFixed(4) + "," + q[1].toFixed(4); if (DEM.c.has(k)) ut[i] = DEM.c.get(k); else saknas.push([i, k]); });
   const delar = []; for (let j = 0; j < saknas.length; j += 100) delar.push(saknas.slice(j, j + 100));
-  await Promise.all(delar.map(async del => {
+  // 16/12 (felrapport 31: västra delen saknades): Open-Meteo svarar 429 (för många anrop) när alla delar frågas samtidigt.
+  // Nu två delar åt gången, och en del som misslyckas provas om upp till 4 gånger med 3, 6, 9, 12 s paus. Högst 300 punkter per linje (steget växer på långa linjer).
+  const enDel = async del => { for (let f = 0; f < 5; f++) {
+    if (f) await new Promise(r => setTimeout(r, 3000 * f));
     try { const r = await fetch(DEM_URL + "?p=" + del.map(d => d[1]).join(";"), { signal: AbortSignal.timeout(30000) }); const js = r.ok ? await r.json() : null;
-      if (js && Array.isArray(js.e)) del.forEach((d, k) => { const v = js.e[k]; if (typeof v === "number" && isFinite(v)) { DEM.c.set(d[1], v); ut[d[0]] = v; } }); } catch (e) {}
-  }));
+      if (js && Array.isArray(js.e)) { del.forEach((d, k) => { const v = js.e[k]; if (typeof v === "number" && isFinite(v)) { DEM.c.set(d[1], v); ut[d[0]] = v; } }); return; } } catch (e) {} } };
+  let nasta = 0; const arb = async () => { while (nasta < delar.length) await enDel(delar[nasta++]); };
+  await Promise.all([arb(), arb()]);
   return ut;
 }
 // punkter längs en linje i MEPS-rutnätet (fx, fy) -> [{ f (0-1), lat, lon }] var ca steg km
 function demLangs(fa, fb, km, steg = 0.5) {
-  const n = Math.max(2, Math.min(800, Math.round(km / steg) + 1)), ut = [];
+  const n = Math.max(2, Math.min(300, Math.round(km / steg) + 1)), ut = [];
   for (let i = 0; i < n; i++) { const f = i / (n - 1), ll = franRuta(fa[0] + (fb[0] - fa[0]) * f, fa[1] + (fb[1] - fa[1]) * f); ut.push({ f, lat: ll.lat, lon: ll.lon }); }
   return ut;
 }
