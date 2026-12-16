@@ -549,6 +549,23 @@ function klimLage(nytt) {
   $("klMalOp").value = KL.malOp; $("klMalOp").addEventListener("change", e => { KL.malOp = e.target.value; klSpara(); });
   $("klDatum").value = new Date().toISOString().slice(0, 10);
   $("klStation").addEventListener("change", e => { KL.st = e.target.value; klSpara(); klValjStation(); });
+  // 16/12 (Jakob): sökfält - namn, stationsnummer eller ICAO, i alla källor. Högst 12 träffar som knappar; Enter väljer den första.
+  { const sok = $("klSok"), tr = $("klSokTraff"), norm = t => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/g, "o").replace(/æ/g, "ae");
+    const valj = s => { KL.st = s.id; klSpara(); sok.value = ""; tr.hidden = true; tr.textContent = ""; klStationLista(); klValjStation();
+      if (isFinite(s.lat) && typeof satVb === "function") { const k = tillKarta(s.lat, s.lon); satVb(k.x - 60, k.y - 45, 120); } };
+    let traff = [];
+    sok.addEventListener("input", () => { const q = norm(sok.value.trim()); tr.textContent = ""; traff = [];
+      if (q.length < 2) { tr.hidden = true; return; }
+      const sett = new Set(), alla = (KL.idx ? KL.idx.stationer : []).concat(klKat());
+      for (const s of alla) { if (sett.has(s.id) || s.aktiv === false) continue; const n = norm(s.namn) + " " + norm(s.id) + " " + norm(s.icao);
+        if (n.includes(q)) { sett.add(s.id); traff.push(s); } }
+      traff.sort((a, b) => (norm(a.namn).startsWith(q) || norm(a.id) === q || norm(a.icao) === q ? 0 : 1) - (norm(b.namn).startsWith(q) || norm(b.id) === q || norm(b.icao) === q ? 0 : 1) || (klIArkiv(a.id) ? 0 : 1) - (klIArkiv(b.id) ? 0 : 1));
+      for (const s of traff.slice(0, 12)) { const k = klKallaFor(s.id), b = document.createElement("button"); b.type = "button"; b.className = "sek liten";
+        b.textContent = (k === "metar" ? s.id + (s.namn && s.namn !== s.id ? " " + s.namn : "") + " · METAR" : klNamn(s.id, s.namn) + (k === "smhi" ? " · SMHI" : "")) + (klIArkiv(s.id) ? " ✓" : "");
+        b.title = klIArkiv(s.id) ? "Finns i arkivet" : "Hämtas till arkivet vid val"; b.addEventListener("click", () => valj(s)); tr.appendChild(b); }
+      if (!traff.length) tr.appendChild(document.createTextNode("Inga träffar – för en flygplats som saknas: skriv ICAO-koden i rutan Annan flygplats."));
+      tr.hidden = false; });
+    sok.addEventListener("keydown", e => { if (e.key === "Enter" && traff.length) { e.preventDefault(); valj(traff[0]); } if (e.key === "Escape") { sok.value = ""; tr.hidden = true; } }); }
   $("klBestall").addEventListener("click", klBestall); $("klRakna").addEventListener("click", async () => { klSnurra("Räknar …"); await klVila(); try { await klRakna(); } catch (e) { klStatus("Fel: " + e.message); } finally { $("klSnurra").hidden = true; if (/^Räknar/.test($("klStInfo").textContent)) klStatus("Klart."); } });
   $("klLagg").addEventListener("click", () => { KL.villkor.push({ s: "ff", op: ">=", a: 20, b: "" }); klSpara(); klVillkorRita(); });
   $("klNu").addEventListener("click", klFranNu);
@@ -589,7 +606,7 @@ function klLageVal(l) {
   $("klLageFraga").setAttribute("aria-pressed", String(frag)); $("klLagePlus").setAttribute("aria-pressed", String(l === "fragaplus")); $("klLageTaf").setAttribute("aria-pressed", String(taf)); $("klLageForlopp").setAttribute("aria-pressed", String(forl)); if ($("klLageExtrem")) { $("klLageExtrem").setAttribute("aria-pressed", String(ext)); $("klExtremDel").hidden = $("klExtremSteg").hidden = !ext; }
   $("klFragaDel").hidden = !frag; $("klTafDel").hidden = $("klTafSteg").hidden = !taf; $("klForloppDel").hidden = $("klForloppSteg").hidden = !forl;
   // TAF-koll tar stationen ur TAF:ens flygplatskod och dagen ur TAF:en - stationslistan och datumet styr inget där
-  $("klTimRad").hidden = !(frag || ext); $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = taf;   /* 16/12: alltid (en lista för alla källor) */
+  $("klTimRad").hidden = !(frag || ext); $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klSokFalt").hidden = taf; if (taf) $("klSokTraff").hidden = true; $("klIcaoRad").hidden = taf;   /* 16/12: alltid (en lista för alla källor) */
   $("klSteg2Text").textContent = taf ? "Källa (stationen tas ur TAF:en)" : "Station";
   if (taf) { klStatus("Stationen väljs ur TAF:ens flygplatskod när du trycker Kolla TAF."); $("klStDet").hidden = true; }
   else if (KL.meta) { const m = KL.meta, st = (m.steg || 60) * 60e3; klStatus(klNamn(m.id, m.namn) + " · " + new Date(m.t0).getUTCFullYear() + "–" + new Date(m.t0 + (m.n - 1) * st).getUTCFullYear()); $("klStDet").hidden = false; }
