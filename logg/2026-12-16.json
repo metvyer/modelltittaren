@@ -300,5 +300,15 @@
   "period": "1610/1618",
   "utfardad": "161003Z",
   "korning": "20261216T06Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T10:34:19+00:00",
+  "tid": "161034Z",
+  "motivering": "METAR 1020Z har åter OVC002 vid 3000 m – lyftet till 300 ft kl. 0950Z blev bara tillfälligt, och 200 ft täcks varken av grundläget OVC003 eller av TEMPO BKN005. Taket har legat på 200 ft i stort sett hela förmiddagen, Kristianstad har samtidigt sjunkit från 600 till 400 ft och Ängelholm pendlar mellan 200 och 300 ft, så det fuktiga sydvästflödet ger inget varaktigt lyft ännu. Grundläget sätts därför till OVC002 med tillfälligt 300 ft och 5000 m; sikten håller sig kring 3000 m med vägstationer runt fältet på 3200–5200 m. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk med tät dimma men stöder mycket låga moln hela perioden. Största osäkerheten är om taket under eftermiddagen ändå hinner lyfta till 400–500 ft.",
+  "taf": "TAF AMD ESDF 161033Z 1610/1618 23010KT 3000 BR OVC002 TEMPO 1610/1618 5000 BKN003",
+  "period": "1610/1618",
+  "utfardad": "161033Z",
+  "korning": "20261216T06Z"
  }
 ]

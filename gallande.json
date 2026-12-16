@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-16T10:04:40+00:00",
- "tid": "161004Z",
- "motivering": "METAR 0950Z har OVC003 och 3000 m – taket har lyft över 200 ft, som var förslagets grundläge, och 300 ft täcks varken av det eller av TEMPO BKN005. Lyftet är troligen varaktigt: sikten har stigit stadigt sedan morgonen vid sydvästvind 8–9 knop, vägstationerna runt fältet har nu 3300–5600 m, och uppströms ligger Kristianstad och Ängelholm på 500 ft, Karlskrona kring 400 ft och Hanö närmare 900 ft. Grundläget höjs därför till OVC003 med fortsatt tillfälligt 5000 m och BKN005; ensemblen (MEPS 06Z) är alltjämt klart för pessimistisk med tät dimma och vägs ned. Största osäkerheten är om taket tillfälligt faller tillbaka till 200 ft – Malmö och Kastrup har åter BKN002 – eller hinner lyfta varaktigt till 400–500 ft under eftermiddagen.",
- "taf": "TAF AMD ESDF 161003Z 1610/1618 23008KT 3000 BR OVC003 TEMPO 1610/1618 5000 BKN005",
+ "t": "2026-12-16T10:34:19+00:00",
+ "tid": "161034Z",
+ "motivering": "METAR 1020Z har åter OVC002 vid 3000 m – lyftet till 300 ft kl. 0950Z blev bara tillfälligt, och 200 ft täcks varken av grundläget OVC003 eller av TEMPO BKN005. Taket har legat på 200 ft i stort sett hela förmiddagen, Kristianstad har samtidigt sjunkit från 600 till 400 ft och Ängelholm pendlar mellan 200 och 300 ft, så det fuktiga sydvästflödet ger inget varaktigt lyft ännu. Grundläget sätts därför till OVC002 med tillfälligt 300 ft och 5000 m; sikten håller sig kring 3000 m med vägstationer runt fältet på 3200–5200 m. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk med tät dimma men stöder mycket låga moln hela perioden. Största osäkerheten är om taket under eftermiddagen ändå hinner lyfta till 400–500 ft.",
+ "taf": "TAF AMD ESDF 161033Z 1610/1618 23010KT 3000 BR OVC002 TEMPO 1610/1618 5000 BKN003",
  "period": "1610/1618",
- "utfardad": "161003Z",
+ "utfardad": "161033Z",
  "korning": "20261216T06Z"
 }
