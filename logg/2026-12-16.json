@@ -818,5 +818,15 @@
   "t": "2026-12-16T18:34:23+00:00",
   "tid": "161834Z",
   "motivering": "Ingen ny METAR sedan ändringen 1825Z: senaste är 1820Z med 21006KT, 6000 m och BKN011, vilket ligger inom grundläget 6000 BKN008 med TEMPO 4000 BR BKN010. Vägstationerna närmast visar 3,5–7 km och regnbandet från Skåne är på väg som väntat, så sikt under 5000 m och risken för lägre stratus är redan täckta."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T19:04:45+00:00",
+  "tid": "161904Z",
+  "motivering": "Kallinge gick 1850Z ned till 5000 m och BKN006 med SCT003 under, från 6000 m och BKN011 en halvtimme tidigare, så taket ligger nu under det förslaget tillät och PROB30-gruppen med lägre moln började först 20Z. Vägstationerna närmast visar 2,5–3,9 km, Karlskrona 3800 m med bas kring 500 ft, Utklippan 2900 m med bas 300 ft och Hanö har dimma, samtidigt som bandet med lätt regn från Skåne nu når västra Blekinge. Trenden pekar därför tydligt mot sikt under 5000 m och tak kring eller under 500 ft inom någon timme, och grundläget sänks till 4000 m och BKN005 med 2000 m och BKN003 som TEMPO hela natten. Ensemblen (MEPS 15Z) är fortsatt för pessimistisk med medianbas 200 ft och sikt under 2 km, så dimma under 800 m tas inte med.",
+  "taf": "TAF AMD ESDF 161903Z 1619/1703 21008KT 4000 BR BKN005 TEMPO 1619/1703 2000 BR BKN003",
+  "period": "1619/1703",
+  "utfardad": "161903Z",
+  "korning": "20261216T15Z"
  }
 ]
