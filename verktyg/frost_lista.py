@@ -19,12 +19,14 @@ for s in src.get("data") or []:
     sn = s.get("id")
     if sn not in aktiv or not s.get("geometry"): continue
     lo, la = s["geometry"]["coordinates"][:2]
-    land = {"Norge": "NO", "Norway": "NO"}.get(s.get("country"), "NO")
+    if s.get("country") not in ("Norge", "Norway", "NO"): continue   # Frost har även stationer i andra länder (SMHI, DMI ...) - bara Norge
+    land = "NO"
     namn = " ".join((s.get("name") or sn).split()).title().replace(" Lufthavn", " lufthavn")
     r = {"id": "N" + sn[2:], "namn": namn, "lat": round(la, 4), "lon": round(lo, 4), "land": land, "kalla": "frost"}
     if s.get("icaoCodes"): r["icao"] = s["icaoCodes"][0]
     if s.get("wmoId"): r["wmo"] = str(s["wmoId"])
     ut.append(r)
+import collections; print("länder i Frost (aktiva):", collections.Counter(s.get("country") for s in src.get("data") or [] if s.get("id") in aktiv).most_common(8))
 print("Frost-stationer:", len(ut), "varav med ICAO:", sum(1 for r in ut if r.get("icao")))
 if len(ut) < 50: print("för få - skriver inte"); sys.exit(1)
 j = json.load(open("klimat_utland.json"))
