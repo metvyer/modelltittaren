@@ -72,5 +72,15 @@
   "t": "2026-12-16T05:04:14+00:00",
   "tid": "160504Z",
   "motivering": "Senaste METAR 0450Z: 18005KT 0300 FG VV002, alltså inom det som TEMPO-gruppen 0200 FG VV002 tillåter (sikt 150–350 m, vertikalsikt 200 ft). Vägstationerna runt fältet ligger kvar på 180–300 m, Hanö 240 m och den nya ensemblen (MEPS 03Z) håller tät dimma till minst 08Z, så inget kriterium väntas passeras de närmaste timmarna och förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-16T05:34:50+00:00",
+  "tid": "160534Z",
+  "motivering": "Ensemblen (MEPS 03Z) håller kvar tät dimma i stort sett hela perioden: mediansikt 115–190 m och bas under 200 ft i 75–100 % av medlemmarna fram till 13Z, först mot 15Z öppnar omkring hälften upp. Men modellen är redan nu för tät – fältet har gått från 100 m till 300 m och VV002 sedan 04Z medan ensemblen ligger kvar på 115 m, vägstationerna runt om visar 230–600 m, Karlshamn 900 m och Karlskrona 3900 m. Grundläget läggs därför på 300 m och VV002, med PROB30 för en tillfällig återgång till 100 m och VV001 de första timmarna eftersom havsdimman ligger kvar över Hanöbukten (Hanö och Utklippan under 500 m trots 15 kt). Uppströms i sydväst, där vinden kommer från land, har Kristianstad 9 km och OVC005 vid 11 kt och Kastrup 3000 m med OVC007, och när vinden här vrider från syd till sydväst under förmiddagen väntar jag samma utveckling: dimman lyfter till stratus, sikt minst 800 m och bas 200–400 ft från 08–10Z, tidvis 3000 m eller mer och bas kring 500 ft därefter. Det är klart ljusare än ensemblen, en medveten justering efter observationerna. Radarn visar ingen nederbörd av betydelse över Blekinge; regnområdet ligger över Götaland norrut och bandet över Öland drar bort österut. Största osäkerheten är om vinden blir kvar på syd från havet – då dröjer dimman med 200–400 m långt in på eftermiddagen och förbättringen uteblir.",
+  "taf": "TAF ESDF 160530Z 1606/1615 20006KT 0300 FG VV002 PROB30 TEMPO 1606/1608 0100 FG VV001 BECMG 1608/1610 0800 BR OVC002 TEMPO 1610/1615 3000 BR OVC005",
+  "period": "1606/1615",
+  "utfardad": "160530Z",
+  "korning": "20261216T03Z"
  }
 ]
