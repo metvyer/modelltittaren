@@ -26,5 +26,11 @@
   "period": "1601/1609",
   "utfardad": "160133Z",
   "korning": "20261215T21Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T02:04:18+00:00",
+  "tid": "160204Z",
+  "motivering": "Senaste METAR 0150Z ger 18004KT, sikt 150 m i dimma och OVC001, vilket ryms i grundläget 0200 FG VV002 tillsammans med TEMPO-gruppen 0100 FG VV001. Fältstationen, Hanö och vägstationerna runt om ligger kvar på 100–330 m utan nederbörd i närheten, och att Kristianstad tillfälligt lättat till 8000 m i en enda observation räcker inte för att ändra; ensembledata saknades även denna gång."
  }
 ]
