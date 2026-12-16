@@ -57,16 +57,20 @@
      18.9
     ],
     [
-     65.9,
+     66.05,
      19.8
     ],
     [
-     65.3,
-     20.4
+     66.0,
+     20.6
     ],
     [
-     64.9,
-     21.3
+     65.6,
+     21.2
+    ],
+    [
+     65.1,
+     21.5
     ],
     [
      64.6,
@@ -89,7 +93,7 @@
      18.8
     ]
    ],
-   "motivering": "Fortsättning natt: samma låga moln/frostdimma Arvidsjaur–Norsjö–Skellefteå väntas ligga kvar i svag vind; modellen utan justering bara 0–20 %."
+   "motivering": "Fortsättning natt: samma dimma/låga moln Arvidsjaur–Vidsel–Skellefteå väntas ligga kvar i svag vind och kyla; modellen utan justering 0–20 %."
   }
  ],
  "2026-12-16T20Z": [
@@ -136,6 +140,56 @@
     ]
    ],
    "motivering": "Östra Västerbotten/Arvidsjaur–Skellefteå: kvarliggande dimma/låga moln i kall, svag vind 19–20Z – ESNX FZFG 100 m OVC002, Arvidsjaur/Buresjön sikt 100–290 m, Norsjö 700 m, Petisträsk 100 ft, Skellefteå 200 ft, Bjuröklubb 235 m. Västra delen (Lycksele/ESNL CAVOK, Vilhelmina, Malå, Gunnarn, Fredrika) har klarnat, så tillägget är krympt dit."
+  }
+ ],
+ "2026-12-16T22Z": [
+  {
+   "fran": "2026-12-16T22Z",
+   "till": "2026-12-17T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.9,
+     18.9
+    ],
+    [
+     66.05,
+     19.8
+    ],
+    [
+     66.0,
+     20.6
+    ],
+    [
+     65.6,
+     21.2
+    ],
+    [
+     65.1,
+     21.5
+    ],
+    [
+     64.6,
+     21.8
+    ],
+    [
+     64.3,
+     21.0
+    ],
+    [
+     64.4,
+     19.6
+    ],
+    [
+     64.9,
+     19.0
+    ],
+    [
+     65.4,
+     18.8
+    ]
+   ],
+   "motivering": "Arvidsjaur–Vidsel–Norsjö–Skellefteå–Älvsbyn: dimma/låga moln ligger kvar i kall, svag vind 21–22Z – ESNX BR 550 m OVC002, Arvidsjaur 170 m, Vidsel 300 m, Lakaträsk 760 m, Skellefteå 200 ft, Älvsbyn 590 ft, Bjuröklubb 390 ft. Modellen bara 0–20 % här. Utvidgat mot Vidsel/Älvsbyn; Lycksele/Petisträsk klart och ligger utanför."
   }
  ]
 }
