@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T08:04:54+00:00",
- "tid": "160804Z",
- "motivering": "Sikten har stigit snabbare än förslaget räknade med: 1500 m i METAR 0750Z mot 800 m i förslaget, och tillfälligt 3000 m fanns med först från 09Z, så 1500 m-gränsen är nådd utan täckning. Förbättringen är stadig (300, 400, 800, 1500 m på en och en halv timme) vid sydvästvind 9 knop, vägstationerna närmast visar 1500–3000 m och uppströms har Kristianstad 6000 m med bas 900 ft, Kalmar 5000 m och Växjö 3900 m. Grundläget höjs därför till 1500 m med övergång till 3000 m fram till 10Z och tillfälligt 5000 m och bas 500 ft därefter, medan taket i övrigt ligger kvar på 200–400 ft. Havsdimman finns kvar vid Hanö (ca 500 m) och fläckvis i inlandet, därför en PROB30 för tillfällig återgång till 800 m fram till 10Z. Ensemblen (MEPS 03Z) är fortsatt klart för tät och vägs ned.",
- "taf": "TAF AMD ESDF 160803Z 1608/1615 22009KT 1500 BR OVC002 PROB30 TEMPO 1608/1610 0800 FG BECMG 1608/1610 3000 BR TEMPO 1610/1615 5000 BKN005",
- "period": "1608/1615",
- "utfardad": "160803Z",
- "korning": "20261216T03Z"
+ "typ": "TAF",
+ "t": "2026-12-16T08:34:50+00:00",
+ "tid": "160834Z",
+ "motivering": "Ensemblen (MEPS 06Z) ligger fortfarande kvar i tät dimma med sikt 150–350 m och bas under 100 ft långt in på eftermiddagen och är klart för pessimistisk: METAR 0820Z har redan 2000 m och OVC002, och sikten har stigit stadigt från 300 m sedan 0620Z vid sydvästvind 8–9 knop. Modellen vägs därför ned och grundläget sätts till 3000 m i fuktdis med taket kvar på 200 ft, som legat helt stilla i flera timmar och som stöds av Växjö (OVC002) och Kalmar (BKN003). Uppströms är det bättre: Hanö har ca 3500 m och bas kring 800 ft, Karlskrona 3900 m och 400 ft, Utklippan 6000 m, Kristianstad 9999 och BKN010, och Växjö har fått 8000 m trots lågt tak – därför tillfälligt 5000 m och BKN005 under hela perioden. Vägstationerna norr och väster om fältet har ännu 500–1500 m, så de första två timmarna finns en PROB40 för tillfällig återgång till 1500 m. Vinden väntas ligga kvar på sydväst under 10 knop och nederbörden är som mest lätt duggregn, så inga grupper för det. Största osäkerheten är om taket lyfter varaktigt över 500 ft under eftermiddagen och om stratus och dis tätnar igen efter mörkrets inbrott – ensemblen pekar snarast på långsam förbättring mot kvällen, så ingen försämringsgrupp är med.",
+ "taf": "TAF ESDF 160830Z 1609/1618 22009KT 3000 BR OVC002 PROB40 TEMPO 1609/1611 1500 BR TEMPO 1609/1618 5000 BKN005",
+ "period": "1609/1618",
+ "utfardad": "160830Z",
+ "korning": "20261216T06Z"
 }
