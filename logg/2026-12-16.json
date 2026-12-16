@@ -284,5 +284,11 @@
   "t": "2026-12-16T09:04:28+00:00",
   "tid": "160904Z",
   "motivering": "METAR 0850Z: 23009KT 2000 BR OVC002, oförändrat sedan 0820Z och inom det som PROB40 TEMPO 1609/1611 1500 BR täcker; taket ligger kvar på 200 ft som i grundläget. Vägstationerna runt fältet har 1400–2200 m och kusten 3500–6000 m, ingen nederbörd av betydelse på radar och vinden under 10 knop, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T09:34:51+00:00",
+  "tid": "160934Z",
+  "motivering": "METAR 0920Z: 22009KT 2000 -DZ BR OVC002, oförändrat sedan 0820Z. Taket och vinden ligger som i förslaget och sikten 2000 m täcks av PROB40 TEMPO 1609/1611 1500; lätt duggregn är inget kriterium och uppströms (Hanö, Karlskrona, Kristianstad) är det fortsatt något bättre, så förslaget står sig."
  }
 ]
