@@ -635,7 +635,44 @@
   "taf": "TAF AMD ESDF 161333Z 1613/1621 23007KT 5000 BR BKN005 TEMPO 1613/1621 1500 BR BKN002",
   "period": "1613/1621",
   "utfardad": "161333Z",
-  "korning": "20261216T09Z"
+  "korning": "20261216T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 161420Z 22008KT 6000 BKN005 08/07 Q1011",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 88,
+    "total_proc": 88,
+    "gallde": "161334Z–161434Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -651,7 +688,76 @@
   "taf": "TAF ESDF 161430Z 1615/1624 22008KT 5000 BR BKN005 TEMPO 1615/1618 BKN010 TEMPO 1618/1624 3000 BR BKN003",
   "period": "1615/1624",
   "utfardad": "161430Z",
-  "korning": "20261216T12Z"
+  "korning": "20261216T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 161520Z 23007KT 8000 BKN007 08/07 Q1011",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 161550Z 24009KT 9999 BKN009 08/07 Q1011",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 161520Z 23007KT 8000 BKN007 08/07 Q1011",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 161550Z 24009KT 9999 BKN009 08/07 Q1011",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 161620Z 24008KT 9999 BKN012 08/07 Q1011",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 33,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN010",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "161500Z–161634Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
