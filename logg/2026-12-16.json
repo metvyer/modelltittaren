@@ -32,5 +32,15 @@
   "t": "2026-12-16T02:04:18+00:00",
   "tid": "160204Z",
   "motivering": "Senaste METAR 0150Z ger 18004KT, sikt 150 m i dimma och OVC001, vilket ryms i grundläget 0200 FG VV002 tillsammans med TEMPO-gruppen 0100 FG VV001. Fältstationen, Hanö och vägstationerna runt om ligger kvar på 100–330 m utan nederbörd i närheten, och att Kristianstad tillfälligt lättat till 8000 m i en enda observation räcker inte för att ändra; ensembledata saknades även denna gång."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-16T02:34:33+00:00",
+  "tid": "160234Z",
+  "motivering": "Ensemblen (MEPS 00Z) håller tät dimma hela perioden: mediansikt 110–150 m och bas under 200 ft i nästan alla medlemmar fram till 08Z, därefter 20–35 % sannolikhet för sikt över 800 m. Det stämmer väl med läget nu – senaste METAR 0100 m och VV001, stationen på fältet 200 m, Hanö 160 m och vägstationerna runt om 160–400 m – så grundläget läggs under 150 m med en TEMPO för stunderna med 150–300 m och vertikalsikt 200 ft som setts under natten. Uppströms är luften mindre tät där vinden kommit igång: Kristianstad har gått från 450 m till god sikt med OVC006 när sydvästvinden ökade till 8 kt, och Kastrup ligger på 3000 m med OVC003. Jag har därför lagt in en långsam förbättring till 400 m och OVC002 under förmiddagen när vinden ökar mot 6–7 kt, vilket är något ljusare än ensemblens median, samt PROB40 för stunder med 1500 m och OVC003. Radarn visar bara spridda svaga ekon av duggregn över Blekinge och Småland, så nederbörden får ingen egen grupp. Största osäkerheten är om havsdimman från Hanöbukten ligger kvar över fältet även när vinden ökar – då uteblir förbättringen och sikten blir kvar kring 100–200 m hela förmiddagen.",
+  "taf": "TAF ESDF 160230Z 1603/1612 20004KT 0100 FG VV001 TEMPO 1603/1609 0200 FG VV002 BECMG 1609/1611 0400 FG OVC002 PROB40 TEMPO 1609/1612 1500 BR OVC003",
+  "period": "1603/1612",
+  "utfardad": "160230Z",
+  "korning": "20261216T00Z"
  }
 ]

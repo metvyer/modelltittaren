@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T01:34:45+00:00",
- "tid": "160134Z",
- "motivering": "Dimman har tätnat mer än grundläget angav: sikten har legat på 150–200 m i två METAR i rad och vertikalsikten har gått upp till 200 ft, vilket passerar 200-fotsgränsen mot förslagets VV001. Stationen på fältet anger 100 m, Hanö under 150 m och vägstationerna runt om 230–330 m, och Växjö har samma läge med 250 m och VV002, så det täta läget är varaktigt och inte tillfälligt. Grundläget sätts därför till 200 m med VV002, och stunderna med sikt under 150 m och vertikalsikt 100 ft läggs i en TEMPO. Möjligheten till lätt regn och bättre sikt mot morgonen står kvar oförändrad; ensembledata saknades i underlaget vid den här kontrollen, så den delen bygger på föregående körning. Radarn visar ingen nederbörd i närheten ännu.",
- "taf": "TAF AMD ESDF 160133Z 1601/1609 22005KT 0200 FG VV002 TEMPO 1601/1609 0100 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
- "period": "1601/1609",
- "utfardad": "160133Z",
- "korning": "20261215T21Z"
+ "typ": "TAF",
+ "t": "2026-12-16T02:34:33+00:00",
+ "tid": "160234Z",
+ "motivering": "Ensemblen (MEPS 00Z) håller tät dimma hela perioden: mediansikt 110–150 m och bas under 200 ft i nästan alla medlemmar fram till 08Z, därefter 20–35 % sannolikhet för sikt över 800 m. Det stämmer väl med läget nu – senaste METAR 0100 m och VV001, stationen på fältet 200 m, Hanö 160 m och vägstationerna runt om 160–400 m – så grundläget läggs under 150 m med en TEMPO för stunderna med 150–300 m och vertikalsikt 200 ft som setts under natten. Uppströms är luften mindre tät där vinden kommit igång: Kristianstad har gått från 450 m till god sikt med OVC006 när sydvästvinden ökade till 8 kt, och Kastrup ligger på 3000 m med OVC003. Jag har därför lagt in en långsam förbättring till 400 m och OVC002 under förmiddagen när vinden ökar mot 6–7 kt, vilket är något ljusare än ensemblens median, samt PROB40 för stunder med 1500 m och OVC003. Radarn visar bara spridda svaga ekon av duggregn över Blekinge och Småland, så nederbörden får ingen egen grupp. Största osäkerheten är om havsdimman från Hanöbukten ligger kvar över fältet även när vinden ökar – då uteblir förbättringen och sikten blir kvar kring 100–200 m hela förmiddagen.",
+ "taf": "TAF ESDF 160230Z 1603/1612 20004KT 0100 FG VV001 TEMPO 1603/1609 0200 FG VV002 BECMG 1609/1611 0400 FG OVC002 PROB40 TEMPO 1609/1612 1500 BR OVC003",
+ "period": "1603/1612",
+ "utfardad": "160230Z",
+ "korning": "20261216T00Z"
 }
