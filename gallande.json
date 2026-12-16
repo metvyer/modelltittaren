@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-16T05:34:50+00:00",
- "tid": "160534Z",
- "motivering": "Ensemblen (MEPS 03Z) håller kvar tät dimma i stort sett hela perioden: mediansikt 115–190 m och bas under 200 ft i 75–100 % av medlemmarna fram till 13Z, först mot 15Z öppnar omkring hälften upp. Men modellen är redan nu för tät – fältet har gått från 100 m till 300 m och VV002 sedan 04Z medan ensemblen ligger kvar på 115 m, vägstationerna runt om visar 230–600 m, Karlshamn 900 m och Karlskrona 3900 m. Grundläget läggs därför på 300 m och VV002, med PROB30 för en tillfällig återgång till 100 m och VV001 de första timmarna eftersom havsdimman ligger kvar över Hanöbukten (Hanö och Utklippan under 500 m trots 15 kt). Uppströms i sydväst, där vinden kommer från land, har Kristianstad 9 km och OVC005 vid 11 kt och Kastrup 3000 m med OVC007, och när vinden här vrider från syd till sydväst under förmiddagen väntar jag samma utveckling: dimman lyfter till stratus, sikt minst 800 m och bas 200–400 ft från 08–10Z, tidvis 3000 m eller mer och bas kring 500 ft därefter. Det är klart ljusare än ensemblen, en medveten justering efter observationerna. Radarn visar ingen nederbörd av betydelse över Blekinge; regnområdet ligger över Götaland norrut och bandet över Öland drar bort österut. Största osäkerheten är om vinden blir kvar på syd från havet – då dröjer dimman med 200–400 m långt in på eftermiddagen och förbättringen uteblir.",
- "taf": "TAF ESDF 160530Z 1606/1615 20006KT 0300 FG VV002 PROB30 TEMPO 1606/1608 0100 FG VV001 BECMG 1608/1610 0800 BR OVC002 TEMPO 1610/1615 3000 BR OVC005",
- "period": "1606/1615",
- "utfardad": "160530Z",
+ "typ": "AMD",
+ "t": "2026-12-16T07:04:27+00:00",
+ "tid": "160704Z",
+ "motivering": "Sikten har gått upp till 400 m i METAR 0650Z och därmed passerat 350 m, vilket förslagets grundläge 300 m inte täcker före BECMG-gruppen som började först 08Z. Banvärdena stiger (R01 1300 m, R19 med stigande tendens), taket är nu OVC002 i stället för vertikalsikt och vägstationerna närmast visar allt från 250 m till över 2500 m, så dimman håller på att luckras upp tidigare än väntat. Grundläget höjs därför till 400 m och förbättringen till 800 m och stratus tidigareläggs till 07–09Z, med tillfälligt 3000 m och bas 500 ft från 09Z när vinden vrider mot sydväst – Kristianstad har redan 10 km och BKN007. Havsdimman ligger kvar vid Hanö och Utklippan (300–470 m), därför behålls en PROB30 för tillfällig återgång till tät dimma fram till 09Z. Ensemblen (MEPS 03Z) är fortsatt klart för tät och vägs ned.",
+ "taf": "TAF AMD ESDF 160703Z 1607/1615 20007KT 0400 FG OVC002 PROB30 TEMPO 1607/1609 0200 FG VV001 BECMG 1607/1609 0800 BR OVC002 TEMPO 1609/1615 3000 BR OVC005",
+ "period": "1607/1615",
+ "utfardad": "160703Z",
  "korning": "20261216T03Z"
 }

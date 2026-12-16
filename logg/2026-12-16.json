@@ -124,5 +124,15 @@
   "t": "2026-12-16T06:34:24+00:00",
   "tid": "160634Z",
   "motivering": "METAR 0620Z: 19006KT 0300 FG OVC002, oförändrat sedan 0420Z och inom förslagets grundläge (0300 FG VV002). Vägstationerna runt fältet ligger kvar på 200–500 m i norr och flera kilometer mot kusten, Hanö och Utklippan under 500 m, ingen nederbörd på radarn över Blekinge – inget kriterium passerat och inget som tyder på avvikelse från den väntade förbättringen 08–10Z."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T07:04:27+00:00",
+  "tid": "160704Z",
+  "motivering": "Sikten har gått upp till 400 m i METAR 0650Z och därmed passerat 350 m, vilket förslagets grundläge 300 m inte täcker före BECMG-gruppen som började först 08Z. Banvärdena stiger (R01 1300 m, R19 med stigande tendens), taket är nu OVC002 i stället för vertikalsikt och vägstationerna närmast visar allt från 250 m till över 2500 m, så dimman håller på att luckras upp tidigare än väntat. Grundläget höjs därför till 400 m och förbättringen till 800 m och stratus tidigareläggs till 07–09Z, med tillfälligt 3000 m och bas 500 ft från 09Z när vinden vrider mot sydväst – Kristianstad har redan 10 km och BKN007. Havsdimman ligger kvar vid Hanö och Utklippan (300–470 m), därför behålls en PROB30 för tillfällig återgång till tät dimma fram till 09Z. Ensemblen (MEPS 03Z) är fortsatt klart för tät och vägs ned.",
+  "taf": "TAF AMD ESDF 160703Z 1607/1615 20007KT 0400 FG OVC002 PROB30 TEMPO 1607/1609 0200 FG VV001 BECMG 1607/1609 0800 BR OVC002 TEMPO 1609/1615 3000 BR OVC005",
+  "period": "1607/1615",
+  "utfardad": "160703Z",
+  "korning": "20261216T03Z"
  }
 ]
