@@ -290,5 +290,15 @@
   "t": "2026-12-16T09:34:51+00:00",
   "tid": "160934Z",
   "motivering": "METAR 0920Z: 22009KT 2000 -DZ BR OVC002, oförändrat sedan 0820Z. Taket och vinden ligger som i förslaget och sikten 2000 m täcks av PROB40 TEMPO 1609/1611 1500; lätt duggregn är inget kriterium och uppströms (Hanö, Karlskrona, Kristianstad) är det fortsatt något bättre, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T10:04:40+00:00",
+  "tid": "161004Z",
+  "motivering": "METAR 0950Z har OVC003 och 3000 m – taket har lyft över 200 ft, som var förslagets grundläge, och 300 ft täcks varken av det eller av TEMPO BKN005. Lyftet är troligen varaktigt: sikten har stigit stadigt sedan morgonen vid sydvästvind 8–9 knop, vägstationerna runt fältet har nu 3300–5600 m, och uppströms ligger Kristianstad och Ängelholm på 500 ft, Karlskrona kring 400 ft och Hanö närmare 900 ft. Grundläget höjs därför till OVC003 med fortsatt tillfälligt 5000 m och BKN005; ensemblen (MEPS 06Z) är alltjämt klart för pessimistisk med tät dimma och vägs ned. Största osäkerheten är om taket tillfälligt faller tillbaka till 200 ft – Malmö och Kastrup har åter BKN002 – eller hinner lyfta varaktigt till 400–500 ft under eftermiddagen.",
+  "taf": "TAF AMD ESDF 161003Z 1610/1618 23008KT 3000 BR OVC003 TEMPO 1610/1618 5000 BKN005",
+  "period": "1610/1618",
+  "utfardad": "161003Z",
+  "korning": "20261216T06Z"
  }
 ]
