@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-16T16:34:41+00:00",
- "tid": "161634Z",
- "motivering": "Taket har lyft stadigt sedan förslaget skrevs, från 500 ft till 1200 ft 1620Z, och sikten är 9999 – det som låg som tillfälligt lyft har blivit grundläget och efter 18Z saknar förslaget helt täckning för tak över 1000 ft. Uppströms och runt om ligger samma läge stabilt: Kristianstad OVC011, Kalmar OVC012, Ronneby-Bredåkra bas 270 m och vägstationerna 6–13 km sikt. Ensemblen (MEPS 12Z) är fortsatt alldeles för pessimistisk med dimma och tak under 300 ft och är dessutom ett par grader för kall, så den vägs ned. Grundläget ändras därför till 9999 och BKN010, medan lägre stratus som finns kvar i sydväst (Malmö OVC005, Växjö OVC004 med duggregn) och vid kusten täcks med TEMPO 4000 m och BKN005 under kvällen.",
- "taf": "TAF AMD ESDF 161633Z 1616/1624 24008KT 9999 BKN010 TEMPO 1616/1624 4000 BR BKN005",
- "period": "1616/1624",
- "utfardad": "161633Z",
- "korning": "20261216T12Z"
+ "typ": "TAF",
+ "t": "2026-12-16T17:35:24+00:00",
+ "tid": "161735Z",
+ "motivering": "Ensemblen (MEPS 15Z) håller fast vid mycket låg stratus och dimma hela natten, med 60–90 % sannolikhet för tak under 500 ft och median kring 200 ft, men den har legat fel hela eftermiddagen: 1720Z rapporterade Kallinge 9999 och BKN009 och modellen är dessutom drygt en grad för kall. Taket har sedan 1550Z pendlat mellan 900 och 1200 ft, alltså precis kring 1000-fotsgränsen, och uppströms i sydvästlig strömning är läget likadant (Kristianstad OVC009, Bornholm omkring 1200 ft, vägstationerna 6–12 km sikt). Grundläget sätts därför till BKN008 med TEMPO BKN010 hela perioden så att båda sidor om gränsen täcks. Samma fuktiga luftmassa ligger kvar utan nederbörd på radarn, vinden håller sig sydvästlig under 10 kt och ingen vindgrupp behövs. Lägre stratus finns kvar i närheten – Växjö BKN005 efter duggregn, Göteborgstrakten och Malmö 300–400 ft, Utklippan mycket låg bas och 2 km sikt – och med nattlig avkylning kan den komma tillbaka som i eftermiddags, vilket täcks med PROB30 TEMPO 4000 BR BKN004 från 20Z. Största osäkerheten är om taket sjunker under 500 ft igen under natten, som ensemblen vill, eller ligger kvar kring 1000 ft.",
+ "taf": "TAF ESDF 161730Z 1618/1703 23008KT 9999 BKN008 TEMPO 1618/1703 BKN010 PROB30 TEMPO 1620/1703 4000 BR BKN004",
+ "period": "1618/1703",
+ "utfardad": "161730Z",
+ "korning": "20261216T15Z"
 }
