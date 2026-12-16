@@ -670,5 +670,15 @@
   "t": "2026-12-16T16:11:13+00:00",
   "tid": "161611Z",
   "motivering": "Senaste METAR 1550Z: 24009KT 9999 BKN009 – taket har lyft från 500 till 900 ft men ligger kvar i samma intervall som grundlägets BKN005, och fortsatt lyft över 1000 ft täcks av TEMPO 1615/1618 BKN010 (uppströms har Kristianstad OVC012, Ängelholm OVC009, Hanö och Karlskrona bas 1100–1200 ft, alltså inget över 1500 ft på väg in); sikt och vind inom ramarna. Underlaget var från 1526Z och gick inte att förnya, så bedömningen bygger på det och på METAR från 1550Z."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-16T16:34:41+00:00",
+  "tid": "161634Z",
+  "motivering": "Taket har lyft stadigt sedan förslaget skrevs, från 500 ft till 1200 ft 1620Z, och sikten är 9999 – det som låg som tillfälligt lyft har blivit grundläget och efter 18Z saknar förslaget helt täckning för tak över 1000 ft. Uppströms och runt om ligger samma läge stabilt: Kristianstad OVC011, Kalmar OVC012, Ronneby-Bredåkra bas 270 m och vägstationerna 6–13 km sikt. Ensemblen (MEPS 12Z) är fortsatt alldeles för pessimistisk med dimma och tak under 300 ft och är dessutom ett par grader för kall, så den vägs ned. Grundläget ändras därför till 9999 och BKN010, medan lägre stratus som finns kvar i sydväst (Malmö OVC005, Växjö OVC004 med duggregn) och vid kusten täcks med TEMPO 4000 m och BKN005 under kvällen.",
+  "taf": "TAF AMD ESDF 161633Z 1616/1624 24008KT 9999 BKN010 TEMPO 1616/1624 4000 BR BKN005",
+  "period": "1616/1624",
+  "utfardad": "161633Z",
+  "korning": "20261216T12Z"
  }
 ]
