@@ -214,11 +214,17 @@ async function strRita() {
     const fang = r.pts.length > 3 && Math.max(...r.pts.slice(Math.floor(r.pts.length / 2)).map(p => p[1])) < hTopp * 0.8 && r.pts[r.pts.length - 1][0] >= km * 0.98;
     const t = (r.a - vink[0]) / (vink[1] - vink[0]); g.appendChild(el("path", { d, fill: "none", stroke: "hsl(" + Math.round(260 - 220 * t) + ",70%," + (fang ? 35 : 55) + "%)", "stroke-width": fang ? 1.3 : 0.8, opacity: 0.9 })); }
   terrRita(S, false);
+  // 16/12 (Jakob "Kör alt. 1"): verklig terräng (Copernicus DEM) som grön linje - längs linjen, höjd över havet
+  let demL = null;
+  if (U.msl && STR.lage === "linje" && typeof DEM !== "undefined" && DEM.pa) { const L_ = STR.linje, fa = rutaF(L_[0], L_[1]), fb = rutaF(L_[2], L_[3]), nyckD = L_.join(",");
+    if (STR.demN !== nyckD) { const Pd = demLangs([fa.fx, fa.fy], [fb.fx, fb.fy], km), Hd = await demHojder(Pd.map(q => [q.lat, q.lon])); STR.dem = Pd.map((q, k) => ({ f: q.f, h: Hd[k] })); STR.demN = nyckD; }
+    demL = STR.dem.map(q => [xP(q.f * km), yP(Math.max(0, q.h))]);
+    if (!demRita(S, demL, "strKlipp", DEM_KALLA)) demL = null; }
   for (const r of R) if (r.stopp) { const [x, z] = r.pts[r.pts.length - 1], X = xP(x), Y = yP(z);
     g.appendChild(el("path", { d: "M" + (X - 3) + " " + (Y - 3) + "L" + (X + 3) + " " + (Y + 3) + "M" + (X - 3) + " " + (Y + 3) + "L" + (X + 3) + " " + (Y - 3), stroke: "#7f1d1d", "stroke-width": 1.4 })); }
   const ant = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));
   S.appendChild(ant); S._ant = { ant, G, hTopp, yP, zt0 };
-  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen" + (U.msl ? " · terräng = modellens (MEPS 2,5 km, utjämnad) · × = stoppad mot land (studs bara över vatten)" : "")));
+  S.appendChild(el("text", { x: G.xR - 4, y: G.yT + 12, "font-size": 9.5, "text-anchor": "end", fill: ledFarg("--dim") }, "färg = utgångsvinkel (lila lägst, gul högst) · mörkare = stannar under " + Math.round(hTopp * 0.8) + " m hela vägen" + (demL ? " · grön = verklig terräng (Copernicus DEM via Open-Meteo)" : "") + (U.msl ? " · terräng = modellens (MEPS 2,5 km, utjämnad) · × = stoppad mot land (studs bara över vatten)" : "")));
   // --- PE ---
   const P = $("strPeSvg"); $("strPeRam").hidden = !STR.pe; if (!STR.pe) { P.textContent = ""; return; }
   const nyck = [STR.lage, STR.lnyck, LED.t, M0F.dtg, STR.ant, STR.f, hTopp, km, LED.data.ry, LED.data.rx, "t2"].join("|");
@@ -236,7 +242,7 @@ async function strRita() {
   cx.putImageData(img, 0, 0);
   P.insertBefore(el("image", { href: cv.toDataURL("image/png"), x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT, preserveAspectRatio: "none" }), P.firstChild.nextSibling);
   P._E = E; P._G = G;
-  { const cp2 = el("clipPath", { id: "strKlippP" }); cp2.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT })); const d2 = el("defs"); d2.appendChild(cp2); P.appendChild(d2); terrRita(P, true); }
+  { const cp2 = el("clipPath", { id: "strKlippP" }); cp2.appendChild(el("rect", { x: G.xL, y: G.yT, width: G.xR - G.xL, height: G.yB - G.yT })); const d2 = el("defs"); d2.appendChild(cp2); P.appendChild(d2); terrRita(P, true); if (demL) demRita(P, demL, "strKlippP", DEM_KALLA); }
   // 15/12 (Jakob): antennen även i PE-diagrammet - samma värde som i strålgången, dras i vilket som helst av dem
   const antP = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); antP.appendChild(el("title", {}, "Dra antennen upp eller ner"));
   P.appendChild(antP); P._ant = { ant: antP, G, hTopp, yP, zt0 };
@@ -316,6 +322,7 @@ let strTimer = 0; const strRitaSnart = () => { if (!(STR_PA && STR.pa)) { strKar
   { const M_ = $("strMini"), pt = ev => new DOMPoint(ev.clientX, ev.clientY).matrixTransform(M_.getScreenCTM().inverse());
     M_.addEventListener("mousemove", ev => { if (STR.valj !== 2) return; const p = pt(ev); STR.mus = { x: p.x, y: p.y }; strKartLinje(); strMiniLinje(); });
     M_.addEventListener("click", ev => { if (!STR.valj) return; const p = pt(ev), ll = franRuta(p.x, KY - 1 - p.y); strKartKlick(ll.lat, ll.lon); strMini(); }); }
+  { const tryck = () => { if (typeof demKnapp === "function") { const kb = demKnapp(() => strRita()); kb.style.marginLeft = "6px"; $("strValj").after(kb); } else setTimeout(tryck, 300); }; tryck(); }   /* 16/12: Verklig terräng (dem.js) */
   $("strValj").addEventListener("click", () => { STR.valj = STR.valj ? 0 : 1; STR.nyStart = null; STR.mus = null; $("strMini")._klar = false; setTimeout(strMini, 0); $("strValj").setAttribute("aria-pressed", String(!!STR.valj)); strStatus(STR.valj ? "Klicka startpunkten (antennen) på kartan." : ""); });
   STR.peNr = 0;
 })();

@@ -329,9 +329,21 @@ async function fjSnitt() {
     FJ.hover = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; fjRitaLinje();
     const X0 = X(xs[i]); lod.setAttribute("x1", X0); lod.setAttribute("x2", X0); lod.setAttribute("visibility", "visible");
     lt.setAttribute("x", X0 + (f > 0.7 ? -4 : 4)); lt.setAttribute("text-anchor", f > 0.7 ? "end" : "start"); lt.setAttribute("visibility", "visible");
-    lt.textContent = Math.round(xs[i]) + " km · terräng " + Math.round(zs[i]) + " m · byvind " + Math.round(by[i]) + " kt"; });
+    const dv = DEM_PA_FJ() ? demVid(FJ.dem, f) : NaN;   /* 16/12: verklig terräng */
+    lt.textContent = Math.round(xs[i]) + " km · terräng " + Math.round(zs[i]) + " m" + (isFinite(dv) ? " (verklig " + Math.round(dv) + " m)" : "") + " · byvind " + Math.round(by[i]) + " kt"; });
   sv.addEventListener("mouseleave", () => { FJ.hover = null; fjRitaLinje(); lod.setAttribute("visibility", "hidden"); lt.setAttribute("visibility", "hidden"); });
+  // 16/12 (Jakob "Kör alt. 1"): knappen Verklig terräng i rubriken + grön linje (Copernicus DEM, dem.js)
+  { const hd = ruta.firstElementChild; if (hd && typeof demKnapp === "function") { const kb = demKnapp(fjSnitt); kb.style.marginLeft = "8px"; kb.style.fontWeight = "400"; hd.appendChild(kb); } }
+  FJ.dem = null;
+  if (DEM_PA_FJ()) { const km = xs[ni - 1], P = demLangs(a, b, km), lin = FJ.linje, H_ = await demHojder(P.map(q => [q.lat, q.lon]));
+    if (FJ.linje !== lin || !sv.isConnected) return;
+    FJ.dem = P.map((q, k) => ({ f: q.f, h: H_[k] }));
+    const g = demRita(sv, P.map((q, k) => [X(q.f * km), Z(H_[k])]), "fjKlipp", DEM_KALLA);
+    if (g) { sv.insertBefore(g, lod); const k_ = document.createElement("div"); k_.className = "dim"; k_.style.fontSize = "11px"; k_.innerHTML = "<span style='color:#15803d;font-weight:700'>━</span> verklig terräng – Copernicus DEM GLO-90 (ESA Copernicus) via Open-Meteo. Brungrått = modellens terräng (MEPS 2,5 km)."; sv.after(k_); }
+    else hd_fel(ruta); }
 }
+const DEM_PA_FJ = () => typeof DEM !== "undefined" && DEM.pa;
+function hd_fel(ruta) { const hd = ruta.firstElementChild; if (hd) { const s = document.createElement("span"); s.className = "dim"; s.style.fontWeight = "400"; s.textContent = " (verklig terräng kunde inte hämtas)"; hd.appendChild(s); } }
 
 async function fjBestall() {
   const info = $("fjBestallInfo"), id = FJ.ruta, dtg = FJ.idx.dtg; info.textContent = "Beställer …";

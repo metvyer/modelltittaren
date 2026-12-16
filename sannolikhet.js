@@ -2704,7 +2704,7 @@ function favUtInre() {
 // fliken öppnas. Flikknappens klick kopplas här (modulens egen koppling tar över när den är laddad). Efter laddningen
 // anropas modulens ...Lage(nytt) som bytLage annars gör. Versionerna (?v=) byts HÄR, inte i index.html.
 const LATA = {
-  fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261211-2300"] },
+  fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261216-1430"] },
   klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261214-1945"] },
   lyft: { knapp: "flikLyft", lage: "lyftLage", filer: ["lyft.js?v=20261213-2300"] },   // 13/12: storskaligt lyft (Konvektion)
   tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261216-1320"] },

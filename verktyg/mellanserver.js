@@ -753,6 +753,23 @@ export default {
       return json({ vantar: vantar || null, klara });
     }
 
+    // 16/12 (Jakob "Kör alt. 1"): VERKLIG TERRÄNG i snitten - Copernicus DEM GLO-90 via Open-Meteos höjd-API.
+    //  GET /dem?p=lat,lon;lat,lon;... (högst 100 punkter, 4 decimaler) -> {e:[m ...]}. Sparas 30 dygn (terrängen ändras inte).
+    //  Källa: Copernicus DEM (ESA/Copernicus) via Open-Meteo - båda ska anges på sidan.
+    if (url.pathname === "/dem") {
+      const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=2592000" } });
+      const P = (url.searchParams.get("p") || "").split(";").map(q => q.split(",").map(Number)).filter(q => q.length === 2 && q.every(Number.isFinite) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).slice(0, 100);
+      if (!P.length) return json({ fel: "inga punkter" }, 400);
+      const nyck = P.map(q => q[0].toFixed(4) + "," + q[1].toFixed(4)).join(";"), ck = new Request("https://dem.cache/v1/" + encodeURIComponent(nyck));
+      const sparad = await caches.default.match(ck); if (sparad) { const r = new Response(sparad.body, sparad); for (const [k, v] of Object.entries(cors)) r.headers.set(k, v); return r; }
+      try {
+        const r = await fetch("https://api.open-meteo.com/v1/elevation?latitude=" + P.map(q => q[0].toFixed(4)).join(",") + "&longitude=" + P.map(q => q[1].toFixed(4)).join(","), { signal: AbortSignal.timeout(20000) });
+        if (!r.ok) return json({ fel: "open-meteo svar " + r.status }, 502);
+        const j = await r.json(); if (!Array.isArray(j.elevation)) return json({ fel: "tomt svar" }, 502);
+        const ut = json({ e: j.elevation.map(v => Number.isFinite(v) ? Math.round(v * 10) / 10 : null) }); ctx.waitUntil(caches.default.put(ck, ut.clone())); return ut;
+      } catch (e) { return json({ fel: "open-meteo svarar inte" }, 502); }
+    }
+
     if (url.pathname === "/ide") {
       const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
       if (!env.DB) return json({ fel: "ingen databas" }, 500);
