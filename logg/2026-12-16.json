@@ -485,5 +485,11 @@
   "period": "1612/1621",
   "utfardad": "161130Z",
   "korning": "20261216T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T12:04:32+00:00",
+  "tid": "161204Z",
+  "motivering": "Senaste METAR 1150Z: 23008KT, 1000 m i fuktdis och OVC001 – inom förslagets grundläge (1200 BR OVC001, sikt i intervallet 800–1500 m, tak 100 ft). Hanö ligger kvar i tät dimma och vägstationerna runt fältet visar 1000–4700 m, vilket ryms i TEMPO 3000 och PROB40 TEMPO 0500 FG; radarn visar ingen nederbörd över Blekinge, så förslaget står sig."
  }
 ]
