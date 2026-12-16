@@ -826,9 +826,10 @@ function tsRita() {
   // 15/12 (Jakob): all sikt på nedersta raden - huvudsikten (blå) först längst till vänster i sin period, gruppernas efter.
   // Texterna skjuts åt höger så att de inte krockar med varandra (bredden uppskattas ur antal tecken).
   { const rad = [], fs = 15, br = t => t.length * fs * 0.58 + 8;
-    seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + (k ? 5 : Math.max(5, Math.min(30, (tsX(s.till) - tsX(s.fran)) * 0.06))), t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0 }); });
-    extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); const w_ = tsX(x.till) - tsX(x.fran); rad.push({ x: tsX(x.fran) + Math.max(5, Math.min(60, w_ * 0.18)), t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1 }); });   /* 15/12 (Jakob): gruppens sikt en bit in i perioden */
-    rad.sort((a, b) => a.x - b.x || a.hv - b.hv); let fri = TS_X0 + 4;
+    seg.forEach((s, k) => { if (s.d.sikt === undefined || (k && s.g.typ === "BECMG" && s.g.d.sikt === undefined)) return; rad.push({ x: tsX(s.fran) + (k ? 5 : Math.max(5, Math.min(30, (tsX(s.till) - tsX(s.fran)) * 0.06))), t: siktT(s.d, s.fran, s.till), f: k ? s.g.farg : TS_BLA, titel: "Sikt (km)" + (s.d.sikt >= 9999 && mOK ? " - 9999: intervall ur modellen" : ""), hv: 0, t0: +s.fran }); });
+    extra.forEach(x => { if (x.d.sikt === undefined) return; const v = siktT(x.d, x.fran, x.till); const w_ = tsX(x.till) - tsX(x.fran); rad.push({ x: tsX(x.fran) + Math.max(5, Math.min(60, w_ * 0.18)), t: x.prob ? v : "(" + v + ")", f: x.farg, titel: "Sikt (km) i gruppen", hv: 1, t0: +x.fran }); });   /* 15/12 (Jakob): gruppens sikt en bit in i perioden */
+    // 16/12 (Jakob): ordning efter starttid, och vid samma start alltid huvudsikten före TEMPO/PROB (förut efter x - en kort TEMPO kunde hamna först)
+    rad.sort((a, b) => a.t0 - b.t0 || a.hv - b.hv || a.x - b.x); let fri = TS_X0 + 4;
     for (const r of rad) { const x = Math.min(Math.max(r.x, fri), TS_X1 - br(r.t)); const g = tsObj(obj, "sikt", r.titel); tsText(g, x, TS_Y1 - 8, r.t, { fs, w: 700, f: r.f, a: "start", under: !r.hv }); fri = x + br(r.t); }
     // dimtecknen i siktraden: närmaste lediga läge i sidled inom gruppens period
     const krock = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;

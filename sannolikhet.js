@@ -2707,7 +2707,7 @@ const LATA = {
   fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261216-1430"] },
   klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261216-1520"] },
   lyft: { knapp: "flikLyft", lage: "lyftLage", filer: ["lyft.js?v=20261213-2300"] },   // 13/12: storskaligt lyft (Konvektion)
-  tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261216-1320"] },
+  tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261216-1900"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
   brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }
 };
