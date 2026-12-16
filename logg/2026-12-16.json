@@ -1033,5 +1033,11 @@
   "t": "2026-12-16T22:34:31+00:00",
   "tid": "162234Z",
   "motivering": "Kallinge 2220Z: 21007KT, 4900 m och OVC005, alltså inom grundlägets 3000 m och OVC005, och den långsamma siktförbättringen mot 5000 m täcks av PROB40 TEMPO 5000 BR BKN010. Radarn visar nederbörden långt norrut över Götaland och inget uppströms (Kristianstad BKN013, Karlskrona ca 1200 ft) tyder på att något kriterium passeras utanför förslaget inom 1–2 timmar; ensemblen saknades i underlaget denna gång."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-16T23:04:39+00:00",
+  "tid": "162304Z",
+  "motivering": "Kallinge 2250Z: 20008KT 5000 BR OVC005, basen ligger kvar på 500 ft som i grundläget och sikten har långsamt stigit till precis 5000 m, vilket täcks av PROB40 TEMPO 5000 BR BKN010 från 23Z. Vägstationerna runt fältet ligger kring 4400–5900 m (Norr Rödeby 2800 m) och ensemblen (MEPS 21Z) har fortfarande omkring 60 % sannolikhet för sikt under 5000 m i natt, så sikten pendlar kring gränsen snarare än att ha passerat den varaktigt – förslaget står sig."
  }
 ]
