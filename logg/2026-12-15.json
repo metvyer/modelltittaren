@@ -1204,7 +1204,53 @@
   "taf": "TAF AMD ESDF 152233Z 1522/1606 25005KT 5000 BR OVC003 TEMPO 1522/1606 1500 -DZ BR OVC002 PROB40 1600/1606 0300 FG VV001",
   "period": "1522/1606",
   "utfardad": "152233Z",
-  "korning": "20261215T18Z"
+  "korning": "20261215T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 152320Z AUTO 26006KT 0750 0700// R01/1900D R19/1900N BR OVC001/// 06/06 Q1017",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 152320Z AUTO 26006KT 0750 0700// R01/1900D R19/1900N BR OVC001/// 06/06 Q1017",
+      "miss": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 50,
+    "tak_traff": 50,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 81,
+    "gallde": "152234Z–152334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -1220,6 +1266,57 @@
   "taf": "TAF ESDF 152330Z 1600/1609 24005KT 0500 FG VV001 TEMPO 1600/1609 0200 FG VV001 PROB30 TEMPO 1604/1609 1500 -RA BR OVC002",
   "period": "1600/1609",
   "utfardad": "152330Z",
-  "korning": "20261215T21Z"
+  "korning": "20261215T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 160120Z AUTO 21004KT 0150 R01/0600N R19/0600N FG VV002 06/05 Q1016",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 2,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 160120Z AUTO 21004KT 0150 R01/0600N R19/0600N FG VV002 06/05 Q1016",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 67,
+    "tak_proc": 92,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 67,
+    "grupper": [
+     {
+      "grupp": "TEMPO 0200 FG VV001",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 92,
+    "total_proc": 88,
+    "gallde": "160000Z–160134Z"
+   }
+  }
  }
 ]
