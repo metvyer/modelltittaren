@@ -52,7 +52,7 @@ async function klIndex() {
   try { const r = await fetch(KL_URL + "/r2/klimat/index.json", { cache: "no-store" }); KL.idx = r.ok ? await r.json() : { stationer: [] }; } catch (e) { KL.idx = { stationer: [] }; }
   if (!KL.smhi.length) try { const r = await fetch(KL_SMHI + "/parameter/1.json"); const j = await r.json();
     KL.smhi = (j.station || []).filter(s => isFinite(s.latitude)).map(s => ({ id: String(s.key), namn: s.name, lat: s.latitude, lon: s.longitude, aktiv: !!s.active, fran: s.from, till: s.to })); } catch (e) {}
-  if (KL.kalla === "utland") await klUtlandLadda();
+  await klUtlandLadda();   // 16/12: alla källor i samma lista
   klStationLista(); klRitaKarta(); if (KL.lage === "fragaplus") klVillkorRita();
 }
 // ---------------- UTLAND (13/12, Jakob "kör 1 och 2") ----------------
@@ -71,7 +71,7 @@ const KL_LAND = { NO: "Norge", SJ: "Svalbard och Jan Mayen", FI: "Finland", DK: 
 const KL_LANDORDN = ["NO", "SJ", "FI", "DK", "EE", "LV", "LT", "PL", "DE", "IS", "FO", "GB", "IE", "NL", "BE", "RU", "BY"];   // närmast först, övriga i bokstavsordning efter
 const klArUtland = s => { const k = s && s.kalla; return k === "ghcnh" || k === "fmi" || k === "dmi" || k === "frost"; };
 const klGrupp = s => klArUtland(s) ? "utland" : (s.kalla || "smhi");
-const klKat = () => KL.kalla === "utland" ? KL.utland : KL.smhi;          // listan att välja ur (även stationer som inte hämtats än)
+const klKat = () => KL.smhi.map(x => x.kalla ? x : Object.assign(x, { kalla: "smhi" })).concat(KL.utland, klMetarKand());   // 16/12: alla källor (även stationer som inte hämtats än)
 const klUtl = id => KL.utland.find(x => x.id === String(id)) || (KL.idx && KL.idx.stationer.find(x => x.id === String(id) && klArUtland(x))) || null;
 async function klUtlandLadda() {
   if (KL.utland.length) return;
@@ -84,21 +84,29 @@ const klUtlText = s => { const K = KL_UKALLA[s.kalla]; return K ? K.kort + " –
 const klNamn = (id, n) => { if (/^[A-Z]{4}$/.test(String(id))) return String(id); const u = /^[A-Z]/.test(String(id)) ? klUtl(id) : null; if (u) return u.namn + " (" + (KL_UKALLA[u.kalla] || {}).kort + ")"; const s = KL.smhi.find(x => x.id === String(id)) || KL.tryckSt.find(x => x.id === String(id)); if (s) return s.namn; return String(n || id).replace(/^.*? - /, "").replace(/:.*$/, ""); };
 const klArkiv = k => (KL.idx ? KL.idx.stationer : []).filter(s => klGrupp(s) === k);
 const klIArkiv = id => KL.idx && KL.idx.stationer.find(s => s.id === id);
+// 16/12 (Jakob "kör sammanslagning"): EN lista och EN karta för alla källor - SMHI-stationer, METAR (flygplatser) och utland.
+// Källan (KL.kalla) följer av vald station: siffror = SMHI, fyra bokstäver = METAR, annat = utland (NOAA/FMI/DMI/MET Norway).
+const klKallaFor = id => /^\d+$/.test(String(id)) ? "smhi" : /^[A-Z]{4}$/.test(String(id)) ? "metar" : "utland";
+const klMetarKand = () => { const a = klArkiv("metar"), har = new Set(a.map(s => s.id));
+  return a.filter(s => isFinite(s.lat)).map(s => ({ ...s, kalla: "metar", aktiv: true })).concat((typeof FLYG !== "undefined" ? FLYG : []).filter(x => /^ES/.test(x[0]) && x[4] && !har.has(x[0])).map(x => ({ id: x[0], namn: x[1], lat: x[2], lon: x[3], kalla: "metar", aktiv: true }))); };
 function klStationLista() {
   const sel = $("klStation"); if (!sel) return; sel.textContent = "";
-  const g1 = document.createElement("optgroup"); g1.label = KL.kalla === "metar" ? "METAR i arkivet" : "I arkivet";
-  if (KL.kalla === "metar") { for (const s of klArkiv("metar")) g1.appendChild(new Option(s.id + " (METAR från " + new Date(s.fran).getUTCFullYear() + ")", s.id)); sel.append(g1); sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option(KL.st + " (inte hämtad)", KL.st)); sel.value = KL.st; } return; }
-  if (KL.kalla === "utland") {   // i arkivet först, sedan per land (närmast först) - delkällan står efter namnet
-    for (const s of klArkiv("utland")) g1.appendChild(new Option(klNamn(s.id, s.namn) + " · från " + new Date(s.fran).getUTCFullYear(), s.id)); sel.append(g1);
-    const lander = [...new Set(KL.utland.map(s => s.land || "XX"))].sort((a, b) => { const ia = KL_LANDORDN.indexOf(a), ib = KL_LANDORDN.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (KL_LAND[a] || a).localeCompare(KL_LAND[b] || b, "sv"); });
-    for (const L of lander) { const g = document.createElement("optgroup"); g.label = (KL_LAND[L] || (L === "XX" ? "Övriga" : L)) + " (hämtas vid val)";
-      for (const s of KL.utland.filter(s => (s.land || "XX") === L && s.aktiv !== false && !klIArkiv(s.id)).sort((a, b) => (a.namn || "").localeCompare(b.namn || "", "sv"))) g.appendChild(new Option(s.namn + " · " + (KL_UKALLA[s.kalla] || {}).kort + (s.icao ? " " + s.icao : ""), s.id));
-      if (g.children.length) sel.append(g); }
-    sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; } return; }
-  for (const s of klArkiv("smhi")) g1.appendChild(new Option(klNamn(s.id, s.namn) + " (" + s.id + ", från " + new Date(s.fran).getUTCFullYear() + ")", s.id));
-  const g2 = document.createElement("optgroup"); g2.label = "Övriga aktiva SMHI-stationer (hämtas vid val)";
-  for (const s of KL.smhi.filter(s => s.aktiv && !klIArkiv(s.id)).sort((a, b) => a.namn.localeCompare(b.namn, "sv"))) g2.appendChild(new Option(s.namn + " (" + s.id + ")", s.id));
-  sel.append(g1, g2); sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; }
+  const opt = (g, t, id) => g.appendChild(new Option(t, id)), grp = l => { const g = document.createElement("optgroup"); g.label = l; return g; };
+  const g1 = grp("I arkivet (klar att räkna)");
+  for (const s of (KL.idx ? KL.idx.stationer : []).slice().sort((a, b) => (klNamn(a.id, a.namn) || "").localeCompare(klNamn(b.id, b.namn) || "", "sv")))
+    opt(g1, klKallaFor(s.id) === "metar" ? s.id + " (METAR från " + new Date(s.fran).getUTCFullYear() + ")" : klNamn(s.id, s.namn) + (klKallaFor(s.id) === "smhi" ? " (SMHI " + s.id + ")" : "") + " · från " + new Date(s.fran).getUTCFullYear(), s.id);
+  sel.append(g1);
+  const g2 = grp("Sverige – flygplatser, METAR (hämtas vid val)");
+  for (const s of klMetarKand().filter(s => !klIArkiv(s.id)).sort((a, b) => a.id.localeCompare(b.id))) opt(g2, s.id + " " + (s.namn || "") + " · METAR", s.id);
+  if (g2.children.length) sel.append(g2);
+  const g3 = grp("Sverige – SMHI-stationer (hämtas vid val)");
+  for (const s of KL.smhi.filter(s => s.aktiv && !klIArkiv(s.id)).sort((a, b) => a.namn.localeCompare(b.namn, "sv"))) opt(g3, s.namn + " (SMHI " + s.id + ")", s.id);
+  sel.append(g3);
+  const lander = [...new Set(KL.utland.map(s => s.land || "XX"))].sort((a, b) => { const ia = KL_LANDORDN.indexOf(a), ib = KL_LANDORDN.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || (KL_LAND[a] || a).localeCompare(KL_LAND[b] || b, "sv"); });
+  for (const L of lander) { const g = grp((KL_LAND[L] || (L === "XX" ? "Övriga" : L)) + " (hämtas vid val)");
+    for (const s of KL.utland.filter(s => (s.land || "XX") === L && s.aktiv !== false && !klIArkiv(s.id)).sort((a, b) => (a.namn || "").localeCompare(b.namn || "", "sv"))) opt(g, s.namn + " · " + (KL_UKALLA[s.kalla] || {}).kort + (s.icao ? " " + s.icao : ""), s.id);
+    if (g.children.length) sel.append(g); }
+  sel.value = KL.st; if (sel.selectedIndex < 0 && KL.st) { sel.add(new Option("Station " + KL.st, KL.st)); sel.value = KL.st; }
 }
 function klRitaKarta() {
   const g = $("kKlim"); if (!g) return; g.textContent = ""; if (lage !== "klim") return;
@@ -114,18 +122,18 @@ function klRitaKarta() {
   if (gs.length >= 3) g.appendChild(el("path", { d: gs.map((s, k) => (k ? "L" : "M") + tillKarta(s.lat, s.lon).x + " " + tillKarta(s.lat, s.lon).y).join("") + "Z", fill: "rgba(37,99,235,.08)", stroke: "#2563eb", "stroke-width": 1.5 * px, "stroke-dasharray": (4 * px) + " " + (3 * px) }));
   for (const s of gs) { const p = tillKarta(s.lat, s.lon), r = 6 * px; g.appendChild(el("path", { d: "M" + p.x + " " + (p.y - r) + "L" + (p.x + r) + " " + (p.y + r * 0.8) + "L" + (p.x - r) + " " + (p.y + r * 0.8) + "Z", fill: "#2563eb", stroke: "#fff", "stroke-width": 1 * px })); }
   if (KL.valjGrad) for (const s of KL.tryckSt) { if (!s.aktiv) continue; const p = tillKarta(s.lat, s.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 3 * px, fill: "#93c5fd", stroke: "#1d4ed8", "stroke-width": 0.6 * px })); }
-  if (KL.kalla === "metar") { for (const s of klArkiv("metar")) { if (!isFinite(s.lat)) continue; const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
-      g.appendChild(el("rect", { x: p.x - 5 * px, y: p.y - 5 * px, width: 10 * px, height: 10 * px, fill: "#16a34a", stroke: v ? "#7c3aed" : "#14532d", "stroke-width": (v ? 2.5 : 1) * px })); } return; }
-  const utl = KL.kalla === "utland", UF = { ghcnh: "#94a3b8", fmi: "#7dd3fc", dmi: "#fca5a5", frost: "#fde047" };   // utland: grå = NOAA, ljusblå = FMI, ljusröd = DMI, gul = MET Norway
-  for (const s of klKat()) { if (!s.aktiv || klIArkiv(s.id)) continue; const p = tillKarta(s.lat, s.lon);
-    g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 2.4 * px, fill: utl ? UF[s.kalla] || "#94a3b8" : "#94a3b8", stroke: "#475569", "stroke-width": 0.5 * px })); }
-  for (const s of klArkiv(utl ? "utland" : "smhi")) { if (!isFinite(s.lat)) continue; const p = tillKarta(s.lat, s.lon), v = s.id === KL.st;
-    g.appendChild(el("circle", { cx: p.x, cy: p.y, r: (v ? 7 : 5) * px, fill: "#16a34a", stroke: v ? "#7c3aed" : "#14532d", "stroke-width": (v ? 2.5 : 1) * px })); }
-  const v = klKat().find(s => s.id === KL.st); if (v && !klIArkiv(v.id)) { const p = tillKarta(v.lat, v.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 7 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2.5 * px })); }
+  // 16/12: alla källor på samma karta. Rund = synop/automat (grå SMHI/NOAA, ljusblå FMI, ljusröd DMI, gul MET Norway),
+  // fyrkant = METAR (svensk flygplats). Grön fylld = finns i arkivet. Lila ring = vald.
+  const UF = { smhi: "#94a3b8", ghcnh: "#94a3b8", fmi: "#7dd3fc", dmi: "#fca5a5", frost: "#fde047", metar: "#fff" };
+  const prick = (s, r, fill, strk, sw) => { const p = tillKarta(s.lat, s.lon);
+    g.appendChild(klKallaFor(s.id) === "metar" ? el("rect", { x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r, fill, stroke: strk, "stroke-width": sw }) : el("circle", { cx: p.x, cy: p.y, r, fill, stroke: strk, "stroke-width": sw })); };
+  for (const s of klKat()) { if (!s.aktiv || klIArkiv(s.id) || !isFinite(s.lat)) continue; prick(s, (s.kalla === "metar" ? 3.4 : 2.4) * px, UF[s.kalla] || "#94a3b8", "#475569", (s.kalla === "metar" ? 0.9 : 0.5) * px); }
+  for (const s of KL.idx ? KL.idx.stationer : []) { if (!isFinite(s.lat)) continue; const v = s.id === KL.st; prick(s, (v ? 7 : 5) * px, "#16a34a", v ? "#7c3aed" : "#14532d", (v ? 2.5 : 1) * px); }
+  const v = klKat().find(s => s.id === KL.st); if (v && !klIArkiv(v.id) && isFinite(v.lat)) { const p = tillKarta(v.lat, v.lon); g.appendChild(el("circle", { cx: p.x, cy: p.y, r: 7 * px, fill: "none", stroke: "#7c3aed", "stroke-width": 2.5 * px })); }
 }
 function klNarmast(e, maxPx) {
   const p = kartPunkt(e), px = vb.w / Math.max(1, $("karta").clientWidth); let b = null, bd = (maxPx || 14) * px;
-  const alla = KL.lage === "taf" ? (KL.tafPl || []) : KL.valjGrad ? KL.tryckSt.filter(s => s.aktiv) : KL.kalla === "metar" ? klArkiv("metar").filter(s => isFinite(s.lat)) : KL.kalla === "utland" ? klArkiv("utland").filter(s => isFinite(s.lat)).concat(KL.utland) : klArkiv("smhi").concat(KL.smhi.filter(s => s.aktiv));
+  const alla = KL.lage === "taf" ? (KL.tafPl || []) : KL.valjGrad ? KL.tryckSt.filter(s => s.aktiv) : (KL.idx ? KL.idx.stationer : []).filter(s => isFinite(s.lat)).concat(klKat().filter(s => s.aktiv !== false && isFinite(s.lat)));
   for (const s of alla) { const q = tillKarta(s.lat, s.lon), d = Math.hypot(q.x - p.x, q.y - p.y) - (klIArkiv(s.id) ? 4 * px : 0); if (d < bd) { bd = d; b = s; } } return b;
 }
 function klKartKlick(e) { const s = klNarmast(e, 18); if (!s) return;
@@ -136,8 +144,21 @@ function klTips(e) { const s = klNarmast(e, 12); if (!s) { $("kTips").hidden = t
   if (KL.lage === "taf") { visaKTips(s.id + " " + (s.namn || "") + "\n" + (a ? "METAR-arkiv " + new Date(a.fran).getUTCFullYear() + "–" + new Date(a.till).getUTCFullYear() : "METAR-arkivet hämtas först (3–5 min)") + "\nKlicka: hämta gällande TAF och kontrollera", e.clientX + 14, e.clientY + 14); return true; }
   visaKTips(klNamn(s.id, s.namn) + " (" + s.id + ")\n" + (klArUtland(s) ? klUtlText(s) + "\n" : "") + (a ? "I arkivet: " + new Date(a.fran).getUTCFullYear() + "–" + new Date(a.till).getUTCFullYear() + (a.par ? ", " + a.par.length + " parametrar" : "") : "Inte i arkivet än – klicka för att hämta"), e.clientX + 14, e.clientY + 14); return true; }
 
+// 16/12: andra källor på samma plats (inom 4 km) - t.ex. Arlanda: SMHI-automat och METAR ESSA - som knappar i stationsraden
+function klAltVisa() {
+  const ut = $("klAlt"); if (!ut) return; ut.textContent = "";
+  const all = (KL.idx ? KL.idx.stationer : []).concat(klKat()), mig = all.find(s => s.id === KL.st); if (!mig || !isFinite(mig.lat)) return;
+  const km = s => Math.hypot((s.lon - mig.lon) * 111.32 * Math.cos(mig.lat * Math.PI / 180), (s.lat - mig.lat) * 110.57), sett = new Set([KL.st]);
+  const nara = all.filter(s => isFinite(s.lat) && s.aktiv !== false && km(s) < 4 && !sett.has(s.id) && sett.add(s.id)).slice(0, 4);
+  if (!nara.length) return; ut.appendChild(document.createTextNode("Samma plats: "));
+  for (const s of nara) { const k = klKallaFor(s.id), b = document.createElement("button"); b.className = "sek liten"; b.type = "button";
+    b.textContent = k === "metar" ? "METAR " + s.id : k === "smhi" ? "SMHI-automat" : (KL_UKALLA[s.kalla] || {}).kort || s.id;
+    b.title = (k === "metar" ? "METAR: molntak, sikt, väder (timvis)" : k === "smhi" ? "SMHI: synop/automat – byvind, nederbörd, temperatur, ofta långt bakåt" : klUtlText(s)) + (klIArkiv(s.id) ? " · i arkivet" : " · hämtas vid val");
+    b.addEventListener("click", () => { KL.st = s.id; klSpara(); klStationLista(); klValjStation(); }); ut.appendChild(b); }
+}
 // ---------------- en station: meta + serier (bara de som behovs) ----------------
 async function klValjStation() {
+  KL.kalla = klKallaFor(KL.st); klAltVisa();
   KL.meta = null; KL.serie = {}; if ($("klStDet")) $("klStDet").hidden = true; $("klResultat").textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = ""; klRitaKarta();
   const a = klIArkiv(KL.st); $("klBestall").hidden = !!a;
   if (!a) { const s = klKat().find(x => x.id === KL.st), U = s && KL_UKALLA[s.kalla];
@@ -568,7 +589,7 @@ function klLageVal(l) {
   $("klLageFraga").setAttribute("aria-pressed", String(frag)); $("klLagePlus").setAttribute("aria-pressed", String(l === "fragaplus")); $("klLageTaf").setAttribute("aria-pressed", String(taf)); $("klLageForlopp").setAttribute("aria-pressed", String(forl)); if ($("klLageExtrem")) { $("klLageExtrem").setAttribute("aria-pressed", String(ext)); $("klExtremDel").hidden = $("klExtremSteg").hidden = !ext; }
   $("klFragaDel").hidden = !frag; $("klTafDel").hidden = $("klTafSteg").hidden = !taf; $("klForloppDel").hidden = $("klForloppSteg").hidden = !forl;
   // TAF-koll tar stationen ur TAF:ens flygplatskod och dagen ur TAF:en - stationslistan och datumet styr inget där
-  $("klTimRad").hidden = !(frag || ext); $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = KL.kalla !== "metar" || taf;
+  $("klTimRad").hidden = !(frag || ext); $("klDatumFalt").hidden = taf; $("klStationFalt").hidden = taf; $("klIcaoRad").hidden = taf;   /* 16/12: alltid (en lista för alla källor) */
   $("klSteg2Text").textContent = taf ? "Källa (stationen tas ur TAF:en)" : "Station";
   if (taf) { klStatus("Stationen väljs ur TAF:ens flygplatskod när du trycker Kolla TAF."); $("klStDet").hidden = true; }
   else if (KL.meta) { const m = KL.meta, st = (m.steg || 60) * 60e3; klStatus(klNamn(m.id, m.namn) + " · " + new Date(m.t0).getUTCFullYear() + "–" + new Date(m.t0 + (m.n - 1) * st).getUTCFullYear()); $("klStDet").hidden = false; }
@@ -644,23 +665,22 @@ function klLasTaf(txt) {
   return { icao, dag: d0, h0, slut, grupper: G, text: t.join(" ") };
 }
 // flygplats -> närmaste SMHI-station (helst "Flygplats" i namnet inom 15 km)
+// 16/12 (sammanslagningen): TAF-kontrollen väljer källa själv - METAR först (den har molntak). Svensk flygplats = METAR-arkivet
+// (Iowa). Utländsk: NOAA-stationen med samma flygplatskod (METAR), annars MET Norway (Frost) med samma kod, annars närmaste NOAA
+// inom 25 km, annars METAR från Iowa.
 function klStationFor(icao) {
-  // TAF-kontroll: NOAA (METAR) först - den har molntak; annars Frost-stationen med samma flygplatskod (16/12)
-  if (KL.kalla === "utland") { const u = KL.utland.find(s => s.icao === icao && s.kalla === "ghcnh") || KL.utland.find(s => s.icao === icao && s.kalla === "frost"); if (u) return u; }   // 13/12: utland - NOAA-stationen med samma flygplatskod
-  const f = (typeof FLYG !== "undefined" ? FLYG : []).find(x => x[0] === icao); if (!f || !klKat().length) return null;
-  if (KL.kalla === "utland") { const km0 = s => Math.hypot((s.lon - f[3]) * 111.32 * Math.cos(f[2] * Math.PI / 180), (s.lat - f[2]) * 110.57);
-    const n = KL.utland.filter(s => s.kalla === "ghcnh").map(s => ({ s, d: km0(s) })).sort((a, b) => a.d - b.d)[0]; return n && n.d < 25 ? n.s : null; }
-  const km_ = s => Math.hypot((s.lon - f[3]) * 111.32 * Math.cos(f[2] * Math.PI / 180), (s.lat - f[2]) * 110.57);
-  const akt = KL.smhi.filter(s => s.aktiv).map(s => ({ s, d: km_(s) })).sort((a, b) => a.d - b.d);
-  const fp = akt.find(a => a.d < 15 && /flygplats|flyg/i.test(a.s.namn)); return (fp || akt[0] || {}).s || null;
+  if (/^ES/.test(icao)) return { id: icao };
+  const u = KL.utland.find(s => s.icao === icao && s.kalla === "ghcnh") || KL.utland.find(s => s.icao === icao && s.kalla === "frost"); if (u) return u;
+  const f = (typeof FLYG !== "undefined" ? FLYG : []).find(x => x[0] === icao) || (typeof FLYG_EU !== "undefined" ? FLYG_EU : []).find(x => x[0] === icao);
+  if (f) { const km0 = s => Math.hypot((s.lon - f[3]) * 111.32 * Math.cos(f[2] * Math.PI / 180), (s.lat - f[2]) * 110.57);
+    const n = KL.utland.filter(s => s.kalla === "ghcnh").map(s => ({ s, d: km0(s) })).sort((a, b) => a.d - b.d)[0]; if (n && n.d < 25) return n.s; }
+  return { id: icao };
 }
 async function klTafKoll() {
   const ut = $("klResultat"); ut.textContent = ""; $("klHist").textContent = ""; $("klLista").textContent = "";
   let T; try { T = klLasTaf($("klTafText").value); } catch (e) { klStatus("Kunde inte läsa TAF:en: " + e.message); return; }
   // station
-  if (KL.kalla === "metar") { if (KL.st !== T.icao) { KL.st = T.icao; klSpara(); klStationLista(); await klValjStation(); } }
-  else { if (KL.kalla === "utland") await klUtlandLadda(); const s = klStationFor(T.icao); if (!s) { klStatus(KL.kalla === "utland" ? "Hittar ingen utländsk station (NOAA) inom 25 km från " + T.icao + " – välj källa SMHI eller METAR för svenska flygplatser." : "Hittar ingen SMHI-station nära " + T.icao + "."); return; }
-    if (KL.st !== s.id) { KL.st = s.id; klSpara(); klStationLista(); await klValjStation(); } }
+  await klUtlandLadda(); { const st = klStationFor(T.icao); if (KL.st !== st.id || !KL.meta) { KL.st = st.id; klSpara(); klStationLista(); await klValjStation(); } }
   if (!KL.meta) { klStatus(T.icao + ": stationen (" + klNamn(KL.st) + ") finns inte i arkivet än – tryck \"Hämta till arkivet\" och sedan Kolla TAF igen."); const b = $("klBestall"); b.classList.remove("klPuls"); void b.offsetWidth; b.classList.add("klPuls"); return; }
   const man = +$("klTafManad").value, ar = new Date().getUTCFullYear(), datum = new Date(Date.UTC(ar, man, Math.min(T.dag, 28 + (man === 1 ? 0 : 2)), T.h0));
   const metar = KL.meta.kalla === "metar", takS = $("klTafMoln").value === "bas" && !metar ? "bas" : "tak";
