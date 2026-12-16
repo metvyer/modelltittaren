@@ -11,7 +11,7 @@
     { k: "forh", namn: "Förhämtat", el: ["visaForh", "gitterMaxVal"], knapp: "visaForh" },   // 11/12: förhämtade platser (gittret) i tid-höjd
     { k: "varn", namn: "⚠ Varningar", el: ["visaVarn"], knapp: "visaVarn" },
     { k: "omr", namn: "Områden", el: [omr("visaOmr")], knapp: "visaOmr" },
-    { k: "geo", namn: "🗺 Geodata", el: [omr("geoKnapp")], knapp: "geoKnapp" },
+    { k: "geo", namn: "🗺 Geodata", el: [omr("geoKnapp")], knapp: "geoKnapp", av: () => typeof geoAllaAv === "function" && geoAllaAv() },   // 16/12: geoKnapp öppnar bara menyn - × släcker alla geodatalager
     { k: "kam", namn: "📷 Kameror", el: ["kamKnapp"], knapp: "kamKnapp" },
     { k: "vvis", namn: "🛣 Vägväder", el: ["vvisKnapp", "vvisPar", "vvisH"], knapp: "vvisKnapp" },
     { k: "obl", namn: "🌡 Observationer", el: ["oblKnapp", "oblKonf", "oblKalla", "oblStorlek", "oblEgen"], knapp: "oblKnapp" },   // 4/12 (obslager.js)
@@ -22,7 +22,7 @@
   ].filter(L => L.el.every(e => typeof e === "string" ? nod(e) : e));
   const VERKTYG = ["bildKnapp", "ritKnapp", "matKnapp", "formAter"].filter(nod);
   const pa = L => L.sel ? (nod(L.sel).value && nod(L.sel).value !== "av") : nod(L.knapp).getAttribute("aria-pressed") === "true";
-  const av = L => { if (L.sel) { const s = nod(L.sel); s.value = "av"; s.dispatchEvent(new Event("change", { bubbles: true })); } else nod(L.knapp).click(); };
+  const av = L => { if (L.av) { L.av(); return; } if (L.sel) { const s = nod(L.sel); s.value = "av"; s.dispatchEvent(new Event("change", { bubbles: true })); } else nod(L.knapp).click(); };
   let nalade = []; try { nalade = JSON.parse(lasa("mt:kartNal") || "[]"); } catch (e) {}
 
   // --- bygg ---

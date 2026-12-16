@@ -168,6 +168,8 @@ function geoGaTill(a) {
       lagra("mt:geo", JSON.stringify(GEO.pa)); k.setAttribute("aria-pressed", String(GEO.pa.length > 0)); geoRita(); });
     lb.append(cb, pr, L.namn); m.appendChild(lb);
   }
+  // 16/12 (Jakob): krysset på etiketten "Geodata" i lagerraden släcker alla geodatalager
+  window.geoAllaAv = () => { for (const cb of m.querySelectorAll("input[type=checkbox]")) cb.checked = false; GEO.pa = []; lagra("mt:geo", "[]"); k.setAttribute("aria-pressed", "false"); m.hidden = true; geoRita(); };
   const not = document.createElement("div"); not.className = "dim";
   not.textContent = "Fler namn syns när man zoomar in. Hovra över en linje eller ett namn för namnet. Sjöar, vattendrag, öar och vikar finns i sökrutan. Källor: GeoNames (CC BY 4.0), Natural Earth (public domain), Lantmäteriet Topografi 250/1M (CC0).";
   m.appendChild(not);
