@@ -168,7 +168,51 @@
   "taf": "TAF ESDF 170530Z 1706/1715 21009KT 9999 SCT009 BKN015 TEMPO 1706/1711 BKN008 BECMG 1711/1713 4000 -DZ BR BKN005 PROB30 TEMPO 1713/1715 1500 BR BKN002",
   "period": "1706/1715",
   "utfardad": "170530Z",
-  "korning": "20261217T03Z"
+  "korning": "20261217T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 170650Z 22011KT 9999 BKN009 OVC025 06/04 Q1006",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 80,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN008",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "170600Z–170834Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -208,7 +252,51 @@
   "taf": "TAF ESDF 170830Z 1709/1718 21009KT 9999 SCT009 BKN015 TEMPO 1709/1712 BKN010 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
   "period": "1709/1718",
   "utfardad": "170830Z",
-  "korning": "20261217T06Z"
+  "korning": "20261217T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 170920Z 21011KT 9999 BKN008 06/04 Q1006",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 170920Z 21011KT 9999 BKN008 06/04 Q1006",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 50,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 88,
+    "gallde": "170900Z–170934Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -224,7 +312,63 @@
   "taf": "TAF AMD ESDF 170933Z 1709/1718 21010KT 9999 BKN008 TEMPO 1709/1712 BKN015 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
   "period": "1709/1718",
   "utfardad": "170933Z",
-  "korning": "20261217T06Z"
+  "korning": "20261217T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 170950Z 22009KT 9999 SCT008 BKN014 06/04 Q1006",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 171020Z 23008KT 9999 FEW009 BKN012 06/04 Q1006",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 0,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 2,
+    "missar": [
+     {
+      "metar": "METAR ESDF 170950Z 22009KT 9999 SCT008 BKN014 06/04 Q1006",
+      "miss": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 171020Z 23008KT 9999 FEW009 BKN012 06/04 Q1006",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 94,
+    "gallde": "170934Z–171024Z"
+   }
+  }
  },
  {
   "typ": "AMD",
