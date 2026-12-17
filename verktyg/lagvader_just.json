@@ -95,42 +95,47 @@
   }
  ],
  "2026-12-17T06Z": [],
- "2026-12-17T02Z": [
+ "2026-12-17T02Z": [],
+ "2026-12-17T04Z": [
   {
-   "fran": "2026-12-17T02Z",
+   "fran": "2026-12-17T04Z",
    "till": "2026-12-17T06Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     65.45,
-     19.8
+     65.4,
+     20.6
     ],
     [
-     65.95,
-     19.75
-    ],
-    [
-     66.45,
-     20.5
+     65.9,
+     20.4
     ],
     [
      66.45,
-     21.5
+     20.8
+    ],
+    [
+     66.45,
+     21.6
     ],
     [
      66.0,
      22.0
     ],
     [
-     65.5,
-     21.9
+     65.65,
+     22.3
     ],
     [
      65.4,
-     20.8
+     22.0
+    ],
+    [
+     65.3,
+     21.3
     ]
    ],
-   "motivering": "Vidsel–Lakaträsk–Boden–Älvsbyn: dimma/låga moln kvar i kall, svag vind 01–02Z – Vidsel 300 m, Lakaträsk 1020 m 260 ft, Boden 200 ft, Älvsbyn 490 ft, ESPA OVC004. Modellen bara 0–30 %. Arvidsjaur/ESNX och Tjåkaape nu klart – västra delen borttagen ur området."
+   "motivering": "Älvsbyn–Lakaträsk–Boden–Luleå: dimma/låga moln kvar i kall, svag vind 03Z – ESPA FG 250 m VV002, Persön 645 m, Lakaträsk 1480 m 330 ft, Boden 300 ft, Älvsbyn 590 ft. Modellen bara 10–45 %. Vidsel nu klart – området flyttat österut."
   }
  ]
 }
