@@ -619,5 +619,11 @@
   "t": "2026-12-17T19:35:09+00:00",
   "tid": "171935Z",
   "motivering": "Senaste METAR 1920Z: 28003KT 9999 MIFG FEW005 01/01 – markdimma och mättad luft, vägstationerna runt fältet har redan 700–1300 m, så dimbildningen följer den pågående BECMG 1720/1722 och inget kriterium är passerat. Temperaturen närmar sig noll och dimman kan bli underkyld, men det är ännu inte tydligt nog för en ändring."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T20:04:23+00:00",
+  "tid": "172004Z",
+  "motivering": "METAR 1950Z ger 33007KT 1500 BR BKN002 02/02 – sikten och taket har rasat precis inom den pågående gruppen BECMG 1720/1722 mot 0400 FG VV002, så det mekaniska utslaget är redan täckt. Kristianstad har samtidigt VV001 och Kalmar OVC003, ensemblen ger 60–70 % för sikt under 800 m från 22Z och vinden är fortsatt under 10 kt, så förslaget står sig."
  }
 ]
