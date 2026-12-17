@@ -8,9 +8,9 @@
  "uppdaterad": "2026-12-17T08:34Z",
  "prob_kalibrering": {
   "TEMPO": {
-   "antal": 9,
+   "antal": 10,
    "slog_in": 6,
-   "proc": 67
+   "proc": 60
   },
   "PROB40": {
    "antal": 2,

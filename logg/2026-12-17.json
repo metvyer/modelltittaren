@@ -91,7 +91,44 @@
   "taf": "TAF ESDF 170230Z 1703/1712 21009KT 9999 SCT010 BKN015 TEMPO 1703/1712 4000 BR BKN006",
   "period": "1703/1712",
   "utfardad": "170230Z",
-  "korning": "20261217T00Z"
+  "korning": "20261217T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 4000 BR BKN006",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 100,
+    "total_proc": 90,
+    "gallde": "170300Z–170535Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
