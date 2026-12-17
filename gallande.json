@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-17T20:34:36+00:00",
- "tid": "172034Z",
- "motivering": "Stratus från Småland drev in över Kallinge strax före 20Z med nordvästlig vind 7–8 kt: BKN002 och sikt som pendlat mellan 1500 och 5000 m, alltså lågt tak med fuktdis i stället för den strålningsdimma som det förra förslaget räknade med. Ensemblen (MEPS 18Z) har taket under 200 ft i 70–85 % av medlemmarna resten av kvällen och låter sikten sjunka stegvis: sannolikheten för sikt under 800 m är ca 30–40 % kl 21–22Z, 55–70 % kring midnatt och över 90 % från 04Z, med vind på bara 2–3 kt hela natten. Modellen har för svag vind just nu (2 kt mot 8 kt observerat) och det är vinden som håller sikten uppe, så jag behåller 3000 m i dis som grundläge med tillfälligt 1200 m och lägger övergången till dimma till 23–02Z när vinden väntas mojna. Uppströms stöder det: Växjö har dimma med VV003, Kalmar 1000 m och vägstationerna norr och öster om fältet 1200–3000 m vid 97–100 % fuktighet, medan kusten (Hanö, Utklippan, Karlskrona) ännu är klar. Modellens sikt på 110–160 m bedömer jag som överdriven och väljer 400 m och VV002 i linje med grannstationerna. Största osäkerheten är om vinden håller i sig så att det förblir stratus med sikt över 1500 m långt in på natten, respektive om dimman blir tätare än 350 m mot morgonen.",
- "taf": "TAF ESDF 172030Z 1721/1806 33006KT 3000 BR BKN002 TEMPO 1721/1723 1200 BR BECMG 1723/1802 0400 FG VV002",
+ "typ": "AMD",
+ "t": "2026-12-17T21:05:04+00:00",
+ "tid": "172105Z",
+ "motivering": "Sikten under stratusen har stigit stadigt, 1500 m kl 1950Z, 5000 m kl 2020Z och över 10 km kl 2050Z med OVC003 och nordvästlig vind 5 kt, så grundläget 3000 m i dis håller inte och 5000 m-gränsen är passerad. Kalmar, Växjö och Kristianstad har också god sikt under eller vid sidan av molnen, medan bara enstaka vägstationer nära fältet ligger kring 2500–4000 m. Ensemblen (MEPS 18Z) har för svag vind och alldeles för låg sikt just nu, så jag skjuter försämringen till efter midnatt när vinden väntas mojna: först dis med lägre stratus, och tät dimma bara som PROB40 i stället för som huvudspår. Största osäkerheten är om stratusen sänker sig till marken mot morgonen, vilket nästan alla medlemmar vill.",
+ "taf": "TAF AMD ESDF 172103Z 1721/1806 34005KT 9999 BKN002 TEMPO 1721/1801 3000 BR BECMG 1801/1804 1200 BR BKN001 PROB40 1802/1806 0400 FG VV001",
  "period": "1721/1806",
- "utfardad": "172030Z",
+ "utfardad": "172103Z",
  "korning": "20261217T18Z"
 }
