@@ -94,9 +94,21 @@ async function topoDetalj() {
   }
   if (TOPO.det.size > 40) for (const k of [...TOPO.det.keys()].slice(0, TOPO.det.size - 40)) TOPO.det.delete(k);
 }
+// Lantmäteriets höjd (m) i kartpunkten: 100 m-detalj om blocket är laddat och vyn inzoomad, annars 500 m-översikten; -32768 = saknas
+function topoLM(fx, fy) {
+  const o = TOPO.meta.ov, D = TOPO.meta.det; let v = -32768;
+  const bx = Math.floor((fx + 0.5) / D.blk), by = Math.floor((fy + 0.5) / D.blk), d = TOPO.det.get(bx + "_" + by);
+  if (d && d.H && vb.w <= 120) { const w = D.blk * D.sub, i = Math.floor((fx + 0.5 - bx * D.blk) * D.sub), j = Math.floor((by * D.blk + D.blk - 0.5 - fy) * D.sub); if (i >= 0 && j >= 0 && i < w && j < w) v = d.H[j * w + i]; }
+  if (v === -32768) { const i = Math.floor((fx - o.fx0 + 0.5) * o.sub), j = Math.floor((o.fy1 - 0.5 - fy) * o.sub); if (i >= 0 && j >= 0 && i < o.w && j < o.h) v = TOPO.ov[j * o.w + i]; }
+  return v;
+}
 // pekartext: "LM 1 234 m · modell 1 100 m (+134 m)" eller per ruta
 function topoHover(x, y) {
-  if (!TOPO.meta || !TOPO_LAGEN.some(q => q[0] === terrLage)) return "";
+  // 17/12 (Jakob): verklig höjd och modellhöjd alltid på koordinatraden - topografidatat (ca 3 MB) laddas vid första pekningen
+  if (!TOPO.meta) { if (typeof terrLadda === "function") topoLadda(); return ""; }
+  if (!TOPO_LAGEN.some(q => q[0] === terrLage)) { const v = topoLM(x, TERR.ny - 1 - y), m = terrH(x, TERR.ny - 1 - y); if (v === -32768 || !isFinite(m)) return "";
+    const hav = terrL(x, TERR.ny - 1 - y) < 50 && m < 5; if (v <= 0 && hav) return " · hav";
+    return " · verklig höjd " + Math.max(0, v) + " m · modellen " + (hav ? "hav" : m + " m"); }
   const fx = x, fy = TERR.ny - 1 - y, ix = Math.round(fx), iy = Math.round(fy), N = TERR.nx * TERR.ny, m = terrH(ix, iy);
   if (!TOPO_PUNKT.includes(terrLage)) { const c = i => TOPO.cell[i * N + iy * TERR.nx + ix]; if (ix < 0 || iy < 0 || ix >= TERR.nx || iy >= TERR.ny || c(0) === -32768) return "";
     return " · rutan (LM): medel " + c(0) + " m, " + c(2) + "–" + c(3) + " m, std " + c(1) + " m · modellen " + m + " m (" + (c(0) - m >= 0 ? "+" : "") + (c(0) - m) + " m)"; }
