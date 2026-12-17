@@ -607,5 +607,11 @@
   "t": "2026-12-17T18:34:30+00:00",
   "tid": "171834Z",
   "motivering": "METAR 1820Z: 29004KT 9999 FEW009 03/03 – klart och god sikt men nu mättat, och vägstationerna runt fältet ligger på 96–100 % med svag vind, i linje med förslagets TEMPO 3000 BR före 20Z och dimma med VV002 från 20–22Z. Inget kriterium är passerat och varken satellit (klar lucka över Blekinge, stratus kvar i Småland) eller grannstationerna tyder på att dimman kommer tidigare än förslaget säger."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T19:04:59+00:00",
+  "tid": "171904Z",
+  "motivering": "METAR 1850Z: 26003KT 9999 MIFG NSC 02/02 – klart, mättat och markdimma, helt enligt grundläget och på väg mot dimman i BECMG 1720/1722. Vägstationerna runt fältet (Backaryd 800 m, Bokön och Karlshamn ca 400 m) och ensemblen stöder tidpunkten, så förslaget står sig."
  }
 ]
