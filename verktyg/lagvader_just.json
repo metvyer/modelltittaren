@@ -202,52 +202,7 @@
  ],
  "2026-12-17T16Z": [],
  "2026-12-17T18Z": [],
- "2026-12-17T20Z": [
-  {
-   "fran": "2026-12-17T20Z",
-   "till": "2026-12-18T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.25,
-     18.9
-    ],
-    [
-     59.6,
-     18.8
-    ],
-    [
-     60.0,
-     18.9
-    ],
-    [
-     60.45,
-     19.3
-    ],
-    [
-     60.5,
-     20.3
-    ],
-    [
-     60.35,
-     21.0
-    ],
-    [
-     59.95,
-     20.9
-    ],
-    [
-     59.6,
-     20.2
-    ],
-    [
-     59.25,
-     19.7
-    ]
-   ],
-   "motivering": "Ålands hav–Stockholms ytterskärgård: havsdimma i västvind sedan minst 18Z – Söderarm och Svenska Högarna 268 m (VV 100 ft), Kumlinge 251 m, Jomala 202 m, EFMA 1700 m VV002. Under havsgränsen 300 m; modellen bara 25–35 %."
-  }
- ],
+ "2026-12-17T20Z": [],
  "2026-12-17T22Z": [],
  "2026-12-18T00Z": []
 }
