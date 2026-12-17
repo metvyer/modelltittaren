@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-17T21:05:04+00:00",
- "tid": "172105Z",
- "motivering": "Sikten under stratusen har stigit stadigt, 1500 m kl 1950Z, 5000 m kl 2020Z och över 10 km kl 2050Z med OVC003 och nordvästlig vind 5 kt, så grundläget 3000 m i dis håller inte och 5000 m-gränsen är passerad. Kalmar, Växjö och Kristianstad har också god sikt under eller vid sidan av molnen, medan bara enstaka vägstationer nära fältet ligger kring 2500–4000 m. Ensemblen (MEPS 18Z) har för svag vind och alldeles för låg sikt just nu, så jag skjuter försämringen till efter midnatt när vinden väntas mojna: först dis med lägre stratus, och tät dimma bara som PROB40 i stället för som huvudspår. Största osäkerheten är om stratusen sänker sig till marken mot morgonen, vilket nästan alla medlemmar vill.",
- "taf": "TAF AMD ESDF 172103Z 1721/1806 34005KT 9999 BKN002 TEMPO 1721/1801 3000 BR BECMG 1801/1804 1200 BR BKN001 PROB40 1802/1806 0400 FG VV001",
+ "t": "2026-12-17T21:35:20+00:00",
+ "tid": "172135Z",
+ "motivering": "Stratusen har lyft ett snäpp: både 2050Z och 2120Z ger OVC003 med sikt över 10 km och svag nordvästlig vind, och Bredåkra mäter molnbas 90 m, så grundläget BKN002 ligger ett 100 ft-steg för lågt. Jag lägger grundläget på BKN003 och låter TEMPO fram till midnatt täcka tillfälliga återfall till 200 ft med dis, som i Karlskrona där sikten är 2500 m under 60 m bas. Resten står kvar: ensemblen (MEPS 18Z) är fortfarande för tidig och för tät med dimman, men Kalmar har gått ner till 300 m där det klarnat upp, och luckorna i molntäcket över Småland ligger uppströms, så sänkning mot BKN001 och risk för tät dimma efter 01Z behålls.",
+ "taf": "TAF AMD ESDF 172134Z 1721/1806 32004KT 9999 BKN003 TEMPO 1721/1801 3000 BR BKN002 BECMG 1801/1804 1200 BR BKN001 PROB40 1802/1806 0400 FG VV001",
  "period": "1721/1806",
- "utfardad": "172103Z",
+ "utfardad": "172134Z",
  "korning": "20261217T18Z"
 }
