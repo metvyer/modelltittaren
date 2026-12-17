@@ -132,5 +132,11 @@
   "period": "1706/1715",
   "utfardad": "170530Z",
   "korning": "20261217T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T06:04:36+00:00",
+  "tid": "170604Z",
+  "motivering": "METAR 0550Z: 21011KT 9999 SCT008 BKN026 – taket ligger kvar över 1500 ft som i grundläget och stratusflaken kring 800 ft täcks av TEMPO BKN008. Regnet ligger enligt radarn kvar över södra Småland och Skåne och Kristianstad har fortsatt OVC029, så inget kriterium väntas passeras de närmaste 1–2 timmarna utöver det förslaget redan har med."
  }
 ]
