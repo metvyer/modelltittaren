@@ -689,7 +689,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <p>Modelltittaren är en testsida och den är under utveckling. Data kan saknas, vara försenade eller tolkas fel, och funktioner ändras utan förvarning.</p>
     <p><b>Använd inte sidan som underlag för operativa beslut eller prognoser.</b> Använd ordinarie verktyg och produkter.</p>
     <p><b>Det du tittar på kan andra se.</b> Med standardvalet går hämtningarna via en gemensam mellanserver, och andra användare kan se vilka områden och punkter som hämtats. En delad vy ser alla som har länken. Vill du lämna färre spår: välj <i>Osynligt</i> eller <i>Av</i> under ”Hämta MEPS via mellanservern” längst ner, och använd inte Dela. Helt spårlöst blir det inte – met.no, Cloudflare och övriga källor ser vad som hämtas – men det blir inte samlat och lätt att se för andra.</p>
-    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Vägväder och vägkameror Finland: Fintraffic / digitraffic.fi, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC 4.0 BY</a>. Satellit: innehåller modifierad EUMETSAT Meteosat-data <span class="satAr">2026</span> (CC BY 4.0). Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
+    <p class="dim">Data: MET Norway (thredds.met.no), CC BY 4.0. METAR/TAF: aviationweather.gov, IMGW. Observationer: SMHI (öppna data), CC BY 4.0. Brytpunkter och radiofyrar: LFV, AIP Sverige (daim.lfv.se), CC BY 4.0 – inte för navigering. Vägväder och vägkameror Finland: Fintraffic / digitraffic.fi, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC 4.0 BY</a>. Satellit: innehåller modifierad EUMETSAT Meteosat-data <span class="satAr">2026</span> (CC BY 4.0). Radar: SMHI, met.no. Blixt: FMI (CC BY 4.0). Lyft: ECMWF IFS öppna data (CC BY 4.0, bearbetat). AIFS/MET Nordic: Open-Meteo. Vägväder: Trafikverket (VViS), CC0. KONRAD3D: Deutscher Wetterdienst, CC BY 4.0. Brandrisk: SMHI (öppna data) och EFFIS/Copernicus. Webbkameror: Windy.com. Polära satellitbilder: NASA GIBS (ESDIS). Banelement: CelesTrak.</p>
     <button id="testskyltOk">Jag förstår</button>
   </div>
 </div>
@@ -4439,6 +4439,7 @@ function visaKTips(text, x, y, html) {   // html = true: texten ar HTML (bara eg
 // Namn och status for en markering visas bara vid hovring, och inte i fri-punkt-lage (Skift/knapp)
 function kartTips(e) {
   const mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
+  if (!mk && typeof fpTips === "function" && fpTips(e)) return;   /* 17/12: brytpunkter och radiofyrar (flyg.js) */
   if (!mk && typeof geoTips === "function" && geoTips(e)) return;   /* 1/12: geodata (geo.js) */
   if (!mk && typeof varnTips === "function" && varnTips(e)) return;   /* 22/11: SMHI-varningar (varn.js) */
   if (!mk && typeof omrTips === "function" && omrTips(e)) return;   /* 22/11: omraden (omr.js) */
@@ -4667,7 +4668,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
