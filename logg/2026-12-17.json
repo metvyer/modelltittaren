@@ -4,5 +4,11 @@
   "t": "2026-12-17T00:04:30+00:00",
   "tid": "170004Z",
   "motivering": "Senaste METAR 2350Z: 21008KT 6000 BKN006 OVC012, 6/5 – samma intervall som grundläget (BKN006, sikt minst 5000 m) och vinden oförändrad. Radarn är torr över Blekinge och uppströms är det bättre snarare än sämre (Kristianstad och Kalmar utan låga moln), vilket ryms i PROB40 TEMPO BKN010; inget kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T00:34:29+00:00",
+  "tid": "170034Z",
+  "motivering": "Senaste METAR 0020Z: 21008KT, 7000 m, FEW006 OVC014 – taket har lyft till 1400 ft, vilket ryms i PROB40 TEMPO 9999 BKN010, och vind och sikt ligger inom grundläget. En enda observation med rester kvar på 600 ft och BKN006 en halvtimme tidigare räcker inte för att göra det högre taket till grundläge; håller det i sig eller spricker upp som i Kristianstad får förslaget ändras vid nästa koll."
  }
 ]
