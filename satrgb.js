@@ -121,7 +121,8 @@ async function srLasScen() {
       if (!SR.idx.kanaler.includes(b)) throw new Error(SR_KN[b] + " finns inte i scenen");
       const r = await fetch(SR_MS + tid + "/" + b + ".bin.gz"); if (!r.ok) throw new Error(b + " " + r.status);
       SR.data.set(tid + ":" + b, new Uint16Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())); }
-    st.textContent = "Scen " + $("srTid").selectedOptions[0].textContent + " · " + SR.idx.kalla + " " + SR.tid.slice(0, 4) + ".";
+    const fo = [...beh].some(k => k.endsWith("_f")) && srForra(), tt = x => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8), +x.slice(9, 11), +x.slice(11, 13));
+    st.textContent = "Scen " + $("srTid").selectedOptions[0].textContent + (fo ? " jämförd med " + fo.slice(9, 11) + ":" + fo.slice(11, 13) + "Z (" + Math.round((tt(SR.tid) - tt(fo)) / 36e5 * 10) / 10 + " h före)" : "") + " · " + SR.idx.kalla + " " + SR.tid.slice(0, 4) + ".";   // 17/12: dimdynamikens tidssteg
   } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; SR.laddar = false; return false; }
   SR.laddar = false; return true;
 }
