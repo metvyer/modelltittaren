@@ -2248,7 +2248,7 @@ async function hamtaForhamtat(forra) {
   const fil = fr ? null : idx.punkter[M.iy + ":" + M.ix], gitt = !!fr || (!fil && gitterHar(idx, M.iy, M.ix)); if (!fil && !gitt) return false;
   try {
     status(gitt ? "Hämtar förberäknad gitterpunkt (R2) …" : "Hämtar förberäknad data (GitHub) …");
-    const r = await fetch(gitt ? GITTER_URL + (fr ? fr.dtg : idx.dtg) + "/" + M.iy + "_" + M.ix + ".json" : "forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) return false;
+    const r = await fetch(gitt ? GITTER_URL + (fr ? fr.dtg : idx.dtg) + "/" + M.iy + "_" + M.ix + ".json" : "forhamtat/th/" + idx.dtg + "/" + fil, { cache: "no-store" }); if (!r.ok) { FORH = null; return false; }   // 17/12 (felrapport 35): filen borta = ny körning förhämtad - läs om indexet
     const d = await r.json(), m = M, k = nyckel(); if (!d.static || !d.bitar) return false;
     if (d.bitar.some(x => String(x[2]).startsWith("T"))) lagra(k + "tq", "1");
     // NYTT 19/11 em: punkten finns redan (moln hamtade forut) -> lagg bara till T + q, rör inte resten
@@ -3714,6 +3714,10 @@ async function hamtaAllt() {
       // skrevs. Nu frågas met.no bara om indexet inte går att läsa, är över 9 h gammalt eller körningen är märkt "svarar
       // inte". Vill man ha en nyare körning än den förhämtade väljer man den i listan Körning (den kollar met.no).
       let k = null;
+      /* 17/12 (felrapport 35, Jakob "Ja"): indexet kunde vara upp till 10 min gammalt - då valdes förra körningen (06Z) fast
+         09Z redan var förhämtad, förra körningens punktfiler var borttagna och allt hämtades från met.no. Läs om indexet
+         när det är äldre än en minut (liten fil). */
+      if (FORH && Date.now() - FORH.t > 60e3) FORH = null;
       { const i0 = await forhamtatIndex();
         if (i0 && i0.dtg && i0.nt && !arTrasig(i0.dtg) && Date.now() - dtgDatum(i0.dtg).getTime() < 9 * 3600e3) { k = { dtg: i0.dtg, nt: i0.nt, ny: thNyKorning === i0.dtg }; thSenastSatt(i0.dtg); } }
       if (!k) k = await sokKorning();
