@@ -4439,6 +4439,7 @@ function visaKTips(text, x, y, html) {   // html = true: texten ar HTML (bara eg
 // Namn och status for en markering visas bara vid hovring, och inte i fri-punkt-lage (Skift/knapp)
 function kartTips(e) {
   const mk = e.target && e.target.closest ? e.target.closest(".mk") : null;
+  if (typeof nalTips === "function" && nalTips(e)) return;   /* 17/12: nålar (nalar.js) */
   if (!mk && typeof fpTips === "function" && fpTips(e)) return;   /* 17/12: brytpunkter och radiofyrar (flyg.js) */
   if (!mk && typeof geoTips === "function" && geoTips(e)) return;   /* 1/12: geodata (geo.js) */
   if (!mk && typeof varnTips === "function" && varnTips(e)) return;   /* 22/11: SMHI-varningar (varn.js) */
@@ -4465,6 +4466,7 @@ function kartTips(e) {
   visaKTips(mk.dataset.tips, e.clientX + 14, e.clientY + 14);
 }
 function kartKlick(e, mal) {
+  if (typeof nalKlick === "function" && nalKlick(e, mal)) return;   /* 17/12: nål från sökningen (nalar.js) - meny */
   if (typeof matKlick === "function" && matKlick(e)) return;   /* 22/11: matning (mat.js) */
   if (lage === "p" && typeof ltKlick === "function" && ltKlick(e, mal)) return;   /* 9/12: lågtryckspricka i klustervyn = den medlemmens isobarer */
   if (lage === "p" && typeof brisRosKlick === "function" && brisRosKlick(e, mal)) return;   /* 14/12: vindros i kartan (Bris/AIFS/IFS) */
@@ -4668,7 +4670,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
