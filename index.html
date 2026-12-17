@@ -4364,6 +4364,7 @@ function startaKarta() {
   svg.addEventListener("wheel", e => { e.preventDefault(); const p = kartPunkt(e); zooma(e.deltaY > 0 ? 1.25 : 0.8, p.x, p.y); }, { passive: false });
   svg.addEventListener("pointerdown", e => {
     if (e.button > 0) return;
+    if (e.pointerType === "touch" && typeof topoHover === "function") { const p = kartPunkt(e), tp = topoHover(p.x, p.y); if (tp) { const ll = franRuta(p.x, KY - 1 - p.y); $("kartPos").textContent = ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E" + tp; } }   // 17/12: mobil - verklig höjd på koordinatraden vid tryck
     svg.setPointerCapture(e.pointerId); pek.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pek.size === 1) drag = { sx: e.clientX, sy: e.clientY, vb: { ...vb }, flyttat: false, mal: e.target };
     else if (pek.size === 2 && drag) { const [a, b] = [...pek.values()]; drag.nyp = { d: Math.hypot(a.x - b.x, a.y - b.y), w: vb.w }; drag.flyttat = true; }
@@ -4441,6 +4442,7 @@ function kartTips(e) {
   if (!mk && e.pointerType !== "touch" && typeof blixtTips === "function" && blixtTips(e)) return;   /* 13/12: blixtar (blixt.js) */
   if (e.pointerType !== "touch" && !friPunkt && typeof oblTips === "function" && oblTips(e)) return;   /* även över en flygplatsmarkering */   /* 4/12: observationslagret (obslager.js) */   /* 24/11: KONRAD3D (konrad.js) */   /* 23/11: vagvader VViS (vvis.js) */
   if ($("kTips").style.maxWidth === "420px" || $("kTips").dataset.bred) { $("kTips").style.maxWidth = ""; delete $("kTips").dataset.bred; }
+  if (!mk && e.pointerType !== "touch" && !friPunkt && typeof topoTips === "function" && topoTips(e)) return;   /* 17/12: tänt verklig-höjd-lager går före fältets värden (topo.js) */
   if (!mk && lage === "fjall" && e.pointerType !== "touch" && typeof fjTips === "function" && fjTips(e)) return;   /* 2/12: Fjällvind */
   if (!mk && lage === "ljus" && e.pointerType !== "touch" && typeof ljTips === "function" && ljTips(e)) return;   /* 1/12: Ljus */
   if (!mk && lage === "lyft" && e.pointerType !== "touch" && typeof lyTips === "function" && lyTips(e)) return;   /* 13/12: Lyft (lyft.js) */
@@ -4659,7 +4661,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1125"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1135"></script><script src="obsv.js?v=20261205-2310"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261216-0710"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

@@ -146,6 +146,12 @@ const TOPO_INFO = {
   prognos: "<p><b>För prognosen.</b> Röd ruta = modellens mark för låg: 2 m-temperaturen gäller en lägre höjd (för varm) och vinden blir för svag mot en verklig kam. Blå dalruta = modellens mark för hög: kalluftssjöar missas. Det som saknas i terrängen ersätts delvis med parametriserad friktion och bromsning, beräknad ur just variationen inom rutan.</p>",
   modell: "<p><b>För prognosen.</b> Modellens 2 m-temperatur och 10 m-vind gäller den här höjden – inte den verkliga. Ligger en plats mycket högre eller lägre än modellrutan behöver värdena justeras (pekartexten och punktprognosen visar skillnaden).</p>"
 };
+// 17/12 (Jakob): rutan vid pekaren när lagret är tänt - går före fältets värden i Favoriter/MBR0 (koordinatraden visar samma)
+function topoTips(e) {
+  if (!TOPO.meta || !TOPO_LAGEN.some(q => q[0] === terrLage)) return false;
+  const p = kartPunkt(e), t = topoHover(p.x, p.y); if (!t) return false;
+  visaKTips(t.replace(/^ · /, "").split(" · ").join("<br>"), e.clientX + 14, e.clientY + 14, true); return true;   // egen text (siffror), inget observerat
+}
 // knappen "Utjämnad" bredvid valet (bara i läget per punkt) + källrad
 function topoKnapp() {
   const sel = $("terrLage"); if (!sel) return; let b = $("topoUtj");
