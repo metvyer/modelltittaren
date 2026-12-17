@@ -378,7 +378,37 @@
   "taf": "TAF AMD ESDF 171024Z 1710/1718 22009KT 9999 BKN010 TEMPO 1710/1712 BKN008 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
   "period": "1710/1718",
   "utfardad": "171024Z",
-  "korning": "20261217T06Z"
+  "korning": "20261217T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "171024Z–171134Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
