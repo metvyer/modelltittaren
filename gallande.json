@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-17T15:05:11+00:00",
- "tid": "171505Z",
- "motivering": "Taket vid Kallinge har vänt uppåt i stället för att sjunka: senaste METAR har BKN010, alltså på 1000-fotsgränsen, medan förslaget låg på BKN008 med sänkning till BKN004 under 16–18Z. Uppströms i den svaga väst–nordvästvinden spricker stratusen upp – Kristianstad har gått från BKN009 till SCT012 BKN023, Kalmar har FEW017 SCT030 och Jönköping bara FEW009 – och satellitbilden visar luckor över Skåne och Blekinge bakom regnområdet som dragit ut över Östersjön. Ensemblen (MEPS 12Z) har samma förlopp, med låga moln som löses upp 18–20Z och därefter dimma med 55–75 % sannolikhet för sikt under 800 m från 20Z, men uppsprickningen kommer tidigare än i modellen. Därför tas sänkningen till 400 ft bort, taket lyfts över 1500 ft under 16–18Z, och dimrisken ligger kvar som dis från 19–21Z med tidvis tät dimma resten av kvällen. Största osäkerheten är om ett högre molnskikt bromsar avkylningen så att det stannar vid dis.",
- "taf": "TAF AMD ESDF 171503Z 1715/1724 25004KT 9999 BKN010 BECMG 1716/1718 SCT010 BKN025 BECMG 1719/1721 3000 BR TEMPO 1719/1724 0400 FG VV002",
- "period": "1715/1724",
- "utfardad": "171503Z",
- "korning": "20261217T12Z"
+ "typ": "TAF",
+ "t": "2026-12-17T17:34:55+00:00",
+ "tid": "171734Z",
+ "motivering": "Molntäcket över Kallinge har spruckit upp snabbare än väntat – senaste METAR har bara FEW020 och satellitbilden visar en klar lucka över Blekinge och östra Skåne, med regnet långt ute över Östersjön. Ensemblen (MEPS 15Z) ger svag vind hela natten och snabbt ökande dimrisk: sannolikheten för sikt under 800 m går från ca 25 % kl 19Z till 50 % kl 21Z och 70–90 % efter midnatt, med vertikalsikt under 200 ft i de flesta medlemmar. Modellen är drygt en grad för kall just nu (5/3 observerat mot knappt 4 i medianen), så jag lägger dimman någon timme senare än den gör. Att det går fort när det väl klarnar syns uppströms: Växjö gick från FEW006 och god sikt till 700 m i dimma med OVC002 på en timme, Ängelholm har 600 m och BKN002, och vägstationerna norr om fältet (Backaryd, Eringsboda) är redan nära mättnad. Modellens sikt på 100–150 m bedömer jag som överdriven och väljer 400 m och VV002 i linje med grannstationerna. Största osäkerheten är tidpunkten – två graders spridning och 3–4 knops vind kan hålla emot till framåt 22–23Z – och om stratus från Småland i stället driver in som lågt tak med bättre sikt.",
+ "taf": "TAF ESDF 171730Z 1718/1803 27003KT 9999 FEW020 TEMPO 1718/1720 3000 BR BECMG 1720/1722 0400 FG VV002",
+ "period": "1718/1803",
+ "utfardad": "171730Z",
+ "korning": "20261217T15Z"
 }

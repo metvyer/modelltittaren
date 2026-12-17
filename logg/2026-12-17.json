@@ -505,5 +505,15 @@
   "t": "2026-12-17T17:04:36+00:00",
   "tid": "171704Z",
   "motivering": "METAR 1650Z: 25003KT 9999 BKN019 05/04 – taket har lyft från 1000 till 1900 ft under den pågående BECMG 1716/1718 mot BKN025, helt enligt förslaget, och inget nederbördseko finns i närheten. Dimma och låg stratus har börjat bildas i inlandet (Växjö 1200 m BKN002, Eringsboda 4 km sikt), men vid Kallinge är det ännu 1 grad spridning och förslaget har redan dis från 19–21Z med tidvis tät dimma, så inget kriterium väntas passeras utanför det som står."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-17T17:34:55+00:00",
+  "tid": "171734Z",
+  "motivering": "Molntäcket över Kallinge har spruckit upp snabbare än väntat – senaste METAR har bara FEW020 och satellitbilden visar en klar lucka över Blekinge och östra Skåne, med regnet långt ute över Östersjön. Ensemblen (MEPS 15Z) ger svag vind hela natten och snabbt ökande dimrisk: sannolikheten för sikt under 800 m går från ca 25 % kl 19Z till 50 % kl 21Z och 70–90 % efter midnatt, med vertikalsikt under 200 ft i de flesta medlemmar. Modellen är drygt en grad för kall just nu (5/3 observerat mot knappt 4 i medianen), så jag lägger dimman någon timme senare än den gör. Att det går fort när det väl klarnar syns uppströms: Växjö gick från FEW006 och god sikt till 700 m i dimma med OVC002 på en timme, Ängelholm har 600 m och BKN002, och vägstationerna norr om fältet (Backaryd, Eringsboda) är redan nära mättnad. Modellens sikt på 100–150 m bedömer jag som överdriven och väljer 400 m och VV002 i linje med grannstationerna. Största osäkerheten är tidpunkten – två graders spridning och 3–4 knops vind kan hålla emot till framåt 22–23Z – och om stratus från Småland i stället driver in som lågt tak med bättre sikt.",
+  "taf": "TAF ESDF 171730Z 1718/1803 27003KT 9999 FEW020 TEMPO 1718/1720 3000 BR BECMG 1720/1722 0400 FG VV002",
+  "period": "1718/1803",
+  "utfardad": "171730Z",
+  "korning": "20261217T15Z"
  }
 ]
