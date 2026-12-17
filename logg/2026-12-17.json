@@ -235,5 +235,11 @@
   "period": "1710/1718",
   "utfardad": "171024Z",
   "korning": "20261217T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T10:34:21+00:00",
+  "tid": "171034Z",
+  "motivering": "Ingen ny METAR sedan ändringen 1024Z; senaste (1020Z) 23008KT 9999 FEW009 BKN012 ligger inom grundläget BKN010 och det mekaniska AMD-testet ger inget utslag. Uppströms är läget oförändrat (Kristianstad OVC004 med duggregn, Ängelholm OVC012, Sturup BKN017) och radarn visar ingen nederbörd nära Blekinge, så sänkningen 12–14Z står kvar som den är."
  }
 ]
