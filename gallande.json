@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-17T02:35:09+00:00",
- "tid": "170235Z",
- "motivering": "Ensemblen (MEPS 00Z) ligger kvar med molnbas 300–550 ft och sikt kring 4 km hela förmiddagen, med 40–45 % sannolikhet för bas under 500 ft, men den har legat för lågt hela natten och gör det fortfarande: Kallinge har kl 0220Z 9999 och SCT010 OVC054, efter BKN016 kl 0150Z. Uppströms i sydvästvinden saknas lågt tak – Kristianstad har lägst BKN059, Ronneby OVC054, Karlskrona och Hanö sikt över 20 km – och vägstationerna runt fältet har 6–15 km. Grundläget läggs därför på BKN015 med SCT010, vilket täcker både taket kring 1500 ft och det högre skiktet på 5000 ft. Den låga stratusen ligger dock nära i norr och väster (Växjö 5000 BR BKN005, Ängelholm OVC004–010) och Kallinge hade själv OVC008 kl 0120Z, så återfall behålls som TEMPO 4000 BR BKN006 hela perioden. Vinden väntas avta från 9 till omkring 6 KT ur sydväst utan att nå något kriterium, och nederbörden över Västkusten och Danmark bedöms inte nå Blekinge före 12Z (ensemblen högst 17 %). Största osäkerheten är hur ofta och hur länge stratusen under 1000 ft drar in igen – om modellen får rätt blir det lågt tak som huvudväder.",
- "taf": "TAF ESDF 170230Z 1703/1712 21009KT 9999 SCT010 BKN015 TEMPO 1703/1712 4000 BR BKN006",
- "period": "1703/1712",
- "utfardad": "170230Z",
- "korning": "20261217T00Z"
+ "t": "2026-12-17T05:35:22+00:00",
+ "tid": "170535Z",
+ "motivering": "Ensemblen (MEPS 03Z) har fortfarande molnbas 300–550 ft och 75–85 % sannolikhet för tak under 1000 ft redan nu, men den ligger liksom hela natten för lågt: Kallinge har kl 0520Z 9999 och SCT009 BKN025, Kristianstad OVC028 och Ronneby BKN038, och vägstationerna runt fältet har 15–20 km. Grundläget hålls därför på BKN015 med SCT009, och eftersom stratusflaken kring 900 ft funnits med i varje METAR och taket sjunkit under morgonen (5000 till 2500 ft) tas TEMPO BKN008 med under förmiddagen, utan siktförsämring. Fronten med regn och duggregn ligger enligt radarn från Skälderviken över södra Småland, och bakom/i den är det genomgående lågt: Växjö OVC004 med duggregn och 3–5 km, Malmö OVC003, Ängelholm BKN008. När vinden under eftermiddagen vrider mot väst och avtar (ensemblen 4–5 KT vid 13–15Z) väntas den luften nå Kallinge, därav BECMG 1711/1713 till 4000 -DZ BR BKN005, där modellen och observationerna uppströms pekar åt samma håll. Mot slutet ökar ensemblen risken för riktigt lågt (bas under 200 ft 17–29 %, sikt under 1500 m 21–31 % kl 14–15Z), vilket ges som PROB30 TEMPO 1500 BR BKN002. Vinden håller sig under 10 KT utan att nå något kriterium. Största osäkerheten är tidpunkten för sänkningen – modellens låga moln har hittills inte infunnit sig i sydvästvinden från Hanöbukten, så den kan komma senare än 11–13Z, eller tidigare om regnområdet glider söderut fortare.",
+ "taf": "TAF ESDF 170530Z 1706/1715 21009KT 9999 SCT009 BKN015 TEMPO 1706/1711 BKN008 BECMG 1711/1713 4000 -DZ BR BKN005 PROB30 TEMPO 1713/1715 1500 BR BKN002",
+ "period": "1706/1715",
+ "utfardad": "170530Z",
+ "korning": "20261217T03Z"
 }
