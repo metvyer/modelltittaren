@@ -1,5 +1,4 @@
 {
- "2026-12-17T02Z": [],
  "2026-12-17T04Z": [
   {
    "fran": "2026-12-17T04Z",
@@ -43,9 +42,11 @@
   }
  ],
  "2026-12-17T06Z": [],
- "2026-12-17T12Z": [
+ "2026-12-17T08Z": [],
+ "2026-12-17T10Z": [],
+ "2026-12-17T14Z": [
   {
-   "fran": "2026-12-17T12Z",
+   "fran": "2026-12-17T14Z",
    "till": "2026-12-17T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -82,10 +83,10 @@
      21.7
     ]
    ],
-   "motivering": "Luleå–Boden–Lakaträsk: låga moln kvar i kall, svag vind – ESPA BKN003 11Z, Rödkallen 343 m 230 ft, Boden 590 ft; i mörker (gräns 1200 ft) lågväder resten av perioden. Modellen bara delvis här."
+   "motivering": "Luleå–Boden–Lakaträsk–Överkalix: låga moln kvar i kall, svag vind 13Z – Lakaträsk och Överkalix 200 ft, Rödkallen 230 ft, ESPA SCT003. I mörker (gräns 1200 ft) lågväder; modellen bara delvis här."
   },
   {
-   "fran": "2026-12-17T12Z",
+   "fran": "2026-12-17T14Z",
    "till": "2026-12-17T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -126,10 +127,10 @@
      12.75
     ]
    ],
-   "motivering": "Dalarna (Sälen–Malung–Siljan–Dalälven): dimma/låga moln i kall, svag vind 11Z – ESSD FZFG 150 m VV003, ESKS 2300 m OVC008/700 ft, Malung 660 ft, Edsbyn 390 ft. Modellen 10–35 % i västra delen; i mörker (5000 m/1200 ft) ligger det kvar."
+   "motivering": "Dalarna (Malung–Siljan–Dalälven): låga moln/snö 13–14Z – ESKS 2900 m -SN OVC003, ESSD OVC005, Mora 430 ft, Malung 560 ft, Älvdalen 920 ft. Under mörkergränsen 1200 ft; modellen bara 20–40 %."
   },
   {
-   "fran": "2026-12-17T12Z",
+   "fran": "2026-12-17T14Z",
    "till": "2026-12-17T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -166,50 +167,80 @@
      14.6
     ]
    ],
-   "motivering": "Östergötland–Södermanland: utbrett stratus 400–700 ft i svag västvind 11–12Z – ESKN BKN005, ESSP BKN007, ESOE BKN006, Norrköping 720 ft, Kolmården och Kettstaka 230 ft, Floda 460 ft, Berga/Harstena 490 ft, Landsort 590 ft. Under mörkergränsen 1200 ft från ca 14–15Z; modellen bara 20–35 % trots att tidslinjerna stiger 15–18Z."
+   "motivering": "Östergötland–Södermanland: stratus 500–600 ft 14Z – ESKN BKN005, Floda 560 ft, Norrköping 490 ft, Kettstaka 590 ft, Malexander 490 ft. Under mörkergränsen 1200 ft."
   },
   {
-   "fran": "2026-12-17T12Z",
+   "fran": "2026-12-17T14Z",
    "till": "2026-12-17T18Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     57.6,
-     13.3
+     59.35,
+     16.2
     ],
     [
-     57.55,
-     14.6
+     59.75,
+     16.3
     ],
     [
-     57.45,
-     15.8
+     60.05,
+     17.3
     ],
     [
-     56.95,
-     15.95
+     60.0,
+     18.4
     ],
     [
-     56.55,
-     15.3
+     59.75,
+     18.95
     ],
     [
-     56.45,
-     14.2
+     59.35,
+     18.7
     ],
     [
-     56.75,
-     13.3
+     59.2,
+     17.8
     ],
     [
-     57.2,
-     13.0
+     59.25,
+     16.9
     ]
    ],
-   "motivering": "Inre Småland: satellit (rgb_fog) visar sammanhängande låga vattenmoln från Halland in över Småland; Tomtabacken 330 ft, Kosta 2900 m 295 ft, ESMX BKN006, Ullared 460 ft, Hästveda 690 ft. Under mörkergränsen 1200 ft; modellen 25–45 % fast tidslinjerna når 70–100 % från 16Z."
+   "motivering": "Mälardalen–Stockholm: stratus 260–590 ft 14Z – Arlanda 295 ft, ESSA SCT005 BECMG BKN004, Svanberga 260 ft, Eskilstuna 390 ft, Bromma 590 ft. Modellen 40 % nu men tidslinjerna 75–90 % från 16Z; under mörkergränsen 1200 ft."
+  },
+  {
+   "fran": "2026-12-17T14Z",
+   "till": "2026-12-17T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.35,
+     18.1
+    ],
+    [
+     57.7,
+     18.05
+    ],
+    [
+     58.0,
+     18.75
+    ],
+    [
+     57.95,
+     19.35
+    ],
+    [
+     57.6,
+     19.0
+    ],
+    [
+     57.3,
+     18.7
+    ]
+   ],
+   "motivering": "Norra och mellersta Gotland: låga moln i västvind 14Z – ESSV 7000 m BKN003, Visby 690 ft, Fårösund 590 ft, Gotska Sandön 390 ft. Modellen bara 0–35 % (Hoburg i söder 4400 ft, utanför)."
   }
  ],
- "2026-12-17T08Z": [],
- "2026-12-17T10Z": [],
  "2026-12-17T18Z": []
 }
