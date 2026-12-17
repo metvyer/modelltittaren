@@ -413,5 +413,11 @@
   "t": "2026-12-17T12:34:23+00:00",
   "tid": "171234Z",
   "motivering": "Kallinge 1220Z: 21005KT, sikt över 10 km och BKN012, alltså inom grundläget BKN010 och med TEMPO BKN008 som marginal nedåt; Kalmar har OVC012 och Kristianstad lätt regn med tak över 1500 ft. Lätta skurar drar förbi över Blekinge utan att sänka sikten, och den låga stratusen (Växjö BKN004) ligger kvar i nordväst och väntas först med vindvridningen 15–17Z, vilket förslaget redan har med."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T13:04:38+00:00",
+  "tid": "171304Z",
+  "motivering": "Kallinge 1250Z: 22005KT, 9999, lätt regn och duggregn, BKN011, 6/4 – inom grundlägets intervall (BKN010, sikt över 5000 m), och en sänkning under 1000 ft täcks av TEMPO BKN008 fram till 15Z. Lätt nederbörd är inget kriterium, sikten i omgivningen ligger på 7–12 km och Kristianstad har BKN009, så sänkningen mot BKN003 och dis 15–17Z står sig utan ändring."
  }
 ]
