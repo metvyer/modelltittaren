@@ -1,0 +1,24 @@
+# 17/12: engångsuppladdning av Lantmäteriets höjd (grid 50+ HDB, CC0) och topografikartan till R2 dem/. Grenen tas bort efteråt.
+name: DEM till R2
+on:
+  push:
+    branches: [dem-upp]
+jobs:
+  upp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ladda upp
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_HEMLIG }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+        run: |
+          E="https://64ff6e697fe9bcc9d141dd2798b79eee.r2.cloudflarestorage.com"; B="s3://modelltittaren-data"
+          aws s3 cp --recursive lm "$B/dem/lm" --endpoint-url "$E" --only-show-errors --content-type application/octet-stream
+          aws s3 cp --recursive topo "$B/dem/topo" --endpoint-url "$E" --only-show-errors --exclude meta.json --content-type application/octet-stream
+          aws s3 cp topo/meta.json "$B/dem/topo/meta.json" --endpoint-url "$E" --only-show-errors --content-type application/json
+          aws s3 ls "$B/dem/lm/" --endpoint-url "$E" | wc -l; aws s3 ls "$B/dem/topo/" --endpoint-url "$E" | wc -l
