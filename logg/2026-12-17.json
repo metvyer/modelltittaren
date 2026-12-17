@@ -487,5 +487,11 @@
   "t": "2026-12-17T15:34:29+00:00",
   "tid": "171534Z",
   "motivering": "Senaste METAR (1520Z) har 28004KT, sikt 8000 m och BKN011 med FEW005, vilket ligger inom förslagets BKN010 och över 5000 m i sikt. Att sikten börjat sjunka och att Kristianstad åter har BKN010 gör uppsprickningen 16–18Z osäker, men den ryms fortfarande i den pågående BECMG-gruppen och dis/dimma finns med från 19Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T16:04:57+00:00",
+  "tid": "171604Z",
+  "motivering": "Senaste METAR 1550Z har 32006KT, sikt över 10 km och BKN012, alltså kvar i samma intervall (1000–1500 ft) som förslagets BKN010, och lyftningen till BKN025 under 16–18Z pågår enligt plan – Kalmar har BKN029 och Växjö bara FEW027, medan Kristianstad tillfälligt gått tillbaka till OVC015. Dis och dimma väntas först från 19–21Z, vilket förslaget redan har med, så inget kriterium ser ut att passeras oförutsett de närmaste timmarna."
  }
 ]
