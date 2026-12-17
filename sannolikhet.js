@@ -1979,7 +1979,7 @@ async function visaMeteogram() {
   if (v === "by") try { M1.u = await meteoHamta(dtg, "u10", r.iy, r.ix); M1.w = await meteoHamta(dtg, "v10", r.iy, r.ix); if (P.meteo === M1) ritaMeteogram(); } catch (e) {}
   // 22/11: METAR-status bredvid knappen (varfor METAR inte syns), som for de andra kallorna
   const mInfo = t => { const e = $("pMeteoMetarInfo"); if (e && P.meteo === M1) e.textContent = t ? "METAR: " + t : ""; };
-  if (!["by", "sikt", "bas", "t2"].includes(v)) mInfo("finns inte för " + PPARAM[v].namn.toLowerCase().split(",")[0]);
+  if (!["by", "sikt", "bas", "t2", "td"].includes(v)) mInfo("finns inte för " + PPARAM[v].namn.toLowerCase().split(",")[0]);
   else if (typeof narmasteICAO === "function") try {
     const icao = narmasteICAO(lat, lon), tim = Math.min(72, Math.ceil((Date.now() - dtgDatum(dtg).getTime()) / 3600e3) + 1);
     if (!icao) mInfo("ingen flygplats med METAR inom " + METAR_AVST + " km från punkten");
@@ -2146,6 +2146,7 @@ function ritaMeteogram() {
     else if (M0.v === "sikt") w = isFinite(o.sikt) ? Math.min(o.sikt >= 9999 ? 10000 : o.sikt, 10000) : NaN;
     else if (M0.v === "bas") { const l = o.lager.filter(x => x.kat >= 2).map(x => x.ft); if (o.vv !== null) l.push(o.vv); w = l.length ? Math.min(...l) : o.inga || o.lager.length ? (tak || 5000) : NaN; if (!l.length && isFinite(w)) txt = " (inga moln SCT+)"; }
     else if (M0.v === "t2") w = o.tc;
+    else if (M0.v === "td") w = o.td;   // 17/12: METAR-daggpunkt
     if (!isFinite(w)) continue; obsAntal++;
     const cx_ = VM + (h + 0.5) * KOL, pt = el("circle", { cx: cx_, cy: y(w), r: 3.2, fill: ihalig ? "none" : "#111", stroke: "#111", "stroke-width": 1.4 });
     const ti = el("title"); ti.textContent = "METAR " + M0.icao + " " + p2(new Date(o.t).getUTCHours()) + ":" + p2(new Date(o.t).getUTCMinutes()) + "Z: " + (pa.enhet === "m" || pa.enhet === "ft" ? Math.round(w) : w) + " " + pa.enhet + txt + "\n" + o.raw;
