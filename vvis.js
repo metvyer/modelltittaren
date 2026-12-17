@@ -16,6 +16,40 @@
 //    daggpunkt eller yttemp − daggpunkt) om kartans tid ligger inom 1 h fran matningen. Inga extra hamtningar.
 // Data ar CC0 (Trafikverket). Namn fran Trafikverket visas alltid escapade.
 const VVIS_URL = "https://modelltittaren.metvyer.workers.dev/vvis";
+// 17/12 (Jakob "Kör"): FINLAND - Fintraffics vägväderstationer via Digitraffic (öppet, CC 4.0 BY, CORS tillåtet -> hämtas direkt
+// från webbläsaren, ca 400 kB gz för alla ~530 stationer). Samma fält som VViS; id "FI<nr>", land "FI".
+// Byvind = max 10 min (VViS 30 min). Historik bara 24 h hos Digitraffic.
+const DT_URL = "https://tie.digitraffic.fi/api/weather/v1/", DT_H = { headers: { "Digitraffic-User": "Modelltittaren/metvyer" } };
+const DT_KALLA = 'Fintraffic / digitraffic.fi, licens <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC 4.0 BY</a>';
+const DT_NB = { 7: "no", 8: "yes", 9: "rain", 10: "rain", 11: "snow", 12: "sleet", 13: "sleet", 14: "yes", 15: "snow", 16: "snow", 17: "snow", 18: "freezing_rain" };
+async function vvFinland() {
+  if (!VV.fiSt) { const r = await fetch(DT_URL + "stations", DT_H); const j = r.ok ? await r.json() : null; if (!j || !j.features) return [];
+    VV.fiSt = new Map(j.features.map(f => [f.id, { n: String(f.properties && f.properties.name || f.id).replace(/_/g, " "), lon: f.geometry && f.geometry.coordinates[0], lat: f.geometry && f.geometry.coordinates[1] }])); }
+  const r = await fetch(DT_URL + "stations/data", DT_H); const j = r.ok ? await r.json() : null; if (!j || !Array.isArray(j.stations)) return [];
+  const ut = [];
+  for (const st of j.stations) {
+    const m = VV.fiSt.get(st.id); if (!m || !isFinite(m.lat)) continue;
+    const v = {}; let t = "";
+    for (const x of st.sensorValues || []) { if (typeof x.value === "number" && isFinite(x.value)) v[x.name] = x.value; if (x.measuredTime > t) t = x.measuredTime; }
+    const ty = v.TIE_1 ?? v.TIE_2 ?? v.TIE_3 ?? v["TIEN_LÄMPÖTILA_DST-ANT"] ?? null, keli = v.KELI_1 ?? v.KELI_2 ?? v.OPTISEN_ANTURIN_KELI1 ?? null;
+    const ol = v.SATEEN_OLOMUOTO_PWDXX, sd = v.SADE;
+    const nb = ol != null ? (DT_NB[ol] || "") : sd != null ? (sd === 0 ? "no" : sd <= 3 ? "rain" : "snow") : "";
+    ut.push({ id: "FI" + st.id, land: "FI", n: m.n, lat: m.lat, lon: m.lon, t, ty, tl: v.ILMA ?? null, td: v.KASTEPISTE ?? null, rh: v.ILMAN_KOSTEUS ?? null,
+      s: v["NÄKYVYYS_M"] ?? (v["NÄKYVYYS_KM"] != null ? v["NÄKYVYYS_KM"] * 1000 : null), v: v.KESKITUULI ?? null, vr: v.TUULENSUUNTA ?? null, vb: v.MAKSIMITUULI ?? null,
+      nb, mm: null, is: keli === 7 || keli === 5, sn: keli === 6 || keli === 9, va: keli === 3 || keli === 4, g: v.KITKA1 ?? null, vt: null });
+  }
+  return ut;
+}
+async function vvHistFI(s) {   // Digitraffic: en sensor per anrop, högst 24 h. 5-min värden.
+  const h = Math.min(24, VV.h), to = new Date(), fr = new Date(to - h * 3600e3), id = s.id.slice(2), q = "&from=" + fr.toISOString().slice(0, 19) + "Z&to=" + to.toISOString().slice(0, 19) + "Z";
+  const sens = { ty: 3, tl: 1, td: 9, ri: 23, ol: 25 }, rad = new Map();
+  await Promise.all(Object.entries(sens).map(async ([k, sid]) => { try {
+    const r = await fetch(DT_URL + "stations/" + id + "/data/history?sensorId=" + sid + q, DT_H); const j = r.ok ? await r.json() : null;
+    for (const x of (j && j.values) || []) { const t = x.measuredTime; if (!rad.has(t)) rad.set(t, { t }); rad.get(t)[k] = x.value; } } catch (e) {} }));
+  const obs = [...rad.values()].sort((a, b) => a.t < b.t ? -1 : 1).map(o => { const nb = o.ol != null ? DT_NB[o.ol] || "" : "", mm = o.ri > 0 ? o.ri * 5 / 60 : 0;
+    return { t: o.t, ty: o.ty ?? null, tl: o.tl ?? null, td: o.td ?? null, r: nb === "snow" ? 0 : mm, s: nb === "snow" ? mm : 0, p: 5, nb }; });
+  return { n: s.n, obs, max24: VV.h > 24 };
+}
 let VV = { pa: lasa("mt:vvis") === "ja", par: lasa("mt:vvisPar") || "halka", h: [6, 24, 72].includes(+lasa("mt:vvisH")) ? +lasa("mt:vvisH") : 24,
   lista: [], t: 0, tim: 0, tipsId: null, tipsTim: 0, tipsXY: [0, 0], hist: new Map(), mod: new Map() };
 const vvEsc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -111,8 +145,8 @@ function vvText(s, J) {   // kort siffra bredvid punkten (inzoomat)
 async function vvHamta(tvinga) {
   if (!VV.pa) return;
   if (!tvinga && VV.lista.length && Date.now() - VV.t < 5 * 60e3) { vvRita(); return; }
-  try { const r = await fetch(VVIS_URL); const js = r.ok ? await r.json() : null;
-    if (Array.isArray(js)) { VV.lista = js; VV.t = Date.now(); } } catch (e) {}
+  const [se, fi] = await Promise.all([fetch(VVIS_URL).then(r => r.ok ? r.json() : null).catch(() => null), vvFinland().catch(() => [])]);
+  if (Array.isArray(se) || fi.length) { VV.lista = [...(Array.isArray(se) ? se : VV.lista.filter(x => x.land !== "FI")), ...fi]; VV.t = Date.now(); }
   vvRita();
 }
 function vvRita() {
@@ -135,7 +169,8 @@ function vvRita() {
     if (tx) c.appendChild(el("text", { x: r * 1.25, y: fs * 0.36, "font-size": fs, "font-weight": 600, fill: "#111827", stroke: "#fff", "stroke-width": fs * 0.22, "paint-order": "stroke" }, tx));
     g.appendChild(c); }
   const k = $("vvisKnapp"), tid = VV.lista.reduce((m, s) => s.t > m ? s.t : m, "");
-  if (k) k.title = "Vägväder från Trafikverkets VViS-stationer: " + VV.lista.length + " stationer" + (tid ? ", senaste mätning " + vvTid(tid) : "") +
+  const nFi = VV.lista.filter(x => x.land === "FI").length;
+  if (k) k.title = "Vägväder: Trafikverkets VViS (" + (VV.lista.length - nFi) + " stationer) och Fintraffic/digitraffic.fi, CC 4.0 BY (" + nFi + " i Finland)" + (tid ? ", senaste mätning " + vvTid(tid) : "") +
     ". Observationer – gäller nu, inte kartans prognostid. Hovra/tryck på en station för värden och diagram." +
     (VV.par === "nb" ? "\nSymboler: ● regn · ✱ snö · ●✱ snöblandat · ~● underkylt · ? okänd typ · ○ ingen nederbörd/ingen typgivare." : "") +
     (VV.par === "jmf" ? "\nVViS − modell: " + (J.ok ? J.text + " (blått = verkligheten kallare än modellen, rött = varmare, vitt = inom ±1°)." : J.varfor) : "");
@@ -146,7 +181,7 @@ function vvFran(mal) { const m = mal && mal.closest && mal.closest(".vvis"); ret
 async function vvHist(s) {
   const k = s.id + ":" + VV.h, c = VV.hist.get(k);
   if (c && Date.now() - c.t < 5 * 60e3) return c.d;
-  const r = await fetch(VVIS_URL + "/historik?id=" + encodeURIComponent(s.id) + "&h=" + VV.h); const d = r.ok ? await r.json() : null;
+  const d = s.land === "FI" ? await vvHistFI(s) : await fetch(VVIS_URL + "/historik?id=" + encodeURIComponent(s.id) + "&h=" + VV.h).then(r => r.ok ? r.json() : null);
   if (!d || !Array.isArray(d.obs)) throw new Error("ingen historik");
   VV.hist.set(k, { t: Date.now(), d }); return d;
 }
@@ -230,7 +265,7 @@ function vvTipsText(s, diag) {
     '<b>' + vvEsc(s.n) + '</b> <span style="color:#6b7280">' + vvTid(s.t) + (alder != null && alder > 60 ? ' (' + Math.round(alder / 60) + ' h gammal)' : '') + '</span>',
     'Halkrisk: <b style="color:' + VV_HFARG[h[0]] + '">■</b> ' + h[1],
     'Vägtemp ' + f(s.ty, "°") + ' · luft ' + f(s.tl, "°") + ' · daggpunkt ' + f(s.td, "°") + (s.rh != null ? ' · RH ' + f(s.rh, " %", 0) : ''),
-    'Vind ' + f(s.v, " m/s") + (s.vr != null ? ' från ' + Math.round(s.vr) + '°' : '') + (s.vb != null ? ' · byar ' + f(s.vb, " m/s") : ''),
+    'Vind ' + f(s.v, " m/s") + (s.vr != null ? ' från ' + Math.round(s.vr) + '°' : '') + (s.vb != null ? ' · byar ' + f(s.vb, " m/s") + (s.land === "FI" ? " (max 10 min)" : "") : ''),
     'Nederbörd: ' + (VV_NB[s.nb] || (s.nb ? vvEsc(s.nb) : "ingen typgivare")) + (s.mm != null ? ' (' + f(s.mm, " mm") + ' senaste 30 min)' : '') +
       (s.vt ? ' · senast ' + vvTid(s.vt).slice(0, 5) : ''),
   ];
@@ -240,7 +275,8 @@ function vvTipsText(s, diag) {
   if (VV.par === "jmf") { const J = vvJmfLage(), d = J.ok && vvDiff(s, J);
     rad.push(J.ok ? (d ? 'VViS − modell: <b>' + (d.d > 0 ? "+" : "") + d.d.toFixed(1) + '°</b> (obs ' + d.ob.toFixed(1) + '°, modell ' + d.mo.toFixed(1) + '° i ' + d.upp + '-ruta – ' + J.text + ')' : 'VViS − modell: saknar värde') : '<span style="color:#6b7280">' + J.varfor + '</span>'); }
   rad.push(diag || '<span style="color:#6b7280">Diagram: håll musen still …</span>');
-  rad.push('<span style="color:#6b7280;font-size:11px;display:inline-block;max-width:500px;line-height:1.3">Trafikverket VViS (observation). Vägtemp = en punkt i vägbanan; modellens yttemp = hudtemperaturen för en hel 2,5 km-ruta (skog, åker, snö) – jämför trender och fel, inte exakta grader. ' +
+  if (s.land === "FI") rad.push('<span style="color:#6b7280;font-size:11px">Källa: ' + DT_KALLA + ' (Finlands vägväderstationer). Lufttemp mäts på ca 4 m höjd.' + (VV.h > 24 ? ' Historik finns bara 24 h.' : '') + '</span>');
+  rad.push('<span style="color:#6b7280;font-size:11px;display:inline-block;max-width:500px;line-height:1.3">' + (s.land === "FI" ? "Fintraffic" : "Trafikverket VViS") + ' (observation). Vägtemp = en punkt i vägbanan; modellens yttemp = hudtemperaturen för en hel 2,5 km-ruta (skog, åker, snö) – jämför trender och fel, inte exakta grader. ' +
     'Nederbördstypen kommer från en optisk givare: runt 0 °C kan blötsnö och regn blandas ihop, och underkylt regn missas ibland. Alla stationer har inte typgivare. Halkrisken är Modelltittarens enkla tolkning.</span>');
   return rad.join("\n");
 }
