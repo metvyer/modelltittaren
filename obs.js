@@ -567,7 +567,7 @@ function kartLegend() {
     egen(fb && !!f); panelBredd(); };
   // den vita panelen far samma bredd som bilden (verktygsraden radbryts) - annars blir den kvar lika bred
   const panel = document.querySelector(".kartpanel");
-  const panelBredd = () => { if (!panel) return; panel.style.width = document.body.classList.contains("egenForm") && ram.style.width ? (ram.offsetWidth + 18) + "px" : ""; };
+  const panelBredd = () => { if (!panel) return; const w = document.body.classList.contains("egenForm") && ram.style.width ? (ram.offsetWidth + 18) + "px" : ""; panel.style.width = w; panel.style.minWidth = w; };   // 17/12: minWidth - kolumnen får aldrig bli smalare än kartan
   let klar = false, tm = 0;
   new ResizeObserver(() => { if (!klar || !document.body.classList.contains("formbar") || !ram.style.width && !ram.style.height) return;
     egen(true); panelBredd();

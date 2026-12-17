@@ -230,7 +230,7 @@ body.obs .kartram > #karta { height: 100%; }
 /* 23/11 kvall: ALLA flikar med karta (body.formbar, satts i obs.js) - rutan kan dras i hornet pa dator, formen sparas per flik */
 @media (min-width: 861px) { body.formbar .kartram { resize: both; overflow: hidden; max-width: 100%; min-width: 240px; min-height: 200px; }
   body.formbar.egenForm .kartram > #karta { height: 100%; aspect-ratio: auto; }
-  body.formbar.egenForm .arbete { grid-template-columns: auto minmax(300px, 1fr); }
+  body.formbar.egenForm .arbete { grid-template-columns: max-content minmax(300px, 1fr); }   /* 17/12: max-content - "auto" kunde krympa till nästan 0 och kartan lades över panelen (bild från Jakob) */
   body.formbar.egenForm .kartram { max-width: calc(100vw - 380px); } }
 /* 23/11 (Jakob): tydligare dra-handtag - liten ruta nere till hoger som lyser upp nar musen ar over bilden */
 body.formbar .kartram::before, body.obs .kartram::before { content: "⇲"; position: absolute; right: 1px; bottom: 1px; width: 22px; height: 22px; display: grid; place-items: center; font-size: 16px; line-height: 1;
@@ -4639,7 +4639,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
 <script src="bild.js?v=20261130-1440"></script>
-<script src="obs.js?v=20261215-1035"></script><script src="radmod.js?v=20261211-0930"></script>
+<script src="obs.js?v=20261217-1240"></script><script src="radmod.js?v=20261211-0930"></script>
 <script src="glob.js?v=20261208-1215"></script>
 <script src="bris.js?v=20261214-1445"></script>
 
