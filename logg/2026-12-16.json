@@ -1137,7 +1137,76 @@
   "taf": "TAF AMD ESDF 162203Z 1622/1706 22009KT 3000 BR OVC005 TEMPO 1622/1706 1500 BR BKN003 PROB40 TEMPO 1623/1706 5000 BR BKN010",
   "period": "1622/1706",
   "utfardad": "162203Z",
-  "korning": "20261216T18Z"
+  "korning": "20261216T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 162250Z AUTO 20008KT 5000 BR OVC005/// 07/06 Q1009",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 162320Z AUTO 22009KT 6000 BKN006/// OVC058/// 07/06 Q1009",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 3,
+    "vind": 3,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 162220Z AUTO 21007KT 4900 OVC005/// 07/06 Q1009",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 162250Z AUTO 20008KT 5000 BR OVC005/// 07/06 Q1009",
+      "miss": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 162320Z AUTO 22009KT 6000 BKN006/// OVC058/// 07/06 Q1009",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 67,
+    "sikt_proc": 88,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 33,
+    "vader_proc": 33,
+    "amd_proc": 33,
+    "grupper": [
+     {
+      "grupp": "TEMPO 1500 BR BKN003",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 75,
+    "total_proc": 70,
+    "gallde": "162205Z–162334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -1159,6 +1228,49 @@
   "taf": "TAF ESDF 162330Z 1700/1709 22008KT 5000 BR BKN006 TEMPO 1700/1709 3000 BR BKN004 PROB40 TEMPO 1700/1709 9999 BKN010",
   "period": "1700/1709",
   "utfardad": "162330Z",
-  "korning": "20261216T21Z"
+  "korning": "20261216T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 170020Z AUTO 21008KT 7000 FEW006/// OVC014/// 06/05 Q1008",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 170050Z AUTO 22010KT 8000 FEW008/// OVC014/// 06/05 Q1008",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 90,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 72,
+    "gallde": "170000Z–170104Z"
+   }
+  }
  }
 ]
