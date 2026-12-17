@@ -64,7 +64,7 @@ function topoCellBild(lag) {   // lag 0 = medel minus modell, 1 = std; hela mode
 // ritas i samma grupp som "höjd i färg" (under fälten)
 async function topoRita() {
   const gU = $("kTerrU"); if (!gU) return; gU.querySelectorAll(".topo").forEach(x => x.remove());
-  const lage = typeof terrLage === "string" ? terrLage : "av"; topoKnapp();
+  const lage = typeof terrLage === "string" ? terrLage : "av"; topoKnapp(); topoLegend();
   if (!TOPO_LAGEN.some(q => q[0] === lage)) return;
   if (!(await terrLadda()) || !(await topoLadda())) { $("kartPos").textContent = "Topografikartan kunde inte laddas."; return; }
   if (terrLage !== lage) return;
@@ -104,6 +104,19 @@ function topoHover(x, y) {
   if (v === -32768) return "";
   const mm = topoModell(fx, fy, TOPO.utj), dd = Math.round(v - mm);
   return " · verklig höjd " + v + " m (LM) · modellen " + Math.round(mm) + " m" + (TOPO.utj ? " utjämnad" : "") + " (" + (dd >= 0 ? "+" : "") + dd + " m)";
+}
+// 17/12 (Jakob): skala i kartans nedre vänstra hörn när lagret är tänt (samma utseende som sannolikhetens legend)
+function topoLegend() {
+  let L = $("topoLegend"); const k = $("kartLegend"); if (!k) return;
+  if (!L) { L = document.createElement("div"); L.id = "topoLegend"; L.className = "kartlegend"; L.style.top = "auto"; L.style.bottom = "8px"; k.after(L); }
+  const lage = terrLage; L.hidden = !TOPO_LAGEN.some(q => q[0] === lage); if (L.hidden) return;
+  const ruta = (f, t) => '<div><i style="background:' + (f ? "rgba(" + f[0] + "," + f[1] + "," + f[2] + "," + Math.max(0.35, f[3] / 255) + ")" : "transparent") + '"></i>' + t + "</div>";
+  let h;
+  if (lage === "lmstd") h = "<b>Variation inom rutan (std)</b>" + [200, 100, 50, 25, 10].map(v => ruta(topoStdFarg(v + 0.1), (v === 200 ? "≥ " : "") + v + " m")).join("");
+  else h = "<b>Verklig − modell" + (lage === "lmcell" ? " (rutmedel)" : TOPO.utj ? " (utjämnad)" : "") + "</b>" +
+    [[400, "≥ +400 m"], [200, "+200 m"], [100, "+100 m"], [50, "+50 m"], [0, "±25 m"], [-50, "−50 m"], [-100, "−100 m"], [-200, "−200 m"], [-400, "≤ −400 m"]].map(([v, t]) => ruta(topoFarg(v), t)).join("") +
+    '<div class="legRub">rött = verkligheten högre</div>';
+  L.innerHTML = h;
 }
 // knappen "Utjämnad" bredvid valet (bara i läget per punkt) + källrad
 function topoKnapp() {
