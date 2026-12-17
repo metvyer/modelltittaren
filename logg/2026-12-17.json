@@ -60,5 +60,11 @@
   "t": "2026-12-17T04:04:34+00:00",
   "tid": "170404Z",
   "motivering": "Kallinge har kl 0350Z 22010KT 9999 FEW010 OVC046, alltså tak över 1500 ft och god sikt, vilket ligger inom grundläget, och inget kriterium har passerats sedan förslaget skrevs. Uppströms i sydväst (Kristianstad BKN045, Hanö och Karlskrona bas kring 5000 ft, sikt över 20 km) syns inget lågt tak på väg in de närmaste timmarna, och den låga stratusen i norr och väster (Växjö OVC003, Jönköping OVC006) täcks av TEMPO 4000 BR BKN006."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T04:34:10+00:00",
+  "tid": "170434Z",
+  "motivering": "Kallinge har kl 0420Z 21010KT 9999 FEW010 BKN047, alltså tak över 1500 ft och god sikt inom grundläget, och närområdet (Ronneby, Karlskrona, Hanö, Kristianstad BKN/OVC026–047, sikt över 20 km) visar inget lågt tak uppströms i sydvästvinden. Nederbörden över Småland och västra Skåne drar förbi norr och väster om fältet, och ett eventuellt återfall i stratus täcks redan av TEMPO 4000 BR BKN006, så förslaget står sig."
  }
 ]
