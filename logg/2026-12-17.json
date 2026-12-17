@@ -162,5 +162,15 @@
   "t": "2026-12-17T08:04:22+00:00",
   "tid": "170804Z",
   "motivering": "Kallinge 0750Z: 22010KT 9999 SCT010 OVC017, alltså tak över 1500 ft, god sikt och vind nära prognosens; BKN009 kl 0650Z täcks av TEMPO 1706/1711 BKN008. Uppströms i sydväst har Kristianstad BKN018 och 9999, vägstationerna runt fältet 14–20 km och regnområdet ligger kvar över Småland–Östergötland, så inget kriterium väntas passeras de närmaste timmarna utöver det förslaget redan har med."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-17T08:34:56+00:00",
+  "tid": "170834Z",
+  "motivering": "Ensemblen (MEPS 06Z) har liksom tidigare körningar molnbas 350–650 ft och drygt 70 % sannolikhet för tak under 1000 ft redan nu, men ligger fortfarande för lågt: Kallinge har kl 0820Z 9999 och FEW009 OVC017, Kristianstad BKN017 och vägstationerna runt fältet 16–20 km utan nederbörd. Taket har dock sjunkit stadigt under morgonen (2500 till 1700 ft) och uppströms har Ljungbyhed och Halmstad gått ner till 1100–1300 ft, så grundläget hålls på BKN015 med SCT009 och en TEMPO BKN010 fram till 12Z. Regnområdet ligger enligt radarn kvar över norra Småland–Östergötland, men i och bakom fronten är det genomgående lågt (Växjö OVC004 med duggregn, Jönköping och Kalmar BKN003–008), och när vinden under eftermiddagen vrider mot väst och avtar till 3–5 KT väntas den luften nå Kallinge. Sänkningen till 4000 -DZ BR BKN005 är därför kvar men flyttad en timme senare, till 12–14Z, eftersom modellens låga moln hittills dröjt i sydvästvinden från Hanöbukten. Mot kvällen, med svag vind och sjunkande temperatur, ökar ensemblen tydligt risken för riktigt lågt (bas under 200 ft 35–64 %, sikt under 800 m 21–34 %, dimma upp till 30 % kl 15–18Z), vilket ges som TEMPO 1500 BR BKN002 från 15Z och PROB30 TEMPO 0500 FG VV001 från 16Z. Vinden håller sig under 10 KT och når inget kriterium. Största osäkerheten är tidpunkten för sänkningen under 1000 ft och om dimman hinner bildas före 18Z.",
+  "taf": "TAF ESDF 170830Z 1709/1718 21009KT 9999 SCT009 BKN015 TEMPO 1709/1712 BKN010 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
+  "period": "1709/1718",
+  "utfardad": "170830Z",
+  "korning": "20261217T06Z"
  }
 ]
