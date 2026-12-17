@@ -1,5 +1,4 @@
 {
- "2026-12-16T20Z": [],
  "2026-12-16T22Z": [
   {
    "fran": "2026-12-16T22Z",
@@ -133,8 +132,49 @@
      21.7
     ]
    ],
-   "motivering": "Luleå–Boden–Lakaträsk: dimma/låga moln ligger kvar i kall, svag vind 08Z – ESPA FZFG 500 m OVC001, Lakaträsk 370 m 230 ft, Boden 590 ft, Rödkallen 290 m; i mörker (gräns 1200 ft) lågväder resten av dagen. Modellen bara 8–21 % kring Boden/Lakaträsk, samma miss som i natt."
+   "motivering": "Luleå–Boden–Lakaträsk: låga moln kvar i kall, svag vind 09–10Z – ESPA SHSN BKN003 OVC006, Rödkallen 271 m 230 ft, Boden och Storön 590 ft; i mörker (gräns 1200 ft) lågväder resten av dagen. Modellen bara 7–27 % vid Rödkallen/Lakaträsk."
+  },
+  {
+   "fran": "2026-12-17T12Z",
+   "till": "2026-12-17T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.55,
+     13.85
+    ],
+    [
+     61.75,
+     14.9
+    ],
+    [
+     61.5,
+     15.9
+    ],
+    [
+     61.0,
+     16.15
+    ],
+    [
+     60.4,
+     15.85
+    ],
+    [
+     60.25,
+     15.3
+    ],
+    [
+     60.5,
+     14.4
+    ],
+    [
+     60.95,
+     13.85
+    ]
+   ],
+   "motivering": "Dalarna (Siljan–Dalälven): dimma/låga moln i dalgångarna i kall, svag vind 10Z – ESSD FZFG 100 m VV002, Borlänge 200 m, Mora 1850 m 200 ft, Älvdalen 300 ft, Edsbyn 1000 m 390 ft, Hamra 2500 m, Gustavsfors 490 m. Modellen bara 0–30 % och löser upp dimman; i mörker (gräns 5000 m/1200 ft) väntas den ligga kvar."
   }
  ],
- "2026-12-17T08Z": []
+ "2026-12-17T08Z": [],
+ "2026-12-17T10Z": []
 }
