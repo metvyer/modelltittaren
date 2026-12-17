@@ -144,5 +144,11 @@
   "t": "2026-12-17T06:34:20+00:00",
   "tid": "170634Z",
   "motivering": "METAR 0620Z: 22011KT 9999 SCT009 BKN025 – tak över 1500 ft och god sikt, inom grundläget (BKN015) och med stratusflaken kring 900 ft täckta av TEMPO BKN008. Uppströms i sydvästvinden har Kristianstad BKN022 och Ronneby BKN026 med 15–20 km vid vägstationerna, medan regnet och den låga luften (Växjö OVC005 DZ) ligger kvar norr om Blekinge, så inget kriterium väntas passeras de närmaste 1–2 timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T07:04:51+00:00",
+  "tid": "170704Z",
+  "motivering": "Kallinge 0650Z: 22011KT 9999 BKN009 OVC025 – taket har gått ner till 900 ft, vilket ligger i samma intervall (500–1000 ft) som förslagets TEMPO 1706/1711 BKN008, och sikten är fortsatt över 10 km även vid vägstationerna runt fältet. Regn- och duggregnsområdet med 300–600 ft ligger kvar över södra Småland och nordvästra Skåne och ryms i BECMG 1711/1713, så förslaget står sig."
  }
 ]
