@@ -419,5 +419,11 @@
   "t": "2026-12-17T13:04:38+00:00",
   "tid": "171304Z",
   "motivering": "Kallinge 1250Z: 22005KT, 9999, lätt regn och duggregn, BKN011, 6/4 – inom grundlägets intervall (BKN010, sikt över 5000 m), och en sänkning under 1000 ft täcks av TEMPO BKN008 fram till 15Z. Lätt nederbörd är inget kriterium, sikten i omgivningen ligger på 7–12 km och Kristianstad har BKN009, så sänkningen mot BKN003 och dis 15–17Z står sig utan ändring."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T13:34:29+00:00",
+  "tid": "171334Z",
+  "motivering": "Senaste METAR 1320Z: 21004KT 9999 -RA BKN010, alltså precis grundläget, och det lätta regnet som passerar Blekinge från sydväst har inte sänkt sikten (Hanö, Karlskrona och Utklippan 14 km eller mer, molnbas 1000–1600 ft). Långsam sänkning 1300→1000 ft sedan 1150Z täcks av TEMPO BKN008 till 15Z och sänkningen mot kvällen av BECMG 1715/1717, så inget kriterium är passerat eller på väg att passeras utanför förslaget."
  }
 ]
