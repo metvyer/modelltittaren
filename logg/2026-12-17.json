@@ -601,5 +601,11 @@
   "t": "2026-12-17T18:04:32+00:00",
   "tid": "171804Z",
   "motivering": "Senaste METAR 1750Z: 29005KT 9999 FEW020 04/03 – helt inom förslaget, som räknar med klart och svag vind fram till dimbildning 20–22Z. Satellitbilden visar fortsatt lucka över Blekinge, Kristianstad har CAVOK och vägstationerna nära fältet ligger på 95–99 % fuktighet men ännu med god sikt, så tidsschemat för dimman står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T18:34:30+00:00",
+  "tid": "171834Z",
+  "motivering": "METAR 1820Z: 29004KT 9999 FEW009 03/03 – klart och god sikt men nu mättat, och vägstationerna runt fältet ligger på 96–100 % med svag vind, i linje med förslagets TEMPO 3000 BR före 20Z och dimma med VV002 från 20–22Z. Inget kriterium är passerat och varken satellit (klar lucka över Blekinge, stratus kvar i Småland) eller grannstationerna tyder på att dimman kommer tidigare än förslaget säger."
  }
 ]
