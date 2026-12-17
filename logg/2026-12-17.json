@@ -138,5 +138,11 @@
   "t": "2026-12-17T06:04:36+00:00",
   "tid": "170604Z",
   "motivering": "METAR 0550Z: 21011KT 9999 SCT008 BKN026 – taket ligger kvar över 1500 ft som i grundläget och stratusflaken kring 800 ft täcks av TEMPO BKN008. Regnet ligger enligt radarn kvar över södra Småland och Skåne och Kristianstad har fortsatt OVC029, så inget kriterium väntas passeras de närmaste 1–2 timmarna utöver det förslaget redan har med."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T06:34:20+00:00",
+  "tid": "170634Z",
+  "motivering": "METAR 0620Z: 22011KT 9999 SCT009 BKN025 – tak över 1500 ft och god sikt, inom grundläget (BKN015) och med stratusflaken kring 900 ft täckta av TEMPO BKN008. Uppströms i sydvästvinden har Kristianstad BKN022 och Ronneby BKN026 med 15–20 km vid vägstationerna, medan regnet och den låga luften (Växjö OVC005 DZ) ligger kvar norr om Blekinge, så inget kriterium väntas passeras de närmaste 1–2 timmarna."
  }
 ]
