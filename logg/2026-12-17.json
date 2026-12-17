@@ -685,5 +685,15 @@
   "period": "1721/1806",
   "utfardad": "172134Z",
   "korning": "20261217T18Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-17T22:05:02+00:00",
+  "tid": "172205Z",
+  "motivering": "Stratusen fortsätter lyfta: 2150Z ger OVC006 efter OVC003 vid 2050Z och 2120Z, så taket har passerat 500 ft och grundläget BKN003 håller inte. Uppströms i nordvästlig strömning ligger baserna på 600–900 ft (Växjö OVC009, Kalmar BKN008 innan det sprack upp där), så jag lägger grundläget på BKN005 och stryker den bestämda sänkningen mot BKN001. Återfall till 300 ft med dis täcks av TEMPO hela perioden – Bredåkra mätte nyss 90 m och Karlskrona har 2500 m under 60 m bas. Där molntäcket spricker upp blir det snabbt tät dimma (Kalmar 800 m, Kristianstad 200 m FZFG), och luckan över östra Småland ligger inte långt bort, därför PROB30 för dimma efter 01Z. Ingen ny ensemble fanns i underlaget denna gång; bedömningen bygger på observationer och satellit.",
+  "taf": "TAF AMD ESDF 172203Z 1722/1806 33004KT 9999 BKN005 TEMPO 1722/1806 3000 BR BKN003 PROB30 1801/1806 0500 FG VV001",
+  "period": "1722/1806",
+  "utfardad": "172203Z",
+  "korning": "saknas (senast 20261217T18Z)"
  }
 ]
