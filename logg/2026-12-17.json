@@ -48,5 +48,11 @@
   "t": "2026-12-17T03:04:45+00:00",
   "tid": "170304Z",
   "motivering": "Senaste METAR 0250Z: 21010KT 9999 FEW010 OVC052, alltså tak över 1500 ft, god sikt och vind som i förslaget – inget kriterium passerat. Uppströms i sydväst saknas lågt tak (Kristianstad lägst BKN059) och nederbörden ligger kvar över Danmark och Västkusten, medan den låga stratusen i norr och väster redan täcks av TEMPO 4000 BR BKN006, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T03:34:04+00:00",
+  "tid": "170334Z",
+  "motivering": "Kallinge 0320Z: 21011KT 9999 FEW021 OVC047, och den mekaniska kontrollen visar inget passerat kriterium sedan förslaget skrevs. Uppströms i sydväst saknas lågt tak (Kristianstad FEW064, Ronneby FEW012 BKN052) och nederbörden ligger kvar över Västkusten, medan stratusen i norr och väster (Växjö BKN004, Jönköping OVC005) redan täcks av TEMPO 4000 BR BKN006 – förslaget står sig."
  }
 ]
