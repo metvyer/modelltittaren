@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-17T11:34:40+00:00",
- "tid": "171134Z",
- "motivering": "Ensemblen (MEPS 09Z) har 76–86 % sannolikhet för tak under 1000 ft redan nu och sjunker mot mycket lågt tak och dimma under kvällen (sikt under 800 m 40–60 % från 18Z, medianbas under 200 ft). Mot METAR ligger modellen fortfarande för lågt: Kallinge har haft stabilt BKN012–013 med god sikt i över en timme, Kristianstad BKN015 och Kalmar BKN012, och bara FEW009 av det lägre skiktet. Därför ligger grundläget kvar på BKN010 med TEMPO BKN008 fram till 15Z, och sänkningen är senarelagd till 15–17Z jämfört med modellen. Då avtar vinden och vrider mot väst–nordväst, så att den kallare och fuktigare luften från Småland (Växjö VV002 och 1100 m, Ljungby/Hagshult och Jönköping BKN004–005, Ängelholm BKN006 med 5000 m) når fram samtidigt som kvällsavkylningen börjar. Under kvällen väntas tidvis dimma, och med 30 % risk tät dimma efter 19Z då flera medlemmar spricker upp i låga moln och temperaturen faller mot daggpunkten. Största osäkerheten är tidpunkten för sänkningen och om det blir dimma eller bara låg stratus med dis – modellen har hela dagen varit för snabb och för låg.",
- "taf": "TAF ESDF 171130Z 1712/1721 22006KT 9999 BKN010 TEMPO 1712/1715 BKN008 BECMG 1715/1717 3000 BR BKN003 TEMPO 1717/1721 0700 FG VV002 PROB30 TEMPO 1719/1721 0200 FG VV001",
- "period": "1712/1721",
- "utfardad": "171130Z",
+ "t": "2026-12-17T14:35:33+00:00",
+ "tid": "171435Z",
+ "motivering": "Ensemblen (MEPS 09Z) har redan nu medianbas kring 100 ft och 55–67 % sannolikhet för tak under 500 ft, och går mot tät dimma under kvällen: sikt under 800 m 40–45 % kl 18–19Z, 60 % från 20Z och 65–75 % mot midnatt, med temperaturfall från 5 till 1 grad. Mot METAR ligger modellen fortfarande för lågt och för tidigt – Kallinge har BKN008 och god sikt, men taket har sjunkit stadigt från 1300 till 800 ft på tre timmar och vägstationerna i skogsbygden norr om fältet har nu 7–9 km och 96–97 % fuktighet. Regnområdet har dragit ut över Östersjön sydost om Blekinge och bakom det vrider den svaga vinden mot väst–nordväst, där luften är fuktigare och lägre: Växjö och Ängelholm har tak på 200–400 ft, Kristianstad BKN009, och på västkusten har det redan bildats dimma där satellitbilden visar luckor i molntäcket. Därför är sänkningen till BKN004 med dis lagd till 16–18Z, senare än modellen, och dimman ligger som TEMPO från 19Z med 40 % för ihållande tät dimma från 21Z då avkylningen fått verka. Största osäkerheten är om stratustäcket ligger kvar hela kvällen – då blir det lågt tak med dis men sikten håller sig över 1500 m – eller om det spricker upp från nordväst så att strålningsdimman kommer snabbt och tätt.",
+ "taf": "TAF ESDF 171430Z 1715/1724 25004KT 9999 BKN008 BECMG 1716/1718 4000 BR BKN004 TEMPO 1719/1724 0500 FG VV002 PROB40 1721/1724 0200 FG VV001",
+ "period": "1715/1724",
+ "utfardad": "171430Z",
  "korning": "20261217T09Z"
 }
