@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-17T01:04:45+00:00",
- "tid": "170104Z",
- "motivering": "Molnbasen på Kallinge har lyft förbi 1000 ft och ligger kvar: OVC014 med 7000–8000 m både kl 0020Z och 0050Z, bara FEW006–008 kvar av den låga stratusen. Det förslaget hade som PROB40 TEMPO har alltså blivit huvudväder, och uppströms i sydvästvinden saknas lågt tak helt (Kristianstad utan moln under 5000 ft sedan 2350Z, Ronneby FEW013 BKN057, Karlskrona och Hanö kring 5000 ft), så lyftet bedöms bestå. Grundläget höjs därför till BKN010 och 6000 m, med PROB40 TEMPO BKN015 om taket fortsätter upp. Ensemblen (MEPS 21Z) håller envist kvar bas 300–450 ft och har legat för lågt hela natten, men Växjö har fortfarande OVC008 och vägstationerna norr om fältet 5 km, så ett återfall behålls som TEMPO 3000 m BKN005. Radarn är torr över Blekinge.",
- "taf": "TAF AMD ESDF 170103Z 1701/1709 22009KT 6000 BKN010 TEMPO 1701/1709 3000 BR BKN005 PROB40 TEMPO 1701/1709 9999 BKN015",
- "period": "1701/1709",
- "utfardad": "170103Z",
- "korning": "20261216T21Z"
+ "typ": "TAF",
+ "t": "2026-12-17T02:35:09+00:00",
+ "tid": "170235Z",
+ "motivering": "Ensemblen (MEPS 00Z) ligger kvar med molnbas 300–550 ft och sikt kring 4 km hela förmiddagen, med 40–45 % sannolikhet för bas under 500 ft, men den har legat för lågt hela natten och gör det fortfarande: Kallinge har kl 0220Z 9999 och SCT010 OVC054, efter BKN016 kl 0150Z. Uppströms i sydvästvinden saknas lågt tak – Kristianstad har lägst BKN059, Ronneby OVC054, Karlskrona och Hanö sikt över 20 km – och vägstationerna runt fältet har 6–15 km. Grundläget läggs därför på BKN015 med SCT010, vilket täcker både taket kring 1500 ft och det högre skiktet på 5000 ft. Den låga stratusen ligger dock nära i norr och väster (Växjö 5000 BR BKN005, Ängelholm OVC004–010) och Kallinge hade själv OVC008 kl 0120Z, så återfall behålls som TEMPO 4000 BR BKN006 hela perioden. Vinden väntas avta från 9 till omkring 6 KT ur sydväst utan att nå något kriterium, och nederbörden över Västkusten och Danmark bedöms inte nå Blekinge före 12Z (ensemblen högst 17 %). Största osäkerheten är hur ofta och hur länge stratusen under 1000 ft drar in igen – om modellen får rätt blir det lågt tak som huvudväder.",
+ "taf": "TAF ESDF 170230Z 1703/1712 21009KT 9999 SCT010 BKN015 TEMPO 1703/1712 4000 BR BKN006",
+ "period": "1703/1712",
+ "utfardad": "170230Z",
+ "korning": "20261217T00Z"
 }
