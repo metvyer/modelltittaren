@@ -201,7 +201,7 @@ function obvRita() {
       txt(x + 7 * px, y + 3.5 * px, obvVarde(s, v), "#111", "start", 600); continue; }
     obvPlott(g, s, x, y, px, { T: 1, Td: 1, vind: 1, by: 1, N: 1, vis: 1, wx: OBV.wxVis, bas: 1, p: OBV.tryck > 0, rr: 1 }, valdSt);
   }
-  obvForkl(); obvStatRita();
+  obvForkl(); obvStatRita(); if (typeof pfAvvRita === "function") pfAvvRita();   // 17/12: Obs − modell (profilfalt.js)
   if (OBV.tryck === 2 && OBV_ISO.f) { const f = $("obvForkl"), sp = document.createElement("span"); sp.style.display = "block"; sp.style.color = "#6b7280";
     sp.textContent = "Isobarer var 2:a hPa ur " + OBV_ISO.n + " stationer (SMHI QFF under 400 m, METAR QNH utanför Sverige)" + (OBV_ISO.bort.length ? "; avvikande, ej med: " + OBV_ISO.bort.join(", ") : "") + "."; f.appendChild(sp); }
 }
@@ -467,7 +467,7 @@ function obvLage(nytt) {
 function obvKartKlick(e) { const s = obvNarmast(e, 18); if (s) obvVisaStation(s); return !!s; }
 // 1/12: verklig höjd mot modellens markhöjd (terrang.js) - förklarar ofta varför modellens T/molnbas avviker
 const obvHojd = s => typeof terrJamfor === "function" && isFinite(s.lat) ? terrJamfor(s.lat, s.lon, isFinite(s.h) ? s.h : NaN) : "";
-function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden = true; return true; } const hr = obvHojd(s); visaKTips(obvText(s) + (hr ? "\n" + hr : "") + "\nKlicka = senaste dygnet", e.clientX + 14, e.clientY + 14); return true; }
+function obvTips(e) { const s = obvNarmast(e, 14); if (!s) { $("kTips").hidden = true; return true; } const hr = obvHojd(s); const pm = typeof pfAvvText === "function" ? pfAvvText(s) : ""; visaKTips(obvText(s) + (hr ? "\n" + hr : "") + (pm ? "\n" + pm : "") + "\nKlicka = senaste dygnet", e.clientX + 14, e.clientY + 14); return true; }
 (function obvInit() {
   if (!$("flikObsv")) return;
   const vs = $("obvVisa"); for (const [k, t] of OBV_VISA) vs.add(new Option(t, k)); vs.value = OBV.visa; if (vs.selectedIndex < 0) vs.value = "plot";
