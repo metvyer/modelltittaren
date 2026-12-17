@@ -7,7 +7,13 @@
 // OBS: Copernicus DEM är en ytmodell - skog och hus kan ge några meter extra (betyder inget i fjällen).
 const DEM_URL = "https://modelltittaren.metvyer.workers.dev/dem";
 const DEM = { pa: lasa("mt:dem") === "pa", c: new Map() };
-const DEM_KALLA = "Verklig terräng: Copernicus DEM GLO-90 (© DLR/Airbus, ESA Copernicus) via Open-Meteo";
+// 17/12 (Jakob "kör 1-3"): i Sverige Lantmäteriets Markhöjdmodell grid 50+ (50 m, CC0) - mellanservern väljer själv och
+// svarar k = "L"/"O" per punkt. Utanför Sverige (eller där LM saknas) Copernicus som förut. Tätare punkter: var 100:e m.
+const DEM_KALLA_LM = "Lantmäteriet, Markhöjdmodell grid 50+ (CC0)", DEM_KALLA_OM = "Copernicus DEM GLO-90 (© DLR/Airbus, ESA Copernicus) via Open-Meteo";
+let DEM_KALLA = "Verklig terräng: " + DEM_KALLA_LM + " i Sverige, annars " + DEM_KALLA_OM;
+DEM.k = new Map();   // punkt -> "L"/"O"
+function demKallaFor(ll) { let L = 0, O = 0; for (const q of ll) { const k = DEM.k.get(q[0].toFixed(4) + "," + q[1].toFixed(4)); if (k === "L") L++; else if (k === "O") O++; }
+  return "Verklig terräng: " + (L && O ? DEM_KALLA_LM + " (Sverige) och " + DEM_KALLA_OM : L ? DEM_KALLA_LM : DEM_KALLA_OM); }
 
 // [[lat, lon], ...] -> höjder (m), NaN där det inte gick
 async function demHojder(ll) {
@@ -19,14 +25,14 @@ async function demHojder(ll) {
   const enDel = async del => { for (let f = 0; f < 5; f++) {
     if (f) await new Promise(r => setTimeout(r, 3000 * f));
     try { const r = await fetch(DEM_URL + "?p=" + del.map(d => d[1]).join(";"), { signal: AbortSignal.timeout(30000) }); const js = r.ok ? await r.json() : null;
-      if (js && Array.isArray(js.e)) { del.forEach((d, k) => { const v = js.e[k]; if (typeof v === "number" && isFinite(v)) { DEM.c.set(d[1], v); ut[d[0]] = v; } }); return; } } catch (e) {} } };
+      if (js && Array.isArray(js.e)) { del.forEach((d, k) => { const v = js.e[k]; if (typeof v === "number" && isFinite(v)) { DEM.c.set(d[1], v); DEM.k.set(d[1], (js.k || "")[k] || "O"); ut[d[0]] = v; } }); return; } } catch (e) {} } };
   let nasta = 0; const arb = async () => { while (nasta < delar.length) await enDel(delar[nasta++]); };
   await Promise.all([arb(), arb()]);
   return ut;
 }
 // punkter längs en linje i MEPS-rutnätet (fx, fy) -> [{ f (0-1), lat, lon }] var ca steg km
-function demLangs(fa, fb, km, steg = 0.5) {
-  const n = Math.max(2, Math.min(300, Math.round(km / steg) + 1)), ut = [];
+function demLangs(fa, fb, km, steg = 0.1) {
+  const n = Math.max(2, Math.min(1200, Math.round(km / steg) + 1)), ut = [];   // 17/12: var 100:e m, högst 1200 punkter
   for (let i = 0; i < n; i++) { const f = i / (n - 1), ll = franRuta(fa[0] + (fb[0] - fa[0]) * f, fa[1] + (fb[1] - fa[1]) * f); ut.push({ f, lat: ll.lat, lon: ll.lon }); }
   return ut;
 }

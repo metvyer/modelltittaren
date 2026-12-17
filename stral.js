@@ -219,7 +219,7 @@ async function strRita() {
   if (U.msl && STR.lage === "linje" && typeof DEM !== "undefined" && DEM.pa) { const L_ = STR.linje, fa = rutaF(L_[0], L_[1]), fb = rutaF(L_[2], L_[3]), nyckD = L_.join(",");
     if (STR.demN !== nyckD) { const Pd = demLangs([fa.fx, fa.fy], [fb.fx, fb.fy], km), Hd = await demHojder(Pd.map(q => [q.lat, q.lon])); STR.dem = Pd.map((q, k) => ({ f: q.f, h: Hd[k] })); STR.demN = nyckD; }
     demL = STR.dem.map(q => [xP(q.f * km), yP(Math.max(0, q.h))]);
-    if (!demRita(S, demL, "strKlipp", DEM_KALLA)) demL = null; }
+    if (!demRita(S, demL, "strKlipp", demKallaFor(demLangs([fa.fx, fa.fy], [fb.fx, fb.fy], km).map(q => [q.lat, q.lon])))) demL = null; }
   for (const r of R) if (r.stopp) { const [x, z] = r.pts[r.pts.length - 1], X = xP(x), Y = yP(z);
     g.appendChild(el("path", { d: "M" + (X - 3) + " " + (Y - 3) + "L" + (X + 3) + " " + (Y + 3) + "M" + (X - 3) + " " + (Y + 3) + "L" + (X + 3) + " " + (Y - 3), stroke: "#7f1d1d", "stroke-width": 1.4 })); }
   const ant = el("circle", { cx: xP(0) + 2, cy: yP(h0), r: 6, fill: "#111", stroke: "#fff", "stroke-width": 1.5, style: "cursor:ns-resize" }); ant.appendChild(el("title", {}, "Dra antennen upp eller ner"));

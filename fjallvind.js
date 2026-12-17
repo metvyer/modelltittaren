@@ -338,8 +338,8 @@ async function fjSnitt() {
   if (DEM_PA_FJ()) { const km = xs[ni - 1], P = demLangs(a, b, km), lin = FJ.linje, H_ = await demHojder(P.map(q => [q.lat, q.lon]));
     if (FJ.linje !== lin || !sv.isConnected) return;
     FJ.dem = P.map((q, k) => ({ f: q.f, h: H_[k] }));
-    const g = demRita(sv, P.map((q, k) => [X(q.f * km), Z(H_[k])]), "fjKlipp", DEM_KALLA);
-    if (g) { sv.insertBefore(g, lod); const k_ = document.createElement("div"); k_.className = "dim"; k_.style.fontSize = "11px"; k_.innerHTML = "<span style='color:#15803d;font-weight:700'>━</span> verklig terräng – Copernicus DEM GLO-90 (ESA Copernicus) via Open-Meteo. Brungrått = modellens terräng (MEPS 2,5 km)."; sv.after(k_); }
+    const kal = demKallaFor(P.map(q => [q.lat, q.lon])), g = demRita(sv, P.map((q, k) => [X(q.f * km), Z(H_[k])]), "fjKlipp", kal);
+    if (g) { sv.insertBefore(g, lod); const k_ = document.createElement("div"); k_.className = "dim"; k_.style.fontSize = "11px"; k_.innerHTML = "<span style='color:#15803d;font-weight:700'>━</span> " + kal.replace("Verklig terräng: ", "verklig terräng – ") + ". Brungrått = modellens terräng (MEPS 2,5 km)."; sv.after(k_); }
     else hd_fel(ruta); }
 }
 const DEM_PA_FJ = () => typeof DEM !== "undefined" && DEM.pa;

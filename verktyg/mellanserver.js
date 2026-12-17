@@ -753,21 +753,28 @@ export default {
       return json({ vantar: vantar || null, klara });
     }
 
-    // 16/12 (Jakob "Kör alt. 1"): VERKLIG TERRÄNG i snitten - Copernicus DEM GLO-90 via Open-Meteos höjd-API.
-    //  GET /dem?p=lat,lon;lat,lon;... (högst 100 punkter, 4 decimaler) -> {e:[m ...]}. Sparas 30 dygn (terrängen ändras inte).
-    //  Källa: Copernicus DEM (ESA/Copernicus) via Open-Meteo - båda ska anges på sidan.
+    // 16/12 (Jakob "Kör alt. 1"): VERKLIG TERRÄNG i snitten. 17/12 (Jakob "kör 1-3"): i Sverige Lantmäteriets
+    //  Markhöjdmodell grid 50+ (HDB, CC0) ur R2 dem/lm/<N100>_<E100>.bin (huvud 100 x [offset, längd] uint32 LE, sedan
+    //  zlib-packade rutor 10 x 10 km = 200 x 200 int16 dm). Utanför (eller där LM saknas): Copernicus DEM GLO-90 via Open-Meteo.
+    //  GET /dem?p=lat,lon;lat,lon;... (högst 100 punkter, 4 decimaler) -> {e:[m ...], k:"LLO..." (L = Lantmäteriet, O = Open-Meteo)}.
     if (url.pathname === "/dem") {
       const json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=2592000" } });
       const P = (url.searchParams.get("p") || "").split(";").map(q => q.split(",").map(Number)).filter(q => q.length === 2 && q.every(Number.isFinite) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).slice(0, 100);
       if (!P.length) return json({ fel: "inga punkter" }, 400);
-      const nyck = P.map(q => q[0].toFixed(4) + "," + q[1].toFixed(4)).join(";"), ck = new Request("https://dem.cache/v1/" + encodeURIComponent(nyck));
+      const nyck = P.map(q => q[0].toFixed(4) + "," + q[1].toFixed(4)).join(";"), ck = new Request("https://dem.cache/v2/" + encodeURIComponent(nyck));
       const sparad = await caches.default.match(ck); if (sparad) { const r = new Response(sparad.body, sparad); for (const [k, v] of Object.entries(cors)) r.headers.set(k, v); return r; }
-      try {
-        const r = await fetch("https://api.open-meteo.com/v1/elevation?latitude=" + P.map(q => q[0].toFixed(4)).join(",") + "&longitude=" + P.map(q => q[1].toFixed(4)).join(","), { signal: AbortSignal.timeout(20000) });
-        if (!r.ok) return json({ fel: "open-meteo svar " + r.status }, 502);
-        const j = await r.json(); if (!Array.isArray(j.elevation)) return json({ fel: "tomt svar" }, 502);
-        const ut = json({ e: j.elevation.map(v => Number.isFinite(v) ? Math.round(v * 10) / 10 : null) }); ctx.waitUntil(caches.default.put(ck, ut.clone())); return ut;
-      } catch (e) { return json({ fel: "open-meteo svarar inte" }, 502); }
+      const E_ = new Array(P.length).fill(null), K = new Array(P.length).fill("O");
+      if (env.R2) for (let i = 0; i < P.length; i++) { try { const v = await demLM(env, P[i][0], P[i][1]); if (v !== null) { E_[i] = v; K[i] = "L"; } } catch (e) {} }
+      const rest = P.map((q, i) => i).filter(i => E_[i] === null);
+      if (rest.length) {
+        try {
+          const r = await fetch("https://api.open-meteo.com/v1/elevation?latitude=" + rest.map(i => P[i][0].toFixed(4)).join(",") + "&longitude=" + rest.map(i => P[i][1].toFixed(4)).join(","), { signal: AbortSignal.timeout(20000) });
+          if (!r.ok) return json({ fel: "open-meteo svar " + r.status }, 502);
+          const j = await r.json(); if (!Array.isArray(j.elevation)) return json({ fel: "tomt svar" }, 502);
+          rest.forEach((i, k) => { const v = j.elevation[k]; E_[i] = Number.isFinite(v) ? Math.round(v * 10) / 10 : null; });
+        } catch (e) { return json({ fel: "open-meteo svarar inte" }, 502); }
+      }
+      const ut = json({ e: E_, k: K.join("") }); ctx.waitUntil(caches.default.put(ck, ut.clone())); return ut;
     }
 
     if (url.pathname === "/ide") {
@@ -1201,7 +1208,7 @@ export default {
     // NYTT 23/11: R2 - Sverigeoversikten fran GitHub-forhamtningen. GET /r2/ens/index.json, /r2/ens/<DTG>/index.json,
     // /r2/ens/<DTG>/<v>_<t>.bin.gz. Bara las, bara ens/. Cachas i Cloudflares cache (filerna andras aldrig: korningen
     // ligger i namnet; index.json 60 s). R2 ar aldrig publik - det har ar enda vagen in.
-    const r2m = url.pathname.match(/^\/r2\/((?:ens|qff|brand|led|bris|aifs|ifs|lyft)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|thg\/\d{8}T\d{2}Z\/\d{1,4}_\d{1,4}\.json|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+(?:_[mg])?(?:_t)?_\d{1,2}(?:\.\d{14})?\.bin\.gz)|lagvader\/(?:index\.json|\d{8}T\d{2}Z_\d{4}\.bin\.gz)|sst\/(?:index\.json|\d{8}T\d{4}Z\.bin\.gz)|salt\/(?:index\.json|\d{8}\.bin\.gz)|sat\/(?:index\.json|\d{8}T\d{4}Z\/[a-z0-9]{2,8}\.bin\.gz)|fjall\/(?:index\.json|\d{8}T\d{2}Z\/[yh]_[a-z]{3,6}(?:_\d{1,2})?\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[A-Za-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4}|[A-Z]{2}[A-Z0-9]{9}|F\d{5,7}|D\d{5}|N\d{2,6})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
+    const r2m = url.pathname.match(/^\/r2\/(dem\/topo\/(?:meta\.json|ov\.i16\.gz|cell\.i16\.gz|d_\d{1,2}_\d{1,2}\.i16\.gz)|(?:ens|qff|brand|led|bris|aifs|ifs|lyft)\/(?:index\.json|\d{8}T\d{2}(?:\d{2})?Z\/(?:index\.json|[a-z0-9]+_\d{1,2}\.bin\.gz))|thg\/\d{8}T\d{2}Z\/\d{1,4}_\d{1,4}\.json|vvmod\/senaste\.json|pol\/tle\.json|kluster\/(?:index\.json|[a-z]+(?:_[mg])?(?:_t)?_\d{1,2}(?:\.\d{14})?\.bin\.gz)|lagvader\/(?:index\.json|\d{8}T\d{2}Z_\d{4}\.bin\.gz)|sst\/(?:index\.json|\d{8}T\d{4}Z\.bin\.gz)|salt\/(?:index\.json|\d{8}\.bin\.gz)|sat\/(?:index\.json|\d{8}T\d{4}Z\/[a-z0-9]{2,8}\.bin\.gz)|fjall\/(?:index\.json|\d{8}T\d{2}Z\/[yh]_[a-z]{3,6}(?:_\d{1,2})?\.bin\.gz)|fall\/(?:index\.json|[a-z0-9-]{3,60}\/[A-Za-z0-9_.-]{1,80}\.(?:png|json|txt))|klimat\/(?:index\.json|(?:\d{1,7}|[A-Z]{4}|[A-Z]{2}[A-Z0-9]{9}|F\d{5,7}|D\d{5}|N\d{2,6})\/(?:meta\.json|p\d{1,3}\.bin\.gz)))$/);   // 30/11: + klimat/   // 28/11: + led/   // 24/11: + brand/   // 23/11 kvall: + qff/
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
@@ -1334,4 +1341,42 @@ export class DelaRum extends DurableObject {
   }
   async webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code, "hej"); } catch (e) {} this.status(ws); }
   async webSocketError(ws) { try { ws.close(1011, "fel"); } catch (e) {} this.status(ws); }
+}
+
+// ---- 17/12: Lantmäteriets höjd (HDB 50 m) ur R2 för /dem ----
+// SWEREF 99 TM framåt (Gauss-Krüger, GRS80, Lantmäteriets formler)
+function demTM(lat, lon) {
+  const a = 6378137, f = 1 / 298.257222101, e2 = f * (2 - f), n = f / (2 - f), ar = a / (1 + n) * (1 + n * n / 4 + n ** 4 / 64), k0 = 0.9996;
+  const A = e2, B = (5 * e2 ** 2 - e2 ** 3) / 6, C = (104 * e2 ** 3 - 45 * e2 ** 4) / 120, D = 1237 * e2 ** 4 / 1260;
+  const b1 = n / 2 - 2 * n * n / 3 + 5 * n ** 3 / 16 + 41 * n ** 4 / 180, b2 = 13 * n * n / 48 - 3 * n ** 3 / 5 + 557 * n ** 4 / 1440, b3 = 61 * n ** 3 / 240 - 103 * n ** 4 / 140, b4 = 49561 * n ** 4 / 161280;
+  const p = lat * Math.PI / 180, dl = (lon - 15) * Math.PI / 180, s = Math.sin(p);
+  const ps = p - s * Math.cos(p) * (A + B * s * s + C * s ** 4 + D * s ** 6), xi = Math.atan(Math.tan(ps) / Math.cos(dl)), et = Math.atanh(Math.cos(ps) * Math.sin(dl));
+  const N = k0 * ar * (xi + b1 * Math.sin(2 * xi) * Math.cosh(2 * et) + b2 * Math.sin(4 * xi) * Math.cosh(4 * et) + b3 * Math.sin(6 * xi) * Math.cosh(6 * et) + b4 * Math.sin(8 * xi) * Math.cosh(8 * et));
+  const E = k0 * ar * (et + b1 * Math.cos(2 * xi) * Math.sinh(2 * et) + b2 * Math.cos(4 * xi) * Math.sinh(4 * et) + b3 * Math.cos(6 * xi) * Math.sinh(6 * et) + b4 * Math.cos(8 * xi) * Math.sinh(8 * et)) + 500000;
+  return [E, N];
+}
+const DEM_HUV = new Map(), DEM_RUT = new Map();   // per isolat: huvuden och upp till 300 rutor i minnet
+async function demRuta(env, fil, k) {
+  const nyck = fil + "#" + k; if (DEM_RUT.has(nyck)) return DEM_RUT.get(nyck);
+  let h = DEM_HUV.get(fil);
+  if (h === undefined) { const o = await env.R2.get(fil, { range: { offset: 0, length: 800 } }); h = o ? new Uint32Array((await o.arrayBuffer()).slice(0)) : null; DEM_HUV.set(fil, h); }
+  let t = null;
+  if (h && h[2 * k + 1]) {
+    const o = await env.R2.get(fil, { range: { offset: h[2 * k], length: h[2 * k + 1] } });
+    if (o) { const b = await new Response(o.body.pipeThrough(new DecompressionStream("deflate"))).arrayBuffer(); t = new Int16Array(b); }
+  }
+  if (DEM_RUT.size > 300) DEM_RUT.delete(DEM_RUT.keys().next().value);
+  DEM_RUT.set(nyck, t); return t;
+}
+// höjd i m (en decimal) eller null; bilinjär mellan 50 m-cellernas mittpunkter inom rutan, annars närmaste
+async function demLM(env, lat, lon) {
+  if (lat < 55 || lat > 69.2 || lon < 10.5 || lon > 24.3) return null;
+  const [E, N] = demTM(lat, lon), nn = Math.floor(N / 1e5), ee = Math.floor(E / 1e5);
+  const lx = (E - ee * 1e5) / 50 - 0.5, ly = (N - nn * 1e5) / 50 - 0.5;   // i cellenheter, 0 = första cellens mitt
+  const tx = Math.min(9, Math.max(0, Math.floor((E - ee * 1e5) / 1e4))), ty = Math.min(9, Math.max(0, Math.floor((N - nn * 1e5) / 1e4)));
+  const t = await demRuta(env, "dem/lm/" + nn + "_" + ee + ".bin", ty * 10 + tx); if (!t) return null;
+  const cx = lx - tx * 200, cy = ly - ty * 200, v = (i, j) => (i < 0 || j < 0 || i > 199 || j > 199) ? -32768 : t[j * 200 + i];
+  const i0 = Math.floor(cx), j0 = Math.floor(cy), fx = cx - i0, fy = cy - j0, q = [v(i0, j0), v(i0 + 1, j0), v(i0, j0 + 1), v(i0 + 1, j0 + 1)];
+  if (q.every(x => x !== -32768)) return Math.round(((q[0] * (1 - fx) + q[1] * fx) * (1 - fy) + (q[2] * (1 - fx) + q[3] * fx) * fy)) / 10;
+  const n_ = v(Math.round(cx), Math.round(cy)); return n_ === -32768 ? null : n_ / 10;
 }
