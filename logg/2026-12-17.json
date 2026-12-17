@@ -156,5 +156,11 @@
   "t": "2026-12-17T07:34:44+00:00",
   "tid": "170734Z",
   "motivering": "Senaste METAR 0720Z: 22012KT 9999 SCT009 OVC020, alltså inom grundläget, och BKN009 kl 0650Z täcks av TEMPO 1706/1711 BKN008. Sikten är 20 km runt fältet, inget regn i närheten på radarn och vinden ligger 3 KT över prognosen utan att närma sig något kriterium, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T08:04:22+00:00",
+  "tid": "170804Z",
+  "motivering": "Kallinge 0750Z: 22010KT 9999 SCT010 OVC017, alltså tak över 1500 ft, god sikt och vind nära prognosens; BKN009 kl 0650Z täcks av TEMPO 1706/1711 BKN008. Uppströms i sydväst har Kristianstad BKN018 och 9999, vägstationerna runt fältet 14–20 km och regnområdet ligger kvar över Småland–Östergötland, så inget kriterium väntas passeras de närmaste timmarna utöver det förslaget redan har med."
  }
 ]
