@@ -425,5 +425,11 @@
   "t": "2026-12-17T13:34:29+00:00",
   "tid": "171334Z",
   "motivering": "Senaste METAR 1320Z: 21004KT 9999 -RA BKN010, alltså precis grundläget, och det lätta regnet som passerar Blekinge från sydväst har inte sänkt sikten (Hanö, Karlskrona och Utklippan 14 km eller mer, molnbas 1000–1600 ft). Långsam sänkning 1300→1000 ft sedan 1150Z täcks av TEMPO BKN008 till 15Z och sänkningen mot kvällen av BECMG 1715/1717, så inget kriterium är passerat eller på väg att passeras utanför förslaget."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T14:04:31+00:00",
+  "tid": "171404Z",
+  "motivering": "Senaste METAR 1350Z: 23004KT 9999 BKN008 05/04 – molnbasen har sjunkit stegvis från 1300 till 800 ft, vilket ryms i TEMPO 1712/1715 BKN008, och sikten är fortsatt god. Den fortsatta sänkningen mot låg stratus och dis (Växjö BKN006 med duggregn och 3800 m, Kristianstad BKN008) täcks av BECMG 1715/1717, så förslaget står sig."
  }
 ]
