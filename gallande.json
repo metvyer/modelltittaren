@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-17T08:34:56+00:00",
- "tid": "170834Z",
- "motivering": "Ensemblen (MEPS 06Z) har liksom tidigare körningar molnbas 350–650 ft och drygt 70 % sannolikhet för tak under 1000 ft redan nu, men ligger fortfarande för lågt: Kallinge har kl 0820Z 9999 och FEW009 OVC017, Kristianstad BKN017 och vägstationerna runt fältet 16–20 km utan nederbörd. Taket har dock sjunkit stadigt under morgonen (2500 till 1700 ft) och uppströms har Ljungbyhed och Halmstad gått ner till 1100–1300 ft, så grundläget hålls på BKN015 med SCT009 och en TEMPO BKN010 fram till 12Z. Regnområdet ligger enligt radarn kvar över norra Småland–Östergötland, men i och bakom fronten är det genomgående lågt (Växjö OVC004 med duggregn, Jönköping och Kalmar BKN003–008), och när vinden under eftermiddagen vrider mot väst och avtar till 3–5 KT väntas den luften nå Kallinge. Sänkningen till 4000 -DZ BR BKN005 är därför kvar men flyttad en timme senare, till 12–14Z, eftersom modellens låga moln hittills dröjt i sydvästvinden från Hanöbukten. Mot kvällen, med svag vind och sjunkande temperatur, ökar ensemblen tydligt risken för riktigt lågt (bas under 200 ft 35–64 %, sikt under 800 m 21–34 %, dimma upp till 30 % kl 15–18Z), vilket ges som TEMPO 1500 BR BKN002 från 15Z och PROB30 TEMPO 0500 FG VV001 från 16Z. Vinden håller sig under 10 KT och når inget kriterium. Största osäkerheten är tidpunkten för sänkningen under 1000 ft och om dimman hinner bildas före 18Z.",
- "taf": "TAF ESDF 170830Z 1709/1718 21009KT 9999 SCT009 BKN015 TEMPO 1709/1712 BKN010 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
+ "typ": "AMD",
+ "t": "2026-12-17T09:34:34+00:00",
+ "tid": "170934Z",
+ "motivering": "Kallinge gick kl 0920Z ner till BKN008 med 9999, alltså under 1000 ft, medan förslaget hade BKN015 med TEMPO BKN010 – ett takkriterium är passerat och täcks inte av någon grupp. Det låga skiktet kring 800–900 ft har funnits som FEW/SCT hela morgonen och ensemblen (MEPS 06Z) ger 72–86 % för tak under 1000 ft fram till 12Z, samtidigt som lätta duggregnsskurar över Skåne rör sig mot Blekinge, så grundläget sätts till BKN008 med TEMPO BKN015 för de stunder skiktet åter spricker upp. Resten är oförändrat: sänkning till 4000 -DZ BR BKN005 kl 12–14Z när vinden avtar och den låga luften från Småland når fram, och risk för mycket lågt tak och dimma mot kvällen. Största osäkerheten är hur länge taket pendlar mellan 800 och 2000 ft före sänkningen.",
+ "taf": "TAF AMD ESDF 170933Z 1709/1718 21010KT 9999 BKN008 TEMPO 1709/1712 BKN015 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
  "period": "1709/1718",
- "utfardad": "170830Z",
+ "utfardad": "170933Z",
  "korning": "20261217T06Z"
 }
