@@ -43,7 +43,8 @@ def logg(*a):
 
 
 def aws(*a):
-    return subprocess.run(["aws", "s3", *a, "--endpoint-url", E, "--only-show-errors"], capture_output=True, text=True)
+    # 17/12: "ls" tål inte --only-show-errors (gav fel -> scenlistan blev tom och indexet höll bara senaste scenen)
+    return subprocess.run(["aws", "s3", *a, "--endpoint-url", E] + ([] if a and a[0] == "ls" else ["--only-show-errors"]), capture_output=True, text=True)
 
 
 def remsor():
@@ -147,7 +148,7 @@ def ladda_upp(tid, data, gammal):
     # 17/12: index hade bara en scen fast BEHALL = 24 - logga vad R2-listningen och det gamla indexet gav
     logg(f"R2-listning: {len(finns)} scener (kod {ls.returncode}{', ' + (ls.stderr or '')[:200] if ls.returncode else ''}), gammalt index: {len(gammal.get('tider', []))}")
     tider = sorted(set(gammal.get("tider", []) + finns + [tid]))[-BEHALL:]
-    for t in set(gammal.get("tider", [])) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")
+    for t in (set(gammal.get("tider", [])) | set(finns)) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")   # 17/12: även kvarglömda scener
     idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": list(data.keys()), "sol": sorted(SOL & set(data.keys())), "skala": "IR: (T - 150 K) * 100; sol: (R % + 50) * 100; 0 = saknas",
            "kalla": "Innehåller modifierad EUMETSAT Meteosat-data", "uppdaterad": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ")}
     return idx
@@ -186,7 +187,11 @@ def undersok(ds):
 def main():
     import urllib.request
     try:
-        with urllib.request.urlopen(MS + "sat/index.json?x=" + str(time.time()), timeout=30) as r: gammal = json.loads(r.read() or b"{}")
+        # 17/12: läs det gamla indexet direkt ur R2 (via mellanservern blev det tomt från GitHub-maskinen)
+        r_ = aws("cp", B + "sat/index.json", "-"); gammal = json.loads(r_.stdout or "{}") if r_.returncode == 0 else {}
+        if not gammal:
+            req = urllib.request.Request(MS + "sat/index.json?x=" + str(time.time()), headers={"User-Agent": "Modelltittaren-satellit/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r: gammal = json.loads(r.read() or b"{}")
     except Exception: gammal = {}
     idx = dict(gammal); status = 1
     try:
