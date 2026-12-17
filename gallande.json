@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-17T17:34:55+00:00",
- "tid": "171734Z",
- "motivering": "Molntäcket över Kallinge har spruckit upp snabbare än väntat – senaste METAR har bara FEW020 och satellitbilden visar en klar lucka över Blekinge och östra Skåne, med regnet långt ute över Östersjön. Ensemblen (MEPS 15Z) ger svag vind hela natten och snabbt ökande dimrisk: sannolikheten för sikt under 800 m går från ca 25 % kl 19Z till 50 % kl 21Z och 70–90 % efter midnatt, med vertikalsikt under 200 ft i de flesta medlemmar. Modellen är drygt en grad för kall just nu (5/3 observerat mot knappt 4 i medianen), så jag lägger dimman någon timme senare än den gör. Att det går fort när det väl klarnar syns uppströms: Växjö gick från FEW006 och god sikt till 700 m i dimma med OVC002 på en timme, Ängelholm har 600 m och BKN002, och vägstationerna norr om fältet (Backaryd, Eringsboda) är redan nära mättnad. Modellens sikt på 100–150 m bedömer jag som överdriven och väljer 400 m och VV002 i linje med grannstationerna. Största osäkerheten är tidpunkten – två graders spridning och 3–4 knops vind kan hålla emot till framåt 22–23Z – och om stratus från Småland i stället driver in som lågt tak med bättre sikt.",
- "taf": "TAF ESDF 171730Z 1718/1803 27003KT 9999 FEW020 TEMPO 1718/1720 3000 BR BECMG 1720/1722 0400 FG VV002",
- "period": "1718/1803",
- "utfardad": "171730Z",
- "korning": "20261217T15Z"
+ "t": "2026-12-17T20:34:36+00:00",
+ "tid": "172034Z",
+ "motivering": "Stratus från Småland drev in över Kallinge strax före 20Z med nordvästlig vind 7–8 kt: BKN002 och sikt som pendlat mellan 1500 och 5000 m, alltså lågt tak med fuktdis i stället för den strålningsdimma som det förra förslaget räknade med. Ensemblen (MEPS 18Z) har taket under 200 ft i 70–85 % av medlemmarna resten av kvällen och låter sikten sjunka stegvis: sannolikheten för sikt under 800 m är ca 30–40 % kl 21–22Z, 55–70 % kring midnatt och över 90 % från 04Z, med vind på bara 2–3 kt hela natten. Modellen har för svag vind just nu (2 kt mot 8 kt observerat) och det är vinden som håller sikten uppe, så jag behåller 3000 m i dis som grundläge med tillfälligt 1200 m och lägger övergången till dimma till 23–02Z när vinden väntas mojna. Uppströms stöder det: Växjö har dimma med VV003, Kalmar 1000 m och vägstationerna norr och öster om fältet 1200–3000 m vid 97–100 % fuktighet, medan kusten (Hanö, Utklippan, Karlskrona) ännu är klar. Modellens sikt på 110–160 m bedömer jag som överdriven och väljer 400 m och VV002 i linje med grannstationerna. Största osäkerheten är om vinden håller i sig så att det förblir stratus med sikt över 1500 m långt in på natten, respektive om dimman blir tätare än 350 m mot morgonen.",
+ "taf": "TAF ESDF 172030Z 1721/1806 33006KT 3000 BR BKN002 TEMPO 1721/1723 1200 BR BECMG 1723/1802 0400 FG VV002",
+ "period": "1721/1806",
+ "utfardad": "172030Z",
+ "korning": "20261217T18Z"
 }
