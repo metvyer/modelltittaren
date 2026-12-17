@@ -1,46 +1,4 @@
 {
- "2026-12-17T04Z": [
-  {
-   "fran": "2026-12-17T04Z",
-   "till": "2026-12-17T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.4,
-     20.6
-    ],
-    [
-     65.9,
-     20.4
-    ],
-    [
-     66.45,
-     20.8
-    ],
-    [
-     66.45,
-     21.6
-    ],
-    [
-     66.0,
-     22.0
-    ],
-    [
-     65.65,
-     22.3
-    ],
-    [
-     65.4,
-     22.0
-    ],
-    [
-     65.3,
-     21.3
-    ]
-   ],
-   "motivering": "Älvsbyn–Lakaträsk–Boden–Luleå: dimma/låga moln kvar i kall, svag vind 03Z – ESPA FG 250 m VV002, Persön 645 m, Lakaträsk 1480 m 330 ft, Boden 300 ft, Älvsbyn 590 ft. Modellen bara 10–45 %. Vidsel nu klart – området flyttat österut."
-  }
- ],
  "2026-12-17T06Z": [],
  "2026-12-17T08Z": [],
  "2026-12-17T10Z": [],
@@ -244,5 +202,51 @@
  ],
  "2026-12-17T16Z": [],
  "2026-12-17T18Z": [],
+ "2026-12-17T20Z": [
+  {
+   "fran": "2026-12-17T20Z",
+   "till": "2026-12-18T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.25,
+     18.9
+    ],
+    [
+     59.6,
+     18.8
+    ],
+    [
+     60.0,
+     18.9
+    ],
+    [
+     60.45,
+     19.3
+    ],
+    [
+     60.5,
+     20.3
+    ],
+    [
+     60.35,
+     21.0
+    ],
+    [
+     59.95,
+     20.9
+    ],
+    [
+     59.6,
+     20.2
+    ],
+    [
+     59.25,
+     19.7
+    ]
+   ],
+   "motivering": "Ålands hav–Stockholms ytterskärgård: havsdimma i västvind sedan minst 18Z – Söderarm och Svenska Högarna 268 m (VV 100 ft), Kumlinge 251 m, Jomala 202 m, EFMA 1700 m VV002. Under havsgränsen 300 m; modellen bara 25–35 %."
+  }
+ ],
  "2026-12-18T00Z": []
 }
