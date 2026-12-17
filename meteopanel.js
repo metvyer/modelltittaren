@@ -12,7 +12,7 @@ const mpanSpara = () => lagra("mt:meteoPaneler", JSON.stringify(MPAN.lista));
 function mpanFyll(sel, medDet) {
   sel.innerHTML = ""; const grp = {};
   const lagg = (g, val, txt) => { if (!grp[g]) { grp[g] = document.createElement("optgroup"); grp[g].label = g; sel.appendChild(grp[g]); } grp[g].appendChild(new Option(txt, val)); };
-  for (const k in PPARAM) { const pa = PPARAM[k]; if (pa.dold || pa.gomd) continue; lagg("Ensemblen (30 medlemmar)" + (pa.grupp ? ": " + pa.grupp : ""), (medDet ? "e:" : "") + k, pa.namn.split(", summa")[0] + (typeof extraFinnsText === "function" ? extraFinnsText(k) : "")); }   // 13/12: + vilka andra modeller som har fältet
+  for (const k in PPARAM) { const pa = PPARAM[k]; if ((pa.dold && !pa.meteo) || pa.gomd) continue;   /* 17/12: meteo = bara i meteogrammen (daggpunkt) */ lagg("Ensemblen (30 medlemmar)" + (pa.grupp ? ": " + pa.grupp : ""), (medDet ? "e:" : "") + k, pa.namn.split(", summa")[0] + (typeof extraFinnsText === "function" ? extraFinnsText(k) : "")); }   // 13/12: + vilka andra modeller som har fältet
   if (medDet && typeof M0P !== "undefined") for (const k in M0P) { const pa = M0P[k]; if (pa.typ === "isb" || pa.hela) continue;
     lagg("Bara medlem 0: " + pa.g, "d:" + k, pa.namn + (pa.enh ? " (" + pa.enh + ")" : "")); }
 }
@@ -165,8 +165,17 @@ async function mpanRitaEn(r, k) {
     (EX.length ? " + " + EX.map(S => S.namn).join(", ") : "") + (saknas.length ? " · finns inte här: " + saknas.join(", ") : "");
   // titel i listan räcker; enheten på y-axeln
   g("text", { x: 2, y: TOPP + 8, "font-size": 9, fill: "#475569" }, D.enh || "");
+  /* 17/12 (felrapport 37, Jakob "Kör"): fast y-axel som i meteogrammet ovanför - en kopia av skalan som följer med vid sidledsrullning */
+  { const ax = el("g", { class: "mpanAxel" });
+    ax.appendChild(el("rect", { x: 0, y: 0, width: VM - 1, height: TOPP + H + 4, fill: col("--panel") || "#fff", opacity: 0.94 }));
+    for (let w = lo; w <= hi + steg / 2; w += steg) ax.appendChild(el("text", { x: VM - 4, y: y(w) + 3, "text-anchor": "end", "font-size": 9, fill: "#475569" }, (+w.toFixed(4)).toLocaleString("sv-SE")));
+    ax.appendChild(el("text", { x: 2, y: TOPP + 8, "font-size": 9, fill: "#475569" }, D.enh || ""));
+    ax.appendChild(el("line", { x1: VM - 1, x2: VM - 1, y1: TOPP, y2: TOPP + H, stroke: col("--line") }));
+    svg.appendChild(ax); }
   const sk = document.querySelector("#pMeteoRuta > .meteoskroll"), egen = r.querySelector(".meteoskroll"); if (sk && egen) egen.scrollLeft = sk.scrollLeft;
+  if (egen) { mpanAxelFlytta(egen); if (!egen.dataset.axel) { egen.dataset.axel = "1"; egen.addEventListener("scroll", () => mpanAxelFlytta(egen)); } }
 }
+function mpanAxelFlytta(e) { const ax = e.querySelector(".mpanAxel"); if (ax) ax.setAttribute("transform", "translate(" + e.scrollLeft + ",0)"); }
 function mpanMarkor(t) {
   const G = meteoGeo; if (!G) return;
   for (const svg of document.querySelectorAll("#pMeteoPaneler svg")) {

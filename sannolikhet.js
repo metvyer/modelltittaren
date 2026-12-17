@@ -89,6 +89,9 @@ const PPARAM = {
   // 20/11 kvall: yttemperatur (air_temperature_0m = modellens marktemperatur/hudtemperatur, alla 30 medlemmar enligt test P)
   t0:    { namn: "Yttemperatur (0 m)", var: "air_temperature_0m", enhet: "°C", konv: v => v - 273.15, villkor: "<", agg: "min", std: 0, snabb: [2, 0, -2, -5, -10], bitar: 8,
            tabell: trappSkala([[-50, 40, 1]]) },
+  // 17/12 (felrapport 38, Jakob "Kör"): daggpunkt 2 m räknas per medlem ur T 2 m och relativ fukt - bara i meteogrammen (dold på kartan)
+  td:    { namn: "Daggpunkt 2 m (beräknad ur T och RH)", td: ["t2", "rh"], enhet: "°C", konv: v => v, villkor: "<", agg: "min", std: 0, snabb: [5, 2, 0, -5, -10], bitar: 8,
+           tabell: trappSkala([[-60, 40, 1]]), dold: true, meteo: true },
   // 20/11 kvall (test P): havsytans temperatur heter SFX_SST (SURFEX), finns for alla 30 medlemmar; saknas over land
   sst:   { namn: "Havsytans temperatur", var: "SFX_SST", enhet: "°C", konv: v => v - 273.15, villkor: "≥", agg: "max", std: 6, snabb: [0, 2, 4, 6, 8, 10], bitar: 8,
            tabell: [-5, -4, -3, ...Array.from({ length: 241 }, (_, i) => Math.round(-20 + i) / 10), 23, 24, 25, 26, 27, 28, 30, 32, 35], konst: true, enTimme: true },   // 10/12: 0,1 °C mellan −2 och 22 (nedisningen), konst = samma hela prognosen
@@ -1931,6 +1934,8 @@ async function meteoHamta(dtg, v, iy, ix) {
   let raa;
   if (pa.vind) { const a_ = await hVn(pa.vind[0]), b_ = await hVn(pa.vind[1]); raa = Array.from(a_, (x, i) => Math.hypot(x, b_[i])); }   // 9/12: vind på tryckyta
   else if (pa.harled) { const a_ = await hVn(PPARAM[pa.harled[0]].var), b_ = await hVn(PPARAM[pa.harled[1]].var); raa = Array.from(a_, (x, i) => isFinite(x) && isFinite(b_[i]) ? Math.max(0, x - b_[i]) : NaN); }   // 10/12 kväll: regn
+  else if (pa.td) { const T = await meteoHamta(dtg, pa.td[0], iy, ix), R = await meteoHamta(dtg, pa.td[1], iy, ix);   // 17/12: daggpunkt per medlem (°C)
+    const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN); for (let i = 0; i < d.length; i++) d[i] = daggpunkt(T[i], R[i]); meteoCache.set(k, d); return d; }
   else raa = await hVn(pa.var);
   const d = new Float32Array(ENS_TIDER * ENS_MEDL).fill(NaN);   // [t][m], i visningsenhet (sista off timmarna saknas i en timkörnings 3-timmarskälla)
   for (let i = 0; i < nT * ENS_MEDL; i++) d[i] = isFinite(raa[i]) ? pa.konv(raa[i]) : pa.saknasSom !== undefined ? pa.saknasSom : NaN;
@@ -2707,7 +2712,7 @@ const LATA = {
   fjall: { knapp: "flikFjall", lage: "fjallLage", filer: ["fjallvind.js?v=20261217-0930"] },
   klim: { knapp: "flikKlim", lage: "klimLage", filer: ["klimat.js?v=20261216-2150"] },
   lyft: { knapp: "flikLyft", lage: "lyftLage", filer: ["lyft.js?v=20261213-2300"] },   // 13/12: storskaligt lyft (Konvektion)
-  tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261217-1310"] },
+  tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261217-1520"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
   brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }
 };

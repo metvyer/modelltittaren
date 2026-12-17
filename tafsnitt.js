@@ -825,7 +825,20 @@ function tsRita() {
     const tb0 = tafBas((s.fran + s.till) / 2), hvv = (seg.find(q => q.fran <= (s.fran + s.till) / 2 && (s.fran + s.till) / 2 < q.till) || {}).d, lb = d.moln.length ? Math.min(...d.moln.map(m => m.h)) : isFinite(tb0) ? Math.max(tb0, d.vv || 0) : d.vv !== undefined ? d.vv : hvv && hvv.vv !== undefined ? Math.max(hvv.vv, 600) : 5000;   /* 15/12 (ESGG): grupp utan moln i dimma - nederbörden från strax ovanför huvudvädrets VV, inte från 5000 ft */   // 15/12: grupp utan moln - nederbörden under huvudmolnets bas
     // 15/12 (Jakob): sikten skrivs bredvid dimma-/distecknet
     const dimma = (d.wx || []).some(w => /FG|BR/.test(w)) && d.sikt !== undefined;
-    if (d.wx.length) tsVader(obj, d.wx, x0, x1, tsY(lb), farg, nr++ * 104729, null); void dimma;
+    /* 17/12 (felrapport 36, Jakob "Kör"): duggregn hänger ihop med de låga (ofta tillfälliga) molnen, men regn/snö/hagel får
+       falla från det högsta BKN/OVC-skiktet som gäller då - gruppens egna och (för TEMPO/PROB) huvudvädrets. RADZ delas:
+       DZ från lägsta basen, RA från den högre. */
+    if (d.wx.length) {
+      const tak = [...d.moln, ...(tempo && hvv && hvv.moln ? hvv.moln : [])].filter(m => (m.n === "BKN" || m.n === "OVC") && !m.typ).map(m => m.h);
+      const hog = tak.length ? Math.max(lb, Math.min(Math.max(...tak), 10000)) : lb;
+      const lag_ = [], hoga = [];
+      for (const w of d.wx) { const pf = (w.match(/^[-+]?/) || [""])[0], k_ = w.slice(pf.length);
+        if (!/DZ/.test(k_) || /FG|BR/.test(k_)) { (/RA|SN|SG|GR|GS|PL|TS/.test(k_) && !/FG|BR/.test(k_) ? hoga : lag_).push(w); continue; }
+        const rest = k_.replace("DZ", ""); lag_.push(pf + (/^(SH|FZ)/.test(rest) && /FZ/.test(rest) ? "FZDZ" : "DZ"));
+        if (/RA|SN|SG|GR|GS|PL/.test(rest)) hoga.push(pf + rest); }
+      if (lag_.length) tsVader(obj, lag_, x0, x1, tsY(lb), farg, nr++ * 104729, null);
+      if (hoga.length) tsVader(obj, hoga, x0, x1, tsY(hog), farg, nr++ * 104729, null);
+    } void dimma;
     return false;
   };
   seg.forEach((s, k) => { const x0 = tsX(s.fran), x1 = tsX(s.till); s.dimma = molnRita(s, s.d, k ? s.g.farg : T.grupper[0].farg, x0, x1, false, k ? (s.g.typ === "FM" ? "FM" : "BECMG") : "Huvudläge", k && s.g.typ === "BECMG" ? s.g.d : null); });

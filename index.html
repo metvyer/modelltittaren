@@ -2827,6 +2827,7 @@ const RISK_RADER = {   // nyckel: [namn, kort, villkor, standardgrans, enhet, va
   sikt:  ["Sikt", "Sikt", "<", 1500, "m", ["sikt"]],
   bas:   ["Molnbas", "Molnbas", "<", 500, "ft", ["bas"]],
   t2:    ["Temperatur 2 m", "T 2 m", "<", 0, "°C", ["t2"]],
+  t0:    ["Yttemperatur (marken/vägbanan)", "Yttemp", "<", 0, "°C", ["t0"]],   // 17/12 felrapport 38 (Jakob "Kör")
   // NYTT 21/11: halkrisker ur yttemperatur, daggpunkt och nederbord (raknas per medlem och timme, se RISK_SPEC)
   dagg:  ["Dagg/rimfrost (yttemp minus daggpunkt)", "Dagg/frost", "<", 0.5, "°C", ["t0", "t2", "rh"]],
   kallr: ["Regn på kalla ytor (≥ 0,1 mm/h och yttemp under gränsen)", "Kallt regn", "<", 0, "°C", ["nb", "t0"]],
@@ -4634,11 +4635,11 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261214-1215"></script>
+<script src="sannolikhet.js?v=20261217-1520"></script>
 <script src="kombo.js?v=20261214-1215"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261215-0930"></script><script src="favovr.js?v=20261211-1230"></script>
-<script src="meteopanel.js?v=20261213-2200"></script>
+<script src="meteopanel.js?v=20261217-1510"></script>
 <script src="taf.js?v=20261210-1840"></script>
 <script src="rita.js?v=20261121-1300"></script>
 <script src="dela.js?v=20261123-2210"></script>
