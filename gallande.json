@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-17T09:34:34+00:00",
- "tid": "170934Z",
- "motivering": "Kallinge gick kl 0920Z ner till BKN008 med 9999, alltså under 1000 ft, medan förslaget hade BKN015 med TEMPO BKN010 – ett takkriterium är passerat och täcks inte av någon grupp. Det låga skiktet kring 800–900 ft har funnits som FEW/SCT hela morgonen och ensemblen (MEPS 06Z) ger 72–86 % för tak under 1000 ft fram till 12Z, samtidigt som lätta duggregnsskurar över Skåne rör sig mot Blekinge, så grundläget sätts till BKN008 med TEMPO BKN015 för de stunder skiktet åter spricker upp. Resten är oförändrat: sänkning till 4000 -DZ BR BKN005 kl 12–14Z när vinden avtar och den låga luften från Småland når fram, och risk för mycket lågt tak och dimma mot kvällen. Största osäkerheten är hur länge taket pendlar mellan 800 och 2000 ft före sänkningen.",
- "taf": "TAF AMD ESDF 170933Z 1709/1718 21010KT 9999 BKN008 TEMPO 1709/1712 BKN015 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
- "period": "1709/1718",
- "utfardad": "170933Z",
+ "t": "2026-12-17T10:24:36+00:00",
+ "tid": "171024Z",
+ "motivering": "Två METAR i rad (0950Z BKN014 och 1020Z BKN012) har haft taket mellan 1000 och 1500 ft, alltså över förslagets BKN008 men under TEMPO BKN015 – takkriteriet 1000 ft är passerat uppåt utan att någon grupp täcker det. Det lägsta skiktet kring 800–900 ft ligger nu som FEW/SCT medan huvudskiktet sjunker stadigt (2000 → 1700 → 1400 → 1200 ft), så grundläget sätts till BKN010 med TEMPO BKN008 fram till 12Z för de stunder det låga skiktet åter tätnar; ensemblen (MEPS 06Z) ligger för lågt just nu med 76–86 % under 1000 ft. Resten står kvar: sänkning till 4000 -DZ BR BKN005 kl 12–14Z när vinden avtar och den låga, fuktiga luften västerifrån (Kristianstad OVC004 med duggregn) når fram, och risk för mycket lågt tak och dimma mot kvällen. Största osäkerheten är om taket hinner under 1000 ft varaktigt redan före 12Z.",
+ "taf": "TAF AMD ESDF 171024Z 1710/1718 22009KT 9999 BKN010 TEMPO 1710/1712 BKN008 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
+ "period": "1710/1718",
+ "utfardad": "171024Z",
  "korning": "20261217T06Z"
 }
