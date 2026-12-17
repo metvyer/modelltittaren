@@ -241,5 +241,11 @@
   "t": "2026-12-17T10:34:21+00:00",
   "tid": "171034Z",
   "motivering": "Ingen ny METAR sedan ändringen 1024Z; senaste (1020Z) 23008KT 9999 FEW009 BKN012 ligger inom grundläget BKN010 och det mekaniska AMD-testet ger inget utslag. Uppströms är läget oförändrat (Kristianstad OVC004 med duggregn, Ängelholm OVC012, Sturup BKN017) och radarn visar ingen nederbörd nära Blekinge, så sänkningen 12–14Z står kvar som den är."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T11:04:39+00:00",
+  "tid": "171104Z",
+  "motivering": "Senaste METAR 1050Z: 22007KT 9999 FEW009 BKN012 – taket ligger kvar mellan 1000 och 1500 ft, precis som grundläget BKN010, och inget kriterium är passerat. Den låga, fuktiga luften västerifrån (Kristianstad BKN007/OVC004 med duggregn) och duggregnsstråket över Skåne täcks redan av BECMG 1712/1714 till 4000 -DZ BR BKN005, så förslaget står sig."
  }
 ]
