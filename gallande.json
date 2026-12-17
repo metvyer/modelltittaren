@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-16T23:34:44+00:00",
- "tid": "162334Z",
- "motivering": "Ensemblen (MEPS 21Z) håller kvar låg stratus hela natten med medianbas 300–450 ft, drygt 50 % sannolikhet för bas under 500 ft och sikt kring 2–4 km, med långsam förbättring mot morgonen. Den ligger fortsatt för lågt: Kallinge har stigit stadigt från OVC003 kl 2050Z till BKN006 med 6000 m kl 2320Z, och vägstationerna runt fältet visar 4–6 km. Uppströms är det klart bättre – Kristianstad växlar mellan SCT014 och OVC013 med god sikt, Karlskrona har omkring 1400 ft och Hanö och Utklippan över 5000 ft – medan Ljungbyhed ligger på OVC008. Radarn är torr över Blekinge; nederbörden går långt norrut. Grundläget sätts därför efter observationerna till BKN006 och 5000 m, med TEMPO 3000 m och BKN004 för återfall i den lägre stratusen som modellen vill ha och som fanns tidigare i kväll. PROB40 TEMPO BKN010 med god sikt tar höjd för att uppsprickningen från sydväst tidvis når fram. Vinden ligger kvar på sydväst 7–9 kt. Största osäkerheten är om basen fortsätter att lyfta eller sjunker tillbaka mot 300–400 ft när det svalnar något under efternatten.",
- "taf": "TAF ESDF 162330Z 1700/1709 22008KT 5000 BR BKN006 TEMPO 1700/1709 3000 BR BKN004 PROB40 TEMPO 1700/1709 9999 BKN010",
- "period": "1700/1709",
- "utfardad": "162330Z",
+ "typ": "AMD",
+ "t": "2026-12-17T01:04:45+00:00",
+ "tid": "170104Z",
+ "motivering": "Molnbasen på Kallinge har lyft förbi 1000 ft och ligger kvar: OVC014 med 7000–8000 m både kl 0020Z och 0050Z, bara FEW006–008 kvar av den låga stratusen. Det förslaget hade som PROB40 TEMPO har alltså blivit huvudväder, och uppströms i sydvästvinden saknas lågt tak helt (Kristianstad utan moln under 5000 ft sedan 2350Z, Ronneby FEW013 BKN057, Karlskrona och Hanö kring 5000 ft), så lyftet bedöms bestå. Grundläget höjs därför till BKN010 och 6000 m, med PROB40 TEMPO BKN015 om taket fortsätter upp. Ensemblen (MEPS 21Z) håller envist kvar bas 300–450 ft och har legat för lågt hela natten, men Växjö har fortfarande OVC008 och vägstationerna norr om fältet 5 km, så ett återfall behålls som TEMPO 3000 m BKN005. Radarn är torr över Blekinge.",
+ "taf": "TAF AMD ESDF 170103Z 1701/1709 22009KT 6000 BKN010 TEMPO 1701/1709 3000 BR BKN005 PROB40 TEMPO 1701/1709 9999 BKN015",
+ "period": "1701/1709",
+ "utfardad": "170103Z",
  "korning": "20261216T21Z"
 }

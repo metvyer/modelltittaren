@@ -10,5 +10,15 @@
   "t": "2026-12-17T00:34:29+00:00",
   "tid": "170034Z",
   "motivering": "Senaste METAR 0020Z: 21008KT, 7000 m, FEW006 OVC014 – taket har lyft till 1400 ft, vilket ryms i PROB40 TEMPO 9999 BKN010, och vind och sikt ligger inom grundläget. En enda observation med rester kvar på 600 ft och BKN006 en halvtimme tidigare räcker inte för att göra det högre taket till grundläge; håller det i sig eller spricker upp som i Kristianstad får förslaget ändras vid nästa koll."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-17T01:04:45+00:00",
+  "tid": "170104Z",
+  "motivering": "Molnbasen på Kallinge har lyft förbi 1000 ft och ligger kvar: OVC014 med 7000–8000 m både kl 0020Z och 0050Z, bara FEW006–008 kvar av den låga stratusen. Det förslaget hade som PROB40 TEMPO har alltså blivit huvudväder, och uppströms i sydvästvinden saknas lågt tak helt (Kristianstad utan moln under 5000 ft sedan 2350Z, Ronneby FEW013 BKN057, Karlskrona och Hanö kring 5000 ft), så lyftet bedöms bestå. Grundläget höjs därför till BKN010 och 6000 m, med PROB40 TEMPO BKN015 om taket fortsätter upp. Ensemblen (MEPS 21Z) håller envist kvar bas 300–450 ft och har legat för lågt hela natten, men Växjö har fortfarande OVC008 och vägstationerna norr om fältet 5 km, så ett återfall behålls som TEMPO 3000 m BKN005. Radarn är torr över Blekinge.",
+  "taf": "TAF AMD ESDF 170103Z 1701/1709 22009KT 6000 BKN010 TEMPO 1701/1709 3000 BR BKN005 PROB40 TEMPO 1701/1709 9999 BKN015",
+  "period": "1701/1709",
+  "utfardad": "170103Z",
+  "korning": "20261216T21Z"
  }
 ]
