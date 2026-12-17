@@ -430,7 +430,57 @@
   "taf": "TAF ESDF 171130Z 1712/1721 22006KT 9999 BKN010 TEMPO 1712/1715 BKN008 BECMG 1715/1717 3000 BR BKN003 TEMPO 1717/1721 0700 FG VV002 PROB30 TEMPO 1719/1721 0200 FG VV001",
   "period": "1712/1721",
   "utfardad": "171130Z",
-  "korning": "20261217T09Z"
+  "korning": "20261217T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 171250Z 22005KT 9999 -RADZ BKN011 06/04 Q1006",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 171320Z 21004KT 9999 -RA BKN010 05/04 Q1006",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 60,
+    "vader_proc": 60,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN008",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 90,
+    "total_proc": 90,
+    "gallde": "171200Z–171435Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -470,7 +520,37 @@
   "taf": "TAF ESDF 171430Z 1715/1724 25004KT 9999 BKN008 BECMG 1716/1718 4000 BR BKN004 TEMPO 1719/1724 0500 FG VV002 PROB40 1721/1724 0200 FG VV001",
   "period": "1715/1724",
   "utfardad": "171430Z",
-  "korning": "20261217T09Z"
+  "korning": "20261217T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 0,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 0,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 0,
+    "vind_traff": 0,
+    "vind_proc": 0,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 0,
+    "total_proc": 0,
+    "gallde": "171500Z–171505Z"
+   }
+  }
  },
  {
   "typ": "AMD",
