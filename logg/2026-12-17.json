@@ -493,5 +493,11 @@
   "t": "2026-12-17T16:04:57+00:00",
   "tid": "171604Z",
   "motivering": "Senaste METAR 1550Z har 32006KT, sikt över 10 km och BKN012, alltså kvar i samma intervall (1000–1500 ft) som förslagets BKN010, och lyftningen till BKN025 under 16–18Z pågår enligt plan – Kalmar har BKN029 och Växjö bara FEW027, medan Kristianstad tillfälligt gått tillbaka till OVC015. Dis och dimma väntas först från 19–21Z, vilket förslaget redan har med, så inget kriterium ser ut att passeras oförutsett de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T16:34:26+00:00",
+  "tid": "171634Z",
+  "motivering": "Senaste METAR 1620Z har 29004KT 9999 BKN015 05/04, alltså taket på väg uppåt inom den pågående BECMG 1716/1718 mot BKN025, och Kristianstad (OVC016) och Kalmar (BKN030) uppströms visar samma lyftning utan nederbörd på radarn. Inget ändringskriterium är passerat och dis/dimma från 19–21Z ligger redan i förslaget, så det står sig."
  }
 ]
