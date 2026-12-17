@@ -707,5 +707,15 @@
   "t": "2026-12-17T23:04:23+00:00",
   "tid": "172304Z",
   "motivering": "Senaste METAR 2250Z: VRB02KT 9999 OVC004, efter OVC005 vid 2220Z – taket pendlar kring 500 ft under ett slutet stratustäcke och sänkningen till 400 ft ryms i TEMPO 3000 BR BKN003. Sikten är fortsatt god, luckan med tät dimma ligger kvar över Kalmartrakten och täcks av PROB30-gruppen efter 01Z, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-17T23:34:31+00:00",
+  "tid": "172334Z",
+  "motivering": "MEPS 21Z ger nästan genomgående tät dimma hela perioden (sikt kring 130 m, bas under 200 ft i 80–95 % av medlemmarna), men modellen ligger redan fel: den har 0 grader och dimma nu, medan Kallinge har 3 grader, 9999 och OVC003. Jag litar därför mer på observationerna och håller grundläget på god sikt under stratus på 300 ft. Trenden är dock nedåt – taket har sjunkit från 600 till 300 ft sedan 2150Z – och i närheten ligger Karlskrona på 2600 m under 200 ft, Bräkne-Hoby på 1300 m och Hanö och Utklippan i dimma, så sänkningar till 200 ft med dis täcks av TEMPO hela perioden. Tät dimma tar jag med som PROB40 från 02Z: stratusen kan sjunka ned till marken när vinden mojnar och vrider mot nordost, och luckan över östra Småland med underkyld dimma i Kalmar ligger inte långt bort. Vinden blir svag hela tiden och radarn är tom, så varken vind eller nederbörd ger någon grupp. Största osäkerheten är om stratusen stannar på 200–300 ft eller går ned i dimma under efternatten, som ensemblen vill.",
+  "taf": "TAF ESDF 172330Z 1800/1809 32003KT 9999 BKN003 TEMPO 1800/1809 2000 BR BKN002 PROB40 1802/1809 0400 FG VV001",
+  "period": "1800/1809",
+  "utfardad": "172330Z",
+  "korning": "20261217T21Z"
  }
 ]
