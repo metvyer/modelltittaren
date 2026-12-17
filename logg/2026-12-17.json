@@ -701,5 +701,11 @@
   "t": "2026-12-17T22:34:55+00:00",
   "tid": "172234Z",
   "motivering": "METAR 2220Z: 33003KT 9999 OVC005, alltså precis i grundläget BKN005 och inom samma intervall som vid 2150Z (OVC006); stratustäcket ligger kvar över Blekinge enligt satelliten och uppströms är baserna 600–900 ft. Ensemblen (18Z) ligger fortsatt alldeles för lågt med dimma och 100 ft redan nu, och risken för återfall respektive dimma vid uppsprickning (Kristianstad 150 m FZFG) täcks redan av TEMPO och PROB30 – ingen ändring."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T23:04:23+00:00",
+  "tid": "172304Z",
+  "motivering": "Senaste METAR 2250Z: VRB02KT 9999 OVC004, efter OVC005 vid 2220Z – taket pendlar kring 500 ft under ett slutet stratustäcke och sänkningen till 400 ft ryms i TEMPO 3000 BR BKN003. Sikten är fortsatt god, luckan med tät dimma ligger kvar över Kalmartrakten och täcks av PROB30-gruppen efter 01Z, så förslaget står sig."
  }
 ]
