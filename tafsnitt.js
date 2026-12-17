@@ -753,6 +753,12 @@ function tsRita() {
   // 15/12 (Jakob, rapport 22): TEMPO/PROB som litet moln i gruppens färg (inte ett helt streckat moln), TEMPO-värden inom
   // parentes, PROB utan parentes med procenten under basen. Bas för lägsta BKN/OVC samt FEW/SCT som ligger under den.
   const inom = (L, a, b) => L.some(([c, e]) => c <= a + 1 && e >= b - 1), overl = (L, a, b) => L.some(([c, e]) => c < b && e > a);
+  /* 17/12 (Jakob, felrapport 34: S/006 i huvudvädret bakom (B/005) från TEMPO): molnbasetiketterna från alla grupper
+     registreras - en etikett som krockar med en redan ritad flyttas ett radsteg ned (eller upp vid x-axeln) */
+  const basRutor = [], basY = (x, y, t, a, fs) => { const w = t.length * fs * 0.62, xa = a === "middle" ? x - w / 2 : a === "end" ? x - w : x;
+    const krock = yy => basRutor.some(b => xa < b[2] && xa + w > b[0] && yy - fs < b[3] && yy + 3 > b[1]);
+    let yy = y; for (let k = 0; k < 4 && krock(yy); k++) yy += 13; if (krock(yy) || yy > TS_Y1 - 3) { yy = y; for (let k = 0; k < 4 && krock(yy); k++) yy -= 13; }
+    basRutor.push([xa, yy - fs, xa + w, yy + 3]); return yy; };
   const molnRita = (s, d, farg, x0, x1, tempo, titel, egna = null) => {   // egna = gruppens egna element (BECMG/FM: bara det som ändras får text)
     const molnText = !egna || (egna.moln && egna.moln.length) || egna.vv !== undefined || egna.cavok || egna.nsc;
     const tackt = !tempo && inom(ihop, s.fran, s.till), gra = overl(djupt, s.fran, s.till);
@@ -787,12 +793,12 @@ function tsRita() {
       // 15/12 (Jakob): TEMPO/PROB-molnbasen under molnen den hör till - under första biten, och under sista om perioden är lång
       const bi = tempo && b._bitar && b._bitar.length ? b._bitar : null;
       if (bi) { const pl = [bi[0]]; if (bi.length > 1 && bi[bi.length - 1][0] - bi[0][1] > 120) pl.push(bi[bi.length - 1]);
-        for (const [xa, xb] of pl) { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, (xa + xb) / 2, y, txt, { f: farg, fs: 10.5, a: "middle" }); }
+        for (const [xa, xb] of pl) { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, (xa + xb) / 2, basY((xa + xb) / 2, y, txt, "middle", 10.5), txt, { f: farg, fs: 10.5, a: "middle" }); }
         probY = [(bi[0][0] + bi[0][1]) / 2, y + 13]; }
-      else { const g = tsObj(obj, "bas", titel + ": molnbas"); tsText(g, lx, y, txt, { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, y + 13]; } }
+      else { const g = tsObj(obj, "bas", titel + ": molnbas"), yy = basY(lx, y, txt, la, 10.5); tsText(g, lx, yy, txt, { f: farg, fs: 10.5, a: la, under: !tempo }); probY = [lx, yy + 13]; } }
     // FEW/SCT under lägsta BKN/OVC får egen bas ("F/005", "S/008")
     lagre.forEach((m, k) => { const g = tsObj(obj, "bas", titel + ": " + m.n + " bas"), y = yLagre[k];   /* 15/12: låg bas - ovanför molnet, inte i siktraden */
-      tsText(g, lx, y, pt(m.n[0] + "/" + bas3(m.h)), { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, y + 13]; });
+      const tx = pt(m.n[0] + "/" + bas3(m.h)), yy = basY(lx, y, tx, la, 10); tsText(g, lx, yy, tx, { f: farg, fs: 10, a: la, under: !tempo }); if (!probY) probY = [lx, yy + 13]; });
     // 15/12 (Jakob, exempel): dimma = moln som står på marken med bubblig topp där modellen har dimmans översida
     // (lägsta molnskiktet som börjar vid marken), annars vid VV-höjden. Ersätter den grå VV-ytan.
     const dimMoln = (d.wx || []).some(w => /FG/.test(w) && !/BCFG|MIFG|PRFG|VCFG/.test(w));

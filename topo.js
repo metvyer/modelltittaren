@@ -105,7 +105,7 @@ function topoLM(fx, fy) {
 // pekartext: "LM 1 234 m · modell 1 100 m (+134 m)" eller per ruta
 function topoHover(x, y) {
   // 17/12 (Jakob): verklig höjd och modellhöjd alltid på koordinatraden - topografidatat (ca 3 MB) laddas vid första pekningen
-  if (!TOPO.meta) { if (typeof terrLadda === "function") topoLadda(); return ""; }
+  if (!TOPO.meta || !TOPO.ov || !TOPO.cell) { if (typeof terrLadda === "function") topoLadda(); return ""; }   // felrapport 34/35: meta kommer före ov/cell
   if (!TOPO_LAGEN.some(q => q[0] === terrLage)) { const v = topoLM(x, TERR.ny - 1 - y), m = terrH(x, TERR.ny - 1 - y); if (v === -32768 || !isFinite(m)) return "";
     const hav = terrL(x, TERR.ny - 1 - y) < 50 && m < 5; if (v <= 0 && hav) return " · hav";
     return " · verklig höjd " + Math.max(0, v) + " m · modellen " + (hav ? "hav" : m + " m"); }

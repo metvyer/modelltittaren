@@ -107,7 +107,7 @@ button.sek[aria-pressed="true"] { background: var(--acc); color: var(--accfg); }
 /* 21/11: Europakartan (bara TAF-fliken) - grovt underlag utanfor MEPS-rutan */
 #kHavEU { fill: var(--hav); } body:not(.taf):not(.sat):not(.rad):not(.lyft):not(.klimEU) #kHavEU, body:not(.taf):not(.sat):not(.rad):not(.lyft):not(.klimEU) #kGeoEU { display: none; }
 #kGeoEU .land { fill: var(--land); stroke: none; fill-rule: evenodd; } #kGeoEU .sjo { fill: var(--hav); stroke: none; }
-#kGeoEU .grans { fill: none; stroke: var(--grans); } #kGeoEU .grad { fill: none; stroke: var(--gradnat); } #kGeoEU .meps { fill: none; stroke: var(--dim); }
+#kGeoEU .grans { fill: none; stroke: var(--grans); } #kGeoEU .grad { fill: none; stroke: var(--gradnat); } #kGeoEU .meps { fill: none; stroke: var(--dim); } body.klimEU #kGeoEU .meps { display: none; }   /* 17/12 felrapport 32: MEPS-rutans kant syntes som en N-S-linje över Storbritannien i Klimat */
 /* 25/11 kvall: Afrika och Mellanostern - bara i satellitfliken (MTG ser hela jordskivan) */
 #kHavAF { fill: var(--hav); } #kGeoAF .land { fill: var(--land); stroke: none; fill-rule: evenodd; } #kGeoAF .sjo { fill: var(--hav); stroke: none; } #kGeoAF .grad { fill: none; stroke: var(--gradnat); }
 #kKustAF .akust { fill: none; stroke: var(--kustO); } #kKustAF .agrans { fill: none; stroke: var(--gransO); }
@@ -4661,7 +4661,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1150"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261215-1125"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
