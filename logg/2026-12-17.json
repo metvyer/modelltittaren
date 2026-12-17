@@ -247,5 +247,15 @@
   "t": "2026-12-17T11:04:39+00:00",
   "tid": "171104Z",
   "motivering": "Senaste METAR 1050Z: 22007KT 9999 FEW009 BKN012 – taket ligger kvar mellan 1000 och 1500 ft, precis som grundläget BKN010, och inget kriterium är passerat. Den låga, fuktiga luften västerifrån (Kristianstad BKN007/OVC004 med duggregn) och duggregnsstråket över Skåne täcks redan av BECMG 1712/1714 till 4000 -DZ BR BKN005, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-17T11:34:40+00:00",
+  "tid": "171134Z",
+  "motivering": "Ensemblen (MEPS 09Z) har 76–86 % sannolikhet för tak under 1000 ft redan nu och sjunker mot mycket lågt tak och dimma under kvällen (sikt under 800 m 40–60 % från 18Z, medianbas under 200 ft). Mot METAR ligger modellen fortfarande för lågt: Kallinge har haft stabilt BKN012–013 med god sikt i över en timme, Kristianstad BKN015 och Kalmar BKN012, och bara FEW009 av det lägre skiktet. Därför ligger grundläget kvar på BKN010 med TEMPO BKN008 fram till 15Z, och sänkningen är senarelagd till 15–17Z jämfört med modellen. Då avtar vinden och vrider mot väst–nordväst, så att den kallare och fuktigare luften från Småland (Växjö VV002 och 1100 m, Ljungby/Hagshult och Jönköping BKN004–005, Ängelholm BKN006 med 5000 m) når fram samtidigt som kvällsavkylningen börjar. Under kvällen väntas tidvis dimma, och med 30 % risk tät dimma efter 19Z då flera medlemmar spricker upp i låga moln och temperaturen faller mot daggpunkten. Största osäkerheten är tidpunkten för sänkningen och om det blir dimma eller bara låg stratus med dis – modellen har hela dagen varit för snabb och för låg.",
+  "taf": "TAF ESDF 171130Z 1712/1721 22006KT 9999 BKN010 TEMPO 1712/1715 BKN008 BECMG 1715/1717 3000 BR BKN003 TEMPO 1717/1721 0700 FG VV002 PROB30 TEMPO 1719/1721 0200 FG VV001",
+  "period": "1712/1721",
+  "utfardad": "171130Z",
+  "korning": "20261217T09Z"
  }
 ]

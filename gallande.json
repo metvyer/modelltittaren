@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-17T10:24:36+00:00",
- "tid": "171024Z",
- "motivering": "Två METAR i rad (0950Z BKN014 och 1020Z BKN012) har haft taket mellan 1000 och 1500 ft, alltså över förslagets BKN008 men under TEMPO BKN015 – takkriteriet 1000 ft är passerat uppåt utan att någon grupp täcker det. Det lägsta skiktet kring 800–900 ft ligger nu som FEW/SCT medan huvudskiktet sjunker stadigt (2000 → 1700 → 1400 → 1200 ft), så grundläget sätts till BKN010 med TEMPO BKN008 fram till 12Z för de stunder det låga skiktet åter tätnar; ensemblen (MEPS 06Z) ligger för lågt just nu med 76–86 % under 1000 ft. Resten står kvar: sänkning till 4000 -DZ BR BKN005 kl 12–14Z när vinden avtar och den låga, fuktiga luften västerifrån (Kristianstad OVC004 med duggregn) når fram, och risk för mycket lågt tak och dimma mot kvällen. Största osäkerheten är om taket hinner under 1000 ft varaktigt redan före 12Z.",
- "taf": "TAF AMD ESDF 171024Z 1710/1718 22009KT 9999 BKN010 TEMPO 1710/1712 BKN008 BECMG 1712/1714 4000 -DZ BR BKN005 TEMPO 1715/1718 1500 BR BKN002 PROB30 TEMPO 1716/1718 0500 FG VV001",
- "period": "1710/1718",
- "utfardad": "171024Z",
- "korning": "20261217T06Z"
+ "typ": "TAF",
+ "t": "2026-12-17T11:34:40+00:00",
+ "tid": "171134Z",
+ "motivering": "Ensemblen (MEPS 09Z) har 76–86 % sannolikhet för tak under 1000 ft redan nu och sjunker mot mycket lågt tak och dimma under kvällen (sikt under 800 m 40–60 % från 18Z, medianbas under 200 ft). Mot METAR ligger modellen fortfarande för lågt: Kallinge har haft stabilt BKN012–013 med god sikt i över en timme, Kristianstad BKN015 och Kalmar BKN012, och bara FEW009 av det lägre skiktet. Därför ligger grundläget kvar på BKN010 med TEMPO BKN008 fram till 15Z, och sänkningen är senarelagd till 15–17Z jämfört med modellen. Då avtar vinden och vrider mot väst–nordväst, så att den kallare och fuktigare luften från Småland (Växjö VV002 och 1100 m, Ljungby/Hagshult och Jönköping BKN004–005, Ängelholm BKN006 med 5000 m) når fram samtidigt som kvällsavkylningen börjar. Under kvällen väntas tidvis dimma, och med 30 % risk tät dimma efter 19Z då flera medlemmar spricker upp i låga moln och temperaturen faller mot daggpunkten. Största osäkerheten är tidpunkten för sänkningen och om det blir dimma eller bara låg stratus med dis – modellen har hela dagen varit för snabb och för låg.",
+ "taf": "TAF ESDF 171130Z 1712/1721 22006KT 9999 BKN010 TEMPO 1712/1715 BKN008 BECMG 1715/1717 3000 BR BKN003 TEMPO 1717/1721 0700 FG VV002 PROB30 TEMPO 1719/1721 0200 FG VV001",
+ "period": "1712/1721",
+ "utfardad": "171130Z",
+ "korning": "20261217T09Z"
 }
