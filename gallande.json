@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-17T14:35:33+00:00",
- "tid": "171435Z",
- "motivering": "Ensemblen (MEPS 09Z) har redan nu medianbas kring 100 ft och 55–67 % sannolikhet för tak under 500 ft, och går mot tät dimma under kvällen: sikt under 800 m 40–45 % kl 18–19Z, 60 % från 20Z och 65–75 % mot midnatt, med temperaturfall från 5 till 1 grad. Mot METAR ligger modellen fortfarande för lågt och för tidigt – Kallinge har BKN008 och god sikt, men taket har sjunkit stadigt från 1300 till 800 ft på tre timmar och vägstationerna i skogsbygden norr om fältet har nu 7–9 km och 96–97 % fuktighet. Regnområdet har dragit ut över Östersjön sydost om Blekinge och bakom det vrider den svaga vinden mot väst–nordväst, där luften är fuktigare och lägre: Växjö och Ängelholm har tak på 200–400 ft, Kristianstad BKN009, och på västkusten har det redan bildats dimma där satellitbilden visar luckor i molntäcket. Därför är sänkningen till BKN004 med dis lagd till 16–18Z, senare än modellen, och dimman ligger som TEMPO från 19Z med 40 % för ihållande tät dimma från 21Z då avkylningen fått verka. Största osäkerheten är om stratustäcket ligger kvar hela kvällen – då blir det lågt tak med dis men sikten håller sig över 1500 m – eller om det spricker upp från nordväst så att strålningsdimman kommer snabbt och tätt.",
- "taf": "TAF ESDF 171430Z 1715/1724 25004KT 9999 BKN008 BECMG 1716/1718 4000 BR BKN004 TEMPO 1719/1724 0500 FG VV002 PROB40 1721/1724 0200 FG VV001",
+ "typ": "AMD",
+ "t": "2026-12-17T15:05:11+00:00",
+ "tid": "171505Z",
+ "motivering": "Taket vid Kallinge har vänt uppåt i stället för att sjunka: senaste METAR har BKN010, alltså på 1000-fotsgränsen, medan förslaget låg på BKN008 med sänkning till BKN004 under 16–18Z. Uppströms i den svaga väst–nordvästvinden spricker stratusen upp – Kristianstad har gått från BKN009 till SCT012 BKN023, Kalmar har FEW017 SCT030 och Jönköping bara FEW009 – och satellitbilden visar luckor över Skåne och Blekinge bakom regnområdet som dragit ut över Östersjön. Ensemblen (MEPS 12Z) har samma förlopp, med låga moln som löses upp 18–20Z och därefter dimma med 55–75 % sannolikhet för sikt under 800 m från 20Z, men uppsprickningen kommer tidigare än i modellen. Därför tas sänkningen till 400 ft bort, taket lyfts över 1500 ft under 16–18Z, och dimrisken ligger kvar som dis från 19–21Z med tidvis tät dimma resten av kvällen. Största osäkerheten är om ett högre molnskikt bromsar avkylningen så att det stannar vid dis.",
+ "taf": "TAF AMD ESDF 171503Z 1715/1724 25004KT 9999 BKN010 BECMG 1716/1718 SCT010 BKN025 BECMG 1719/1721 3000 BR TEMPO 1719/1724 0400 FG VV002",
  "period": "1715/1724",
- "utfardad": "171430Z",
- "korning": "20261217T09Z"
+ "utfardad": "171503Z",
+ "korning": "20261217T12Z"
 }
