@@ -481,5 +481,11 @@
   "period": "1715/1724",
   "utfardad": "171503Z",
   "korning": "20261217T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T15:34:29+00:00",
+  "tid": "171534Z",
+  "motivering": "Senaste METAR (1520Z) har 28004KT, sikt 8000 m och BKN011 med FEW005, vilket ligger inom förslagets BKN010 och över 5000 m i sikt. Att sikten börjat sjunka och att Kristianstad åter har BKN010 gör uppsprickningen 16–18Z osäker, men den ryms fortfarande i den pågående BECMG-gruppen och dis/dimma finns med från 19Z, så förslaget står sig."
  }
 ]
