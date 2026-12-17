@@ -8,14 +8,14 @@
  "uppdaterad": "2026-12-17T05:35Z",
  "prob_kalibrering": {
   "TEMPO": {
-   "antal": 8,
-   "slog_in": 5,
-   "proc": 62
+   "antal": 9,
+   "slog_in": 6,
+   "proc": 67
   },
   "PROB40": {
-   "antal": 1,
-   "slog_in": 0,
-   "proc": 0
+   "antal": 2,
+   "slog_in": 1,
+   "proc": 50
   }
  }
 }

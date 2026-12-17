@@ -19,7 +19,57 @@
   "taf": "TAF AMD ESDF 170103Z 1701/1709 22009KT 6000 BKN010 TEMPO 1701/1709 3000 BR BKN005 PROB40 TEMPO 1701/1709 9999 BKN015",
   "period": "1701/1709",
   "utfardad": "170103Z",
-  "korning": "20261216T21Z"
+  "korning": "20261216T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 170120Z AUTO 22008KT 9000 OVC008/// 07/05 Q1008",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 93,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 67,
+    "grupper": [
+     {
+      "grupp": "TEMPO 3000 BR BKN005",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB40 TEMPO 9999 BKN015",
+      "prob": 40,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 98,
+    "gallde": "170104Z–170235Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
