@@ -499,5 +499,11 @@
   "t": "2026-12-17T16:34:26+00:00",
   "tid": "171634Z",
   "motivering": "Senaste METAR 1620Z har 29004KT 9999 BKN015 05/04, alltså taket på väg uppåt inom den pågående BECMG 1716/1718 mot BKN025, och Kristianstad (OVC016) och Kalmar (BKN030) uppströms visar samma lyftning utan nederbörd på radarn. Inget ändringskriterium är passerat och dis/dimma från 19–21Z ligger redan i förslaget, så det står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T17:04:36+00:00",
+  "tid": "171704Z",
+  "motivering": "METAR 1650Z: 25003KT 9999 BKN019 05/04 – taket har lyft från 1000 till 1900 ft under den pågående BECMG 1716/1718 mot BKN025, helt enligt förslaget, och inget nederbördseko finns i närheten. Dimma och låg stratus har börjat bildas i inlandet (Växjö 1200 m BKN002, Eringsboda 4 km sikt), men vid Kallinge är det ännu 1 grad spridning och förslaget har redan dis från 19–21Z med tidvis tät dimma, så inget kriterium väntas passeras utanför det som står."
  }
 ]
