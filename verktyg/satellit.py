@@ -144,6 +144,8 @@ def ladda_upp(tid, data, gammal):
     if r.returncode: logg(r.stderr); return False
     # scenerna som faktiskt ligger i R2 (index.json via mellanservern kan vara cachad och gammal)
     ls = aws("ls", B + "sat/"); finns = re.findall(r"PRE (\d{8}T\d{4}Z)/", ls.stdout or "")
+    # 17/12: index hade bara en scen fast BEHALL = 24 - logga vad R2-listningen och det gamla indexet gav
+    logg(f"R2-listning: {len(finns)} scener (kod {ls.returncode}{', ' + (ls.stderr or '')[:200] if ls.returncode else ''}), gammalt index: {len(gammal.get('tider', []))}")
     tider = sorted(set(gammal.get("tider", []) + finns + [tid]))[-BEHALL:]
     for t in set(gammal.get("tider", [])) - set(tider): aws("rm", "--recursive", B + f"sat/{t}/")
     idx = {"tider": tider, "nx": NX2, "ny": NY2, "s": S, "kanaler": list(data.keys()), "sol": sorted(SOL & set(data.keys())), "skala": "IR: (T - 150 K) * 100; sol: (R % + 50) * 100; 0 = saknas",

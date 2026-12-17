@@ -11,30 +11,43 @@ const SR_KN = { vis04: "VIS 0,44", vis05: "VIS 0,51", vis06: "VIS 0,64", vis08: 
 // recept ur EUMETSAT:s receptbok (RGB_recipes.pdf): [uttryck, min, max, gamma] per färg; min > max = inverterad skala.
 // Natt = bara IR. Dag = synliga kanaler (reflektans i %, korrigerad för solhöjden).
 const SR_RECEPT = {
-  natt: { fardig: "fog", ungef: true, namn: "Nattmikrofysik – mellersta breddgrader", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 10, 1], ["ir105", 243, 293, 1]],
+  natt: { fardig: "fog", ungef: true, namn: "Nattmikrofysik – mellersta breddgrader", f: [["ir123-ir105", -7.1, 2.4, 1], ["ir105-ir38", -2.9, 6, 1], ["ir105", 242.2, 293.1, 1]],
     txt: "Natt: <b>dimma och låga moln</b> ljust gröngula/vattenblå, tunna höga moln mörkblå, tjocka höga moln röda/bruna, klar mark rosa–grå. Receptboken: vid kalla vintersituationer på höga breddgrader är 24-timmars mikrofysik ofta bättre." },
-  nattT: { namn: "Nattmikrofysik – tropikerna", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir38", 0, 5, 1], ["ir105", 273, 300, 1]], txt: "Tropikversionen (varmare låga moln)." },
+  nattT: { namn: "Nattmikrofysik – tropikerna", f: [["ir123-ir105", -7.1, 2.4, 1], ["ir105-ir38", -2.9, 1.1, 1], ["ir105", 273, 300, 1]], txt: "Tropikversionen (varmare låga moln)." },
   mik24: { fardig: "mik24a", ungef: true, namn: "24-timmars mikrofysik", f: [["ir123-ir105", -7.1, 2.4, 1], ["ir105-ir87", 0.2, 5.2, 1.2], ["ir105", 247.8, 303.1, 1]], txt: "MTG-intervallen (EUMETSAT/RGB-gemenskapen, 8/12). Dygnet runt (bara IR). Låga moln och dimma ljust gröngrå, höga tjocka moln röda, tunn cirrus mörkblå/svart. Bra vid kyla på höga breddgrader." },
-  airm: { fardig: "msg_airm", namn: "Airmass – mellersta breddgrader", f: [["wv63-wv73", -25, 0, 1], ["ir97-ir105", -40, 5, 1], ["wv63", 243, 208, 1]], txt: "Luftmassor och jetströmmar: varm, fuktig tropisk luft grön, kall polar luft lila/blå, torr nedsjunkande stratosfärisk luft (PV-anomalier) röd/orange." },
+  airm: { fardig: "msg_airm", namn: "Airmass – mellersta breddgrader", f: [["wv63-wv73", -23.8, 1.4, 1], ["ir97-ir105", -39.7, 4.1, 1], ["wv63", 244.5, 209.4, 1]], txt: "Luftmassor och jetströmmar: varm, fuktig tropisk luft grön, kall polar luft lila/blå, torr nedsjunkande stratosfärisk luft (PV-anomalier) röd/orange." },
   airmT: { namn: "Airmass – tropikerna", f: [["wv63-ir105", -25, 5, 1], ["ir97-ir105", -30, 25, 1], ["wv63", 243, 190, 1]], txt: "Tropikversionen." },
-  dust: { fardig: "dust", namn: "Dust (stoft)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", 0, 15, 2.5], ["ir105", 261, 289, 1]], txt: "Stoft magenta/rosa, tjocka höga moln röda/bruna, låga moln ljust lila." },
-  ash: { fardig: "msg_ash", namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
-  storm: { fardig: "msg_conv", namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 60, 0.5], ["nir16-vis06", -75, 25, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
+  dust: { fardig: "dust", namn: "Dust (stoft)", f: [["ir123-ir105", -3.5, 1, 1], ["ir105-ir87", 1, 12, 3.3], ["ir105", 260, 295, 1]], txt: "Stoft magenta/rosa, tjocka höga moln röda/bruna, låga moln ljust lila." },
+  ash: { fardig: "msg_ash", namn: "Ash (vulkanaska, SO₂)", f: [["ir123-ir105", -7.1, 2.4, 1], ["ir105-ir87", -3.2, 4.4, 1], ["ir105", 242.8, 303.1, 1]], txt: "Aska röd/rosa, SO₂ grönt." },
+  storm: { fardig: "msg_conv", namn: "Severe Storms – mellersta breddgrader (dag)", f: [["wv63-wv73", -33.9, 6.4, 1], ["ir38-ir105", -5, 70, 0.5], ["nir16-vis06", -70, 20, 1]], txt: "Dag: intensiv konvektion med små iskristaller i toppen ljust gul." },
   stormT: { namn: "Severe Storms – tropikerna (dag)", f: [["wv63-wv73", -35, 5, 1], ["ir38-ir105", -5, 75, 0.33], ["nir16-vis06", -75, 25, 1]], txt: "Tropikversionen." },
   dagmik: { fardig: "msg_dmik", namn: "Day Microphysics (dag)", f: [["vis08", 0, 100, 1], ["r38", 0, 60, 2.5], ["ir105", 203, 323, 1]], txt: "Dag: molnens mikrofysik. Vattenmoln med små droppar (dimma, stratus) ljust rosa/vita, stora droppar rosa, ismoln röda; snö röd/orange, mark grön/blå. IR 3,8 refl = solljusets del av 3,8 µm (den termiska delen bortdragen)." },
   sno: { fardig: "snow", namn: "Snow (dag)", f: [["vis08", 0, 100, 1.7], ["nir16", 0, 70, 1.7], ["r38", 0, 30, 1.7]], txt: "Dag: snö och is röda/orange (snö reflekterar dåligt i 1,6 och 3,8 µm), vattenmoln vita/ljusblå, ismoln orange/röda, mark grön/brun. Bäst när solen står högt." },
   natur: { fardig: "msg_nat", namn: "Natural Colours (dag)", f: [["nir16", 0, 100, 1], ["vis08", 0, 100, 1], ["vis06", 0, 100, 1]], txt: "Dag: vattenmoln vita, ismoln och snö cyan, vegetation grön, öken/mark brun." },
   moln: { namn: "Clouds (dag)", f: [["vis06", 0, 100, 1], ["vis08", 0, 100, 1], ["ir105", 323, 203, 1]], txt: "Dag: höga moln vita/blåvita, låga moln gula." },
-  fas: { fardig: "cloudphase", namn: "Cloud Phase (dag)", f: [["nir16", 0, 50, 1], ["nir22", 0, 50, 1], ["vis06", 0, 100, 1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
-  typ: { fardig: "cloudtype", namn: "Cloud Type (dag)", f: [["nir13", 0, 10, 1.5], ["vis06", 0, 80, 0.75], ["nir16", 0, 80, 1]], txt: "Dag: tunn cirrus röd/rosa (1,38 µm ser bara höga moln)." },
+  fas: { fardig: "cloudphase", namn: "Cloud Phase (dag)", f: [["nir16", 5, 60, 1], ["nir22", 0, 60, 1], ["vis06", 0, 100, 1.1]], txt: "Dag: molntoppens fas – iskristaller blå/lila, vattenmoln vita/gula." },
+  typ: { fardig: "cloudtype", namn: "Cloud Type (dag)", f: [["nir13", 0.4, 70, 4], ["vis06", 2.5, 100, 1], ["nir16", 0, 85, 0.85]], txt: "Dag: tunn cirrus röd/rosa (1,38 µm ser bara höga moln)." },
   brand: { fardig: "fire", namn: "Fire Temperature", f: [["ir38", 273, 333, 0.4], ["nir22", 0, 100, 1], ["nir16", 0, 75, 1]], txt: "Bränder röda–gula–vita efter hur heta de är." },
+  // 17/12 (Jakob "Kör"): nya recept ur gemenskapens receptsamling (RGB Composite Recipes, internationella RGB-arbetsgruppen).
+  // Beskrivningarna är egna. Day Snowmelt kräver NIR 1,24 som FCI saknar -> inte med.
+  ot: { namn: "Overshooting Tops (konvektionstoppar)", f: [["wv63-ir105", -23.8, 6.4, 1], ["ir97-ir105", -29.9, 23.6, 1], ["wv63", 244.5, 191.4, 1]], txt: "Kraftiga bymoln vars toppar sticker upp genom tropopausen syns som ljusa/gula fläckar mot omgivande rött/orange (kalla toppar, torr stratosfärsluft ovanför). Bra för att hitta de mest intensiva cellerna, dag och natt." },
+  so2: { namn: "SO₂ och aska (vulkanutsläpp)", f: [["wv63-wv73", -4, 2, 1], ["ir105-ir87", -4, 5, 1], ["ir105", 243, 303, 1]], txt: "SO₂-moln grönt/gulgrönt, aska rödaktig. FCI saknar exakt IR 10,3/8,4 - närmaste kanaler (10,5/8,7) används." },
+  dagbrand: { namn: "Day Fire (dag, bränder och brandrök)", f: [["r38", 0, 50, 1], ["vis08", 0, 100, 2], ["vis06", 0, 100, 2]], txt: "Dag: aktiva bränder klart röda, vegetation grön, brandrök och moln vit-/blågrå. Säger inget om hur het branden är (se Fire Temperature)." },
+  drev: { ungef: true, namn: "Snödrev (dag, Blowing Snow – under utveckling)", f: [["vis06", 0, 50, 0.7], ["nir16", 2, 20, 1], ["ir38-ir105", 0, 30, 0.7]], txt: "Dag: snö på marken röd, <b>uppvirvlad snö (snödrev/markdrev)</b> rosa, orange eller gul beroende på hur tjock plymen är, snöfri mark grön, moln blåaktiga. Prövat i Nordamerika (ABI/VIIRS) - för FCI används ABI-gränserna, alltså ungefärligt. Jämför med vindstyrkan." },
+  fukt: { ungef: true, namn: "Fukt i låga skikt (dag, Day Moisture – preliminär)", f: [["vis09/vis08", 0.6, 1, 0.8], ["vis09/vis08", 0.6, 1, 0.8], ["wv73", 230, 270, 0.3]], txt: "Dag: fukt i de lägsta skikten (vattenångabandet 0,91 µm mot 0,86 µm) - mörkare = fuktigare luft nära marken. Preliminärt recept, inte validerat." },
+  dimdyn: { namn: "Dimdynamik natt (24h Fog Dynamics – under utveckling)", forra: true, f: [["ir105-ir38", -2, 9, 1], ["ir105_f-ir38_f", -2, 9, 1], ["ir105-ir38", -2, 9, 1]], txt: "Natt: jämför dimkanalen (IR 10,5 − IR 3,8) nu och i <b>förra bilden</b>. <b>Magenta</b> = dimma/låga moln som bildats sedan förra bilden, <b>grönt</b> = som löst upp sig, <b>vitt/grått</b> = kvar. Tidsteget är avståndet till föregående scen i listan (oftast 1 h)." },
+  dimdynD: { namn: "Dimdynamik dag (24h Fog Dynamics – under utveckling)", forra: true, f: [["vis06", 0, 80, 1], ["vis06_f", 0, 80, 1], ["vis06", 0, 80, 1]], txt: "Dag: samma idé med synligt ljus (VIS 0,64): <b>magenta</b> = nya moln/dimma sedan förra bilden, <b>grönt</b> = försvunna, vitt = kvar. Solhöjden ändras mellan bilderna - nära gryning/skymning kan allt se ut att ljusna eller mörkna." },
   sann: { fardig: "truecolour", ungef: true, namn: "Sanna färger (dag, utan Rayleighkorrektion)", f: [["vis06", 0, 110, 1.8], ["vis05", 0, 110, 1.8], ["vis04", 0, 110, 1.8]], txt: "Ungefärliga sanna färger. Receptboken använder Rayleighkorrektion och en styckvis linjär sträckning – här ersatt med gamma, så bilden blir lite disig och blåaktig." },
   ir: { namn: "IR 10,5 – gråskala (kallt = vitt)", f: [["ir105", 300, 200, 1], ["ir105", 300, 200, 1], ["ir105", 300, 200, 1]], txt: "Ljustemperaturen i 10,5 µm: kalla molntoppar vita, varm mark mörk." },
   dim: { namn: "IR 10,5 − IR 3,8 – dimkanalen (natt)", f: [["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1], ["ir105-ir38", -2, 8, 1]], txt: "Natt: vattenmoln (dimma, stratus) ljusa. Fungerar inte i dagsljus." }
 };
 // uttryck i listorna: alla kanaler + skillnaderna som recepten använder
+// 17/12: kanal med ändelsen _f = samma kanal i FÖRRA scenen i listan (dimdynamiken). Finns bara i recept/formler, inte i listorna.
+const srBas = k => k.replace(/_f$/, ""), srKnNamn = k => SR_KN[k] || (SR_KN[srBas(k)] ? SR_KN[srBas(k)] + " (förra bilden)" : k);
+function srForra() { const t = SR.idx && SR.idx.tider || [], i = t.indexOf(SR.tid); return i > 0 ? t[i - 1] : null; }
+const srTidFor = k => k.endsWith("_f") ? srForra() : SR.tid;
 const SR_UTTR = (() => { const o = {}; for (const [k, v] of Object.entries(SR_KN)) o[k] = v;
-  for (const R of Object.values(SR_RECEPT)) for (const [u] of R.f) if (u.includes("-")) { const [a, b] = u.split("-"); o[u] = SR_KN[a] + " − " + SR_KN[b]; } return o; })();
+  for (const R of Object.values(SR_RECEPT)) for (const [u] of R.f) if (/^[a-z0-9_]+-[a-z0-9_]+$/.test(u)) { const [a, b] = u.split("-"); o[u] = srKnNamn(a) + " − " + srKnNamn(b); } return o; })();
 const srPa = () => document.body.classList.contains("sat");
 // ---------------- formler ----------------
 // Liten egen räknare: tal, kanalnamn, + − * / ^, jämförelser, parenteser och några funktioner. Ingen eval - en formel
@@ -54,7 +67,7 @@ function srTolka(txt) {
     if (t.t === "op" && t.v === "+") return pot();
     if (t.t === "id") { if (SR_FN[t.v]) { ta("("); const arg = [jmf()]; while (titt() && titt().v === ",") { k++; arg.push(jmf()); } ta(")");
         if (arg.length !== SR_FN[t.v][0]) throw new Error(t.v + " vill ha " + SR_FN[t.v][0] + " värden"); return { fn: t.v, arg }; }
-      if (!SR_KN[t.v]) throw new Error("okänd kanal “" + t.v + "”"); kan.add(t.v); return { k: t.v }; }
+      if (!SR_KN[srBas(t.v)]) throw new Error("okänd kanal “" + t.v + "”"); kan.add(t.v); return { k: t.v }; }
     throw new Error("oväntat “" + t.v + "”"); }
   function pot() { const a = prim(); if (titt() && titt().v === "^") { k++; return { op: "^", a, b: pot() }; } return a; }
   function mul() { let a = pot(); while (titt() && (titt().v === "*" || titt().v === "/")) { const o = tok[k++].v; a = { op: o, a, b: pot() }; } return a; }
@@ -78,8 +91,8 @@ function srRakna(F, n) {
 }
 // kanalen avkodad till K eller % (Float32, NaN = saknas), sparas per scen
 function srKanal(k) {
-  const n = SR.tid + ":" + k; if (SR.f32.has(n)) return SR.f32.get(n);
-  const a = SR.data.get(n), sol = SR.idx.sol && SR.idx.sol.includes(k), off = sol ? -50 : 150, f = new Float32Array(a.length);
+  const n = srTidFor(k) + ":" + srBas(k); if (SR.f32.has(n)) return SR.f32.get(n);
+  const a = SR.data.get(n), sol = SR.idx.sol && SR.idx.sol.includes(srBas(k)), off = sol ? -50 : 150, f = new Float32Array(a.length);
   for (let i = 0; i < a.length; i++) f[i] = a[i] ? a[i] / 100 + off : NaN;
   SR.f32.set(n, f); return f;
 }
@@ -100,12 +113,14 @@ async function srLasScen() {
   if (!SR.idx || !SR.tid) return;
   const st = $("srStatus"), FF = srFormler(); if (FF.some(f => !f)) return;
   const beh = new Set(); FF.forEach(F => F.kan.forEach(k => beh.add(k)));
-  const saknas = [...beh].filter(k => !SR.data.has(SR.tid + ":" + k)); if (!saknas.length) return true;
-  st.textContent = "Hämtar " + saknas.map(k => SR_KN[k]).join(", ") + " …"; SR.laddar = true;
+  if ([...beh].some(k => k.endsWith("_f")) && !srForra()) { st.textContent = "Receptet jämför med förra bilden - det finns ingen äldre scen än den valda."; return false; }
+  const saknas = [...beh].filter(k => !SR.data.has(srTidFor(k) + ":" + srBas(k))); if (!saknas.length) return true;
+  st.textContent = "Hämtar " + saknas.map(srKnNamn).join(", ") + " …"; SR.laddar = true;
   try {
-    for (const k of saknas) { if (!SR.idx.kanaler.includes(k)) throw new Error(SR_KN[k] + " finns inte i scenen");
-      const r = await fetch(SR_MS + SR.tid + "/" + k + ".bin.gz"); if (!r.ok) throw new Error(k + " " + r.status);
-      SR.data.set(SR.tid + ":" + k, new Uint16Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())); }
+    for (const k of saknas) { const b = srBas(k), tid = srTidFor(k); if (SR.data.has(tid + ":" + b)) continue;
+      if (!SR.idx.kanaler.includes(b)) throw new Error(SR_KN[b] + " finns inte i scenen");
+      const r = await fetch(SR_MS + tid + "/" + b + ".bin.gz"); if (!r.ok) throw new Error(b + " " + r.status);
+      SR.data.set(tid + ":" + b, new Uint16Array(await new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer())); }
     st.textContent = "Scen " + $("srTid").selectedOptions[0].textContent + " · " + SR.idx.kalla + " " + SR.tid.slice(0, 4) + ".";
   } catch (e) { st.textContent = "Kunde inte hämta: " + e.message; SR.laddar = false; return false; }
   SR.laddar = false; return true;
@@ -116,7 +131,7 @@ async function srOmrakna(c) {
   if (!(await srLasScen())) return;
   const FF = srFormler(), n = SR.idx.nx * SR.idx.ny;
   for (let k = 0; k < 3; k++) { if (c !== undefined && c !== k) continue; const F = FF[k]; if (!F) { SR.varden[k] = null; continue; }
-    const nyck = SR.tid + "|" + $("srF" + k).value; if (SR.formel[k] === nyck && SR.varden[k]) continue;
+    const nyck = SR.tid + "|" + (srForra() || "") + "|" + $("srF" + k).value; if (SR.formel[k] === nyck && SR.varden[k]) continue;
     SR.varden[k] = srRakna(F, n); SR.formel[k] = nyck; srStatistik(k); }
   srRita();
 }
@@ -159,7 +174,7 @@ function srRecept(id) {
   R.f.forEach(([u, a, b, ga], c) => srSattFarg(c, u, a, b, ga));
   // 8/12 (Jakob "Kör"): visa vilken färdig bild (fliken Satellit, listan Bild) receptet motsvarar - knapp byter dit
   const FB = R.fardig && typeof OBS_SAT !== "undefined" && OBS_SAT[R.fardig];
-  $("srReceptTxt").innerHTML = (R.txt || "") + (FB ? "<br><i>" + (R.ungef ? "Liknar" : "Samma recept som") + " den färdiga bilden <b>" + FB.namn + "</b>" + (R.ungef ? " (inte exakt samma bearbetning)" : "") + ".</i> <button type='button' class='lank' data-fardig='" + R.fardig + "'>Visa den färdiga bilden</button>" : ""); $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
+  $("srReceptTxt").innerHTML = (R.txt || "") + ' <span class="dim">Recept: <a href="https://rgb-satellite-community.github.io/RGB-Composite-Recipes/latest/" target="_blank" rel="noopener">RGB Composite Recipes</a> (internationella RGB-arbetsgruppen), MTG FCI-gränser.</span>' + (FB ? "<br><i>" + (R.ungef ? "Liknar" : "Samma recept som") + " den färdiga bilden <b>" + FB.namn + "</b>" + (R.ungef ? " (inte exakt samma bearbetning)" : "") + ".</i> <button type='button' class='lank' data-fardig='" + R.fardig + "'>Visa den färdiga bilden</button>" : ""); $("srTaBort").hidden = !id.startsWith("mitt:"); srEtiketter(); if (SR.vaxa) SR.vaxa.forEach(f => f()); srOmrakna();
 }
 function srEtiketter() { for (let c = 0; c < 3; c++) { const e = srEnhet(c); $("srE1" + c).textContent = e; $("srE2" + c).textContent = e; } }
 // 14/12 (Jakob "Kör"): bildlistan (#obsKalla) ska säga vad man ser. Med Egen RGB på får listan en egen rad
