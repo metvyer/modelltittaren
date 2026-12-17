@@ -26,5 +26,11 @@
   "t": "2026-12-17T01:34:19+00:00",
   "tid": "170134Z",
   "motivering": "Senaste METAR 0120Z: 22008KT 9000 OVC008, alltså tillbaka strax under 1000 ft efter två observationer med OVC014. Det ryms i förslagets TEMPO 1701/1709 BKN005 (intervallet 500–1000 ft), sikten är god och uppströms är Kristianstad fortsatt molnfritt under 5000 ft med torr radar, så en enstaka observation räcker inte för att sänka grundläget igen – står sig taket under 1000 ft även nästa timme får det omprövas."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-17T02:04:27+00:00",
+  "tid": "170204Z",
+  "motivering": "Senaste METAR 0150Z: 22010KT 9999 SCT008 BKN016 OVC054, efter en halvtimme med OVC008 kl 0120Z – taket pendlar mellan 800 och 1600 ft, vilket ryms i grundläget BKN010 tillsammans med TEMPO BKN005 och PROB40 TEMPO BKN015, och sikten 9 km eller mer passerar ingen gräns. Radarn är torr över Blekinge och uppströms (Kristianstad, Ronneby) finns inget lågt tak på väg in, så förslaget står sig."
  }
 ]
