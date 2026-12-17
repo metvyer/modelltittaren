@@ -10,7 +10,8 @@
 // Data (byggt en gång ur Lantmäteriets filer, verktyg/lm/dem_topo.py) i R2 dem/topo/ via mellanservern. Bara Sverige.
 const TOPO_URL = "https://modelltittaren.metvyer.workers.dev/r2/dem/topo/";
 const TOPO = { meta: null, ov: null, cell: null, det: new Map(), utj: lasa("mt:topoUtj") === "ja", bildOv: null, nyck: "" };
-const TOPO_LAGEN = [["lmdiff", "⛰ Verklig − modellterräng (per punkt)"], ["lmcell", "⛰ Verklig − modellterräng (per modellruta)"], ["lmstd", "⛰ Terrängvariation inom modellrutan"]];
+const TOPO_LAGEN = [["lmhojd", "⛰ Verklig höjd (Lantmäteriet)"], ["lmdiff", "⛰ Verklig − modellterräng (per punkt)"], ["lmcell", "⛰ Verklig − modellterräng (per modellruta)"], ["lmstd", "⛰ Terrängvariation inom modellrutan"]];
+const TOPO_PUNKT = ["lmdiff", "lmhojd"];   // lägen med 500 m-översikt och 100 m-detalj
 const TOPO_KALLA = "Verklig höjd: Lantmäteriet, Markhöjdmodell grid 50+ (CC0). Modellterräng: MEPS 2,5 km (MET Norway, CC BY 4.0).";
 
 async function topoHamta(f) {
@@ -48,9 +49,11 @@ function topoBild(H, w, h, fx0, fy1, sub) {
   const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d"), img = cx.createImageData(w, h), px = img.data;
   for (let j = 0; j < h; j++) { const fy = fy1 - 0.5 - (j + 0.5) / sub;
     for (let i = 0; i < w; i++) { const v = H[j * w + i]; if (v === -32768) continue; const fx = fx0 - 0.5 + (i + 0.5) / sub;
-      const m = topoModell(fx, fy, TOPO.utj); if (!isFinite(m)) continue;
-      if (v <= 0 && terrL(fx, fy) < 50) continue;   // hav: LM 0 m och modellens havsruta
-      const f = topoFarg(v - m); if (!f) continue; const k = (j * w + i) * 4; px[k] = f[0]; px[k + 1] = f[1]; px[k + 2] = f[2]; px[k + 3] = f[3]; } }
+      let f;
+      if (terrLage === "lmhojd") { if (v <= 0) continue; const c = TERR_FARG.find(q => v < q[0])[1]; f = [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 210]; }   // samma färger som modellens höjd
+      else { const m = topoModell(fx, fy, TOPO.utj); if (!isFinite(m)) continue;
+        if (v <= 0 && terrL(fx, fy) < 50) continue;   // hav: LM 0 m och modellens havsruta
+        f = topoFarg(v - m); } if (!f) continue; const k = (j * w + i) * 4; px[k] = f[0]; px[k + 1] = f[1]; px[k + 2] = f[2]; px[k + 3] = f[3]; } }
   cx.putImageData(img, 0, 0); return cv.toDataURL();
 }
 function topoCellBild(lag) {   // lag 0 = medel minus modell, 1 = std; hela modellrutnätet, en pixel per ruta
@@ -70,14 +73,14 @@ async function topoRita() {
   if (terrLage !== lage) return;
   const M = TOPO.meta, bild = (href, x, y, w, h, pix) => gU.appendChild(el("image", { class: "topo", href, x, y, width: w, height: h, preserveAspectRatio: "none", style: pix ? "image-rendering:pixelated;image-rendering:crisp-edges" : "" }));
   if (lage === "lmcell" || lage === "lmstd") { const k = lage + (TOPO.utj ? "" : ""); if (!TOPO[k]) TOPO[k] = topoCellBild(lage === "lmcell" ? 0 : 1); bild(TOPO[k], -0.5, -0.5, TERR.nx, TERR.ny, true); return; }
-  const o = M.ov, ky = TERR.ny - 1, nyck = "ov" + TOPO.utj;
+  const o = M.ov, ky = TERR.ny - 1, nyck = terrLage + TOPO.utj;
   if (TOPO.nyck !== nyck) { TOPO.bildOv = topoBild(TOPO.ov, o.w, o.h, o.fx0, o.fy1, o.sub); TOPO.nyck = nyck; TOPO.det.forEach(d => d.bild = null); }
   bild(TOPO.bildOv, o.fx0 - 0.5, ky - (o.fy1 - 0.5), o.fx1 - o.fx0, o.fy1 - o.fy0);
   topoDetalj();
 }
 // detalj (100 m) för block som syns när man zoomat in (vyn smalare än 120 rutor = 300 km)
 async function topoDetalj() {
-  const gU = $("kTerrU"); if (!gU || terrLage !== "lmdiff" || !TOPO.meta) return;
+  const gU = $("kTerrU"); if (!gU || !TOPO_PUNKT.includes(terrLage) || !TOPO.meta) return;
   const D = TOPO.meta.det, B = D.blk, ky = TERR.ny - 1; gU.querySelectorAll(".topoD").forEach(x => x.remove());
   if (vb.w > 120) return;
   const x0 = vb.x, x1 = vb.x + vb.w, fyH = ky - vb.y, fyL = ky - (vb.y + vb.h);
@@ -85,7 +88,7 @@ async function topoDetalj() {
     if ((bx + 1) * B < x0 || bx * B > x1 || (by + 1) * B < fyL || by * B > fyH) continue;
     const k = bx + "_" + by; let d = TOPO.det.get(k);
     if (!d) { d = { H: null, bild: null }; TOPO.det.set(k, d); try { d.H = new Int16Array(await topoHamta("d_" + k + ".i16.gz")); } catch (e) { TOPO.det.delete(k); continue; } }
-    if (!d.H || terrLage !== "lmdiff") continue;
+    if (!d.H || !TOPO_PUNKT.includes(terrLage)) continue;
     if (!d.bild) d.bild = topoBild(d.H, B * D.sub, B * D.sub, bx * B, by * B + B, D.sub);
     if (!gU.querySelector('.topoD[data-k="' + k + '"]')) gU.appendChild(el("image", { class: "topo topoD", "data-k": k, href: d.bild, x: bx * B - 0.5, y: ky - (by * B + B - 0.5), width: B, height: B, preserveAspectRatio: "none" }));
   }
@@ -95,13 +98,14 @@ async function topoDetalj() {
 function topoHover(x, y) {
   if (!TOPO.meta || !TOPO_LAGEN.some(q => q[0] === terrLage)) return "";
   const fx = x, fy = TERR.ny - 1 - y, ix = Math.round(fx), iy = Math.round(fy), N = TERR.nx * TERR.ny, m = terrH(ix, iy);
-  if (terrLage !== "lmdiff") { const c = i => TOPO.cell[i * N + iy * TERR.nx + ix]; if (ix < 0 || iy < 0 || ix >= TERR.nx || iy >= TERR.ny || c(0) === -32768) return "";
+  if (!TOPO_PUNKT.includes(terrLage)) { const c = i => TOPO.cell[i * N + iy * TERR.nx + ix]; if (ix < 0 || iy < 0 || ix >= TERR.nx || iy >= TERR.ny || c(0) === -32768) return "";
     return " · rutan (LM): medel " + c(0) + " m, " + c(2) + "–" + c(3) + " m, std " + c(1) + " m · modellen " + m + " m (" + (c(0) - m >= 0 ? "+" : "") + (c(0) - m) + " m)"; }
   const o = TOPO.meta.ov, D = TOPO.meta.det; let v = -32768;
   const bx = Math.floor((fx + 0.5) / D.blk), by = Math.floor((fy + 0.5) / D.blk), d = TOPO.det.get(bx + "_" + by);
   if (d && d.H && vb.w <= 120) { const w = D.blk * D.sub, i = Math.floor((fx + 0.5 - bx * D.blk) * D.sub), j = Math.floor((by * D.blk + D.blk - 0.5 - fy) * D.sub); if (i >= 0 && j >= 0 && i < w && j < w) v = d.H[j * w + i]; }
   if (v === -32768) { const i = Math.floor((fx - o.fx0 + 0.5) * o.sub), j = Math.floor((o.fy1 - 0.5 - fy) * o.sub); if (i >= 0 && j >= 0 && i < o.w && j < o.h) v = TOPO.ov[j * o.w + i]; }
   if (v === -32768) return "";
+  if (terrLage === "lmhojd") return " · verklig höjd " + v + " m (LM) · modellen " + m + " m";
   const mm = topoModell(fx, fy, TOPO.utj), dd = Math.round(v - mm);
   return " · verklig höjd " + v + " m (LM) · modellen " + Math.round(mm) + " m" + (TOPO.utj ? " utjämnad" : "") + " (" + (dd >= 0 ? "+" : "") + dd + " m)";
 }
@@ -112,7 +116,7 @@ function topoLegend() {
   const lage = terrLage; L.hidden = !TOPO_INFO[lage] || ["alla", "prognos", "modell"].includes(lage); if (L.hidden) return;
   const ruta = (f, t) => '<div><i style="background:' + (f ? "rgba(" + f[0] + "," + f[1] + "," + f[2] + "," + Math.max(0.35, f[3] / 255) + ")" : "transparent") + '"></i>' + t + "</div>";
   let h;
-  if (lage === "farg") h = "<b>Modellens höjd</b>" + TERR_FARG.slice().reverse().map((k, i, a) => ruta([parseInt(k[1].slice(1, 3), 16), parseInt(k[1].slice(3, 5), 16), parseInt(k[1].slice(5, 7), 16), 230],
+  if (lage === "farg" || lage === "lmhojd") h = "<b>" + (lage === "farg" ? "Modellens höjd" : "Verklig höjd (LM)") + "</b>" + TERR_FARG.slice().reverse().map((k, i, a) => ruta([parseInt(k[1].slice(1, 3), 16), parseInt(k[1].slice(3, 5), 16), parseInt(k[1].slice(5, 7), 16), 230],
     i === 0 ? "≥ " + a[1][0] + " m" : (i === a.length - 1 ? "< " + k[0] : (a[i + 1][0]) + "–" + k[0]) + " m")).join("");
   else if (!TOPO_LAGEN.some(q => q[0] === lage)) h = "<b>Modellterräng: " + { relief: "relief", kurvor: "höjdkurvor", relkur: "relief + kurvor" }[lage] + "</b>" +
     (lage === "relief" ? "" : '<div class="legRub">kurvor ' + TERR_KURVOR.join(", ") + " m</div>");
@@ -122,8 +126,8 @@ function topoLegend() {
     '<div class="legRub">rött = verkligheten högre</div>';
   const oppen = lasa("mt:topoInfo") === "ja";
   L.innerHTML = h + '<button type="button" class="legSkala" id="topoInfoKn" aria-expanded="' + oppen + '">' + (oppen ? "✕ Stäng förklaring" : "ⓘ Vad visar kartan?") + "</button>" +
-    (oppen ? '<div class="topoInfo">' + TOPO_INFO[lage] + TOPO_INFO.alla + (TOPO_LAGEN.some(q => q[0] === lage) ? TOPO_INFO.prognos + '<p class="topoKalla">' + TOPO_KALLA + "</p>"
-      : TOPO_INFO.modell + '<p>Jämför med verkligheten: välj "Verklig − modellterräng" i samma lista.</p><p class="topoKalla">Modellterräng: MEPS 2,5 km (MET Norway, CC BY 4.0).</p>') + "</div>" : "");
+    (oppen ? '<div class="topoInfo">' + TOPO_INFO[lage] + (lage === "lmhojd" ? '<p class="topoKalla">' + TOPO_KALLA + "</p>" : TOPO_INFO.alla + (TOPO_LAGEN.some(q => q[0] === lage) ? TOPO_INFO.prognos + '<p class="topoKalla">' + TOPO_KALLA + "</p>"
+      : TOPO_INFO.modell + '<p>Jämför med verkligheten: välj "Verklig höjd" eller "Verklig − modellterräng" i samma lista.</p><p class="topoKalla">Modellterräng: MEPS 2,5 km (MET Norway, CC BY 4.0).</p>')) + "</div>" : "");
   L.style.maxWidth = oppen ? "min(300px, 75vw)" : "";
   $("topoInfoKn").onclick = () => { lagra("mt:topoInfo", oppen ? "nej" : "ja"); topoLegend(); };
 }
@@ -132,6 +136,7 @@ const TOPO_INFO = {
   lmdiff: "<p><b>Per punkt.</b> Lantmäteriets höjd (100 m-pixlar inzoomat) minus modellrutans höjd. Toppar och kammar blir röda, dalar blå – även där modellen i snitt har rätt höjd. De raka kanterna är modellens 2,5 km-rutor (trappsteg); \"utjämnad\" jämför mot en mjuk modellyta i stället.</p>",
   lmcell: "<p><b>Per modellruta.</b> Medelhöjden av alla ca 2500 punkter (50 m) i rutan minus modellens höjd. Kammar och dalar inom rutan tar ut varandra – kvar blir modellens systematiska fel för rutan. Över hela Sverige är medianen ca −1 m: felet är omfördelat, inte åt ena hållet.</p>",
   lmstd: "<p><b>Variation inom rutan.</b> Standardavvikelsen av höjderna inom 2,5 km-rutan. Stort värde = rutan rymmer både dal och fjäll, och en enda modellhöjd beskriver den dåligt. Under 10 m (plan mark, sjöar) visas inget.</p>",
+  lmhojd: "<p><b>Verklig höjd</b> ur Lantmäteriets Markhöjdmodell grid 50+ – 500 m-pixlar i översikt, 100 m inzoomat (vyn smalare än ca 300 km). Samma färgskala som \"Modellterräng: höjd i färg\", så växla mellan dem för att se vad modellen jämnat ut. Bara Sverige. Pekartexten visar verklig höjd och modellens.</p>",
   relief: "<p><b>Skuggad relief.</b> MEPS egen terräng (2,5 km) belyst från nordväst, höjdskillnaderna överdrivna 4 gånger. Det är modellens berg – inte de verkliga.</p>",
   kurvor: "<p><b>Höjdkurvor</b> i modellens terräng, ritade på var annan ruta (5 km). Tjockare från 500 m.</p>",
   relkur: "<p><b>Relief och höjdkurvor</b> i modellens terräng (2,5 km). Tjockare kurvor från 500 m.</p>",
