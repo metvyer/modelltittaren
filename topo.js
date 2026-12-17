@@ -116,8 +116,21 @@ function topoLegend() {
   else h = "<b>Verklig − modell" + (lage === "lmcell" ? " (rutmedel)" : TOPO.utj ? " (utjämnad)" : "") + "</b>" +
     [[400, "≥ +400 m"], [200, "+200 m"], [100, "+100 m"], [50, "+50 m"], [0, "±25 m"], [-50, "−50 m"], [-100, "−100 m"], [-200, "−200 m"], [-400, "≤ −400 m"]].map(([v, t]) => ruta(topoFarg(v), t)).join("") +
     '<div class="legRub">rött = verkligheten högre</div>';
-  L.innerHTML = h;
+  const oppen = lasa("mt:topoInfo") === "ja";
+  L.innerHTML = h + '<button type="button" class="legSkala" id="topoInfoKn" aria-expanded="' + oppen + '">' + (oppen ? "✕ Stäng förklaring" : "ⓘ Vad visar kartan?") + "</button>" +
+    (oppen ? '<div class="topoInfo">' + TOPO_INFO[lage] + TOPO_INFO.alla + "</div>" : "");
+  L.style.maxWidth = oppen ? "min(300px, 75vw)" : "";
+  $("topoInfoKn").onclick = () => { lagra("mt:topoInfo", oppen ? "nej" : "ja"); topoLegend(); };
 }
+// 17/12 (Jakob): förklaring som tänds med knappen i legenden - en del per läge + gemensam bakgrund
+const TOPO_INFO = {
+  lmdiff: "<p><b>Per punkt.</b> Lantmäteriets höjd (100 m-pixlar inzoomat) minus modellrutans höjd. Toppar och kammar blir röda, dalar blå – även där modellen i snitt har rätt höjd. De raka kanterna är modellens 2,5 km-rutor (trappsteg); \"utjämnad\" jämför mot en mjuk modellyta i stället.</p>",
+  lmcell: "<p><b>Per modellruta.</b> Medelhöjden av alla ca 2500 punkter (50 m) i rutan minus modellens höjd. Kammar och dalar inom rutan tar ut varandra – kvar blir modellens systematiska fel för rutan. Över hela Sverige är medianen ca −1 m: felet är omfördelat, inte åt ena hållet.</p>",
+  lmstd: "<p><b>Variation inom rutan.</b> Standardavvikelsen av höjderna inom 2,5 km-rutan. Stort värde = rutan rymmer både dal och fjäll, och en enda modellhöjd beskriver den dåligt. Under 10 m (plan mark, sjöar) visas inget.</p>",
+  alla: "<p><b>Varför skiljer det?</b> Modellens terräng är inte rutans medelhöjd. Den bygger på ett grövre globalt höjddata och är utjämnad över flera rutor: en 2,5 km-modell löser i praktiken bara former på 4–7 rutor (10–15 km), och branta skillnader mellan grannrutor ger räknefel och falska vindar. Toppar trycks ner, dalar fylls upp.</p>" +
+    "<p><b>För prognosen.</b> Röd ruta = modellens mark för låg: 2 m-temperaturen gäller en lägre höjd (för varm) och vinden blir för svag mot en verklig kam. Blå dalruta = modellens mark för hög: kalluftssjöar missas. Det som saknas i terrängen ersätts delvis med parametriserad friktion och bromsning, beräknad ur just variationen inom rutan.</p>" +
+    "<p class=\"topoKalla\">" + TOPO_KALLA + "</p>"
+};
 // knappen "Utjämnad" bredvid valet (bara i läget per punkt) + källrad
 function topoKnapp() {
   const sel = $("terrLage"); if (!sel) return; let b = $("topoUtj");
