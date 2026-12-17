@@ -116,8 +116,8 @@ function topoKnapp() {
 (function topoInit() {
   const sel = $("terrLage"), svg = $("karta"); if (!sel || !svg) return;
   for (const [k, t] of TOPO_LAGEN) sel.add(new Option(t, k));
-  if (TOPO_LAGEN.some(q => q[0] === lasa("mt:terrang"))) { sel.value = lasa("mt:terrang"); terrLage = sel.value; }
-  sel.addEventListener("change", () => topoRita());
+  if (TOPO_LAGEN.some(q => q[0] === lasa("mt:terrang"))) { sel.value = lasa("mt:terrang"); terrLage = sel.value; }   // sparat val gäller även våra lägen
+  sel.addEventListener("change", () => { terrLage = sel.value; topoRita(); });   // laddas efter terrang.js: dess lyssnare har redan tömt lagret
   let t = 0; new MutationObserver(() => { clearTimeout(t); t = setTimeout(topoDetalj, 250); }).observe(svg, { attributes: true, attributeFilter: ["viewBox"] });
   topoRita();
 })();
