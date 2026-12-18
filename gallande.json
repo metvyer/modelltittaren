@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-17T23:34:31+00:00",
- "tid": "172334Z",
- "motivering": "MEPS 21Z ger nästan genomgående tät dimma hela perioden (sikt kring 130 m, bas under 200 ft i 80–95 % av medlemmarna), men modellen ligger redan fel: den har 0 grader och dimma nu, medan Kallinge har 3 grader, 9999 och OVC003. Jag litar därför mer på observationerna och håller grundläget på god sikt under stratus på 300 ft. Trenden är dock nedåt – taket har sjunkit från 600 till 300 ft sedan 2150Z – och i närheten ligger Karlskrona på 2600 m under 200 ft, Bräkne-Hoby på 1300 m och Hanö och Utklippan i dimma, så sänkningar till 200 ft med dis täcks av TEMPO hela perioden. Tät dimma tar jag med som PROB40 från 02Z: stratusen kan sjunka ned till marken när vinden mojnar och vrider mot nordost, och luckan över östra Småland med underkyld dimma i Kalmar ligger inte långt bort. Vinden blir svag hela tiden och radarn är tom, så varken vind eller nederbörd ger någon grupp. Största osäkerheten är om stratusen stannar på 200–300 ft eller går ned i dimma under efternatten, som ensemblen vill.",
- "taf": "TAF ESDF 172330Z 1800/1809 32003KT 9999 BKN003 TEMPO 1800/1809 2000 BR BKN002 PROB40 1802/1809 0400 FG VV001",
+ "typ": "AMD",
+ "t": "2026-12-18T00:04:52+00:00",
+ "tid": "180004Z",
+ "motivering": "Taket på Kallinge har sjunkit stadigt 100 ft per halvtimme sedan 2150Z (600 till 200 ft) och sikten gick 2350Z ned från 9999 till 6000 m, så 200 ft är inte längre något tillfälligt utan nytt grundläge, och med samma trend passeras 100 ft inom en till två timmar – det hade förslaget inte med före 02Z. Runt omkring försämras det också: Bräkne-Hoby har gått från 1300 till 900 m, Karlskrona ligger på 2600 m under 200 ft och Hanö har dimma med 270 m, medan vinden är nästan stilla. Grundläget sänks därför till 6000 m under 200 ft, med TEMPO 1500 m i dis och 100 ft hela perioden. Tät dimma står kvar som PROB40 från 02Z men skärps till 200 m, i linje med dimman på Hanö, i Kalmar och i ensemblen (kring 130–150 m); modellen är fortsatt för kall och för tidig med dimman, så den får inte bli grundläge.",
+ "taf": "TAF AMD ESDF 180003Z 1800/1809 VRB02KT 6000 BKN002 TEMPO 1800/1809 1500 BR BKN001 PROB40 1802/1809 0200 FG VV001",
  "period": "1800/1809",
- "utfardad": "172330Z",
+ "utfardad": "180003Z",
  "korning": "20261217T21Z"
 }
