@@ -64,5 +64,15 @@
   "period": "1804/1812",
   "utfardad": "180403Z",
   "korning": "20261218T00Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-18T04:34:29+00:00",
+  "tid": "180434Z",
+  "motivering": "METAR 0420Z (nu manuell) ger 1000 m i dis och OVC002 efter 250 m i dimma och tak 100 ft kl 0350Z. Sikten ryms i den gamla TEMPO-gruppen, men taket på 200 ft gör det inte eftersom den hade OVC001 – molnbasen pendlar alltså över 200-fotsgränsen när dimman lättar. Dimman är fortsatt huvudväder: Bredåkra 200 m, Hanö 240 m, Bokön 350 m och Eringsboda drygt 400 m, och MEPS 00Z har omkring 80 % sannolikhet för sikt under 800 m fram till 09Z. Grundläget behålls därför och TEMPO-gruppen får tak 200 ft så att lättnaderna med dis och stratus på 200–400 ft täcks; osäkrast är om den svaga ostvinden från Karlskronahållet (1500–1700 m där) ger en mer varaktig förbättring under förmiddagen.",
+  "taf": "TAF AMD ESDF 180433Z 1804/1812 04004KT 0300 FG VV001 TEMPO 1804/1812 1500 BR OVC002",
+  "period": "1804/1812",
+  "utfardad": "180433Z",
+  "korning": "20261218T00Z"
  }
 ]
