@@ -48,5 +48,11 @@
   "t": "2026-12-18T03:04:11+00:00",
   "tid": "180304Z",
   "motivering": "Senaste METAR 0250Z: 06005KT 2800 BR OVC002, 2/1 grader – sikten har gått ned i dis men taket ligger kvar på 200 ft, vilket ryms i TEMPO 1500 BR BKN001. Stratustäcket är sammanhängande, radarn tom och sikten runt omkring spretar (Galtsjön 1,8 km, Backaryd 7 km, Utklippan 500 m), så dimrisken täcks fortsatt av PROB30 och förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T03:34:27+00:00",
+  "tid": "180334Z",
+  "motivering": "Senaste METAR 0320Z: 02005KT 2100 m i dis (minsta sikt 700 m) och OVC001, 1/1 grader – en försämring från 6000 m och 200 ft, men den ryms i TEMPO 1500 BR BKN001, och tät dimma är redan med som PROB30 0300 FG VV001 till 09Z. Samma dipp kom vid 00–01Z och gick tillbaka; vinden håller 5 kt, radarn är tom och läget i omgivningen är blandat (Galtsjön 2 km, Backaryd 3,5 km, men Hanö och Norr Rödeby kring 300 m), så inget kriterium passeras utanför det förslaget redan tillåter."
  }
 ]
