@@ -219,5 +219,11 @@
   "t": "2026-12-18T06:34:16+00:00",
   "tid": "180634Z",
   "motivering": "METAR 0620Z ger 11005KT 3000 BR OVC002, alltså precis det gällande förslagets grundläge, och vägstationerna runt fältet ligger på 1400–3300 m vilket ryms i TEMPO 1500. Inget nederbördseko på radarn, svag ost-sydostlig vind och ingen ny dimma på väg in – Hanö har tvärtom lättat till drygt 850 m – så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T07:05:00+00:00",
+  "tid": "180705Z",
+  "motivering": "Senaste METAR 0650Z: 08004KT 2000 -DZ BR OVC002 – taket ligger kvar på 200 ft och sikten 2000 m i duggregn ryms i TEMPO-gruppen (1500 -DZ BR), medan grundläget 3000 m gällde så sent som 0620Z. Vägstationerna runt fältet visar 2000–4500 m, radarn är tom och ingen tätare dimma syns driva in österifrån, så förslaget står sig."
  }
 ]
