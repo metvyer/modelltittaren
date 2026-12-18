@@ -231,5 +231,11 @@
   "t": "2026-12-18T07:34:29+00:00",
   "tid": "180734Z",
   "motivering": "Senaste METAR 0720Z: 10005KT 2500 -DZ BR OVC002 – sikten pendlar mellan 2000 och 3500 m i duggregn med taket kvar på 200 ft, vilket ryms i grundläget 3000 m OVC002 tillsammans med TEMPO 1500 -DZ BR. Radarn är i stort sett tom, vinden svag ostlig och ingen dimma driver in just nu; ensemblen överdriver fortsatt dimman, som redan täcks av PROB30-gruppen, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T08:04:21+00:00",
+  "tid": "180804Z",
+  "motivering": "Senaste METAR 0750Z ger 12006KT 3500 BR OVC002, alltså inom grundläget 3000 m och tak 200 ft, och duggregnet med 2000–2500 m kl 0650–0720Z täcktes av TEMPO-gruppen. Omgivningen (Kristianstad 1600 m, Kalmar 3000 m, vägstationerna 2100–5400 m, alla med tak 200–300 ft) och radarn utan nederbördsekon ger inget som tyder på att någon gräns passeras de närmaste timmarna, så förslaget står sig."
  }
 ]
