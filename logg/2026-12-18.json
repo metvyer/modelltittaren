@@ -14,5 +14,11 @@
   "t": "2026-12-18T00:34:40+00:00",
   "tid": "180034Z",
   "motivering": "Kallinge 0020Z: 32005KT 1800 m i dis under OVC001 – det ligger inom förslagets TEMPO 1500 BR BKN001, och tät dimma finns med som PROB40 från 02Z. Runt omkring är det fläckvis och inte entydigt sämre (Galtsjön 1100 m och Karlshamn 1200 m, men Bräkne-Hoby, Karlskrona och Hanö har åter god sikt), så en halvtimme efter ändringen finns inget tydligt skäl att ändra igen."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T01:05:15+00:00",
+  "tid": "180105Z",
+  "motivering": "Kallinge 0050Z: 2500 m i dis under 100 ft (0020Z 1800 m), svag nordvästvind – det ligger inom TEMPO-gruppen 1500 BR BKN001, och inget kriterium har passerats utanför det förslaget tillåter. Sikten föll inte vidare den senaste halvtimmen och läget runt omkring är blandat (Kalmar har lättat till 9000 m, Bokön ligger kvar kring 600 m), så någon tydlig signal om tät dimma före 02Z, då PROB40 0200 FG VV001 tar vid, finns inte."
  }
 ]
