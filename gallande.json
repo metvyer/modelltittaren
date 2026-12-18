@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-18T06:04:46+00:00",
- "tid": "180604Z",
- "motivering": "Sikten i Kallinge har stigit stadigt sedan vinden vred till ost-sydost: 1000 m kl 0420Z, 2000 m kl 0520Z och 3500 m kl 0550Z, alltså över 3000 m-gränsen redan före 06Z medan förslaget hade 1500 m som grundläge och bättre sikt först från 08Z. Vägstationerna runt fältet ligger nu på 2000–3700 m och även Kristianstad har lättat från 250 till 1800 m, så förbättringen är inte lokal. Grundläget höjs därför till 3000 m i dis med taket kvar på 200 ft, tillfälligt 1500 m i duggregn, och dimrisken tonas ned till PROB30 eftersom dimma finns kvar i närheten (Hanö drygt 600 m) och ensemblen fortfarande vill ha tillbaka den mot eftermiddagen.",
- "taf": "TAF AMD ESDF 180603Z 1806/1815 12006KT 3000 BR OVC002 TEMPO 1806/1815 1500 -DZ BR PROB30 TEMPO 1806/1815 0300 FG VV001",
- "period": "1806/1815",
- "utfardad": "180603Z",
- "korning": "20261218T03Z"
+ "typ": "TAF",
+ "t": "2026-12-18T08:34:44+00:00",
+ "tid": "180834Z",
+ "motivering": "Ensemblen (06Z) håller kvar mycket låg stratus hela perioden och ger störst chans till lättnad mitt på dagen (sikt under 1500 m ca 30–40 % kl 10–12Z), därefter tätnar det igen med 60–85 % för sikt under 800 m från 14Z. Modellen ligger dock tydligt för dimmig just nu: den har median kring 200 m medan Kallinge i ostsydostlig vind pendlat mellan 1500 och 3500 m sedan 05Z med taket stadigt på 200 ft, och vägstationerna runt fältet visar 1100–5400 m. Uppströms över havet är det dis snarare än dimma (Utklippan och Karlskrona 2800 m, Bornholm 7 km med tak 400 ft), men Hanö har dimma med ca 400 m. Grundläget behålls därför på 3000 m i dis med OVC002 och tillfälligt 1500 m i duggregn hela perioden, medan ensemblens dimma tonas ned till PROB40 och läggs först från 14Z när mörkret kommer och något mildare, fuktigare luft förs in över den kalla marken. Vinden blir kvar kring ostsydost 5–7 kt utan betydelse för kriterierna. Största osäkerheten är om sikten tillfälligt går under 1500 m redan under dagen och hur tidigt och varaktigt dimman kommer tillbaka mot kvällen.",
+ "taf": "TAF ESDF 180830Z 1809/1818 12006KT 3000 BR OVC002 TEMPO 1809/1818 1500 -DZ BR PROB40 TEMPO 1814/1818 0500 FG VV001",
+ "period": "1809/1818",
+ "utfardad": "180830Z",
+ "korning": "20261218T06Z"
 }

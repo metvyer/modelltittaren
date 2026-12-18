@@ -237,5 +237,15 @@
   "t": "2026-12-18T08:04:21+00:00",
   "tid": "180804Z",
   "motivering": "Senaste METAR 0750Z ger 12006KT 3500 BR OVC002, alltså inom grundläget 3000 m och tak 200 ft, och duggregnet med 2000–2500 m kl 0650–0720Z täcktes av TEMPO-gruppen. Omgivningen (Kristianstad 1600 m, Kalmar 3000 m, vägstationerna 2100–5400 m, alla med tak 200–300 ft) och radarn utan nederbördsekon ger inget som tyder på att någon gräns passeras de närmaste timmarna, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-18T08:34:44+00:00",
+  "tid": "180834Z",
+  "motivering": "Ensemblen (06Z) håller kvar mycket låg stratus hela perioden och ger störst chans till lättnad mitt på dagen (sikt under 1500 m ca 30–40 % kl 10–12Z), därefter tätnar det igen med 60–85 % för sikt under 800 m från 14Z. Modellen ligger dock tydligt för dimmig just nu: den har median kring 200 m medan Kallinge i ostsydostlig vind pendlat mellan 1500 och 3500 m sedan 05Z med taket stadigt på 200 ft, och vägstationerna runt fältet visar 1100–5400 m. Uppströms över havet är det dis snarare än dimma (Utklippan och Karlskrona 2800 m, Bornholm 7 km med tak 400 ft), men Hanö har dimma med ca 400 m. Grundläget behålls därför på 3000 m i dis med OVC002 och tillfälligt 1500 m i duggregn hela perioden, medan ensemblens dimma tonas ned till PROB40 och läggs först från 14Z när mörkret kommer och något mildare, fuktigare luft förs in över den kalla marken. Vinden blir kvar kring ostsydost 5–7 kt utan betydelse för kriterierna. Största osäkerheten är om sikten tillfälligt går under 1500 m redan under dagen och hur tidigt och varaktigt dimman kommer tillbaka mot kvällen.",
+  "taf": "TAF ESDF 180830Z 1809/1818 12006KT 3000 BR OVC002 TEMPO 1809/1818 1500 -DZ BR PROB40 TEMPO 1814/1818 0500 FG VV001",
+  "period": "1809/1818",
+  "utfardad": "180830Z",
+  "korning": "20261218T06Z"
  }
 ]
