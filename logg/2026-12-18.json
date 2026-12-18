@@ -74,5 +74,11 @@
   "period": "1804/1812",
   "utfardad": "180433Z",
   "korning": "20261218T00Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T05:04:41+00:00",
+  "tid": "180504Z",
+  "motivering": "METAR 0450Z ger 10003KT, 1500 m i dis och OVC002, vilket ligger precis i TEMPO-gruppen (1500 BR OVC002), och 1000 m kl 0420Z ligger mellan grundläget och TEMPO-värdet. Dimma och stratus på 100–200 ft ligger kvar över hela Blekinge (Bredåkra 200 m, Hanö 240 m, Bokön 450 m, Kristianstad 350 m i dimma) och MEPS 00Z har fortsatt runt 80 % för sikt under 800 m till 09Z, så varken sikt över 3000 m eller tak över 500 ft väntas de närmaste timmarna och förslaget står sig."
  }
 ]
