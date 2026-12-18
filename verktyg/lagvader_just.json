@@ -1,5 +1,4 @@
 {
- "2026-12-17T20Z": [],
  "2026-12-17T22Z": [],
  "2026-12-18T00Z": [],
  "2026-12-18T02Z": [],
@@ -103,7 +102,8 @@
      16.8
     ]
    ],
-   "motivering": "Frostdimma/stratus under stark inversion (−16 till −21°, stiltje) i Västerbottens inland som modellen löser upp: Lycksele FZFG 350 m VV001, Arvidsjaur VV002 BR, Vilhelmina VV003, Fredrika 400 m, Åsele, Petisträsk, Skellefteå flygplats 400 m; ingen vind som bryter inversionen före mörkret."
+   "motivering": "Frostdimma/stratus under stark inversion (−14 till −20°, svag vind) i Västerbottens inland och mot Norrbottenskusten som modellen löser upp; obs 11:50: Lycksele OVC001 1400 m, Arvidsjaur FZFG 600 m VV002, Luleå 550 m OVC001, Petisträsk 700 m, Åsele 200 ft, Skellefteå 300 ft. Mörker från ca 13Z ger gränsen 1200 ft."
   }
- ]
+ ],
+ "2026-12-18T18Z": []
 }
