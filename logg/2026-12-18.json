@@ -20,5 +20,11 @@
   "t": "2026-12-18T01:05:15+00:00",
   "tid": "180105Z",
   "motivering": "Kallinge 0050Z: 2500 m i dis under 100 ft (0020Z 1800 m), svag nordvästvind – det ligger inom TEMPO-gruppen 1500 BR BKN001, och inget kriterium har passerats utanför det förslaget tillåter. Sikten föll inte vidare den senaste halvtimmen och läget runt omkring är blandat (Kalmar har lättat till 9000 m, Bokön ligger kvar kring 600 m), så någon tydlig signal om tät dimma före 02Z, då PROB40 0200 FG VV001 tar vid, finns inte."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T01:34:49+00:00",
+  "tid": "180134Z",
+  "motivering": "Senaste METAR 0120Z: 34006KT, sikt 9999 och OVC002, efter 1800–2500 m i dis under 100 ft vid 0020Z och 0050Z – precis grundläget 6000 BKN002 med TEMPO 1500 BR BKN001. Inget kriterium är passerat och närområdet är fortsatt blandat (328 m på Utklippan, 500–700 m vid Rödeby och Bokön, god sikt vid Karlskrona och Hanö), så PROB40 för tät dimma från 02Z räcker och förslaget står sig."
  }
 ]
