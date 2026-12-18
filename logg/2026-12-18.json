@@ -32,5 +32,15 @@
   "t": "2026-12-18T02:05:33+00:00",
   "tid": "180205Z",
   "motivering": "Senaste METAR 0150Z: 36006KT 7000 OVC002, efter 1800–2500 m i dis under 100 ft vid 0020–0050Z – allt ryms i grundläget 6000 BKN002 och TEMPO 1500 BR BKN001. Svag nordlig vind, torrt på radarn och ett sammanhängande stratustäcke över Blekinge med dimma bara fläckvis (Utklippan 330 m, Norr Rödeby 500 m), så tät dimma står kvar som PROB40 och inget kriterium ser ut att passeras de närmaste timmarna."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-18T02:34:31+00:00",
+  "tid": "180234Z",
+  "motivering": "MEPS 00Z lägger tät dimma (kring 130 m, 75–90 % under 800 m) och moln i marknivå över Kallinge hela perioden, men den är fortfarande för kall – 0,5 grader mot observerade 2 – och har för svag vind. I verkligheten ligger ett stabilt stratustäcke på 200 ft med 6–7 km sikt och nordlig vind 5–6 kt som håller omblandningen igång; taket var nere på 100 ft med 1800–2500 m vid 00–01Z men har sedan gått tillbaka. Satelliten visar sammanhängande stratus över hela Götaland och södra Östersjön och radarn är tom, så inget bryter upp täcket och ingen nederbörd väntas. Grundläget blir därför 6000 m under 200 ft hela perioden, med TEMPO 1500 m i dis och 100 ft för de sämre stunderna. Tät dimma finns runt omkring (Utklippan 500 m, Norr Rödeby 270 m) men Hanö har klarnat i sikt och vägstationerna närmast har 4–11 km, så dimman dras ned från PROB40 till PROB30 fram till 09Z med 300 m. Under förmiddagen vrider vinden till ost och ökar något; ett lyft till 300–400 ft är möjligt men för osäkert för att ta med. Största osäkerheten är om vinden mojnar före gryningen så att stratusen sätter sig som dimma, så som modellen vill.",
+  "taf": "TAF ESDF 180230Z 1803/1812 36005KT 6000 OVC002 TEMPO 1803/1812 1500 BR BKN001 PROB30 1803/1809 0300 FG VV001",
+  "period": "1803/1812",
+  "utfardad": "180230Z",
+  "korning": "20261218T00Z"
  }
 ]
