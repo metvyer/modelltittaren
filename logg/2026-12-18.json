@@ -330,5 +330,11 @@
   "t": "2026-12-18T09:34:29+00:00",
   "tid": "180934Z",
   "motivering": "METAR 0920Z ger 1300 m i dis och lätt duggregn med vertikalsikt 200 ft och sydostlig vind 8 kt, vilket ligger inom förslagets grundläge 1200 m och tak 200 ft. Dimman vid Hanö och västerut täcks av PROB40 TEMPO 0500 FG VV001, radarn är i stort sett tom och vägstationerna närmast fältet visar ca 1500 m, så inget kriterium är passerat eller tydligt på väg att passeras."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T10:04:11+00:00",
+  "tid": "181004Z",
+  "motivering": "Senaste METAR 0950Z ger 13007KT, 1500 m i dis och vertikalsikt 200 ft; sikten har vänt svagt uppåt från 1000 m 0850Z och vägstationerna närmast fältet visar 2000–4000 m, vilket ryms i grundläget 1200 m med TEMPO 3000 fram till 14Z. Dimman i Kristianstad (600 m) och vid Hanö (ca 300 m) täcks av PROB40 TEMPO 0500 FG VV001, taket ligger kvar på 200 ft och vinden är svag, så inget kriterium passeras utanför det förslaget redan har med."
  }
 ]
