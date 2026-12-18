@@ -225,5 +225,11 @@
   "t": "2026-12-18T07:05:00+00:00",
   "tid": "180705Z",
   "motivering": "Senaste METAR 0650Z: 08004KT 2000 -DZ BR OVC002 – taket ligger kvar på 200 ft och sikten 2000 m i duggregn ryms i TEMPO-gruppen (1500 -DZ BR), medan grundläget 3000 m gällde så sent som 0620Z. Vägstationerna runt fältet visar 2000–4500 m, radarn är tom och ingen tätare dimma syns driva in österifrån, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T07:34:29+00:00",
+  "tid": "180734Z",
+  "motivering": "Senaste METAR 0720Z: 10005KT 2500 -DZ BR OVC002 – sikten pendlar mellan 2000 och 3500 m i duggregn med taket kvar på 200 ft, vilket ryms i grundläget 3000 m OVC002 tillsammans med TEMPO 1500 -DZ BR. Radarn är i stort sett tom, vinden svag ostlig och ingen dimma driver in just nu; ensemblen överdriver fortsatt dimman, som redan täcks av PROB30-gruppen, så förslaget står sig."
  }
 ]
