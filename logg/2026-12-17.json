@@ -858,7 +858,51 @@
   "taf": "TAF AMD ESDF 172203Z 1722/1806 33004KT 9999 BKN005 TEMPO 1722/1806 3000 BR BKN003 PROB30 1801/1806 0500 FG VV001",
   "period": "1722/1806",
   "utfardad": "172203Z",
-  "korning": "saknas (senast 20261217T18Z)"
+  "korning": "saknas (senast 20261217T18Z)",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 172250Z AUTO VRB02KT 9999 OVC004/// 03/02 Q1013",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 67,
+    "grupper": [
+     {
+      "grupp": "TEMPO 3000 BR BKN003",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "172205Z–172334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -880,6 +924,36 @@
   "taf": "TAF ESDF 172330Z 1800/1809 32003KT 9999 BKN003 TEMPO 1800/1809 2000 BR BKN002 PROB40 1802/1809 0400 FG VV001",
   "period": "1800/1809",
   "utfardad": "172330Z",
-  "korning": "20261217T21Z"
+  "korning": "20261217T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 0,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 0,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 0,
+    "vind_traff": 0,
+    "vind_proc": 0,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 0,
+    "total_proc": 0,
+    "gallde": "180000Z–180004Z"
+   }
+  }
  }
 ]
