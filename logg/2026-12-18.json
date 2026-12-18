@@ -8,5 +8,11 @@
   "period": "1800/1809",
   "utfardad": "180003Z",
   "korning": "20261217T21Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T00:34:40+00:00",
+  "tid": "180034Z",
+  "motivering": "Kallinge 0020Z: 32005KT 1800 m i dis under OVC001 – det ligger inom förslagets TEMPO 1500 BR BKN001, och tät dimma finns med som PROB40 från 02Z. Runt omkring är det fläckvis och inte entydigt sämre (Galtsjön 1100 m och Karlshamn 1200 m, men Bräkne-Hoby, Karlskrona och Hanö har åter god sikt), så en halvtimme efter ändringen finns inget tydligt skäl att ändra igen."
  }
 ]
