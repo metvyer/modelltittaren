@@ -258,7 +258,20 @@ function vvDiagram(h, m) {   // SVG-strang. h = historik, m = modell (kan vara n
       (m.aldst ? ' · <span style="color:#f97316;opacity:.6">┄</span> äldre körning ' + kt(m.aldst) + ' (vad modellen trodde för ~1 dygn sedan)' : "") : '<br>(modellens yttemp kunde inte hämtas)') +
     (VV.h === 72 && m ? '<br>Modellen finns bara ca 1 dygn bakåt (met.no sparar 8 körningar).' : '') + '</div>';
 }
+// 18/12 (Jakob "kör"): KAMERABILD I PEKARRUTAN - närmaste vägkamera inom 300 m från stationen (Trafikverket: 816 av 835 stationer har en;
+// Finland: Fintraffics kameror). Kameralistorna delas med kam.js (KAM.se / KAM.fi) och hämtas första gången man pekar på en station.
+function vvKamera(s) {
+  if (typeof KAM === "undefined" || typeof kamSverige !== "function") return null;
+  const fi = s.land === "FI", lista = fi ? KAM.fi : KAM.se;
+  if (!lista) { if (!VV.kamLaddar) { VV.kamLaddar = true; (fi ? kamFinland : kamSverige)([90, 180, -90, -180]).catch(() => {}).then(() => { VV.kamLaddar = false;
+      if (VV.tipsId === s.id && !$("kTips").hidden && VV.tipsXY) visaKTips(vvTipsText(s, VV.tipsDiag || null), VV.tipsXY[0], VV.tipsXY[1], true); }); } return null; }
+  let b = null, bd = fi ? 0.5 : 0.3;   // Finland: kamerorna står ofta en bit från stationen (ca hälften inom 500 m) const cs = Math.cos(s.lat * Math.PI / 180);
+  for (const k of lista) { if (Math.abs(k.lat - s.lat) > 0.01) continue; const d = Math.hypot((k.lat - s.lat) * 111.2, (k.lon - s.lon) * 111.2 * cs); if (d < bd) { bd = d; b = k; } }
+  if (!b) return null; const st = Math.floor(Date.now() / 300e3);
+  return fi ? { u: KAM_FI_BILD + b.fi[0] + ".jpg?" + st, n: b.n, t: "" } : { u: b.b + "?" + st, n: b.n, t: b.t };
+}
 function vvTipsText(s, diag) {
+  VV.tipsDiag = diag;
   const f = (x, e, d) => x == null ? "–" : (+x).toFixed(d == null ? 1 : d) + e, h = vvHalka(s);
   const alder = s.t ? vvMin(s.t) : null;
   const rad = [
@@ -278,6 +291,10 @@ function vvTipsText(s, diag) {
   if (s.land === "FI") rad.push('<span style="color:#6b7280;font-size:11px">Källa: ' + DT_KALLA + ' (Finlands vägväderstationer). Lufttemp mäts på ca 4 m höjd.' + (VV.h > 24 ? ' Historik finns bara 24 h.' : '') + '</span>');
   rad.push('<span style="color:#6b7280;font-size:11px;display:inline-block;max-width:500px;line-height:1.3">' + (s.land === "FI" ? "Fintraffic" : "Trafikverket VViS") + ' (observation). Vägtemp = en punkt i vägbanan; modellens yttemp = hudtemperaturen för en hel 2,5 km-ruta (skog, åker, snö) – jämför trender och fel, inte exakta grader. ' +
     'Nederbördstypen kommer från en optisk givare: runt 0 °C kan blötsnö och regn blandas ihop, och underkylt regn missas ibland. Alla stationer har inte typgivare. Halkrisken är Modelltittarens enkla tolkning.</span>');
+  const kam = vvKamera(s);
+  if (kam) { const kt = kam.t ? new Date(kam.t) : null;
+    rad.push('<img src="' + vvEsc(kam.u) + '" style="width:360px;max-width:100%;display:block;margin-top:4px;border-radius:4px" alt="">' +
+      '<span style="color:#6b7280;font-size:11px">Vägkamera ' + vvEsc(kam.n) + (kt && !isNaN(kt) ? " " + p2(kt.getUTCHours()) + p2(kt.getUTCMinutes()) + "Z" : "") + (s.land === "FI" ? " · Fintraffic / digitraffic.fi, CC 4.0 BY" : " · Trafikverket") + '</span>'); }
   return rad.join("\n");
 }
 // anropas fran kartTips och kartKlick i index.html
