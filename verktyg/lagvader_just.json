@@ -54,9 +54,9 @@
   }
  ],
  "2026-12-18T18Z": [],
- "2026-12-18T14Z": [
+ "2026-12-18T16Z": [
   {
-   "fran": "2026-12-18T14Z",
+   "fran": "2026-12-18T16Z",
    "till": "2026-12-18T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -101,10 +101,10 @@
      16.8
     ]
    ],
-   "motivering": "Frostdimma/stratus under stark inversion (−12 till −20°, stiltje) i Västerbottens inland och mot Norrbottenskusten kvarstår; obs 13:20–13:50: Arvidsjaur FZFG 350 m VV002, Luleå FZFG 350 m VV002, Lycksele BKN001, Åsele 300 ft, Petisträsk 100 ft, Buresjön 100 ft, Hemling 260 ft, Boden 1700 m."
+   "motivering": "Frostdimma/stratus under stark inversion (−12 till −21°, stiltje) i Västerbottens inland och mot Norrbottenskusten kvarstår; obs 15:20: Arvidsjaur FZFG 200 m VV002, Luleå FZFG 800 m VV003, Lycksele BKN002, Hemavan BKN008."
   },
   {
-   "fran": "2026-12-18T14Z",
+   "fran": "2026-12-18T16Z",
    "till": "2026-12-18T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -149,7 +149,7 @@
      12.3
     ]
    ],
-   "motivering": "Utbredd stratus 300–1000 ft i sydostflödet över Götaland och Svealand, i mörker (från ca 14:30Z) under 1200 ft; modellen får det först kring 18Z. Obs 13:50: Göteborg OVC006, Halmstad OVC006, Karlstad OVC006, Jönköping BKN003, Skavsta OVC002 DZ, Sälen BKN005, Arlanda BKN009, Borlänge BKN008, Visby BKN004; TAF för Örebro, Västerås, Linköping, Bromma håller BKN004–009 hela eftermiddagen."
+   "motivering": "Utbredd stratus 400–1000 ft i sydostflödet över Götaland och Svealand (mörker, gräns 1200 ft). Obs 15:20: Göteborg OVC004, Halmstad OVC004 RA, Jönköping OVC005, Skavsta BKN004 DZ, Borlänge OVC005, Sälen BKN005, Karlstad BKN007, Arlanda BKN010, Visby OVC005 DZ."
   }
  ]
 }
