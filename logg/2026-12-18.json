@@ -7,7 +7,44 @@
   "taf": "TAF AMD ESDF 180003Z 1800/1809 VRB02KT 6000 BKN002 TEMPO 1800/1809 1500 BR BKN001 PROB40 1802/1809 0200 FG VV001",
   "period": "1800/1809",
   "utfardad": "180003Z",
-  "korning": "20261217T21Z"
+  "korning": "20261217T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 1500 BR BKN001",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "180004Z–180234Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -41,7 +78,37 @@
   "taf": "TAF ESDF 180230Z 1803/1812 36005KT 6000 OVC002 TEMPO 1803/1812 1500 BR BKN001 PROB30 1803/1809 0300 FG VV001",
   "period": "1803/1812",
   "utfardad": "180230Z",
-  "korning": "20261218T00Z"
+  "korning": "20261218T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 95,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 99,
+    "gallde": "180300Z–180404Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -63,7 +130,53 @@
   "taf": "TAF AMD ESDF 180403Z 1804/1812 04004KT 0300 FG VV001 TEMPO 1804/1812 1500 BR OVC001",
   "period": "1804/1812",
   "utfardad": "180403Z",
-  "korning": "20261218T00Z"
+  "korning": "20261218T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 180420Z 10004KT 060V130 1000 R01/1000VP2000U R19/0900V1300N BR OVC002 01/01 Q1013",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 180420Z 10004KT 060V130 1000 R01/1000VP2000U R19/0900V1300N BR OVC002 01/01 Q1013",
+      "miss": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 0,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 50,
+    "total_proc": 88,
+    "gallde": "180404Z–180434Z"
+   }
+  }
  },
  {
   "typ": "AMD",
