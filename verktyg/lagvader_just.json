@@ -1,6 +1,4 @@
 {
- "2026-12-17T22Z": [],
- "2026-12-18T00Z": [],
  "2026-12-18T02Z": [],
  "2026-12-18T04Z": [],
  "2026-12-18T06Z": [],
@@ -55,9 +53,10 @@
    "motivering": "Frostdimma/stratus under stark inversion (−16 till −21°, stiltje) i Västerbottens inland som modellen löser upp: Lycksele FZFG 350 m VV001, Arvidsjaur VV002 BR, Vilhelmina VV003, Fredrika 400 m, Åsele, Petisträsk, Skellefteå flygplats 400 m; ingen vind som bryter inversionen före mörkret."
   }
  ],
- "2026-12-18T12Z": [
+ "2026-12-18T18Z": [],
+ "2026-12-18T14Z": [
   {
-   "fran": "2026-12-18T12Z",
+   "fran": "2026-12-18T14Z",
    "till": "2026-12-18T18Z",
    "typ": "lagg_till",
    "polygon": [
@@ -102,8 +101,55 @@
      16.8
     ]
    ],
-   "motivering": "Frostdimma/stratus under stark inversion (−14 till −20°, svag vind) i Västerbottens inland och mot Norrbottenskusten som modellen löser upp; obs 11:50: Lycksele OVC001 1400 m, Arvidsjaur FZFG 600 m VV002, Luleå 550 m OVC001, Petisträsk 700 m, Åsele 200 ft, Skellefteå 300 ft. Mörker från ca 13Z ger gränsen 1200 ft."
+   "motivering": "Frostdimma/stratus under stark inversion (−12 till −20°, stiltje) i Västerbottens inland och mot Norrbottenskusten kvarstår; obs 13:20–13:50: Arvidsjaur FZFG 350 m VV002, Luleå FZFG 350 m VV002, Lycksele BKN001, Åsele 300 ft, Petisträsk 100 ft, Buresjön 100 ft, Hemling 260 ft, Boden 1700 m."
+  },
+  {
+   "fran": "2026-12-18T14Z",
+   "till": "2026-12-18T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.0,
+     12.5
+    ],
+    [
+     61.0,
+     17.4
+    ],
+    [
+     60.2,
+     18.9
+    ],
+    [
+     59.3,
+     19.2
+    ],
+    [
+     57.0,
+     19.2
+    ],
+    [
+     56.3,
+     16.2
+    ],
+    [
+     56.3,
+     12.8
+    ],
+    [
+     57.7,
+     11.6
+    ],
+    [
+     59.1,
+     11.2
+    ],
+    [
+     60.2,
+     12.3
+    ]
+   ],
+   "motivering": "Utbredd stratus 300–1000 ft i sydostflödet över Götaland och Svealand, i mörker (från ca 14:30Z) under 1200 ft; modellen får det först kring 18Z. Obs 13:50: Göteborg OVC006, Halmstad OVC006, Karlstad OVC006, Jönköping BKN003, Kalmar BKN005, Norrköping-Kungsängen OVC002, Arlanda BKN009, Borlänge BKN008, Visby BKN004; TAF för Örebro, Västerås, Linköping, Bromma håller BKN004–009 hela eftermiddagen."
   }
- ],
- "2026-12-18T18Z": []
+ ]
 }
