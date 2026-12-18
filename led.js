@@ -90,11 +90,55 @@ function ledRi(a, b) {
 const ledRiText = r => !r ? "" : "Ri " + (Math.abs(r.ri) >= 100 ? (r.ri > 0 ? "> 100" : "< −100") : ledKomma(r.ri, Math.abs(r.ri) < 10 ? 2 : 0)) + (r.ri < 0 ? " (instabilt)" : r.ri < 0.25 ? " (turbulens trolig)" : r.ri < 1 ? " (svag turbulens möjlig)" : " (stabilt, laminärt)") + ", skjuvning " + ledKomma(r.skj, 1) + " m/s per 100 m (" + ledKomma(r.skj * KT * 0.3048 * 10, 0) + " kt/1000 ft)";
 
 // ---------------- hamtning ----------------
+// 18/12 (Jakob): met.no:s vertikalsnitt-fil (vc) har hela profilen (T, q, vind, marktryck) i 37 370 punkter langs ca 800 fasta
+// linjer. Ur den gar en punkts nivaer pa 2-3 s i stallet for 25-30 s ur hela modellytan. Anvands nar narmaste vc-punkt ligger
+// hogst VC_MAX_KM fran klicket; ytfalten (2 m, SST, yttemperatur, vind) hamtas alltid i den klickade rutan. Fel -> som forut.
+const VC_FIL = dtg => "meps_det_vc_2_5km_" + dtg + ".ncml";
+const VC_PUNKTER = "vc_punkter.bin?v=20261218";   // lat, lon (float32 parvis) for vc-punkterna, ur korningen 2026-12-18 18Z
+const VC_MAX_KM = 2.5;                            // en modellruta
+let vcPkt = null;
+async function vcNarmast(lat, lon) {
+  if (!vcPkt) { const r = await fetch(VC_PUNKTER); if (!r.ok) return null; vcPkt = new Float32Array(await r.arrayBuffer()); }
+  const kx = Math.cos(lat * Math.PI / 180); let bi = -1, bd = Infinity;
+  for (let i = 0; i < vcPkt.length; i += 2) { const dy = vcPkt[i] - lat; if (dy > 0.05 || dy < -0.05) continue; const dx = (vcPkt[i + 1] - lon) * kx, d = dy * dy + dx * dx; if (d < bd) { bd = d; bi = i / 2; } }
+  return bi < 0 ? null : { i: bi, km: Math.sqrt(bd) * 111.2, lat: vcPkt[2 * bi], lon: vcPkt[2 * bi + 1] };
+}
+// T, q och marktryck ur vc-filen i 12 h-bitar parallellt; kontrollerar att punkten ar den vantade (filens lat/lon)
+async function ledHamtaVc(vc, nt, kTop, nr, sig) {
+  const yx = "[0][" + vc.i + "]", kk = "[" + kTop + ":" + (EXP_NIV - 1) + "]", url = BAS + VC_FIL(M0F.dtg) + ".ascii?";
+  const bitar = []; for (let a = 0; a < nt; a += 12) bitar.push([a, Math.min(nt - 1, a + 11)]); let klara = 0;
+  const delar = await Promise.all(bitar.map(async ([a, b], n) => { const tt = "[" + a + ":" + b + "]";
+    const fraga = ["air_temperature_ml" + tt + kk + yx, "specific_humidity_ml" + tt + kk + yx, "surface_air_pressure" + tt + "[0]" + yx].concat(n ? [] : ["latitude" + yx, "longitude" + yx]).join(",");
+    let res = await hamta(url + enc(fraga), true, false, 0, sig); if (res.st !== 200) res = await hamta(url + enc(fraga), true, false, 0, sig);
+    if (res.st !== 200) throw new Error("vc svar " + res.st);
+    const d = tolka(res.txt); if (!d.air_temperature_ml || !d.surface_air_pressure || d.air_temperature_ml.length !== (b - a + 1) * (EXP_NIV - kTop)) throw new Error("vc oväntat svar");
+    if (!n && (!d.latitude || Math.abs(d.latitude[0] - vc.lat) > 0.01 || Math.abs(d.longitude[0] - vc.lon) > 0.01)) throw new Error("vc-punkten har flyttat");
+    klara++; if (nr === LED.hamtar) ledLaddar(klara, bitar.length); return d; }));
+  const ihop = n => { const u = []; for (const d of delar) for (const v of d[n]) u.push(v); return Float64Array.from(u); };
+  return { T: ihop("air_temperature_ml"), q: ihop("specific_humidity_ml"), ps: ihop("surface_air_pressure") };
+}
 async function ledHamta(nr, sig) {
   const r = ruta(LED.lat, LED.lon); if (!r) throw new Error("punkten ligger utanför MEPS");
   const ab = await expAB(), nt = M0F.nt;
   let kTop = 0; for (let k = 0; k < ab.ap.length; k++) if (ab.ap[k] + ab.b[k] * 101325 >= LED_PTOPP) { kTop = Math.max(0, k - 1); break; }
   const nk = EXP_NIV - kTop, yx = "[" + r.iy + "][" + r.ix + "]", kk = "[" + kTop + ":" + (EXP_NIV - 1) + "]";
+  let vc = null; try { vc = await vcNarmast(LED.lat, LED.lon); } catch (e) {}
+  if (vc && vc.km <= VC_MAX_KM) {
+    try { const YV = ["air_temperature_2m", "relative_humidity_2m", "SFX_SST", "air_temperature_0m", "wind_speed"], yta = {};
+      // ytfalten i klickad ruta: alla fem i samma anrop, 12 h-bitar parallellt (ca 1 s); gar det inte - en variabel i taget som forut
+      const ytaHamta = async () => { const bit = []; for (let a = 0; a < nt; a += 12) bit.push([a, Math.min(nt - 1, a + 11)]);
+        try { const dl = await Promise.all(bit.map(async ([a, b]) => { const tt = "[" + a + ":" + b + "][0]" + yx, res = await hamta(BAS + FIL(M0F.dtg) + ".ascii?" + enc(YV.map(v => v + tt).join(",")), true, false, 0, sig);
+            if (res.st !== 200) throw new Error("yta " + res.st); return tolka(res.txt); }));
+          for (const v of YV) { const u = []; for (const d of dl) if (d[v]) for (const x of d[v]) u.push(x); if (u.length >= nt) yta[v] = Float64Array.from(u); }
+        } catch (e) { if (sig && sig.aborted) throw e; const tt0 = "[0:" + (nt - 1) + "][0]" + yx;
+          await Promise.all(YV.map(async v => { try { const res = await hamta(BAS + FIL(M0F.dtg) + ".ascii?" + enc(v + tt0), true, false, 0, sig);
+            if (res.st === 200) { const d_ = tolka(res.txt); if (d_[v] && d_[v].length >= nt) yta[v] = Float64Array.from(d_[v]); } } catch (e2) { if (sig && sig.aborted) throw e2; } })); } };
+      const [V] = await Promise.all([ledHamtaVc(vc, nt, kTop, nr, sig), ytaHamta()]);
+      const ll = franRuta(r.ix, r.iy);
+      return { dtg: M0F.dtg, nt, kTop, nk, ab, iy: r.iy, ix: r.ix, glat: ll.lat, glon: ll.lon, T: V.T, q: V.q, ps: V.ps,
+        t2: yta.air_temperature_2m || null, rh2: yta.relative_humidity_2m || null, sst: yta.SFX_SST || null, ts0: yta.air_temperature_0m || null, ws: yta.wind_speed || null, prof: [], vc };
+    } catch (e) { if (sig && sig.aborted) throw e; console.warn("vc gick inte, hämtar som förut:", e.message); }
+  }
   // i bitar om 12 timmar parallellt (thredds ar langsamt pa langa tidsserier av modellnivaer)
   const BIT = 12, bitar = []; for (let a = 0; a < nt; a += BIT) bitar.push([a, Math.min(nt - 1, a + BIT - 1)]);
   let klara = 0;
@@ -169,10 +213,11 @@ function ledBerakna(D) { D.prof = []; for (let t = 0; t < D.nt; t++) D.prof.push
 // 28/11: VIND pa modellnivaerna fran lagsta nivan upp till zoomens topp (lite marginal), alla timmar, i 12 h-bitar.
 // Hamtas efter T/q och igen (bara om det behovs) nar man zoomar hogre an det som finns.
 async function ledHamtaVind(D, kW, sig) {
-  const yx = "[" + D.iy + "][" + D.ix + "]", kk = "[" + kW + ":" + (EXP_NIV - 1) + "]", nkW = EXP_NIV - kW;
+  // 18/12: vc-punkt -> vinden ocksa ur vc-filen (samma gitterriktade komponenter som i hela modellytan, kontrollerat)
+  const yx = D.vc ? "[0][" + D.vc.i + "]" : "[" + D.iy + "][" + D.ix + "]", kk = "[" + kW + ":" + (EXP_NIV - 1) + "]", nkW = EXP_NIV - kW, fil = (D.vc ? VC_FIL : FIL)(D.dtg);
   const bitar = []; for (let a = 0; a < D.nt; a += 12) bitar.push([a, Math.min(D.nt - 1, a + 11)]);
   const delar = await Promise.all(bitar.map(async ([a, b]) => { const tt = "[" + a + ":" + b + "]", fr = "x_wind_ml" + tt + kk + yx + ",y_wind_ml" + tt + kk + yx;
-    let res = await hamta(BAS + FIL(D.dtg) + ".ascii?" + enc(fr), true, false, 0, sig); if (res.st !== 200) res = await hamta(BAS + FIL(D.dtg) + ".ascii?" + enc(fr), true, false, 0, sig);
+    let res = await hamta(BAS + fil + ".ascii?" + enc(fr), true, false, 0, sig); if (res.st !== 200) res = await hamta(BAS + fil + ".ascii?" + enc(fr), true, false, 0, sig);
     if (res.st !== 200) throw new Error("vind svar " + res.st); const d = tolka(res.txt); if (!d.x_wind_ml || !d.y_wind_ml) throw new Error("vind saknas"); return d; }));
   const u = [], v = []; for (const d of delar) { for (const x of d.x_wind_ml) u.push(x); for (const x of d.y_wind_ml) v.push(x); }
   if (u.length < D.nt * nkW) throw new Error("för få vindvärden");
@@ -483,7 +528,8 @@ async function ledUppdatera() {
     if (LED.t === null || LED.t >= D.nt) LED.t = Math.max(0, Math.min(D.nt - 1, Math.round((Date.now() - M0F.t0) / 3600e3)));
     LED.tA = 0; LED.tB = D.nt - 1;
     $("ledPlats").textContent = (platsNamn(D.glat, D.glon) || "") + " " + D.glat.toFixed(2) + ", " + D.glon.toFixed(2);
-    ledLaddar(null); ledStatus("Klart på " + ((performance.now() - t0) / 1000).toFixed(1) + " s (" + D.nt + " timmar, nivå " + D.kTop + "–64).");
+    ledLaddar(null); ledStatus("Klart på " + ((performance.now() - t0) / 1000).toFixed(1) + " s (" + D.nt + " timmar, nivå " + D.kTop + "–64" +
+      (D.vc ? "; nivåerna ur met.no:s vertikalsnitt, punkt " + ledKomma(D.vc.km, 1) + " km bort – ytvärdena i klickad ruta" : "") + ").");
     ledRita();
   } catch (e) { if (nr === LED.hamtar) { ledLaddar(null); ledStatus("Kunde inte hämta (" + e.message + ")."); } }
   finally { if (nr === LED.hamtar) LED.pagar = ""; }
