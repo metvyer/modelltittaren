@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-18T05:34:35+00:00",
- "tid": "180534Z",
- "motivering": "MEPS 03Z håller kvar tät dimma (median runt 150 m, över 80 % sannolikhet för sikt under 800 m) till minst 09Z, lättar något 10–13Z och tätnar igen mot kvällen, med tak under 200 ft i de flesta medlemmar hela perioden. Det stämmer dåligt med läget nu: sedan vinden vred till ost-sydost har Kallinge gått från 250 m kl 0350Z till 2000 m i duggregn och dis kl 0520Z med OVC002, och vägstationerna runt fältet ligger på 1200–1900 m. Grundläget sätts därför till 1500 m i dis och duggregn med tak 200 ft i stället för dimma, och vinden hålls svag från ost-sydost. Dimman finns dock kvar nära – Kristianstad 250 m, Hanö drygt 600 m – och mildare, fuktig luft glider in över kall mark, så en TEMPO med 300 m och vertikalsikt 100 ft täcker hela perioden, med störst risk nu på morgonen och igen efter mörkrets inbrott. Mitt på dagen finns en chans till tillfälligt 3000 m eller mer när luften kommer från havet (Utklippan 15 km sikt, bas 400 ft). Största osäkerheten är om dimman kommer tillbaka mer varaktigt i eftermiddag, vilket ensemblen antyder men just nu överdriver.",
- "taf": "TAF ESDF 180530Z 1806/1815 11005KT 1500 -DZ BR OVC002 TEMPO 1806/1815 0300 FG VV001 PROB40 TEMPO 1808/1813 3000 BR OVC003",
+ "typ": "AMD",
+ "t": "2026-12-18T06:04:46+00:00",
+ "tid": "180604Z",
+ "motivering": "Sikten i Kallinge har stigit stadigt sedan vinden vred till ost-sydost: 1000 m kl 0420Z, 2000 m kl 0520Z och 3500 m kl 0550Z, alltså över 3000 m-gränsen redan före 06Z medan förslaget hade 1500 m som grundläge och bättre sikt först från 08Z. Vägstationerna runt fältet ligger nu på 2000–3700 m och även Kristianstad har lättat från 250 till 1800 m, så förbättringen är inte lokal. Grundläget höjs därför till 3000 m i dis med taket kvar på 200 ft, tillfälligt 1500 m i duggregn, och dimrisken tonas ned till PROB30 eftersom dimma finns kvar i närheten (Hanö drygt 600 m) och ensemblen fortfarande vill ha tillbaka den mot eftermiddagen.",
+ "taf": "TAF AMD ESDF 180603Z 1806/1815 12006KT 3000 BR OVC002 TEMPO 1806/1815 1500 -DZ BR PROB30 TEMPO 1806/1815 0300 FG VV001",
  "period": "1806/1815",
- "utfardad": "180530Z",
+ "utfardad": "180603Z",
  "korning": "20261218T03Z"
 }
