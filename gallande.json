@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-18T02:34:31+00:00",
- "tid": "180234Z",
- "motivering": "MEPS 00Z lägger tät dimma (kring 130 m, 75–90 % under 800 m) och moln i marknivå över Kallinge hela perioden, men den är fortfarande för kall – 0,5 grader mot observerade 2 – och har för svag vind. I verkligheten ligger ett stabilt stratustäcke på 200 ft med 6–7 km sikt och nordlig vind 5–6 kt som håller omblandningen igång; taket var nere på 100 ft med 1800–2500 m vid 00–01Z men har sedan gått tillbaka. Satelliten visar sammanhängande stratus över hela Götaland och södra Östersjön och radarn är tom, så inget bryter upp täcket och ingen nederbörd väntas. Grundläget blir därför 6000 m under 200 ft hela perioden, med TEMPO 1500 m i dis och 100 ft för de sämre stunderna. Tät dimma finns runt omkring (Utklippan 500 m, Norr Rödeby 270 m) men Hanö har klarnat i sikt och vägstationerna närmast har 4–11 km, så dimman dras ned från PROB40 till PROB30 fram till 09Z med 300 m. Under förmiddagen vrider vinden till ost och ökar något; ett lyft till 300–400 ft är möjligt men för osäkert för att ta med. Största osäkerheten är om vinden mojnar före gryningen så att stratusen sätter sig som dimma, så som modellen vill.",
- "taf": "TAF ESDF 180230Z 1803/1812 36005KT 6000 OVC002 TEMPO 1803/1812 1500 BR BKN001 PROB30 1803/1809 0300 FG VV001",
- "period": "1803/1812",
- "utfardad": "180230Z",
+ "typ": "AMD",
+ "t": "2026-12-18T04:04:39+00:00",
+ "tid": "180404Z",
+ "motivering": "Sikten har rasat från 6000 m kl 0220Z via 2800 och 2100 m till 250 m i dimma kl 0350Z, med tak på 100 ft, samtidigt som vinden mojnat till 3 kt och temperaturen sjunkit till 1 grad – precis det som var den största osäkerheten i förslaget. Det gamla grundläget (6000 m, 200 ft) stämmer inte längre och dimman fanns bara med som PROB30, vilket inte duger när den är huvudväder. Omgivningen bekräftar att det inte är tillfälligt: Hanö 340 m, Bokön och Norr Rödeby drygt 500 m, Galtsjön 700 m, Karlskrona 800 m, och MEPS 00Z har 75–85 % sannolikhet för sikt under 800 m fram till 09Z med fortsatt svag nordostlig till ostlig vind. Grundläget blir därför 300 m i dimma med vertikalsikt 100 ft hela perioden, och TEMPO 1500 m i dis för stunder då dimman lättar som den gjorde efter 01Z; en varaktig förbättring mot middagstid är möjlig när ostvinden ökar något men för osäker för att ta med.",
+ "taf": "TAF AMD ESDF 180403Z 1804/1812 04004KT 0300 FG VV001 TEMPO 1804/1812 1500 BR OVC001",
+ "period": "1804/1812",
+ "utfardad": "180403Z",
  "korning": "20261218T00Z"
 }

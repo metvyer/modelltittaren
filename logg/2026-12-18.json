@@ -54,5 +54,15 @@
   "t": "2026-12-18T03:34:27+00:00",
   "tid": "180334Z",
   "motivering": "Senaste METAR 0320Z: 02005KT 2100 m i dis (minsta sikt 700 m) och OVC001, 1/1 grader – en försämring från 6000 m och 200 ft, men den ryms i TEMPO 1500 BR BKN001, och tät dimma är redan med som PROB30 0300 FG VV001 till 09Z. Samma dipp kom vid 00–01Z och gick tillbaka; vinden håller 5 kt, radarn är tom och läget i omgivningen är blandat (Galtsjön 2 km, Backaryd 3,5 km, men Hanö och Norr Rödeby kring 300 m), så inget kriterium passeras utanför det förslaget redan tillåter."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-18T04:04:39+00:00",
+  "tid": "180404Z",
+  "motivering": "Sikten har rasat från 6000 m kl 0220Z via 2800 och 2100 m till 250 m i dimma kl 0350Z, med tak på 100 ft, samtidigt som vinden mojnat till 3 kt och temperaturen sjunkit till 1 grad – precis det som var den största osäkerheten i förslaget. Det gamla grundläget (6000 m, 200 ft) stämmer inte längre och dimman fanns bara med som PROB30, vilket inte duger när den är huvudväder. Omgivningen bekräftar att det inte är tillfälligt: Hanö 340 m, Bokön och Norr Rödeby drygt 500 m, Galtsjön 700 m, Karlskrona 800 m, och MEPS 00Z har 75–85 % sannolikhet för sikt under 800 m fram till 09Z med fortsatt svag nordostlig till ostlig vind. Grundläget blir därför 300 m i dimma med vertikalsikt 100 ft hela perioden, och TEMPO 1500 m i dis för stunder då dimman lättar som den gjorde efter 01Z; en varaktig förbättring mot middagstid är möjlig när ostvinden ökar något men för osäker för att ta med.",
+  "taf": "TAF AMD ESDF 180403Z 1804/1812 04004KT 0300 FG VV001 TEMPO 1804/1812 1500 BR OVC001",
+  "period": "1804/1812",
+  "utfardad": "180403Z",
+  "korning": "20261218T00Z"
  }
 ]
