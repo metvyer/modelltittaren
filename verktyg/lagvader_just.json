@@ -150,6 +150,52 @@
    "motivering": "Utbredd stratus 400–1000 ft i sydostflödet över Götaland och Svealand (mörker, gräns 1200 ft). Obs 15:20: Göteborg OVC004, Halmstad OVC004 RA, Jönköping OVC005, Skavsta BKN004 DZ, Borlänge OVC005, Sälen BKN005, Karlstad BKN007, Arlanda BKN010, Visby OVC005 DZ."
   }
  ],
- "2026-12-19T00Z": [],
- "2026-12-18T20Z": []
+ "2026-12-19T00Z": [
+  {
+   "fran": "2026-12-19T00Z",
+   "till": "2026-12-19T06Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     55.35,
+     12.8
+    ],
+    [
+     55.6,
+     12.85
+    ],
+    [
+     56.05,
+     12.6
+    ],
+    [
+     56.35,
+     12.45
+    ],
+    [
+     56.75,
+     12.75
+    ],
+    [
+     56.8,
+     13.2
+    ],
+    [
+     56.3,
+     13.5
+    ],
+    [
+     55.9,
+     13.8
+    ],
+    [
+     55.4,
+     13.8
+    ]
+   ],
+   "motivering": "Stratus har lyft/brutits upp i västra Skåne och södra Halland när regnet från Danmark drar in (22Z: Sturup SCT007, Ljungbyhed SCT012 OVC120, Halmstad FEW027 OVC091, Ängelholm och Hörby tak >8000 ft, Kastrup OVC110; trend förbättrande sedan 18Z). Modellens molnbas ~650 ft här bedöms för låg."
+  }
+ ],
+ "2026-12-18T20Z": [],
+ "2026-12-18T22Z": []
 }
