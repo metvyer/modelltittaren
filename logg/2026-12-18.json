@@ -80,5 +80,15 @@
   "t": "2026-12-18T05:04:41+00:00",
   "tid": "180504Z",
   "motivering": "METAR 0450Z ger 10003KT, 1500 m i dis och OVC002, vilket ligger precis i TEMPO-gruppen (1500 BR OVC002), och 1000 m kl 0420Z ligger mellan grundläget och TEMPO-värdet. Dimma och stratus på 100–200 ft ligger kvar över hela Blekinge (Bredåkra 200 m, Hanö 240 m, Bokön 450 m, Kristianstad 350 m i dimma) och MEPS 00Z har fortsatt runt 80 % för sikt under 800 m till 09Z, så varken sikt över 3000 m eller tak över 500 ft väntas de närmaste timmarna och förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-18T05:34:35+00:00",
+  "tid": "180534Z",
+  "motivering": "MEPS 03Z håller kvar tät dimma (median runt 150 m, över 80 % sannolikhet för sikt under 800 m) till minst 09Z, lättar något 10–13Z och tätnar igen mot kvällen, med tak under 200 ft i de flesta medlemmar hela perioden. Det stämmer dåligt med läget nu: sedan vinden vred till ost-sydost har Kallinge gått från 250 m kl 0350Z till 2000 m i duggregn och dis kl 0520Z med OVC002, och vägstationerna runt fältet ligger på 1200–1900 m. Grundläget sätts därför till 1500 m i dis och duggregn med tak 200 ft i stället för dimma, och vinden hålls svag från ost-sydost. Dimman finns dock kvar nära – Kristianstad 250 m, Hanö drygt 600 m – och mildare, fuktig luft glider in över kall mark, så en TEMPO med 300 m och vertikalsikt 100 ft täcker hela perioden, med störst risk nu på morgonen och igen efter mörkrets inbrott. Mitt på dagen finns en chans till tillfälligt 3000 m eller mer när luften kommer från havet (Utklippan 15 km sikt, bas 400 ft). Största osäkerheten är om dimman kommer tillbaka mer varaktigt i eftermiddag, vilket ensemblen antyder men just nu överdriver.",
+  "taf": "TAF ESDF 180530Z 1806/1815 11005KT 1500 -DZ BR OVC002 TEMPO 1806/1815 0300 FG VV001 PROB40 TEMPO 1808/1813 3000 BR OVC003",
+  "period": "1806/1815",
+  "utfardad": "180530Z",
+  "korning": "20261218T03Z"
  }
 ]

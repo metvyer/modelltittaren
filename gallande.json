@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-18T04:34:29+00:00",
- "tid": "180434Z",
- "motivering": "METAR 0420Z (nu manuell) ger 1000 m i dis och OVC002 efter 250 m i dimma och tak 100 ft kl 0350Z. Sikten ryms i den gamla TEMPO-gruppen, men taket på 200 ft gör det inte eftersom den hade OVC001 – molnbasen pendlar alltså över 200-fotsgränsen när dimman lättar. Dimman är fortsatt huvudväder: Bredåkra 200 m, Hanö 240 m, Bokön 350 m och Eringsboda drygt 400 m, och MEPS 00Z har omkring 80 % sannolikhet för sikt under 800 m fram till 09Z. Grundläget behålls därför och TEMPO-gruppen får tak 200 ft så att lättnaderna med dis och stratus på 200–400 ft täcks; osäkrast är om den svaga ostvinden från Karlskronahållet (1500–1700 m där) ger en mer varaktig förbättring under förmiddagen.",
- "taf": "TAF AMD ESDF 180433Z 1804/1812 04004KT 0300 FG VV001 TEMPO 1804/1812 1500 BR OVC002",
- "period": "1804/1812",
- "utfardad": "180433Z",
- "korning": "20261218T00Z"
+ "typ": "TAF",
+ "t": "2026-12-18T05:34:35+00:00",
+ "tid": "180534Z",
+ "motivering": "MEPS 03Z håller kvar tät dimma (median runt 150 m, över 80 % sannolikhet för sikt under 800 m) till minst 09Z, lättar något 10–13Z och tätnar igen mot kvällen, med tak under 200 ft i de flesta medlemmar hela perioden. Det stämmer dåligt med läget nu: sedan vinden vred till ost-sydost har Kallinge gått från 250 m kl 0350Z till 2000 m i duggregn och dis kl 0520Z med OVC002, och vägstationerna runt fältet ligger på 1200–1900 m. Grundläget sätts därför till 1500 m i dis och duggregn med tak 200 ft i stället för dimma, och vinden hålls svag från ost-sydost. Dimman finns dock kvar nära – Kristianstad 250 m, Hanö drygt 600 m – och mildare, fuktig luft glider in över kall mark, så en TEMPO med 300 m och vertikalsikt 100 ft täcker hela perioden, med störst risk nu på morgonen och igen efter mörkrets inbrott. Mitt på dagen finns en chans till tillfälligt 3000 m eller mer när luften kommer från havet (Utklippan 15 km sikt, bas 400 ft). Största osäkerheten är om dimman kommer tillbaka mer varaktigt i eftermiddag, vilket ensemblen antyder men just nu överdriver.",
+ "taf": "TAF ESDF 180530Z 1806/1815 11005KT 1500 -DZ BR OVC002 TEMPO 1806/1815 0300 FG VV001 PROB40 TEMPO 1808/1813 3000 BR OVC003",
+ "period": "1806/1815",
+ "utfardad": "180530Z",
+ "korning": "20261218T03Z"
 }
