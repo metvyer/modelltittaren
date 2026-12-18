@@ -324,5 +324,11 @@
   "period": "1809/1818",
   "utfardad": "180903Z",
   "korning": "20261218T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T09:34:29+00:00",
+  "tid": "180934Z",
+  "motivering": "METAR 0920Z ger 1300 m i dis och lätt duggregn med vertikalsikt 200 ft och sydostlig vind 8 kt, vilket ligger inom förslagets grundläge 1200 m och tak 200 ft. Dimman vid Hanö och västerut täcks av PROB40 TEMPO 0500 FG VV001, radarn är i stort sett tom och vägstationerna närmast fältet visar ca 1500 m, så inget kriterium är passerat eller tydligt på väg att passeras."
  }
 ]
