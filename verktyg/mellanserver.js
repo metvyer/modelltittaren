@@ -891,6 +891,34 @@ export default {
       return new Response(new Uint8Array(rad.png), { headers: { ...cors, "Content-Type": "image/png", "Cache-Control": "public, max-age=86400, immutable" } });
     }
 
+    // 18/12 (Jakob "Kör"): TRAFIKVERKETS VAGKAMEROR (API Oppna Data, CC0, samma nyckel som VViS). Alla aktiva i ett anrop, cache 10 min.
+    // GET /kameror/trv -> [{id, n, lat, lon, b (bildadress), f (stor bild om den finns), t (bildtid), r (riktning grader)}]   ?ra=1 = rasvar
+    if (url.pathname === "/kameror/trv") {
+      if (!env.TRV_NYCKEL) return new Response("[]", { status: 503, headers: { ...cors, "Content-Type": "application/json" } });
+      const ra = url.searchParams.get("ra") === "1", ck = new Request("https://kameror.cache/trv/v1" + (ra ? "ra" : ""));
+      let svar = await caches.default.match(ck);
+      if (!svar) {
+        const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        let lista = null, fel = "";
+        for (const [sv, ns] of [["1", "Road.Infrastructure"], ["1", ""]]) {
+          const kropp = '<REQUEST><LOGIN authenticationkey="' + esc(env.TRV_NYCKEL) + '"/><QUERY objecttype="Camera"' + (ns ? ' namespace="' + ns + '"' : "") + ' schemaversion="' + sv + '">' +
+            '<FILTER><EQ name="Active" value="true"/></FILTER></QUERY></REQUEST>';
+          const r = await fetch("https://api.trafikinfo.trafikverket.se/v2/data.json", { method: "POST", headers: { "Content-Type": "text/xml", ...UA }, body: kropp });
+          const j = await r.json().catch(() => null), res = j && j.RESPONSE && j.RESPONSE.RESULT && j.RESPONSE.RESULT[0];
+          if (r.ok && res && !res.ERROR) { lista = res.Camera || []; break; }
+          fel += sv + "/" + ns + ": " + r.status + " " + JSON.stringify(res && res.ERROR || j || "").slice(0, 200) + "; ";
+        }
+        if (!lista) return new Response(JSON.stringify({ fel }), { status: 502, headers: { ...cors, "Content-Type": "application/json" } });
+        const ut = ra ? lista.slice(0, 3) : lista.map(c => { const m = /POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)/.exec((c.Geometry && c.Geometry.WGS84) || "");
+          return m && c.PhotoUrl ? { id: c.Id, n: c.Name || "", lat: +(+m[2]).toFixed(5), lon: +(+m[1]).toFixed(5), b: c.PhotoUrl, f: c.HasFullSizePhoto ? c.PhotoUrl + "?type=fullsize" : "",
+            t: c.PhotoTime || "", r: typeof c.Direction === "number" ? c.Direction : null } : null; }).filter(Boolean);
+        svar = new Response(JSON.stringify(ut), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" } });
+        ctx.waitUntil(caches.default.put(ck, svar.clone()));
+      }
+      const h = new Headers(svar.headers); for (const [k, v] of Object.entries(cors)) h.set(k, v);
+      return new Response(svar.body, { headers: h });
+    }
+
     // NYTT 23/11: WEBBKAMEROR fran Windy Webcams API (gratisnivan). Nyckeln WINDY_NYCKEL ar en Secret i Cloudflare.
     // GET /kameror?bbox=N,E,S,W (grader, avrundas till 0,5) -> [{id, n, lat, lon, b (liten bild), t (senast), u (kamerans sida)}]
     // Bildlankarna fran Windy galler 10 min -> cache 8 min. Max 50 kameror per fraga (Windys grans), mest populara forst.
