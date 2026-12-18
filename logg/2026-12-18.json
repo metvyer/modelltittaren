@@ -42,5 +42,11 @@
   "period": "1803/1812",
   "utfardad": "180230Z",
   "korning": "20261218T00Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-18T03:04:11+00:00",
+  "tid": "180304Z",
+  "motivering": "Senaste METAR 0250Z: 06005KT 2800 BR OVC002, 2/1 grader – sikten har gått ned i dis men taket ligger kvar på 200 ft, vilket ryms i TEMPO 1500 BR BKN001. Stratustäcket är sammanhängande, radarn tom och sikten runt omkring spretar (Galtsjön 1,8 km, Backaryd 7 km, Utklippan 500 m), så dimrisken täcks fortsatt av PROB30 och förslaget står sig."
  }
 ]
