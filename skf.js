@@ -13,6 +13,7 @@ function skfNyckel(dtg, iy, ix) { return dtg + "|" + iy + ":" + ix; }
 function skfMed(Mh, fn) { const g = M; M = Mh; try { return fn(); } finally { M = g; } }
 
 // vilken punkt skulle ett klick här ge (bara snabba: förhämtad eller vc) - samma regler som hovGitter/hamtaAllt
+const SKF_GITTER_KM = 25, SKF_VC_KM = 10;   // 19/12: räckvidd i "Skew-T följer musen"
 function skfMalVid(e) {
   const idx = FORH && FORH.idx, dtg = idx && idx.dtg && $("korning").value === "senaste" ? idx.dtg : M ? M.dtg : null; if (!dtg) return null;
   const p = kartPunkt(e), r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) }; if (r.iy < 0 || r.ix < 0 || r.iy >= KY || r.ix >= KX) return null;
@@ -21,8 +22,12 @@ function skfMalVid(e) {
   let n = ok && idx.gitter ? gitterNarmast(idx, r) : null;
   const ll = franRuta(r.ix, r.iy), v = typeof vcNarmastNu === "function" ? vcNarmastNu(ll.lat, ll.lon) : null;
   const gA = n || (ok && idx.gitter ? gitterNarmast(idx, r, true) : null);
-  if (v && typeof vcVinner === "function" && vcVinner(gA ? gA.km : Infinity, !!n, v.km)) { const rv = ruta(v.lat, v.lon); if (rv) return { dtg, iy: rv.iy, ix: rv.ix, typ: "vc", vc: v, km: v.km, lat: v.lat, lon: v.lon }; }
-  if (n && !n.forra) return { dtg, iy: n.iy, ix: n.ix, typ: "forh", km: n.km, lat: n.lat, lon: n.lon };
+  // 19/12 (Jakob): i följ-läget får pekaren träffa längre bort än vid klick - förhämtad punkt inom 25 km, vc-punkt inom 10 km.
+  // Båda inom räckhåll: samma regel som vid klick (vcVinner). Siktet på kartan visar alltid var skew-T:n faktiskt gäller.
+  const gOk = gA && !gA.forra && gA.km <= SKF_GITTER_KM, vOk = v && v.km <= SKF_VC_KM;
+  const vcMal = () => { const rv = ruta(v.lat, v.lon); return rv ? { dtg, iy: rv.iy, ix: rv.ix, typ: "vc", vc: v, km: v.km, lat: v.lat, lon: v.lon } : null; };
+  if (vOk && (!gOk || (typeof vcVinner === "function" && vcVinner(gA.km, !!n, v.km)))) { const m = vcMal(); if (m) return m; }
+  if (gOk) return { dtg, iy: gA.iy, ix: gA.ix, typ: "forh", km: gA.km, lat: gA.lat, lon: gA.lon };
   return null;
 }
 
