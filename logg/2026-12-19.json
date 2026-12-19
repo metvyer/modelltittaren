@@ -294,7 +294,51 @@
   "taf": "TAF AMD ESDF 191233Z 1912/1921 13007KT 8000 BKN007 TEMPO 1912/1915 BKN006 BECMG 1915/1917 3000 BR OVC003 TEMPO 1917/1921 1500 BR OVC002 PROB30 1919/1921 0700 FG VV001",
   "period": "1912/1921",
   "utfardad": "191233Z",
-  "korning": "20261219T09Z"
+  "korning": "20261219T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 191420Z 12007KT 9999 OVC005 04/03 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 4,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 75,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN006",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 100,
+    "total_proc": 90,
+    "gallde": "191235Z–191435Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -322,7 +366,37 @@
   "taf": "TAF ESDF 191430Z 1915/1924 12006KT 8000 OVC005 BECMG 1915/1917 4000 BR OVC003 TEMPO 1918/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
   "period": "1915/1924",
   "utfardad": "191430Z",
-  "korning": "20261219T12Z"
+  "korning": "20261219T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "191500Z–191604Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
