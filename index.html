@@ -3293,10 +3293,18 @@ function ritaSkewT() {
   // 7/12 (Jakob): "Td mot is" - frostpunkt (Magnus över is) inblandad gradvis: 0 °C = bara vatten, -20 °C och kallare = bara is
   const tdIs = lasa("mt:skewIs") === "ja";
   const tdK = k => { const q = M.qv[t * NIV + k], p = pk(k) * 100; if (!(q > 0)) return NaN; const e = q * p / (0.622 + 0.378 * q) / 100, l = Math.log(e / 6.112), tdv = 243.12 * l / (17.62 - l);
-    if (!tdIs) return tdv; const tc = M.ta[t * NIV + k] - 273.15, w = Math.max(0, Math.min(1, -tc / 20)); if (!w) return tdv; const tf = 272.62 * l / (22.46 - l); return (1 - w) * tdv + w * tf; };
+    if (!tdIs) return tdv; const tc = M.ta[t * NIV + k] - 273.15, w = Math.max(0, Math.min(1, -tc / 20)); if (!w) return tdv; const tf = 272.62 * l / (22.46 - l); return Math.min(tc, (1 - w) * tdv + w * tf); };
+  // 19/12 (Jakob "Kör"): med "Td mot is" kan frostpunkten bli högre än temperaturen (luft nära vattenmättnad är övermättad mot is).
+  // Linjen stannar vid T; övermättnaden visas som ljusblått band längs temperaturkurvan och i hovringen (RH mot is i %).
+  const rhIs = k => { if (!tdIs || !M.tqHar[t * NIV + k]) return NaN; const q = M.qv[t * NIV + k], p = pk(k) * 100, tc = M.ta[t * NIV + k] - 273.15; if (!(q > 0) || tc >= 0) return NaN;
+    const e = q * p / (0.622 + 0.378 * q) / 100, ei = 6.112 * Math.exp(22.46 * tc / (272.62 + tc)), w = Math.max(0, Math.min(1, -tc / 20)), ew = 6.112 * Math.exp(17.62 * tc / (243.12 + tc));
+    return 100 * e / ((1 - w) * ew + w * ei); };
   const pT = [], pD = [];
   for (let k = NIV - 1; k >= k1; k--) { if (!M.tqHar[t * NIV + k]) continue; pT.push([M.ta[t * NIV + k] - 273.15, pk(k)]); const td = tdK(k); if (isFinite(td)) pD.push([td, pk(k)]); }
   if (pT.length) {
+    if (tdIs) { const ov = []; for (let k = NIV - 1; k >= k1; k--) { const r = rhIs(k); ov.push(isFinite(r) && r > 100.5 ? [M.ta[t * NIV + k] - 273.15, pk(k)] : null); }
+      let seg = []; const ut = () => { if (seg.length > 1) linje(seg, { stroke: "#38bdf8", "stroke-width": 7, opacity: 0.55, "stroke-linecap": "round" }); else if (seg.length === 1) k_("circle", { cx: xT(seg[0][0], seg[0][1]), cy: yP(seg[0][1]), r: 3.5, fill: "#38bdf8", opacity: 0.7 }); seg = []; };
+      for (const o of ov) { if (o) seg.push(o); else ut(); } ut(); }
     linje(pD, { stroke: c("--fg"), "stroke-width": 1.6, "stroke-dasharray": "5 3" });
     linje(pT, { stroke: c("--fg"), "stroke-width": 1.8 });
     for (const [tc, p] of pT) k_("circle", { cx: xT(tc, p), cy: yP(p), r: 1.4, fill: c("--fg") });
@@ -3338,6 +3346,7 @@ function ritaSkewT() {
     const tvOmg = o => o.T * (1 + 0.61 * o.q);
     // ett lyft fran (pS, TS, TdS): paketets T var 1 hPa, CAPE/CIN/LCL/LFC/EL, ritas om rita = true
     const lyft = (pS, TS, TdS, rita) => {
+      if (!(isFinite(pS) && isFinite(TS) && isFinite(TdS))) return { pS, pL: NaN, lfc: null, el: null, cape: 0, cin: 0 };   // 19/12 (felrapport 43): ytvärden saknas
       const TL = 1 / (1 / (TdS - 56) + Math.log(TS / TdS) / 800) + 56, pL = pS * (TL / TS) ** (1 / 0.2857);
       const eS = es(TdS - 273.15), qS = 0.622 * eS / (pS - 0.378 * eS);
       const parc = []; let T = TS;
@@ -3345,6 +3354,7 @@ function ritaSkewT() {
         if (p >= pL) { T = TS * (p / pS) ** 0.2857; parc.push([p, T, qS]); }
         else { const rs = blk(T, p); parc.push([p, T, rs / (1 + rs)]); T -= fuktDT(T, p); }
       }
+      if (!parc.length) return { pS, pL, lfc: null, el: null, cape: 0, cin: 0 };
       const vid = p => parc[Math.min(parc.length - 1, Math.max(0, Math.round(pS - p)))];
       if (rita && visaLyft) linje(parc.filter((_, i) => i % 3 === 0).map(([p, T]) => [T - 273.15, p]), { stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "7 3" });
       const lev = []; for (const o of omg) { if (o.p > pS) continue; const [, Tp, qp] = vid(o.p); lev.push({ p: o.p, Tp, Te: o.T, b: Tp * (1 + 0.61 * qp) - tvOmg(o) }); }
@@ -3478,7 +3488,9 @@ function ritaSkewT() {
     const p = pk(bk), fl = Math.max(0, Math.round((1 - (p / 1013.25) ** 0.190263) * 145366.45 / 100));
     const tc = M.tqHar[t * NIV + bk] ? (M.ta[t * NIV + bk] - 273.15).toFixed(1) : "–", td = tdK(bk);
     if (hodoMark) hodoMark(z ? z[bk] : NaN);
+    const ri = rhIs(bk);
     $("skewInfo").textContent = "Nivå " + bk + ": " + Math.round(p) + " hPa, FL" + p3(fl) + (z ? ", " + Math.round(z[bk] * FOT / 10) * 10 + " ft över mark" : "") + " · T " + tc + " · Td " + (isFinite(td) ? td.toFixed(1) : "–") + " °C" +
+      (isFinite(ri) && ri > 100.5 ? " · övermättat mot is " + Math.round(ri) + " %" : "") +
       (M.clHar[t * NIV + bk] ? " · moln " + Math.round(M.cl[t * NIV + bk]) + " %" : "") +
       (visaVatten && M.lwHar[t * NIV + bk] ? " · vatten " + (M.lw[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" + (M.lw[t * NIV + bk] > 1e-6 && M.ta[t * NIV + bk] < 273.15 ? " (underkylt)" : "") : "") +
       (visaGraupel && M.grHar[t * NIV + bk] ? " · graupel " + (M.gr[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" : "");
