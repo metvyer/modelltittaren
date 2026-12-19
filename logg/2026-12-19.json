@@ -8,5 +8,15 @@
   "period": "1909/1918",
   "utfardad": "190903Z",
   "korning": "20261219T06Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-19T09:35:03+00:00",
+  "tid": "190935Z",
+  "motivering": "Molnbasen har legat på 400 ft i två METAR i rad (0850Z och 0920Z) medan sikten ökat till 6000 m, och förslaget hade 300 ft som grundläge utan att 400 ft täcktes före 11Z. Observationerna runt omkring och uppströms i sydost (Karlskrona, Hanö, Utklippan, vägstationerna) visar baser kring 500–850 ft och sikt 6–12 km, så lyftet bedöms bestå under de ljusa timmarna; ensemblen (06Z) ligger just nu för lågt i både bas och sikt. Grundläget höjs därför till OVC004 med TEMPO BKN005 fram till 15Z, och risken för ny dimma under dagen stryks. Efter mörkrets inbrott väntas basen åter sjunka mot 300 ft med sikt kring 3000 m (BECMG 15–18Z), tidvis 200 ft och 1500 m i linje med ensemblens ökande sannolikheter mot kvällen. Nederbörden över Öland och Kalmarsund når inte fältet.",
+  "taf": "TAF AMD ESDF 190933Z 1909/1918 13007KT 5000 BR OVC004 TEMPO 1909/1915 BKN005 BECMG 1915/1918 3000 BR OVC003 TEMPO 1915/1918 1500 BR OVC002",
+  "period": "1909/1918",
+  "utfardad": "190933Z",
+  "korning": "20261219T06Z"
  }
 ]
