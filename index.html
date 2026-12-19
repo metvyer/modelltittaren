@@ -2213,7 +2213,7 @@ function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste pu
     if (fb && fd <= 3.2 && fb !== bast) { bast = fb; bd = fd; } }
   return bast && GITTER_MAX > 0 && (utanGrans || bd <= GITTER_MAX) ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
-const VC_FORE_KM = 5;   // 19/12: vc-punkt går före en förhämtad punkt längre bort än så
+const VC_FORE_KM = 5, VC_BIT = 6, VC_SAMTIDIGT = 6;   // 19/12: vc-punkt går före en förhämtad punkt längre bort än så
 let GLANGT = null;  // 14/12: platsen som fick beskedet "ingen förhämtad punkt inom gränsen" {lat, lon}
 function gitterVisa(g, langt) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
@@ -3846,6 +3846,17 @@ async function hamtaAllt() {
     }
     // Varv 0 hamtar allt som saknas. Byts toppen under hamtningen fyller varv 1-2 pa det som da saknas.
     const bf = bestFonster();   // 8/12: Beställ punkter - bara bitar inom tidsfönstret
+    // 19/12 (felrapport 42): vc-punkt - det som är kvar i rutan (yta, tryckytor, isbildningsindex) hämtas i 6 h-bitar, sex åt gången,
+    // i stället för tre dygnsbitar efter varandra (67 s). Det som saknas efteråt tar vanliga varven nedan.
+    if (M.vc && !bf) {
+      const delar = []; for (let a = 0; a < nt; a += VC_BIT) { const b = Math.min(a + VC_BIT - 1, nt - 1); if (bitUrl(a, b)) delar.push([a, b]); }
+      let klara = 0; const tp = performance.now(); F.fas = "Hämtar " + delar.length + " delar parallellt (vc) …"; visaForlopp();
+      const kor = async () => { while (delar.length) { const [a, b] = delar.shift(), bu = bitUrl(a, b); if (!bu) continue;
+        const res = await hamtaBu(bu, a, b, true, () => bitUrl(a, b)); if (res.st !== 200) throw new Error("Hämtningen av +" + a + " till +" + b + " h misslyckades (svar " + res.st + "). Tryck Hämta igen för att fortsätta.");
+        thData = true; kb += res.kb / 1024; klara++; status("Hämtar … " + klara + " delar klara"); rita(); } };
+      await Promise.all(Array.from({ length: VC_SAMTIDIGT }, kor));
+      const sek = (performance.now() - tp) / 1000; tider.push(sek.toFixed(0)); visaForlopp();
+    }
     for (let varv = 0; varv < 3; varv++) {
       let nagot = false; F.varv = varv;
       for (let a = 0; a < nt; a += BIT) {
