@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-19T14:35:53+00:00",
- "tid": "191435Z",
- "motivering": "Ensemblen (MEPS 12Z) ger hela kvällen stratus under 1000 ft med medianbas kring 350 ft som sjunker mot 200 ft, och en siktmedian på 1400–2000 m med 15–30 % risk för sikt under 800 m, störst mot midnatt. Mot observationerna är den fortsatt för pessimistisk: METAR 1420Z har 9999 och OVC005, Bredåkra, Karlskrona, Hanö och Utklippan ligger på 600–700 ft och vägstationerna runt fältet har sikt över 10 km. Basen har dock börjat sjunka igen efter solnedgången (700 ft kl 1250Z, 600 ft 1320Z, 500 ft 1420Z) och daggpunktsdifferensen är nere på en grad, så grundläget sätts till 8000 m och OVC005 med en gradvis sänkning till 4000 m i fuktdis och OVC003 fram till 17Z. Från 18Z tidvis 1500 m och OVC002, i linje med förra nattens förlopp i samma luftmassa och svaga sydostvind, och från 21Z 30 % risk för dimma med vertikalsikt 100 ft. Vinden håller sig kring 120 grader 5–7 knop och radarn visar ingen nederbörd av betydelse i närheten. Största osäkerheten är hur fort och hur djupt stratusen sänker sig: luften är något torrare än i går kväll, så sänkningen kan bli långsammare än angivet och dimman utebli.",
- "taf": "TAF ESDF 191430Z 1915/1924 12006KT 8000 OVC005 BECMG 1915/1917 4000 BR OVC003 TEMPO 1918/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
- "period": "1915/1924",
- "utfardad": "191430Z",
+ "typ": "AMD",
+ "t": "2026-12-19T16:04:45+00:00",
+ "tid": "191604Z",
+ "motivering": "Sänkningen som förslaget lade till 15–17Z har inte kommit i gång: METAR har legat stilla på 9999 och OVC005 sedan 1420Z (senast 1550Z, 04/03), vägstationerna runt fältet har 7–16 km sikt och kuststationerna uppströms i sydost ligger kvar på 550–750 ft utan nederbörd på radarn. Utan ändring passeras både 5000 m och 500 ft åt fel håll när BECMG-perioden går ut 17Z. Ensemblen (MEPS 12Z) är fortsatt för pessimistisk men pekar som tidigare på lägre bas och sämre sikt under kvällen, och inlandet (Växjö, Kalmar) har redan 200 ft, så sänkningen behålls men skjuts till 16–19Z med tidvis 1500 m och OVC002 från 19Z och oförändrad dimrisk från 21Z. Största osäkerheten är om sänkningen alls hinner komma före midnatt i den något torrare luften.",
+ "taf": "TAF AMD ESDF 191603Z 1916/1924 12006KT 9999 OVC005 BECMG 1916/1919 4000 BR OVC003 TEMPO 1919/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
+ "period": "1916/1924",
+ "utfardad": "191603Z",
  "korning": "20261219T12Z"
 }

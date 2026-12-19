@@ -335,5 +335,15 @@
   "t": "2026-12-19T15:34:30+00:00",
   "tid": "191534Z",
   "motivering": "METAR 1520Z: 12005KT 9999 OVC005, 04/03 – inom det förslaget anger (OVC005, sikt över 5000 m) och den pågående sänkningen mot 4000 m och OVC003 till 17Z täcker utvecklingen. Stationerna runt fältet har fortsatt sikt över 8 km och bas 500–700 ft, och radarn visar bara svaga ekon ute till havs, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-19T16:04:45+00:00",
+  "tid": "191604Z",
+  "motivering": "Sänkningen som förslaget lade till 15–17Z har inte kommit i gång: METAR har legat stilla på 9999 och OVC005 sedan 1420Z (senast 1550Z, 04/03), vägstationerna runt fältet har 7–16 km sikt och kuststationerna uppströms i sydost ligger kvar på 550–750 ft utan nederbörd på radarn. Utan ändring passeras både 5000 m och 500 ft åt fel håll när BECMG-perioden går ut 17Z. Ensemblen (MEPS 12Z) är fortsatt för pessimistisk men pekar som tidigare på lägre bas och sämre sikt under kvällen, och inlandet (Växjö, Kalmar) har redan 200 ft, så sänkningen behålls men skjuts till 16–19Z med tidvis 1500 m och OVC002 från 19Z och oförändrad dimrisk från 21Z. Största osäkerheten är om sänkningen alls hinner komma före midnatt i den något torrare luften.",
+  "taf": "TAF AMD ESDF 191603Z 1916/1924 12006KT 9999 OVC005 BECMG 1916/1919 4000 BR OVC003 TEMPO 1919/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
+  "period": "1916/1924",
+  "utfardad": "191603Z",
+  "korning": "20261219T12Z"
  }
 ]
