@@ -44,5 +44,15 @@
   "t": "2026-12-19T11:04:27+00:00",
   "tid": "191104Z",
   "motivering": "METAR 1050Z: 12005KT 6000 BKN004 05/04 – sikten ryms i TEMPO 5000 och molnbasen 400 ft ligger i spannet mellan grundlägets OVC003 och TEMPO BKN005 fram till 15Z, så pendlingen 300–400 ft de senaste timmarna är täckt även om den mekaniska kontrollen flaggar taket. Vägstationerna runt fältet ger 5800–8400 m, ingen nederbörd närmare än Öland och ensemblen (06Z) håller basen kring 300–550 ft under eftermiddagen, så inget nytt kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-19T11:35:12+00:00",
+  "tid": "191135Z",
+  "motivering": "Ensemblen (09Z) håller kvar den fuktiga sydostströmmen med svag vind hela perioden: molnbasens median ligger på 400–550 ft mitt på dagen och sjunker till 200–300 ft under kvällen, medan siktens median går från 3000–5000 m till 1500–2000 m efter 19Z. Just nu är modellen något för pessimistisk – METAR 1120Z ger 8000 m och BKN006, och stationerna runt fältet har 7–20 km – så grundläget sätts till 5000 m och BKN005 med TEMPO 3000 BKN003 för återfall av det slag som sågs kl 10. Efter mörkrets inbrott väntas samma utveckling som i natt, då basen stegvis sjönk till 200–300 ft och sikten till 2000–3000 m, därav BECMG 15–17Z till 3000 BR OVC003 och TEMPO 1500 OVC002 från 17Z. Dimma med vertikalsikt 100 ft förekom i morse i samma luftmassa och grannrutorna har 40–70 % för sikt under 800 m sent i kväll, så den tas med som PROB30 från 19Z. Nederbörden över Öland och Östersjön når inte fältet. Största osäkerheten är hur snabbt stratusen sänker sig i kväll och om det blir dimma redan före 21Z.",
+  "taf": "TAF ESDF 191130Z 1912/1921 12006KT 5000 BKN005 TEMPO 1912/1915 3000 BR BKN003 BECMG 1915/1917 3000 BR OVC003 TEMPO 1917/1921 1500 BR OVC002 PROB30 1919/1921 0700 FG VV001",
+  "period": "1912/1921",
+  "utfardad": "191130Z",
+  "korning": "20261219T09Z"
  }
 ]
