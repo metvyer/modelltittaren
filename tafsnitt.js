@@ -161,7 +161,9 @@ async function tsModell(lat, lon) {
     const a0 = Math.max(0, tsMi(T_.fran)), b0 = tsMi(T_.till - 1) >= 0 ? tsMi(T_.till - 1) : M.nt - 1;
     for (let a = a0; a <= b0; a += 6) { const b = Math.min(b0, a + 5); let behov = false; for (let t = a; t <= b; t++) if (!M.tqHar[t * NIV + NIV - 1]) behov = true; if (!behov) continue;
       tsStatus("Hämtar modellens temperatur på nivåerna (" + M.dtg + ", +" + a + "–" + b + " h)" + (gammal ? " – äldre körning, direkt från met.no, kan ta några minuter" : "") + " …");
-      try { const bu = skewDelar(a, b); if (!bu) continue; const res = await hamta(bu.url); if (res.st === 200) { if (typeof sparaBit === "function") await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); } } catch (e) {} } }
+      try { const bu = skewDelar(a, b, true); if (!bu) continue;
+        if (typeof hamtaBu === "function") await hamtaBu(bu, a, b, false, () => skewDelar(a, b, true));   // 19/12: vc-punkt -> nivåerna ur vc, molnvattnet ur rutan
+        else { const res = await hamta(bu.url); if (res.st === 200) { if (typeof sparaBit === "function") await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); } } } catch (e) {} } }
   TS.mT = Date.now(); return har();
 }
 const tsMi = t => { if (!M || !M.tid) return -1; const i = Math.round((t / 1000 - M.tid[0]) / 3600); return i >= 0 && i < M.nt ? i : -1; };

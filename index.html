@@ -2315,7 +2315,9 @@ function bitUrl(a, b) {
   if (behS) { YTA.forEach(n => v.push(n + tt + "[0]" + yx)); e.push("s"); }
   let behB = false; for (let t = a; t <= b; t++) if (!M.cbHar[t]) behB = true;
   if (behB) { v.push("cloud_base_altitude" + tt + "[0]" + yx); e.push("b"); }
-  if (kMax >= k1) { v.push("cloud_area_fraction_ml" + tt + "[" + k1 + ":" + kMax + "]" + yx); e.push("c" + k1 + "-" + kMax); }
+  // 19/12 (Jakob "Kör"): vc-punkt -> molnmängd och vind på modellnivåerna ur vertikalsnitt-filen (vc.js), resten ur rutan
+  const vV = [], eV = [], yv = M.vc ? "[0][" + M.vc.i + "]" : "", ml = (n, d) => { if (M.vc) { vV.push(n + d + yv); return true; } v.push(n + d + yx); return false; };
+  if (kMax >= k1) { (ml("cloud_area_fraction_ml", tt + "[" + k1 + ":" + kMax + "]") ? eV : e).push("c" + k1 + "-" + kMax); }
   if (behG) { v.push("geopotential_pl" + tt + "[" + j1 + ":" + j2 + "]" + yx); e.push("g" + j1 + "-" + j2); }
   if (behI) { v.push("icing_index" + tt + "[0:" + h2 + "]" + yx); e.push("i0-" + h2); }
   if (vindLage) {
@@ -2325,11 +2327,28 @@ function bitUrl(a, b) {
       if (w.ja >= 0) for (let j = w.ja; j <= w.jb; j++) if (!M.pwHar[t * NTRYCK + j]) behP = true;
     }
     const t3 = "[" + a + ":" + VIND_DT + ":" + b + "]";
-    if (behU) { const s = "[" + w.ks + ":" + VIND_DK + ":" + (NIV - 1) + "]"; ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + t3 + s + yx)); e.push("u" + w.ks + "-" + (NIV - 1)); }
+    if (behU) { const s = "[" + w.ks + ":" + VIND_DK + ":" + (NIV - 1) + "]"; let iv = false; ["x_wind_ml", "y_wind_ml"].forEach(n => { iv = ml(n, t3 + s); }); (iv ? eV : e).push("u" + w.ks + "-" + (NIV - 1)); }
     if (behP) { const s = "[" + w.ja + ":" + w.jb + "]"; ["x_wind_pl", "y_wind_pl"].forEach(n => v.push(n + t3 + s + yx)); e.push("v" + w.ja + "-" + w.jb); }
   }
-  if (!v.length) return null;
-  return { url: BAS + FIL(M.dtg) + ".ascii?" + enc(v.join(",")), etikett: e.join(".") };
+  return buIhop(v, e, vV, eV);
+}
+// 19/12: en bit = anrop mot rutan (url) och/eller mot vc-filen (vcUrl). null = inget saknas.
+function buIhop(v, e, vV, eV) {
+  if (!v.length && !vV.length) return null;
+  return { url: v.length ? BAS + FIL(M.dtg) + ".ascii?" + enc(v.join(",")) : null, etikett: e.join("."),
+    vcUrl: vV.length ? BAS + VC_FIL(M.dtg) + ".ascii?" + enc(vV.join(",")) : null, vcEtikett: eV.join(".") };
+}
+// 19/12: hämtar en bit (rutan och vc parallellt), sparar och lägger in. Går vc inte -> punkten hämtas som förut (gor() bygger om biten).
+async function hamtaBu(bu, a, b, par, gor) {
+  const [rg, rv] = await Promise.all([bu.url ? (par ? parHamta(bu.url) : hamta(bu.url)) : null, bu.vcUrl ? hamta(bu.vcUrl).catch(() => ({ st: 0 })) : null]);
+  if (rg && rg.st !== 200) return rg;
+  let kb = 0;
+  if (rg) { await sparaBit(a, b, bu.etikett, rg.txt); if (par) await parSpara(a, b, bu.etikett, rg.partner); laggIn(rg.txt, a, b, bu.etikett); kb += rg.txt.length; }
+  if (rv) {
+    if (rv.st === 200 && /_ml\./.test(rv.txt)) { await sparaBit(a, b, bu.vcEtikett, rv.txt); laggIn(rv.txt, a, b, bu.vcEtikett); kb += rv.txt.length; }
+    else { console.warn("vc gick inte (svar " + rv.st + ") - hämtar som förut"); M.vc = null; const nb = gor && gor(); if (nb) { const r2 = await hamtaBu(nb, a, b, false, null); if (r2.st !== 200) return r2; kb += r2.kb || 0; } }
+  }
+  return { st: 200, kb, txt: { length: kb } };
 }
 
 // Modellnivaernas hojd (m over mark) for tid t, nivaer kFran..64 (metod B, reserv A)
@@ -3088,32 +3107,36 @@ function skewBehov(t, timvind) {
   const k1 = skewK1(t), kw = skewKW(t); let tq = false, w = false, lw = false, gr = false;
   for (let k = k1; k < NIV; k++) if (!M.tqHar[t * NIV + k]) { tq = true; break; }
   for (let k = NIV - 1; k >= k1; k -= visaHodo ? 1 : VIND_DK) if (!M.wHar[t * NIV + k]) { w = true; break; }   // 4/12: hodografen vill ha alla nivåer
-  if (visaVatten) for (let k = kw; k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; break; }
+  if (M.vc ? lwBehov() : visaVatten) for (let k = kw; k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; break; }   // 19/12: vc har inget molnvatten - hämtas när det behövs
   if (visaGraupel) for (let k = kw; k < NIV; k++) if (!M.grHar[t * NIV + k]) { gr = true; break; }
   return { k1, kw, tq, w, lw, gr, s: !M.ytaOK[t], nagot: tq || w || lw || gr || !M.ytaOK[t] };
 }
 // Variabler for skew-T, timmarna a..b (vind varje timme, "U"). Anvands bade for en timme och for 6 h-bitar.
-function skewDelar(a, b) {
+// 19/12: molnvattnet behövs för isbildningen (Isbildning, Lyftkurva) och staplarna (Molnvatten); TAF-snittet ber om det själv
+const lwBehov = () => visaVatten || visaIs || visaLyft;
+function skewDelar(a, b, medLw) {
   let k1 = NIV - 1, kw = NIV - 1, s = false, tq = false, w = false, lw = false, gr = false;
   for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; }
-  const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [];
+  if (M.vc && medLw && !lw) for (let t = a; t <= b && !lw; t++) for (let k = Math.min(k1, kw); k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; kw = Math.min(k1, kw); break; }
+  const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [], vV = [], eV = [];
+  // 19/12 (Jakob "Kör"): vc-punkt -> temperatur, fukt och vind på nivåerna ur vertikalsnitt-filen (vc.js); molnvattnet då bara när det behövs
+  const L = M.vc ? vV : v, LE = M.vc ? eV : e, yl = M.vc ? "[0][" + M.vc.i + "]" : yx;
   if (s) { YTA.forEach(n => v.push(n + tt + "[0]" + yx)); e.push("s"); }
-  if (tq) { ["air_temperature_ml", "specific_humidity_ml", "mass_fraction_of_cloud_condensed_water_in_air_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("T" + k1 + "-" + (NIV - 1)); }   // 15/12: + molnvatten (isbildningen)
-  if (w && visaHodo) { ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yx)); e.push("A" + k1 + "-" + (NIV - 1)); }   // 4/12: alla nivåer (en punkt - lite data)
+  if (tq) { (M.vc ? ["air_temperature_ml", "specific_humidity_ml"] : ["air_temperature_ml", "specific_humidity_ml", "mass_fraction_of_cloud_condensed_water_in_air_ml"]).forEach(n => L.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yl)); LE.push("T" + k1 + "-" + (NIV - 1)); }   // 15/12: + molnvatten (isbildningen)
+  if (w && visaHodo) { ["x_wind_ml", "y_wind_ml"].forEach(n => L.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yl)); LE.push("A" + k1 + "-" + (NIV - 1)); }   // 4/12: alla nivåer (en punkt - lite data)
   else if (w) { let ks = k1; const rest = (NIV - 1 - ks) % VIND_DK; if (rest) ks += rest;
-    ["x_wind_ml", "y_wind_ml"].forEach(n => v.push(n + tt + "[" + ks + ":" + VIND_DK + ":" + (NIV - 1) + "]" + yx)); e.push("U" + ks + "-" + (NIV - 1)); }
+    ["x_wind_ml", "y_wind_ml"].forEach(n => L.push(n + tt + "[" + ks + ":" + VIND_DK + ":" + (NIV - 1) + "]" + yl)); LE.push("U" + ks + "-" + (NIV - 1)); }
   if (lw) { v.push("mass_fraction_of_cloud_condensed_water_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("W" + kw + "-" + (NIV - 1)); }
   if (gr) { v.push("mass_fraction_of_graupel_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("R" + kw + "-" + (NIV - 1)); }
-  if (!v.length) return null;
-  return { url: BAS + FIL(M.dtg) + ".ascii?" + enc(v.join(",")), etikett: e.join(".") };
+  return buIhop(v, e, vV, eV);
 }
 const skewBitUrl = skewDelar;
 async function hamtaSkewTimme(t) {
   const bu = skewDelar(t, t); if (!bu) return true;
   $("skewInfo").textContent = "Hämtar timmen …";
-  const res = await hamta(bu.url);
+  const res = await hamtaBu(bu, t, t, false, () => skewDelar(t, t));
   if (res.st !== 200) { $("skewInfo").textContent = "Kunde inte hämta (svar " + res.st + ")."; return false; }
-  await sparaBit(t, t, bu.etikett, res.txt); laggIn(res.txt, t, t, bu.etikett); $("skewInfo").textContent = ""; return true;
+  $("skewInfo").textContent = ""; return true;
 }
 async function oppnaSkewT(t, rullaTill) {
   if (!M || !M.stat) return;
@@ -3781,6 +3804,8 @@ async function hamtaAllt() {
       await THDB.put(nyckel() + "static", s.txt); lagra(nyckel() + "har", "1"); kb += s.txt.length / 1024;   // fasta data räknas inte som "något kom" (små anrop går ofta fast fälten hänger)
     }
     skewLaddarKlar();
+    // 19/12 (Jakob "Kör"): ligger rutan inom 2,5 km från en vc-punkt tas nivåerna (moln, vind, T, q) ur vertikalsnitt-filen (vc.js)
+    if (M.vc === undefined) { M.vc = null; if (typeof vcForPunkt === "function") { try { M.vc = await vcForPunkt(dtg, M.iy, M.ix); } catch (e) { M.vc = null; } } }
     rita(); ritaMarkorer(); F.fas = "Kontrollerar vad som saknas …";
     if (parEfterRita && PARH.p) { status("Visar det som finns sparat – hämtar resten från met.no …", ""); const ok = await parStatik(dtg, null, 8); if (!ok) PARH.p = null; }
     laddaMetar();   // parallellt, ritar om nar den kommer
@@ -3799,11 +3824,11 @@ async function hamtaAllt() {
         for (let a = a0; a <= slut; a += SKEW_BIT) {
           const b = Math.min(a + SKEW_BIT - 1, slut), bu = skewBitUrl(a, b); if (!bu) continue;
           status("Hämtar skew-T +" + a + " till +" + b + " h …"); F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
-          const res = await parHamta(bu.url);
+          const res = await hamtaBu(bu, a, b, true, () => skewBitUrl(a, b));
           if (res.st !== 200) throw new Error("Hämtningen av skew-T +" + a + " till +" + b + " h misslyckades (svar " + res.st + "). Tryck Hämta igen för att fortsätta.");
           thData = true;
-          const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
-          await sparaBit(a, b, bu.etikett, res.txt); await parSpara(a, b, bu.etikett, res.partner); laggIn(res.txt, a, b, bu.etikett); rita();
+          const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.kb / 1024;
+          rita();
           if ($("skewRuta").hidden || skewT === null) { const nu = Math.round((Date.now() - M.tid[0] * 1000) / 3600e3); oppnaSkewT(nu >= a && nu <= b ? nu : a, true); }
           else if (skewT >= a && skewT <= b) oppnaSkewT(skewT);
           visaForlopp();
@@ -3811,7 +3836,7 @@ async function hamtaAllt() {
       }
       const tot = ((performance.now() - t0) / 1000).toFixed(0); let kvarH = 0; for (let t = 0; t < nt; t++) if (skewBehov(t).nagot) kvarH++;
       if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /klart/i.test(e.textContent)) e.textContent += " " + pt; }, 0); }
-      status(reservText("th", dtg) + (tider.length ? "Skew-T klart: " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." + (kvarH ? (baraBit ? " Bara biten +" + a0 + " till +" + slut + " h (vald timme). Tryck Hämta för resten av dygnet." : " Tryck Hämta för nästa dygn.") : "") : "Skew-T: allt fanns redan i webbläsaren."));
+      status(reservText("th", dtg) + (tider.length ? "Skew-T klart: " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." + (kvarH ? (baraBit ? " Bara biten +" + a0 + " till +" + slut + " h (vald timme). Tryck Hämta för resten av dygnet." : " Tryck Hämta för nästa dygn.") : "") : "Skew-T: allt fanns redan i webbläsaren.") + (M.vc && tider.length ? " " + vcText(M.vc) : ""));   // 19/12
       if (!tider.length && ($("skewRuta").hidden || skewT === null)) oppnaSkewT(Math.max(0, Math.min(nt - 1, Math.round((Date.now() - M.tid[0] * 1000) / 3600e3))), true);
       return;
     }
@@ -3824,12 +3849,12 @@ async function hamtaAllt() {
         const bu = bitUrl(a, b); if (!bu) continue;
         nagot = true; status("Hämtar +" + a + " till +" + b + " h …");
         F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
-        const res = await parHamta(bu.url);
+        const res = await hamtaBu(bu, a, b, true, () => bitUrl(a, b));
         if (res.st !== 200) throw new Error("Hämtningen av +" + a + " till +" + b + " h misslyckades (svar " + res.st + "). Tryck Hämta igen för att fortsätta.");
         thData = true;
         const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; F.fas = "Ritar och förbereder nästa bit …";
-        tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
-        await sparaBit(a, b, bu.etikett, res.txt); await parSpara(a, b, bu.etikett, res.partner); laggIn(res.txt, a, b, bu.etikett); rita(); visaForlopp();
+        tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.kb / 1024;
+        rita(); visaForlopp();
       }
       if (!nagot) break;
     }
@@ -3837,15 +3862,15 @@ async function hamtaAllt() {
     if (bf && BEST.skew) for (let a = Math.floor(bf[0] / SKEW_BIT) * SKEW_BIT; a <= bf[1]; a += SKEW_BIT) {   // 8/12: skew-T i fönstret
       const b = Math.min(a + SKEW_BIT - 1, nt - 1), bu = skewBitUrl(a, b); if (!bu) continue;
       status("Hämtar skew-T +" + a + " till +" + b + " h …"); F.skew = true; F.slut = bf[1]; F.a = a; F.b = b; F.forv = forvantadBitTid(); F.t1 = performance.now(); visaForlopp();
-      const res = await hamta(bu.url);
+      const res = await hamtaBu(bu, a, b, false, () => skewBitUrl(a, b));
       if (res.st !== 200) throw new Error("Hämtningen av skew-T +" + a + " till +" + b + " h misslyckades (svar " + res.st + ").");
-      thData = true; const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.txt.length / 1024;
-      await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); rita(); visaForlopp(); }
+      thData = true; const sek = (performance.now() - F.t1) / 1000; F.t1 = 0; tider.push(sek.toFixed(0)); noteraBitTid(sek); kb += res.kb / 1024;
+      rita(); visaForlopp(); }
     F.skew = false;
     if (!bf) lagra(nyckel() + "klar", String(Math.max(+$("topp").value, +(lasa(nyckel() + "klar") || 0))));
     const tot = ((performance.now() - t0) / 1000).toFixed(0);
     if (PARH.p && PARH.p.n) { const pt = parText(); setTimeout(() => { const e = $("iStatus"); if (e && /Klart/.test(e.textContent)) e.textContent += " " + pt; }, 0); }
-    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (gFlytt && gFlytt.forra ? "förra körningens gitter (" + String(gFlytt.forraDtg || dtg).slice(9) + ", R2)" : FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")));
+    status(reservText("th", dtg) + (tider.length ? "Klart: totalt " + tot + " s, " + tider.length + " anrop (" + tider.join(", ") + " s), " + kb.toFixed(0) + " kB." : (franGH ? "Klart: förberäknat från " + (gFlytt && gFlytt.forra ? "förra körningens gitter (" + String(gFlytt.forraDtg || dtg).slice(9) + ", R2)" : FORH && FORH.idx && gitterHar(FORH.idx, M.iy, M.ix) ? "gittret (R2)" : "GitHub") + " (" + tot + " s)." : "Klart: allt fanns redan i webbläsaren (" + tot + " s).")) + (M.vc && tider.length ? " " + vcText(M.vc) : ""));   // 19/12
   } catch (e) {
     try { rita(); } catch (e2) {}
     // 5/12: senaste körningen svarade inte innan något kom -> närmast äldre direkt, ny provas om 5 min
@@ -4381,7 +4406,8 @@ function startaKarta() {
     // 1/12: modellens markhöjd (terrang.js) efter koordinaten - "hav" i havsrutor
     const th = typeof terrH === "function" ? terrH(p.x, KY - 1 - p.y) : NaN, tl = isFinite(th) ? terrL(p.x, KY - 1 - p.y) : NaN;
     const tp = typeof topoHover === "function" ? topoHover(p.x, p.y) : "";   // 17/12: verklig höjd (Lantmäteriet) mot modellen
-    $("kartPos").textContent = ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E" + (tp || (isFinite(th) ? " · modellterräng " + (tl < 50 && th < 5 ? "hav" : th + " m") : ""));
+    $("kartPos").textContent = ll.lat.toFixed(2) + "N " + ll.lon.toFixed(2) + "E" + (tp || (isFinite(th) ? " · modellterräng " + (tl < 50 && th < 5 ? "hav" : th + " m") : "")) +
+      (typeof vcHover === "function" ? vcHover(ll.lat, ll.lon) : "");   // 19/12: avstånd till vc-linje när lagret är tänt (vc.js)
     if (!pek.has(e.pointerId) || !drag) return;
     pek.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pek.size >= 2 && drag.nyp) {
@@ -4573,7 +4599,8 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("vagVal").value = VAG_LAGE;
   $("vagVal").addEventListener("change", e => { VAG_LAGE = e.target.value; lagra("mt:vag", VAG_LAGE); VAG = null; vagLofte = null; visaVag(); });
   $("lIs").setAttribute("aria-pressed", String(visaIs)); $("fIs").hidden = !visaIs;
-  $("lIs").addEventListener("click", e => { visaIs = !visaIs; lagra("mt:visaIs", visaIs ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaIs)); $("fIs").hidden = !visaIs; if (M && M.stat) rita(); });
+  $("lIs").addEventListener("click", e => { visaIs = !visaIs; lagra("mt:visaIs", visaIs ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaIs)); $("fIs").hidden = !visaIs; if (M && M.stat) rita();
+    if (visaIs && M && M.vc && skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); });   // 19/12: vc-punkt - molnvattnet hämtas nu
   $("lMetar").setAttribute("aria-pressed", String(visaMetar)); $("fMetar").hidden = !visaMetar;
   $("lMetar").addEventListener("click", e => {
     visaMetar = !visaMetar; lagra("mt:visaMetar", visaMetar ? "ja" : "nej"); e.currentTarget.setAttribute("aria-pressed", String(visaMetar));
@@ -4670,7 +4697,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-0930"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
