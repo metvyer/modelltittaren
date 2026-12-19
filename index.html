@@ -1433,6 +1433,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <button class="sek liten" id="skewHela" title="Hela diagrammet (eller dubbelklicka)">Hela</button>
     <button class="sek liten" id="skewVatten" aria-pressed="false" title="Flytande molnvatten (g/kg) som stapel till höger. Lila = underkylt (T under 0 °C) – isbildningsrisk. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Molnvatten</button>
     <button class="sek liten" id="skewGraupel" aria-pressed="false" title="Graupel (trindsnö/snöhagel, g/kg) som egen stapel till höger. Hämtas för timmarna du tittar på (eller med Bara skew-T).">Graupel</button>
+    <select id="skewPart" class="liten" title="Partiklar per modellnivå: molnvatten, molnis, snö, graupel och regn (hämtas för timmen du tittar på). Staplar = samlad kolumn till höger. Kurvor = i diagrammet med egen g/kg-skala längs överkanten. Markerar smältskikt, underkylt regn och frysskikt."><option value="av">Partiklar: av</option><option value="stapel">Partiklar: staplar</option><option value="kurva">Partiklar: kurvor</option><option value="log">Partiklar: kurvor (log)</option></select>
     <button class="sek liten" id="skew5000" aria-pressed="false" title="Markera var modellens profil når 5000 ft över modellens mark (AGL) – räknat ur temperaturen i profilen (hypsometriskt)">5000 ft AGL</button>
     <button class="sek liten" id="skewIs" aria-pressed="false" title="Daggpunkten räknas gradvis mot ismättnad (frostpunkt) när det blir kallare: över vatten vid 0 °C, helt över is vid −20 °C och kallare. I iskalla moln (cirrus) visar det bättre när luften är mättad – där Td-kurvan når T-kurvan är luften mättad mot is.">Td mot is</button>
     <button class="sek liten" id="skewHodo" aria-pressed="false" title="Hodograf uppe till höger: vindvektorns spets per modellnivå 0–10 km (färg efter höjd), skjuvning 0–1/0–6 km, Bunkers stormrörelse och stormrelativ helicitet (SRH). Peka i skew-T så markeras höjden.">Hodograf</button>
@@ -2123,7 +2124,9 @@ function nyModell(dtg, nt, iy, ix) {
     // NYTT 19/11 em: temperatur (K) och specifik fukt (kg/kg) pa modellnivaerna (forhamtat fran GitHub, varv 2)
     ta: new Float64Array(nt * NIV).fill(NaN), qv: new Float64Array(nt * NIV).fill(NaN), tqHar: new Uint8Array(nt * NIV),
     // NYTT 20/11: flytande molnvatten och graupel (kg/kg) pa modellnivaerna, for skew-T
-    lw: new Float64Array(nt * NIV).fill(NaN), lwHar: new Uint8Array(nt * NIV), gr: new Float64Array(nt * NIV).fill(NaN), grHar: new Uint8Array(nt * NIV) };
+    lw: new Float64Array(nt * NIV).fill(NaN), lwHar: new Uint8Array(nt * NIV), gr: new Float64Array(nt * NIV).fill(NaN), grHar: new Uint8Array(nt * NIV),
+    // 19/12: molnis, regn och snö (kg/kg) - skew-T:s Partiklar
+    ci: new Float64Array(nt * NIV).fill(NaN), ra: new Float64Array(nt * NIV).fill(NaN), sn: new Float64Array(nt * NIV).fill(NaN), pHar: new Uint8Array(nt * NIV) };
 }
 function lasStatik(txt) {
   const d = tolka(txt); if (!d.time || !d.ap || !d.b) return false;
@@ -2155,6 +2158,12 @@ function laggIn(txt, a, b, etikett) {
         const j = (a + i * st) * NIV + r1 + k; M.ta[j] = w; if (vq && isFinite(vq[i * nr + k])) M.qv[j] = vq[i * nr + k]; M.tqHar[j] = 1;
         if (vw && isFinite(vw[i * nr + k])) { M.lw[j] = vw[i * nr + k]; M.lwHar[j] = 1; }   // 15/12: molnvatten följer med T + q
       }
+      continue;
+    }
+    if (typ === "P") {   // 19/12: molnis, regn och snö (Partiklar i skew-T), varje timme, nivåer r1..r2
+      const vi = d.mass_fraction_of_cloud_ice_in_air_ml, vr = d.mass_fraction_of_rain_in_air_ml, vs = d.mass_fraction_of_snow_in_air_ml; if (!vi || !vr || !vs || !M.pHar) continue;
+      for (let t = 0; t < n && a + t < M.nt; t++) for (let k = 0; k < nr; k++) { const j = t * nr + k, x = (a + t) * NIV + r1 + k; if (!isFinite(vi[j]) || !isFinite(vr[j]) || !isFinite(vs[j])) continue;
+        M.ci[x] = vi[j]; M.ra[x] = vr[j]; M.sn[x] = vs[j]; M.pHar[x] = 1; }
       continue;
     }
     if (typ === "W" || typ === "R") {   // NYTT 20/11: molnvatten (W) / graupel (R), varje timme, nivaer r1..r2
@@ -3116,6 +3125,10 @@ const SKEW_PTOPP = 200, SKEW_PBOTT = 1058;   // hPa (FL-10 = 1050 hPa syns, for 
 const SKEW_BIT = 6, VATTEN_P = 400, VATTEN_MAX = 0.5, GRAUPEL_MAX = 0.5;   // hPa; staplarnas fulla langd i g/kg
 const VATTEN_FARG = "#0284c7", UNDERKYLT_FARG = "#c026d3", GRAUPEL_FARG = "#b45309";
 let baraSkew = lasa("mt:baraSkew") === "ja", visaVatten = lasa("mt:skewVatten") === "ja", visaGraupel = lasa("mt:skewGraupel") === "ja";
+// 19/12 (Jakob "kör"): PARTIKLAR i skew-T - molnvatten, molnis, snö, graupel och regn per modellnivå. "stapel" = samlad kolumn till höger,
+// "kurva"/"log" = kurvor inne i diagrammet med egen g/kg-skala längs överkanten. Markeringar: smältskikt, underkylt regn, frysskikt.
+let visaPart = ["stapel", "kurva", "log"].includes(lasa("mt:skewPart")) ? lasa("mt:skewPart") : "av";
+const PART_F = { lw: "#0284c7", ci: "#06b6d4", sn: "#60a5fa", gr: "#b45309", ra: "#16a34a" }, PART_N = { lw: "molnvatten", ci: "molnis", sn: "snö", gr: "graupel", ra: "regn" };
 let visaHodo = lasa("mt:visaHodo") === "ja";
 let hodoS = Math.max(120, Math.min(420, +lasa("mt:hodoS") || 176));   // 4/12: hodografens storlek (dra i nedre vänstra hörnet)   // 4/12: hodograf uppe till höger i skew-T
 let visaLyft = lasa("mt:visaLyft") === "ja";
@@ -3153,16 +3166,17 @@ function skewBehov(t, timvind) {
   const k1 = skewK1(t), kw = skewKW(t); let tq = false, w = false, lw = false, gr = false;
   for (let k = k1; k < NIV; k++) if (!M.tqHar[t * NIV + k]) { tq = true; break; }
   for (let k = NIV - 1; k >= k1; k -= visaHodo ? 1 : VIND_DK) if (!M.wHar[t * NIV + k]) { w = true; break; }   // 4/12: hodografen vill ha alla nivåer
-  if (M.vc ? lwBehov() : visaVatten) for (let k = kw; k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; break; }   // 19/12: vc har inget molnvatten - hämtas när det behövs
-  if (visaGraupel) for (let k = kw; k < NIV; k++) if (!M.grHar[t * NIV + k]) { gr = true; break; }
-  return { k1, kw, tq, w, lw, gr, s: !M.ytaOK[t], nagot: tq || w || lw || gr || !M.ytaOK[t] };
+  if (M.vc ? lwBehov() : (visaVatten || visaPart !== "av")) for (let k = kw; k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; break; }   // 19/12: vc har inget molnvatten - hämtas när det behövs
+  if (visaGraupel || visaPart !== "av") for (let k = kw; k < NIV; k++) if (!M.grHar[t * NIV + k]) { gr = true; break; }
+  let pp = false; if (visaPart !== "av" && M.pHar) for (let k = kw; k < NIV; k++) if (!M.pHar[t * NIV + k]) { pp = true; break; }   // 19/12: Partiklar
+  return { k1, kw, tq, w, lw, gr, pp, s: !M.ytaOK[t], nagot: tq || w || lw || gr || pp || !M.ytaOK[t] };
 }
 // Variabler for skew-T, timmarna a..b (vind varje timme, "U"). Anvands bade for en timme och for 6 h-bitar.
 // 19/12: molnvattnet behövs för isbildningen (Isbildning, Lyftkurva) och staplarna (Molnvatten); TAF-snittet ber om det själv
-const lwBehov = () => visaVatten || visaIs || visaLyft;
+const lwBehov = () => visaVatten || visaIs || visaLyft || visaPart !== "av";
 function skewDelar(a, b, medLw) {
-  let k1 = NIV - 1, kw = NIV - 1, s = false, tq = false, w = false, lw = false, gr = false;
-  for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; }
+  let k1 = NIV - 1, kw = NIV - 1, s = false, tq = false, w = false, lw = false, gr = false, pp = false;
+  for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; pp = pp || q.pp; }
   if (M.vc && medLw && !lw) for (let t = a; t <= b && !lw; t++) for (let k = Math.min(k1, kw); k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; kw = Math.min(k1, kw); break; }
   const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [], vV = [], eV = [];
   // 19/12 (Jakob "Kör"): vc-punkt -> temperatur, fukt och vind på nivåerna ur vertikalsnitt-filen (vc.js); molnvattnet då bara när det behövs
@@ -3174,6 +3188,7 @@ function skewDelar(a, b, medLw) {
     ["x_wind_ml", "y_wind_ml"].forEach(n => L.push(n + tt + "[" + ks + ":" + VIND_DK + ":" + (NIV - 1) + "]" + yl)); LE.push("U" + ks + "-" + (NIV - 1)); }
   if (lw) { v.push("mass_fraction_of_cloud_condensed_water_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("W" + kw + "-" + (NIV - 1)); }
   if (gr) { v.push("mass_fraction_of_graupel_in_air_ml" + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx); e.push("R" + kw + "-" + (NIV - 1)); }
+  if (pp) { ["mass_fraction_of_cloud_ice_in_air_ml", "mass_fraction_of_rain_in_air_ml", "mass_fraction_of_snow_in_air_ml"].forEach(n => v.push(n + tt + "[" + kw + ":" + (NIV - 1) + "]" + yx)); e.push("P" + kw + "-" + (NIV - 1)); }   // 19/12: alltid ur rutan (finns inte i vc)
   return buIhop(v, e, vV, eV);
 }
 const skewBitUrl = skewDelar;
@@ -3218,8 +3233,10 @@ async function skIfsHamta() {
 function ritaSkewT() {
   if (SKIFS.pa && M && !SKIFS.data.has(skIfsNyckel())) skIfsHamta();
   const svg = $("skewSvg"); svg.textContent = ""; if (!M || skewT === null) return;
-  const kolV = visaVatten ? SK.B : 0, kolG = visaGraupel ? SK.B + (visaVatten ? SKEW_KB : 0) : 0;
-  skewBredd = SK.B + (visaVatten ? SKEW_KB : 0) + (visaGraupel ? SKEW_KB : 0); svg.setAttribute("viewBox", "0 0 " + skewBredd + " " + SK.H);
+  // 19/12: Partiklar som staplar ersätter de två kolumnerna (Molnvatten/Graupel) - en samlad, bredare kolumn
+  const pStap = visaPart === "stapel", vV_ = visaVatten && visaPart === "av", vG_ = visaGraupel && visaPart === "av", PKB = Math.round(SKEW_KB * 1.6);
+  const kolV = vV_ ? SK.B : 0, kolG = vG_ ? SK.B + (vV_ ? SKEW_KB : 0) : 0, kolP = SK.B;
+  skewBredd = SK.B + (vV_ ? SKEW_KB : 0) + (vG_ ? SKEW_KB : 0) + (pStap ? PKB : 0); svg.setAttribute("viewBox", "0 0 " + skewBredd + " " + SK.H);
   const t = skewT, css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
   if (!M.ytaOK[t]) { $("skewTitel").textContent = "Skew-T +" + t; svg.appendChild(el("text", { x: 320, y: 270, "font-size": 13, "text-anchor": "middle", fill: c("--dim") }, "Timmen är inte hämtad än …")); return; }
   const ps = M.yta[0][t], d = new Date(M.t0 + t * 3600e3);
@@ -3287,6 +3304,8 @@ function ritaSkewT() {
     if (isFinite(p5) && p5 <= pBott && p5 >= pTopp) { const y5 = yP(p5);
       k_("line", { x1: X0, x2: X1, y1: y5, y2: y5, stroke: "#ea580c", "stroke-width": 1.8, "stroke-dasharray": "8 4" });
       g("text", { x: X0 + 90, y: y5 - 4, "font-size": 10.5, "font-weight": 700, fill: "#ea580c", stroke: c("--panel"), "stroke-width": 3, "paint-order": "stroke" }, "5000 ft AGL (" + Math.round(p5) + " hPa)"); } }
+  // 19/12: Partiklar som kurvor ritas i den här gruppen - efter rutnätet (som tonas ner) men före T/Td. Fylls av partRita längre ner.
+  const gPartUnder = el("g", { id: "skPartUnder" }); gK.appendChild(gPartUnder);
   // modellens mark
   const yM = yP(ps / 100); g("rect", { x: X0, y: yM, width: Wd, height: Math.max(0, Y1 - yM), fill: c("--hatch"), opacity: 0.3 });
   // profilen: svart T med prickar, streckad Td
@@ -3454,8 +3473,9 @@ function ritaSkewT() {
     if (finns) { const sU = harU && sum > 0.05 && sumU >= sum - 1e-6; g("text", { x: xm, y: Y1 + 44, "font-size": 8, "text-anchor": "middle", "font-weight": sU ? 700 : 400, fill: sU ? UNDERKYLT_FARG : c("--fg") }, "∑ " + (sum > 0.05 ? heltal(sum) : "0") + " g/m²"); }
     if (!finns) g("text", { x: xm, y: (Y0 + Y1) / 2, "font-size": 8, "text-anchor": "middle", fill: c("--dim"), transform: "rotate(-90 " + xm + " " + ((Y0 + Y1) / 2) + ")" }, "hämtas …");
   };
-  if (visaVatten) stapelKolumn(kolV, M.lw, M.lwHar, VATTEN_MAX, kall => kall ? UNDERKYLT_FARG : VATTEN_FARG, "vatten");
-  if (visaGraupel) stapelKolumn(kolG, M.gr, M.grHar, GRAUPEL_MAX, () => GRAUPEL_FARG, "graupel");
+  if (vV_) stapelKolumn(kolV, M.lw, M.lwHar, VATTEN_MAX, kall => kall ? UNDERKYLT_FARG : VATTEN_FARG, "vatten");
+  if (vG_) stapelKolumn(kolG, M.gr, M.grHar, GRAUPEL_MAX, () => GRAUPEL_FARG, "graupel");
+  if (visaPart !== "av") partRita({ g, t, pk, yP, X0, X1, Y0, Y1, Wd, ps, pTopp, pBott, c, kolP, PKB, k_ });
   // vindflaggor till hoger
   const gV = el("g", {}); svg.appendChild(gV); let senY = -99; const z = hojder(t, 0);
   if (z) for (const vp of vindPunkter(t)) { let p = NaN;
@@ -3492,8 +3512,9 @@ function ritaSkewT() {
     $("skewInfo").textContent = "Nivå " + bk + ": " + Math.round(p) + " hPa, FL" + p3(fl) + (z ? ", " + Math.round(z[bk] * FOT / 10) * 10 + " ft över mark" : "") + " · T " + tc + " · Td " + (isFinite(td) ? td.toFixed(1) : "–") + " °C" +
       (isFinite(ri) && ri > 100.5 ? " · övermättat mot is " + Math.round(ri) + " %" : "") +
       (M.clHar[t * NIV + bk] ? " · moln " + Math.round(M.cl[t * NIV + bk]) + " %" : "") +
-      (visaVatten && M.lwHar[t * NIV + bk] ? " · vatten " + (M.lw[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" + (M.lw[t * NIV + bk] > 1e-6 && M.ta[t * NIV + bk] < 273.15 ? " (underkylt)" : "") : "") +
-      (visaGraupel && M.grHar[t * NIV + bk] ? " · graupel " + (M.gr[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" : "");
+      (visaVatten && visaPart === "av" && M.lwHar[t * NIV + bk] ? " · vatten " + (M.lw[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" + (M.lw[t * NIV + bk] > 1e-6 && M.ta[t * NIV + bk] < 273.15 ? " (underkylt)" : "") : "") +
+      (visaGraupel && visaPart === "av" && M.grHar[t * NIV + bk] ? " · graupel " + (M.gr[t * NIV + bk] * 1000).toFixed(3).replace(".", ",") + " g/kg" : "") +
+      (visaPart !== "av" ? partHover(t, bk) : "");
   };
   svg.onpointerleave = () => { $("skewInfo").textContent = ""; if (hodoMark) hodoMark(NaN); };
 }
@@ -4738,6 +4759,9 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
       bi.addEventListener("click", () => { const pa = lasa("mt:skewIs") !== "ja"; lagra("mt:skewIs", pa ? "ja" : "nej"); bi.setAttribute("aria-pressed", String(pa)); if (skewT !== null) ritaSkewT(); }); }
     { const b5 = $("skew5000"); b5.setAttribute("aria-pressed", String(lasa("mt:skew5000") === "ja"));   // 7/12
       b5.addEventListener("click", () => { const pa = lasa("mt:skew5000") !== "ja"; lagra("mt:skew5000", pa ? "ja" : "nej"); b5.setAttribute("aria-pressed", String(pa)); if (skewT !== null) ritaSkewT(); }); }
+    { const ps_ = $("skewPart"); if (ps_) { ps_.value = visaPart; ps_.addEventListener("change", () => { visaPart = ps_.value; lagra("mt:skewPart", visaPart);
+        for (const id of ["skewVatten", "skewGraupel"]) $(id).disabled = visaPart !== "av";
+        if (skewT !== null && !$("skewRuta").hidden) oppnaSkewT(skewT); }); for (const id of ["skewVatten", "skewGraupel"]) $(id).disabled = visaPart !== "av"; } }
     for (const [id, nyck] of [["skewVatten", "mt:skewVatten"], ["skewGraupel", "mt:skewGraupel"]]) {
       $(id).setAttribute("aria-pressed", String(id === "skewVatten" ? visaVatten : visaGraupel));
       $(id).addEventListener("click", e => { const pa = e.currentTarget.getAttribute("aria-pressed") !== "true";
@@ -4804,7 +4828,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-1940"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-2010"></script><script src="skewpart.js?v=20261219-2010"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261219-1700"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

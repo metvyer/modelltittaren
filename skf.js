@@ -114,6 +114,9 @@ function skfLage(pa) {
   $("skfKnapp").setAttribute("aria-pressed", String(pa)); document.body.classList.toggle("skfPa", pa);
   const rad = $("skfRad"); if (rad) rad.hidden = !pa;
   skfGra(false); skfKarta();
+  // 19/12 (Jakob): lagren Förhämtat och vc-linjer tänds automatiskt (det är där skew-T kan visas). De som läget tände släcks igen när läget avslutas.
+  if (pa) { SKF.tande = []; for (const id of ["visaForh", "vcKnapp"]) { const b = $(id); if (b && b.getAttribute("aria-pressed") !== "true") { b.click(); SKF.tande.push(id); } } }
+  else { for (const id of SKF.tande || []) { const b = $(id); if (b && b.getAttribute("aria-pressed") === "true") b.click(); } SKF.tande = []; }
   if (pa && typeof gomTips === "function") gomTips();   // 19/12 (felrapport 44): tid-höjds hovringsruta låg kvar när diagrammet gråades (inga pekarhändelser)
   if (pa) { SKF.M = null; $("skewInfo").textContent = "Peka på kartan – skew-T visar närmaste förhämtade punkt eller vc-punkt. Klick låser."; $("skfOm").textContent = "Skew-T följer musen – tid-höjd nedan gäller " + platsNamn(M.lat, M.lon) + "."; skfTidHar(); }
   else { SKF.M = null; $("skewInfo").textContent = ""; if (skewT !== null) ritaSkewT(); }
