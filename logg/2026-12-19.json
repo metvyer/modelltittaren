@@ -447,5 +447,11 @@
   "t": "2026-12-19T18:04:30+00:00",
   "tid": "191804Z",
   "motivering": "METAR 1750Z: 12006KT 5000 OVC004, sikten fortsätter sakta ned (8000, 6000, 5000) och vägstationerna närmast ligger på 3,7–5,5 km – precis den gradvisa försämring som den pågående BECMG 1918/1921 mot 3000 BR OVC003 beskriver. Ingen nederbörd på radarn, svag ostsydostlig vind och inget kriterium passerat utanför förslaget, så det står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T18:34:33+00:00",
+  "tid": "191834Z",
+  "motivering": "METAR 1820Z har 13006KT 3300 BR OVC003, alltså precis den sänkning till 3000 m och OVC003 som den pågående BECMG 1918/1921 beskriver, och ingen METAR sedan utfärdandet går utanför kriterierna. Observationerna runt fältet (3,6–5 km, bas 300–700 ft, Bokön 600 m) och ensemblen pekar på fortsatt långsam försämring som täcks av TEMPO 1500 m/OVC002 och PROB30 dimma från 21Z, så förslaget står sig."
  }
 ]
