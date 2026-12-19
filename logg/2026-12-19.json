@@ -489,7 +489,37 @@
   "taf": "TAF ESDF 191730Z 1918/2003 12006KT 6000 OVC004 BECMG 1918/1921 3000 BR OVC003 TEMPO 1921/2003 1500 BR OVC002 PROB30 1921/2003 0700 FG VV001",
   "period": "1918/2003",
   "utfardad": "191730Z",
-  "korning": "20261219T15Z"
+  "korning": "20261219T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "191800Z–192034Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -529,7 +559,44 @@
   "taf": "TAF ESDF 192030Z 1921/2006 12006KT 3000 BR OVC003 TEMPO 1921/2006 1500 BR OVC002 PROB30 1922/2004 0700 FG VV001",
   "period": "1921/2006",
   "utfardad": "192030Z",
-  "korning": "20261219T18Z"
+  "korning": "20261219T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 1500 BR OVC002",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "192100Z–192235Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
