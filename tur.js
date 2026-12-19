@@ -35,6 +35,7 @@ const TURER = {
     T_KARTA("<b>Klicka</b> för att hämta en punkt. Gröna prickar = förhämtade punkter: klicket flyttas dit om den ligger nära (inställningen <i>Flytta klick</i> under Lager). <b>Fri punkt</b> eller Skift-klick = exakt där du klickar."),
     { sel: "#kmLager", rub: "Förhämtat och vc-linjer", txt: "Under <b>Lager</b>: <b>Förhämtat</b> visar punkterna som laddas direkt. <b>⋯ vc-linjer</b> visar linjerna där met.no sparar hela profilen – nära en sådan linje hämtas en exakt punkt på några sekunder." },
     { sel: "#pfVal", rub: "Fält på kartan", txt: "Lägg ett förhämtat fält (byvind, sikt, molnbas, nederbörd …) under kartan. Tiden följer timmen du valt i diagrammet." },
+    { sel: "#skfKnapp", rub: "Skew-T följer musen", txt: "I skew-T-rutan: <b>🖱 Följer musen</b> visar närmaste förhämtade punkt eller vc-punkt där pekaren står (samma timme). Klick låser. Tid-höjd gråas ut – <b>📈 Tid-höjd här</b> laddar punkten." },
     T_FEL ] },
   flikP: { namn: "Ensemble", steg: [
     { sel: null, rub: "Ensemble – så funkar sidan", txt: "Sannolikheter ur MEPS-ensemblen (30 medlemmar, 2,5 km): hur stor andel av medlemmarna som når en tröskel. Favoriter är ett snabbval av samma sak." },
@@ -103,6 +104,14 @@ const TURER = {
     { sel: "#ledSkew", rub: "Skew-T och kurvor", txt: "Profilen som skew-T med ledskikten som lila band, eller dN/dz och M som kurvor bredvid." },
     { sel: "#ledRiK", rub: "Turbulens", txt: "Skikt med Richardsontal under 0,25 snedstreckade i tid-höjd." },
     { sel: "#ledInfo", rub: "Om ledskikt", txt: "Hur det räknas och vad man ska se upp med." },
+    T_FEL ] },
+  flikSnitt: { namn: "Snitt", steg: [
+    { sel: null, rub: "Snitt – så funkar sidan", txt: "Vertikalsnitt ur MEPS (2,5 km): sträckan på x-axeln, höjden på y-axeln. Moln, fuktighet, temperatur eller vind som färg, 0 °C-linjen och vindflaggor." },
+    { sel: "#snLageVc", rub: "vc-linje eller egen rutt", txt: "<b>vc-linje</b> = met.no:s färdiga snitt (lila på kartan) – hela körningen på någon sekund. <b>Egen rutt</b> = klicka start, via-punkter och mål. Delar som följer en lila linje hämtas snabbt, resten ur modellytan (10–30 s)." },
+    T_KARTA("Lila linjer = vc. Peka på en för namnet, klicka för att välja. I Egen rutt läggs en punkt till per klick (A, 1, 2 … B)."),
+    { sel: "#snTidResa", rub: "Under resan eller samtidigt", txt: "<b>Under resan</b>: varje punkt visas vid den tid du passerar den – ange avresa och ankomst. <b>Samtidigt</b>: hela sträckan vid ett klockslag, bläddra med reglaget eller piltangenterna." },
+    { sel: "#snFalt", rub: "Färg, topp och isbildning", txt: "Välj vad färgen visar och hur högt snittet går. <b>Isbildningsrisk</b> = tumregel (moln, hög fuktighet, 0 till −15 °C)." },
+    { sel: "#snSvg", rub: "Snittet", txt: "Håll pekaren över för värden – platsen visas på kartan. Lila remsa under axeln = hämtat ur vc. Under resan står klockslagen under axeln." },
     T_FEL ] },
   flikObsv: { namn: "Obs", steg: [
     { sel: null, rub: "Observationer – så funkar sidan", txt: "Stationer från SMHI och grannländerna (timvärden) och METAR, som stationsplottar eller färgade värden." },

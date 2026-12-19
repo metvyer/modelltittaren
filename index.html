@@ -4493,7 +4493,7 @@ function startaKarta() {
     else if (pek.size === 2 && drag) { const [a, b] = [...pek.values()]; drag.nyp = { d: Math.hypot(a.x - b.x, a.y - b.y), w: vb.w }; drag.flyttat = true; }
   });
   svg.addEventListener("pointermove", e => {
-    kartTips(e); if (e.pointerType !== "touch" && !pek.size) hovGitter(e);
+    kartTips(e); if (e.pointerType !== "touch" && !pek.size) { hovGitter(e); if (typeof skfHover === "function") skfHover(e); }
     const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y);
     // 1/12: modellens markhöjd (terrang.js) efter koordinaten - "hav" i havsrutor
     const th = typeof terrH === "function" ? terrH(p.x, KY - 1 - p.y) : NaN, tl = isFinite(th) ? terrL(p.x, KY - 1 - p.y) : NaN;
@@ -4586,6 +4586,7 @@ function kartTips(e) {
 }
 function kartKlick(e, mal) {
   if (typeof nalKlick === "function" && nalKlick(e, mal)) return;   /* 17/12: nål från sökningen (nalar.js) - meny */
+  if (typeof skfKlick === "function" && skfKlick(e)) return;   /* 19/12: skew-T följer musen (skf.js) - klick låser */
   if (typeof matKlick === "function" && matKlick(e)) return;   /* 22/11: matning (mat.js) */
   if (lage === "p" && typeof ltKlick === "function" && ltKlick(e, mal)) return;   /* 9/12: lågtryckspricka i klustervyn = den medlemmens isobarer */
   if (lage === "p" && typeof brisRosKlick === "function" && brisRosKlick(e, mal)) return;   /* 14/12: vindros i kartan (Bris/AIFS/IFS) */
@@ -4791,7 +4792,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1620"></script><script src="tur.js?v=20261219-1015"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1620"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-1745"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261219-1700"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

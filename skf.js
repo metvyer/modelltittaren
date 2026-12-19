@@ -1,0 +1,117 @@
+// skf.js - 19/12 (Jakob "Kör allt"): SKEW-T FÖLJER MUSEN i Profil.
+// Knappen "🖱 Följer musen" i skew-T-rutan. Då visar skew-T närmaste SNABBA punkt där pekaren står - samma val som ett klick
+// (förhämtad punkt, eller vc-punkt enligt vcVinner) - för vald timme. Profilen laddas när pekaren stått still 0,3 s och
+// sparas i minnet (flera timmar på samma punkt går direkt). Tid-höjd gäller fortfarande den inlästa punkten och gråas
+// ut med en rad överst: "📈 Tid-höjd här" laddar hela punkten som skew-T visar och stänger läget. Klick på kartan låser
+// skew-T på punkten (klick igen = släpp). Esc eller knappen igen = av. Pekskärm: tryck på kartan för att byta punkt.
+// Tekniken: varje punkt får ett eget modellobjekt (som M); ritning och inläsning sker med M tillfälligt utbytt (synkront,
+// inga await under bytet), så all befintlig skew-T-kod används som den är.
+const SKF = { pa: false, last: false, mal: null, cache: new Map(), timer: null, nr: 0, M: null };
+const SKF_VANTA = 300;
+
+function skfNyckel(dtg, iy, ix) { return dtg + "|" + iy + ":" + ix; }
+function skfMed(Mh, fn) { const g = M; M = Mh; try { return fn(); } finally { M = g; } }
+
+// vilken punkt skulle ett klick här ge (bara snabba: förhämtad eller vc) - samma regler som hovGitter/hamtaAllt
+function skfMalVid(e) {
+  const idx = FORH && FORH.idx, dtg = idx && idx.dtg && $("korning").value === "senaste" ? idx.dtg : M ? M.dtg : null; if (!dtg) return null;
+  const p = kartPunkt(e), r = { iy: Math.round(KY - 1 - p.y), ix: Math.round(p.x) }; if (r.iy < 0 || r.ix < 0 || r.iy >= KY || r.ix >= KX) return null;
+  const ok = idx && idx.dtg === dtg, nk = r.iy + ":" + r.ix;
+  if (ok && ((idx.punkter && idx.punkter[nk]) || (idx.gitter && gitterHar(idx, r.iy, r.ix)))) return { dtg, iy: r.iy, ix: r.ix, typ: "forh", km: 0 };
+  let n = ok && idx.gitter ? gitterNarmast(idx, r) : null;
+  const ll = franRuta(r.ix, r.iy), v = typeof vcNarmastNu === "function" ? vcNarmastNu(ll.lat, ll.lon) : null;
+  const gA = n || (ok && idx.gitter ? gitterNarmast(idx, r, true) : null);
+  if (v && typeof vcVinner === "function" && vcVinner(gA ? gA.km : Infinity, !!n, v.km)) { const rv = ruta(v.lat, v.lon); if (rv) return { dtg, iy: rv.iy, ix: rv.ix, typ: "vc", vc: v, km: v.km, lat: v.lat, lon: v.lon }; }
+  if (n && !n.forra) return { dtg, iy: n.iy, ix: n.ix, typ: "forh", km: n.km, lat: n.lat, lon: n.lon };
+  return null;
+}
+
+// modellobjekt för punkten (förhämtad: hela filen; vc: fasta data ur rutan, timmarna hämtas efter hand)
+async function skfModell(mal) {
+  const k = skfNyckel(mal.dtg, mal.iy, mal.ix); if (SKF.cache.has(k)) return SKF.cache.get(k);
+  const nt = M && M.dtg === mal.dtg ? M.nt : (FORH && FORH.idx && FORH.idx.dtg === mal.dtg ? FORH.idx.nt : await antalTider(mal.dtg));
+  const Mh = nyModell(mal.dtg, nt, mal.iy, mal.ix), ll = franRuta(mal.ix, mal.iy); Mh.lat = mal.lat || ll.lat; Mh.lon = mal.lon || ll.lon;
+  if (mal.typ === "forh") {
+    const idx = await forhamtatIndex(), nk = mal.iy + ":" + mal.ix, fil = idx && idx.punkter && idx.punkter[nk];
+    const r = await fetch(fil ? "forhamtat/th/" + idx.dtg + "/" + fil : GITTER_URL + mal.dtg + "/" + mal.iy + "_" + mal.ix + ".json", { cache: "no-store" });
+    if (!r.ok) throw new Error("förhämtad punkt saknas (" + r.status + ")");
+    const d = await r.json(); if (!d.static || !d.bitar) throw new Error("förhämtad fil ofullständig");
+    skfMed(Mh, () => { lasStatik(d.static); for (const [a, b, e, txt] of d.bitar) laggIn(txt, a, b, e); });
+  } else {
+    const yx = "[" + mal.iy + "][" + mal.ix + "]";
+    const s = await hamta(BAS + FIL(mal.dtg) + ".ascii?" + enc("time,ap,b,pressure,height5,latitude" + yx + ",longitude" + yx + ",surface_geopotential[0][0]" + yx));
+    if (s.st !== 200) throw new Error("fasta data svar " + s.st);
+    skfMed(Mh, () => lasStatik(s.txt)); Mh.vc = { i: mal.vc.i, km: 0, lat: mal.vc.lat, lon: mal.vc.lon };
+  }
+  if (!Mh.stat) throw new Error("fasta data saknas");
+  Mh.t0 = Mh.tid[0] * 1000; Mh.skfTyp = mal.typ; Mh.skfKm = mal.km;
+  SKF.cache.set(k, Mh); if (SKF.cache.size > 60) SKF.cache.delete(SKF.cache.keys().next().value);
+  return Mh;
+}
+// det skew-T behöver för timmen t (som skewDelar säger) - rutan och vc parallellt
+async function skfTimme(Mh, t) {
+  const bu = skfMed(Mh, () => skewBehov(t).nagot ? skewDelar(t, t) : null); if (!bu) return;
+  const [rg, rv] = await Promise.all([bu.url ? hamta(bu.url) : null, bu.vcUrl ? hamta(bu.vcUrl) : null]);
+  skfMed(Mh, () => { if (rg && rg.st === 200) laggIn(rg.txt, t, t, bu.etikett); if (rv && rv.st === 200) laggIn(rv.txt, t, t, bu.vcEtikett); });
+}
+// all annan kod som ritar om skew-T (zoom, knappar, timbyte) ska rita den följda punkten medan läget är på
+const SKF_ORIG = ritaSkewT;
+ritaSkewT = function () { if (SKF.pa && SKF.M) return skfRita(); return SKF_ORIG(); };
+function skfRita() {
+  if (!SKF.M || skewT === null) return;
+  const t = Math.max(0, Math.min(SKF.M.nt - 1, skewT));
+  skfMed(SKF.M, () => { const g = skewT; skewT = t; try { SKF_ORIG(); } finally { skewT = g; } });
+  const tt = $("skewTitel"); tt.textContent = tt.textContent.replace(/^Skew-T /, "Skew-T " + (SKF.last ? "🔒 " : "🖱 ")) + " · " + (SKF.M.skfTyp === "vc" ? "vc-punkt" : "förhämtad punkt") + (SKF.M.skfKm >= 0.5 ? " " + SKF.M.skfKm.toFixed(SKF.M.skfKm < 10 ? 1 : 0).replace(".", ",") + " km bort" : "");
+}
+async function skfVisa(mal) {
+  const nr = ++SKF.nr; $("skewInfo").textContent = "Hämtar punkten …";
+  try { const Mh = await skfModell(mal); if (nr !== SKF.nr || !SKF.pa) return;
+    SKF.M = Mh; skfRita();
+    const t = Math.max(0, Math.min(Mh.nt - 1, skewT)); if (skfMed(Mh, () => skewBehov(t).nagot)) { await skfTimme(Mh, t); if (nr !== SKF.nr || !SKF.pa) return; skfRita(); }
+    $("skewInfo").textContent = SKF.last ? "Låst – klicka på kartan för att släppa." : "";
+    skfTidHar(); }
+  catch (e) { if (nr === SKF.nr) $("skewInfo").textContent = "Kunde inte hämta punkten (" + e.message + ")."; }
+}
+function skfTidHar() { const b = $("skfTH"); if (b && SKF.M) b.textContent = "📈 Tid-höjd här (" + platsNamn(SKF.M.lat, SKF.M.lon) + ")"; }
+// pekaren över kartan (anropas från kartans pointermove i Profil)
+function skfHover(e) {
+  if (!SKF.pa || SKF.last || lage !== "th") return;
+  const mal = skfMalVid(e); clearTimeout(SKF.timer);
+  if (!mal) { $("skewInfo").textContent = "Ingen snabb punkt här (förhämtad eller vc)."; return; }
+  if (SKF.mal && SKF.mal.iy === mal.iy && SKF.mal.ix === mal.ix && SKF.mal.dtg === mal.dtg) return;
+  SKF.timer = setTimeout(() => { SKF.mal = mal; skfVisa(mal); }, SKF_VANTA);
+}
+// klick/tryck på kartan i läget: lås (eller byt låst punkt) - klick på samma punkt släpper
+function skfKlick(e) {
+  if (!SKF.pa || lage !== "th") return false;
+  const mal = skfMalVid(e); if (!mal) { $("skewInfo").textContent = "Ingen snabb punkt här (förhämtad eller vc)."; return true; }
+  const samma = SKF.mal && SKF.mal.iy === mal.iy && SKF.mal.ix === mal.ix;
+  SKF.last = !(samma && SKF.last); SKF.mal = mal; skfVisa(mal); return true;
+}
+function skfLage(pa) {
+  if (pa && (!M || !M.stat)) { $("skewInfo").textContent = "Hämta en punkt först."; return; }
+  SKF.pa = pa; SKF.last = false; SKF.mal = null; SKF.nr++; clearTimeout(SKF.timer);
+  $("skfKnapp").setAttribute("aria-pressed", String(pa)); document.body.classList.toggle("skfPa", pa);
+  const rad = $("skfRad"); if (rad) rad.hidden = !pa;
+  if (pa) { SKF.M = null; $("skewInfo").textContent = "Peka på kartan – skew-T visar närmaste förhämtade punkt eller vc-punkt. Klick låser."; $("skfOm").textContent = "Skew-T följer musen – tid-höjd nedan gäller " + platsNamn(M.lat, M.lon) + "."; skfTidHar(); }
+  else { SKF.M = null; $("skewInfo").textContent = ""; if (skewT !== null) ritaSkewT(); }
+}
+(function skfInit() {
+  const st = $("skewStang"); if (!st) return;
+  const b = document.createElement("button"); b.className = "sek liten"; b.id = "skfKnapp"; b.setAttribute("aria-pressed", "false"); b.textContent = "🖱 Följer musen";
+  b.title = "Skew-T visar närmaste förhämtade punkt eller vc-punkt där pekaren står på kartan (samma timme). Klick på kartan låser. Tid-höjd gråas ut så länge – \"Tid-höjd här\" laddar punkten. Esc = av.";
+  b.addEventListener("click", () => skfLage(!SKF.pa)); $("skewInfo").before(b);
+  // raden över tid-höjd när läget är på
+  const sk = $("skroll"); if (sk) { const r = document.createElement("div"); r.id = "skfRad"; r.className = "skfrad"; r.hidden = true;
+    r.innerHTML = '<span id="skfOm"></span> <button class="liten" id="skfTH"></button> <button class="sek liten" id="skfAv">Avsluta läget</button>'; (sk.closest(".diagram") || sk).before(r);
+    $("skfTH").addEventListener("click", () => { const Mh = SKF.M; if (!Mh) { skfLage(false); return; }
+      const la = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lat : Mh.lat, lo = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lon : Mh.lon; skfLage(false);
+      $("lat").value = la.toFixed(4); $("lon").value = lo.toFixed(4); hamtaAllt(); });
+    $("skfAv").addEventListener("click", () => skfLage(false)); }
+  const css = document.createElement("style");
+  css.textContent = "body.skfPa .diagram{opacity:.3;pointer-events:none;filter:grayscale(.6)}.skfrad{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;margin:4px 0;border:1px dashed #7c3aed;border-radius:6px;background:rgba(124,58,237,.07);font-size:13px}.skfrad[hidden]{display:none}";
+  document.head.appendChild(css);
+  // timbyte i skew-T medan läget är på: rita om den följda punkten (och hämta timmen om den saknas)
+  for (const id of ["skewBak", "skewFram"]) $(id).addEventListener("click", () => { if (SKF.pa && SKF.M) setTimeout(() => { if (SKF.mal) skfVisa(SKF.mal); }, 0); });
+  document.addEventListener("keydown", ev => { if (SKF.pa && ev.key === "Escape") skfLage(false); });
+})();
