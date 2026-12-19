@@ -66,36 +66,59 @@ function skfRita() {
 async function skfVisa(mal) {
   const nr = ++SKF.nr; $("skewInfo").textContent = "Hämtar punkten …";
   try { const Mh = await skfModell(mal); if (nr !== SKF.nr || !SKF.pa) return;
-    SKF.M = Mh; skfRita();
+    SKF.M = Mh; skfRita(); skfKarta();
     const t = Math.max(0, Math.min(Mh.nt - 1, skewT)); if (skfMed(Mh, () => skewBehov(t).nagot)) { await skfTimme(Mh, t); if (nr !== SKF.nr || !SKF.pa) return; skfRita(); }
     $("skewInfo").textContent = SKF.last ? "Låst – klicka på kartan för att släppa." : "";
     skfTidHar(); }
   catch (e) { if (nr === SKF.nr) $("skewInfo").textContent = "Kunde inte hämta punkten (" + e.message + ")."; }
+}
+// 19/12 (Jakob): RÖTT SIKTE på kartan där skew-T:s data faktiskt kommer ifrån (som vald punkt annars), lila om det är en vc-punkt
+function skfKarta() {
+  let g = $("kSkf"); if (!g) { g = el("g", { id: "kSkf", style: "pointer-events:none" }); const m = $("kHov") || $("kMark"); if (m) m.after(g); else return; }
+  g.textContent = ""; if (!SKF.pa || !SKF.M || lage !== "th") return;
+  const Mh = SKF.M, la = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lat : Mh.lat, lo = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lon : Mh.lon, k = tillKarta(la, lo), s = vb.w / Math.max(1, $("karta").clientWidth);
+  const v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")" });
+  v.appendChild(el("circle", { r: 9, style: "fill:none;stroke:#fff;stroke-width:4.5;opacity:.85" }));
+  v.appendChild(el("circle", { r: 9, style: "fill:none;stroke:var(--red);stroke-width:2.4" }));
+  v.appendChild(el("path", { d: "M-14,0h7M7,0h7M0,-14v7M0,7v7", style: "stroke:var(--red);stroke-width:2" }));
+  v.appendChild(el("text", { x: 13, y: 22, "font-size": 11, "font-weight": 700, fill: "var(--red)", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, (SKF.last ? "🔒 " : "") + "skew-T här"));
+  g.appendChild(v);
+}
+// ingen snabb punkt under pekaren: skew-T gråas ut med en tydlig rad - man ska inte tro att datat är därifrån
+function skfGra(ja) {
+  const ram = $("skewSvg"); if (!ram) return; ram.style.opacity = ja ? "0.25" : ""; ram.style.filter = ja ? "grayscale(1)" : "";
+  let r = $("skfIngen"); if (!r) { r = document.createElement("div"); r.id = "skfIngen"; r.className = "skfrad"; r.style.borderColor = "var(--red)"; r.style.background = "rgba(220,38,38,.06)"; ram.before(r); }
+  r.hidden = !ja; if (ja) r.textContent = "Ingen förhämtad punkt eller vc-punkt här – inget hämtas. " + (SKF.M ? "Diagrammet (gråat) gäller fortfarande " + platsNamn(SKF.M.lat, SKF.M.lon) + " – se röda siktet på kartan." : "Peka nära en grön prick (förhämtat) eller lila linje/prick (vc).");
 }
 function skfTidHar() { const b = $("skfTH"); if (b && SKF.M) b.textContent = "📈 Tid-höjd här (" + platsNamn(SKF.M.lat, SKF.M.lon) + ")"; }
 // pekaren över kartan (anropas från kartans pointermove i Profil)
 function skfHover(e) {
   if (!SKF.pa || SKF.last || lage !== "th") return;
   const mal = skfMalVid(e); clearTimeout(SKF.timer);
-  if (!mal) { $("skewInfo").textContent = "Ingen snabb punkt här (förhämtad eller vc)."; return; }
+  if (!mal) { $("skewInfo").textContent = ""; skfGra(true); return; }
+  skfGra(false);
   if (SKF.mal && SKF.mal.iy === mal.iy && SKF.mal.ix === mal.ix && SKF.mal.dtg === mal.dtg) return;
   SKF.timer = setTimeout(() => { SKF.mal = mal; skfVisa(mal); }, SKF_VANTA);
 }
 // klick/tryck på kartan i läget: lås (eller byt låst punkt) - klick på samma punkt släpper
 function skfKlick(e) {
   if (!SKF.pa || lage !== "th") return false;
-  const mal = skfMalVid(e); if (!mal) { $("skewInfo").textContent = "Ingen snabb punkt här (förhämtad eller vc)."; return true; }
+  const mal = skfMalVid(e); if (!mal) { skfGra(true); return true; }
+  skfGra(false);
   const samma = SKF.mal && SKF.mal.iy === mal.iy && SKF.mal.ix === mal.ix;
-  SKF.last = !(samma && SKF.last); SKF.mal = mal; skfVisa(mal); return true;
+  SKF.last = !(samma && SKF.last); SKF.mal = mal; skfVisa(mal); skfKarta(); return true;
 }
 function skfLage(pa) {
   if (pa && (!M || !M.stat)) { $("skewInfo").textContent = "Hämta en punkt först."; return; }
   SKF.pa = pa; SKF.last = false; SKF.mal = null; SKF.nr++; clearTimeout(SKF.timer);
   $("skfKnapp").setAttribute("aria-pressed", String(pa)); document.body.classList.toggle("skfPa", pa);
   const rad = $("skfRad"); if (rad) rad.hidden = !pa;
+  skfGra(false); skfKarta();
   if (pa) { SKF.M = null; $("skewInfo").textContent = "Peka på kartan – skew-T visar närmaste förhämtade punkt eller vc-punkt. Klick låser."; $("skfOm").textContent = "Skew-T följer musen – tid-höjd nedan gäller " + platsNamn(M.lat, M.lon) + "."; skfTidHar(); }
   else { SKF.M = null; $("skewInfo").textContent = ""; if (skewT !== null) ritaSkewT(); }
 }
+// kartan ritas om (zoom, flytt) -> siktet följer med
+{ const orig = ritaMarkorer; ritaMarkorer = function () { const r = orig.apply(this, arguments); try { skfKarta(); } catch (e) {} return r; }; }
 (function skfInit() {
   const st = $("skewStang"); if (!st) return;
   const b = document.createElement("button"); b.className = "sek liten"; b.id = "skfKnapp"; b.setAttribute("aria-pressed", "false"); b.textContent = "🖱 Följer musen";
