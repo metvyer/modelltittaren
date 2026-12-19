@@ -52,7 +52,7 @@ function snPunkter() {
   for (let i = 1; i < SN.rutt.length; i++) {
     const A = SN.rutt[i - 1], B = SN.rutt[i], d = snKm(A, B), n = Math.max(1, Math.round(d / steg));
     for (let j = (i === 1 ? 0 : 1); j <= n; j++) { const f = j / n, p = { lat: A.lat + (B.lat - A.lat) * f, lon: A.lon + (B.lon - A.lon) * f, km: km0 + d * f };
-      if (j === 0) p.namn = A.namn; if (j === n) p.namn = B.namn; ut.push(p); }
+      if (j === 0) { p.namn = A.namn; p.wp = i - 1; } if (j === n) { p.namn = B.namn; p.wp = i; } ut.push(p); }
     km0 += d;
   }
   // källa per punkt: vc-punkt inom SN_VC_KM, annars modellrutan
@@ -175,7 +175,7 @@ function snFarg(f, o, j) {
 }
 function snRita() {
   const svg = $("snSvg"); if (!svg) return; svg.textContent = "";
-  const P = SN.pkt, W = Math.max(320, svg.clientWidth || 900), H = Math.max(260, Math.min(520, Math.round(W * 0.42))), L = 52, R = 14, T = 14, B = SN.tid === "resa" ? 58 : 40;
+  const P = SN.pkt, W = Math.max(320, svg.clientWidth || 900), H = Math.max(260, Math.min(520, Math.round(W * 0.42))), L = 52, R = 14, T = 24, B = SN.tid === "resa" ? 58 : 40;
   svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("height", H);
   const c = n => getComputedStyle(document.body).getPropertyValue(n).trim() || "#888";
   if (!P || P.length < 2) { svg.appendChild(el("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: c("--dim"), "font-size": 13 }, SN.lage === "vc" ? "Välj en lila linje på kartan" : "Klicka start, via-punkter och mål på kartan")); return; }
@@ -230,11 +230,18 @@ function snRita() {
   const ax = el("g", { "font-size": 10.5, fill: c("--text") }); svg.appendChild(ax);
   for (let z = 0; z <= zMax; z += zMax > 5000 ? 1000 : 500) { ax.appendChild(el("line", { x1: L - 4, x2: L, y1: Y(z), y2: Y(z), stroke: c("--dim") }));
     ax.appendChild(el("text", { x: L - 6, y: Y(z) + 3.5, "text-anchor": "end" }, z ? z + " m" : "0")); }
-  ax.appendChild(el("text", { x: 4, y: T + 4, "font-size": 9.5, fill: c("--dim") }, "m ö.h."));
+  ax.appendChild(el("text", { x: 4, y: 11, "font-size": 9.5, fill: c("--dim") }, "m ö.h."));
   const stegKm = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => (W - L - R) * s / kmMax > 55) || 1000;
   for (let k = 0; k <= kmMax; k += stegKm) { ax.appendChild(el("line", { x1: X(k), x2: X(k), y1: H - B, y2: H - B + 4, stroke: c("--dim") })); ax.appendChild(el("text", { x: X(k), y: H - B + 14, "text-anchor": "middle" }, k + " km")); }
-  // ortnamn vid rutt-/linjepunkterna
-  for (const p of P) if (p.namn) ax.appendChild(el("text", { x: Math.min(W - R - 2, Math.max(L + 2, X(p.km))), y: T + 11, "text-anchor": p.km === 0 ? "start" : p.km >= kmMax ? "end" : "middle", "font-weight": 700, fill: "#0f172a", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, p.namn));
+  // 19/12 (Jakob): rutt-punkterna (A, 1, 2 … B) som på kartan - lodrät linje och röd ring där de ligger på sträckan
+  const nWp = SN.rutt.length;
+  if (SN.lage === "rutt") for (const p of P) { if (p.wp === undefined) continue; const x = Math.min(W - R - 9, Math.max(L + 9, X(p.km))), etk = p.wp === 0 ? "A" : p.wp === nWp - 1 ? "B" : String(p.wp);
+    if (p.wp > 0 && p.wp < nWp - 1) ax.appendChild(el("line", { x1: X(p.km), x2: X(p.km), y1: T + 18, y2: H - B, stroke: "#dc2626", "stroke-width": 1, "stroke-dasharray": "2 3", opacity: 0.8 }));
+    ax.appendChild(el("circle", { cx: x, cy: T + 9, r: 8.5, fill: "#dc2626", stroke: "#fff", "stroke-width": 2 }));
+    ax.appendChild(el("text", { x, y: T + 12.8, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#fff" }, etk));
+    if (p.namn) ax.appendChild(el("text", { x: p.wp === 0 ? x + 12 : p.wp === nWp - 1 ? x - 12 : x + 11, y: T + 13, "text-anchor": p.wp === nWp - 1 ? "end" : "start", "font-weight": 700, "font-size": 10.5, fill: "#0f172a", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, p.namn)); }
+  // ortnamn vid linjepunkterna (vc-linje)
+  if (SN.lage !== "rutt") for (const p of P) if (p.namn) ax.appendChild(el("text", { x: Math.min(W - R - 2, Math.max(L + 2, X(p.km))), y: T + 11, "text-anchor": p.km === 0 ? "start" : p.km >= kmMax ? "end" : "middle", "font-weight": 700, fill: "#0f172a", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, p.namn));
   // remsa: vad som kom ur vc (lila) och tider under resan
   for (let i = 0; i < P.length; i++) { if (P[i].vc === undefined) continue; const xa = X(i ? (P[i - 1].km + P[i].km) / 2 : P[i].km), xb = X(i < P.length - 1 ? (P[i].km + P[i + 1].km) / 2 : P[i].km);
     svg.appendChild(el("rect", { x: xa, y: H - B + 1, width: Math.max(0.5, xb - xa + 0.4), height: 3, fill: "#7c3aed" })); }
