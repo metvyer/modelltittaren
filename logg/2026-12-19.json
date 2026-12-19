@@ -220,5 +220,15 @@
   "t": "2026-12-19T14:04:35+00:00",
   "tid": "191404Z",
   "motivering": "METAR 1350Z: 11005KT 9999 OVC006 04/03, alltså inom förslagets BKN007 med TEMPO BKN006 fram till 15Z, och stationerna runt om (Bredåkra ca 600 ft, Hanö 600 ft, Karlskrona 900 ft, sikt över 10 km på vägstationerna) visar ingen snabb försämring. Den långsamma sänkningen från 700 till 600 ft stämmer med den väntade kvällsnedgången som BECMG 1915/1917 till 3000 BR OVC003 redan tar hand om, och inget nederbördsområde är på väg in."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-19T14:35:53+00:00",
+  "tid": "191435Z",
+  "motivering": "Ensemblen (MEPS 12Z) ger hela kvällen stratus under 1000 ft med medianbas kring 350 ft som sjunker mot 200 ft, och en siktmedian på 1400–2000 m med 15–30 % risk för sikt under 800 m, störst mot midnatt. Mot observationerna är den fortsatt för pessimistisk: METAR 1420Z har 9999 och OVC005, Bredåkra, Karlskrona, Hanö och Utklippan ligger på 600–700 ft och vägstationerna runt fältet har sikt över 10 km. Basen har dock börjat sjunka igen efter solnedgången (700 ft kl 1250Z, 600 ft 1320Z, 500 ft 1420Z) och daggpunktsdifferensen är nere på en grad, så grundläget sätts till 8000 m och OVC005 med en gradvis sänkning till 4000 m i fuktdis och OVC003 fram till 17Z. Från 18Z tidvis 1500 m och OVC002, i linje med förra nattens förlopp i samma luftmassa och svaga sydostvind, och från 21Z 30 % risk för dimma med vertikalsikt 100 ft. Vinden håller sig kring 120 grader 5–7 knop och radarn visar ingen nederbörd av betydelse i närheten. Största osäkerheten är hur fort och hur djupt stratusen sänker sig: luften är något torrare än i går kväll, så sänkningen kan bli långsammare än angivet och dimman utebli.",
+  "taf": "TAF ESDF 191430Z 1915/1924 12006KT 8000 OVC005 BECMG 1915/1917 4000 BR OVC003 TEMPO 1918/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
+  "period": "1915/1924",
+  "utfardad": "191430Z",
+  "korning": "20261219T12Z"
  }
 ]
