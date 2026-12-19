@@ -465,5 +465,11 @@
   "t": "2026-12-19T19:34:25+00:00",
   "tid": "191934Z",
   "motivering": "METAR 1920Z: 11005KT 4400 BR OVC004, efter 3300 m och OVC003 kl 1820–1850Z – inom den pågående BECMG mot 3000 BR OVC003 och utan passerat kriterium. Ingen nederbörd på radarn i närheten, svag ostsydostlig vind, och de lägre sikterna i inlandet norrut (900–1400 m) täcks av TEMPO 1500 OVC002 och PROB30 dimma från 21Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T20:04:29+00:00",
+  "tid": "192004Z",
+  "motivering": "METAR 1950Z har 10005KT 3400 BR OVC004, alltså mitt i den pågående sänkningen mot 3000 m och OVC003 som förslaget har till 21Z, och inget ändringskriterium är passerat. Vägstationerna runt fältet ligger på 2,8–3,8 km, radarn är tom över Blekinge och vinden svag från ostsydost, så den fortsatta försämringen ryms i TEMPO 1500 m/OVC002 och PROB30 dimma från 21Z."
  }
 ]
