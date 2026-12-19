@@ -73,12 +73,15 @@ async function skfVisa(mal) {
   try { const Mh = await skfModell(mal); if (nr !== SKF.nr || !SKF.pa) return;
     SKF.M = Mh; skfRita(); skfKarta();
     const t = Math.max(0, Math.min(Mh.nt - 1, skewT)); if (skfMed(Mh, () => skewBehov(t).nagot)) { await skfTimme(Mh, t); if (nr !== SKF.nr || !SKF.pa) return; skfRita(); }
-    $("skewInfo").textContent = SKF.last ? "Låst – klicka på kartan för att släppa." : "";
+    $("skewInfo").textContent = SKF.last ? "🔒 Låst på " + platsNamn(SKF.M.lat, SKF.M.lon) + " – musen ändrar inget. Klick på en annan punkt låser där. Följa musen igen: knappen 🔓 Lås upp, klick på siktet igen eller Esc." : "";
     skfTidHar(); }
   catch (e) { if (nr === SKF.nr) $("skewInfo").textContent = "Kunde inte hämta punkten (" + e.message + ")."; }
 }
 // 19/12 (Jakob): RÖTT SIKTE på kartan där skew-T:s data faktiskt kommer ifrån (som vald punkt annars), lila om det är en vc-punkt
+function skfLasKnapp() { const b = $("skfLasUpp"); if (b) b.hidden = !(SKF.pa && SKF.last); }
+function skfLasUpp() { SKF.last = false; skfLasKnapp(); skfKarta(); $("skewInfo").textContent = "Följer musen igen."; }
 function skfKarta() {
+  skfLasKnapp();
   let g = $("kSkf"); if (!g) { g = el("g", { id: "kSkf", style: "pointer-events:none" }); const m = $("kHov") || $("kMark"); if (m) m.after(g); else return; }
   g.textContent = ""; if (!SKF.pa || !SKF.M || lage !== "th") return;
   const Mh = SKF.M, la = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lat : Mh.lat, lo = Mh.skfTyp === "vc" && Mh.vc ? Mh.vc.lon : Mh.lon, k = tillKarta(la, lo), s = vb.w / Math.max(1, $("karta").clientWidth);
@@ -137,6 +140,9 @@ function skfLage(pa) {
   const b = document.createElement("button"); b.className = "sek liten"; b.id = "skfKnapp"; b.setAttribute("aria-pressed", "false"); b.textContent = "🖱 Följer musen";
   b.title = "Skew-T visar närmaste förhämtade punkt eller vc-punkt där pekaren står på kartan (samma timme). Klick på kartan låser. Tid-höjd gråas ut så länge – \"Tid-höjd här\" laddar punkten. Esc = av.";
   b.addEventListener("click", () => skfLage(!SKF.pa)); $("skewInfo").before(b);
+  // 19/12 (Jakob): låst sikte -> egen knapp för att följa musen igen (syns bara när det är låst)
+  const lu = document.createElement("button"); lu.className = "sek liten"; lu.id = "skfLasUpp"; lu.hidden = true; lu.textContent = "🔓 Lås upp – följ musen";
+  lu.title = "Siktet är låst efter ett klick. Tryck här (eller Esc, eller klicka på siktet igen) så följer skew-T musen igen."; lu.addEventListener("click", skfLasUpp); b.after(lu);
   // raden över tid-höjd när läget är på
   const sk = $("skroll"); if (sk) { const r = document.createElement("div"); r.id = "skfRad"; r.className = "skfrad"; r.hidden = true;
     r.innerHTML = '<span id="skfOm"></span> <button class="liten" id="skfTH"></button> <button class="sek liten" id="skfAv">Avsluta läget</button>'; (sk.closest(".diagram") || sk).before(r);
@@ -149,5 +155,5 @@ function skfLage(pa) {
   document.head.appendChild(css);
   // timbyte i skew-T medan läget är på: rita om den följda punkten (och hämta timmen om den saknas)
   for (const id of ["skewBak", "skewFram"]) $(id).addEventListener("click", () => { if (SKF.pa && SKF.M) setTimeout(() => { if (SKF.mal) skfVisa(SKF.mal); }, 0); });
-  document.addEventListener("keydown", ev => { if (SKF.pa && ev.key === "Escape") skfLage(false); });
+  document.addEventListener("keydown", ev => { if (SKF.pa && ev.key === "Escape") { if (SKF.last) skfLasUpp(); else skfLage(false); } });
 })();

@@ -7,6 +7,32 @@
 // Markeringar i båda lägena: smältskikt (snö/graupel ovanför 0 °C-gränsen), underkylt regn (regn där T < 0 °C, röd),
 // frysskikt (kall luft under ett varmt skikt där det regnar) och vad modellen har i lägsta nivån.
 const PART_ORD = ["lw", "ci", "sn", "gr", "ra"];
+// 19/12 (Jakob): feedback medan partiklarna hämtas - t = timmen som hämtas, start = när, fel = felmeddelande
+const PARTH = { t: null, M: null, start: 0, fel: "", ur: null };
+function partSek() { return Math.max(0, Math.round((Date.now() - PARTH.start) / 1000)); }
+function partStatus(g, x, y, mitt) {   // snurra + rader; sekunderna räknas upp utan att hela diagrammet ritas om
+  const hamtar = PARTH.t === skewT && PARTH.M === M && !PARTH.fel, fel = PARTH.t === skewT && PARTH.fel;
+  if (!hamtar && !fel) return false;
+  const a = mitt ? "middle" : "start";
+  if (hamtar) {
+    const sn = g("g", { transform: "translate(" + (mitt ? x : x + 9) + "," + y + ")" });
+    sn.appendChild(el("circle", { r: 8, fill: "none", stroke: "#cbd5e1", "stroke-width": 3 }));
+    const bg = el("path", { d: "M0,-8A8,8 0 0 1 8,0", fill: "none", stroke: "#0f766e", "stroke-width": 3, "stroke-linecap": "round" });
+    bg.appendChild(el("animateTransform", { attributeName: "transform", type: "rotate", from: "0", to: "360", dur: "0.9s", repeatCount: "indefinite" })); sn.appendChild(bg);
+    const x2 = mitt ? x : x + 24, y2 = mitt ? y + 22 : y + 4;
+    g("text", { x: x2, y: y2, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#0f766e" }, "hämtar partiklar");
+    g("text", { id: "partSek", x: x2, y: y2 + 11, "font-size": 8.5, "text-anchor": a, fill: "var(--dim, #64748b)" }, "met.no · " + partSek() + " s");
+    g("text", { x: x2, y: y2 + 22, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "molnis·regn·snö");
+    g("text", { x: x2, y: y2 + 32, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "graupel · moln");
+    clearInterval(PARTH.ur); PARTH.ur = setInterval(() => { const e = document.getElementById("partSek"); if (!e || PARTH.t !== skewT || PARTH.fel) { clearInterval(PARTH.ur); return; }
+      e.textContent = "met.no · " + partSek() + " s" + (partSek() > 20 ? " – segt" : ""); }, 1000);
+  } else {
+    g("text", { x, y, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "partiklar kunde");
+    g("text", { x, y: y + 11, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "inte hämtas");
+    g("text", { x, y: y + 22, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "stega ◀ ▶ = nytt försök");
+  }
+  return true;
+}
 function partVal(t, k) {
   const i = t * NIV + k; if (!M.pHar || !M.pHar[i] || !M.lwHar[i] || !M.grHar[i]) return null;
   return { lw: M.lw[i] * 1000, ci: M.ci[i] * 1000, sn: M.sn[i] * 1000, gr: M.gr[i] * 1000, ra: M.ra[i] * 1000, T: M.tqHar[i] ? M.ta[i] - 273.15 : NaN };
@@ -32,7 +58,8 @@ function partRita(o) {
         if (s === "ra" && n.v.T < 0 && n.v.ra > 0.005) g("rect", { x, y: y0, width: ww, height: Math.max(0.6, y1 - y0), fill: "none", stroke: "#dc2626", "stroke-width": 1.2 });
         x += ww; } }
     g("text", { x: xm, y: Y1 + 12, "font-size": 8, "text-anchor": "middle", fill: c("--dim") }, "partiklar");
-    g("text", { x: xm, y: Y1 + 22, "font-size": 8, "text-anchor": "middle", fill: c("--fg") }, finns ? "max " + partKom(mx) + " g/kg" : "hämtas …");
+    if (!finns) partStatus(g, xm, Y0 + (Y1 - Y0) * 0.4, true);
+    g("text", { x: xm, y: Y1 + 22, "font-size": 8, "text-anchor": "middle", fill: c("--fg") }, finns ? "max " + partKom(mx) + " g/kg" : PARTH.fel && PARTH.t === skewT ? "fel" : "hämtas …");
     g("text", { x: xm, y: Y1 + 32, "font-size": 7.5, "text-anchor": "middle", fill: c("--dim") }, "full bredd " + partKom(sk, sk < 0.1 ? 2 : sk < 1 ? 1 : 0) + " g/kg");
   }
   // ---- kurvor i diagrammet ----
@@ -57,7 +84,7 @@ function partRita(o) {
     // teckenförklaring nedtill
     let lx = X0 + 6; for (const s of PART_ORD) { ad("rect", { x: lx, y: Y1 - 15, width: 9, height: 9, fill: PART_F[s], opacity: 0.8 }); const tt = ad("text", { x: lx + 12, y: Y1 - 7, "font-size": 9, fill: c("--fg") }, PART_N[s]); lx += 18 + PART_N[s].length * 5.2; }
   }
-  if (!finns) return;
+  if (!finns) { if (visaPart !== "stapel") partStatus(g, X0 + 8, Y0 + 30, false); return; }
   // ---- markeringar (båda lägena) ----
   const ner = niv.slice().sort((a, b) => a.p - b.p);   // uppifrån och ner
   // smältskikt: från <= 0 till > 0 °C på väg ner, med snö/graupel ovanför
