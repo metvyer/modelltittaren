@@ -314,7 +314,23 @@ function snKlick(lat, lon) {
   const n = platsNamn(lat, lon); SN.rutt.push({ lat, lon, namn: /\d+\.\d+N/.test(n) ? "" : n.replace(/\s*\(.*\)$/, "") });
   lagra("mt:snRutt", JSON.stringify(SN.rutt)); snNyStracka();
 }
+// 19/12 (Jakob): pekaren nära den valda sträckan på kartan -> samma plats markeras i diagrammet (lodrät linje) och på kartan
+function snRuttVid(e) {
+  const P = SN.pkt; if (!P || P.length < 2 || !SN.geo) return null;
+  const k = kartPunkt(e), s = vb.w / Math.max(1, $("karta").clientWidth); let bi = -1, bd = Infinity;
+  for (let i = 0; i < P.length; i++) { const q = tillKarta(P[i].lat, P[i].lon), d = Math.hypot(q.x - k.x, q.y - k.y); if (d < bd) { bd = d; bi = i; } }
+  return bd / s <= 12 ? P[bi] : null;
+}
+function snDiagMark(p) {
+  const hl = $("snHovL"), G = SN.geo; if (!hl || !G) return;
+  if (!p) { hl.setAttribute("visibility", "hidden"); return; }
+  const x = G.L + (G.W - G.L - G.R) * p.km / G.kmMax; hl.setAttribute("x1", x); hl.setAttribute("x2", x); hl.setAttribute("visibility", "visible");
+}
 function snTips(e) {
+  const rp = snRuttVid(e);
+  if (rp) { SN.hov = rp; snKartHov(); snDiagMark(rp); SN.kartHov = true;
+    visaKTips((rp.namn ? rp.namn + " · " : "") + Math.round(rp.km) + " km · " + snDagKl(rp.ms) + (rp.vc !== undefined ? " · vc" : "") + "\nStreckad linje i snittet = här", e.clientX + 14, e.clientY + 14); return true; }
+  if (SN.kartHov) { SN.kartHov = false; SN.hov = null; snKartHov(); snDiagMark(null); }
   if (SN.lage !== "vc") return false; const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y), h = snLinjeVid(ll.lat, ll.lon); if (!h) return false;
   visaKTips(SN.namn[h.j] + "\nKlicka = snitt längs linjen (hela körningen, snabbt)", e.clientX + 14, e.clientY + 14); return true;
 }
