@@ -122,7 +122,13 @@ async function mpanRitaEn(r, k) {
     else { const w = D.det[t]; st.push({ v: w }); if (isFinite(w)) { lo = Math.min(lo, w); hi = Math.max(hi, w); } }
   }
   for (const w of EX.length ? extraVarden(EX) : []) if (isFinite(w)) { lo = Math.min(lo, w); hi = Math.max(hi, w); }
-  if (!isFinite(lo)) { info.textContent = mepsPa ? "inga värden i punkten" : "MEPS är avslagen och ingen annan modell har fältet"; svg.textContent = ""; return; }
+  // 19/12 kväll (Jakob): texten sa "ingen annan modell har fältet" fast IFS har byvind - den gällde bara de PÅSLAGNA modellerna.
+  // Nu: vilka som är på, vilka av dem som saknar fältet/inte svarade, och vilka man kan slå på.
+  if (!isFinite(lo)) { let txt = "inga värden i punkten";
+    if (!mepsPa) { const vv = k.slice(2), paN = Object.keys(EXTRA_KALLOR || {}).filter(q => EXTRA_PA[q]), kan = (EXTRA_FINNS[vv] || []).filter(q => EXTRA_KALLOR[q] && !EXTRA_PA[q]).map(q => EXTRA_KALLOR[q].namn);
+      txt = "MEPS är avslagen" + (paN.length ? " och " + (saknas.length ? saknas.join(", ") : paN.map(q => EXTRA_KALLOR[q].namn).join(", ")) + " har inte fältet (eller svarade inte)" : " och ingen annan modell är påslagen") +
+        (kan.length ? " – slå på " + kan.join(" eller ") + " ovanför meteogrammet" : ""); }
+    info.textContent = txt; svg.textContent = ""; return; }
   if (D.mangd) lo = Math.min(0, lo);
   if (hi - lo < 1e-6) { hi += 1; lo -= D.mangd ? 0 : 1; }
   const steg = (() => { const r_ = (hi - lo) / 4, e = 10 ** Math.floor(Math.log10(r_)); for (const f of [1, 2, 2.5, 5, 10]) if (f * e >= r_) return f * e; })();
