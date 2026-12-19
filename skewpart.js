@@ -81,9 +81,14 @@ function partRita(o) {
     ad("line", { x1: X0, x2: X0 + B, y1: Y0 + 1, y2: Y0 + 1, stroke: "#0f766e", "stroke-width": 1.2 });
     for (const v of steg) { const x = xv(v); ad("line", { x1: x, x2: x, y1: Y0 + 1, y2: Y0 + 6, stroke: "#0f766e" }); ad("text", { x, y: Y0 + 15, "font-size": 9, "text-anchor": "middle", fill: "#0f766e", "font-weight": 600 }, partKom(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0)); }
     ad("text", { x: X0 + 4, y: Y0 + 15, "font-size": 9, fill: "#0f766e", "font-weight": 700 }, "g/kg" + (logg ? " (log)" : "") + " – partiklar");
-    // teckenförklaring nedtill
-    let lx = X0 + 6; for (const s of PART_ORD) { ad("rect", { x: lx, y: Y1 - 15, width: 9, height: 9, fill: PART_F[s], opacity: 0.8 }); const tt = ad("text", { x: lx + 12, y: Y1 - 7, "font-size": 9, fill: c("--fg") }, PART_N[s]); lx += 18 + PART_N[s].length * 5.2; }
   }
+  // teckenförklaring nedtill i diagrammet - både staplar och kurvor (19/12, Jakob: med staplar visste man inte vad färgerna var)
+  { const gU = document.getElementById("skPartUnder"), lg = (n, at, tx) => { const e = el(n, at, tx); (gU || g("g", {})).appendChild(e); return e; };   // under T/Td
+    const poster = PART_ORD.map(s => [PART_F[s], PART_N[s], null]).concat([[UNDERKYLT_FARG, "underkylt moln", null], [PART_F.ra, "underkylt regn", "#dc2626"]]);
+    const bredd = poster.reduce((a, q) => a + 18 + q[1].length * 5.1, 0) + 6;
+    lg("rect", { x: X0 + 2, y: Y1 - 18, width: Math.min(bredd, X1 - X0 - 4), height: 15, fill: "#fff", opacity: 0.85, rx: 3 });
+    let lx = X0 + 6; for (const [f, n, kant] of poster) { lg("rect", { x: lx, y: Y1 - 15, width: 9, height: 9, fill: f, opacity: 0.85, stroke: kant || "none", "stroke-width": kant ? 1.6 : 0 });
+      lg("text", { x: lx + 12, y: Y1 - 7, "font-size": 9, fill: c("--fg") }, n); lx += 18 + n.length * 5.1; } }
   if (!finns) { if (visaPart !== "stapel") partStatus(g, X0 + 8, Y0 + 30, false); return; }
   // ---- markeringar (båda lägena) ----
   const ner = niv.slice().sort((a, b) => a.p - b.p);   // uppifrån och ner
@@ -105,7 +110,7 @@ function partRita(o) {
         g("text", { x: X0 + 9, y: Math.min(Y1 - 20, y0 + 13), "font-size": 10, "font-weight": 700, fill: "#b91c1c", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "frysskikt under varm luft – underkylt regn/iskorn möjligt"); } } }
   // lägsta nivån
   const L = ner[ner.length - 1], txt = PART_ORD.filter(s => L.v[s] >= 0.005).map(s => PART_N[s] + " " + partKom(L.v[s])).join(" · ");
-  g("text", { x: X0 + 4, y: Y1 - (visaPart === "stapel" ? 6 : 24), "font-size": 9.5, fill: c("--fg"), stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, "Lägsta nivån: " + (txt ? txt + " g/kg" : "inga partiklar"));
+  g("text", { x: X0 + 4, y: Y1 - 24, "font-size": 9.5, fill: c("--fg"), stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, "Lägsta nivån: " + (txt ? txt + " g/kg" : "inga partiklar"));
 }
 function partHover(t, k) {
   const v = partVal(t, k); if (!v) return " · partiklar hämtas …";
