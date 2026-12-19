@@ -7,7 +7,7 @@
 // Tekniken: varje punkt får ett eget modellobjekt (som M); ritning och inläsning sker med M tillfälligt utbytt (synkront,
 // inga await under bytet), så all befintlig skew-T-kod används som den är.
 const SKF = { pa: false, last: false, mal: null, cache: new Map(), timer: null, nr: 0, M: null };
-const SKF_VANTA = 300;
+const SKF_VANTA = 200;   // 19/12 (Jakob): 0,3 -> 0,2 s
 
 function skfNyckel(dtg, iy, ix) { return dtg + "|" + iy + ":" + ix; }
 function skfMed(Mh, fn) { const g = M; M = Mh; try { return fn(); } finally { M = g; } }
