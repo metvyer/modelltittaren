@@ -189,23 +189,30 @@ function snRita() {
     const nk = o.z.length;
     for (let j = 0; j < nk; j++) { const fa = snFarg(SN.falt, o, j); if (!fa) continue; const zt = j ? (o.z[j] + o.z[j - 1]) / 2 : o.z[j], zb = j < nk - 1 ? (o.z[j] + o.z[j + 1]) / 2 : o.zs;
       const ya = Y(Math.min(zMax, zt)), yb = Y(zb); if (yb <= T || ya >= H - B) continue; g.appendChild(el("rect", { x: xa, y: Math.max(T, ya), width: Math.max(0.5, xb - xa + 0.4), height: Math.max(0.5, Math.min(H - B, yb) - Math.max(T, ya) + 0.4), fill: fa })); } }
-  const defs = el("defs", {}); const pat = el("pattern", { id: "snSaknas", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }); pat.appendChild(el("rect", { width: 2, height: 6, fill: c("--line") })); defs.appendChild(pat); svg.prepend(defs);
+  const defs = el("defs", {}); const pat = el("pattern", { id: "snSaknas", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }); pat.appendChild(el("rect", { width: 2, height: 6, fill: c("--line") })); defs.appendChild(pat);
+  { const cp = el("clipPath", { id: "snKlipp" }); cp.appendChild(el("rect", { x: L, y: T, width: W - L - R, height: H - T - B })); defs.appendChild(cp); } svg.prepend(defs);
   // isbildningsrisk: moln > 50 % och −15 till 0 °C (enkel tumregel)
   if (SN.isb) { const gi = el("g", {}); svg.appendChild(gi);
     for (let i = 0; i < P.length; i++) { const o = prof[i]; if (!o) continue; const xa = X(i ? (P[i - 1].km + P[i].km) / 2 : P[i].km), xb = X(i < P.length - 1 ? (P[i].km + P[i + 1].km) / 2 : P[i].km);
       for (let j = 0; j < o.z.length; j++) { const t = o.T[j] - 273.15; if (!(o.c[j] > 0.5 && t <= 0 && t > -15 && o.rh[j] > 0.85)) continue;
         const zt = j ? (o.z[j] + o.z[j - 1]) / 2 : o.z[j], zb = j < o.z.length - 1 ? (o.z[j] + o.z[j + 1]) / 2 : o.zs; if (zb > zMax) continue;
         gi.appendChild(el("rect", { x: xa, y: Y(Math.min(zMax, zt)), width: Math.max(0.5, xb - xa + 0.4), height: Math.max(0.5, Y(zb) - Y(Math.min(zMax, zt))), fill: "rgba(37,99,235,.35)", stroke: "none" })); } } }
-  // isotermer 0, -10, -20 °C: korsningshöjd per kolumn, sammanbundna mellan grannar
+  // isotermer 0, -10, -20 °C - "marching squares" över rutnätet (prov × modellnivå) så att linjerna hänger ihop även när de
+  // hoppar i höjd (inversioner, flera nollgradersnivåer) och slutar först vid marken (19/12, Jakob: linjerna var avhuggna)
   for (const [iso, farg, bredd, streck] of [[0, "#dc2626", 2.2, ""], [-10, "#2563eb", 1.3, "5 3"], [-20, "#7c3aed", 1.1, "2 3"]]) {
-    const pts = P.map((p, i) => { const o = prof[i]; if (!o) return null; const ut = [];
-      for (let j = o.z.length - 1; j > 0; j--) { const a = o.T[j] - 273.15 - iso, b = o.T[j - 1] - 273.15 - iso; if (a === 0 || a * b < 0) ut.push(o.z[j] + (o.z[j - 1] - o.z[j]) * a / (a - b)); }
-      return ut.length ? ut : null; });
     let d = "";
-    for (let i = 0; i + 1 < P.length; i++) { const A = pts[i], Bp = pts[i + 1]; if (!A || !Bp) continue;
-      for (const za of A) { let bz = null, bd = 400; for (const zb of Bp) if (Math.abs(zb - za) < bd) { bd = Math.abs(zb - za); bz = zb; } if (bz === null || (za > zMax && bz > zMax)) continue;
-        d += "M" + X(P[i].km).toFixed(1) + " " + Y(Math.min(zMax, za)).toFixed(1) + "L" + X(P[i + 1].km).toFixed(1) + " " + Y(Math.min(zMax, bz)).toFixed(1); } }
-    if (d) { svg.appendChild(el("path", { d, fill: "none", stroke: "#fff", "stroke-width": bredd + 2, opacity: 0.6 })); svg.appendChild(el("path", { d, fill: "none", stroke: farg, "stroke-width": bredd, "stroke-dasharray": streck })); }
+    const pt = (i, j) => { const o = prof[i]; return o ? [X(P[i].km), Y(Math.min(zMax * 1.02, o.z[j])), o.T[j] - 273.15 - iso] : null; };
+    const mitt = (a, b) => { const f = a[2] / (a[2] - b[2]); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
+    for (let i = 0; i + 1 < P.length; i++) { const oa = prof[i], ob = prof[i + 1]; if (!oa || !ob) continue; const nk = Math.min(oa.z.length, ob.z.length);
+      for (let j = 0; j + 1 < nk; j++) {
+        if (Math.min(oa.z[j + 1], ob.z[j + 1]) > zMax) continue;
+        const A = pt(i, j), B = pt(i + 1, j), C = pt(i + 1, j + 1), D = pt(i, j + 1), ka = [[A, B], [B, C], [C, D], [D, A]], q = [];
+        for (const [u, v] of ka) if ((u[2] < 0) !== (v[2] < 0)) q.push(mitt(u, v));
+        if (q.length === 2) d += "M" + q[0][0].toFixed(1) + " " + q[0][1].toFixed(1) + "L" + q[1][0].toFixed(1) + " " + q[1][1].toFixed(1);
+        else if (q.length === 4) { const m = (A[2] + B[2] + C[2] + D[2]) / 4, s0 = (A[2] < 0) === (m < 0);
+          const par = s0 ? [[0, 3], [1, 2]] : [[0, 1], [2, 3]];
+          for (const [u, v] of par) d += "M" + q[u][0].toFixed(1) + " " + q[u][1].toFixed(1) + "L" + q[v][0].toFixed(1) + " " + q[v][1].toFixed(1); } } }
+    if (d) { svg.appendChild(el("path", { d, fill: "none", stroke: "#fff", "stroke-width": bredd + 2, opacity: 0.6, "stroke-linecap": "round", "clip-path": "url(#snKlipp)" })); svg.appendChild(el("path", { d, fill: "none", stroke: farg, "stroke-width": bredd, "stroke-dasharray": streck, "stroke-linecap": "round", "clip-path": "url(#snKlipp)" })); }
   }
   // terrängen
   let dT = "M" + X(0) + " " + Y(0);

@@ -2716,7 +2716,7 @@ const LATA = {
   tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261219-0930"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
   brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] },
-  snitt: { knapp: "flikSnitt", lage: "snittLage", filer: ["snitt.js?v=20261219-1700"] }   // 19/12: Snitt (vertikalsnitt)
+  snitt: { knapp: "flikSnitt", lage: "snittLage", filer: ["snitt.js?v=20261219-1755"] }   // 19/12: Snitt (vertikalsnitt)
 };
 function lataLadda(l) {
   const L = LATA[l]; if (!L) return Promise.resolve(true);
