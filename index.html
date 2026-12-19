@@ -4488,8 +4488,10 @@ function ritaMarkorer() {
   }
   if (!obsL && !tafL && isFinite(lat) && isFinite(lon) && ruta(lat, lon)) {
     const k = flyttMal || tillKarta(lat, lon), v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")", style: "pointer-events:none" });
-    v.appendChild(el("circle", { r: 7, style: "fill:none;stroke:var(--red);stroke-width:2" }));
-    v.appendChild(el("path", { d: "M-11,0h6M5,0h6M0,-11v6M0,5v6", style: "stroke:var(--red);stroke-width:1.8" }));
+    // 19/12 (Jakob): i "Skew-T följer musen" är det bara skew-T-siktet som är rött - tid-höjds punkt blir grå (diagrammet är gråat)
+    const rf = document.body.classList.contains("skfPa") ? "#9ca3af" : "var(--red)";
+    v.appendChild(el("circle", { r: 7, style: "fill:none;stroke:" + rf + ";stroke-width:2" }));
+    v.appendChild(el("path", { d: "M-11,0h6M5,0h6M0,-11v6M0,5v6", style: "stroke:" + rf + ";stroke-width:1.8" }));
     g.appendChild(v);
   }
 }
@@ -4828,7 +4830,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-2010"></script><script src="skewpart.js?v=20261219-2010"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-2020"></script><script src="skewpart.js?v=20261219-2010"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261219-1700"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

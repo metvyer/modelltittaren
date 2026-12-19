@@ -113,7 +113,7 @@ function skfLage(pa) {
   SKF.pa = pa; SKF.last = false; SKF.mal = null; SKF.nr++; clearTimeout(SKF.timer);
   $("skfKnapp").setAttribute("aria-pressed", String(pa)); document.body.classList.toggle("skfPa", pa);
   const rad = $("skfRad"); if (rad) rad.hidden = !pa;
-  skfGra(false); skfKarta();
+  skfGra(false); try { ritaMarkorer(); } catch (e) { skfKarta(); }   // ritar om båda siktena (tid-höjds blir grått i läget)
   // 19/12 (Jakob): lagren Förhämtat och vc-linjer tänds automatiskt (det är där skew-T kan visas). De som läget tände släcks igen när läget avslutas.
   if (pa) { SKF.tande = []; for (const id of ["visaForh", "vcKnapp"]) { const b = $(id); if (b && b.getAttribute("aria-pressed") !== "true") { b.click(); SKF.tande.push(id); } } }
   else { for (const id of SKF.tande || []) { const b = $(id); if (b && b.getAttribute("aria-pressed") === "true") b.click(); } SKF.tande = []; }
