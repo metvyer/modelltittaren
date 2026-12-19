@@ -169,7 +169,63 @@
   "taf": "TAF AMD ESDF 191033Z 1910/1918 13007KT 3000 BR OVC003 TEMPO 1910/1915 5000 BKN005 TEMPO 1915/1918 1500 BR OVC002",
   "period": "1910/1918",
   "utfardad": "191033Z",
-  "korning": "20261219T06Z"
+  "korning": "20261219T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 191050Z 12005KT 6000 BKN004 05/04 Q0999",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 191120Z 12007KT 8000 BKN006 05/04 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 191050Z 12005KT 6000 BKN004 05/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 191120Z 12007KT 8000 BKN006 05/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "191034Z–191135Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -185,7 +241,44 @@
   "taf": "TAF ESDF 191130Z 1912/1921 12006KT 5000 BKN005 TEMPO 1912/1915 3000 BR BKN003 BECMG 1915/1917 3000 BR OVC003 TEMPO 1917/1921 1500 BR OVC002 PROB30 1919/1921 0700 FG VV001",
   "period": "1912/1921",
   "utfardad": "191130Z",
-  "korning": "20261219T09Z"
+  "korning": "20261219T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 191220Z 14007KT 9999 BKN007 05/03 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "191200Z–191235Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
