@@ -459,5 +459,11 @@
   "t": "2026-12-19T19:04:42+00:00",
   "tid": "191904Z",
   "motivering": "METAR 1850Z: 13006KT 3300 BR OVC003, oförändrat sedan 1820Z och precis det läge som den pågående BECMG 1918/1921 (3000 BR OVC003) beskriver. Ingen nederbörd på radarn i närheten och svag ostsydostlig vind; grannstationerna visar inget som tyder på att sikten går under 3000 m eller basen under 300 ft före 21Z, då TEMPO- och PROB-grupperna tar över, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T19:34:25+00:00",
+  "tid": "191934Z",
+  "motivering": "METAR 1920Z: 11005KT 4400 BR OVC004, efter 3300 m och OVC003 kl 1820–1850Z – inom den pågående BECMG mot 3000 BR OVC003 och utan passerat kriterium. Ingen nederbörd på radarn i närheten, svag ostsydostlig vind, och de lägre sikterna i inlandet norrut (900–1400 m) täcks av TEMPO 1500 OVC002 och PROB30 dimma från 21Z, så förslaget står sig."
  }
 ]
