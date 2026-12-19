@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-19T16:04:45+00:00",
- "tid": "191604Z",
- "motivering": "Sänkningen som förslaget lade till 15–17Z har inte kommit i gång: METAR har legat stilla på 9999 och OVC005 sedan 1420Z (senast 1550Z, 04/03), vägstationerna runt fältet har 7–16 km sikt och kuststationerna uppströms i sydost ligger kvar på 550–750 ft utan nederbörd på radarn. Utan ändring passeras både 5000 m och 500 ft åt fel håll när BECMG-perioden går ut 17Z. Ensemblen (MEPS 12Z) är fortsatt för pessimistisk men pekar som tidigare på lägre bas och sämre sikt under kvällen, och inlandet (Växjö, Kalmar) har redan 200 ft, så sänkningen behålls men skjuts till 16–19Z med tidvis 1500 m och OVC002 från 19Z och oförändrad dimrisk från 21Z. Största osäkerheten är om sänkningen alls hinner komma före midnatt i den något torrare luften.",
- "taf": "TAF AMD ESDF 191603Z 1916/1924 12006KT 9999 OVC005 BECMG 1916/1919 4000 BR OVC003 TEMPO 1919/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
- "period": "1916/1924",
- "utfardad": "191603Z",
- "korning": "20261219T12Z"
+ "typ": "TAF",
+ "t": "2026-12-19T17:34:51+00:00",
+ "tid": "191734Z",
+ "motivering": "Ensemblen (MEPS 15Z) har under hela perioden bas under 500 ft i 70–100 % av medlemmarna och medianbas kring 200 ft, med sikt under 5000 m i ca 70–90 % och under 800 m i 15–40 %. Den är fortsatt för pessimistisk i nuläget: METAR 1720Z har 6000 m och OVC004, medan modellens median redan ligger på 700–1400 m och 100–200 ft. Sänkningen har däremot kommit i gång – sikten har gått 9999, 8000, 6000 på en timme, basen från 500 till 400 ft, vägstationerna närmast fältet ligger på 5–5,5 km och Bokön på 2,5 km, och inlandet norrut har redan 1700 m och 100–300 ft. Radarn visar ingen nederbörd i närheten och vinden blir kvar svag från ostsydost, så det är stratussänkning och dis som styr. Jag låter därför utgångsläget vara dagens observation och lägger en gradvis försämring till 3000 m och OVC003 fram till 21Z, därefter tidvis 1500 m och OVC002 och en 30-procentig risk för dimma med 700 m och VV001, i linje med i morse då samma luftmassa gav dimma. Största osäkerheten är takten: den något torrare luften (04/03) kan hålla sikten över 5000 m längre än förslaget säger, och om det klarnar till i stratusen kan dimman å andra sidan komma tidigare och bli tätare.",
+ "taf": "TAF ESDF 191730Z 1918/2003 12006KT 6000 OVC004 BECMG 1918/1921 3000 BR OVC003 TEMPO 1921/2003 1500 BR OVC002 PROB30 1921/2003 0700 FG VV001",
+ "period": "1918/2003",
+ "utfardad": "191730Z",
+ "korning": "20261219T15Z"
 }
