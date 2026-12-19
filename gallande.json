@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-19T09:35:03+00:00",
- "tid": "190935Z",
- "motivering": "Molnbasen har legat på 400 ft i två METAR i rad (0850Z och 0920Z) medan sikten ökat till 6000 m, och förslaget hade 300 ft som grundläge utan att 400 ft täcktes före 11Z. Observationerna runt omkring och uppströms i sydost (Karlskrona, Hanö, Utklippan, vägstationerna) visar baser kring 500–850 ft och sikt 6–12 km, så lyftet bedöms bestå under de ljusa timmarna; ensemblen (06Z) ligger just nu för lågt i både bas och sikt. Grundläget höjs därför till OVC004 med TEMPO BKN005 fram till 15Z, och risken för ny dimma under dagen stryks. Efter mörkrets inbrott väntas basen åter sjunka mot 300 ft med sikt kring 3000 m (BECMG 15–18Z), tidvis 200 ft och 1500 m i linje med ensemblens ökande sannolikheter mot kvällen. Nederbörden över Öland och Kalmarsund når inte fältet.",
- "taf": "TAF AMD ESDF 190933Z 1909/1918 13007KT 5000 BR OVC004 TEMPO 1909/1915 BKN005 BECMG 1915/1918 3000 BR OVC003 TEMPO 1915/1918 1500 BR OVC002",
- "period": "1909/1918",
- "utfardad": "190933Z",
+ "t": "2026-12-19T10:04:25+00:00",
+ "tid": "191004Z",
+ "motivering": "METAR 0950Z visar att molnbasen åter sjunkit till 300 ft (OVC003, sikt 5000 m) efter två observationer med 400 ft, och förslaget hade 400 ft som grundläge utan något som täckte lägre bas före 15Z. Basen pendlar tydligt kring 300–400 ft vid fältet medan stationerna runt omkring (Karlskrona, Hanö, Utklippan) ligger på 500–850 ft med sikt 5–12 km, och ensemblen (06Z) har medianen kring 300–450 ft under dagen. Grundläget sänks därför till OVC003 med TEMPO BKN005 fram till 15Z så att hela pendlingen ryms. Kvällen lämnas som tidigare: sikten ned mot 3000 m efter mörkrets inbrott och tidvis 1500 m med 200 ft. Nederbörden över Öland och östra Östersjön når inte fältet.",
+ "taf": "TAF AMD ESDF 191003Z 1910/1918 13007KT 5000 BR OVC003 TEMPO 1910/1915 BKN005 BECMG 1915/1918 3000 BR TEMPO 1915/1918 1500 BR OVC002",
+ "period": "1910/1918",
+ "utfardad": "191003Z",
  "korning": "20261219T06Z"
 }
