@@ -2320,6 +2320,9 @@ function bitUrl(a, b) {
   // 19/12 (Jakob "Kör"): vc-punkt -> molnmängd och vind på modellnivåerna ur vertikalsnitt-filen (vc.js), resten ur rutan
   const vV = [], eV = [], yv = M.vc ? "[0][" + M.vc.i + "]" : "", ml = (n, d) => { if (M.vc) { vV.push(n + d + yv); return true; } v.push(n + d + yx); return false; };
   if (kMax >= k1) { (ml("cloud_area_fraction_ml", tt + "[" + k1 + ":" + kMax + "]") ? eV : e).push("c" + k1 + "-" + kMax); }
+  // 19/12 (Jakob): vc-punkt -> temperatur och fukt på nivåerna följer med (nästan gratis ur vc): isotermer, hovring och isbildning utan skew-T
+  if (M.vc) { let behT = false; for (let t = a; t <= b && !behT; t++) for (let k = k1; k < NIV; k++) if (!M.tqHar[t * NIV + k]) { behT = true; break; }
+    if (behT) { ["air_temperature_ml", "specific_humidity_ml"].forEach(n => vV.push(n + tt + "[" + k1 + ":" + (NIV - 1) + "]" + yv)); eV.push("T" + k1 + "-" + (NIV - 1)); } }
   if (behG) { v.push("geopotential_pl" + tt + "[" + j1 + ":" + j2 + "]" + yx); e.push("g" + j1 + "-" + j2); }
   if (behI) { v.push("icing_index" + tt + "[0:" + h2 + "]" + yx); e.push("i0-" + h2); }
   if (vindLage) {
