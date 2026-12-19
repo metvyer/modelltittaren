@@ -548,5 +548,15 @@
   "t": "2026-12-19T22:04:50+00:00",
   "tid": "192204Z",
   "motivering": "Senaste METAR 2150Z: 11005KT 2500 BR OVC003, sikten har sjunkit från 3400–4100 m till 2500 m men ligger inom TEMPO 1500 BR OVC002, och basen står kvar på 300 ft. Vägstationerna närmast fältet har 2400–3100 m medan dimman (Bokön 340 m, Eringsboda 1000 m) ligger kvar i inlandet, vilket PROB30 0700 FG VV001 från 22Z redan täcker; radarn är tom över Blekinge och vinden svag, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-19T22:35:02+00:00",
+  "tid": "192235Z",
+  "motivering": "Sikten har fallit stadigt i tre METAR i rad, från 4100 m kl 2050Z till 2000 m kl 2220Z, samtidigt som basen sjunkit från 400 till 200 ft och vinden mojnat och börjat vrida mot ost. Med den takten passeras 1500 m inom en timme, och det gällande förslaget täcker inte intervallet 800–1500 m. Inlandet två mil norrut har redan dimma (Bokön 280 m, Eringsboda 440 m, Rödeby 970 m) och vägstationerna närmast fältet ligger kring 2000 m, medan radarn är tom över Blekinge. Ensemblen (MEPS 18Z), som hittills varit för pessimistisk, har sikt under 1500 m i 45–48 % och under 800 m i drygt 30 % av medlemmarna kring midnatt, så verkligheten närmar sig nu modellen. Grundläget sänks därför till 1500 m och OVC002, tidvis 800 m i dimma med OVC001, och 30 % risk för 400 m.",
+  "taf": "TAF AMD ESDF 192233Z 1922/2006 10005KT 1500 BR OVC002 TEMPO 1922/2006 0800 FG OVC001 PROB30 1922/2004 0400 FG VV001",
+  "period": "1922/2006",
+  "utfardad": "192233Z",
+  "korning": "20261219T18Z"
  }
 ]
