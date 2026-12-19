@@ -1,5 +1,4 @@
 {
- "2026-12-18T20Z": [],
  "2026-12-18T22Z": [],
  "2026-12-19T02Z": [],
  "2026-12-19T04Z": [],
@@ -50,7 +49,176 @@
    "motivering": "Västra Götaland: molnbas 700–1700 ft (Landvetter BKN008, Rångedala/Jönköping 210 m, Såtenäs/Hällum/Naven 510 m, Ullared 250 m), sikt >10 km – över dagergränsen 400 ft. Rättningen mot 07Z-obs i mörker (1200 ft) gav falskt lågväder; ensemblen <15 %."
   }
  ],
- "2026-12-19T12Z": [],
+ "2026-12-19T12Z": [
+  {
+   "fran": "2026-12-19T12Z",
+   "till": "2026-12-19T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     58.1,
+     11.8
+    ],
+    [
+     58.0,
+     14.0
+    ],
+    [
+     57.6,
+     16.6
+    ],
+    [
+     56.6,
+     16.5
+    ],
+    [
+     56.0,
+     15.6
+    ],
+    [
+     55.4,
+     14.3
+    ],
+    [
+     55.4,
+     12.9
+    ],
+    [
+     56.3,
+     12.5
+    ],
+    [
+     57.2,
+     11.8
+    ]
+   ],
+   "motivering": "Götaland/Skåne efter mörkrets inbrott (ca 15Z): tak 400–900 ft (Landvetter BKN007, Halmstad 800, Jönköping OVC004, Ronneby 600, Kalmar 590, Sturup 690, Hagshult 490) – under mörkergränsen 1200 ft. Ensemblen 70–100 % kl 16–18Z; obs-rättningen med dagergränsen 400 ft hade tagit bort det."
+  },
+  {
+   "fran": "2026-12-19T12Z",
+   "till": "2026-12-19T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     60.3,
+     11.6
+    ],
+    [
+     60.3,
+     14.8
+    ],
+    [
+     59.6,
+     15.4
+    ],
+    [
+     59.6,
+     17.0
+    ],
+    [
+     59.0,
+     17.2
+    ],
+    [
+     58.6,
+     16.4
+    ],
+    [
+     59.0,
+     13.8
+    ],
+    [
+     59.2,
+     12.0
+    ],
+    [
+     59.7,
+     11.6
+    ]
+   ],
+   "motivering": "Värmland/Närke/Södermanland i mörker från ca 15Z: tak 500–1000 ft (Karlstad 980, ESOK BKN005, Arvika 820, Örebro 690, Eskilstuna 980, Floda 660) – under 1200 ft. Ensemblen ~90 % kl 16–18Z; borttaget av obs-rättningen med dagergräns."
+  },
+  {
+   "fran": "2026-12-19T12Z",
+   "till": "2026-12-19T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     67.3,
+     17.0
+    ],
+    [
+     67.3,
+     20.2
+    ],
+    [
+     68.2,
+     21.0
+    ],
+    [
+     68.2,
+     23.5
+    ],
+    [
+     66.2,
+     23.5
+    ],
+    [
+     65.6,
+     22.0
+    ],
+    [
+     64.5,
+     21.3
+    ],
+    [
+     63.5,
+     20.0
+    ],
+    [
+     63.5,
+     17.0
+    ]
+   ],
+   "motivering": "Västerbotten/Norrbotten, mörker från ca 13Z: tak 400–750 ft (Arvidsjaur OVC/BKN 500–700, Lycksele OVC007, Umeå 500–700, Fredrika 390, Petisträsk 560, Nattavaara 430) – under 1200 ft; ensemblen hög kl 13–18Z."
+  },
+  {
+   "fran": "2026-12-19T12Z",
+   "till": "2026-12-19T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.0,
+     13.0
+    ],
+    [
+     63.8,
+     15.5
+    ],
+    [
+     63.6,
+     18.5
+    ],
+    [
+     63.2,
+     19.3
+    ],
+    [
+     62.6,
+     18.0
+    ],
+    [
+     62.0,
+     17.0
+    ],
+    [
+     62.0,
+     13.0
+    ]
+   ],
+   "motivering": "Jämtland/Ångermanland/Medelpad i mörker: tak 300–900 ft (Östersund BKN008–009, Örnsköldsvik 295, Krångede 920, Hunge 620, Sundsvall OVC004) – under 1200 ft; ensemblen hög efter 13Z."
+  }
+ ],
  "2026-12-19T10Z": [
   {
    "fran": "2026-12-19T10Z",
@@ -88,5 +256,6 @@
    ],
    "motivering": "Uppland/norra Stockholm: Arlanda OVC003 -DZ (trend nedåt), Film 390 ft, Kerstinbo 295 ft, Söderarm 197 ft – under dagergränsen 400 ft; ostlig vind från Östersjön håller kvar stratus. Kartan visade bara 30–50 %."
   }
- ]
+ ],
+ "2026-12-19T18Z": []
 }
