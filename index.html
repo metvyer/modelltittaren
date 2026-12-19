@@ -2213,6 +2213,7 @@ function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste pu
     if (fb && fd <= 3.2 && fb !== bast) { bast = fb; bd = fd; } }
   return bast && GITTER_MAX > 0 && (utanGrans || bd <= GITTER_MAX) ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
+const VC_FORE_KM = 5;   // 19/12: vc-punkt går före en förhämtad punkt längre bort än så
 let GLANGT = null;  // 14/12: platsen som fick beskedet "ingen förhämtad punkt inom gränsen" {lat, lon}
 function gitterVisa(g, langt) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
@@ -3763,6 +3764,9 @@ async function hamtaAllt() {
           && !(REGP.dtg === dtg && REGP.set.has(nk))) {
         gFlytt = gitterNarmast(idx, r);
         if (gFlytt && gFlytt.forra && !(thSenaste && idx.forra)) gFlytt = null;   // 13/12: förra körningens gitter bara när "senaste" är vald
+        // 19/12 (Jakob "Kör 2"): ligger den förhämtade punkten mer än 5 km bort men klicket inom 2,5 km från en vc-linje hämtas
+        // den exakta platsen i stället - nivåerna ur vc på några sekunder (vc.js), ytan ur rutan
+        if (gFlytt && gFlytt.km > VC_FORE_KM && typeof vcForPunkt === "function") { try { if (await vcForPunkt(dtg, r.iy, r.ix)) gFlytt = null; } catch (e) {} }
         if (gFlytt) { r.iy = gFlytt.iy; r.ix = gFlytt.ix; gFlytt.lat0 = lat; gFlytt.lon0 = lon; }
         // 13/12: punkten finns bara i FÖRRA körningens gitter -> hela hämtningen gäller den körningen (tydligt märkt i raden "Punkt")
         if (gFlytt && gFlytt.forra) { gFlytt.forraDtg = idx.forra.dtg; dtg = idx.forra.dtg; nt = idx.forra.nt; thDtg = dtg; }
@@ -4707,7 +4711,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-0930"></script><script src="tur.js?v=20261219-1000"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-0945"></script><script src="tur.js?v=20261219-1000"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

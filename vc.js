@@ -54,15 +54,14 @@ function vcHover(lat, lon) {
   vcHovSen.txt = km <= VC_MAX_KM ? " · vc-snitt " + km.toFixed(1).replace(".", ",") + " km – snabb profil" : km < 30 ? " · vc-snitt " + km.toFixed(0) + " km bort" : "";
   return vcHovSen.txt;
 }
+// 19/12 (Jakob "Kör 1"): egen knapp i Lager-listan direkt under Förhämtat (båda svarar på "var går det snabbt?")
 (function vcInit() {
-  const m = $("geoMeny"); if (!m) return;
-  const ram = document.createElement("div"); ram.style.cssText = "border-top:1px solid var(--line);margin-top:4px;padding-top:4px";
-  const lb = document.createElement("label"), cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = VC.pa;
-  cb.addEventListener("change", () => { VC.pa = cb.checked; lagra("mt:vcLinjer", VC.pa ? "ja" : "nej"); vcRita(); const k = $("geoKnapp"); if (k && VC.pa) k.setAttribute("aria-pressed", "true"); });
-  lb.append(cb, " ⋯ vc-linjer (snabb profil och ledskikt)"); ram.appendChild(lb);
-  const not = document.createElement("div"); not.className = "dim";
-  not.textContent = "Linjerna där met.no sparar hela modellprofilen (vertikalsnitt). Klickar du inom 2,5 km från en linje hämtas Profil och Ledskikt på några sekunder.";
-  ram.appendChild(not); const sista = m.querySelector(".dim"); sista ? sista.before(ram) : m.appendChild(ram);
-  const ga = window.geoAllaAv; window.geoAllaAv = () => { if (ga) ga(); VC.pa = false; cb.checked = false; lagra("mt:vcLinjer", "nej"); vcRita(); };
+  const b = document.createElement("button"); b.id = "vcKnapp"; b.className = "sek liten"; b.textContent = "⋯ vc-linjer";
+  b.title = "Linjerna där met.no sparar hela modellprofilen (vertikalsnitt). Klickar du inom 2,5 km från en linje hämtas Profil och Ledskikt på några sekunder.";
+  b.setAttribute("aria-pressed", String(VC.pa));
+  b.addEventListener("click", () => { VC.pa = !VC.pa; lagra("mt:vcLinjer", VC.pa ? "ja" : "nej"); b.setAttribute("aria-pressed", String(VC.pa)); vcRita(); });
+  const forh = $("visaForh"), rad = forh && forh.closest(".kmrad");
+  if (rad) { const r = document.createElement("div"); r.className = "kmrad"; const inne = document.createElement("span"); inne.className = "kminne"; inne.append(b); r.append(inne); rad.after(r); }
+  else if (forh) forh.after(b);
   if (VC.pa) vcRita();
 })();
