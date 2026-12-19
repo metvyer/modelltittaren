@@ -536,5 +536,11 @@
   "t": "2026-12-19T21:05:06+00:00",
   "tid": "192105Z",
   "motivering": "Senaste METAR 2050Z: 12007KT, 4100 m i dis och OVC004 – inom samma intervall som grundläget 3000 m och OVC003, och inget AMD-kriterium har passerats sedan förslaget skrevs. Läget runt fältet är oförändrat (kusten 3200–5000 m, inlandet 950–1750 m, radarn tom över Blekinge) och den sämre luften i norr täcks redan av TEMPO 1500 m/OVC002 och PROB30 för dimma."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T21:34:27+00:00",
+  "tid": "192134Z",
+  "motivering": "Senaste METAR 2120Z ger 13007KT, 3400 m i dis och OVC003, alltså precis grundläget i förslaget, och stationerna runt fältet ligger kvar på 2800–3900 m med bas 400–500 ft medan den sämre sikten (Bokön 460 m, Eringsboda och Rödeby 1500–1800 m) håller sig i inlandet och redan täcks av TEMPO- och PROB30-grupperna. Radarn är fortsatt tom över Blekinge och regnet över Bornholm och Skåne når inte hit, så inget ändringskriterium är passerat eller nära."
  }
 ]
