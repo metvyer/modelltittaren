@@ -98,57 +98,8 @@
    "motivering": "Utbredd stratus 400–1000 ft i sydostflödet över Götaland och Svealand (mörker, gräns 1200 ft). Obs 15:20: Göteborg OVC004, Halmstad OVC004 RA, Jönköping OVC005, Skavsta BKN004 DZ, Borlänge OVC005, Sälen BKN005, Karlstad BKN007, Arlanda BKN010, Visby OVC005 DZ."
   }
  ],
- "2026-12-19T00Z": [
-  {
-   "fran": "2026-12-19T00Z",
-   "till": "2026-12-19T06Z",
-   "typ": "ta_bort",
-   "polygon": [
-    [
-     55.35,
-     12.8
-    ],
-    [
-     55.6,
-     12.85
-    ],
-    [
-     56.05,
-     12.6
-    ],
-    [
-     56.35,
-     12.45
-    ],
-    [
-     56.75,
-     12.75
-    ],
-    [
-     56.8,
-     13.2
-    ],
-    [
-     56.3,
-     13.25
-    ],
-    [
-     55.9,
-     13.15
-    ],
-    [
-     55.6,
-     13.2
-    ],
-    [
-     55.35,
-     13.15
-    ]
-   ],
-   "motivering": "Västra Skånes och södra Hallands kust ligger i lä i sydostflödet och har höga moln (23:50Z: Ängelholm tak 7900 ft, Halmstad BKN100, Helsingborg och Malmö god sikt utan lågt tak, Falsterbo tak 14000 ft, Kastrup BKN092). Inlandet (Sturup ~1100 ft, Hörby ~950 ft, Hästveda 300 ft) har fortsatt lågt tak och ligger kvar på kartan."
-  }
- ],
  "2026-12-18T20Z": [],
  "2026-12-18T22Z": [],
- "2026-12-19T06Z": []
+ "2026-12-19T06Z": [],
+ "2026-12-19T02Z": []
 }
