@@ -6,7 +6,7 @@
 (function flikMeny() {
   const rad = document.querySelector(".flikar"); if (!rad) return;
   const GRUPPER = [
-    ["Prognos", ["flikF", "flikTH", "flikP", "flikM0", "flikFjall", "flikLed"]],
+    ["Prognos", ["flikF", "flikTH", "flikP", "flikM0", "flikFjall", "flikLed", "flikSnitt"]],
     ["Nu och observationer", ["flikRad", "flikSat", "flikObsv", "flikTAF", "flikKlim"]],   // 13/12: Klimat heter Statistik och ligger i raden
     ["Särskilt", ["flikBrand", "flikRymd", "flikLjus"]],
     ["Konvektion", ["flikKonv", "flikLyft"]],   // 13/12 (Jakob): egen rubrik - fler konvektionsflikar läggs här

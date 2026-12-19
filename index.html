@@ -243,7 +243,8 @@ body.formbar .kartram:hover::before, body.obs .kartram:hover::before { color: #f
 body.exp .baraTH, body.exp .baraP, body.exp .ejTaf { display: none !important; }
 body.exp #kProb, body.exp #kM0, body.exp #kSiff, body.exp #kOmr { display: none; } body.exp.explag #kMark { display: none; }
   .obl-egen { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-size: 12px; max-width: 260px; } .obl-egen[hidden] { display: none; } .obl-egen label { white-space: nowrap; } body:not(.exp) #kExp { display: none; }
-body.obsv .baraTH, body.obsv .baraP, body.obsv .ejTaf, body.led .baraTH, body.led .baraP, body.led .ejTaf, body.fall .baraTH, body.fall .baraP, body.fall .ejTaf { display: none !important; }
+body.obsv .baraTH, body.obsv .baraP, body.obsv .ejTaf, body.led .baraTH, body.led .baraP, body.led .ejTaf, body.fall .baraTH, body.fall .baraP, body.fall .ejTaf, body.snitt .baraTH, body.snitt .baraP, body.snitt .ejTaf { display: none !important; }
+#vySnitt [hidden], #vySnitt .pkontroller[hidden] { display: none !important; } body.snitt #kProb, body.snitt #kM0, body.snitt #kSiff, body.snitt #kOmr { display: none; }
 body.fall #kProb, body.fall #kM0, body.fall #kSiff, body.fall #kOmr { display: none; }
 /* 2/12: sparade fall - bildspelet får hela bredden, kartan behövs inte */
 body.tsn .baraTH, body.tsn .baraP, body.tsn .ejTaf { display: none !important; } body.tsn #kProb, body.tsn #kM0, body.tsn #kSiff, body.tsn #kOmr { display: none; } body.tsn .kartpanel { display: none !important; } body.tsn .arbete { display: block !important; } body.tsn .arbete > section, body.tsn .arbete > div { max-width: none !important; width: auto !important; }
@@ -716,7 +717,7 @@ body.rosKarta #karta { cursor: crosshair; }
   </div>
 </div>
 <div class="flikar" role="tablist" aria-label="Vy">
-  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true" title="Profil: tid-höjd-snitt och skew-T i en punkt (MEPS medlem 0)">Profil</button><button role="tab" id="flikP" aria-selected="false" title="Ensemble: sannolikheter ur MEPS-ensemblen (30 medlemmar) – byvind, sikt, molnbas, nederbörd m.m.">Ensemble</button><button role="tab" id="flikM0" aria-selected="false" title="MBR0: kartfält ur medlem 0 (det-körningen) – ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: automatiska TAF-förslag och lågväderkartan">Experiment</button><button role="tab" id="flikKonv" aria-selected="false" title="Konvektion – graupel i kolumnen: integrerad mängd, laddningszonen, uppvind × graupel och kolumnens profil (MEPS medlem 0, 2,5 km)">Graupel</button><button role="tab" id="flikLyft" aria-selected="false" title="Konvektion – storskaligt lyft: var termalvinden advekterar cyklonal virvling (Trenberths form av omegaekvationen), ur IFS och MEPS medlem 0">Lyft</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Obs</button><button role="tab" id="flikFjall" aria-selected="false" title="Fjällvind: MEPS 2,5 km över fjällkedjan – byvind, vind, temperatur och tryck, tvärsnitt med isentroper och lägesanalys (fallvind, blockering, överströmning)">Fjällvind</button><button role="tab" id="flikRymd" aria-selected="false" title="Rymdväder: solen, solvinden, Kp, norrsken och larm">Rymdväder</button><button role="tab" id="flikLjus" aria-selected="false" title="Sol, måne, skymning och uppskattad belysning på marken">Ljus</button><button role="tab" id="flikKlim" aria-selected="false" title="TAF-kontroll: hur vanligt TAF:ens väder har varit vid samma årstid, vind, temperatur och fukt (METAR- och stationsarkiv, hela historiken). Även fördelning och förlopp för valfri station."><span class="fl">TAF-kontroll</span><span class="fk">TAF-kon.</span></button><button role="tab" id="flikTS" aria-selected="false" title="TAF-snitt (Labb): klistra in eller hämta en TAF - den ritas som tid-höjd-bild i stil med PP-mallen, modellen fyller skikt, 0°, isbildning och vind. Dra och skriv om i bilden, spara som PNG eller PowerPoint.">TAF-snitt</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm"><span class="fl">TAF-bevakning</span><span class="fk">TAF-bev.</span></button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button><button id="frKnapp" class="frknapp" title="Rapportera fel: beskriv vad som är fel – sidans läge, dina senaste klick, felmeddelanden och en bild av kartan skickas med till Claude (inget skickas förrän du trycker Skicka)">⚠ Rapportera fel</button><button id="kmKnapp" class="frknapp kmknapp" title="Skriv en kommentar eller idé till JIn, som sköter sidan">💬 Kommentar</button>
+  <button role="tab" id="flikF" aria-selected="false" title="Snabbåtkomst: förhämtad byvind, sikt och molnbas – laddas direkt">★ Favoriter</button><button role="tab" id="flikTH" aria-selected="true" title="Profil: tid-höjd-snitt och skew-T i en punkt (MEPS medlem 0)">Profil</button><button role="tab" id="flikP" aria-selected="false" title="Ensemble: sannolikheter ur MEPS-ensemblen (30 medlemmar) – byvind, sikt, molnbas, nederbörd m.m.">Ensemble</button><button role="tab" id="flikM0" aria-selected="false" title="MBR0: kartfält ur medlem 0 (det-körningen) – ett fält i färg och ett annat som linjer ovanpå, timme för timme. SMHI kallar medlem 0 för MEPS MBR000.">MBR0</button><button role="tab" id="flikSat" aria-selected="false" title="Satellitbilder från MTG (EUMETSAT) – välj bildtyp, loop och automatisk uppdatering">Satellit</button><button role="tab" id="flikRad" aria-selected="false" title="Radar från SMHI eller met.no (med prognos 2 h) – loop och automatisk uppdatering">Radar</button><button role="tab" id="flikExp" aria-selected="false" title="Experiment: automatiska TAF-förslag och lågväderkartan">Experiment</button><button role="tab" id="flikKonv" aria-selected="false" title="Konvektion – graupel i kolumnen: integrerad mängd, laddningszonen, uppvind × graupel och kolumnens profil (MEPS medlem 0, 2,5 km)">Graupel</button><button role="tab" id="flikLyft" aria-selected="false" title="Konvektion – storskaligt lyft: var termalvinden advekterar cyklonal virvling (Trenberths form av omegaekvationen), ur IFS och MEPS medlem 0">Lyft</button><button role="tab" id="flikBrand" aria-selected="false" title="Brandrisk: SMHI:s brandriskprognos (skog, gräs, bränsleuttorkning) som karta 7 dygn och timme för timme för en punkt, samt EFFIS (ECMWF, hela Europa)">Brandrisk</button><button role="tab" id="flikLed" aria-selected="false" title="Ledskikt: radiovågornas brytning (refraktion) ur MEPS – tid-höjd och profil för en punkt, ledskikt där dM/dz &lt; 0">Ledskikt</button><button role="tab" id="flikSnitt" aria-selected="false" title="Snitt: vertikalsnitt längs met.no:s vc-linjer eller en egen rutt – under resan (avresa → ankomst) eller samtidigt">Snitt</button><button role="tab" id="flikObsv" aria-selected="false" title="Observationer: SMHI:s stationer (timvärden) och METAR – stationsplottar eller färg efter en parameter, klick = senaste dygnet">Obs</button><button role="tab" id="flikFjall" aria-selected="false" title="Fjällvind: MEPS 2,5 km över fjällkedjan – byvind, vind, temperatur och tryck, tvärsnitt med isentroper och lägesanalys (fallvind, blockering, överströmning)">Fjällvind</button><button role="tab" id="flikRymd" aria-selected="false" title="Rymdväder: solen, solvinden, Kp, norrsken och larm">Rymdväder</button><button role="tab" id="flikLjus" aria-selected="false" title="Sol, måne, skymning och uppskattad belysning på marken">Ljus</button><button role="tab" id="flikKlim" aria-selected="false" title="TAF-kontroll: hur vanligt TAF:ens väder har varit vid samma årstid, vind, temperatur och fukt (METAR- och stationsarkiv, hela historiken). Även fördelning och förlopp för valfri station."><span class="fl">TAF-kontroll</span><span class="fk">TAF-kon.</span></button><button role="tab" id="flikTS" aria-selected="false" title="TAF-snitt (Labb): klistra in eller hämta en TAF - den ritas som tid-höjd-bild i stil med PP-mallen, modellen fyller skikt, 0°, isbildning och vind. Dra och skriv om i bilden, spara som PNG eller PowerPoint.">TAF-snitt</button><button role="tab" id="flikFall" aria-selected="false" title="Spara väderfall: välj data smidigt och spara undan ett intressant fall (under uppbyggnad)">Spara väderfall</button><button role="tab" id="flikTAF" aria-selected="false" title="TAF-bevakning: tidslinjal per flygplats (grön/gul/röd), METAR, larm"><span class="fl">TAF-bevakning</span><span class="fk">TAF-bev.</span></button><button id="delaKnapp" class="delaknapp" aria-pressed="false" title="Sändning: sänd det du tittar på (mottagarna följer med direkt, även din muspekare) eller ta emot någon annans sändning.">📡 Sändning</button><button id="frKnapp" class="frknapp" title="Rapportera fel: beskriv vad som är fel – sidans läge, dina senaste klick, felmeddelanden och en bild av kartan skickas med till Claude (inget skickas förrän du trycker Skicka)">⚠ Rapportera fel</button><button id="kmKnapp" class="frknapp kmknapp" title="Skriv en kommentar eller idé till JIn, som sköter sidan">💬 Kommentar</button>
 </div>
 
 <div class="nykorning" id="nyKorning" hidden role="status"></div>
@@ -1279,6 +1280,32 @@ body.rosKarta #karta { cursor: crosshair; }
   <div id="klLista" style="margin-top:4px"></div>
   <p class="karttips">Källor: SMHI öppna data, meteorologiska observationer (CC BY 4.0) – kontrollerat arkiv + senaste månaderna; METAR från Iowa Environmental Mesonet, Iowa State University (public domain). Utland: NOAA GHCNh (Global Historical Climatology Network hourly, fritt), Finlands meteorologiska institut (öppna data, CC BY 4.0), DMI (öppna data, CC BY 4.0) och MET Norway (Frost, NLOD / CC BY 4.0) – bearbetade här till timvärden i SMHI:s enheter. Arkivet här är en kopia som uppdateras en gång i månaden.</p>
 </div>
+<!-- 19/12 (Jakob "Kör allt"): Snitt (snitt.js, laddas när fliken öppnas) -->
+<div id="vySnitt" hidden>
+  <p class="karttips" style="margin-top:0">Vertikalsnitt ur MEPS (2,5 km): sträckan på x-axeln, höjden på y-axeln. <b>Lila linjer</b> = met.no:s färdiga snitt (vc) – hela körningen på några sekunder. <b>Egen rutt</b>: klicka start, via-punkter och mål; delar som följer en lila linje hämtas snabbt, resten ur modellytan (10–30 s).</p>
+  <div class="pkontroller">
+    <div class="vaxel" role="group" aria-label="Sträcka"><button id="snLageVc" title="Välj en av met.no:s vc-linjer (lila) – snabbt">⋯ vc-linje (snabb)</button><button id="snLageRutt" title="Klicka din egen rutt på kartan">Egen rutt</button></div>
+    <select id="snLinje" class="snVc" title="met.no:s vc-linjer (minst 10 punkter). Klicka också direkt på en lila linje på kartan."></select>
+    <span class="snRutt"><button class="sek liten" id="snAngra" title="Ta bort senaste punkten">↶ Ångra</button> <button class="sek liten" id="snVand" title="Vänd rutten (B → A)">⇄ Vänd</button> <button class="sek liten" id="snRensa" title="Ta bort hela rutten">Rensa</button></span>
+  </div>
+  <p class="karttips snRutt" id="snRuttTxt" style="margin:2px 0 4px"></p>
+  <div class="pkontroller">
+    <div class="vaxel" role="group" aria-label="Tid"><button id="snTidResa" title="Varje punkt visas vid den tid du passerar den (avresa → ankomst, jämn fart)">Under resan</button><button id="snTidSamt" title="Hela sträckan vid ett och samma klockslag">Samtidigt</button></div>
+    <label class="falt snResa">Avresa <input type="datetime-local" id="snStart"></label>
+    <label class="falt snResa">Ankomst <input type="datetime-local" id="snAnk"></label>
+  </div>
+  <div class="pkontroller m0tidrad snSamt">
+    <button class="sek" id="snBak" title="Timmen före (vänsterpil)">◀</button>
+    <div class="m0tidmitt"><div id="snTidTxt" class="tidsvald"></div><input type="range" id="snReglage" min="0" max="66" value="0" title="Dra för att välja timme"></div>
+    <button class="sek" id="snFram" title="Timmen efter (högerpil)">▶</button>
+  </div>
+  <div class="pkontroller">
+    <select id="snFalt" title="Färgen i snittet"></select><select id="snTopp" title="Hur högt snittet går"></select>
+    <button class="sek liten" id="snIsb" aria-pressed="false" title="Isbildningsrisk (tumregel): moln över 50 %, fuktighet över 85 % och 0 till −15 °C – blå skuggning">Isbildningsrisk</button>
+    <button class="sek liten" id="snOm" title="Hämta igen / det som saknas">↻</button>
+  </div>
+  <dl class="info"><dt>Status</dt><dd id="snStatus">–</dd></dl>
+</div>
 <div id="vyLed" hidden>
   <p class="karttips" style="margin-top:0">Klicka på kartan där du vill titta (lila kors). Temperatur och fukt på modellnivåerna upp till ca 5 km hämtas för alla timmar i senaste körningen (MEPS medlem 0, 2,5 km). Diagrammen visas under kartan.</p>
   <div class="pkontroller">
@@ -1444,6 +1471,11 @@ body.rosKarta #karta { cursor: crosshair; }
 </div>
 <div id="meteoNedre"></div>
 <!-- NYTT 24/11: Ledskikt (led.js) -->
+<!-- 19/12: Snitt - diagrammet i full bredd -->
+<section id="snittRuta" class="ledruta" hidden>
+  <svg id="snSvg" style="width:100%;display:block;cursor:crosshair"></svg>
+  <p class="karttips" style="margin:4px 0 0">Röd linje = 0 °C, blå streckad = −10 °C, lila prickad = −20 °C. Brunt = modellens terräng (2,5 km – utjämnad). Lila remsa under axeln = hämtat ur vc. Håll pekaren över snittet för värden – platsen markeras på kartan.</p>
+</section>
 <section id="ledRuta" class="ledruta" hidden>
   <div class="pkontroller" style="margin-bottom:4px"><button class="sek liten" id="ledRiK" aria-pressed="false" title="Turbulens: skikt med Richardsontal under 0,25 snedstreckade i tid-höjd (tätare under 0 = instabilt). Vinden på modellnivåerna hämtas upp till zoomens topp.">Turbulens (Ri)</button> <span class="dim">gäller tid-höjd-diagrammet nedan</span> <span class="dim" id="ledRiStatus"></span></div>
   <details class="expinfo ledinfo" id="ledRiInfo" style="margin:0 0 6px">   <!-- 15/12 (Jakob): hur turbulensen ska tolkas -->
@@ -2200,6 +2232,13 @@ function gitterHar(idx, iy, ix) {
   if (!idx._gset) idx._gset = new Set(idx.gitter.map(g => g[0] + ":" + g[1]));
   return idx._gset.has(iy + ":" + ix);
 }
+// 19/12 (Jakob): VAL MELLAN FÖRHÄMTAT OCH vc. gKm = närmaste förhämtade punkt (oavsett gräns), gInom = den ligger inom "Flytta klick",
+// vKm = närmaste vc-punkt. Ligger den förhämtade närmast vinner den alltid. Annars vinner vc om den ligger inom 1 km, eller inom 5 km
+// när förhämtat är mer än 10 km bort, eller inom halva Flytta klick-avståndet när ingen förhämtad punkt finns inom gränsen.
+function vcVinner(gKm, gInom, vKm) {
+  if (!isFinite(vKm) || GITTER_MAX <= 0 || vKm >= gKm) return false;
+  return vKm <= 1 || (vKm <= 5 && gKm > 10) || (!gInom && vKm <= GITTER_MAX * 2.5 / 2);
+}
 function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste punkt oavsett avstånd - för beskedet "ingen förhämtad punkt inom … km"
   let bast = null, bd = Infinity;
   if (idx && !idx._alla) {   // 11/12: flygplatserna (idx.punkter) räknas också - klick nära ESCM ger ESCM:s data
@@ -2214,7 +2253,8 @@ function gitterNarmast(idx, r, utanGrans) {   // utanGrans (14/12): närmaste pu
     if (fb && fd <= 3.2 && fb !== bast) { bast = fb; bd = fd; } }
   return bast && GITTER_MAX > 0 && (utanGrans || bd <= GITTER_MAX) ? { iy: bast[0], ix: bast[1], lat: bast[2], lon: bast[3], km: bd * 2.5, forra: !!bast[4] } : null;
 }
-const VC_BIT = 6, VC_SAMTIDIGT = 6;   // 19/12: vc-punkt i Profil - 6 h-bitar, sex åt gången   // 19/12: vc-punkt går före en förhämtad punkt längre bort än så
+const VC_BIT = 6, VC_SAMTIDIGT = 6;   
+let VCVALD = false;   // 19/12: klicket gick till vc (vcVinner) - den senare vc-kontrollen hoppas över   // 19/12: vc-punkt i Profil - 6 h-bitar, sex åt gången   // 19/12: vc-punkt går före en förhämtad punkt längre bort än så
 let GLANGT = null;  // 14/12: platsen som fick beskedet "ingen förhämtad punkt inom gränsen" {lat, lon}
 function gitterVisa(g, langt) {
   const dd = $("gitterNot"), dt = $("gitterNotDt"); if (!dd) return;
@@ -3761,7 +3801,7 @@ async function hamtaAllt() {
       else { nt = await antalTider(dtg); if (!nt) throw new Error("Körningen " + dtg + " finns inte (längre) på servern."); } }
     thDtg = dtg;
     // 11/12: flytta till närmaste förhämtade gitterpunkt (om platsen inte redan finns förhämtad, i cachen eller lokalt)
-    let gFlytt = null, gLangt = null, exakt = false;
+    let gFlytt = null, gLangt = null, exakt = false; VCVALD = false;
     if (THEX && Math.abs(THEX.lat - lat) < 1e-6 && Math.abs(THEX.lon - lon) < 1e-6) { THEX = null; exakt = true; }
     else {
       const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix;
@@ -3769,6 +3809,11 @@ async function hamtaAllt() {
           && !(REGP.dtg === dtg && REGP.set.has(nk))) {
         gFlytt = gitterNarmast(idx, r);
         if (gFlytt && gFlytt.forra && !(thSenaste && idx.forra)) gFlytt = null;   // 13/12: förra körningens gitter bara när "senaste" är vald
+        // 19/12 (Jakob): vc kan vinna över en förhämtad punkt (vcVinner) - då flyttas klicket till vc-punkten (eller stannar om den är inom 2,5 km)
+        if (typeof vcNarmast === "function" && GITTER_MAX > 0) { let vc = null; try { vc = await vcNarmast(lat, lon); } catch (e) {}
+          const gA = gFlytt || gitterNarmast(idx, r, true), gKm = gA ? gA.km : Infinity;
+          if (vc && vcVinner(gKm, !!gFlytt, vc.km)) { gFlytt = null; VCVALD = true;
+            if (vc.km > VC_MAX_KM) { const rv = ruta(vc.lat, vc.lon); if (rv) gFlytt = { vc: true, iy: rv.iy, ix: rv.ix, lat: vc.lat, lon: vc.lon, km: vc.km, lat0: lat, lon0: lon }; } } }
         if (gFlytt) { r.iy = gFlytt.iy; r.ix = gFlytt.ix; gFlytt.lat0 = lat; gFlytt.lon0 = lon; }
         // 13/12: punkten finns bara i FÖRRA körningens gitter -> hela hämtningen gäller den körningen (tydligt märkt i raden "Punkt")
         if (gFlytt && gFlytt.forra) { gFlytt.forraDtg = idx.forra.dtg; dtg = idx.forra.dtg; nt = idx.forra.nt; thDtg = dtg; }
@@ -3782,7 +3827,7 @@ async function hamtaAllt() {
         if (n && n.km > GITTER_MAX * 2.5) gLangt = { km: n.km, dtg, lat0: lat, lon0: lon, minne: REGP.dtg === dtg && REGP.set.has(nk) }; } }
     // 19/12 em (Jakob "kör"): förhämtat först. Finns ingen förhämtad punkt inom "Flytta klick" men en vc-linje inom HALVA
     // avståndet flyttas klicket till vc-punkten (hela punkten, även ytvärdena) - profilen kommer på några sekunder.
-    if (!gFlytt && !exakt && GITTER_MAX > 0 && typeof vcNarmast === "function") {
+    if (!gFlytt && !exakt && !VCVALD && GITTER_MAX > 0 && typeof vcNarmast === "function") {
       const idx = await forhamtatIndex(), nk = r.iy + ":" + r.ix, ok = idx && idx.dtg === dtg;
       const finns = (ok && ((idx.punkter && idx.punkter[nk]) || (idx.gitter && gitterHar(idx, r.iy, r.ix)))) || lasa("mt:" + dtg + ":" + nk + ":har") || (REGP.dtg === dtg && REGP.set.has(nk));
       if (!finns && (gLangt || !ok || !idx.gitter)) { let vc = null; try { vc = await vcNarmast(lat, lon); } catch (e) {}
@@ -4270,7 +4315,10 @@ function hovGitter(e) {
   const ok = idx && idx.dtg === dtg;
   if ((ok && ((idx.punkter && idx.punkter[nk]) || gitterHar(idx, r.iy, r.ix))) || lasa("mt:" + dtg + ":" + nk + ":har") || (REGP.dtg === dtg && REGP.set.has(nk))) {
     ring(r.ix, KY - 1 - r.iy, ""); return; }
-  const n = ok && idx.gitter ? gitterNarmast(idx, r) : null;
+  let n = ok && idx.gitter ? gitterNarmast(idx, r) : null;
+  // 19/12 (Jakob): samma val som klicket - vc kan vinna (vcVinner)
+  if (GITTER_MAX > 0 && typeof vcNarmastNu === "function") { const ll0 = franRuta(r.ix, r.iy), v0 = vcNarmastNu(ll0.lat, ll0.lon);
+    const gA = n || (ok && idx.gitter ? gitterNarmast(idx, r, true) : null); if (v0 && vcVinner(gA ? gA.km : Infinity, !!n, v0.km)) n = null; else if (n) { /* förhämtat */ } }
   if (!n) {   // 19/12 em (Jakob): ingen förhämtad punkt inom gränsen -> streckad linje till vc-punkten inom halva avståndet (som klicket)
     if (GITTER_MAX <= 0 || typeof vcNarmastNu !== "function") return;
     const ll = franRuta(r.ix, r.iy), vc = vcNarmastNu(ll.lat, ll.lon); if (!vc || vc.km > GITTER_MAX * 2.5 / 2) return;
@@ -4527,6 +4575,7 @@ function kartTips(e) {
   if (lage === "klim" && e.pointerType !== "touch" && typeof klTips === "function" && klTips(e)) return;   /* 30/11: Klimat */
   if (!mk && lage === "obsv" && e.pointerType !== "touch" && typeof obvTips === "function" && obvTips(e)) return;   /* 30/11: Observationer (obsv.js) */
   if (!mk && lage === "led" && e.pointerType !== "touch" && typeof ledKTips === "function" && ledKTips(e)) return;
+  if (!mk && lage === "snitt" && e.pointerType !== "touch" && typeof snTips === "function" && snTips(e)) return;   /* 19/12: Snitt - vc-linjens namn */
   if (!mk && lage === "exp" && e.pointerType !== "touch" && typeof lagTips === "function" && lagTips(e)) return;   /* 4/12: Lågväder (lagvader.js) */   /* 28/11: ledskiktskartan (led.js) */
   if (!mk && lage === "p" && e.pointerType !== "touch" && typeof brisPa === "function" && brisPa() && brisTips(e)) return;   /* 1/12 kväll: Bris */
   if (!mk && lage === "p" && e.pointerType !== "touch" && typeof favOvrPa === "function" && favOvrPa()) { if (!m0Tips(e)) $("kTips").hidden = true; return; }   /* 10/12 kväll: Övriga fält */
@@ -4566,7 +4615,8 @@ function kartKlick(e, mal) {
   if (lage === "fjall") { if (typeof fjKartKlick === "function") fjKartKlick(e); return; }   // 2/12: Fjällvind
   if (lage === "ljus") { if (typeof ljKartKlick === "function") ljKartKlick(e); return; }   // 1/12: Ljus
   if (lage === "klim") { if (typeof klKartKlick === "function") klKartKlick(e); return; }   // 30/11: Klimat
-  if (lage === "led") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof ledKartKlick === "function") ledKartKlick(ll.lat, ll.lon); return; }   // 24/11: Ledskikt
+  if (lage === "led") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof ledKartKlick === "function") ledKartKlick(ll.lat, ll.lon); return; }
+  if (lage === "snitt") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof snKlick === "function") snKlick(ll.lat, ll.lon); return; }   // 19/12: Snitt   // 24/11: Ledskikt
   if (lage === "brand") { const p = kartPunkt(e), ll = franRuta(p.x, KY - 1 - p.y); if (typeof brandKartKlick === "function") brandKartKlick(ll.lat, ll.lon); return; }   // 24/11: Brandrisk   // 22/11: Experiment
   if (mk) {
     let id = mk.dataset.id;
@@ -4710,7 +4760,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261219-0930"></script>
+<script src="sannolikhet.js?v=20261219-1700"></script>
 <script src="kombo.js?v=20261214-1215"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261215-0930"></script><script src="favovr.js?v=20261211-1230"></script>
@@ -4727,7 +4777,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261213-1800"></script>
 <script src="satrgb.js?v=20261217-1815"></script>
 <script src="hav.js?v=20261205-2310"></script>
-<script src="kartmeny.js?v=20261219-1530"></script>
+<script src="kartmeny.js?v=20261219-1715"></script>
 
 <script src="exp.js?v=20261213-1840"></script>
 <script src="lagvader.js?v=20261204-1905"></script>
@@ -4743,7 +4793,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 
 <script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1620"></script><script src="tur.js?v=20261219-1015"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
-<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
+<script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261219-1700"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
 <script src="mat.js?v=20261122-2140"></script>
 <script>

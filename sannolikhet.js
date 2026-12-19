@@ -2715,7 +2715,8 @@ const LATA = {
   lyft: { knapp: "flikLyft", lage: "lyftLage", filer: ["lyft.js?v=20261213-2300"] },   // 13/12: storskaligt lyft (Konvektion)
   tsn: { knapp: "flikTS", lage: "tsLage", filer: ["tafsnitt.js?v=20261219-0930"] },
   ljus: { knapp: "flikLjus", lage: "ljusLage", filer: ["lib/astronomy.min.js?v=2.1.19", "ljus.js?v=20261203-1430"] },
-  brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] }
+  brand: { knapp: "flikBrand", lage: "brandLage", egenStart: true, filer: ["brand.js?v=20261124-1450"] },
+  snitt: { knapp: "flikSnitt", lage: "snittLage", filer: ["snitt.js?v=20261219-1700"] }   // 19/12: Snitt (vertikalsnitt)
 };
 function lataLadda(l) {
   const L = LATA[l]; if (!L) return Promise.resolve(true);
@@ -2743,6 +2744,7 @@ function bytLage(nytt) {
   if (typeof lagLage === "function") setTimeout(lagLage, 0);   // 2/12: Experiment Lågväder
   if (typeof brandLage === "function") setTimeout(() => brandLage(nytt), 0);   // 24/11: Brandrisk
   if (typeof ledLage === "function") setTimeout(() => ledLage(nytt), 0);   // 24/11: Ledskikt
+  if (typeof snittLage === "function") setTimeout(() => snittLage(nytt), 0);   // 19/12: Snitt
   if (typeof obvLage === "function") setTimeout(() => obvLage(nytt), 0);   // 30/11: Observationer
   if (typeof klimLage === "function") setTimeout(() => klimLage(nytt), 0);
   if (typeof lyftLage === "function") setTimeout(() => lyftLage(nytt), 0);   // 13/12: Lyft
