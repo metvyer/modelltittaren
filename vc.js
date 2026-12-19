@@ -43,6 +43,14 @@ async function vcRita() {
   if (!VC.pa) return;
   g.textContent = ""; g.appendChild(el("path", { d, fill: "none", stroke: "#7c3aed", "stroke-opacity": 0.45, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
 }
+// Utan väntan (hovring): närmaste vc-punkt, eller null om punktlistan inte är laddad än (den laddas då i bakgrunden)
+let vcLaddas = false;
+function vcNarmastNu(lat, lon) {
+  if (!vcPkt) { if (!vcLaddas) { vcLaddas = true; vcNarmast(lat, lon).catch(() => {}); } return null; }
+  const kx = Math.cos(lat * Math.PI / 180); let bi = -1, bd = Infinity;
+  for (let i = 0; i < vcPkt.length; i += 2) { const dy = vcPkt[i] - lat; if (dy > 0.15 || dy < -0.15) continue; const dx = (vcPkt[i + 1] - lon) * kx, d = dy * dy + dx * dx; if (d < bd) { bd = d; bi = i / 2; } }
+  return bi < 0 ? null : { i: bi, km: Math.sqrt(bd) * 111.2, lat: vcPkt[2 * bi], lon: vcPkt[2 * bi + 1] };
+}
 // Koordinatraden: avstånd till närmaste vc-punkt när lagret är tänt (ritas av kartans pointermove)
 let vcHovSen = { k: "", txt: "" };
 function vcHover(lat, lon) {
