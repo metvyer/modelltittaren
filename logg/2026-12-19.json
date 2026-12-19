@@ -418,7 +418,56 @@
   "taf": "TAF AMD ESDF 191603Z 1916/1924 12006KT 9999 OVC005 BECMG 1916/1919 4000 BR OVC003 TEMPO 1919/1924 1500 BR OVC002 PROB30 1921/1924 0700 FG VV001",
   "period": "1916/1924",
   "utfardad": "191603Z",
-  "korning": "20261219T12Z"
+  "korning": "20261219T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 3,
+    "amd": [
+     {
+      "metar": "METAR ESDF 191620Z AUTO 11005KT 9999 OVC004/// 04/03 Q0999",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 191650Z AUTO 13005KT 8000 OVC004/// 04/03 Q0999",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 191720Z AUTO 13007KT 6000 OVC004/// 04/03 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "191604Z–191734Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
