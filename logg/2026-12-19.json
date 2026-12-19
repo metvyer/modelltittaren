@@ -28,5 +28,15 @@
   "period": "1910/1918",
   "utfardad": "191003Z",
   "korning": "20261219T06Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-19T10:34:49+00:00",
+  "tid": "191034Z",
+  "motivering": "METAR 1020Z ger sikt 4000 m i fuktdis med OVC003, alltså under 5000 m som var grundläget fram till 15Z, och inget i förslaget täckte det. Sikten har pendlat mellan 4000 och 6000 m sedan dimman lättade, vägstationerna närmast fältet visar 4400–6600 m och ensemblen (06Z) har medianen kring 3000–4500 m under dagen med låg risk för under 1500 m. Grundläget sätts därför till 3000 m så att hela intervallet 3000–5000 m ryms, med TEMPO 5000 BKN005 fram till 15Z för de bättre stunderna. Kvällen står kvar med tidvis 1500 m och 200 ft efter mörkrets inbrott; nederbörden över Öland och östra Östersjön når inte fältet.",
+  "taf": "TAF AMD ESDF 191033Z 1910/1918 13007KT 3000 BR OVC003 TEMPO 1910/1915 5000 BKN005 TEMPO 1915/1918 1500 BR OVC002",
+  "period": "1910/1918",
+  "utfardad": "191033Z",
+  "korning": "20261219T06Z"
  }
 ]

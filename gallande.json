@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-19T10:04:25+00:00",
- "tid": "191004Z",
- "motivering": "METAR 0950Z visar att molnbasen åter sjunkit till 300 ft (OVC003, sikt 5000 m) efter två observationer med 400 ft, och förslaget hade 400 ft som grundläge utan något som täckte lägre bas före 15Z. Basen pendlar tydligt kring 300–400 ft vid fältet medan stationerna runt omkring (Karlskrona, Hanö, Utklippan) ligger på 500–850 ft med sikt 5–12 km, och ensemblen (06Z) har medianen kring 300–450 ft under dagen. Grundläget sänks därför till OVC003 med TEMPO BKN005 fram till 15Z så att hela pendlingen ryms. Kvällen lämnas som tidigare: sikten ned mot 3000 m efter mörkrets inbrott och tidvis 1500 m med 200 ft. Nederbörden över Öland och östra Östersjön når inte fältet.",
- "taf": "TAF AMD ESDF 191003Z 1910/1918 13007KT 5000 BR OVC003 TEMPO 1910/1915 BKN005 BECMG 1915/1918 3000 BR TEMPO 1915/1918 1500 BR OVC002",
+ "t": "2026-12-19T10:34:49+00:00",
+ "tid": "191034Z",
+ "motivering": "METAR 1020Z ger sikt 4000 m i fuktdis med OVC003, alltså under 5000 m som var grundläget fram till 15Z, och inget i förslaget täckte det. Sikten har pendlat mellan 4000 och 6000 m sedan dimman lättade, vägstationerna närmast fältet visar 4400–6600 m och ensemblen (06Z) har medianen kring 3000–4500 m under dagen med låg risk för under 1500 m. Grundläget sätts därför till 3000 m så att hela intervallet 3000–5000 m ryms, med TEMPO 5000 BKN005 fram till 15Z för de bättre stunderna. Kvällen står kvar med tidvis 1500 m och 200 ft efter mörkrets inbrott; nederbörden över Öland och östra Östersjön når inte fältet.",
+ "taf": "TAF AMD ESDF 191033Z 1910/1918 13007KT 3000 BR OVC003 TEMPO 1910/1915 5000 BKN005 TEMPO 1915/1918 1500 BR OVC002",
  "period": "1910/1918",
- "utfardad": "191003Z",
+ "utfardad": "191033Z",
  "korning": "20261219T06Z"
 }
