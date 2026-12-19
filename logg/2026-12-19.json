@@ -351,5 +351,11 @@
   "t": "2026-12-19T16:34:33+00:00",
   "tid": "191634Z",
   "motivering": "METAR 1620Z: 11005KT 9999 OVC004, 04/03 – basen har sjunkit ett steg från 500 till 400 ft, vilket ligger inom den pågående BECMG 1916/1919 mot 4000 BR OVC003. Sikten är fortfarande god (6–12 km runt fältet, ingen nederbörd på radarn) men gruppen har tid på sig till 19Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T17:05:13+00:00",
+  "tid": "191705Z",
+  "motivering": "METAR 1650Z: 13005KT 8000 OVC004, 04/03 – basen har sjunkit från 500 till 400 ft och sikten från över 10 km till 8000 m, alltså just den långsamma sänkning som pågående BECMG 1916/1919 mot 4000 BR OVC003 beskriver, så utslaget på tak i den mekaniska kollen är täckt. Inget i omgivningen (vägstationer 4–11 km sikt, kuststationerna utan nederbörd på radarn, ensemblen fortsatt med bas runt 200–400 ft under kvällen) pekar på att något ytterligare kriterium passeras utanför förslaget de närmaste timmarna."
  }
 ]
