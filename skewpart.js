@@ -57,10 +57,22 @@ function partRita(o) {
         g("rect", { x, y: y0, width: ww, height: Math.max(0.6, y1 - y0), fill: partFarg(s, n.v), opacity: 0.9 });
         if (s === "ra" && n.v.T < 0 && n.v.ra > 0.005) g("rect", { x, y: y0, width: ww, height: Math.max(0.6, y1 - y0), fill: "none", stroke: "#dc2626", "stroke-width": 1.2 });
         x += ww; } }
-    g("text", { x: xm, y: Y1 + 12, "font-size": 8, "text-anchor": "middle", fill: c("--dim") }, "partiklar");
-    if (!finns) partStatus(g, xm, Y0 + (Y1 - Y0) * 0.4, true);
-    g("text", { x: xm, y: Y1 + 22, "font-size": 8, "text-anchor": "middle", fill: c("--fg") }, finns ? "max " + partKom(mx) + " g/kg" : PARTH.fel && PARTH.t === skewT ? "fel" : "hämtas …");
-    g("text", { x: xm, y: Y1 + 32, "font-size": 7.5, "text-anchor": "middle", fill: c("--dim") }, "full bredd " + partKom(sk, sk < 0.1 ? 2 : sk < 1 ? 1 : 0) + " g/kg");
+    // 19/12 kväll (Jakob): summor under stapeln. ∑ = allt kondensat i kolumnen (g/m², = vatten+is som redan finns i moln och nederbörd),
+    // därav nederbörd = regn+snö+graupel. PW = utfällbart vatten (vattenånga i kolumnen, mm) - det man tittar på vid konvektion.
+    const dpg = n => Math.max(0, (n.pa - n.pb) * 100 / 9.81);   // kg/m² per nivå
+    const sumAll = niv.reduce((a, n) => a + sum(n) * dpg(n), 0), sumNb = niv.reduce((a, n) => a + (n.v.ra + n.v.sn + n.v.gr) * dpg(n), 0);
+    let pw = 0, pwOk = false; for (let k = kw; k < NIV; k++) { const i = t * NIV + k; if (!M.tqHar[i] || !isFinite(M.qv[i])) continue; pwOk = true;
+      const pa = k === NIV - 1 ? ps / 100 : (pk(k) + pk(k + 1)) / 2, pb = k > 0 ? (pk(k) + pk(k - 1)) / 2 : pk(k); pw += M.qv[i] * Math.max(0, (pa - pb) * 100) / 9.81; }
+    const rad = (y, txt, at) => g("text", Object.assign({ x: xm, y: Y1 + y, "font-size": 8, "text-anchor": "middle", fill: c("--fg") }, at || {}), txt);
+    if (finns) {
+      rad(11, "max " + partKom(mx) + " g/kg", { fill: c("--dim") });
+      rad(21, "∑ " + Math.round(sumAll) + " g/m²", { "font-weight": 700 });
+      rad(31, "nederb. " + Math.round(sumNb) + " g/m²", { fill: sumNb >= 1 ? PART_F.ra : c("--dim") });
+      if (pwOk) rad(41, "PW " + pw.toFixed(1).replace(".", ",") + " mm", { "font-weight": 700, fill: "#0f766e" });
+      rad(50, "skala " + partKom(sk, sk < 0.1 ? 2 : sk < 1 ? 1 : 0) + " g/kg", { "font-size": 7, fill: c("--dim") });
+      const tt = el("title", {}, "Under stapeln:\nmax = största värdet på någon nivå (g/kg)\n∑ = allt kondensat i kolumnen – molnvatten, molnis, snö, graupel och regn (g/m²)\nnederb. = därav regn + snö + graupel (g/m²)\nPW = utfällbart vatten: all vattenånga i kolumnen (mm). Högt PW (> 25–30 mm) = mycket vatten för konvektion att regna ut.\nskala = full stapelbredd");
+      g("rect", { x: x0, y: Y1 + 2, width: KB, height: 50, fill: "transparent" }).appendChild(tt);
+    } else rad(21, PARTH.fel && PARTH.t === skewT ? "fel" : "hämtas …");
   }
   // ---- kurvor i diagrammet ----
   if ((visaPart === "kurva" || visaPart === "log") && finns) {
