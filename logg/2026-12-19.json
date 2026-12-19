@@ -345,5 +345,11 @@
   "period": "1916/1924",
   "utfardad": "191603Z",
   "korning": "20261219T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T16:34:33+00:00",
+  "tid": "191634Z",
+  "motivering": "METAR 1620Z: 11005KT 9999 OVC004, 04/03 – basen har sjunkit ett steg från 500 till 400 ft, vilket ligger inom den pågående BECMG 1916/1919 mot 4000 BR OVC003. Sikten är fortfarande god (6–12 km runt fältet, ingen nederbörd på radarn) men gruppen har tid på sig till 19Z, så förslaget står sig."
  }
 ]
