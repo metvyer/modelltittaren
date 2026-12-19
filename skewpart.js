@@ -71,8 +71,8 @@ function partRita(o) {
     for (const s of PART_ORD) {
       const pts = niv.filter(n => n.p >= pTopp && n.p <= pBott).map(n => [xv(n.v[s]), yP(n.p), n.v]); if (!pts.some(q => q[0] > X0 + 0.5)) continue;
       let d = "M" + X0 + " " + pts[0][1].toFixed(1); for (const q of pts) d += "L" + q[0].toFixed(1) + " " + q[1].toFixed(1); d += "L" + X0 + " " + pts[pts.length - 1][1].toFixed(1) + "Z";
-      ad("path", { d, fill: PART_F[s], opacity: 0.16, stroke: "none" });
-      ad("path", { d: "M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L"), fill: "none", stroke: PART_F[s], "stroke-width": 1.8, "stroke-linejoin": "round" });
+      ad("path", { d, fill: PART_F[s], opacity: 0.12, stroke: "none" });
+      ad("path", { d: "M" + pts.map(q => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L"), fill: "none", stroke: PART_F[s], "stroke-width": 2.2, "stroke-linejoin": "round" });
       // underkylt molnvatten/regn: lila respektive röd förstärkning där T < 0
       if (s === "lw" || s === "ra") for (let i = 0; i + 1 < pts.length; i++) { const a = pts[i], b = pts[i + 1]; if (!(a[2].T < 0 && b[2].T < 0) || (a[2][s] < 0.005 && b[2][s] < 0.005)) continue;
         ad("path", { d: "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "L" + b[0].toFixed(1) + " " + b[1].toFixed(1), stroke: s === "ra" ? "#dc2626" : UNDERKYLT_FARG, "stroke-width": 3, fill: "none" }); } }
@@ -82,14 +82,15 @@ function partRita(o) {
     for (const v of steg) { const x = xv(v); ad("line", { x1: x, x2: x, y1: Y0 + 1, y2: Y0 + 6, stroke: "#0f766e" }); ad("text", { x, y: Y0 + 15, "font-size": 9, "text-anchor": "middle", fill: "#0f766e", "font-weight": 600 }, partKom(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0)); }
     ad("text", { x: X0 + 4, y: Y0 + 15, "font-size": 9, fill: "#0f766e", "font-weight": 700 }, "g/kg" + (logg ? " (log)" : "") + " – partiklar");
   }
-  // teckenförklaring nedtill i diagrammet - både staplar och kurvor (19/12, Jakob: med staplar visste man inte vad färgerna var)
-  { const gU = document.getElementById("skPartUnder"), lg = (n, at, tx) => { const e = el(n, at, tx); (gU || g("g", {})).appendChild(e); return e; };   // under T/Td
-    const poster = PART_ORD.map(s => [PART_F[s], PART_N[s], null]).concat([[UNDERKYLT_FARG, "underkylt moln", null], [PART_F.ra, "underkylt regn", "#dc2626"]]);
-    const bredd = poster.reduce((a, q) => a + 18 + q[1].length * 5.1, 0) + 6;
-    lg("rect", { x: X0 + 2, y: Y1 - 18, width: Math.min(bredd, X1 - X0 - 4), height: 15, fill: "#fff", opacity: 0.85, rx: 3 });
-    let lx = X0 + 6; for (const [f, n, kant] of poster) { lg("rect", { x: lx, y: Y1 - 15, width: 9, height: 9, fill: f, opacity: 0.85, stroke: kant || "none", "stroke-width": kant ? 1.6 : 0 });
-      lg("text", { x: lx + 12, y: Y1 - 7, "font-size": 9, fill: c("--fg") }, n); lx += 18 + n.length * 5.1; } }
-  if (!finns) { if (visaPart !== "stapel") partStatus(g, X0 + 8, Y0 + 30, false); return; }
+  // teckenförklaring uppe till vänster i diagrammet (där luften oftast är kall och torr och T-kurvan sällan går) - båda lägena
+  // 19/12 kväll (Jakob): flyttad från botten, där markens grå skuggning gjorde färgerna svåra att skilja; full färg
+  { const rader = [PART_ORD.map(s => [PART_F[s], PART_N[s], null]), [[UNDERKYLT_FARG, "underkylt molnvatten", null], [PART_F.ra, "underkylt regn", "#dc2626"]]];   // två rader - smal, så T-kurvan sällan skyms
+    const ly = visaPart === "stapel" ? Y0 + 4 : Y0 + 20, bredd = Math.max(...rader.map(r => r.reduce((a, q) => a + 18 + q[1].length * 5.1, 0))) + 6;
+    g("rect", { x: X0 + 2, y: ly, width: Math.min(bredd, X1 - X0 - 4), height: 28, fill: "#fff", opacity: 0.85, rx: 3, stroke: c("--grid"), "stroke-width": 0.6 });
+    rader.forEach((rad, ri) => { let lx = X0 + 6; const yy = ly + 3 + ri * 13;
+      for (const [f, n, kant] of rad) { g("rect", { x: lx, y: yy, width: 9, height: 9, fill: f, stroke: kant || "none", "stroke-width": kant ? 1.8 : 0 });
+        g("text", { x: lx + 12, y: yy + 8, "font-size": 9, fill: c("--fg") }, n); lx += 18 + n.length * 5.1; } }); }
+  if (!finns) { if (visaPart !== "stapel") partStatus(g, X0 + 8, Y0 + 66, false); return; }
   // ---- markeringar (båda lägena) ----
   const ner = niv.slice().sort((a, b) => a.p - b.p);   // uppifrån och ner
   // smältskikt: från <= 0 till > 0 °C på väg ner, med snö/graupel ovanför
@@ -100,7 +101,7 @@ function partRita(o) {
   // underkylt regn
   const uk = ner.filter(n => n.v.T < 0 && n.v.ra > 0.005);
   if (uk.length) { for (const n of uk) { const y0 = Math.max(Y0, yP(n.pb)), y1 = Math.min(Y1, yP(n.pa)); if (y1 > y0) g("rect", { x: X0, y: y0, width: 5, height: y1 - y0, fill: "#dc2626" }); }
-    const top = uk[0]; g("text", { x: X0 + 9, y: Math.max(Y0 + 28, yP(top.p) + 4), "font-size": 11, "font-weight": 700, fill: "#dc2626", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "underkylt regn – isbildning! (max " + partKom(Math.max(...uk.map(n => n.v.ra))) + " g/kg)"); }
+    const top = uk[0]; g("text", { x: X0 + 9, y: Math.max(Y0 + 62, yP(top.p) + 4), "font-size": 11, "font-weight": 700, fill: "#dc2626", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "underkylt regn – isbildning! (max " + partKom(Math.max(...uk.map(n => n.v.ra))) + " g/kg)"); }
   // frysskikt: varmt skikt (> 0 °C) ovanför ett kallt skikt närmast marken, och regn/smältande nederbörd ovanför
   { let varm = null; for (const n of ner) { if (n.v.T > 0) varm = n; }   // lägsta (närmast marken) varma nivån ...
     const kallUnder = varm ? ner.filter(n => n.p > varm.p && n.v.T < 0) : [];
@@ -110,7 +111,8 @@ function partRita(o) {
         g("text", { x: X0 + 9, y: Math.min(Y1 - 20, y0 + 13), "font-size": 10, "font-weight": 700, fill: "#b91c1c", stroke: "#fff", "stroke-width": 3, "paint-order": "stroke" }, "frysskikt under varm luft – underkylt regn/iskorn möjligt"); } } }
   // lägsta nivån
   const L = ner[ner.length - 1], txt = PART_ORD.filter(s => L.v[s] >= 0.005).map(s => PART_N[s] + " " + partKom(L.v[s])).join(" · ");
-  g("text", { x: X0 + 4, y: Y1 - 24, "font-size": 9.5, fill: c("--fg"), stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, "Lägsta nivån: " + (txt ? txt + " g/kg" : "inga partiklar"));
+  // 19/12 kväll (Jakob): visas bara när modellen har något i lägsta nivån - "inga" stod nästan alltid där
+  if (txt) g("text", { x: X0 + 4, y: Y1 - 8, "font-size": 9.5, "font-weight": 600, fill: c("--fg"), stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, "Vid marken (lägsta nivån): " + txt + " g/kg");
 }
 function partHover(t, k) {
   const v = partVal(t, k); if (!v) return " · partiklar hämtas …";

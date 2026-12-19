@@ -3135,7 +3135,7 @@ let baraSkew = lasa("mt:baraSkew") === "ja", visaVatten = lasa("mt:skewVatten") 
 // 19/12 (Jakob "kör"): PARTIKLAR i skew-T - molnvatten, molnis, snö, graupel och regn per modellnivå. "stapel" = samlad kolumn till höger,
 // "kurva"/"log" = kurvor inne i diagrammet med egen g/kg-skala längs överkanten. Markeringar: smältskikt, underkylt regn, frysskikt.
 let visaPart = ["stapel", "kurva", "log"].includes(lasa("mt:skewPart")) ? lasa("mt:skewPart") : "av";
-const PART_F = { lw: "#0284c7", ci: "#06b6d4", sn: "#60a5fa", gr: "#b45309", ra: "#16a34a" }, PART_N = { lw: "molnvatten", ci: "molnis", sn: "snö", gr: "graupel", ra: "regn" };
+const PART_F = { lw: "#1d4ed8", ci: "#06b6d4", sn: "#64748b", gr: "#ea580c", ra: "#16a34a" }, PART_N = { lw: "molnvatten", ci: "molnis", sn: "snö", gr: "graupel", ra: "regn" };
 let visaHodo = lasa("mt:visaHodo") === "ja";
 let hodoS = Math.max(120, Math.min(420, +lasa("mt:hodoS") || 176));   // 4/12: hodografens storlek (dra i nedre vänstra hörnet)   // 4/12: hodograf uppe till höger i skew-T
 let visaLyft = lasa("mt:visaLyft") === "ja";
@@ -3228,6 +3228,7 @@ async function hamtaSkewTimme(t) {
 }
 async function oppnaSkewT(t, rullaTill) {
   if (!M || !M.stat) return;
+  gomTips();   // 19/12 kväll: tid-höjds hovringsruta ska inte följa med ner till skew-T
   const nyOppnad = $("skewRuta").hidden;
   if (SKZ.M !== M) { SKZ.M = M; SKZ.pB = 0; }   // ny punkt/korning -> utgangslaget
   skewT = Math.max(0, Math.min(M.nt - 1, t)); $("skewRuta").hidden = false; rita();
@@ -4774,6 +4775,10 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   if (lasa("mt:lage") === "vind") satLage(true);
   const d = $("svg");
   d.addEventListener("pointermove", visaTips); d.addEventListener("pointerdown", visaTips); d.addEventListener("pointerleave", gomTips);
+  // 19/12 kväll (Jakob: hovringsrutan från tid-höjd hängde kvar över skew-T): klick öppnar skew-T och sidan rullar - då kommer inget
+  // pointerleave. Rutan göms därför vid rullning och så fort pekaren rör sig någon annanstans än i tid-höjd.
+  addEventListener("scroll", () => { if (!$("tips").hidden) gomTips(); }, { passive: true, capture: true });
+  document.addEventListener("pointermove", e => { if (!$("tips").hidden && !d.contains(e.target)) gomTips(); }, { passive: true });
   // NYTT 19/11 kvall: klick (utan att dra) pa en timme -> skew-T for timmen
   d.addEventListener("click", e => { if (!M || !M.stat) return; const r = d.getBoundingClientRect(), t = Math.floor((e.clientX - r.left) / COL); if (t >= 0 && t < M.nt) oppnaSkewT(t); });
   $("skewBak").addEventListener("click", () => { if (skewT !== null) oppnaSkewT(skewT - 1); });
@@ -4862,7 +4867,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-2140"></script><script src="skewpart.js?v=20261219-2135"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1915"></script><script src="tur.js?v=20261219-1745"></script><script src="skf.js?v=20261219-2140"></script><script src="skewpart.js?v=20261219-2210"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261219-1700"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>
