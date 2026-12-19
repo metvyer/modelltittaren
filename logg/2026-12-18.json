@@ -279,7 +279,50 @@
   "taf": "TAF AMD ESDF 180603Z 1806/1815 12006KT 3000 BR OVC002 TEMPO 1806/1815 1500 -DZ BR PROB30 TEMPO 1806/1815 0300 FG VV001",
   "period": "1806/1815",
   "utfardad": "180603Z",
-  "korning": "20261218T03Z"
+  "korning": "20261218T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 1500 -DZ BR",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB30 TEMPO 0300 FG VV001",
+      "prob": 30,
+      "slog_in": true,
+      "nara": true
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "180604Z–180834Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -313,7 +356,37 @@
   "taf": "TAF ESDF 180830Z 1809/1818 12006KT 3000 BR OVC002 TEMPO 1809/1818 1500 -DZ BR PROB40 TEMPO 1814/1818 0500 FG VV001",
   "period": "1809/1818",
   "utfardad": "180830Z",
-  "korning": "20261218T06Z"
+  "korning": "20261218T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 0,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 0,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 0,
+    "vind_traff": 0,
+    "vind_proc": 0,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 0,
+    "total_proc": 0,
+    "gallde": "180900Z–180904Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -323,7 +396,112 @@
   "taf": "TAF AMD ESDF 180903Z 1809/1818 11006KT 1200 BR OVC002 TEMPO 1809/1814 3000 -DZ BR PROB40 TEMPO 1809/1818 0500 FG VV001",
   "period": "1809/1818",
   "utfardad": "180903Z",
-  "korning": "20261218T06Z"
+  "korning": "20261218T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 18,
+    "amd_behov": 8,
+    "amd": [
+     {
+      "metar": "METAR ESDF 180950Z 13007KT 1500 BR VV002 02/01 Q1013",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181120Z 11008KT 1700 BR OVC001 02/02 Q1012",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181250Z 09007KT 0300 R01/1000N R19/1000N FG VV001 03/02 Q1010",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181450Z 12008KT 0300 R01/1000N R19/1200N FG VV001 04/04 Q1009",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181520Z 12009KT 0300 R01/0800N R19/1000N FG VV001 05/04 Q1009",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181550Z 12008KT 0300 R01/0650N R19/0750N FG VV002 05/04 Q1009",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181620Z 12008KT 0300 R01/0600N R19/0700N FG VV002 05/04 Q1008",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181650Z 11010KT 0300 R01/0800N R19/1000N FG VV001 05/04 Q1008",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 16,
+    "tak": 18,
+    "vind": 18,
+    "vader": 18,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 2,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 180950Z 13007KT 1500 BR VV002 02/01 Q1013",
+      "miss": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 181120Z 11008KT 1700 BR OVC001 02/02 Q1012",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 89,
+    "sikt_proc": 90,
+    "tak_traff": 100,
+    "tak_proc": 94,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 56,
+    "grupper": [
+     {
+      "grupp": "TEMPO 3000 -DZ BR",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB40 TEMPO 0500 FG VV001",
+      "prob": 40,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 97,
+    "total_proc": 96,
+    "gallde": "180904Z–181800Z"
+   }
+  }
  },
  {
   "typ": "KOLL",

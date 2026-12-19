@@ -10,14 +10,19 @@
  "uppdaterad": "2026-12-19T09:05Z",
  "prob_kalibrering": {
   "TEMPO": {
-   "antal": 15,
-   "slog_in": 11,
-   "proc": 73
+   "antal": 17,
+   "slog_in": 13,
+   "proc": 76
   },
   "PROB40": {
-   "antal": 2,
+   "antal": 3,
+   "slog_in": 2,
+   "proc": 67
+  },
+  "PROB30": {
+   "antal": 1,
    "slog_in": 1,
-   "proc": 50
+   "proc": 100
   }
  }
 }
