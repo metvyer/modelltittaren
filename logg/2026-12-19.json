@@ -186,5 +186,11 @@
   "period": "1912/1921",
   "utfardad": "191130Z",
   "korning": "20261219T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T12:04:38+00:00",
+  "tid": "191204Z",
+  "motivering": "METAR 1150Z ger 13007KT 8000 BKN006, vilket ligger inom förslagets grundläge 5000 BKN005 (sikt över 5000 m, tak mellan 500 och 1000 ft). Stationerna runt fältet har 10–20 km sikt och molnbas 500–1000 ft, ingen nederbörd på radarn i närheten och ensemblen håller taket under 1000 ft med sänkning först mot kvällen, så inget kriterium väntas passeras de närmaste timmarna."
  }
 ]
