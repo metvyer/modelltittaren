@@ -219,10 +219,12 @@ function snRita() {
   for (let i = 0; i < P.length; i++) { const o = prof[i]; dT += "L" + X(P[i].km).toFixed(1) + " " + Y(o ? Math.min(zMax, o.zs) : 0).toFixed(1); }
   dT += "L" + X(kmMax) + " " + Y(0) + "Z"; svg.appendChild(el("path", { d: dT, fill: "#8b6b47", stroke: "#5b4630", "stroke-width": 1 }));
   // vindflaggor: var ~45:e px, på höjder var 500:e m (1000 m över 5 km)
-  if (typeof vindflagga === "function") { const gv = el("g", {}); svg.appendChild(gv); let senX = -1e9; const dz = zMax > 5000 ? 1000 : 500;
-    for (let i = 0; i < P.length; i++) { const o = prof[i], x = X(P[i].km); if (!o || x - senX < 46 || x > W - R - 8) continue; senX = x;
+  // 19/12 (Jakob): tätheten följer diagrammets skala - minst ~34 px mellan raderna och ~38 px mellan kolumnerna
+  if (typeof vindflagga === "function") { const gv = el("g", {}); svg.appendChild(gv); let senX = -1e9;
+    const pxM = (H - T - B) / zMax, dz = [100, 150, 200, 250, 300, 500, 1000, 2000].find(v => v * pxM >= 34) || 3000;
+    for (let i = 0; i < P.length; i++) { const o = prof[i], x = X(P[i].km); if (!o || x - senX < 38 || x > W - R - 8) continue; senX = x;
       const th = LCC.n * (P[i].lon - 15) * LCC.rad, cs = Math.cos(th), sn = Math.sin(th);
-      for (let z = dz; z < zMax; z += dz) { if (z < o.zs + 150) continue; let j = 0, bd = 1e9; for (let k = 0; k < o.z.length; k++) { const dd = Math.abs(o.z[k] - z); if (dd < bd) { bd = dd; j = k; } } if (bd > 250) continue;
+      for (let z = dz; z < zMax; z += dz) { if (z < o.zs + Math.max(40, dz / 3)) continue; let j = 0, bd = 1e9; for (let k = 0; k < o.z.length; k++) { const dd = Math.abs(o.z[k] - z); if (dd < bd) { bd = dd; j = k; } } if (bd > Math.max(60, dz / 2)) continue;
         const ue = o.u[j] * cs + o.v[j] * sn, ve = -o.u[j] * sn + o.v[j] * cs; vindflagga(gv, x, Y(z), (Math.atan2(-ue, -ve) * 180 / Math.PI + 360) % 360, Math.hypot(ue, ve) * KT, "#111827"); } } }
   // axlar
   const ax = el("g", { "font-size": 10.5, fill: c("--text") }); svg.appendChild(ax);
