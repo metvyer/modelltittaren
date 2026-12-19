@@ -228,7 +228,8 @@ function snRita() {
         const ue = o.u[j] * cs + o.v[j] * sn, ve = -o.u[j] * sn + o.v[j] * cs; vindflagga(gv, x, Y(z), (Math.atan2(-ue, -ve) * 180 / Math.PI + 360) % 360, Math.hypot(ue, ve) * KT, "#111827"); } } }
   // axlar
   const ax = el("g", { "font-size": 10.5, fill: c("--text") }); svg.appendChild(ax);
-  for (let z = 0; z <= zMax; z += zMax > 5000 ? 1000 : 500) { ax.appendChild(el("line", { x1: L - 4, x2: L, y1: Y(z), y2: Y(z), stroke: c("--dim") }));
+  const zSteg = zMax > 5000 ? 1000 : zMax > 2500 ? 500 : zMax > 1200 ? 250 : zMax > 600 ? 100 : 50;   // 19/12: 500 och 1000 m topp
+  for (let z = 0; z <= zMax; z += zSteg) { ax.appendChild(el("line", { x1: L - 4, x2: L, y1: Y(z), y2: Y(z), stroke: c("--dim") }));
     ax.appendChild(el("text", { x: L - 6, y: Y(z) + 3.5, "text-anchor": "end" }, z ? z + " m" : "0")); }
   ax.appendChild(el("text", { x: 4, y: 11, "font-size": 9.5, fill: c("--dim") }, "m ö.h."));
   const stegKm = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => (W - L - R) * s / kmMax > 55) || 1000;
@@ -372,7 +373,7 @@ function snittLage(nytt) {
 }
 (function snInit() {
   if (!$("vySnitt")) return;
-  const tp = $("snTopp"); for (const v of [2000, 3000, 4000, 6000, 9000, 12000]) tp.add(new Option("Topp " + v + " m", v)); tp.value = String(SN.topp); if (!tp.value) { tp.value = "4000"; SN.topp = 4000; }
+  const tp = $("snTopp"); for (const v of [500, 1000, 2000, 3000, 4000, 6000, 9000, 12000]) tp.add(new Option("Topp " + v + " m", v)); tp.value = String(SN.topp); if (!tp.value) { tp.value = "4000"; SN.topp = 4000; }
   tp.addEventListener("change", () => { SN.topp = +tp.value; lagra("mt:snTopp", tp.value); snSnart(); });
   const fs = $("snFalt"); for (const k in SN_FALT) fs.add(new Option(SN_FALT[k], k)); fs.value = SN.falt; if (!fs.value) fs.value = SN.falt = "moln";
   fs.addEventListener("change", () => { SN.falt = fs.value; lagra("mt:snFalt", fs.value); snRita(); });
