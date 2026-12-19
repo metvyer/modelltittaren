@@ -760,6 +760,7 @@ body.rosKarta #karta { cursor: crosshair; }
     <button class="sek liten" id="visaFlyg" aria-pressed="true" title="Visa eller dölj de små flygplatsprickarna">Flygplatser</button>
     <button class="sek liten" id="visaForh" aria-pressed="false" title="Visa alla platser med förhämtad tid-höjd (flygplatserna, gittret ca 650 punkter och punkter i mellanserverns cache) som gröna prickar">Förhämtat</button>
     <select id="gitterMaxVal" class="liten" title="Klick i tid-höjd flyttas till närmaste förhämtade punkt inom så här långt avstånd (då kommer datat direkt). Av = alltid exakt den plats du klickar på."><option value="8">Flytta klick: 20 km</option><option value="4">Flytta klick: 10 km</option><option value="0">Flytta klick: av</option></select>
+    <button class="sek liten" id="vcKnapp" aria-pressed="false" title="Linjerna där met.no sparar hela modellprofilen (vertikalsnitt). Klickar du inom 2,5 km från en linje hämtas Profil och Ledskikt på några sekunder.">⋯ vc-linjer</button>
     <button class="sek liten" id="visaVarn" aria-pressed="false" title="SMHI:s vädervarningar på kartan. Fylld yta = gäller vid kartans tid, streckad kant = börjar inom 48 h. Hovra över en yta eller tryck på symbolen för info – hela texten i listan under kartan. Hämtas via mellanservern, var 5:e minut.">⚠ Varningar</button>
     <span class="omrvalj"><button class="sek liten" id="visaOmr" aria-pressed="false" title="Visa gränser på kartan: militära övningsområden (TRA), R- och D-områden, CTR, TMA, ATZ (LFV) samt sjöväderområden och län (SMHI), sjöövnings-, lågflygnings- och MSA-områden m.m. (Försvarsmakten, öppna riksintressen). Gränser – inte aktivering. Inte för navigering.">Områden ▾</button>
       <div class="omrmeny" id="omrMeny" hidden></div></span>
@@ -4708,7 +4709,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="rymd.js?v=20261213-1800"></script>
 <script src="satrgb.js?v=20261217-1815"></script>
 <script src="hav.js?v=20261205-2310"></script>
-<script src="kartmeny.js?v=20261216-1505"></script>
+<script src="kartmeny.js?v=20261219-1530"></script>
 
 <script src="exp.js?v=20261213-1840"></script>
 <script src="lagvader.js?v=20261204-1905"></script>
@@ -4722,7 +4723,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
 <script src="konrad.js?v=20261124-2110"></script>
 <script src="blixt.js?v=20261213-1900"></script>
 
-<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-0945"></script><script src="tur.js?v=20261219-1015"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
+<script src="led.js?v=20261218-2320"></script><script src="vc.js?v=20261219-1530"></script><script src="tur.js?v=20261219-1015"></script><script src="stral.js?v=20261217-0930"></script><script src="dem.js?v=20261217-0930"></script><script src="lib/satellite.min.js"></script><script src="polar.js?v=20261201-1840"></script><script src="geo.js?v=20261216-1530"></script><script src="flyg.js?v=20261217-1745"></script><script src="nalar.js?v=20261217-1815"></script><script src="terrang.js?v=20261205-2310"></script><script src="topo.js?v=20261217-1315"></script><script src="obsv.js?v=20261217-1300"></script><script src="obslager.js?v=20261206-2300"></script>
 <script src="profilfalt.js?v=20261217-1300"></script>
 <script src="snabbtips.js?v=20261207-1540"></script><script src="kartstatus.js?v=20261214-1945"></script><script src="flikmeny.js?v=20261216-1500"></script><script src="tafforslag.js?v=20261214-2220"></script>
 <script src="fall.js?v=20261202-1200"></script>

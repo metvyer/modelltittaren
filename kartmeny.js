@@ -9,6 +9,7 @@
   const LAGER = [
     { k: "flyg", namn: "Flygplatser", el: ["visaFlyg"], knapp: "visaFlyg", standard: true },   // på från början - ingen etikett
     { k: "forh", namn: "Förhämtat", el: ["visaForh", "gitterMaxVal"], knapp: "visaForh" },   // 11/12: förhämtade platser (gittret) i tid-höjd
+    { k: "vc", namn: "⋯ vc-linjer", el: ["vcKnapp"], knapp: "vcKnapp" },   // 19/12 (vc.js): linjerna där profilen hämtas snabbt
     { k: "varn", namn: "⚠ Varningar", el: ["visaVarn"], knapp: "visaVarn" },
     { k: "omr", namn: "Områden", el: [omr("visaOmr")], knapp: "visaOmr" },
     { k: "geo", namn: "🗺 Geodata", el: [omr("geoKnapp")], knapp: "geoKnapp", av: () => typeof geoAllaAv === "function" && geoAllaAv() },   // 16/12: geoKnapp öppnar bara menyn - × släcker alla geodatalager

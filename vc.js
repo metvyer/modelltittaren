@@ -56,12 +56,9 @@ function vcHover(lat, lon) {
 }
 // 19/12 (Jakob "Kör 1"): egen knapp i Lager-listan direkt under Förhämtat (båda svarar på "var går det snabbt?")
 (function vcInit() {
-  const b = document.createElement("button"); b.id = "vcKnapp"; b.className = "sek liten"; b.textContent = "⋯ vc-linjer";
-  b.title = "Linjerna där met.no sparar hela modellprofilen (vertikalsnitt). Klickar du inom 2,5 km från en linje hämtas Profil och Ledskikt på några sekunder.";
+  const b = $("vcKnapp"); if (!b) return;   // knappen finns i index.html (Lager-listan, egen rad och etikett med × via kartmeny.js)
   b.setAttribute("aria-pressed", String(VC.pa));
   b.addEventListener("click", () => { VC.pa = !VC.pa; lagra("mt:vcLinjer", VC.pa ? "ja" : "nej"); b.setAttribute("aria-pressed", String(VC.pa)); vcRita(); });
-  const forh = $("visaForh"), rad = forh && forh.closest(".kmrad");
-  if (rad) { const r = document.createElement("div"); r.className = "kmrad"; const inne = document.createElement("span"); inne.className = "kminne"; inne.append(b); r.append(inne); rad.after(r); }
-  else if (forh) forh.after(b);
+  // etikettens × i kartmenyn klickar på knappen - samma väg
   if (VC.pa) vcRita();
 })();
