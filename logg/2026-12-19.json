@@ -7,7 +7,51 @@
   "taf": "TAF ESDF 190903Z 1909/1918 11006KT 5000 BR OVC003 TEMPO 1909/1918 1500 BR OVC002 TEMPO 1911/1916 BKN005 PROB30 TEMPO 1915/1918 0700 FG VV001",
   "period": "1909/1918",
   "utfardad": "190903Z",
-  "korning": "20261219T06Z"
+  "korning": "20261219T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 190920Z 13008KT 6000 OVC004 04/04 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 190920Z 13008KT 6000 OVC004 04/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "190905Z–190935Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -17,7 +61,51 @@
   "taf": "TAF AMD ESDF 190933Z 1909/1918 13007KT 5000 BR OVC004 TEMPO 1909/1915 BKN005 BECMG 1915/1918 3000 BR OVC003 TEMPO 1915/1918 1500 BR OVC002",
   "period": "1909/1918",
   "utfardad": "190933Z",
-  "korning": "20261219T06Z"
+  "korning": "20261219T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 190950Z 13007KT 5000 OVC003 04/04 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 190950Z 13007KT 5000 OVC003 04/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "190935Z–191004Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -27,7 +115,51 @@
   "taf": "TAF AMD ESDF 191003Z 1910/1918 13007KT 5000 BR OVC003 TEMPO 1910/1915 BKN005 BECMG 1915/1918 3000 BR TEMPO 1915/1918 1500 BR OVC002",
   "period": "1910/1918",
   "utfardad": "191003Z",
-  "korning": "20261219T06Z"
+  "korning": "20261219T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 191020Z 13005KT 4000 BR OVC003 04/04 Q0999",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 191020Z 13005KT 4000 BR OVC003 04/04 Q0999",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 50,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 88,
+    "gallde": "191004Z–191034Z"
+   }
+  }
  },
  {
   "typ": "AMD",
