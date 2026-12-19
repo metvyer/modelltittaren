@@ -542,5 +542,11 @@
   "t": "2026-12-19T21:34:27+00:00",
   "tid": "192134Z",
   "motivering": "Senaste METAR 2120Z ger 13007KT, 3400 m i dis och OVC003, alltså precis grundläget i förslaget, och stationerna runt fältet ligger kvar på 2800–3900 m med bas 400–500 ft medan den sämre sikten (Bokön 460 m, Eringsboda och Rödeby 1500–1800 m) håller sig i inlandet och redan täcks av TEMPO- och PROB30-grupperna. Radarn är fortsatt tom över Blekinge och regnet över Bornholm och Skåne når inte hit, så inget ändringskriterium är passerat eller nära."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T22:04:50+00:00",
+  "tid": "192204Z",
+  "motivering": "Senaste METAR 2150Z: 11005KT 2500 BR OVC003, sikten har sjunkit från 3400–4100 m till 2500 m men ligger inom TEMPO 1500 BR OVC002, och basen står kvar på 300 ft. Vägstationerna närmast fältet har 2400–3100 m medan dimman (Bokön 340 m, Eringsboda 1000 m) ligger kvar i inlandet, vilket PROB30 0700 FG VV001 från 22Z redan täcker; radarn är tom över Blekinge och vinden svag, så förslaget står sig."
  }
 ]
