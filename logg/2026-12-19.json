@@ -329,5 +329,11 @@
   "t": "2026-12-19T15:04:35+00:00",
   "tid": "191504Z",
   "motivering": "METAR 1450Z: 10006KT 9999 OVC005 04/03, oförändrat mot 1420Z och inom förslagets grundläge (OVC005, ingen sikt- eller molnbasgräns passerad). Stationerna runt fältet har fortsatt bas 600–700 ft och sikt över 10 km, radarn visar bara svaga ekon ute över Hanöbukten, och den väntade sänkningen till 4000 m och OVC003 täcks av pågående BECMG 1915/1917."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T15:34:30+00:00",
+  "tid": "191534Z",
+  "motivering": "METAR 1520Z: 12005KT 9999 OVC005, 04/03 – inom det förslaget anger (OVC005, sikt över 5000 m) och den pågående sänkningen mot 4000 m och OVC003 till 17Z täcker utvecklingen. Stationerna runt fältet har fortsatt sikt över 8 km och bas 500–700 ft, och radarn visar bara svaga ekon ute till havs, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
  }
 ]
