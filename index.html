@@ -2166,6 +2166,13 @@ function laggIn(txt, a, b, etikett) {
         M.ci[x] = vi[j]; M.ra[x] = vr[j]; M.sn[x] = vs[j]; M.pHar[x] = 1; }
       continue;
     }
+    if (typ === "I" || typ === "N" || typ === "S") {   // 19/12: molnis / regn / snö var för sig (parallella frågor)
+      const v = d[typ === "I" ? "mass_fraction_of_cloud_ice_in_air_ml" : typ === "N" ? "mass_fraction_of_rain_in_air_ml" : "mass_fraction_of_snow_in_air_ml"], arr = typ === "I" ? M.ci : typ === "N" ? M.ra : M.sn;
+      if (!v || !M.pHar) continue;
+      for (let t = 0; t < n && a + t < M.nt; t++) for (let k = 0; k < nr; k++) { const j = t * nr + k, x = (a + t) * NIV + r1 + k; if (!isFinite(v[j])) continue;
+        arr[x] = v[j]; if (isFinite(M.ci[x]) && isFinite(M.ra[x]) && isFinite(M.sn[x])) M.pHar[x] = 1; }
+      continue;
+    }
     if (typ === "W" || typ === "R") {   // NYTT 20/11: molnvatten (W) / graupel (R), varje timme, nivaer r1..r2
       const v = d[typ === "W" ? "mass_fraction_of_cloud_condensed_water_in_air_ml" : "mass_fraction_of_graupel_in_air_ml"]; if (!v) continue;
       const [arr, har] = typ === "W" ? [M.lw, M.lwHar] : [M.gr, M.grHar];
@@ -3177,6 +3184,7 @@ const lwBehov = () => visaVatten || visaIs || visaLyft || visaPart !== "av";
 function skewDelar(a, b, medLw) {
   let k1 = NIV - 1, kw = NIV - 1, s = false, tq = false, w = false, lw = false, gr = false, pp = false;
   for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; pp = pp || q.pp; }
+  if (SKEW_UTAN_PART) { lw = gr = pp = false; }   // 19/12: hämtas som egna, parallella frågor (partBitar)
   if (M.vc && medLw && !lw) for (let t = a; t <= b && !lw; t++) for (let k = Math.min(k1, kw); k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; kw = Math.min(k1, kw); break; }
   const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [], vV = [], eV = [];
   // 19/12 (Jakob "Kör"): vc-punkt -> temperatur, fukt och vind på nivåerna ur vertikalsnitt-filen (vc.js); molnvattnet då bara när det behövs
@@ -3192,12 +3200,31 @@ function skewDelar(a, b, medLw) {
   return buIhop(v, e, vV, eV);
 }
 const skewBitUrl = skewDelar;
+// 19/12 (Jakob: "tar lång tid"): met.no packar upp varje fält för sig - fyra fält i EN fråga tog 2-2,5 s, fyra frågor PARALLELLT ca 1-1,5 s.
+// Med Partiklar på hämtas därför molnvatten, graupel, molnis, regn och snö som egna frågor samtidigt, och timmarna före/efter förhämtas tyst.
+let SKEW_UTAN_PART = false;
+const skewDelarUtanPart = (a, b) => { SKEW_UTAN_PART = visaPart !== "av"; try { return skewDelar(a, b); } finally { SKEW_UTAN_PART = false; } };
+function partBitar(t) {
+  if (visaPart === "av" || !M || M.dtg === undefined) return [];
+  const q = skewBehov(t), yx = "[" + M.iy + "][" + M.ix + "]", r = "[" + t + ":" + t + "][" + q.kw + ":" + (NIV - 1) + "]" + yx, L = [];
+  if (q.lw) L.push(["mass_fraction_of_cloud_condensed_water_in_air_ml", "W"]);
+  if (q.gr) L.push(["mass_fraction_of_graupel_in_air_ml", "R"]);
+  if (q.pp) { L.push(["mass_fraction_of_cloud_ice_in_air_ml", "I"]); L.push(["mass_fraction_of_rain_in_air_ml", "N"]); L.push(["mass_fraction_of_snow_in_air_ml", "S"]); }
+  return L.map(([n, b]) => ({ url: BAS + FIL(M.dtg) + ".ascii?" + enc(n + r), etikett: b + q.kw + "-" + (NIV - 1), vcUrl: null }));
+}
+const PART_PAGAR = new Set();
+function partForhamta(t) {   // tyst, för att stega ◀ ▶ ska gå direkt
+  if (visaPart === "av" || !M || t < 0 || t >= M.nt) return; const m = M, k = m.dtg + ":" + m.iy + ":" + m.ix + ":" + t; if (PART_PAGAR.has(k)) return;
+  const bit = partBitar(t); if (!bit.length) return; PART_PAGAR.add(k);
+  Promise.all(bit.map(x => hamtaBu(x, t, t, false, null).catch(() => null))).finally(() => { PART_PAGAR.delete(k); if (M === m && skewT === t && !$("skewRuta").hidden) ritaSkewT(); });
+}
 async function hamtaSkewTimme(t) {
-  const bu = skewDelar(t, t); if (!bu) return true;
+  const bu = skewDelarUtanPart(t, t), bit = partBitar(t); if (!bu && !bit.length) return true;
   $("skewInfo").textContent = "Hämtar timmen …";
-  const res = await hamtaBu(bu, t, t, false, () => skewDelar(t, t));
-  if (res.st !== 200) { $("skewInfo").textContent = "Kunde inte hämta (svar " + res.st + ")."; return false; }
-  $("skewInfo").textContent = ""; return true;
+  const res = await Promise.all([bu ? hamtaBu(bu, t, t, false, () => skewDelarUtanPart(t, t)) : { st: 200 }, ...bit.map(x => hamtaBu(x, t, t, false, null))]);
+  const fel = res.find(r => r.st !== 200);
+  if (fel) { $("skewInfo").textContent = "Kunde inte hämta (svar " + fel.st + ")."; if (bit.length) throw new Error("svar " + fel.st); return false; }
+  $("skewInfo").textContent = ""; partForhamta(t + 1); partForhamta(t - 1); return true;
 }
 async function oppnaSkewT(t, rullaTill) {
   if (!M || !M.stat) return;
@@ -3214,6 +3241,7 @@ async function oppnaSkewT(t, rullaTill) {
   if (pb_.nagot) { try { await hamtaSkewTimme(tt); } catch (e) { $("skewInfo").textContent = "Kunde inte hämta timmen."; if (typeof PARTH !== "undefined" && PARTH.t === tt) PARTH.fel = String(e && e.message || e); }
     if (typeof PARTH !== "undefined" && PARTH.t === tt && !PARTH.fel) PARTH.t = null;
     if (M === m && skewT === tt) { ritaSkewT(); rita(); } }
+  else { partForhamta(tt + 1); partForhamta(tt - 1); }   // 19/12: timmen fanns redan - förhämta grannarna
 }
 let skewBredd = SK.B;   // viewBox-bredd: SK.B + SKEW_KB per stapelkolumn (molnvatten, graupel)
 const SKEW_KB = 46;     // 5/12: bredare kolumner så att värdena får enhet (g/kg, g/m²)
