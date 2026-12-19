@@ -214,5 +214,11 @@
   "t": "2026-12-19T13:34:34+00:00",
   "tid": "191334Z",
   "motivering": "METAR 1320Z: 12006KT 9999 OVC006 04/03 – inom förslagets BKN007 med TEMPO BKN006 och sikt över 5 km, och grannstationerna ligger kvar på 600–900 ft utan nederbörd på radar. Sänkningen mot OVC003 och 3000 m finns redan med som BECMG från 15Z, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T14:04:35+00:00",
+  "tid": "191404Z",
+  "motivering": "METAR 1350Z: 11005KT 9999 OVC006 04/03, alltså inom förslagets BKN007 med TEMPO BKN006 fram till 15Z, och stationerna runt om (Bredåkra ca 600 ft, Hanö 600 ft, Karlskrona 900 ft, sikt över 10 km på vägstationerna) visar ingen snabb försämring. Den långsamma sänkningen från 700 till 600 ft stämmer med den väntade kvällsnedgången som BECMG 1915/1917 till 3000 BR OVC003 redan tar hand om, och inget nederbördsområde är på väg in."
  }
 ]
