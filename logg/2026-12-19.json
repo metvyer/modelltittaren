@@ -202,5 +202,11 @@
   "period": "1912/1921",
   "utfardad": "191233Z",
   "korning": "20261219T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T13:04:31+00:00",
+  "tid": "191304Z",
+  "motivering": "METAR 1250Z: 14007KT 9999 BKN007 04/03, alltså precis förslagets grundläge (8000 BKN007) och inget mekaniskt AMD-kriterium passerat. Bredåkra, Karlskrona och Utklippan ligger på 700–900 ft med god sikt, radarn visar bara enstaka svaga ekon vid Bornholm och kvällens sänkning finns redan med från 15Z, så förslaget står sig."
  }
 ]
