@@ -4,7 +4,7 @@
 // i stället för en halv minut eller mer ur hela modellytan. Molnvatten, graupel, tryckytor och ytfält finns inte i vc -
 // de hämtas som förut ur klickad ruta (molnvattnet bara när Isbildning, Molnvatten eller Lyftkurva är tänd).
 // Punktlistan (vc_punkter.bin), VC_FIL, VC_MAX_KM och vcNarmast finns i led.js.
-const VC = { pa: lasa("mt:vcLinjer") === "ja", linjer: null, koll: new Map() };
+const VC = { pa: lasa("mt:vcLinjer") === "ja", linjer: null, punkter: "", enstaka: [], koll: new Map() };
 
 // Rätt vc-punkt för Profil: närmaste inom VC_MAX_KM från rutans mittpunkt, kontrollerad mot körningens vc-fil
 // (filens lat/lon för punkten) - en gång per körning och punkt. null = hämta som förut.
@@ -31,8 +31,9 @@ async function vcLinjer() {
   for (let i = 0; i < n; i++) {
     const bryt = i === n - 1 || km(i, i + 1) > 4;
     if (!lin.length || bryt || i % 3 === 0) { const k = tillKarta(P[2 * i], P[2 * i + 1]); lin.push([k.x, k.y]); }
-    if (bryt) { if (lin.length > 1) ut.push(lin); lin = []; }
+    if (bryt) { if (lin.length > 1) ut.push(lin); else if (lin.length === 1) VC.enstaka.push(lin[0]); lin = []; }   // 19/12: enstaka punkter (flygplatser, orter som RIGA, VISBY)
   }
+  VC.punkter = VC.enstaka.map(p => "M" + p[0].toFixed(1) + "," + p[1].toFixed(1) + "l0.01,0").join("");
   VC.linjer = ut.map(l => "M" + l.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L")).join("");
   return VC.linjer;
 }
@@ -42,6 +43,8 @@ async function vcRita() {
   let d; try { d = await vcLinjer(); } catch (e) { $("kartPos").textContent = "Kunde inte läsa vc-punkterna."; return; }
   if (!VC.pa) return;
   g.textContent = ""; g.appendChild(el("path", { d, fill: "none", stroke: "#7c3aed", "stroke-opacity": 0.45, "stroke-width": 1.2, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
+  // 19/12 (Jakob, Riga): met.no:s vc-"snitt" som bara är EN punkt (ca 580: flygplatser och orter) - lila prickar
+  if (VC.punkter) g.appendChild(el("path", { d: VC.punkter, fill: "none", stroke: "#7c3aed", "stroke-opacity": 0.75, "stroke-width": 5, "vector-effect": "non-scaling-stroke", "stroke-linecap": "round" }));
 }
 // Utan väntan (hovring): närmaste vc-punkt, eller null om punktlistan inte är laddad än (den laddas då i bakgrunden)
 let vcLaddas = false;
