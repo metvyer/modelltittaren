@@ -38,5 +38,11 @@
   "period": "1910/1918",
   "utfardad": "191033Z",
   "korning": "20261219T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T11:04:27+00:00",
+  "tid": "191104Z",
+  "motivering": "METAR 1050Z: 12005KT 6000 BKN004 05/04 – sikten ryms i TEMPO 5000 och molnbasen 400 ft ligger i spannet mellan grundlägets OVC003 och TEMPO BKN005 fram till 15Z, så pendlingen 300–400 ft de senaste timmarna är täckt även om den mekaniska kontrollen flaggar taket. Vägstationerna runt fältet ger 5800–8400 m, ingen nederbörd närmare än Öland och ensemblen (06Z) håller basen kring 300–550 ft under eftermiddagen, så inget nytt kriterium väntas passeras de närmaste timmarna."
  }
 ]
