@@ -87,7 +87,11 @@ function skfKarta() {
 // ingen snabb punkt under pekaren: skew-T gråas ut med en tydlig rad - man ska inte tro att datat är därifrån
 function skfGra(ja) {
   const ram = $("skewSvg"); if (!ram) return; ram.style.opacity = ja ? "0.25" : ""; ram.style.filter = ja ? "grayscale(1)" : "";
-  let r = $("skfIngen"); if (!r) { r = document.createElement("div"); r.id = "skfIngen"; r.className = "skfrad"; r.style.borderColor = "var(--red)"; r.style.background = "rgba(220,38,38,.06)"; ram.before(r); }
+  let r = $("skfIngen"); if (!r) { r = document.createElement("div"); r.id = "skfIngen"; r.className = "skfrad"; r.style.borderColor = "var(--red)"; r.style.background = "rgba(255,255,255,.95)";
+    // 19/12 (Jakob): raden ligger OVANPÅ diagrammet (absolut) - när den kom och gick knuffade den sidan så kartan hoppade
+    const fo = ram.parentElement; if (getComputedStyle(fo).position === "static") fo.style.position = "relative";
+    Object.assign(r.style, { position: "absolute", left: "8%", right: "8%", zIndex: 5, margin: 0, pointerEvents: "none", boxShadow: "0 2px 8px rgba(0,0,0,.15)" }); fo.appendChild(r); }
+  { const fo = r.parentElement; r.style.top = Math.round(ram.getBoundingClientRect().top - fo.getBoundingClientRect().top + 40) + "px"; }
   r.hidden = !ja; if (ja) r.textContent = "Ingen förhämtad punkt eller vc-punkt här – inget hämtas. " + (SKF.M ? "Diagrammet (gråat) gäller fortfarande " + platsNamn(SKF.M.lat, SKF.M.lon) + " – se röda siktet på kartan." : "Peka nära en grön prick (förhämtat) eller lila linje/prick (vc).");
 }
 function skfTidHar() { const b = $("skfTH"); if (b && SKF.M) b.textContent = "📈 Tid-höjd här (" + platsNamn(SKF.M.lat, SKF.M.lon) + ")"; }
