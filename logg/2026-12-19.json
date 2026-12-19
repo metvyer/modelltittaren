@@ -192,5 +192,15 @@
   "t": "2026-12-19T12:04:38+00:00",
   "tid": "191204Z",
   "motivering": "METAR 1150Z ger 13007KT 8000 BKN006, vilket ligger inom förslagets grundläge 5000 BKN005 (sikt över 5000 m, tak mellan 500 och 1000 ft). Stationerna runt fältet har 10–20 km sikt och molnbas 500–1000 ft, ingen nederbörd på radarn i närheten och ensemblen håller taket under 1000 ft med sänkning först mot kvällen, så inget kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-19T12:35:07+00:00",
+  "tid": "191235Z",
+  "motivering": "Molnbasen har lyft stegvis under förmiddagen och ligger sedan 1120Z på 600–700 ft med sikt över 8 km (METAR 1220Z: 9999 BKN007), alltså över förslagets BKN005 och utan stöd i någon grupp. Stationerna runt om ger samma bild (Kalmar och Bornholm 900 ft, Kristianstad 800 ft, Bredåkra ca 700 ft) och daggpunktsdifferensen har ökat till 2 grader, medan ensemblen fortsatt är för pessimistisk med en median kring 450 ft. Grundläget höjs därför till 8000 m och BKN007 med TEMPO BKN006 fram till 15Z; återfallet till 3000 m och BKN003 som TEMPO före 15Z stryks. Kvällens sänkning efter solnedgången till OVC003, tidvis 1500 m och OVC002 samt risken för dimma från 19Z står kvar oförändrade.",
+  "taf": "TAF AMD ESDF 191233Z 1912/1921 13007KT 8000 BKN007 TEMPO 1912/1915 BKN006 BECMG 1915/1917 3000 BR OVC003 TEMPO 1917/1921 1500 BR OVC002 PROB30 1919/1921 0700 FG VV001",
+  "period": "1912/1921",
+  "utfardad": "191233Z",
+  "korning": "20261219T09Z"
  }
 ]
