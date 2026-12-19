@@ -564,5 +564,15 @@
   "t": "2026-12-19T23:04:46+00:00",
   "tid": "192304Z",
   "motivering": "Senaste METAR 2250Z: 11005KT, 1600 m i fuktdis och OVC002 – inom grundläget 1500 BR OVC002, och den fortsatta försämringen mot dimma täcks redan av TEMPO 0800 FG OVC001 och PROB30 0400 FG VV001. Regnstråket över Skåne ligger kvar väster om Blekinge och ensemblen ger ingen nederbörd av betydelse över fältet, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-19T23:34:50+00:00",
+  "tid": "192334Z",
+  "motivering": "Ensemblen (MEPS 21Z) har stratus under 500 ft i 80–95 % av medlemmarna hela perioden och sikt under 1500 m i 45 % kring midnatt, avtagande till 20–30 % efter 02Z då ostvinden ökar någon knop och mediansikten stiger mot 1500–2000 m. Just nu ligger Kallinge på 1300 m och OVC002 efter ett stadigt fall från 4100 m på två och en halv timme, så modellen, som tidigare i kväll var för pessimistisk, stämmer nu ganska väl. Inlandet två mil norrut har tät dimma (Bokön, Rödeby och Eringsboda kring 300 m) och Backaryd åtta km bort är nere på 770 m, medan kusten håller 3000–4000 m. Grundläget sätts därför till 1000 m och OVC002 med tidvis dimma 500 m och OVC001 hela perioden, och 30 % risk för 300 m med vertikalsikt under natten när inlandsdimman kan nå fältet. Från 03Z tas tidvis 2000 m med eftersom ensemblen ger en viss förbättring i den något friskare ostvinden. Regnbandet över Skåne och Bornholm ligger kvar sydväst om Blekinge och väntas inte nå fältet. Största osäkerheten är om inlandsdimman når ner till fältet eller om sikten stannar kring 1000–1500 m i stratusen.",
+  "taf": "TAF ESDF 192330Z 2000/2009 10005KT 1000 BR OVC002 TEMPO 2000/2009 0500 FG OVC001 PROB30 2000/2006 0300 FG VV001 TEMPO 2003/2009 2000 BR OVC002",
+  "period": "2000/2009",
+  "utfardad": "192330Z",
+  "korning": "20261219T21Z"
  }
 ]
