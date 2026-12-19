@@ -1,4 +1,4 @@
-// skewpart.js - 19/12 (Jakob "kör"): PARTIKLAR i skew-T (väljaren "Partiklar" i skew-T-rutan).
+// skewpart.js - 19/12 (Jakob "kör"): HYDROMETEORER i skew-T (väljaren "Hydrometeorer" i skew-T-rutan; hette först "Partiklar").
 // Molnvatten, molnis, snö, graupel och regn (g/kg) per modellnivå ur MEPS medlem 0, för timmen man tittar på.
 //  • Staplar: en samlad kolumn till höger, staplade i ordningen molnvatten · molnis · snö · graupel · regn
 //    (ersätter kolumnerna Molnvatten/Graupel medan den är på).
@@ -20,15 +20,15 @@ function partStatus(g, x, y, mitt) {   // snurra + rader; sekunderna räknas upp
     const bg = el("path", { d: "M0,-8A8,8 0 0 1 8,0", fill: "none", stroke: "#0f766e", "stroke-width": 3, "stroke-linecap": "round" });
     bg.appendChild(el("animateTransform", { attributeName: "transform", type: "rotate", from: "0", to: "360", dur: "0.9s", repeatCount: "indefinite" })); sn.appendChild(bg);
     const x2 = mitt ? x : x + 24, y2 = mitt ? y + 22 : y + 4;
-    g("text", { x: x2, y: y2, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#0f766e" }, "hämtar partiklar");
+    g("text", { x: x2, y: y2, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#0f766e" }, "hämtar");
     g("text", { id: "partSek", x: x2, y: y2 + 11, "font-size": 8.5, "text-anchor": a, fill: "var(--dim, #64748b)" }, "met.no · " + partSek() + " s");
     g("text", { x: x2, y: y2 + 22, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "molnis·regn·snö");
     g("text", { x: x2, y: y2 + 32, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "graupel · moln");
     clearInterval(PARTH.ur); PARTH.ur = setInterval(() => { const e = document.getElementById("partSek"); if (!e || PARTH.t !== skewT || PARTH.fel) { clearInterval(PARTH.ur); return; }
       e.textContent = "met.no · " + partSek() + " s" + (partSek() > 20 ? " – segt" : ""); }, 1000);
   } else {
-    g("text", { x, y, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "partiklar kunde");
-    g("text", { x, y: y + 11, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "inte hämtas");
+    g("text", { x, y, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "hydrometeorer");
+    g("text", { x, y: y + 11, "font-size": 9, "font-weight": 700, "text-anchor": a, fill: "#dc2626" }, "kunde inte hämtas");
     g("text", { x, y: y + 22, "font-size": 8, "text-anchor": a, fill: "var(--dim, #64748b)" }, "stega ◀ ▶ = nytt försök");
   }
   return true;
@@ -92,7 +92,7 @@ function partRita(o) {
     const steg = logg ? [vmin * 10, vmin * 100, sk] : [sk / 4, sk / 2, sk * 3 / 4, sk];
     ad("line", { x1: X0, x2: X0 + B, y1: Y0 + 1, y2: Y0 + 1, stroke: "#0f766e", "stroke-width": 1.2 });
     for (const v of steg) { const x = xv(v); ad("line", { x1: x, x2: x, y1: Y0 + 1, y2: Y0 + 6, stroke: "#0f766e" }); ad("text", { x, y: Y0 + 15, "font-size": 9, "text-anchor": "middle", fill: "#0f766e", "font-weight": 600 }, partKom(v, v < 0.01 ? 3 : v < 0.1 ? 2 : v < 1 ? 1 : 0)); }
-    ad("text", { x: X0 + 4, y: Y0 + 15, "font-size": 9, fill: "#0f766e", "font-weight": 700 }, "g/kg" + (logg ? " (log)" : "") + " – partiklar");
+    ad("text", { x: X0 + 4, y: Y0 + 15, "font-size": 9, fill: "#0f766e", "font-weight": 700 }, "g/kg" + (logg ? " (log)" : "") + " – hydrometeorer");
   }
   // teckenförklaring uppe till vänster i diagrammet (där luften oftast är kall och torr och T-kurvan sällan går) - båda lägena
   // 19/12 kväll (Jakob): flyttad från botten, där markens grå skuggning gjorde färgerna svåra att skilja; full färg
@@ -127,6 +127,6 @@ function partRita(o) {
   if (txt) g("text", { x: X0 + 4, y: Y1 - 8, "font-size": 9.5, "font-weight": 600, fill: c("--fg"), stroke: "#fff", "stroke-width": 2.5, "paint-order": "stroke" }, "Vid marken (lägsta nivån): " + txt + " g/kg");
 }
 function partHover(t, k) {
-  const v = partVal(t, k); if (!v) return " · partiklar hämtas …";
-  const d = PART_ORD.filter(s => v[s] >= 0.001).map(s => PART_N[s] + " " + partKom(v[s])); return d.length ? " · " + d.join(" · ") + " g/kg" : " · inga partiklar";
+  const v = partVal(t, k); if (!v) return " · hydrometeorer hämtas …";
+  const d = PART_ORD.filter(s => v[s] >= 0.001).map(s => PART_N[s] + " " + partKom(v[s])); return d.length ? " · " + d.join(" · ") + " g/kg" : " · inga hydrometeorer";
 }
