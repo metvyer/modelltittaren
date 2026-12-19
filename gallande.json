@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-18T09:04:41+00:00",
- "tid": "180904Z",
- "motivering": "Sikten i Kallinge har fallit stadigt under den senaste timmen, från 3500 m 0750Z till 1500 m 0820Z och 1000 m 0850Z med bankarna nere på RVR 1900 m, vilket ligger under 1500-metersgränsen och inte täcks av förslagets TEMPO 1500. Det är ingen enstaka dipp: Kristianstad gick ner i dimma med 350 m redan 0820Z, Hanö har ca 400 m och vägstationen Galtsjön 6 km från fältet visar knappt 800 m, medan det österut mot Karlskrona och Utklippan fortfarande är dis kring 2800 m. Grundläget sänks därför till 1200 m i dis med taket kvar på 200 ft, lättnaden till omkring 3000 m blir tillfällig och begränsas till mitt på dagen då ensemblen (06Z) ger störst chans till bättre sikt, och dimrisken med sikt kring 500 m och vertikalsikt 100 ft gäller nu hela perioden i stället för först från 14Z. Största osäkerheten är om dimman från väster och kusten når fältet redan under förmiddagen.",
- "taf": "TAF AMD ESDF 180903Z 1809/1818 11006KT 1200 BR OVC002 TEMPO 1809/1814 3000 -DZ BR PROB40 TEMPO 1809/1818 0500 FG VV001",
- "period": "1809/1818",
- "utfardad": "180903Z",
- "korning": "20261218T06Z"
+ "typ": "TAF",
+ "t": "2026-12-19T09:05:19+00:00",
+ "tid": "190905Z",
+ "motivering": "Ensemblen (06Z) håller Kallinge kvar i fuktig, svag sydostvind hela perioden med helmulet lågt och median för molnbasen kring 300–450 ft; sannolikheten för bas under 200 ft sjunker från ca 50 % nu till 10 % mitt på dagen och stiger åter mot 20–25 % till kvällen, medan ungefär hälften av medlemmarna lyfter basen till 500 ft eller strax över under eftermiddagen. Sikten har median 3–5 km mitt på dagen och sjunker mot 2–3 km efter mörkrets inbrott. Mot observationerna ligger modellen just nu något för lågt: efter dimma med 700 m och VV001 0750Z har fältet snabbt förbättrats till 5000 m och OVC004 0850Z, och vägstationerna runt omkring visar 6–10 km, så grundläget sätts till 5000 m i dis och OVC003. Eftersom sikten pendlat kraftigt under morgonen och luften är mättad (4/4) ligger en TEMPO med 1500 m och 200 ft över hela perioden, och en TEMPO med BKN005 mitt på dagen täcker ett lyft över 500-fotsgränsen. Nederbörden kring lågtrycket ligger över Öland och Kalmarsund och väntas inte nå fältet. Dimma med sikt kring 700 m och vertikalsikt 100 ft tas med som PROB30 först från 15Z när utstrålning saknas men avkylningen i mörkret åter kan sänka stratusen, i linje med grannrutornas högre sannolikheter. Största osäkerheten är om dimman återkommer redan under förmiddagen och hur tidigt sikten går ner i kväll.",
+ "taf": "TAF ESDF 190903Z 1909/1918 11006KT 5000 BR OVC003 TEMPO 1909/1918 1500 BR OVC002 TEMPO 1911/1916 BKN005 PROB30 TEMPO 1915/1918 0700 FG VV001",
+ "period": "1909/1918",
+ "utfardad": "190903Z",
+ "korning": "20261219T06Z"
 }

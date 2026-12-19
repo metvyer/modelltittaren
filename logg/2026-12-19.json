@@ -1,0 +1,12 @@
+[
+ {
+  "typ": "TAF",
+  "t": "2026-12-19T09:05:19+00:00",
+  "tid": "190905Z",
+  "motivering": "Ensemblen (06Z) håller Kallinge kvar i fuktig, svag sydostvind hela perioden med helmulet lågt och median för molnbasen kring 300–450 ft; sannolikheten för bas under 200 ft sjunker från ca 50 % nu till 10 % mitt på dagen och stiger åter mot 20–25 % till kvällen, medan ungefär hälften av medlemmarna lyfter basen till 500 ft eller strax över under eftermiddagen. Sikten har median 3–5 km mitt på dagen och sjunker mot 2–3 km efter mörkrets inbrott. Mot observationerna ligger modellen just nu något för lågt: efter dimma med 700 m och VV001 0750Z har fältet snabbt förbättrats till 5000 m och OVC004 0850Z, och vägstationerna runt omkring visar 6–10 km, så grundläget sätts till 5000 m i dis och OVC003. Eftersom sikten pendlat kraftigt under morgonen och luften är mättad (4/4) ligger en TEMPO med 1500 m och 200 ft över hela perioden, och en TEMPO med BKN005 mitt på dagen täcker ett lyft över 500-fotsgränsen. Nederbörden kring lågtrycket ligger över Öland och Kalmarsund och väntas inte nå fältet. Dimma med sikt kring 700 m och vertikalsikt 100 ft tas med som PROB30 först från 15Z när utstrålning saknas men avkylningen i mörkret åter kan sänka stratusen, i linje med grannrutornas högre sannolikheter. Största osäkerheten är om dimman återkommer redan under förmiddagen och hur tidigt sikten går ner i kväll.",
+  "taf": "TAF ESDF 190903Z 1909/1918 11006KT 5000 BR OVC003 TEMPO 1909/1918 1500 BR OVC002 TEMPO 1911/1916 BKN005 PROB30 TEMPO 1915/1918 0700 FG VV001",
+  "period": "1909/1918",
+  "utfardad": "190903Z",
+  "korning": "20261219T06Z"
+ }
+]
