@@ -50,6 +50,8 @@ let ensFormat = "bin";                               // binart (.dods) forst, te
 const PPARAM = {
   // Lagring: heltal (kod) * steg i visningsenheten. 8 bitar for byvind (1 kt, 0-254), annars 16 bitar.
   by:   { namn: "Byvind", var: "wind_speed_of_gust", enhet: "kt", konv: v => v * KT, villkor: "≥", agg: "max", std: 32, snabb: [25, 27, 32, 35, 45, 50], bitar: 8, steg: 1 },
+  // 19/12 kväll (Jakob "Kör vind 10 m"): medelvind 10 m per medlem = hypot(x_wind_10m, y_wind_10m) - ensemblefilen har ingen färdig vindstyrka
+  vind10: { namn: "Medelvind 10 m", var: "x_wind_10m", vind: ["x_wind_10m", "y_wind_10m"], enhet: "kt", konv: v => v * KT, villkor: "≥", agg: "max", std: 20, snabb: [10, 15, 20, 25, 30, 35], bitar: 8, steg: 1 },
   nb:   { namn: "Nederbörd, summa i perioden", var: "precipitation_amount_acc", enhet: "mm", konv: v => v, villkor: "≥", agg: "summa", std: 5, snabb: [1, 5, 10, 20, 40], bitar: 16, steg: 0.01 },
   sikt: { namn: "Sikt", var: "visibility_in_air", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 1500, snabb: [10000, 5000, 3000, 2000, 1500, 1000, 800, 500, 300, 100], bitar: 8,
           tabell: trappSkala([[0, 200, 10], [225, 500, 25], [550, 1000, 50], [1100, 5000, 100], [5200, 10000, 200], [11000, 75000, 1000]]) },
@@ -110,6 +112,8 @@ const PPARAM = {
   // sol- och långvågsinstrålning bara för medlem 0, 1, 9, 15, 16, 24; CAPE saknas för medlem 0. Resten alla 30.
   cape:  { grupp: "Konvektion och gränsskikt", namn: "CAPE", m0Det: true, var: "specific_convective_available_potential_energy", enhet: "J/kg", konv: v => Math.max(0, v), villkor: "≥", agg: "max", std: 500, snabb: [100, 300, 500, 1000, 2000], bitar: 16, steg: 1 },
   cin:   { grupp: "Konvektion och gränsskikt", namn: "CIN (konvektiv hämning) – bara medlem 0", baraM0: true, var: "atmosphere_convective_inhibition", enhet: "J/kg", konv: v => v, villkor: "≥", agg: "max", std: 50, snabb: [10, 25, 50, 100, 200], bitar: 16, tabell: trappSkala([[-2000, -200, 10], [-199, 200, 1], [210, 2000, 10]]) },
+  // 19/12 kväll (Jakob): utfällbart vatten (PW) - finns bara för medlem 0 i ensemblefilen (provat 19/12; enheten står som "m" men värdena är mm = kg/m²)
+  pw:    { grupp: "Konvektion och gränsskikt", namn: "Utfällbart vatten (PW) – bara medlem 0", baraM0: true, var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 25, snabb: [10, 15, 20, 25, 30, 40], bitar: 8, steg: 0.5 },
   gsk:   { grupp: "Konvektion och gränsskikt", namn: "Gränsskiktets höjd – bara medlem 0", baraM0: true, var: "atmosphere_boundary_layer_thickness", enhet: "m", konv: v => v, villkor: "<", agg: "min", std: 200, snabb: [100, 200, 300, 500, 1000], bitar: 8, tabell: trappSkala([[0, 500, 10], [520, 2000, 20], [2050, 5000, 50]]) },
   pw:    { grupp: "Konvektion och gränsskikt", namn: "Utfällbart vatten – bara medlem 0", baraM0: true, var: "lwe_thickness_of_atmosphere_mass_content_of_water_vapor", enhet: "mm", konv: v => v, villkor: "≥", agg: "max", std: 20, snabb: [10, 15, 20, 25, 30], bitar: 16, steg: 0.1 },
   psurf: { grupp: "Konvektion och gränsskikt", namn: "Lufttryck vid marken", var: "surface_air_pressure", enhet: "hPa", konv: v => v / 100, villkor: "<", agg: "min", std: 980, snabb: [960, 980, 1000, 1010], bitar: 16, steg: 0.1 },
@@ -185,6 +189,8 @@ const PKLASS = [[5, "#fde68a"], [10, "#fbbf24"], [30, "#f97316"], [50, "#dc2626"
 // 19/11 em: byvind och nederbord fick lagre klasser (blatt) - en dag med svag vind blev kartan annars tom i vardelaget.
 const VKLASS = {
   by:   [10, 15, 20, 25, 32, 35, 45, 50],
+  vind10: [5, 10, 15, 20, 25, 30, 40],   // 19/12 kväll
+  pw: [5, 10, 15, 20, 25, 30, 40],       // 19/12 kväll
   nb:   [0.1, 0.5, 1, 5, 10, 20, 40],
   regn: [0.1, 0.5, 1, 5, 10, 20, 40],
   ptRegn: [1], ptBland: [1], ptSno: [1], ptUnder: [1], ptKod: [0, 1, 2, 3, 4, 5, 6, 7],

@@ -14,6 +14,8 @@
 const EXTRA_VAR = {   // meteogrammets parameter -> Open-Meteo-variabel / nowcast-falt, omraknare
   t2:  { om: "temperature_2m", nc: "air_temperature", k: v => v },
   by:  { om: "wind_gusts_10m", nc: "wind_speed_of_gust", k: v => v, ncK: v => v * 1.943844 },   // Open-Meteo i knop direkt
+  vind10: { om: "wind_speed_10m", nc: "wind_speed", k: v => v, ncK: v => v * 1.943844 },   // 19/12 kväll: medelvind 10 m (AIFS, IFS, GFS, MET Nordic har den)
+  pw:  { om: "total_column_integrated_water_vapour", k: v => v },   // 19/12 kväll: utfällbart vatten, mm - bara IFS hos Open-Meteo (provat)
   nb:  { om: "precipitation", nc: "precipitation_rate", k: v => v, summa: true },
   tot: { om: "cloud_cover", k: v => v * 0.08 },   // procent -> oktas
   rh:  { om: "relative_humidity_2m", nc: "relative_humidity", k: v => v },
@@ -31,7 +33,7 @@ const EXTRA_VAR = {   // meteogrammets parameter -> Open-Meteo-variabel / nowcas
 // modellknappar som är gråa - och ingen onödig fråga skickas. Ändras tjänsten: prova om och ändra här.
 const EXTRA_FINNS = {
   t2: ["aifs", "ifs", "gfs", "nordic"], rh: ["aifs", "ifs", "gfs", "nordic"], nb: ["aifs", "ifs", "gfs", "nordic", "nc"], tot: ["aifs", "ifs", "gfs", "nordic"],
-  by: ["ifs", "gfs", "nordic"], sikt: ["gfs"], lag: ["aifs", "ifs"], medel: ["aifs", "ifs"], hog: ["aifs", "ifs"], sno: ["aifs", "ifs", "gfs", "nordic"], t0: ["aifs", "ifs", "gfs"]
+  by: ["ifs", "gfs", "nordic"], vind10: ["aifs", "ifs", "gfs", "nordic"], pw: ["ifs"], sikt: ["gfs"], lag: ["aifs", "ifs"], medel: ["aifs", "ifs"], hog: ["aifs", "ifs"], sno: ["aifs", "ifs", "gfs", "nordic"], t0: ["aifs", "ifs", "gfs"]
 };
 const extraFinns = (k, v) => !!(EXTRA_VAR[v] && EXTRA_FINNS[v] && EXTRA_FINNS[v].includes(k));
 // text efter parameterns namn i listorna: vilka andra modeller som har den
