@@ -4251,11 +4251,20 @@ function hovGitter(e) {
   g.appendChild(el("line", { x1: p.x, y1: p.y, x2: b.x, y2: b.y, style: "stroke:var(--mkhamt);stroke-width:1.6;stroke-dasharray:4 3", "vector-effect": "non-scaling-stroke" }));
   ring(b.x, b.y, (n.forra && idx.forra ? "förhämtad (förra körningen " + idx.forra.dtg.slice(9, 12) + "), " : "förhämtad, ") + n.km.toFixed(0) + " km");
 }
+// 19/12 (felrapport 40/41): förhämtade punkter och ringar syntes först efter att man hämtat en punkt. Kartan utgick från
+// senast INLÄSTA körningen (M eller mt:senast, kan vara dagar gammal) och indexet laddades bara vid hämtning. Nu: med
+// "senaste" vald gäller förhämtningsindexets körning (som hovringen och ett klick), och indexet läses in direkt och varje minut.
+function markDtg() { const idx = FORH && FORH.idx; return idx && idx.dtg && $("korning").value === "senaste" ? idx.dtg : M ? M.dtg : lasa("mt:senast"); }
+const forhUpp = { pagar: false, t: 0 };
+function forhUppdatera() {
+  forhUpp.pagar = true; forhUpp.t = Date.now();
+  return forhamtatIndex().then(() => laddaSnabbPunkter(markDtg())).catch(() => {}).then(() => { forhUpp.pagar = false; ritaMarkorer(); });
+}
 function ritaMarkorer() {
   if (typeof ledMarkor === "function") ledMarkor();   // 24/11: Ledskikt-punkten (fast skarmstorlek)
   const svg = $("karta"), g = $("kMark"); if (!svg) return; g.textContent = "";
   const s = vb.w / Math.max(1, svg.clientWidth);     // rutor per skarmpixel -> markorer far fast storlek
-  const dtg = M ? M.dtg : lasa("mt:senast"), STAT = ["ej hämtad", "påbörjad", "hämtad"];
+  const dtg = markDtg(), STAT = ["ej hämtad", "påbörjad", "hämtad"];
   // 9/12 (Jakob): i klustervyn (Bris/AIFS/IFS) visas inte de förhämtade platserna
   const klVy = typeof brisPa === "function" && typeof KLU !== "undefined" && brisPa() && KLU.pa;
   if (klVy && !klVyForr) klFlyg = false; klVyForr = klVy;
@@ -4286,6 +4295,7 @@ function ritaMarkorer() {
   const egnaICAO = new Set(), smaOK = vb.w < SMA_FALT_BREDD, stdICAO = new Set(PUNKTER.map(p => p[1]));   // standardorterna syns alltid (minst mellanstor prick)
   const forhNu = visaForh && (lage === "th" || lage === "m0") && !obsL && !tafL && !klVy;   // 13/12 (Jakob): bara i Profil if ($("visaForh")) $("visaForh").setAttribute("aria-pressed", String(visaForh));
   const snabb = forhNu && REGP.dtg === dtg ? REGP.set : new Map(), ritade = new Set();
+  if (forhNu && (!FORH || REGP.dtg !== dtg) && !forhUpp.pagar && Date.now() - forhUpp.t > 5e3) forhUppdatera();   // 19/12 (felrapport 40/41): indexet saknas eller gäller annan körning
   const ring = (m, k) => { if (!snabb.has(k)) return; m.insertBefore(el("circle", { r: 4.6, style: "fill:none;stroke:var(--mkhamt);stroke-width:1.3;opacity:.8" }), m.children[1] || null);   /* 15/12 (Jakob): mindre - med alla förhämtade punkter är hämtat-markeringen mindre viktig */ m.dataset.tips += "\nSnabbdata: " + snabb.get(k); };
   if (flygNu) FLYG.forEach((f, i) => {
     const fk = stdICAO.has(f[0]) && !obsL && !tafL ? Math.max(1, f[4]) : f[4];
@@ -4380,8 +4390,8 @@ function startaKarta() {
   fetch("flygplatser.json").then(r => r.json()).then(f => { FLYG = f; ritaMarkorer(); }).catch(() => {});
   fetch("banor.json").then(r => r.json()).then(b => { BANOR = b; ritaMarkorer(); }).catch(() => {});
   // snabbdata-ringar (NYTT 19/11 natt): direkt, och sedan varje minut nar tid-hojd syns
-  laddaSnabbPunkter(lasa("mt:senast"));
-  setInterval(() => { if (lage !== "p" && !document.hidden) laddaSnabbPunkter(M ? M.dtg : lasa("mt:senast")); }, 60e3);
+  forhUppdatera();   // 19/12: förhämtningsindexet direkt (felrapport 40/41)
+  setInterval(() => { if (lage !== "p" && !document.hidden) forhUppdatera(); }, 60e3);
   fetch("karta.json").then(r => r.json()).then(k => {
     const geo = $("kGeo"), lager = [["grad", 0.6, "4 4"], ["land", 0.7], ["sjo", 0.5], ["grans", 1, "5 2"]];
     for (const [n, w, d] of lager) {
