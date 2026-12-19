@@ -208,5 +208,11 @@
   "t": "2026-12-19T13:04:31+00:00",
   "tid": "191304Z",
   "motivering": "METAR 1250Z: 14007KT 9999 BKN007 04/03, alltså precis förslagets grundläge (8000 BKN007) och inget mekaniskt AMD-kriterium passerat. Bredåkra, Karlskrona och Utklippan ligger på 700–900 ft med god sikt, radarn visar bara enstaka svaga ekon vid Bornholm och kvällens sänkning finns redan med från 15Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-19T13:34:34+00:00",
+  "tid": "191334Z",
+  "motivering": "METAR 1320Z: 12006KT 9999 OVC006 04/03 – inom förslagets BKN007 med TEMPO BKN006 och sikt över 5 km, och grannstationerna ligger kvar på 600–900 ft utan nederbörd på radar. Sänkningen mot OVC003 och 3000 m finns redan med som BECMG från 15Z, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
  }
 ]
