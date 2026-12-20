@@ -560,5 +560,11 @@
   "period": "2016/2024",
   "utfardad": "201603Z",
   "korning": "20261220T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T16:34:16+00:00",
+  "tid": "201634Z",
+  "motivering": "METAR 1620Z: 09004KT 0800 FG VV001, precis grundläget, och vägstationerna runt fältet har regn med sikt 650–1300 m vilket ryms i TEMPO 1500 -RA BR OVC002. De kraftigare ekona ligger kvar över Hanöbukten och Skånekusten, Kristianstad har bara lätt regn, så måttligt regn över Kallinge är inte tillräckligt tydligt för en ändring."
  }
 ]
