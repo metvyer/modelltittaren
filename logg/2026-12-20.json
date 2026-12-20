@@ -817,7 +817,51 @@
   "taf": "TAF AMD ESDF 202004Z 2020/2103 07003KT 0700 FG VV001 TEMPO 2020/2103 1500 -RA BR OVC002 PROB30 2020/2103 0300 FG VV001",
   "period": "2020/2103",
   "utfardad": "202004Z",
-  "korning": "20261220T15Z"
+  "korning": "20261220T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 202020Z 04003KT 3000 -RA BR VV002 04/04 Q1000",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 202020Z 04003KT 3000 -RA BR VV002 04/04 Q1000",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 94,
+    "gallde": "202004Z–202034Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -827,7 +871,53 @@
   "taf": "TAF ESDF 202030Z 2021/2106 04003KT 1500 -RA BR VV002 TEMPO 2021/2101 3000 RA BR OVC002 TEMPO 2021/2106 0700 FG VV001",
   "period": "2021/2106",
   "utfardad": "202030Z",
-  "korning": "20261220T18Z"
+  "korning": "20261220T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 202150Z 02007KT 5000 -RA BKN004 04/04 Q0999",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 2,
+    "vind": 2,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 202150Z 02007KT 5000 -RA BKN004 04/04 Q0999",
+      "miss": [
+       "sikt",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 88,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 84,
+    "gallde": "202100Z–202204Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
