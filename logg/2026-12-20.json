@@ -856,5 +856,11 @@
   "t": "2026-12-20T22:34:54+00:00",
   "tid": "202234Z",
   "motivering": "METAR 2220Z ger 04006KT 7000 -RA BKN004, vilket ryms i förslagets TEMPO 2022/2102 5000 -RA BKN004 så länge regnet håller dimman borta, och radarn visar fortsatt regn från sydväst. Dimman ligger kvar nära (Utklippan och Hanö runt 1000 m, Kalmar 1500 m med bas 100 ft) och inget nytt kriterium ser ut att passeras de närmaste timmarna, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T23:04:38+00:00",
+  "tid": "202304Z",
+  "motivering": "Senaste METAR (2250Z) ger 06006KT, 8000 m och OVC003 utan nederbörd; både sikten och molnbasen ligger över grundläget men inom TEMPO 2022/2102 (5000 m, BKN004), och vägstationerna runt Kallinge visar 5000–10000 m. Dimman ligger kvar nära (Hanö och Utklippan 800–1200 m, Kalmar 150 m) och täcks av TEMPO 0700 FG VV001, så förslaget står sig tills vidare – håller sig sikten uppe mot 02Z får övergången till 1500 m omprövas."
  }
 ]
