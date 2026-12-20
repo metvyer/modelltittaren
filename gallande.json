@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-19T23:34:50+00:00",
- "tid": "192334Z",
- "motivering": "Ensemblen (MEPS 21Z) har stratus under 500 ft i 80–95 % av medlemmarna hela perioden och sikt under 1500 m i 45 % kring midnatt, avtagande till 20–30 % efter 02Z då ostvinden ökar någon knop och mediansikten stiger mot 1500–2000 m. Just nu ligger Kallinge på 1300 m och OVC002 efter ett stadigt fall från 4100 m på två och en halv timme, så modellen, som tidigare i kväll var för pessimistisk, stämmer nu ganska väl. Inlandet två mil norrut har tät dimma (Bokön, Rödeby och Eringsboda kring 300 m) och Backaryd åtta km bort är nere på 770 m, medan kusten håller 3000–4000 m. Grundläget sätts därför till 1000 m och OVC002 med tidvis dimma 500 m och OVC001 hela perioden, och 30 % risk för 300 m med vertikalsikt under natten när inlandsdimman kan nå fältet. Från 03Z tas tidvis 2000 m med eftersom ensemblen ger en viss förbättring i den något friskare ostvinden. Regnbandet över Skåne och Bornholm ligger kvar sydväst om Blekinge och väntas inte nå fältet. Största osäkerheten är om inlandsdimman når ner till fältet eller om sikten stannar kring 1000–1500 m i stratusen.",
- "taf": "TAF ESDF 192330Z 2000/2009 10005KT 1000 BR OVC002 TEMPO 2000/2009 0500 FG OVC001 PROB30 2000/2006 0300 FG VV001 TEMPO 2003/2009 2000 BR OVC002",
- "period": "2000/2009",
- "utfardad": "192330Z",
- "korning": "20261219T21Z"
+ "t": "2026-12-20T02:34:40+00:00",
+ "tid": "200234Z",
+ "motivering": "Ensemblen (MEPS 00Z) håller stratus under 500 ft i 85–100 % av medlemmarna hela perioden och har en mediansikt kring 1000 m som sjunker mot 300–500 m på förmiddagen, med sikt under 800 m i 20–30 % fram till 09Z och 40–45 % därefter. Kallinge har legat på 900–1000 m med OVC001 sedan midnatt men steg 0220Z till 1800 m och OVC002 när ostnordostvinden ökade till 10 kt; modellen har bara 4 kt och är därför sannolikt för pessimistisk med sikten. Vägstationerna närmast (Galtsjön, Backaryd) visar 1400–1500 m, kusten 3000 m eller mer, medan inlandet två mil norrut fortfarande har dimma kring 500 m. Grundläget sätts därför till 1500 m och OVC002, med tidvis 800 m i dimma och OVC001 hela perioden eftersom sikten pendlat kring just de värdena. Från 06Z tas 30 % risk för tidvis 400 m och vertikalsikt med, då ensemblen försämrar när vinden väntas avta, men sannolikheten hålls lägre än modellens. Nederbörden över Västkusten och Själland ligger långt västerut och når inte fältet. Största osäkerheten är vinden: håller den sig kring 8–10 kt blir sikten kvar på 1500–2500 m, mojnar den kan inlandsdimman snabbt nå fältet.",
+ "taf": "TAF ESDF 200230Z 2003/2012 07008KT 1500 BR OVC002 TEMPO 2003/2012 0800 FG OVC001 PROB30 TEMPO 2006/2012 0400 FG VV001",
+ "period": "2003/2012",
+ "utfardad": "200230Z",
+ "korning": "20261220T00Z"
 }

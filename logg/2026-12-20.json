@@ -28,5 +28,15 @@
   "t": "2026-12-20T02:04:48+00:00",
   "tid": "200204Z",
   "motivering": "Senaste METAR 0150Z ger 07008KT, 900 m i dimma och OVC001, alltså i samma siktintervall (800–1500 m) som grundlägets 1000 m, och molnbasen 100 ft täcks av TEMPO-gruppen med 0500 FG OVC001. Läget är stabilt sedan midnatt, den täta inlandsdimman (350–450 m två mil norrut) har inte nått fältet, vägstationerna närmast håller 1200–1300 m, regnet ligger kvar väster om Blekinge och ensemblen ger ingen ny signal, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-20T02:34:40+00:00",
+  "tid": "200234Z",
+  "motivering": "Ensemblen (MEPS 00Z) håller stratus under 500 ft i 85–100 % av medlemmarna hela perioden och har en mediansikt kring 1000 m som sjunker mot 300–500 m på förmiddagen, med sikt under 800 m i 20–30 % fram till 09Z och 40–45 % därefter. Kallinge har legat på 900–1000 m med OVC001 sedan midnatt men steg 0220Z till 1800 m och OVC002 när ostnordostvinden ökade till 10 kt; modellen har bara 4 kt och är därför sannolikt för pessimistisk med sikten. Vägstationerna närmast (Galtsjön, Backaryd) visar 1400–1500 m, kusten 3000 m eller mer, medan inlandet två mil norrut fortfarande har dimma kring 500 m. Grundläget sätts därför till 1500 m och OVC002, med tidvis 800 m i dimma och OVC001 hela perioden eftersom sikten pendlat kring just de värdena. Från 06Z tas 30 % risk för tidvis 400 m och vertikalsikt med, då ensemblen försämrar när vinden väntas avta, men sannolikheten hålls lägre än modellens. Nederbörden över Västkusten och Själland ligger långt västerut och når inte fältet. Största osäkerheten är vinden: håller den sig kring 8–10 kt blir sikten kvar på 1500–2500 m, mojnar den kan inlandsdimman snabbt nå fältet.",
+  "taf": "TAF ESDF 200230Z 2003/2012 07008KT 1500 BR OVC002 TEMPO 2003/2012 0800 FG OVC001 PROB30 TEMPO 2006/2012 0400 FG VV001",
+  "period": "2003/2012",
+  "utfardad": "200230Z",
+  "korning": "20261220T00Z"
  }
 ]
