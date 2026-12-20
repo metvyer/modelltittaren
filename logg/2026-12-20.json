@@ -78,5 +78,11 @@
   "period": "2006/2015",
   "utfardad": "200530Z",
   "korning": "20261220T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T06:04:11+00:00",
+  "tid": "200604Z",
+  "motivering": "METAR 0550Z: 10006KT 2200 BR OVC002, alltså inom förslagets grundläge (1500 BR OVC002) och utan passerat kriterium. Vägstationerna närmast visar 1900–2900 m och inlandet norrut fortsatt dimma kring 300 m, så både grundläget och TEMPO 0800 FG står sig; nederbörden ligger kvar långt västerut."
  }
 ]
