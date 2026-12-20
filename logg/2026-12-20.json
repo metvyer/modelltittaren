@@ -387,5 +387,11 @@
   "period": "2013/2021",
   "utfardad": "201304Z",
   "korning": "20261220T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T13:34:20+00:00",
+  "tid": "201334Z",
+  "motivering": "METAR 1320Z: 09005KT 0800 FG VV001 – sikten pendlar tillfälligt kring 800 m i den nyss inkomna dimman, men stationen på fältet gav 400 m kl 13Z och uppströms i ostvinden ligger sikten på 240–510 m (Karlskrona, Utklippan, vägstationerna österut) med skymningen nära. Förslagets 0600 FG som går mot 0400 FG VV001 till 15Z står sig; en ändring uppåt nu skulle sannolikt vara fel inom en timme."
  }
 ]
