@@ -550,5 +550,15 @@
   "t": "2026-12-20T15:34:05+00:00",
   "tid": "201534Z",
   "motivering": "Senaste METAR 1520Z: 06004KT 0900 FG VV001, alltså sikt 800–1500 m och vertikalsikt 100 ft, vilket ryms i grundläget tillsammans med TEMPO 0800 FG VV002. Sikten har ökat långsamt (600–800–900 m) och närmaste vägstationerna ligger på 1100–2100 m, men mörkret, ensemblen och tätare dimma vid Hanö, Bokön och Rödeby talar emot ett säkert lyft över 1500 m de närmaste timmarna, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T16:04:26+00:00",
+  "tid": "201604Z",
+  "motivering": "Sikten har stigit stadigt från 600 m kl 1420Z till 900 m i de två senaste METAR och 1100 m i observationen kl 16Z, alltså varaktigt över grundlägets 600 m. Samtidigt når regnområdet från södra Östersjön nu Blekinge: radarn visar ekon över kusten och vägstationerna Galtsjön, Backaryd, Bräkne-Hoby och Karlshamn rapporterar regn med sikt 850–2300 m, Kristianstad har 4100 m. Sikten väntas därför passera 1500 m tidvis under regnet de närmaste timmarna, vilket förslaget inte hade med; grundläget höjs till 800 m och TEMPO 1500 m med bas 200 ft läggs in till 22Z. Ensemblen (MEPS 12Z) ligger fortsatt för lågt med sikt kring 150–250 m, men risken att dimman tätnar igen när regnet drar förbi behålls som PROB40 från 20Z.",
+  "taf": "TAF AMD ESDF 201603Z 2016/2024 09004KT 0800 FG VV001 TEMPO 2016/2022 1500 -RA BR OVC002 PROB40 2020/2024 0300 FG VV001",
+  "period": "2016/2024",
+  "utfardad": "201603Z",
+  "korning": "20261220T12Z"
  }
 ]
