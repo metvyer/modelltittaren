@@ -850,5 +850,11 @@
   "period": "2022/2106",
   "utfardad": "202203Z",
   "korning": "20261220T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T22:34:54+00:00",
+  "tid": "202234Z",
+  "motivering": "METAR 2220Z ger 04006KT 7000 -RA BKN004, vilket ryms i förslagets TEMPO 2022/2102 5000 -RA BKN004 så länge regnet håller dimman borta, och radarn visar fortsatt regn från sydväst. Dimman ligger kvar nära (Utklippan och Hanö runt 1000 m, Kalmar 1500 m med bas 100 ft) och inget nytt kriterium ser ut att passeras de närmaste timmarna, så förslaget står sig."
  }
 ]
