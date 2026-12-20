@@ -50,5 +50,11 @@
   "t": "2026-12-20T03:34:26+00:00",
   "tid": "200334Z",
   "motivering": "Senaste METAR 0320Z: 09008KT 1100 BR OVC001, alltså mellan grundlägets 1500 m/OVC002 och TEMPO-gruppens 0800 FG OVC001 som förslaget redan har med hela perioden. Vägstationerna närmast ligger kvar på 1300–1500 m, inlandsdimman (330–450 m två mil norrut) har inte nått fältet, vinden håller sig kring 8 kt och nederbörden ligger kvar långt västerut, så inget kriterium väntas passeras utanför det förslaget täcker de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T04:04:05+00:00",
+  "tid": "200404Z",
+  "motivering": "Senaste METAR 0350Z: 09007KT, 1200 m i fuktdis och OVC001, stabilt på 1100–1200 m den senaste timmen – det ligger mellan grundlägets 1500 m/OVC002 och TEMPO 0800 FG OVC001 och täcks alltså av förslaget. Vinden är oförändrad kring 7–8 kt, vägstationerna närmast visar 900–1200 m, nederbörden ligger kvar över Västkusten och inget tyder på att sikten går under 800 m eller över 1500 m varaktigt de närmaste timmarna."
  }
 ]
