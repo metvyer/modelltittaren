@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-20T14:04:34+00:00",
- "tid": "201404Z",
- "motivering": "Sikten har inte fortsatt ned som väntat utan legat på 800 m med vertikalsikt 100–200 ft i de två senaste METAR (1320Z och 1350Z), vilket ligger på andra sidan 800 m-gränsen jämfört med förslagets 600 m på väg mot 400 m, och 1350Z även över 200 ft-gränsen. De närmaste vägstationerna visar också knappt 800 m, medan det österut och söderut fortfarande är tätare (Karlskrona 300 m, Eringsboda 300 m, Rödeby 420 m, Kalmar 250 m). Grundläget sätts därför till 800 m och vertikalsikt 200 ft, med tätare dimma på 400 m och 100 ft tidvis under hela perioden när skymningen och den svaga ostvinden kan föra in de sämre förhållandena igen. Ensemblen (MEPS 09Z) har medianen under 300 m hela kvällen men har legat för lågt under dagen; störst osäkerhet är om det lätta regnet söderifrån i kväll lyfter sikten eller om dimman tätnar varaktigt.",
- "taf": "TAF AMD ESDF 201403Z 2014/2021 09005KT 0800 FG VV002 TEMPO 2014/2021 0400 FG VV001",
- "period": "2014/2021",
- "utfardad": "201403Z",
- "korning": "20261220T09Z"
+ "typ": "TAF",
+ "t": "2026-12-20T14:34:15+00:00",
+ "tid": "201434Z",
+ "motivering": "Ensemblen (MEPS 12Z) håller dimma hela perioden med mediansikt 150–250 m, bas under 200 ft i 75–100 % av medlemmarna och svag ost- till nordostvind på 2–4 kt. Modellen har dock legat för lågt hela dagen: METAR har pendlat mellan 600 och 800 m med vertikalsikt 100–200 ft sedan 1250Z, senast 0600 FG VV001 kl 1420Z, och de närmaste vägstationerna visar till och med 1800–3300 m medan det är tätare österut och norrut (Bokön 360 m, Rödeby och Eringsboda runt 520 m, Kalmar 600 m). Grundläget sätts därför till 600 m och 100 ft, med TEMPO 800 m och 200 ft för de lättnader som setts under eftermiddagen och som det svaga regnet söderifrån (Bornholm 2000 m i lätt regn, radarn visar området över södra Östersjön) kan ge i kväll. Tätare dimma på 300 m tas med som PROB40 från 18Z, när mörkret och den svaga nordostvinden kan föra in de sämre förhållandena som ensemblen och stationerna österut pekar på. Största osäkerheten är om regnet i kväll lyfter sikten över 1500 m eller om dimman i stället tätnar varaktigt under 350 m.",
+ "taf": "TAF ESDF 201430Z 2015/2024 07004KT 0600 FG VV001 TEMPO 2015/2024 0800 FG VV002 PROB40 2018/2024 0300 FG VV001",
+ "period": "2015/2024",
+ "utfardad": "201430Z",
+ "korning": "20261220T12Z"
 }
