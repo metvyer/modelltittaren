@@ -393,5 +393,15 @@
   "t": "2026-12-20T13:34:20+00:00",
   "tid": "201334Z",
   "motivering": "METAR 1320Z: 09005KT 0800 FG VV001 – sikten pendlar tillfälligt kring 800 m i den nyss inkomna dimman, men stationen på fältet gav 400 m kl 13Z och uppströms i ostvinden ligger sikten på 240–510 m (Karlskrona, Utklippan, vägstationerna österut) med skymningen nära. Förslagets 0600 FG som går mot 0400 FG VV001 till 15Z står sig; en ändring uppåt nu skulle sannolikt vara fel inom en timme."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T14:04:34+00:00",
+  "tid": "201404Z",
+  "motivering": "Sikten har inte fortsatt ned som väntat utan legat på 800 m med vertikalsikt 100–200 ft i de två senaste METAR (1320Z och 1350Z), vilket ligger på andra sidan 800 m-gränsen jämfört med förslagets 600 m på väg mot 400 m, och 1350Z även över 200 ft-gränsen. De närmaste vägstationerna visar också knappt 800 m, medan det österut och söderut fortfarande är tätare (Karlskrona 300 m, Eringsboda 300 m, Rödeby 420 m, Ronneby flygplats 250 m). Grundläget sätts därför till 800 m och vertikalsikt 200 ft, med tätare dimma på 400 m och 100 ft tidvis under hela perioden när skymningen och den svaga ostvinden kan föra in de sämre förhållandena igen. Ensemblen (MEPS 09Z) har medianen under 300 m hela kvällen men har legat för lågt under dagen; störst osäkerhet är om det lätta regnet söderifrån i kväll lyfter sikten eller om dimman tätnar varaktigt.",
+  "taf": "TAF AMD ESDF 201403Z 2014/2021 09005KT 0800 FG VV002 TEMPO 2014/2021 0400 FG VV001",
+  "period": "2014/2021",
+  "utfardad": "201403Z",
+  "korning": "20261220T09Z"
  }
 ]
