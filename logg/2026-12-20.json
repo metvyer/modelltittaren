@@ -62,5 +62,11 @@
   "t": "2026-12-20T04:34:34+00:00",
   "tid": "200434Z",
   "motivering": "Senaste METAR 0420Z: 09007KT, 1000 m i fuktdis och OVC001, alltså inom det som TEMPO-gruppen 0800 FG OVC001 täcker; sikten har legat på 1000–1200 m sedan 0250Z utan att passera 800 m. Vägstationerna närmast visar 800–1800 m, inlandsdimman (300–550 m) ligger kvar två mil norrut och täcks av PROB30-gruppen från 06Z, och nederbörden ligger kvar långt västerut – förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T05:04:11+00:00",
+  "tid": "200504Z",
+  "motivering": "Senaste METAR 0450Z: 07008KT 1800 BR OVC002, och sedan förslaget skrevs har sikten pendlat 1000–1800 m med OVC001–002, vilket ryms i grundläget och TEMPO-gruppen. Vinden håller sig kring 7–8 kt, inlandsdimman norrut har inte nått fältet och nederbörden ligger kvar över Västkusten, så inget ändringskriterium passeras de närmaste timmarna."
  }
 ]
