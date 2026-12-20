@@ -544,5 +544,11 @@
   "t": "2026-12-20T15:04:01+00:00",
   "tid": "201504Z",
   "motivering": "Senaste METAR 1450Z ger 08004KT 0800 FG VV001, vilket ryms i grundläget 0600 FG VV001 med TEMPO 0800 VV002, och stationerna runt om (Karlskrona 900 m, Hanö 800 m, Utklippan 750 m, bas 50–60 m) visar samma dimläge. Regnområdet ligger kvar över södra Östersjön vid Bornholm och inget tyder på att sikten passerar 1500 m eller sjunker under 350 m de närmaste timmarna, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T15:34:05+00:00",
+  "tid": "201534Z",
+  "motivering": "Senaste METAR 1520Z: 06004KT 0900 FG VV001, alltså sikt 800–1500 m och vertikalsikt 100 ft, vilket ryms i grundläget tillsammans med TEMPO 0800 FG VV002. Sikten har ökat långsamt (600–800–900 m) och närmaste vägstationerna ligger på 1100–2100 m, men mörkret, ensemblen och tätare dimma vid Hanö, Bokön och Rödeby talar emot ett säkert lyft över 1500 m de närmaste timmarna, så förslaget står sig."
  }
 ]
