@@ -155,5 +155,11 @@
   "period": "2009/2018",
   "utfardad": "200830Z",
   "korning": "20261220T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T09:03:56+00:00",
+  "tid": "200903Z",
+  "motivering": "Senaste METAR 0850Z: 10005KT 4000 BR OVC004, alltså en långsam förbättring som ligger kvar inom grundlägets intervall (sikt 3000–5000 m, molnbas 200–500 ft). Omgivningen ger inget tydligt stöd för att 5000 m eller 500 ft passeras de närmaste timmarna – vägstationerna närmast visar 2900–4500 m, inlandet norrut har kvar 700–1800 m, hela området är täckt av stratus och nederbörden ligger kvar långt i nordväst – så förslaget står sig."
  }
 ]
