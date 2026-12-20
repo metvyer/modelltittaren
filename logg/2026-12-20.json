@@ -102,5 +102,11 @@
   "t": "2026-12-20T07:34:08+00:00",
   "tid": "200734Z",
   "motivering": "Senaste METAR 0720Z: 09005KT, 1800 m i fuktdis och OVC002, sikten har sedan 0550Z legat på 1800–2500 m med oförändrad stratusbas, alltså inom grundlägets intervall (1500–3000 m, bas 200 ft). Vägstationerna närmast visar 1800–3900 m och inlandsdimman norrut (Eringsboda ca 600 m, Norr Rödeby ca 900 m) täcks av TEMPO 0800 FG OVC001, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T08:04:17+00:00",
+  "tid": "200804Z",
+  "motivering": "Senaste METAR 0750Z: 10006KT 2500 BR OVC002, och sikten har sedan 05Z pendlat mellan 1800 och 2500 m med oförändrad stratus på 200 ft – allt inom det förslaget anger. Radarn är tom över Blekinge, vägstationerna närmast visar 1800–3600 m och inlandsdimman (Eringsboda, Bokön 650–800 m) täcks av TEMPO-gruppen, så förslaget står sig."
  }
 ]
