@@ -177,5 +177,11 @@
   "t": "2026-12-20T10:04:02+00:00",
   "tid": "201004Z",
   "motivering": "Kallinge 0950Z: 09005KT, 5000 m och OVC005, alltså precis grundläget i förslaget, och Karlskrona uppströms håller 6000 m med bas kring 700 ft medan radarn är tom över Blekinge. Variationerna i närområdet (Kalmar 2900 m OVC003, inlandet 1000–1900 m) ryms i TEMPO-gruppen och försämringen mot skymningen finns redan med, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T10:34:52+00:00",
+  "tid": "201034Z",
+  "motivering": "Senaste METAR 1020Z: 09005KT 5000 OVC004 – sikten ligger kvar på grundlägets 5000 m och molnbasen 400 ft täcks av TEMPO 2009/2013 3000 BR OVC003, så förslaget står sig. Karlskrona har tillfälligt gått ned till 400 m i dimma och Kalmar till 2800 m/OVC003, men vägstationerna närmast fältet har 3300–5000 m; det bevakas vid nästa koll och räcker inte för en ändring nu."
  }
 ]
