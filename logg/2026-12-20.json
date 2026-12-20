@@ -354,7 +354,44 @@
   "taf": "TAF AMD ESDF 201104Z 2011/2018 09005KT 4000 BR OVC004 BECMG 2011/2014 1500 BR OVC002 TEMPO 2012/2018 0700 FG OVC001",
   "period": "2011/2018",
   "utfardad": "201104Z",
-  "korning": "20261220T06Z"
+  "korning": "20261220T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 201120Z 10004KT 3000 BR OVC003 05/04 Q1000",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "201105Z–201134Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -364,7 +401,37 @@
   "taf": "TAF ESDF 201130Z 2012/2021 09005KT 3000 BR OVC003 BECMG 2012/2014 1500 BR OVC002 TEMPO 2012/2016 0700 FG OVC001 BECMG 2016/2018 0500 FG VV001 TEMPO 2018/2021 0200 FG VV001",
   "period": "2012/2021",
   "utfardad": "201130Z",
-  "korning": "20261220T09Z"
+  "korning": "20261220T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "201200Z–201304Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -386,7 +453,65 @@
   "taf": "TAF AMD ESDF 201304Z 2013/2021 13005KT 0600 FG OVC001 BECMG 2013/2015 0400 FG VV001 TEMPO 2015/2021 0200 FG VV001",
   "period": "2013/2021",
   "utfardad": "201304Z",
-  "korning": "20261220T09Z"
+  "korning": "20261220T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 201320Z 09005KT 0800 R01/1300N R19/0900VP2000U FG VV001 04/04 Q1000",
+      "skal": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 201350Z 09005KT 0800 R01/1300VP2000U R19/1000VP2000U FG VV002 04/04 Q0999",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 2,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 201320Z 09005KT 0800 R01/1300N R19/0900VP2000U FG VV001 04/04 Q1000",
+      "miss": [
+       "sikt"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 201350Z 09005KT 0800 R01/1300VP2000U R19/1000VP2000U FG VV002 04/04 Q0999",
+      "miss": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 50,
+    "tak_proc": 88,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 62,
+    "total_proc": 91,
+    "gallde": "201304Z–201404Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
