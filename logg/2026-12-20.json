@@ -538,5 +538,11 @@
   "period": "2015/2024",
   "utfardad": "201430Z",
   "korning": "20261220T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T15:04:01+00:00",
+  "tid": "201504Z",
+  "motivering": "Senaste METAR 1450Z ger 08004KT 0800 FG VV001, vilket ryms i grundläget 0600 FG VV001 med TEMPO 0800 VV002, och stationerna runt om (Karlskrona 900 m, Hanö 800 m, Utklippan 750 m, bas 50–60 m) visar samma dimläge. Regnområdet ligger kvar över södra Östersjön vid Bornholm och inget tyder på att sikten passerar 1500 m eller sjunker under 350 m de närmaste timmarna, så förslaget står sig."
  }
 ]
