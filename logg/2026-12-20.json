@@ -4,5 +4,11 @@
   "t": "2026-12-20T00:05:10+00:00",
   "tid": "200005Z",
   "motivering": "Senaste METAR 2350Z: 07005KT, 900 m i dimma och OVC001, alltså fortsatt sjunkande men inom gruppen TEMPO 2000/2009 0500 FG OVC001 och i samma siktintervall (800–1500 m) som grundläget. Inlandsdimman (Backaryd 650 m, Bokön–Rödeby–Eringsboda 200–260 m) ryms i PROB30 0300 FG VV001, ingen nederbörd eller vindökning är på väg, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T00:34:31+00:00",
+  "tid": "200034Z",
+  "motivering": "Senaste METAR 0020Z: 06005KT, 900 m i fuktdis och OVC002, efter 900 m FG OVC001 vid 2350Z – samma sikt- och molnbasintervall som grundläget (1000 m, OVC002) och dimtopparna täcks av TEMPO 0500 FG OVC001. Inlandsdimman (Backaryd 590 m, Bokön och Rödeby kring 250 m) täcks av PROB30-gruppen, och det svaga regnbandet vid Hanöbukten ger som mest lätt nederbörd, så förslaget står sig."
  }
 ]
