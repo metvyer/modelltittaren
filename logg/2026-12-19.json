@@ -624,7 +624,37 @@
   "taf": "TAF AMD ESDF 192233Z 1922/2006 10005KT 1500 BR OVC002 TEMPO 1922/2006 0800 FG OVC001 PROB30 1922/2004 0400 FG VV001",
   "period": "1922/2006",
   "utfardad": "192233Z",
-  "korning": "20261219T18Z"
+  "korning": "20261219T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "192235Z–192334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
