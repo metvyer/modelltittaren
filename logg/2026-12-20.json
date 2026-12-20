@@ -171,5 +171,11 @@
   "period": "2009/2018",
   "utfardad": "200933Z",
   "korning": "20261220T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T10:04:02+00:00",
+  "tid": "201004Z",
+  "motivering": "Kallinge 0950Z: 09005KT, 5000 m och OVC005, alltså precis grundläget i förslaget, och Karlskrona uppströms håller 6000 m med bas kring 700 ft medan radarn är tom över Blekinge. Variationerna i närområdet (Kalmar 2900 m OVC003, inlandet 1000–1900 m) ryms i TEMPO-gruppen och försämringen mot skymningen finns redan med, så förslaget står sig."
  }
 ]
