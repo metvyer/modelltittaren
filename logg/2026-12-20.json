@@ -834,5 +834,11 @@
   "t": "2026-12-20T21:04:12+00:00",
   "tid": "202104Z",
   "motivering": "METAR 2050Z: 02004KT 0900 -RA FG VV002 – sikten har gått ned från 3000 m till 900 m i regnet, vilket ligger mellan grundlägets 1500 m och den TEMPO med 0700 FG VV001 som gäller hela perioden, medan vertikalsikten 200 ft och den svaga vinden stämmer. Regnområdet ligger kvar över Blekinge och sikten pendlar mellan dimma och regndis precis som förslaget beskriver (Kristianstad samtidigt 4400 m, Hanö 100 m), så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T21:34:16+00:00",
+  "tid": "202134Z",
+  "motivering": "Senaste METAR 2120Z ger 02004KT, 1500 m i lätt regn och fuktdis med VV002, alltså precis grundläget; nedgången till 900 m i dimma 2050Z ryms i TEMPO-gruppen med dimma. Regnområdet med måttliga stråk ligger kvar över Blekinge enligt radarn och täcks av TEMPO med regn till 01Z, och dimman runt om (Hanö, Karlskrona, Kristianstad) täcks av dimgruppen, så förslaget står sig."
  }
 ]
