@@ -709,5 +709,11 @@
   "t": "2026-12-20T18:35:07+00:00",
   "tid": "201835Z",
   "motivering": "METAR 1820Z: 14004KT 0700 -RA FG VV001, alltså inom grundlägets intervall (600–800 m, VV001), och variationen 700–800 m med lätt regn täcks av TEMPO-gruppen medan PROB40 tar höjd för tätare dimma (Hanö 220 m, Karlskrona 300 m). Regnet över Blekinge är lätt, det kraftigare området ligger kvar över Skåne och ensemblen ger bara 3–7 procents chans för minst 1 mm/h de närmaste timmarna, vinden är svag – inget kriterium väntas passeras inom 1–2 timmar."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T19:04:51+00:00",
+  "tid": "201904Z",
+  "motivering": "Senaste METAR 1850Z: svag växlande vind, 600 m i lätt regn och dimma, VV001 – inom grundläget 0700 FG VV001, och variationerna 600–800 m täcks av TEMPO- och PROB40-grupperna. Regnområdet över Skåne ger bara lätt regn vid Kristianstad och i vägstationerna runt Kallinge, och ensemblen håller kvar dimma och svag vind, så inget kriterium väntas passeras de närmaste timmarna."
  }
 ]
