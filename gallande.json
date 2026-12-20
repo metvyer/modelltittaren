@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-20T09:34:33+00:00",
- "tid": "200934Z",
- "motivering": "Kallinge har förbättrats stadigt under förmiddagen och rapporterade 5000 m och OVC005 kl 0920Z, vilket når både sikt- och molnbasgränsen ovanför förslagets 3000 m och OVC003. Uppströms i ostvinden ligger Karlskrona på 6000 m med bas kring 700 ft och Öland på 6–7 km med OVC006–007, så förbättringen väntas stå sig mitt på dagen; grundläget höjs därför till 5000 m och OVC005 med tidvis 3000 m och OVC003 eftersom inlandet norr om fältet har kvar 900–1900 m. Ensemblen (MEPS 06Z) är fortsatt för pessimistisk nu men försämringen mot skymningen med avtagande vind behålls: 1500 m och OVC002 från 13–15Z och tidvis dimma 700 m med OVC001 från 15Z. Gruppen med 300 m och vertikalsikt stryks eftersom modellen hela dagen legat för lågt med sikten; det är också den största osäkerheten.",
- "taf": "TAF AMD ESDF 200933Z 2009/2018 09006KT 5000 BR OVC005 TEMPO 2009/2013 3000 BR OVC003 BECMG 2013/2015 1500 BR OVC002 TEMPO 2015/2018 0700 FG OVC001",
- "period": "2009/2018",
- "utfardad": "200933Z",
+ "t": "2026-12-20T11:05:09+00:00",
+ "tid": "201105Z",
+ "motivering": "Förbättringen har vänt: Kallinge har gått från 5000 m och OVC005 till 4000 m i fuktdis och OVC004 kl 1050Z, och uppströms i ostvinden har det försämrats tydligt den senaste timmen – Karlskrona rapporterar dimma med 400 m och bas kring 200 ft, vägstationerna två mil österut 400–1000 m, Kalmar 2500 m med OVC002 och Hanö och Utklippan har bas kring 200 ft. Försämringen kommer därmed tidigare än förslagets 13–15Z och sikten väntas passera 3000 m och molnbasen 300 ft redan inom ett par timmar. Grundläget sätts till det aktuella 4000 m och OVC004, övergången till 1500 m och OVC002 tidigareläggs till 11–14Z och tidvis dimma 700 m med OVC001 tas med redan från 12Z. Ensemblen (MEPS 06Z) har varit för pessimistisk under förmiddagen men stöder riktningen; störst osäkerhet är hur fort dimman österifrån når fältet.",
+ "taf": "TAF AMD ESDF 201104Z 2011/2018 09005KT 4000 BR OVC004 BECMG 2011/2014 1500 BR OVC002 TEMPO 2012/2018 0700 FG OVC001",
+ "period": "2011/2018",
+ "utfardad": "201104Z",
  "korning": "20261220T06Z"
 }

@@ -183,5 +183,15 @@
   "t": "2026-12-20T10:34:52+00:00",
   "tid": "201034Z",
   "motivering": "Senaste METAR 1020Z: 09005KT 5000 OVC004 – sikten ligger kvar på grundlägets 5000 m och molnbasen 400 ft täcks av TEMPO 2009/2013 3000 BR OVC003, så förslaget står sig. Karlskrona har tillfälligt gått ned till 400 m i dimma och Kalmar till 2800 m/OVC003, men vägstationerna närmast fältet har 3300–5000 m; det bevakas vid nästa koll och räcker inte för en ändring nu."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T11:05:09+00:00",
+  "tid": "201105Z",
+  "motivering": "Förbättringen har vänt: Kallinge har gått från 5000 m och OVC005 till 4000 m i fuktdis och OVC004 kl 1050Z, och uppströms i ostvinden har det försämrats tydligt den senaste timmen – Karlskrona rapporterar dimma med 400 m och bas kring 200 ft, vägstationerna två mil österut 400–1000 m, Kalmar 2500 m med OVC002 och Hanö och Utklippan har bas kring 200 ft. Försämringen kommer därmed tidigare än förslagets 13–15Z och sikten väntas passera 3000 m och molnbasen 300 ft redan inom ett par timmar. Grundläget sätts till det aktuella 4000 m och OVC004, övergången till 1500 m och OVC002 tidigareläggs till 11–14Z och tidvis dimma 700 m med OVC001 tas med redan från 12Z. Ensemblen (MEPS 06Z) har varit för pessimistisk under förmiddagen men stöder riktningen; störst osäkerhet är hur fort dimman österifrån når fältet.",
+  "taf": "TAF AMD ESDF 201104Z 2011/2018 09005KT 4000 BR OVC004 BECMG 2011/2014 1500 BR OVC002 TEMPO 2012/2018 0700 FG OVC001",
+  "period": "2011/2018",
+  "utfardad": "201104Z",
+  "korning": "20261220T06Z"
  }
 ]
