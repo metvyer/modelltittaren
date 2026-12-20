@@ -84,5 +84,11 @@
   "t": "2026-12-20T06:04:11+00:00",
   "tid": "200604Z",
   "motivering": "METAR 0550Z: 10006KT 2200 BR OVC002, alltså inom förslagets grundläge (1500 BR OVC002) och utan passerat kriterium. Vägstationerna närmast visar 1900–2900 m och inlandet norrut fortsatt dimma kring 300 m, så både grundläget och TEMPO 0800 FG står sig; nederbörden ligger kvar långt västerut."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T06:33:59+00:00",
+  "tid": "200633Z",
+  "motivering": "Senaste METAR 0620Z: 09006KT 1800 BR OVC002, sikten har legat på 1800–2200 m med OVC002 sedan 0450Z, alltså inom grundläget 1500 BR OVC002. Dimman i inlandet norr om fältet (370–650 m två mil bort) täcks av TEMPO 0800 FG OVC001, nederbörden ligger kvar över Västkusten och inget tyder på att något kriterium passeras de närmaste timmarna."
  }
 ]
