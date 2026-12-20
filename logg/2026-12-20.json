@@ -566,5 +566,15 @@
   "t": "2026-12-20T16:34:16+00:00",
   "tid": "201634Z",
   "motivering": "METAR 1620Z: 09004KT 0800 FG VV001, precis grundläget, och vägstationerna runt fältet har regn med sikt 650–1300 m vilket ryms i TEMPO 1500 -RA BR OVC002. De kraftigare ekona ligger kvar över Hanöbukten och Skånekusten, Kristianstad har bara lätt regn, så måttligt regn över Kallinge är inte tillräckligt tydligt för en ändring."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T17:04:43+00:00",
+  "tid": "201704Z",
+  "motivering": "Sikten har vänt nedåt igen, 900 m kl 1550Z, 800 m kl 1620Z och 600 m kl 1650Z, och ligger därmed under grundlägets 800 m utan att någon grupp täcker det. Omgivningen stöder ett tätare läge: Karlskrona 300 m, Hanö drygt 100 m, vägstationerna Galtsjön och Norr Rödeby kring 400 m, och ensemblen (MEPS 12Z) har fortsatt tät dimma hela kvällen. Grundläget sänks därför till 600 m, de tillfälliga lättnaderna i samband med regnet från Hanöbukten hålls till 800–1400 m med bas 200 ft (vägstationerna i regn ger 500–1700 m), och risken för sikt under 600 m gäller nu direkt i stället för från 20Z.",
+  "taf": "TAF AMD ESDF 201703Z 2017/2024 09004KT 0600 FG VV001 TEMPO 2017/2022 0800 -RA BR OVC002 PROB40 2017/2024 0300 FG VV001",
+  "period": "2017/2024",
+  "utfardad": "201703Z",
+  "korning": "20261220T12Z"
  }
 ]

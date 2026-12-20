@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-20T16:04:26+00:00",
- "tid": "201604Z",
- "motivering": "Sikten har stigit stadigt från 600 m kl 1420Z till 900 m i de två senaste METAR och 1100 m i observationen kl 16Z, alltså varaktigt över grundlägets 600 m. Samtidigt når regnområdet från södra Östersjön nu Blekinge: radarn visar ekon över kusten och vägstationerna Galtsjön, Backaryd, Bräkne-Hoby och Karlshamn rapporterar regn med sikt 850–2300 m, Kristianstad har 4100 m. Sikten väntas därför passera 1500 m tidvis under regnet de närmaste timmarna, vilket förslaget inte hade med; grundläget höjs till 800 m och TEMPO 1500 m med bas 200 ft läggs in till 22Z. Ensemblen (MEPS 12Z) ligger fortsatt för lågt med sikt kring 150–250 m, men risken att dimman tätnar igen när regnet drar förbi behålls som PROB40 från 20Z.",
- "taf": "TAF AMD ESDF 201603Z 2016/2024 09004KT 0800 FG VV001 TEMPO 2016/2022 1500 -RA BR OVC002 PROB40 2020/2024 0300 FG VV001",
- "period": "2016/2024",
- "utfardad": "201603Z",
+ "t": "2026-12-20T17:04:43+00:00",
+ "tid": "201704Z",
+ "motivering": "Sikten har vänt nedåt igen, 900 m kl 1550Z, 800 m kl 1620Z och 600 m kl 1650Z, och ligger därmed under grundlägets 800 m utan att någon grupp täcker det. Omgivningen stöder ett tätare läge: Karlskrona 300 m, Hanö drygt 100 m, vägstationerna Galtsjön och Norr Rödeby kring 400 m, och ensemblen (MEPS 12Z) har fortsatt tät dimma hela kvällen. Grundläget sänks därför till 600 m, de tillfälliga lättnaderna i samband med regnet från Hanöbukten hålls till 800–1400 m med bas 200 ft (vägstationerna i regn ger 500–1700 m), och risken för sikt under 600 m gäller nu direkt i stället för från 20Z.",
+ "taf": "TAF AMD ESDF 201703Z 2017/2024 09004KT 0600 FG VV001 TEMPO 2017/2022 0800 -RA BR OVC002 PROB40 2017/2024 0300 FG VV001",
+ "period": "2017/2024",
+ "utfardad": "201703Z",
  "korning": "20261220T12Z"
 }
