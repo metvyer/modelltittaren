@@ -670,6 +670,63 @@
   "taf": "TAF ESDF 192330Z 2000/2009 10005KT 1000 BR OVC002 TEMPO 2000/2009 0500 FG OVC001 PROB30 2000/2006 0300 FG VV001 TEMPO 2003/2009 2000 BR OVC002",
   "period": "2000/2009",
   "utfardad": "192330Z",
-  "korning": "20261219T21Z"
+  "korning": "20261219T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 200220Z AUTO 07010KT 050V120 1800 BR OVC002/// 03/03 Q0999",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 4,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 200220Z AUTO 07010KT 050V120 1800 BR OVC002/// 03/03 Q0999",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 80,
+    "sikt_proc": 95,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 80,
+    "grupper": [
+     {
+      "grupp": "TEMPO 0500 FG OVC001",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB30 0300 FG VV001",
+      "prob": 30,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 95,
+    "total_proc": 99,
+    "gallde": "200000Z–200234Z"
+   }
+  }
  }
 ]
