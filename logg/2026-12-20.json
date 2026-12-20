@@ -686,7 +686,37 @@
   "taf": "TAF AMD ESDF 201703Z 2017/2024 09004KT 0600 FG VV001 TEMPO 2017/2022 0800 -RA BR OVC002 PROB40 2017/2024 0300 FG VV001",
   "period": "2017/2024",
   "utfardad": "201703Z",
-  "korning": "20261220T12Z"
+  "korning": "20261220T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "201704Z–201735Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -696,7 +726,64 @@
   "taf": "TAF ESDF 201730Z 2018/2103 08004KT 0700 FG VV001 TEMPO 2018/2103 0800 -RA BR OVC002 PROB40 2018/2103 0300 FG VV001",
   "period": "2018/2103",
   "utfardad": "201730Z",
-  "korning": "20261220T15Z"
+  "korning": "20261220T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 201950Z 05003KT 2000 BR VV002 04/04 Q1000",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 201950Z 05003KT 2000 BR VV002 04/04 Q1000",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 75,
+    "sikt_proc": 94,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 75,
+    "grupper": [
+     {
+      "grupp": "TEMPO 0800 -RA BR OVC002",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB40 0300 FG VV001",
+      "prob": 40,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 3,
+    "total_traff": 94,
+    "total_proc": 95,
+    "gallde": "201800Z–202004Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
