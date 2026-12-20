@@ -840,5 +840,15 @@
   "t": "2026-12-20T21:34:16+00:00",
   "tid": "202134Z",
   "motivering": "Senaste METAR 2120Z ger 02004KT, 1500 m i lätt regn och fuktdis med VV002, alltså precis grundläget; nedgången till 900 m i dimma 2050Z ryms i TEMPO-gruppen med dimma. Regnområdet med måttliga stråk ligger kvar över Blekinge enligt radarn och täcks av TEMPO med regn till 01Z, och dimman runt om (Hanö, Karlskrona, Kristianstad) täcks av dimgruppen, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T22:04:31+00:00",
+  "tid": "202204Z",
+  "motivering": "Senaste METAR (2150Z) ger 5000 m i lätt regn med BKN004, vilket ligger över vad förslaget tillåter (grundläge 1500 m, TEMPO 3000 m), och vägstationerna runt Kallinge visar 2500–3900 m och Karlshamn drygt 7000 m, så regnet har tvättat ur dimman mer än väntat medan ensemblen (MEPS 18Z) fortfarande ligger kvar i tät dimma. Radarn visar fortsatt regn från sydväst i ytterligare några timmar, så grundläget höjs till 3000 m med BKN002 och TEMPO 5000 m till 02Z. När regnet avtar väntas sikten gå ned igen i den mättade luften med svag vind (BECMG 1500 m, VV002), och eftersom dimman ligger kvar tät runt om (Kalmar 150 m, Hanö och Karlskrona 100–200 m, Kallinge själv 900 m 2050Z) behålls TEMPO 0700 FG VV001 hela perioden. Största osäkerheten är när regnet slutar och hur snabbt dimman då kommer tillbaka.",
+  "taf": "TAF AMD ESDF 202203Z 2022/2106 03006KT 3000 -RA BR BKN002 TEMPO 2022/2102 5000 -RA BKN004 BECMG 2102/2104 1500 BR VV002 TEMPO 2022/2106 0700 FG VV001",
+  "period": "2022/2106",
+  "utfardad": "202203Z",
+  "korning": "20261220T18Z"
  }
 ]
