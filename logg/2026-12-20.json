@@ -10,5 +10,11 @@
   "t": "2026-12-20T00:34:31+00:00",
   "tid": "200034Z",
   "motivering": "Senaste METAR 0020Z: 06005KT, 900 m i fuktdis och OVC002, efter 900 m FG OVC001 vid 2350Z – samma sikt- och molnbasintervall som grundläget (1000 m, OVC002) och dimtopparna täcks av TEMPO 0500 FG OVC001. Inlandsdimman (Backaryd 590 m, Bokön och Rödeby kring 250 m) täcks av PROB30-gruppen, och det svaga regnbandet vid Hanöbukten ger som mest lätt nederbörd, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T01:04:39+00:00",
+  "tid": "200104Z",
+  "motivering": "Senaste METAR 0050Z ger 06006KT, 1000 m i fuktdis och OVC001, efter 900 m vid 2350Z och 0020Z – det ligger inom grundläget 1000 m OVC002 tillsammans med TEMPO 0500 FG OVC001. Inlandsdimman (Bokön och Rödeby kring 300 m, Backaryd 580 m) har inte nått fältet, vinden är svag ost och radarn visar ingen nederbörd nära Blekinge, så förslaget står sig."
  }
 ]
