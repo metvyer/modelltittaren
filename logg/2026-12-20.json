@@ -527,7 +527,44 @@
   "taf": "TAF AMD ESDF 201403Z 2014/2021 09005KT 0800 FG VV002 TEMPO 2014/2021 0400 FG VV001",
   "period": "2014/2021",
   "utfardad": "201403Z",
-  "korning": "20261220T09Z"
+  "korning": "20261220T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 201420Z 05004KT 030V100 0600 R01/1300VP2000D R19/1300VP2000U FG VV001 04/04 Q0999",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "201404Z–201434Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -537,7 +574,37 @@
   "taf": "TAF ESDF 201430Z 2015/2024 07004KT 0600 FG VV001 TEMPO 2015/2024 0800 FG VV002 PROB40 2018/2024 0300 FG VV001",
   "period": "2015/2024",
   "utfardad": "201430Z",
-  "korning": "20261220T12Z"
+  "korning": "20261220T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "201500Z–201604Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -559,7 +626,51 @@
   "taf": "TAF AMD ESDF 201603Z 2016/2024 09004KT 0800 FG VV001 TEMPO 2016/2022 1500 -RA BR OVC002 PROB40 2020/2024 0300 FG VV001",
   "period": "2016/2024",
   "utfardad": "201603Z",
-  "korning": "20261220T12Z"
+  "korning": "20261220T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 201650Z 10003KT 070V130 0600 R01/P2000N R19/P2000N FG VV001 04/04 Q1000",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 201650Z 10003KT 070V130 0600 R01/P2000N R19/P2000N FG VV001 04/04 Q1000",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 88,
+    "total_proc": 94,
+    "gallde": "201604Z–201704Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
