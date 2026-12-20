@@ -423,7 +423,6 @@
    "motivering": "Västerdalarna i mörker: Malung OVC 430 ft, Mora 330, Älvdalen 200, Dravagen 490, Gustavsfors 720 ft – under 1200 ft; ensemblen 100 %. Hål efter obs-rättning med dagergräns (Malung)."
   }
  ],
- "2026-12-19T16Z": [],
  "2026-12-19T18Z": [],
  "2026-12-19T20Z": [],
  "2026-12-19T22Z": [],
@@ -526,7 +525,8 @@
      6.4
     ]
    ],
-   "motivering": "Västnorge: fortsatt ostlig fönvind; TAF Stavanger 9999 SCT045 och Bergen 9999 SCT055 till 12Z, regn först efter 12Z. Modellens låga moln där stämmer inte med nuvarande obs."
+   "motivering": "Västnorge (Rogaland–Sunnmøre) i ostlig fönvind: kl 05Z Bergen SCT045, Stavanger FEW031 BKN047, Sola/Haugesund NCD; rgb_fog visar inga låga moln väster om fjällen och regnet kommer först efter 12Z. Modellens låga moln där stämmer inte."
   }
- ]
+ ],
+ "2026-12-20T12Z": []
 }
