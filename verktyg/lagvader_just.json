@@ -1,41 +1,4 @@
 {
- "2026-12-19T14Z": [
-  {
-   "fran": "2026-12-19T14Z",
-   "till": "2026-12-20T00Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     66.0,
-     21.3
-    ],
-    [
-     66.0,
-     23.8
-    ],
-    [
-     65.7,
-     24.2
-    ],
-    [
-     65.5,
-     22.8
-    ],
-    [
-     65.4,
-     21.8
-    ],
-    [
-     65.6,
-     21.2
-    ]
-   ],
-   "motivering": "Norrbottenskusten i mörker: Luleå BKN006 OVC008, Boden 490, Älvsbyn 590, Överkalix 660, Haparanda 790 ft OVC – under 1200 ft. Ensemblen bara 25–45 % men obs entydiga."
-  }
- ],
- "2026-12-19T18Z": [],
- "2026-12-19T20Z": [],
- "2026-12-19T22Z": [],
  "2026-12-20T00Z": [
   {
    "fran": "2026-12-20T00Z",
@@ -138,7 +101,237 @@
    "motivering": "Västnorge (Rogaland–Sunnmøre) i ostlig fönvind: kl 05Z Bergen SCT045, Stavanger FEW031 BKN047, Sandane och Kristiansund NCD; rgb_fog visar inga låga moln väster om fjällen och regnet kommer först efter 12Z. Modellens låga moln där stämmer inte."
   }
  ],
- "2026-12-20T12Z": [],
+ "2026-12-20T12Z": [
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     59.15,
+     14.6
+    ],
+    [
+     59.15,
+     16.6
+    ],
+    [
+     59.3,
+     18.0
+    ],
+    [
+     59.6,
+     18.9
+    ],
+    [
+     60.3,
+     18.6
+    ],
+    [
+     60.3,
+     16.6
+    ],
+    [
+     60.1,
+     14.6
+    ]
+   ],
+   "motivering": "Mälardalen–Uppland: OVC 200–500 ft (Uppsala 196, Bromma/Enköping 295, Eskilstuna, Sala, Floda, Daglösen 490–520 ft) i fuktig sydostlig luft; under 1200 ft efter mörkrets inbrott ca 15Z. Nästa period har redan hela området."
+  },
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.4,
+     12.6
+    ],
+    [
+     56.6,
+     13.3
+    ],
+    [
+     57.6,
+     13.2
+    ],
+    [
+     58.6,
+     13.2
+    ],
+    [
+     59.3,
+     12.6
+    ],
+    [
+     59.2,
+     11.6
+    ],
+    [
+     58.3,
+     11.2
+    ],
+    [
+     57.6,
+     11.6
+    ],
+    [
+     56.9,
+     12.1
+    ]
+   ],
+   "motivering": "Västkusten–Dalsland: Landvetter 295, Göteborg BKN004, Halmstad/Ängelholm 300–490, Vinga/Nidingen 690, Hullum/Stenstorp/Nävön 590–750 ft – under 1200 ft i mörker från ca 15Z."
+  },
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     55.95,
+     14.1
+    ],
+    [
+     56.05,
+     15.0
+    ],
+    [
+     56.1,
+     15.9
+    ],
+    [
+     56.3,
+     16.4
+    ],
+    [
+     56.5,
+     16.2
+    ],
+    [
+     56.45,
+     15.0
+    ],
+    [
+     56.35,
+     14.2
+    ]
+   ],
+   "motivering": "Blekinge–östra Skåne: Kristianstad OVC003 3200 m, Karlskrona 100 m, Hanö 355 m/200 ft, Ölands södra udde 214 m, Kalmar VV002 900 m – dimma/stratus som modellen missar."
+  },
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     56.0,
+     21.0
+    ],
+    [
+     56.0,
+     22.5
+    ],
+    [
+     57.0,
+     22.7
+    ],
+    [
+     57.7,
+     22.5
+    ],
+    [
+     57.6,
+     21.4
+    ],
+    [
+     57.0,
+     21.2
+    ]
+   ],
+   "motivering": "Kurland: Ventspils FG 900 m OVC002, Liepaja OVC004 BR, Palanga OVC005 – stratus/dimma, i mörker klart under gränsen."
+  },
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.7,
+     16.2
+    ],
+    [
+     61.7,
+     17.4
+    ],
+    [
+     62.3,
+     17.7
+    ],
+    [
+     62.9,
+     18.1
+    ],
+    [
+     63.3,
+     17.6
+    ],
+    [
+     63.3,
+     16.2
+    ],
+    [
+     62.7,
+     15.2
+    ],
+    [
+     62.1,
+     15.4
+    ]
+   ],
+   "motivering": "Medelpad–Hälsingland: Sundsvall-Timrå FG 550 m BKN002, Delsbo 750, Hunge 490, Kuggören 980 ft – under 1200 ft i mörker."
+  },
+  {
+   "fran": "2026-12-20T12Z",
+   "till": "2026-12-20T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     64.7,
+     20.6
+    ],
+    [
+     64.9,
+     21.6
+    ],
+    [
+     65.4,
+     22.4
+    ],
+    [
+     65.9,
+     23.0
+    ],
+    [
+     66.2,
+     22.3
+    ],
+    [
+     66.1,
+     20.8
+    ],
+    [
+     65.5,
+     19.8
+    ],
+    [
+     64.9,
+     20.0
+    ]
+   ],
+   "motivering": "Norrbottens- och Skelleftekusten: Luleå OVC006, Älvsbyn 490, Pite-Rönnskär 720, Storön 920, Rödkallen/Bjuröklubb 1080 ft, Skellefteå 200 ft – under 1200 ft i mörker; rgb_fog visar lågmoln öster om kusten."
+  }
+ ],
  "2026-12-20T08Z": [],
- "2026-12-20T10Z": []
+ "2026-12-20T10Z": [],
+ "2026-12-20T18Z": []
 }
