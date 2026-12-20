@@ -96,5 +96,11 @@
   "t": "2026-12-20T07:03:58+00:00",
   "tid": "200703Z",
   "motivering": "Senaste METAR 0650Z: 09009KT 2500 BR OVC002, alltså inom förslagets intervall (1500–3000 m, tak 200 ft) och utan något passerat kriterium. Sikten österut vid kusten ligger på 2800–4400 m så den kan tillfälligt nudda 3000 m, men inlandet strax norrut har fortsatt dimma kring 450 m, radarn är tom och ensemblen ger inget stöd för en varaktig förbättring – förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T07:34:08+00:00",
+  "tid": "200734Z",
+  "motivering": "Senaste METAR 0720Z: 09005KT, 1800 m i fuktdis och OVC002, sikten har sedan 0550Z legat på 1800–2500 m med oförändrad stratusbas, alltså inom grundlägets intervall (1500–3000 m, bas 200 ft). Vägstationerna närmast visar 1800–3900 m och inlandsdimman norrut (Eringsboda ca 600 m, Norr Rödeby ca 900 m) täcks av TEMPO 0800 FG OVC001, så förslaget står sig."
  }
 ]
