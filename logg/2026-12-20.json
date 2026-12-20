@@ -22,5 +22,11 @@
   "t": "2026-12-20T01:34:42+00:00",
   "tid": "200134Z",
   "motivering": "Senaste METAR 0120Z: 06006KT 0900 FG OVC001, alltså kvar i intervallet 800–1500 m som grundläget 1000 m anger, och basen 100 ft liksom siktminima kring 550–700 m täcks av TEMPO 0500 FG OVC001. Inlandsdimman (Bokön, Eringsboda 300–360 m, Backaryd 750 m) har inte nått fältet, regnet ligger kvar över Skåne och västerut och ensemblen ger oförändrad bild, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T02:04:48+00:00",
+  "tid": "200204Z",
+  "motivering": "Senaste METAR 0150Z ger 07008KT, 900 m i dimma och OVC001, alltså i samma siktintervall (800–1500 m) som grundlägets 1000 m, och molnbasen 100 ft täcks av TEMPO-gruppen med 0500 FG OVC001. Läget är stabilt sedan midnatt, den täta inlandsdimman (350–450 m två mil norrut) har inte nått fältet, vägstationerna närmast håller 1200–1300 m, regnet ligger kvar väster om Blekinge och ensemblen ger ingen ny signal, så förslaget står sig."
  }
 ]
