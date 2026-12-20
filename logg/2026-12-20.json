@@ -721,5 +721,15 @@
   "t": "2026-12-20T19:34:15+00:00",
   "tid": "201934Z",
   "motivering": "Senaste METAR 1920Z har 700 m i dimma med VV002 och svag ostlig vind, efter 600–800 m med VV001 och tidvis lätt regn den senaste timmen – allt inom grundläget, TEMPO-gruppen (0800 -RA OVC002) och PROB40 0300 FG. Regnområdet över Skåne ger bara lätt regn i Kristianstad (600 m, OVC001) och ensemblen håller kvar dimman utan vind- eller nederbördskriterium, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T20:04:54+00:00",
+  "tid": "202004Z",
+  "motivering": "Kallinge lyfte kl 1950Z till 2000 m i fuktdis med VV002, vilket passerar 1500 m-gränsen och inte täcks av den tidigare TEMPO-gruppen på 800 m. Vägstationerna närmast spretar på samma sätt (Galtsjön 1500 m, Rosenholm 3400 m men Backaryd 160 m och Bräkne-Hoby 520 m), och regnområdet över Skåne är på väg in, så fler tillfälliga lättnader till 1500–3000 m är troliga under resten av perioden. Grundläget med dimma 700 m och VV001 behålls eftersom dimman ligger kvar tät runt om (Växjö 300 m, Kalmar 150 m, Hanö 120 m, Kristianstad 600–1100 m även i regn) och ensemblen (MEPS 15Z) fortsatt har dimma med vertikalsikt under 200 ft i 90 procent av medlemmarna. Risken för tätare dimma ned mot 300 m sänks till PROB30 då den inte slagit in hittills.",
+  "taf": "TAF AMD ESDF 202004Z 2020/2103 07003KT 0700 FG VV001 TEMPO 2020/2103 1500 -RA BR OVC002 PROB30 2020/2103 0300 FG VV001",
+  "period": "2020/2103",
+  "utfardad": "202004Z",
+  "korning": "20261220T15Z"
  }
 ]

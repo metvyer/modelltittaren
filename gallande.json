@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-20T17:35:01+00:00",
- "tid": "201735Z",
- "motivering": "Ensemblen (MEPS 15Z) har tät dimma hela perioden med mediansikt kring 200 m, vertikalsikt under 200 ft i 90 procent av medlemmarna, svag nordostlig vind och 55–70 procents chans för lätt regn. Den är fortsatt för tät jämfört med Kallinge, som legat på 600–900 m med VV001 hela eftermiddagen och hade 700 m kl 1720Z, så grundläget läggs på 700 m i stället för modellens värden. Radarn visar ett regnområde över Skåne och västra Blekinge som rör sig in, och vägstationerna närmast (Galtsjön, Bräkne-Hoby, Bokön) har redan regn med 630–900 m; i regnet väntas sikten tidvis lyfta till 800–1400 m med bas kring 200 ft, vilket får en TEMPO över hela perioden. Hanö har 140 m och ensemblen håller kvar den täta dimman, därför PROB40 för sikt ned mot 300 m. Vinden är svag hela tiden och ger ingen grupp. Största osäkerheten är om sikten stannar just över eller under 800 m mellan regnskurarna, och om den tätare dimman från Hanöbukten når in när vinden vrider mot nord under natten.",
- "taf": "TAF ESDF 201730Z 2018/2103 08004KT 0700 FG VV001 TEMPO 2018/2103 0800 -RA BR OVC002 PROB40 2018/2103 0300 FG VV001",
- "period": "2018/2103",
- "utfardad": "201730Z",
+ "typ": "AMD",
+ "t": "2026-12-20T20:04:54+00:00",
+ "tid": "202004Z",
+ "motivering": "Kallinge lyfte kl 1950Z till 2000 m i fuktdis med VV002, vilket passerar 1500 m-gränsen och inte täcks av den tidigare TEMPO-gruppen på 800 m. Vägstationerna närmast spretar på samma sätt (Galtsjön 1500 m, Rosenholm 3400 m men Backaryd 160 m och Bräkne-Hoby 520 m), och regnområdet över Skåne är på väg in, så fler tillfälliga lättnader till 1500–3000 m är troliga under resten av perioden. Grundläget med dimma 700 m och VV001 behålls eftersom dimman ligger kvar tät runt om (Växjö 300 m, Kalmar 150 m, Hanö 120 m, Kristianstad 600–1100 m även i regn) och ensemblen (MEPS 15Z) fortsatt har dimma med vertikalsikt under 200 ft i 90 procent av medlemmarna. Risken för tätare dimma ned mot 300 m sänks till PROB30 då den inte slagit in hittills.",
+ "taf": "TAF AMD ESDF 202004Z 2020/2103 07003KT 0700 FG VV001 TEMPO 2020/2103 1500 -RA BR OVC002 PROB30 2020/2103 0300 FG VV001",
+ "period": "2020/2103",
+ "utfardad": "202004Z",
  "korning": "20261220T15Z"
 }
