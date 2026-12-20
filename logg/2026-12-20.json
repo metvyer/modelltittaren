@@ -38,5 +38,11 @@
   "period": "2003/2012",
   "utfardad": "200230Z",
   "korning": "20261220T00Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T03:03:59+00:00",
+  "tid": "200303Z",
+  "motivering": "Senaste METAR 0250Z: 09006KT, sikt 1200 m i fuktdis och OVC002, alltså mellan grundlägets 1500 m och TEMPO-gruppens 800 m i dimma med OVC001. Vägstationerna närmast visar 1500–1900 m, inlandsdimman norrut ligger kvar kring 400–550 m och nederbörden finns långt västerut, så förslaget står sig."
  }
 ]
