@@ -377,5 +377,15 @@
   "t": "2026-12-20T12:33:51+00:00",
   "tid": "201233Z",
   "motivering": "Senaste METAR 1220Z: 12006KT 1800 BR OVC002, sjunkande enligt den pågående BECMG 2012/2014 mot 1500 BR OVC002. Dimman uppströms (Karlskrona 300 m, Utklippan 410 m, vägstationer i öster 320–850 m) täcks av TEMPO 0700 FG OVC001, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-20T13:04:51+00:00",
+  "tid": "201304Z",
+  "motivering": "Dimman nådde fältet redan 1250Z: sikten föll från 1800 m till 600 m på en halvtimme med OVC001 och sjunkande RVR, medan förslaget hade 1500 m som grundläge fram till 16Z och dimma bara tidvis med 700 m. Uppströms i den svaga ost- till sydostvinden ligger sikten på 300–500 m (Karlskrona 300 m, Utklippan 410 m, vägstationerna två mil österut 280–540 m) och ensemblen (MEPS 09Z) har medianen under 350 m från 13Z, så sikten väntas passera 600 m nedåt inom en till två timmar. Dimman görs därför stadigvarande från nu, med 400 m och vertikalsikt 100 ft från 13–15Z och tidvis 200 m under sen eftermiddag och kväll. Störst osäkerhet är om sikten stannar strax över eller under 350 m, eftersom modellen under dagen legat för lågt.",
+  "taf": "TAF AMD ESDF 201304Z 2013/2021 13005KT 0600 FG OVC001 BECMG 2013/2015 0400 FG VV001 TEMPO 2015/2021 0200 FG VV001",
+  "period": "2013/2021",
+  "utfardad": "201304Z",
+  "korning": "20261220T09Z"
  }
 ]

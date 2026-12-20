@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-20T11:34:19+00:00",
- "tid": "201134Z",
- "motivering": "Ensemblen (MEPS 09Z) ger hela perioden svag ostlig till nordostlig vind, 2–4 kt, helt lågt molntäcke med 90–100 % sannolikhet för bas under 500 ft och 60–95 % under 200 ft, och sannolikheten för sikt under 800 m stiger från 45 % kl 12Z till drygt 70 % från 16Z. Modellen har under förmiddagen legat för lågt – Kallinge hade 5000 m och OVC005 när ensemblen ville ha dimma – men nu går utvecklingen åt modellens håll: 3000 m i fuktdis och OVC003 kl 1120Z, sjunkande sedan 10Z. Uppströms i ostvinden är det redan dimma: Karlskrona 100 m, Hanö 350 m, Utklippan 850 m och vägstationerna två mil österut 450–750 m, medan stationerna närmast fältet ännu har kring 2400 m. Grundläget sätts därför till aktuellt väder med övergång till 1500 m och OVC002 under 12–14Z och tidvis dimma 700 m redan i eftermiddag, i stället för modellens omedelbara dimma. Efter mörkrets inbrott, med avtagande vind och fortsatt tillförsel av dimluft från havet, väntas stadigvarande dimma kring 500 m med vertikalsikt 100 ft från 16–18Z och tidvis 200 m under kvällen. Det lätta duggregn ensemblen antyder från 18Z (cirka 50 %, små mängder) påverkar inget kriterium och har inte tagits med. Störst osäkerhet är tidpunkten för när dimman når fältet och om sikten i kväll stannar över eller under 350 m.",
- "taf": "TAF ESDF 201130Z 2012/2021 09005KT 3000 BR OVC003 BECMG 2012/2014 1500 BR OVC002 TEMPO 2012/2016 0700 FG OVC001 BECMG 2016/2018 0500 FG VV001 TEMPO 2018/2021 0200 FG VV001",
- "period": "2012/2021",
- "utfardad": "201130Z",
+ "typ": "AMD",
+ "t": "2026-12-20T13:04:51+00:00",
+ "tid": "201304Z",
+ "motivering": "Dimman nådde fältet redan 1250Z: sikten föll från 1800 m till 600 m på en halvtimme med OVC001 och sjunkande RVR, medan förslaget hade 1500 m som grundläge fram till 16Z och dimma bara tidvis med 700 m. Uppströms i den svaga ost- till sydostvinden ligger sikten på 300–500 m (Karlskrona 300 m, Utklippan 410 m, vägstationerna två mil österut 280–540 m) och ensemblen (MEPS 09Z) har medianen under 350 m från 13Z, så sikten väntas passera 600 m nedåt inom en till två timmar. Dimman görs därför stadigvarande från nu, med 400 m och vertikalsikt 100 ft från 13–15Z och tidvis 200 m under sen eftermiddag och kväll. Störst osäkerhet är om sikten stannar strax över eller under 350 m, eftersom modellen under dagen legat för lågt.",
+ "taf": "TAF AMD ESDF 201304Z 2013/2021 13005KT 0600 FG OVC001 BECMG 2013/2015 0400 FG VV001 TEMPO 2015/2021 0200 FG VV001",
+ "period": "2013/2021",
+ "utfardad": "201304Z",
  "korning": "20261220T09Z"
 }
