@@ -108,5 +108,15 @@
   "t": "2026-12-20T08:04:17+00:00",
   "tid": "200804Z",
   "motivering": "Senaste METAR 0750Z: 10006KT 2500 BR OVC002, och sikten har sedan 05Z pendlat mellan 1800 och 2500 m med oförändrad stratus på 200 ft – allt inom det förslaget anger. Radarn är tom över Blekinge, vägstationerna närmast visar 1800–3600 m och inlandsdimman (Eringsboda, Bokön 650–800 m) täcks av TEMPO-gruppen, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-20T08:34:54+00:00",
+  "tid": "200834Z",
+  "motivering": "Ensemblen (MEPS 06Z) håller stratus under 500 ft i 76–90 % av medlemmarna under dagen och i praktiken alla mot kvällen; mediansikten ligger kring 1000 m på förmiddagen och sjunker till 150–300 m från 15Z, med sikt under 800 m i 21–38 % fram till 12Z och 50–70 % därefter. Kallinge har under morgonen sakta förbättrats till 3000 m och OVC003 kl 0820Z i ostlig vind 7 kt, medan modellen bara har 4 kt och därför fortsatt är för pessimistisk med sikten. Vägstationerna närmast visar 2300–3900 m och kusten runt 5000 m, men inlandet två mil norrut (Bokön, Eringsboda) har kvar dimma på 500–700 m och Kalmar har just gått ned till 500 m. Grundläget sätts därför till 3000 m och OVC003 med tidvis 1500 m och OVC002 fram till 13Z, eftersom sikten pendlat mellan 1800 och 3000 m. Från 13–15Z, när vinden väntas avta och skymningen kommer, går grundläget åter till 1500 m och OVC002 med tidvis 700 m i dimma och OVC001, samt 40 % risk för tidvis 300 m och vertikalsikt från 15Z. Nederbörden över västra Götaland ligger långt bort; lätt duggregn kan nå fältet först i slutet av perioden och tas inte med. Största osäkerheten är vinden under eftermiddagen: håller den sig kring 6–8 kt blir sikten kvar på 1500–3000 m, mojnar den kan inlandsdimman snabbt nå fältet.",
+  "taf": "TAF ESDF 200830Z 2009/2018 09007KT 3000 BR OVC003 TEMPO 2009/2013 1500 BR OVC002 BECMG 2013/2015 1500 BR OVC002 TEMPO 2013/2018 0700 FG OVC001 PROB40 TEMPO 2015/2018 0300 FG VV001",
+  "period": "2009/2018",
+  "utfardad": "200830Z",
+  "korning": "20261220T06Z"
  }
 ]
