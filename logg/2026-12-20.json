@@ -90,5 +90,11 @@
   "t": "2026-12-20T06:33:59+00:00",
   "tid": "200633Z",
   "motivering": "Senaste METAR 0620Z: 09006KT 1800 BR OVC002, sikten har legat på 1800–2200 m med OVC002 sedan 0450Z, alltså inom grundläget 1500 BR OVC002. Dimman i inlandet norr om fältet (370–650 m två mil bort) täcks av TEMPO 0800 FG OVC001, nederbörden ligger kvar över Västkusten och inget tyder på att något kriterium passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T07:03:58+00:00",
+  "tid": "200703Z",
+  "motivering": "Senaste METAR 0650Z: 09009KT 2500 BR OVC002, alltså inom förslagets intervall (1500–3000 m, tak 200 ft) och utan något passerat kriterium. Sikten österut vid kusten ligger på 2800–4400 m så den kan tillfälligt nudda 3000 m, men inlandet strax norrut har fortsatt dimma kring 450 m, radarn är tom och ensemblen ger inget stöd för en varaktig förbättring – förslaget står sig."
  }
 ]
