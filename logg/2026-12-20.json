@@ -576,5 +576,15 @@
   "period": "2017/2024",
   "utfardad": "201703Z",
   "korning": "20261220T12Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-20T17:35:01+00:00",
+  "tid": "201735Z",
+  "motivering": "Ensemblen (MEPS 15Z) har tät dimma hela perioden med mediansikt kring 200 m, vertikalsikt under 200 ft i 90 procent av medlemmarna, svag nordostlig vind och 55–70 procents chans för lätt regn. Den är fortsatt för tät jämfört med Kallinge, som legat på 600–900 m med VV001 hela eftermiddagen och hade 700 m kl 1720Z, så grundläget läggs på 700 m i stället för modellens värden. Radarn visar ett regnområde över Skåne och västra Blekinge som rör sig in, och vägstationerna närmast (Galtsjön, Bräkne-Hoby, Bokön) har redan regn med 630–900 m; i regnet väntas sikten tidvis lyfta till 800–1400 m med bas kring 200 ft, vilket får en TEMPO över hela perioden. Hanö har 140 m och ensemblen håller kvar den täta dimman, därför PROB40 för sikt ned mot 300 m. Vinden är svag hela tiden och ger ingen grupp. Största osäkerheten är om sikten stannar just över eller under 800 m mellan regnskurarna, och om den tätare dimman från Hanöbukten når in när vinden vrider mot nord under natten.",
+  "taf": "TAF ESDF 201730Z 2018/2103 08004KT 0700 FG VV001 TEMPO 2018/2103 0800 -RA BR OVC002 PROB40 2018/2103 0300 FG VV001",
+  "period": "2018/2103",
+  "utfardad": "201730Z",
+  "korning": "20261220T15Z"
  }
 ]
