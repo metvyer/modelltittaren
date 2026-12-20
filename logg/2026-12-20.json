@@ -715,5 +715,11 @@
   "t": "2026-12-20T19:04:51+00:00",
   "tid": "201904Z",
   "motivering": "Senaste METAR 1850Z: svag växlande vind, 600 m i lätt regn och dimma, VV001 – inom grundläget 0700 FG VV001, och variationerna 600–800 m täcks av TEMPO- och PROB40-grupperna. Regnområdet över Skåne ger bara lätt regn vid Kristianstad och i vägstationerna runt Kallinge, och ensemblen håller kvar dimma och svag vind, så inget kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T19:34:15+00:00",
+  "tid": "201934Z",
+  "motivering": "Senaste METAR 1920Z har 700 m i dimma med VV002 och svag ostlig vind, efter 600–800 m med VV001 och tidvis lätt regn den senaste timmen – allt inom grundläget, TEMPO-gruppen (0800 -RA OVC002) och PROB40 0300 FG. Regnområdet över Skåne ger bara lätt regn i Kristianstad (600 m, OVC001) och ensemblen håller kvar dimman utan vind- eller nederbördskriterium, så förslaget står sig."
  }
 ]
