@@ -697,5 +697,11 @@
   "period": "2018/2103",
   "utfardad": "201730Z",
   "korning": "20261220T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T18:04:28+00:00",
+  "tid": "201804Z",
+  "motivering": "Kallinge hade kl 1750Z 800 m i lätt regn och dimma med VV001 och svag nordostlig vind, vilket ryms i grundläget 0700 FG VV001 tillsammans med TEMPO-gruppen för 800 m i regn. Vägstationerna runt om ligger på 350–1100 m i lätt regn, Kristianstad har gått ned till 450 m och det kraftigare regnet ligger kvar över södra Skåne, så både lyftet i regnet och den tätare dimman täcks av TEMPO och PROB40 – ingen ändring."
  }
 ]
