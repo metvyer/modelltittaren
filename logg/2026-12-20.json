@@ -371,5 +371,11 @@
   "t": "2026-12-20T12:03:56+00:00",
   "tid": "201203Z",
   "motivering": "Senaste METAR 1150Z: 10006KT 2000 BR OVC002, alltså mitt i den pågående övergången till 1500 m och OVC002 (BECMG 2012/2014), och dimman uppströms (Karlskrona 100 m, Hanö 350 m, vägstationer i öster 360–720 m) täcks av TEMPO 0700 FG OVC001. Stationerna närmast fältet har ännu 1300–1800 m, så inget kriterium väntas passeras utanför förslaget de närmaste 1–2 timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-20T12:33:51+00:00",
+  "tid": "201233Z",
+  "motivering": "Senaste METAR 1220Z: 12006KT 1800 BR OVC002, sjunkande enligt den pågående BECMG 2012/2014 mot 1500 BR OVC002. Dimman uppströms (Karlskrona 300 m, Utklippan 410 m, vägstationer i öster 320–850 m) täcks av TEMPO 0700 FG OVC001, så förslaget står sig."
  }
 ]
