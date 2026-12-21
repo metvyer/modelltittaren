@@ -930,7 +930,51 @@
   "taf": "TAF AMD ESDF 212003Z 2120/2203 32005KT 7000 BKN004 TEMPO 2120/2203 4000 BR BKN002 PROB30 TEMPO 2200/2203 1200 BR BKN001",
   "period": "2120/2203",
   "utfardad": "212003Z",
-  "korning": "20261221T15Z"
+  "korning": "20261221T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 212020Z 32003KT 9999 BKN005 03/02 Q1005",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 212020Z 32003KT 9999 BKN005 03/02 Q1005",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 94,
+    "gallde": "212004Z–212034Z"
+   }
+  }
  },
  {
   "typ": "TAF",
