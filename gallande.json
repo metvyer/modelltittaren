@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-21T14:05:01+00:00",
- "tid": "211405Z",
- "motivering": "Sedan regnet drog österut vid 1130Z har ESDF legat stadigt på BKN005 med sikt över 10 km, och 1350Z rapporteras BKN006 – grundläget BKN003 och 5000 m stämmer alltså inte längre och taket har passerat två 100-fotsgränser uppåt. Uppströms har Kristianstad samma läge (BKN005–006, 9999) och radarn är tom över Blekinge, så grundläget höjs till BKN005 med sikt 9999 och perioder med BKN006 fram till 17Z. MEPS 09Z är fortsatt för pessimistisk med både bas och sikt, men efter mörkrets inbrott, med avtagande vind och en grad mellan temperatur och daggpunkt, väntas stratusen tidvis sjunka mot 300 ft med dis (jfr Jönköping och Kalmar med BKN003/OVC003 och 4500–5000 m), därför TEMPO från 17Z. Risken för bas kring 100 ft och sikt under 1500 m ligger kvar som PROB30 under kvällen.",
- "taf": "TAF AMD ESDF 211403Z 2114/2121 28004KT 9999 BKN005 TEMPO 2114/2117 BKN006 TEMPO 2117/2121 4000 BR BKN003 PROB30 TEMPO 2117/2121 1200 BR BKN001",
- "period": "2114/2121",
- "utfardad": "211403Z",
- "korning": "20261221T09Z"
+ "typ": "TAF",
+ "t": "2026-12-21T14:34:30+00:00",
+ "tid": "211434Z",
+ "motivering": "MEPS 12Z ger stratus hela perioden med medianbas som sjunker från cirka 450 ft till 200 ft under kvällen, 30–35 % sannolikhet för bas under 200 ft och 20–35 % för sikt under 800 m från 18Z. Modellen är fortsatt för pessimistisk i utgångsläget: 1420Z har ESDF BKN006 och sikt över 10 km medan ensemblens median ligger på 460 ft och 2400 m, och vägstationerna runt fältet visar 20 km sikt. Uppströms sjunker dock taket redan – Kristianstad har gått från BKN006 till OVC004 och Växjö från BKN004 till OVC002 den senaste timmen, Jönköping ligger på BKN003 med dis – och radarn är tom över Blekinge. Jag börjar därför på BKN005 och låter taket sjunka till 300 ft mellan 16 och 18Z när det mörknar, vinden mojnar och spridningen mellan temperatur och daggpunkt är en grad. Sikten har jag hållit bättre än modellen i grundläget, med dis och 200 ft tidvis från 18Z. Största osäkerheten är hur långt ner det går sent på kvällen: dimma med vertikalsikt 100 ft finns med som PROB30, men går vinden ner helt kan det bli mer varaktigt än så.",
+ "taf": "TAF ESDF 211430Z 2115/2124 28004KT 9999 BKN005 BECMG 2116/2118 BKN003 TEMPO 2118/2124 3000 BR BKN002 PROB30 TEMPO 2118/2124 0700 FG VV001",
+ "period": "2115/2124",
+ "utfardad": "211430Z",
+ "korning": "20261221T12Z"
 }
