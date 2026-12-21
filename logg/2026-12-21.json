@@ -493,5 +493,11 @@
   "t": "2026-12-21T12:04:14+00:00",
   "tid": "211204Z",
   "motivering": "METAR 1150Z: 28004KT 9999 BKN005, uppehåll – taket 500 ft täcks av TEMPO BKN005 och sikten ligger kvar i intervallet över 5000 m. Uppströms har Kristianstad 600–700 ft och Ronneby-Bredåkra, Hanö och Utklippan 80–150 m, nederbörden drar österut på radar och inget tyder på att något kriterium passeras de närmaste timmarna, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T12:34:21+00:00",
+  "tid": "211234Z",
+  "motivering": "ESDF 1220Z: 28006KT 9999 BKN005, regnet har dragit österut enligt radar. Taket 500 ft täcks av TEMPO BKN005 och sikten ligger kvar i intervallet över 5000 m; Bredåkra 150 m, Hanö 110 m och ensemblen (median knappt 400 ft) tyder på fortsatt stratus kring 300–500 ft, så förslaget står sig."
  }
 ]
