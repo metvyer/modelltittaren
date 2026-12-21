@@ -841,5 +841,11 @@
   "t": "2026-12-21T19:04:19+00:00",
   "tid": "211904Z",
   "motivering": "ESDF 1850Z 29006KT 9999 BKN005 04/03 – taket har sjunkit till 500 ft precis som BECMG 2118/2121 anger, sikten är fortsatt god och radarn tom över Blekinge. Uppströms har Kristianstad snarast lyft till 600–700 ft med sikt över 10 km, så inget tyder på att 500- eller 200-fotsgränsen eller någon siktgräns passeras utanför det TEMPO BKN003 redan täcker."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T19:34:19+00:00",
+  "tid": "211934Z",
+  "motivering": "ESDF 1920Z: 30003KT, sikt över 10 km, BKN005, 04/03 – taket har sjunkit till 500 ft precis som BECMG 2118/2121 anger och sikten håller sig god även på vägväderstationerna runt fältet. Uppströms har Kristianstad snarare lyft till 700–900 ft, radarn är tom över Blekinge och inget tyder på att 500 ft eller någon siktgräns passeras nedåt utöver det TEMPO BKN003 redan täcker, så förslaget står sig."
  }
 ]
