@@ -210,5 +210,11 @@
   "t": "2026-12-21T07:34:08+00:00",
   "tid": "210734Z",
   "motivering": "Senaste METAR 0720Z: 31003KT 4000 BR SCT004 BKN011 – taket 1100 ft ryms i TEMPO 6000 BKN010 (till 13Z) och sikten har gått tillbaka till grundlägets 4000 m. Stratus på 400 ft bygger på igen (FEW→SCT004) och dimma/VV002 ligger kvar uppströms i Småland, så grundläget OVC004 står sig; inget kriterium passerat eller på väg att passeras utanför grupperna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T08:04:18+00:00",
+  "tid": "210804Z",
+  "motivering": "METAR 0750Z ger 31003KT, 6000 m och SCT004 BKN014, vilket ryms i förslagets TEMPO 6000 BKN010 till 13Z (tak i intervallet 1000–1500 ft, sikt över 5000 m), och ingen METAR sedan utfärdandet har passerat något kriterium. Stratus på 200–300 ft ligger kvar uppströms i Småland (Växjö OVC003) och ensemblen sänker basen igen från 12Z, så grundläget och PROB30-gruppen står sig; ett lyft över 1500 ft är möjligt men inte tydligt nog för en ändring."
  }
 ]
