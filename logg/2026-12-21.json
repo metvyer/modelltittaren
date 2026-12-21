@@ -230,7 +230,81 @@
   "taf": "TAF ESDF 210530Z 2106/2115 30004KT 4000 -DZ BR OVC004 TEMPO 2106/2109 2000 -DZ BR OVC002 TEMPO 2106/2113 6000 BKN010 PROB30 TEMPO 2112/2115 2000 BR OVC002",
   "period": "2106/2115",
   "utfardad": "210530Z",
-  "korning": "20261221T03Z"
+  "korning": "20261221T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 210620Z 32004KT 9000 FEW003 OVC013 04/04 Q0997",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210650Z VRB02KT 8000 FEW004 BKN011 BKN045 04/04 Q0998",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210720Z 31003KT 280V340 4000 BR SCT004 BKN011 04/04 Q0998",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210750Z 31003KT 6000 SCT004 BKN014 04/04 Q0998",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210820Z 30003KT 8000 SCT003 BKN014 04/04 Q0998",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO 2000 -DZ BR OVC002",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     },
+     {
+      "grupp": "TEMPO 6000 BKN010",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 75,
+    "total_proc": 65,
+    "gallde": "210600Z–210834Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -270,7 +344,37 @@
   "taf": "TAF ESDF 210830Z 2109/2118 30004KT 6000 SCT003 BKN010 BECMG 2109/2112 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
   "period": "2109/2118",
   "utfardad": "210830Z",
-  "korning": "20261221T06Z"
+  "korning": "20261221T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 0,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 0,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 0,
+    "vind_traff": 0,
+    "vind_proc": 0,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 0,
+    "total_proc": 0,
+    "gallde": "210900Z–210904Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -280,7 +384,71 @@
   "taf": "TAF AMD ESDF 210903Z 2109/2118 28003KT 9999 SCT004 BKN015 TEMPO 2109/2112 BKN010 BECMG 2112/2115 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
   "period": "2109/2118",
   "utfardad": "210903Z",
-  "korning": "20261221T06Z"
+  "korning": "20261221T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 211020Z 27003KT 6000 -DZ BKN003 05/04 Q0999",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 2,
+    "vind": 3,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 210920Z VRB01KT 7000 -RA SCT003 BKN015 04/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210950Z 25002KT 7000 -DZ SCT003 BKN015 04/04 Q0999",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 211020Z 27003KT 6000 -DZ BKN003 05/04 Q0999",
+      "miss": [
+       "tak",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 67,
+    "tak_proc": 67,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 67,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN010",
+      "prob": null,
+      "slog_in": true,
+      "nara": true
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 67,
+    "total_proc": 67,
+    "gallde": "210904Z–211034Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
