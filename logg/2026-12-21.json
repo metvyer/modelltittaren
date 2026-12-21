@@ -672,5 +672,15 @@
   "period": "2117/2124",
   "utfardad": "211703Z",
   "korning": "20261221T12Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T17:34:59+00:00",
+  "tid": "211734Z",
+  "motivering": "MEPS 15Z ligger fortsatt för lågt i utgångsläget: medianen ger omkring 200 ft och sikt under 1000 m redan nu, medan ESDF har BKN006 och sikt över 10 km, och vägväderstationerna runt fältet visar 20 km. Ensemblens dimsignal får därför liten vikt, men riktningen stämmer – taket har sjunkit från 800 till 600 ft sedan 1550Z och temperaturen är 4/3. Uppströms i den svaga västvinden är det lägre: Kristianstad OVC004 med sikten på väg ned mot 6000 m, Hanö omkring 400 ft, medan Karlskrona och Utklippan ligger på 800–1000 ft. Vinden mojnar till nästan lugnt under kvällen, så jag räknar med fortsatt långsam sänkning till 500 ft till 21Z och därefter tidvis 300 ft. Nederbörd väntas inte; radarn är tom över Blekinge och skurarna ligger vid Öland–Gotland på väg bort. Efter midnatt finns en 30-procentsrisk för dis med 3000 m och 200 ft när luften blir stilla och mättad. Största osäkerheten är hur fort taket sjunker – stratusen kan lika gärna ligga kvar på 500–600 ft hela natten under det täta molntäcket.",
+  "taf": "TAF ESDF 211730Z 2118/2203 29004KT 9999 BKN006 BECMG 2118/2121 BKN005 TEMPO 2121/2203 BKN003 PROB30 TEMPO 2200/2203 3000 BR BKN002",
+  "period": "2118/2203",
+  "utfardad": "211730Z",
+  "korning": "20261221T15Z"
  }
 ]
