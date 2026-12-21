@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-21T10:34:24+00:00",
- "tid": "211034Z",
- "motivering": "Stratusen kom tidigare än väntat: METAR 1020Z ger BKN003 i duggregn, mot förslagets BKN015 med TEMPO BKN010 och sänkning först 12–15Z. Det är inget lokalt hack – Ronneby-Bredåkra, Karlskrona och Hanö har alla molnbas på 80–120 m och det låga skiktet som legat som SCT003 har nu slutit sig. MEPS 06Z är för sen och för hög med taket nu men har över 80 % under 1000 ft från 12Z, så stratusen bedöms ligga kvar hela perioden. Grundläget sätts därför till BKN003 med 6000 m i duggregn, TEMPO 3000 m och pendling upp mot 500 ft, och kvällens PROB30 för 1200 m och BKN001 står kvar från 15Z.",
- "taf": "TAF AMD ESDF 211033Z 2110/2118 27003KT 6000 -DZ BKN003 TEMPO 2110/2118 3000 BR BKN005 PROB30 TEMPO 2115/2118 1200 BR BKN001",
- "period": "2110/2118",
- "utfardad": "211033Z",
- "korning": "20261221T06Z"
+ "typ": "TAF",
+ "t": "2026-12-21T11:34:38+00:00",
+ "tid": "211134Z",
+ "motivering": "MEPS 09Z har stratus under 1000 ft med 70–90 % sannolikhet hela eftermiddagen och medianbas kring 400 ft, svag västlig vind och lätt nederbörd som upphör omkring 15Z. Det stämmer väl med läget: ESDF har haft BKN003 sedan 1020Z, och Ronneby-Bredåkra, Hanö och Utklippan ligger på 80–150 m. Modellen är däremot 1,5–2 grader för kall och klart för pessimistisk med sikten nu (median under 3000 m mot observerade 5000–7000 m i lätt regn), så grundsikten sätts till 5000 m och sänkningen till 3000 m läggs som TEMPO. Uppströms har Kristianstad 700 ft och Karlskrona drygt 200 m, därför TEMPO BKN005 för perioder med något högre tak. Under kvällen ökar ensemblen risken för bas under 200 ft och sikt under 1500 m till 20–30 %, men med mulet, 5 grader och lite västvind bedöms det som en möjlighet snarare än huvudspår: PROB30 TEMPO från 17Z. Största osäkerheten är om stratusen sänker sig och sikten går ned i dis när nederbörden upphör efter mörkrets inbrott.",
+ "taf": "TAF ESDF 211130Z 2112/2121 26004KT 5000 -RADZ BKN003 TEMPO 2112/2121 3000 BR BKN005 PROB30 TEMPO 2117/2121 1200 BR BKN001",
+ "period": "2112/2121",
+ "utfardad": "211130Z",
+ "korning": "20261221T09Z"
 }

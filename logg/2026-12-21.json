@@ -309,5 +309,15 @@
   "t": "2026-12-21T11:04:03+00:00",
   "tid": "211104Z",
   "motivering": "METAR 1050Z: 26003KT 5000 -RA BKN003, alltså stratus på 300 ft och sikt mellan 3000 och 5000 m i lätt regn, vilket ryms i grundläget BKN003 med TEMPO 3000 m. Radarn visar svaga till tidvis något tätare skurar över Blekinge men ensemblen ger under 1 mm/h och stationerna runt om har bas 80–120 m och sikt 3–7 km, så inget kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T11:34:38+00:00",
+  "tid": "211134Z",
+  "motivering": "MEPS 09Z har stratus under 1000 ft med 70–90 % sannolikhet hela eftermiddagen och medianbas kring 400 ft, svag västlig vind och lätt nederbörd som upphör omkring 15Z. Det stämmer väl med läget: ESDF har haft BKN003 sedan 1020Z, och Ronneby-Bredåkra, Hanö och Utklippan ligger på 80–150 m. Modellen är däremot 1,5–2 grader för kall och klart för pessimistisk med sikten nu (median under 3000 m mot observerade 5000–7000 m i lätt regn), så grundsikten sätts till 5000 m och sänkningen till 3000 m läggs som TEMPO. Uppströms har Kristianstad 700 ft och Karlskrona drygt 200 m, därför TEMPO BKN005 för perioder med något högre tak. Under kvällen ökar ensemblen risken för bas under 200 ft och sikt under 1500 m till 20–30 %, men med mulet, 5 grader och lite västvind bedöms det som en möjlighet snarare än huvudspår: PROB30 TEMPO från 17Z. Största osäkerheten är om stratusen sänker sig och sikten går ned i dis när nederbörden upphör efter mörkrets inbrott.",
+  "taf": "TAF ESDF 211130Z 2112/2121 26004KT 5000 -RADZ BKN003 TEMPO 2112/2121 3000 BR BKN005 PROB30 TEMPO 2117/2121 1200 BR BKN001",
+  "period": "2112/2121",
+  "utfardad": "211130Z",
+  "korning": "20261221T09Z"
  }
 ]
