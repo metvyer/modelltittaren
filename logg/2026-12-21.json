@@ -204,5 +204,11 @@
   "t": "2026-12-21T07:04:13+00:00",
   "tid": "210704Z",
   "motivering": "METAR 0650Z VRB02KT 8000 FEW004 BKN011 – lättnaden sedan 0520Z ryms i TEMPO 2106/2113 6000 BKN010 och vinden är svag, så inget kriterium ligger utanför förslaget. Uppströms i nordväst ligger stratusen kvar (Växjö 3700 m DZ BKN003, Jönköping BKN002) och ensemblen sänker basen igen under 500 ft från 12Z, så grundläget OVC004 får stå tills lyftet visat sig bestående."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T07:34:08+00:00",
+  "tid": "210734Z",
+  "motivering": "Senaste METAR 0720Z: 31003KT 4000 BR SCT004 BKN011 – taket 1100 ft ryms i TEMPO 6000 BKN010 (till 13Z) och sikten har gått tillbaka till grundlägets 4000 m. Stratus på 400 ft bygger på igen (FEW→SCT004) och dimma/VV002 ligger kvar uppströms i Småland, så grundläget OVC004 står sig; inget kriterium passerat eller på väg att passeras utanför grupperna."
  }
 ]
