@@ -4,5 +4,11 @@
   "t": "2026-12-21T00:04:14+00:00",
   "tid": "210004Z",
   "motivering": "Senaste METAR 2350Z: 05007KT 9000 OVC004, 04/03 – sikt och molnbas ligger i samma intervall som grundläget (5000 BR OVC004) och vinden är svag. Vägstationerna runt Kallinge har 4700–6800 m och dimman ligger kvar längre bort (Hanö 2600 m, Utklippan 770 m, Kalmar 300 m), så den väntade försämringen ryms i BECMG 2101/2103 och PROB40 TEMPO – ingen ändring behövs."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T00:42:17+00:00",
+  "tid": "210042Z",
+  "motivering": "Senaste METAR 0020Z: 01006KT 9000 -UP OVC004, alltså molnbas 400 ft som i förslaget, sikt över 5000 m och svag vind – inget ändringskriterium passerat. Lätt nederbörd passerar enligt radarn och närområdet ligger på 4700–7000 m med dimman kvar ute vid Utklippan, så försämringen ryms i BECMG 2101/2103 och PROB40 TEMPO; underlaget var från 2356Z (nytt gick inte att få fram) men bilden är entydig."
  }
 ]
