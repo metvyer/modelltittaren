@@ -10,5 +10,11 @@
   "t": "2026-12-21T00:42:17+00:00",
   "tid": "210042Z",
   "motivering": "Senaste METAR 0020Z: 01006KT 9000 -UP OVC004, alltså molnbas 400 ft som i förslaget, sikt över 5000 m och svag vind – inget ändringskriterium passerat. Lätt nederbörd passerar enligt radarn och närområdet ligger på 4700–7000 m med dimman kvar ute vid Utklippan, så försämringen ryms i BECMG 2101/2103 och PROB40 TEMPO; underlaget var från 2356Z (nytt gick inte att få fram) men bilden är entydig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T01:04:59+00:00",
+  "tid": "210104Z",
+  "motivering": "Senaste METAR 0050Z: 06007KT 8000 -RA OVC004, 04/03 – molnbasen ligger i förslagets intervall, sikten är över 5000 m som i grundläget och vinden är svag. Luften är fortsatt nära mättad med lätt regn och dimma tätt intill (Utklippan 600 m, Hanö 4000 m och bas 200 ft), så den pågående BECMG 2101/2103 mot 3000 m och OVC002 står sig och inget kriterium passeras utanför förslaget."
  }
 ]
