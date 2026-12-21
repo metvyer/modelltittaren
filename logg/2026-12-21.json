@@ -630,5 +630,11 @@
   "period": "2115/2124",
   "utfardad": "211430Z",
   "korning": "20261221T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T15:04:18+00:00",
+  "tid": "211504Z",
+  "motivering": "ESDF 1450Z: 27003KT, sikt över 10 km, SCT005 BKN007, 05/04 – taket ligger kvar i samma intervall som förslagets BKN005 och sikten är god. Kristianstad OVC004 och Växjö OVC003 uppströms och radarn tom över Blekinge stämmer med den sänkning till 300 ft som redan ligger i BECMG 2116/2118, så förslaget står sig."
  }
 ]
