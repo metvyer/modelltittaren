@@ -60,5 +60,15 @@
   "t": "2026-12-21T04:04:15+00:00",
   "tid": "210404Z",
   "motivering": "Senaste METAR 0350Z: 29003KT 4200 -RA BR OVC004, efter 4000 m och OVC003 kl. 0320Z – sikten har gått under grundlägets 5000 m men ligger inom TEMPO-gruppen 3000 RA BR OVC002, och molnbasen är tillbaka på grundlägets 400 ft. Regnområdet ligger kvar över Blekinge med de kraftigaste ekona österut över Öland, vägstationerna närmast har 2000–3300 m och Utklippan fortsatt dimma, vilket ryms i TEMPO- och PROB30-grupperna; inget kriterium ser ut att passeras utanför dem den närmaste timmen."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T04:35:56+00:00",
+  "tid": "210435Z",
+  "motivering": "Sedan 0320Z har Kallinge legat kvar på 4000–4200 m, och molnbasen har i två av de tre senaste METAR varit 300 ft (0420Z: 31003KT 4000 -DZ BR OVC003) – under grundlägets 5000 m och OVC004 i över en timme, så det är inte längre en tillfällig variation. Regnet har övergått i duggregn i regnområdets västkant, vinden har mojnat till nordväst 2–3 kt och vägstationerna runt fältet har 1800–3600 m, medan Ronneby-Bredåkra anger molnbas kring 60 m. Grundläget sänks därför till 4000 m och OVC003, med TEMPO 2000 m/OVC002 för fortsatt försämring och PROB40 för tidvis 5000 m och 400 ft; dimrisken till 07Z står kvar som PROB30, vilket ensemblen (MEPS 00Z, 24–34 % för sikt under 800 m) stöder.",
+  "taf": "TAF AMD ESDF 210434Z 2104/2112 31003KT 4000 -DZ BR OVC003 TEMPO 2104/2112 2000 -RADZ BR OVC002 PROB30 TEMPO 2104/2107 0700 FG VV001 PROB40 TEMPO 2104/2112 5000 BKN004",
+  "period": "2104/2112",
+  "utfardad": "210434Z",
+  "korning": "20261221T00Z"
  }
 ]
