@@ -76,5 +76,15 @@
   "t": "2026-12-21T05:04:21+00:00",
   "tid": "210504Z",
   "motivering": "Senaste METAR 0450Z: 30005KT 3000 -DZ BR OVC003 – molnbasen ligger på grundlägets 300 ft och sikten 3000 m ryms i TEMPO-gruppen ned till 2000 m. Vägstationerna runt fältet har 1700–5100 m i lätt regn i regnområdets västkant och inget tyder på dimma eller annan kriteriepassage den närmaste timmen utöver det förslaget redan har med, så AMD från 0434Z står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T05:34:50+00:00",
+  "tid": "210534Z",
+  "motivering": "MEPS 03Z ger svag nordvästvind 2–4 kt hela perioden, helmulet med låga moln och lätt nederbörd som avtar under förmiddagen; molnbasens median ligger på 300–550 ft till 08Z, lyfter till omkring 1000 ft 09–10Z och sjunker tillbaka till 400–550 ft från 12Z (46 % för bas under 500 ft, 11–14 % under 200 ft). Det stämmer hyggligt med läget nu: Kallinge har haft OVC003–004 och 3000–4200 m i duggregn sedan 03Z och fick 0520Z en första lättnad till 5000 m och OVC008 med rester på 200 ft, när regnområdets västkant drar bort österut enligt radarn. Modellens sikt (median 1500–2500 m) är för låg jämfört med METAR och vägstationerna runt fältet (2200–8000 m), så grundläget hålls på 4000 m och OVC004 i linje med Ronneby (ESMK OVC004). Uppströms i nordväst ligger fortsatt stratus på 200–300 ft och dimma i Småland, därför en TEMPO med 2000 m och OVC002 fram till 09Z medan duggregnet håller i sig. Lättnaderna täcks av TEMPO 6000 BKN010 till 13Z, satt uppåt för att rymma både 800 ft och ensemblens lyft över 1000 ft. Eftermiddagens sänkning i ensemblen tas som PROB30 för 2000 m och OVC002 från 12Z. Största osäkerheten är om lyftet till 500–1000 ft blir det bestående läget under dagen i stället för tillfälligt, och hur lågt stratusen går igen mot kvällen.",
+  "taf": "TAF ESDF 210530Z 2106/2115 30004KT 4000 -DZ BR OVC004 TEMPO 2106/2109 2000 -DZ BR OVC002 TEMPO 2106/2113 6000 BKN010 PROB30 TEMPO 2112/2115 2000 BR OVC002",
+  "period": "2106/2115",
+  "utfardad": "210530Z",
+  "korning": "20261221T03Z"
  }
 ]

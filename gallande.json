@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-21T04:35:56+00:00",
- "tid": "210435Z",
- "motivering": "Sedan 0320Z har Kallinge legat kvar på 4000–4200 m, och molnbasen har i två av de tre senaste METAR varit 300 ft (0420Z: 31003KT 4000 -DZ BR OVC003) – under grundlägets 5000 m och OVC004 i över en timme, så det är inte längre en tillfällig variation. Regnet har övergått i duggregn i regnområdets västkant, vinden har mojnat till nordväst 2–3 kt och vägstationerna runt fältet har 1800–3600 m, medan Ronneby-Bredåkra anger molnbas kring 60 m. Grundläget sänks därför till 4000 m och OVC003, med TEMPO 2000 m/OVC002 för fortsatt försämring och PROB40 för tidvis 5000 m och 400 ft; dimrisken till 07Z står kvar som PROB30, vilket ensemblen (MEPS 00Z, 24–34 % för sikt under 800 m) stöder.",
- "taf": "TAF AMD ESDF 210434Z 2104/2112 31003KT 4000 -DZ BR OVC003 TEMPO 2104/2112 2000 -RADZ BR OVC002 PROB30 TEMPO 2104/2107 0700 FG VV001 PROB40 TEMPO 2104/2112 5000 BKN004",
- "period": "2104/2112",
- "utfardad": "210434Z",
- "korning": "20261221T00Z"
+ "typ": "TAF",
+ "t": "2026-12-21T05:34:50+00:00",
+ "tid": "210534Z",
+ "motivering": "MEPS 03Z ger svag nordvästvind 2–4 kt hela perioden, helmulet med låga moln och lätt nederbörd som avtar under förmiddagen; molnbasens median ligger på 300–550 ft till 08Z, lyfter till omkring 1000 ft 09–10Z och sjunker tillbaka till 400–550 ft från 12Z (46 % för bas under 500 ft, 11–14 % under 200 ft). Det stämmer hyggligt med läget nu: Kallinge har haft OVC003–004 och 3000–4200 m i duggregn sedan 03Z och fick 0520Z en första lättnad till 5000 m och OVC008 med rester på 200 ft, när regnområdets västkant drar bort österut enligt radarn. Modellens sikt (median 1500–2500 m) är för låg jämfört med METAR och vägstationerna runt fältet (2200–8000 m), så grundläget hålls på 4000 m och OVC004 i linje med Ronneby (ESMK OVC004). Uppströms i nordväst ligger fortsatt stratus på 200–300 ft och dimma i Småland, därför en TEMPO med 2000 m och OVC002 fram till 09Z medan duggregnet håller i sig. Lättnaderna täcks av TEMPO 6000 BKN010 till 13Z, satt uppåt för att rymma både 800 ft och ensemblens lyft över 1000 ft. Eftermiddagens sänkning i ensemblen tas som PROB30 för 2000 m och OVC002 från 12Z. Största osäkerheten är om lyftet till 500–1000 ft blir det bestående läget under dagen i stället för tillfälligt, och hur lågt stratusen går igen mot kvällen.",
+ "taf": "TAF ESDF 210530Z 2106/2115 30004KT 4000 -DZ BR OVC004 TEMPO 2106/2109 2000 -DZ BR OVC002 TEMPO 2106/2113 6000 BKN010 PROB30 TEMPO 2112/2115 2000 BR OVC002",
+ "period": "2106/2115",
+ "utfardad": "210530Z",
+ "korning": "20261221T03Z"
 }
