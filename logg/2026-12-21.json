@@ -971,5 +971,15 @@
   "t": "2026-12-21T23:04:10+00:00",
   "tid": "212304Z",
   "motivering": "Senaste METAR 2250Z: 34003KT, sikt över 10 km, OVC006, 02/02 – taket har pendlat 400–600 ft under kvällen och 600 ft ligger inom det som TEMPO BKN005 täcker (500–900 ft), sikten är god och vinden svag. Radarn är tom över Blekinge, stratustäcket ligger kvar sammanhängande och stationerna runt omkring har 400–900 ft, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna; risken för dis och lägre bas senare i natt finns redan med."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T23:34:19+00:00",
+  "tid": "212334Z",
+  "motivering": "MEPS 21Z ger fortfarande median för molnbas under 100 ft och sikt 250–450 m hela natten, med drygt hälften av medlemmarna under 800 m mellan 01Z och 08Z, men utgångsläget stämmer lika dåligt som i tidigare körningar: fältet har sedan 20Z pendlat mellan OVC004 och OVC006 med sikt 7–10 km, och Hanö, Karlskrona och de flesta vägstationerna har 500–700 ft och god sikt. Radarn är tom över Blekinge och satelliten visar ett sammanhängande stratustäcke över Blekinge och södra Östersjön, så grundläget blir BKN004 med TEMPO BKN005 för pendlingen över 500-fotsgränsen. Luften är mättad (02/02) och vinden nästan stilla; Galtsjön 6 km bort har redan 3000 m, Kristianstad 1700 m i dis och Växjö gick 2320Z ned i dimma med 500 m, därför PROB40 för 3000 m och bas 200 ft redan från start. Dimrisken behålls som PROB30 från 02Z men skärps till 700 m och 100 ft, eftersom ett utfall med dimma enligt ensemblen och Växjö snarare hamnar under 800 m än kring 1200 m. Förbättringen som ensemblen visar kommer först efter 09Z och tas inte med. Vinden är svag hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen sänker sig till dimma under efternatten eller ligger kvar på 400–600 ft som hittills.",
+  "taf": "TAF ESDF 212330Z 2200/2209 33003KT 9999 BKN004 TEMPO 2200/2209 BKN005 PROB40 TEMPO 2200/2209 3000 BR BKN002 PROB30 TEMPO 2202/2209 0700 FG BKN001",
+  "period": "2200/2209",
+  "utfardad": "212330Z",
+  "korning": "20261221T21Z"
  }
 ]
