@@ -32,5 +32,15 @@
   "period": "2102/2109",
   "utfardad": "210203Z",
   "korning": "20261220T21Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T02:34:35+00:00",
+  "tid": "210234Z",
+  "motivering": "Ensemblen (MEPS 00Z) har hela natten legat för lågt: den ger 60–70 % för molnbas under 200 ft och omkring 40 % för sikt under 800 m nu, medan Kallinge sedan flera timmar ligger stadigt på OVC004 och 8000–9999 m i lätt regn och svag nordostvind. Vägstationerna närmast har 5–8 km, men Eringsboda och Rödeby har 2500–4000 m och Utklippan har dimma med knappt 600 m. Grundläget hålls därför på det observerade, 5000 m och OVC004, och försämringen läggs som TEMPO 3000 m/OVC002. Radarn visar ett kraftigare regnområde över södra Östersjön på väg norrut mot Blekinge, så måttligt regn tas med i TEMPO-gruppen. Dimrisken behålls som PROB30 till 07Z, därefter faller ensemblens sannolikhet under 10 % när vinden vrider över nordväst till väst. Under förmiddagen lyfter ensemblens median till 400–900 ft innan den sjunker igen mot 12Z, vilket ger PROB40 för tidvis BKN006. Största osäkerheten är om sikten och molnbasen faller när regnet avtar och vinden mojnar – modellen vill det, observationerna har hittills inte följt med.",
+  "taf": "TAF ESDF 210230Z 2103/2112 03005KT 5000 -RA BR OVC004 TEMPO 2103/2112 3000 RA BR OVC002 PROB30 TEMPO 2103/2107 0700 FG VV001 PROB40 TEMPO 2107/2112 BKN006",
+  "period": "2103/2112",
+  "utfardad": "210230Z",
+  "korning": "20261221T00Z"
  }
 ]
