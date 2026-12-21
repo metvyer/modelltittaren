@@ -31,7 +31,44 @@
   "taf": "TAF AMD ESDF 210203Z 2102/2109 04005KT 5000 -RA BR OVC004 TEMPO 2102/2109 3000 BR OVC002 PROB30 TEMPO 2104/2109 0700 FG VV001",
   "period": "2102/2109",
   "utfardad": "210203Z",
-  "korning": "20261220T21Z"
+  "korning": "20261220T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 210220Z AUTO 01004KT 9999 OVC004/// 04/03 Q0998",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 100,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 75,
+    "gallde": "210204Z–210234Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -41,7 +78,70 @@
   "taf": "TAF ESDF 210230Z 2103/2112 03005KT 5000 -RA BR OVC004 TEMPO 2103/2112 3000 RA BR OVC002 PROB30 TEMPO 2103/2107 0700 FG VV001 PROB40 TEMPO 2107/2112 BKN006",
   "period": "2103/2112",
   "utfardad": "210230Z",
-  "korning": "20261221T00Z"
+  "korning": "20261221T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 210320Z AUTO VRB02KT 4000 -RASN OVC003/// 04/03 Q0998 RERA",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 210420Z 31003KT 4000 -DZ BR OVC003 04/03 Q0998",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 210320Z AUTO VRB02KT 4000 -RASN OVC003/// 04/03 Q0998 RERA",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 67,
+    "vader_proc": 67,
+    "amd_proc": 33,
+    "grupper": [
+     {
+      "grupp": "TEMPO 3000 RA BR OVC002",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB30 TEMPO 0700 FG VV001",
+      "prob": 30,
+      "slog_in": true,
+      "nara": true
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 92,
+    "total_proc": 92,
+    "gallde": "210300Z–210435Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
