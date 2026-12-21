@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-21T17:34:59+00:00",
- "tid": "211734Z",
- "motivering": "MEPS 15Z ligger fortsatt för lågt i utgångsläget: medianen ger omkring 200 ft och sikt under 1000 m redan nu, medan ESDF har BKN006 och sikt över 10 km, och vägväderstationerna runt fältet visar 20 km. Ensemblens dimsignal får därför liten vikt, men riktningen stämmer – taket har sjunkit från 800 till 600 ft sedan 1550Z och temperaturen är 4/3. Uppströms i den svaga västvinden är det lägre: Kristianstad OVC004 med sikten på väg ned mot 6000 m, Hanö omkring 400 ft, medan Karlskrona och Utklippan ligger på 800–1000 ft. Vinden mojnar till nästan lugnt under kvällen, så jag räknar med fortsatt långsam sänkning till 500 ft till 21Z och därefter tidvis 300 ft. Nederbörd väntas inte; radarn är tom över Blekinge och skurarna ligger vid Öland–Gotland på väg bort. Efter midnatt finns en 30-procentsrisk för dis med 3000 m och 200 ft när luften blir stilla och mättad. Största osäkerheten är hur fort taket sjunker – stratusen kan lika gärna ligga kvar på 500–600 ft hela natten under det täta molntäcket.",
- "taf": "TAF ESDF 211730Z 2118/2203 29004KT 9999 BKN006 BECMG 2118/2121 BKN005 TEMPO 2121/2203 BKN003 PROB30 TEMPO 2200/2203 3000 BR BKN002",
- "period": "2118/2203",
- "utfardad": "211730Z",
+ "typ": "AMD",
+ "t": "2026-12-21T20:04:39+00:00",
+ "tid": "212004Z",
+ "motivering": "Taket har sjunkit stadigt från 800 ft vid 16Z till BKN004 kl 1950Z, en timme tidigare än förslaget räknade med, och sikten har samtidigt gått ned från över 10 km till 7000 m med 03/02 och svag nordvästlig vind. Det gällande förslaget hade BKN005 fram till 21Z och täckte alltså inte passagen av 500 ft, och inte heller sikt under 5000 m före midnatt. Uppströms är bilden blandad – Kristianstad har lyft till 1100 ft medan Hanö ligger kring 300 ft med 8 km – men luften över fältet är nära mättad, vinden mojnar och radarn är tom, så jag räknar med att stratusen ligger kvar på 300–400 ft och tidvis sänker sig till 200 ft med dis kring 4000 m. MEPS 15Z ligger fortfarande för lågt i utgångsläget men dess signal om dålig sikt efter midnatt behålls som en 30-procentsrisk för 1200 m och 100 ft.",
+ "taf": "TAF AMD ESDF 212003Z 2120/2203 32005KT 7000 BKN004 TEMPO 2120/2203 4000 BR BKN002 PROB30 TEMPO 2200/2203 1200 BR BKN001",
+ "period": "2120/2203",
+ "utfardad": "212003Z",
  "korning": "20261221T15Z"
 }

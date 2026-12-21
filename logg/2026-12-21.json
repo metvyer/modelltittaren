@@ -847,5 +847,15 @@
   "t": "2026-12-21T19:34:19+00:00",
   "tid": "211934Z",
   "motivering": "ESDF 1920Z: 30003KT, sikt över 10 km, BKN005, 04/03 – taket har sjunkit till 500 ft precis som BECMG 2118/2121 anger och sikten håller sig god även på vägväderstationerna runt fältet. Uppströms har Kristianstad snarare lyft till 700–900 ft, radarn är tom över Blekinge och inget tyder på att 500 ft eller någon siktgräns passeras nedåt utöver det TEMPO BKN003 redan täcker, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T20:04:39+00:00",
+  "tid": "212004Z",
+  "motivering": "Taket har sjunkit stadigt från 800 ft vid 16Z till BKN004 kl 1950Z, en timme tidigare än förslaget räknade med, och sikten har samtidigt gått ned från över 10 km till 7000 m med 03/02 och svag nordvästlig vind. Det gällande förslaget hade BKN005 fram till 21Z och täckte alltså inte passagen av 500 ft, och inte heller sikt under 5000 m före midnatt. Uppströms är bilden blandad – Kristianstad har lyft till 1100 ft medan Hanö ligger kring 300 ft med 8 km – men luften över fältet är nära mättad, vinden mojnar och radarn är tom, så jag räknar med att stratusen ligger kvar på 300–400 ft och tidvis sänker sig till 200 ft med dis kring 4000 m. MEPS 15Z ligger fortfarande för lågt i utgångsläget men dess signal om dålig sikt efter midnatt behålls som en 30-procentsrisk för 1200 m och 100 ft.",
+  "taf": "TAF AMD ESDF 212003Z 2120/2203 32005KT 7000 BKN004 TEMPO 2120/2203 4000 BR BKN002 PROB30 TEMPO 2200/2203 1200 BR BKN001",
+  "period": "2120/2203",
+  "utfardad": "212003Z",
+  "korning": "20261221T15Z"
  }
 ]
