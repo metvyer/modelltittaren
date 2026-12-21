@@ -829,5 +829,11 @@
   "t": "2026-12-21T18:04:04+00:00",
   "tid": "211804Z",
   "motivering": "ESDF 1750Z: 29003KT, sikt över 10 km, BKN006, 4/3 – precis som grundläget, och ingen ny METAR ligger utanför förslaget. Radarn är tom över Blekinge och den långsamma sänkningen mot 500 ft till 21Z täcks redan av BECMG-gruppen, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T18:34:56+00:00",
+  "tid": "211834Z",
+  "motivering": "ESDF 1820Z: 29004KT 9999 BKN006 04/03, oförändrat sedan 1650Z och inom det förslaget tillåter (BKN006 med pågående BECMG mot BKN005). Radarn är tom över Blekinge, vägväderstationerna runt fältet har 17–20 km sikt och det lägre uppströms (Hanö ca 200 ft och 6 km, Kristianstad OVC004) täcks redan av TEMPO BKN003 från 21Z, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
  }
 ]
