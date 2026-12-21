@@ -169,7 +169,52 @@
   "taf": "TAF AMD ESDF 210434Z 2104/2112 31003KT 4000 -DZ BR OVC003 TEMPO 2104/2112 2000 -RADZ BR OVC002 PROB30 TEMPO 2104/2107 0700 FG VV001 PROB40 TEMPO 2104/2112 5000 BKN004",
   "period": "2104/2112",
   "utfardad": "210434Z",
-  "korning": "20261221T00Z"
+  "korning": "20261221T00Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 210520Z 30005KT 5000 -DZ SCT002 OVC008 04/04 Q0998",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 1,
+    "vind": 2,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 210520Z 30005KT 5000 -DZ SCT002 OVC008 04/04 Q0998",
+      "miss": [
+       "tak",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 95,
+    "tak_traff": 50,
+    "tak_proc": 88,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 83,
+    "gallde": "210435Z–210534Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
