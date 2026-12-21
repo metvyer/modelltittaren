@@ -941,5 +941,11 @@
   "period": "2121/2206",
   "utfardad": "212030Z",
   "korning": "20261221T18Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T21:04:12+00:00",
+  "tid": "212104Z",
+  "motivering": "METAR 2050Z: 34004KT 7000 SCT004 BKN005 03/02 – taket pendlar kring 400–500 ft och sikten är 7 km, vilket ryms i grundläget BKN004 med TEMPO BKN005. Radarn är tom över Blekinge, stratustäcket ligger kvar och stationerna runt omkring har fortsatt god sikt; disrisken senare i natt (Kristianstad nu 1900 m) täcks redan av PROB-grupperna från 23Z, så förslaget står sig."
  }
 ]
