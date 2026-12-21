@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-21T08:34:44+00:00",
- "tid": "210834Z",
- "motivering": "MEPS 06Z ger svag väst–nordvästvind 2–4 kt hela perioden och helmulet; molnbasens median ligger kring 1000–1350 ft 09–10Z men sjunker till 370–560 ft från 11–12Z (45 % för bas under 500 ft, över 90 % under 1000 ft från 13Z), och mot kvällen ökar risken för riktigt låg stratus och dis (17–18Z: 21–31 % under 200 ft, 28 % för sikt under 1500 m). Just nu har Kallinge lyft till BKN014 och 8000 m med rester på 300 ft, vilket stämmer med ensemblens tillfälliga lyft, medan regnområdet enligt radarn har dragit bort över Kalmarsund och Öland. Modellens sikt (median 2100–2700 m) är fortsatt för låg mot METAR och vägstationerna runt fältet (6700–13000 m), så grundsikten sätts till 6000 m och sänkningen under 5000 m läggs som TEMPO 3000 m från 12Z i stället för som huvudläge. Grundläget skrivs BKN010 för att rymma dagens 1100–1400 ft, och återgången till stratus på 300–400 ft tas som BECMG 09–12Z eftersom Växjö och Jönköping uppströms i nordväst fortfarande har BKN/OVC002–003 och vinden är svag med liten dygnsgång så här års. Kvällens risk för bas under 200 ft och sikt kring 1200 m tas som PROB30 från 16Z. Största osäkerheten är om det högre taket på 1000–1500 ft håller i sig längre in på eftermiddagen än ensemblen vill, och hur tidigt stratusen går ner mot marken efter mörkrets inbrott.",
- "taf": "TAF ESDF 210830Z 2109/2118 30004KT 6000 SCT003 BKN010 BECMG 2109/2112 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
+ "typ": "AMD",
+ "t": "2026-12-21T09:04:43+00:00",
+ "tid": "210904Z",
+ "motivering": "Taket på Kallinge har fortsatt att lyfta, 1100 → 1400 → 1500 ft i METAR 0850Z med sikt över 10 km, och når därmed 1500-fotsgränsen som förslagets BKN010 inte rymmer. Uppströms har Kristianstad lyft till BKN033 och Växjö från BKN003 till BKN015, så lyftet är inte lokalt och den snabba återgången till stratus på 400 ft under 09–12Z ser för tidig ut; MEPS 06Z ger också 55–67 % för bas på minst 1500 ft kl. 09–10Z. Grundläget höjs därför till BKN015 med TEMPO BKN010 fram till 12Z för pendlingen kring gränsen, och sänkningen till BKN004 skjuts till 12–15Z då ensemblen har över 80 % under 1000 ft och låg stratus (200–300 ft) ligger kvar från Jönköping och norrut. Eftermiddagens TEMPO 3000 m och kvällens PROB30 för 1200 m och BKN001 står kvar oförändrade.",
+ "taf": "TAF AMD ESDF 210903Z 2109/2118 28003KT 9999 SCT004 BKN015 TEMPO 2109/2112 BKN010 BECMG 2112/2115 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
  "period": "2109/2118",
- "utfardad": "210830Z",
+ "utfardad": "210903Z",
  "korning": "20261221T06Z"
 }

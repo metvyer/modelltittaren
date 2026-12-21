@@ -271,5 +271,15 @@
   "period": "2109/2118",
   "utfardad": "210830Z",
   "korning": "20261221T06Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T09:04:43+00:00",
+  "tid": "210904Z",
+  "motivering": "Taket på Kallinge har fortsatt att lyfta, 1100 → 1400 → 1500 ft i METAR 0850Z med sikt över 10 km, och når därmed 1500-fotsgränsen som förslagets BKN010 inte rymmer. Uppströms har Kristianstad lyft till BKN033 och Växjö från BKN003 till BKN015, så lyftet är inte lokalt och den snabba återgången till stratus på 400 ft under 09–12Z ser för tidig ut; MEPS 06Z ger också 55–67 % för bas på minst 1500 ft kl. 09–10Z. Grundläget höjs därför till BKN015 med TEMPO BKN010 fram till 12Z för pendlingen kring gränsen, och sänkningen till BKN004 skjuts till 12–15Z då ensemblen har över 80 % under 1000 ft och låg stratus (200–300 ft) ligger kvar från Jönköping och norrut. Eftermiddagens TEMPO 3000 m och kvällens PROB30 för 1200 m och BKN001 står kvar oförändrade.",
+  "taf": "TAF AMD ESDF 210903Z 2109/2118 28003KT 9999 SCT004 BKN015 TEMPO 2109/2112 BKN010 BECMG 2112/2115 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
+  "period": "2109/2118",
+  "utfardad": "210903Z",
+  "korning": "20261221T06Z"
  }
 ]
