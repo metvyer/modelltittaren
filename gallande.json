@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-21T16:04:48+00:00",
- "tid": "211604Z",
- "motivering": "Taket på ESDF fortsätter att lyfta sakta – BKN007 kl 1520Z och BKN008 kl 1550Z – vilket ligger över förslagets BKN007 och inte täcks av någon grupp; tillfälliga 500 ft före 18Z ser inte längre troligt ut. Sikten är 20 km eller mer på alla stationer runt fältet, temperaturen ligger kvar på 5/4 och MEPS 12Z är tydligt för kall och för låg i utgångsläget (median 200 ft kl 16Z), så jag lägger grundläget på 800 ft med 700 ft tidvis. Uppströms är det ändå lägre (Kristianstad OVC004, Kalmar OVC003) och vinden mojnar helt under kvällen, så en sänkning till 500 ft behålls men skjuts till 20–23Z, och dis med 200 ft blir bara en 30-procentsrisk. Dimgruppen stryks: inget i observationerna talar för dimma före midnatt.",
- "taf": "TAF AMD ESDF 211603Z 2116/2124 28004KT 9999 BKN008 TEMPO 2116/2120 BKN007 BECMG 2120/2123 BKN005 PROB30 TEMPO 2120/2124 3000 BR BKN002",
- "period": "2116/2124",
- "utfardad": "211603Z",
+ "t": "2026-12-21T17:04:25+00:00",
+ "tid": "211704Z",
+ "motivering": "Taket har vänt nedåt igen: BKN008 kl 1550Z, BKN007 kl 1620Z och BKN006 kl 1650Z, samtidigt som temperaturen sjunkit till 4/3 – 600 ft ligger under både grundläget och TEMPO-gruppen i förslaget. Uppströms i den svaga västvinden är det lägre (Kristianstad OVC003, Hanö omkring 500 ft) och vinden mojnar under kvällen, så sänkningen till 500 ft tidigareläggs till 19–22Z med 700 ft bara tidvis den närmaste tiden. Sikten är 20 km eller mer runt hela fältet, också där taket är 300 ft, så disgruppen stryks och ersätts av en 30-procentsrisk för 300 ft sent på kvällen. MEPS 12Z är fortsatt för låg i utgångsläget och får liten vikt.",
+ "taf": "TAF AMD ESDF 211703Z 2117/2124 29004KT 9999 BKN006 TEMPO 2117/2119 BKN007 BECMG 2119/2122 BKN005 PROB30 TEMPO 2121/2124 BKN003",
+ "period": "2117/2124",
+ "utfardad": "211703Z",
  "korning": "20261221T12Z"
 }
