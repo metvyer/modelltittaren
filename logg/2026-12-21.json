@@ -965,5 +965,11 @@
   "t": "2026-12-21T22:36:43+00:00",
   "tid": "212236Z",
   "motivering": "METAR 2220Z: 35003KT 9000 OVC005, 02/02 – stratus på 400–500 ft och god sikt, precis det grundläget och TEMPO BKN005 beskriver. Radarn är tom, täcket ligger kvar på satellit och grannstationerna har sikt över 5 km; disrisken i natt täcks redan av PROB-grupperna, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T23:04:10+00:00",
+  "tid": "212304Z",
+  "motivering": "Senaste METAR 2250Z: 34003KT, sikt över 10 km, OVC006, 02/02 – taket har pendlat 400–600 ft under kvällen och 600 ft ligger inom det som TEMPO BKN005 täcker (500–900 ft), sikten är god och vinden svag. Radarn är tom över Blekinge, stratustäcket ligger kvar sammanhängande och stationerna runt omkring har 400–900 ft, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna; risken för dis och lägre bas senare i natt finns redan med."
  }
 ]
