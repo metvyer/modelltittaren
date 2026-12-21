@@ -281,5 +281,11 @@
   "period": "2109/2118",
   "utfardad": "210903Z",
   "korning": "20261221T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T09:34:25+00:00",
+  "tid": "210934Z",
+  "motivering": "METAR 0920Z ger VRB01KT, 7000 m i lätt regn och BKN015, vilket ryms i grundläget (sikt över 5000 m, tak 1500 ft) och i TEMPO BKN010 för pendlingen nedåt. Kalmar och Växjö ligger kvar på 1400–1500 ft med god sikt, Kristianstad har lyft till BKN036 och radarn visar bara spridda lätta skurar över Blekinge, så inget kriterium väntas passeras före den sänkning som redan ligger i förslaget från 12Z."
  }
 ]
