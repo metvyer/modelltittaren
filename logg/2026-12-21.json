@@ -186,5 +186,11 @@
   "period": "2106/2115",
   "utfardad": "210530Z",
   "korning": "20261221T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T06:04:09+00:00",
+  "tid": "210604Z",
+  "motivering": "METAR 0550Z ger 33004KT, 7000 m och OVC008 med FEW002 – lättnaden bakom regnområdets västkant ryms i TEMPO 2106/2113 6000 BKN010, och vinden är fortsatt svag. Stratus på 200–400 ft och sikt kring 4000 m ligger kvar runt fältet (Ronneby, Hanö, vägstationerna), så grundläget och TEMPO-gruppen nedåt står sig; lyftet har bara varat en halvtimme och är inte säkert bestående."
  }
 ]
