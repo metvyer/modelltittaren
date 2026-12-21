@@ -54,5 +54,11 @@
   "t": "2026-12-21T03:34:14+00:00",
   "tid": "210334Z",
   "motivering": "Senaste METAR 0320Z: VRB02KT 4000 -RASN OVC003, alltså en långsam försämring i regnområdets västkant – det ryms mellan grundläget (5000 OVC004) och TEMPO-gruppen 3000 RA BR OVC002. Vägstationerna norr och väster om fältet har 700–2000 m (Backaryd 740 m) och Utklippan har dimma, men den risken täcks av PROB30 TEMPO 0700 FG VV001 till 07Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T04:04:15+00:00",
+  "tid": "210404Z",
+  "motivering": "Senaste METAR 0350Z: 29003KT 4200 -RA BR OVC004, efter 4000 m och OVC003 kl. 0320Z – sikten har gått under grundlägets 5000 m men ligger inom TEMPO-gruppen 3000 RA BR OVC002, och molnbasen är tillbaka på grundlägets 400 ft. Regnområdet ligger kvar över Blekinge med de kraftigaste ekona österut över Öland, vägstationerna närmast har 2000–3300 m och Utklippan fortsatt dimma, vilket ryms i TEMPO- och PROB30-grupperna; inget kriterium ser ut att passeras utanför dem den närmaste timmen."
  }
 ]
