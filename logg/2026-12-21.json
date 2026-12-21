@@ -499,5 +499,11 @@
   "t": "2026-12-21T12:34:21+00:00",
   "tid": "211234Z",
   "motivering": "ESDF 1220Z: 28006KT 9999 BKN005, regnet har dragit österut enligt radar. Taket 500 ft täcks av TEMPO BKN005 och sikten ligger kvar i intervallet över 5000 m; Bredåkra 150 m, Hanö 110 m och ensemblen (median knappt 400 ft) tyder på fortsatt stratus kring 300–500 ft, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T13:04:16+00:00",
+  "tid": "211304Z",
+  "motivering": "ESDF 1250Z: 28004KT 9999 BKN005 05/04, taket har legat på 500 ft sedan 1150Z och nederbörden har upphört. Det täcks av TEMPO BKN005 och sikten ligger kvar över 5000 m; Kristianstad har BKN006 uppströms och ensemblen håller stratus under 1000 ft med risk för sänkning först i kväll, så förslaget står sig."
  }
 ]
