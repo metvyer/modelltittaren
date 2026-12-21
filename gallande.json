@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-21T05:34:50+00:00",
- "tid": "210534Z",
- "motivering": "MEPS 03Z ger svag nordvästvind 2–4 kt hela perioden, helmulet med låga moln och lätt nederbörd som avtar under förmiddagen; molnbasens median ligger på 300–550 ft till 08Z, lyfter till omkring 1000 ft 09–10Z och sjunker tillbaka till 400–550 ft från 12Z (46 % för bas under 500 ft, 11–14 % under 200 ft). Det stämmer hyggligt med läget nu: Kallinge har haft OVC003–004 och 3000–4200 m i duggregn sedan 03Z och fick 0520Z en första lättnad till 5000 m och OVC008 med rester på 200 ft, när regnområdets västkant drar bort österut enligt radarn. Modellens sikt (median 1500–2500 m) är för låg jämfört med METAR och vägstationerna runt fältet (2200–8000 m), så grundläget hålls på 4000 m och OVC004 i linje med Ronneby (ESMK OVC004). Uppströms i nordväst ligger fortsatt stratus på 200–300 ft och dimma i Småland, därför en TEMPO med 2000 m och OVC002 fram till 09Z medan duggregnet håller i sig. Lättnaderna täcks av TEMPO 6000 BKN010 till 13Z, satt uppåt för att rymma både 800 ft och ensemblens lyft över 1000 ft. Eftermiddagens sänkning i ensemblen tas som PROB30 för 2000 m och OVC002 från 12Z. Största osäkerheten är om lyftet till 500–1000 ft blir det bestående läget under dagen i stället för tillfälligt, och hur lågt stratusen går igen mot kvällen.",
- "taf": "TAF ESDF 210530Z 2106/2115 30004KT 4000 -DZ BR OVC004 TEMPO 2106/2109 2000 -DZ BR OVC002 TEMPO 2106/2113 6000 BKN010 PROB30 TEMPO 2112/2115 2000 BR OVC002",
- "period": "2106/2115",
- "utfardad": "210530Z",
- "korning": "20261221T03Z"
+ "t": "2026-12-21T08:34:44+00:00",
+ "tid": "210834Z",
+ "motivering": "MEPS 06Z ger svag väst–nordvästvind 2–4 kt hela perioden och helmulet; molnbasens median ligger kring 1000–1350 ft 09–10Z men sjunker till 370–560 ft från 11–12Z (45 % för bas under 500 ft, över 90 % under 1000 ft från 13Z), och mot kvällen ökar risken för riktigt låg stratus och dis (17–18Z: 21–31 % under 200 ft, 28 % för sikt under 1500 m). Just nu har Kallinge lyft till BKN014 och 8000 m med rester på 300 ft, vilket stämmer med ensemblens tillfälliga lyft, medan regnområdet enligt radarn har dragit bort över Kalmarsund och Öland. Modellens sikt (median 2100–2700 m) är fortsatt för låg mot METAR och vägstationerna runt fältet (6700–13000 m), så grundsikten sätts till 6000 m och sänkningen under 5000 m läggs som TEMPO 3000 m från 12Z i stället för som huvudläge. Grundläget skrivs BKN010 för att rymma dagens 1100–1400 ft, och återgången till stratus på 300–400 ft tas som BECMG 09–12Z eftersom Växjö och Jönköping uppströms i nordväst fortfarande har BKN/OVC002–003 och vinden är svag med liten dygnsgång så här års. Kvällens risk för bas under 200 ft och sikt kring 1200 m tas som PROB30 från 16Z. Största osäkerheten är om det högre taket på 1000–1500 ft håller i sig längre in på eftermiddagen än ensemblen vill, och hur tidigt stratusen går ner mot marken efter mörkrets inbrott.",
+ "taf": "TAF ESDF 210830Z 2109/2118 30004KT 6000 SCT003 BKN010 BECMG 2109/2112 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
+ "period": "2109/2118",
+ "utfardad": "210830Z",
+ "korning": "20261221T06Z"
 }

@@ -216,5 +216,15 @@
   "t": "2026-12-21T08:04:18+00:00",
   "tid": "210804Z",
   "motivering": "METAR 0750Z ger 31003KT, 6000 m och SCT004 BKN014, vilket ryms i förslagets TEMPO 6000 BKN010 till 13Z (tak i intervallet 1000–1500 ft, sikt över 5000 m), och ingen METAR sedan utfärdandet har passerat något kriterium. Stratus på 200–300 ft ligger kvar uppströms i Småland (Växjö OVC003) och ensemblen sänker basen igen från 12Z, så grundläget och PROB30-gruppen står sig; ett lyft över 1500 ft är möjligt men inte tydligt nog för en ändring."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T08:34:44+00:00",
+  "tid": "210834Z",
+  "motivering": "MEPS 06Z ger svag väst–nordvästvind 2–4 kt hela perioden och helmulet; molnbasens median ligger kring 1000–1350 ft 09–10Z men sjunker till 370–560 ft från 11–12Z (45 % för bas under 500 ft, över 90 % under 1000 ft från 13Z), och mot kvällen ökar risken för riktigt låg stratus och dis (17–18Z: 21–31 % under 200 ft, 28 % för sikt under 1500 m). Just nu har Kallinge lyft till BKN014 och 8000 m med rester på 300 ft, vilket stämmer med ensemblens tillfälliga lyft, medan regnområdet enligt radarn har dragit bort över Kalmarsund och Öland. Modellens sikt (median 2100–2700 m) är fortsatt för låg mot METAR och vägstationerna runt fältet (6700–13000 m), så grundsikten sätts till 6000 m och sänkningen under 5000 m läggs som TEMPO 3000 m från 12Z i stället för som huvudläge. Grundläget skrivs BKN010 för att rymma dagens 1100–1400 ft, och återgången till stratus på 300–400 ft tas som BECMG 09–12Z eftersom Växjö och Jönköping uppströms i nordväst fortfarande har BKN/OVC002–003 och vinden är svag med liten dygnsgång så här års. Kvällens risk för bas under 200 ft och sikt kring 1200 m tas som PROB30 från 16Z. Största osäkerheten är om det högre taket på 1000–1500 ft håller i sig längre in på eftermiddagen än ensemblen vill, och hur tidigt stratusen går ner mot marken efter mörkrets inbrott.",
+  "taf": "TAF ESDF 210830Z 2109/2118 30004KT 6000 SCT003 BKN010 BECMG 2109/2112 BKN004 TEMPO 2112/2118 3000 BR PROB30 TEMPO 2116/2118 1200 BR BKN001",
+  "period": "2109/2118",
+  "utfardad": "210830Z",
+  "korning": "20261221T06Z"
  }
 ]
