@@ -823,5 +823,11 @@
   "period": "2118/2203",
   "utfardad": "211730Z",
   "korning": "20261221T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T18:04:04+00:00",
+  "tid": "211804Z",
+  "motivering": "ESDF 1750Z: 29003KT, sikt över 10 km, BKN006, 4/3 – precis som grundläget, och ingen ny METAR ligger utanför förslaget. Radarn är tom över Blekinge och den långsamma sänkningen mot 500 ft till 21Z täcks redan av BECMG-gruppen, så förslaget står sig."
  }
 ]
