@@ -293,5 +293,15 @@
   "t": "2026-12-21T10:04:12+00:00",
   "tid": "211004Z",
   "motivering": "METAR 0950Z: 25002KT 7000 -DZ SCT003 BKN015 – tak på 1500 ft och sikt över 5 km, helt inom förslagets BKN015 med TEMPO BKN010, och den lätta nederbörden från skurstråket över Blekinge är inget kriterium. Den låga stratusen (300–500 ft i Kalmar och Växjö, SCT003 på fältet) ligger nära men har inte tätnat ännu; sänkningen till BKN004 finns redan med från 12Z, vilket stämmer med ensemblen (61 % under 1000 ft kl. 11Z, över 80 % från 12Z)."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T10:34:24+00:00",
+  "tid": "211034Z",
+  "motivering": "Stratusen kom tidigare än väntat: METAR 1020Z ger BKN003 i duggregn, mot förslagets BKN015 med TEMPO BKN010 och sänkning först 12–15Z. Det är inget lokalt hack – Ronneby-Bredåkra, Karlskrona och Hanö har alla molnbas på 80–120 m och det låga skiktet som legat som SCT003 har nu slutit sig. MEPS 06Z är för sen och för hög med taket nu men har över 80 % under 1000 ft från 12Z, så stratusen bedöms ligga kvar hela perioden. Grundläget sätts därför till BKN003 med 6000 m i duggregn, TEMPO 3000 m och pendling upp mot 500 ft, och kvällens PROB30 för 1200 m och BKN001 står kvar från 15Z.",
+  "taf": "TAF AMD ESDF 211033Z 2110/2118 27003KT 6000 -DZ BKN003 TEMPO 2110/2118 3000 BR BKN005 PROB30 TEMPO 2115/2118 1200 BR BKN001",
+  "period": "2110/2118",
+  "utfardad": "211033Z",
+  "korning": "20261221T06Z"
  }
 ]
