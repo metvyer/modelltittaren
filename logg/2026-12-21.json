@@ -505,5 +505,11 @@
   "t": "2026-12-21T13:04:16+00:00",
   "tid": "211304Z",
   "motivering": "ESDF 1250Z: 28004KT 9999 BKN005 05/04, taket har legat på 500 ft sedan 1150Z och nederbörden har upphört. Det täcks av TEMPO BKN005 och sikten ligger kvar över 5000 m; Kristianstad har BKN006 uppströms och ensemblen håller stratus under 1000 ft med risk för sänkning först i kväll, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T13:34:24+00:00",
+  "tid": "211334Z",
+  "motivering": "ESDF 1320Z: 29004KT 9999 BKN005, taket har legat stilla på 500 ft sedan 1150Z och regnet har dragit österut; det ryms i TEMPO-gruppens BKN005 och sikten ligger kvar i samma intervall som prognosens 5000 m. Stratusen är sammanhängande uppströms (Kristianstad 600 ft, Växjö 400 ft, Hanö ca 400 ft) och ensemblen håller kvar bas kring 300–500 ft med ökande risk för sänkning mot kvällen, så förslaget står sig."
  }
 ]
