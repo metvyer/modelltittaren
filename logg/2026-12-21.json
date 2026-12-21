@@ -198,5 +198,11 @@
   "t": "2026-12-21T06:34:34+00:00",
   "tid": "210634Z",
   "motivering": "METAR 0620Z: 32004KT 9000 FEW003 OVC013 – tredje observationen i rad med lättnad, och både sikten och molnbasen ryms i förslagets TEMPO 6000 BKN010 till 13Z. Runt omkring ligger stratusen kvar på 300–500 ft (Ronneby BKN005, Växjö OVC004, Jönköping BKN003, Hanö 200 ft) i nordvästströmningen, så lättnaden bedöms ännu inte som bestående och förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T07:04:13+00:00",
+  "tid": "210704Z",
+  "motivering": "METAR 0650Z VRB02KT 8000 FEW004 BKN011 – lättnaden sedan 0520Z ryms i TEMPO 2106/2113 6000 BKN010 och vinden är svag, så inget kriterium ligger utanför förslaget. Uppströms i nordväst ligger stratusen kvar (Växjö 3700 m DZ BKN003, Jönköping BKN002) och ensemblen sänker basen igen under 500 ft från 12Z, så grundläget OVC004 får stå tills lyftet visat sig bestående."
  }
 ]
