@@ -959,5 +959,11 @@
   "t": "2026-12-21T22:08:11+00:00",
   "tid": "212208Z",
   "motivering": "Senaste METAR 2150Z: 31002KT, sikt över 10 km, OVC004, 02/02 – precis grundlägets BKN004 och svag vind; stationerna runt omkring har bas 450–700 ft och god sikt, radarn är tom över Blekinge och stratustäcket ligger sammanhängande. Disrisken när vinden dör (Kristianstad nere i 1200–4100 m, vägstationen Galtsjön knappt 5 km) täcks redan av PROB40-gruppen från 23Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T22:36:43+00:00",
+  "tid": "212236Z",
+  "motivering": "METAR 2220Z: 35003KT 9000 OVC005, 02/02 – stratus på 400–500 ft och god sikt, precis det grundläget och TEMPO BKN005 beskriver. Radarn är tom, täcket ligger kvar på satellit och grannstationerna har sikt över 5 km; disrisken i natt täcks redan av PROB-grupperna, så förslaget står sig."
  }
 ]
