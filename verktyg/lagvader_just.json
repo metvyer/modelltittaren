@@ -1,240 +1,60 @@
 {
- "2026-12-20T14Z": [
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.15,
-     14.6
-    ],
-    [
-     59.15,
-     16.6
-    ],
-    [
-     59.3,
-     18.0
-    ],
-    [
-     59.6,
-     18.9
-    ],
-    [
-     60.3,
-     18.6
-    ],
-    [
-     60.3,
-     16.6
-    ],
-    [
-     60.1,
-     14.6
-    ]
-   ],
-   "motivering": "Mälardalen–Uppland: Arlanda OVC003, Uppsala/Sala 200 ft, Enköping 295, Bromma/Eskilstuna/Kerstinbo/Film 490 ft – under 1200 ft i mörker; modellen bara 20–50 %."
-  },
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.4,
-     12.6
-    ],
-    [
-     56.6,
-     13.3
-    ],
-    [
-     57.6,
-     13.2
-    ],
-    [
-     58.6,
-     13.2
-    ],
-    [
-     59.3,
-     12.6
-    ],
-    [
-     59.2,
-     11.6
-    ],
-    [
-     58.3,
-     11.2
-    ],
-    [
-     57.6,
-     11.6
-    ],
-    [
-     56.9,
-     12.1
-    ]
-   ],
-   "motivering": "Västkusten–Dalsland: Landvetter OVC002 3500 m, Halmstad BKN003, Ängelholm/Hällum/Såtenäs 490–980 ft, Kroppefjäll 200 ft – under 1200 ft i mörker; modellen 3–30 %."
-  },
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     55.95,
-     14.1
-    ],
-    [
-     56.05,
-     15.0
-    ],
-    [
-     56.1,
-     15.9
-    ],
-    [
-     56.3,
-     16.4
-    ],
-    [
-     56.5,
-     16.2
-    ],
-    [
-     56.45,
-     15.0
-    ],
-    [
-     56.35,
-     14.2
-    ]
-   ],
-   "motivering": "Blekinge–östra Skåne: Ronneby FG 800 m VV002, Hanö 200 ft, Utklippan 240 m, Ölands södra udde 670 m/260 ft – dimma/stratus som modellen missar."
-  },
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     56.0,
-     21.0
-    ],
-    [
-     56.0,
-     22.5
-    ],
-    [
-     57.0,
-     22.7
-    ],
-    [
-     57.7,
-     22.5
-    ],
-    [
-     57.6,
-     21.4
-    ],
-    [
-     57.0,
-     21.2
-    ]
-   ],
-   "motivering": "Kurland: Liepaja OVC003 4200 m BR, Riga OVC007 – stratus, under gränsen i mörker."
-  },
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.7,
-     16.2
-    ],
-    [
-     61.7,
-     17.4
-    ],
-    [
-     62.3,
-     17.7
-    ],
-    [
-     62.9,
-     18.1
-    ],
-    [
-     63.3,
-     17.6
-    ],
-    [
-     63.3,
-     16.2
-    ],
-    [
-     62.7,
-     15.2
-    ],
-    [
-     62.1,
-     15.4
-    ]
-   ],
-   "motivering": "Medelpad–Hälsingland: Sundsvall-Timrå BCFG 400 m, Delsbo 400 m, Brämön 300 m/160 ft, Torpshammar 980, Hunge 360 ft – under gränsen i mörker."
-  },
-  {
-   "fran": "2026-12-20T14Z",
-   "till": "2026-12-20T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     64.7,
-     20.6
-    ],
-    [
-     64.9,
-     21.6
-    ],
-    [
-     65.4,
-     22.4
-    ],
-    [
-     65.9,
-     23.0
-    ],
-    [
-     66.2,
-     22.3
-    ],
-    [
-     66.1,
-     20.8
-    ],
-    [
-     65.5,
-     19.8
-    ],
-    [
-     64.9,
-     20.0
-    ]
-   ],
-   "motivering": "Norrbottens- och Skelleftekusten: Luleå OVC005, Pite-Rönnskär 720, Bjuröklubb 790, Rödkallen 1080 ft – under 1200 ft i mörker; rgb_fog visar lågmoln över norra Bottenviken."
-  }
- ],
- "2026-12-20T16Z": [],
  "2026-12-20T18Z": [],
  "2026-12-20T20Z": [],
  "2026-12-20T22Z": [],
  "2026-12-21T00Z": [],
  "2026-12-21T02Z": [],
  "2026-12-21T04Z": [],
- "2026-12-21T06Z": []
+ "2026-12-21T06Z": [],
+ "2026-12-21T08Z": [
+  {
+   "fran": "2026-12-21T08Z",
+   "till": "2026-12-21T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     58.0,
+     16.6
+    ],
+    [
+     58.0,
+     17.4
+    ],
+    [
+     58.6,
+     18.3
+    ],
+    [
+     59.3,
+     19.0
+    ],
+    [
+     59.9,
+     19.8
+    ],
+    [
+     60.1,
+     20.2
+    ],
+    [
+     60.25,
+     19.3
+    ],
+    [
+     59.8,
+     18.8
+    ],
+    [
+     59.3,
+     18.4
+    ],
+    [
+     58.4,
+     16.6
+    ]
+   ],
+   "motivering": "Havsdimma i Stockholms och Östergötlands skärgård: Landsort 130–190 m (100 ft) sedan 01Z, Harstena 180–280 m, Söderarm 230–290 m, Lemland 220 m – modellen bara 0–30 % över havet."
+  }
+ ],
+ "2026-12-21T12Z": []
 }
