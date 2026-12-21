@@ -22,5 +22,15 @@
   "t": "2026-12-21T01:34:12+00:00",
   "tid": "210134Z",
   "motivering": "Senaste METAR 0120Z: 04007KT 9999 -SHRA OVC004, alltså inom samma intervall som förslagets 5000 m och OVC004, och den mekaniska kontrollen ger inget utslag. Försämringen mot 3000 m och OVC002 ligger i pågående BECMG 01–03Z och stöds av lägre sikt runt om (Utklippan ca 2000 m, vägstationer norrut 1300–1900 m), så förslaget står sig tills vidare."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T02:04:40+00:00",
+  "tid": "210204Z",
+  "motivering": "Förslaget räknade med att sikten skulle sjunka till 3000 m och molnbasen till 200 ft senast 03Z, men Kallinge ligger sedan fyra timmar stadigt på 8000–9999 m och OVC004 i lätt regn, och vägstationerna närmast har 8–10 km. Radarn visar dessutom ett nytt regnområde över södra Östersjön på väg norrut, så omblandningen fortsätter och sikten väntas ligga kvar över 5000 m när BECMG-perioden går ut – då passeras siktgränsen 5000 m uppåt. Grundläget ändras därför till 5000 m och OVC004, medan försämringen läggs som TEMPO 3000 m/OVC002 (Eringsboda och Rödeby har omkring 3000 m, Växjö 2300 m). Dimrisken sänks till PROB30 från 04Z: ensemblen (MEPS 21Z) har fortfarande över 50 % för sikt under 800 m men har legat för lågt hela natten, samtidigt som Kalmar har 700 m och VV001 och dimman kan komma tillbaka när regnet upphör.",
+  "taf": "TAF AMD ESDF 210203Z 2102/2109 04005KT 5000 -RA BR OVC004 TEMPO 2102/2109 3000 BR OVC002 PROB30 TEMPO 2104/2109 0700 FG VV001",
+  "period": "2102/2109",
+  "utfardad": "210203Z",
+  "korning": "20261220T21Z"
  }
 ]
