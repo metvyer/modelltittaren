@@ -303,5 +303,11 @@
   "period": "2110/2118",
   "utfardad": "211033Z",
   "korning": "20261221T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T11:04:03+00:00",
+  "tid": "211104Z",
+  "motivering": "METAR 1050Z: 26003KT 5000 -RA BKN003, alltså stratus på 300 ft och sikt mellan 3000 och 5000 m i lätt regn, vilket ryms i grundläget BKN003 med TEMPO 3000 m. Radarn visar svaga till tidvis något tätare skurar över Blekinge men ensemblen ger under 1 mm/h och stationerna runt om har bas 80–120 m och sikt 3–7 km, så inget kriterium väntas passeras de närmaste timmarna."
  }
 ]
