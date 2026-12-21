@@ -835,5 +835,11 @@
   "t": "2026-12-21T18:34:56+00:00",
   "tid": "211834Z",
   "motivering": "ESDF 1820Z: 29004KT 9999 BKN006 04/03, oförändrat sedan 1650Z och inom det förslaget tillåter (BKN006 med pågående BECMG mot BKN005). Radarn är tom över Blekinge, vägväderstationerna runt fältet har 17–20 km sikt och det lägre uppströms (Hanö ca 200 ft och 6 km, Kristianstad OVC004) täcks redan av TEMPO BKN003 från 21Z, så inget kriterium väntas passeras utanför förslaget de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-21T19:04:19+00:00",
+  "tid": "211904Z",
+  "motivering": "ESDF 1850Z 29006KT 9999 BKN005 04/03 – taket har sjunkit till 500 ft precis som BECMG 2118/2121 anger, sikten är fortsatt god och radarn tom över Blekinge. Uppströms har Kristianstad snarast lyft till 600–700 ft med sikt över 10 km, så inget tyder på att 500- eller 200-fotsgränsen eller någon siktgräns passeras utanför det TEMPO BKN003 redan täcker."
  }
 ]
