@@ -511,5 +511,15 @@
   "t": "2026-12-21T13:34:24+00:00",
   "tid": "211334Z",
   "motivering": "ESDF 1320Z: 29004KT 9999 BKN005, taket har legat stilla på 500 ft sedan 1150Z och regnet har dragit österut; det ryms i TEMPO-gruppens BKN005 och sikten ligger kvar i samma intervall som prognosens 5000 m. Stratusen är sammanhängande uppströms (Kristianstad 600 ft, Växjö 400 ft, Hanö ca 400 ft) och ensemblen håller kvar bas kring 300–500 ft med ökande risk för sänkning mot kvällen, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T14:05:01+00:00",
+  "tid": "211405Z",
+  "motivering": "Sedan regnet drog österut vid 1130Z har ESDF legat stadigt på BKN005 med sikt över 10 km, och 1350Z rapporteras BKN006 – grundläget BKN003 och 5000 m stämmer alltså inte längre och taket har passerat två 100-fotsgränser uppåt. Uppströms har Kristianstad samma läge (BKN005–006, 9999) och radarn är tom över Blekinge, så grundläget höjs till BKN005 med sikt 9999 och perioder med BKN006 fram till 17Z. MEPS 09Z är fortsatt för pessimistisk med både bas och sikt, men efter mörkrets inbrott, med avtagande vind och en grad mellan temperatur och daggpunkt, väntas stratusen tidvis sjunka mot 300 ft med dis (jfr Jönköping och Kalmar med BKN003/OVC003 och 4500–5000 m), därför TEMPO från 17Z. Risken för bas kring 100 ft och sikt under 1500 m ligger kvar som PROB30 under kvällen.",
+  "taf": "TAF AMD ESDF 211403Z 2114/2121 28004KT 9999 BKN005 TEMPO 2114/2117 BKN006 TEMPO 2117/2121 4000 BR BKN003 PROB30 TEMPO 2117/2121 1200 BR BKN001",
+  "period": "2114/2121",
+  "utfardad": "211403Z",
+  "korning": "20261221T09Z"
  }
 ]

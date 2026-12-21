@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-21T11:34:38+00:00",
- "tid": "211134Z",
- "motivering": "MEPS 09Z har stratus under 1000 ft med 70–90 % sannolikhet hela eftermiddagen och medianbas kring 400 ft, svag västlig vind och lätt nederbörd som upphör omkring 15Z. Det stämmer väl med läget: ESDF har haft BKN003 sedan 1020Z, och Ronneby-Bredåkra, Hanö och Utklippan ligger på 80–150 m. Modellen är däremot 1,5–2 grader för kall och klart för pessimistisk med sikten nu (median under 3000 m mot observerade 5000–7000 m i lätt regn), så grundsikten sätts till 5000 m och sänkningen till 3000 m läggs som TEMPO. Uppströms har Kristianstad 700 ft och Karlskrona drygt 200 m, därför TEMPO BKN005 för perioder med något högre tak. Under kvällen ökar ensemblen risken för bas under 200 ft och sikt under 1500 m till 20–30 %, men med mulet, 5 grader och lite västvind bedöms det som en möjlighet snarare än huvudspår: PROB30 TEMPO från 17Z. Största osäkerheten är om stratusen sänker sig och sikten går ned i dis när nederbörden upphör efter mörkrets inbrott.",
- "taf": "TAF ESDF 211130Z 2112/2121 26004KT 5000 -RADZ BKN003 TEMPO 2112/2121 3000 BR BKN005 PROB30 TEMPO 2117/2121 1200 BR BKN001",
- "period": "2112/2121",
- "utfardad": "211130Z",
+ "typ": "AMD",
+ "t": "2026-12-21T14:05:01+00:00",
+ "tid": "211405Z",
+ "motivering": "Sedan regnet drog österut vid 1130Z har ESDF legat stadigt på BKN005 med sikt över 10 km, och 1350Z rapporteras BKN006 – grundläget BKN003 och 5000 m stämmer alltså inte längre och taket har passerat två 100-fotsgränser uppåt. Uppströms har Kristianstad samma läge (BKN005–006, 9999) och radarn är tom över Blekinge, så grundläget höjs till BKN005 med sikt 9999 och perioder med BKN006 fram till 17Z. MEPS 09Z är fortsatt för pessimistisk med både bas och sikt, men efter mörkrets inbrott, med avtagande vind och en grad mellan temperatur och daggpunkt, väntas stratusen tidvis sjunka mot 300 ft med dis (jfr Jönköping och Kalmar med BKN003/OVC003 och 4500–5000 m), därför TEMPO från 17Z. Risken för bas kring 100 ft och sikt under 1500 m ligger kvar som PROB30 under kvällen.",
+ "taf": "TAF AMD ESDF 211403Z 2114/2121 28004KT 9999 BKN005 TEMPO 2114/2117 BKN006 TEMPO 2117/2121 4000 BR BKN003 PROB30 TEMPO 2117/2121 1200 BR BKN001",
+ "period": "2114/2121",
+ "utfardad": "211403Z",
  "korning": "20261221T09Z"
 }
