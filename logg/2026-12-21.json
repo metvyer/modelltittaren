@@ -646,5 +646,15 @@
   "period": "2115/2124",
   "utfardad": "211533Z",
   "korning": "20261221T12Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-21T16:04:48+00:00",
+  "tid": "211604Z",
+  "motivering": "Taket på ESDF fortsätter att lyfta sakta – BKN007 kl 1520Z och BKN008 kl 1550Z – vilket ligger över förslagets BKN007 och inte täcks av någon grupp; tillfälliga 500 ft före 18Z ser inte längre troligt ut. Sikten är 20 km eller mer på alla stationer runt fältet, temperaturen ligger kvar på 5/4 och MEPS 12Z är tydligt för kall och för låg i utgångsläget (median 200 ft kl 16Z), så jag lägger grundläget på 800 ft med 700 ft tidvis. Uppströms är det ändå lägre (Kristianstad OVC004, Kalmar OVC003) och vinden mojnar helt under kvällen, så en sänkning till 500 ft behålls men skjuts till 20–23Z, och dis med 200 ft blir bara en 30-procentsrisk. Dimgruppen stryks: inget i observationerna talar för dimma före midnatt.",
+  "taf": "TAF AMD ESDF 211603Z 2116/2124 28004KT 9999 BKN008 TEMPO 2116/2120 BKN007 BECMG 2120/2123 BKN005 PROB30 TEMPO 2120/2124 3000 BR BKN002",
+  "period": "2116/2124",
+  "utfardad": "211603Z",
+  "korning": "20261221T12Z"
  }
 ]
