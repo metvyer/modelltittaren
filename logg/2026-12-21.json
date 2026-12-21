@@ -857,5 +857,15 @@
   "period": "2120/2203",
   "utfardad": "212003Z",
   "korning": "20261221T15Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-21T20:34:33+00:00",
+  "tid": "212034Z",
+  "motivering": "MEPS 18Z är fortsatt för pessimistisk i utgångsläget: medianen ger bas kring 100 ft och sikt under 1000 m redan nu, medan fältet i hela kväll haft stratus på 400–600 ft och sikt 7–10 km eller mer, och stationerna runt omkring (Hanö, Karlskrona, vägstationerna) har 550–700 ft och god sikt. Radarn är tom över Blekinge och satelliten visar ett sammanhängande stratustäcke över hela södra Östersjön, så jag räknar med att taket ligger kvar och pendlar kring 500-fotsgränsen; grundläget sätts till BKN004 med TEMPO BKN005 som täcker pendlingen uppåt. Luften är nära mättad (03/02), vinden mojnar till nästan stilla under natten och Kristianstad gick 2020Z ned till 3800 m i vindstilla, därför PROB40 för dis kring 3000 m och bas 200 ft från 23Z. Ensemblens tydligaste signal är sikt under 800 m hos nästan hälften av medlemmarna efter 01Z; med tanke på modellens felaktiga utgångsläge tonar jag ned det till en 30-procentsrisk för 1200 m och 100 ft. Vinden är svag hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen sänker sig till dimma när vinden dör, eller om täcket tvärtom spricker upp mot morgonen som en del medlemmar antyder – det senare skulle i så fall ge snabb dimbildning.",
+  "taf": "TAF ESDF 212030Z 2121/2206 32004KT 9999 BKN004 TEMPO 2121/2206 BKN005 PROB40 TEMPO 2123/2206 3000 BR BKN002 PROB30 TEMPO 2201/2206 1200 BR BKN001",
+  "period": "2121/2206",
+  "utfardad": "212030Z",
+  "korning": "20261221T18Z"
  }
 ]
