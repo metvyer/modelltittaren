@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-22T13:04:45+00:00",
- "tid": "221304Z",
- "motivering": "Basen har inte gått tillbaka till 300 ft utan fortsatt lyfta: BKN005 sedan 1120Z, därefter BKN008 kl 1220Z och BKN006 kl 1250Z, så 500 ft och högre är nu det rådande läget och inte något tillfälligt som TEMPO-gruppen förutsatte. Grundläget höjs därför till BKN005, vilket rymmer 500–900 ft och stämmer med Hanö (ca 450 ft) och Karlskrona/Utklippan (ca 900 ft); sikten är fortsatt 10 km eller mer på fältet och 20 km på vägstationerna. MEPS 09Z är som tidigare för låg (medianbas ca 100 ft, mediansikt under 800 m) och dimman tas inte med. Efter mörkrets inbrott väntas basen sjunka tillbaka till 200–400 ft, som vid Kristianstad (OVC004) och Växjö (BKN003) redan nu, därav BECMG 2215/2218 BKN003, och senare på kvällen finns viss risk för 100 ft och dis med Kalmars dimma uppströms. Största osäkerheten är om basen i stället ligger kvar på 500 ft eller högre hela kvällen.",
- "taf": "TAF AMD ESDF 221303Z 2213/2221 06004KT 9999 BKN005 BECMG 2215/2218 BKN003 PROB30 TEMPO 2218/2221 4000 BR BKN001",
+ "t": "2026-12-22T13:34:55+00:00",
+ "tid": "221334Z",
+ "motivering": "METAR 1320Z gav BKN007 efter BKN008 kl 1220Z och BKN006 kl 1250Z, så basen ligger nu på 600–800 ft och inte på de 500 ft som grundläget angav – med ändringsgränser var 100:e fot under 1000 ft är det utanför förslaget och täcks inte av någon grupp. Grundläget höjs därför till BKN007 med TEMPO BKN005 fram till 16Z för de lägre sjoken; Bredåkra-automaten visar ca 600 ft, Hanö 400 ft och Karlskrona/Utklippan ca 900 ft, och sikten är 10 km eller mer på fältet och 20 km på vägstationerna. Stratustäcket är obrutet på satellit och radarn visar ingen nederbörd i närheten. MEPS 09Z är fortsatt för låg (medianbas ca 100 ft, mediansikt under 800 m) och dess dimma tas inte med. Efter mörkrets inbrott väntas basen sjunka till omkring 400 ft som vid Kristianstad (OVC004) och Växjö (BKN003), med viss risk för 200 ft senare på kvällen då Kalmar uppströms har OVC002; största osäkerheten är om basen i stället ligger kvar på 600–800 ft hela kvällen.",
+ "taf": "TAF AMD ESDF 221333Z 2213/2221 06004KT 9999 BKN007 TEMPO 2213/2216 BKN005 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
  "period": "2213/2221",
- "utfardad": "221303Z",
+ "utfardad": "221333Z",
  "korning": "20261222T09Z"
 }
