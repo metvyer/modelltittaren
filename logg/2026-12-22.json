@@ -232,5 +232,11 @@
   "t": "2026-12-22T10:34:27+00:00",
   "tid": "221034Z",
   "motivering": "Senaste METAR 1020Z: 06004KT 9999 BKN004, vilket täcks av TEMPO BKN004 till 15Z; basen har lyft långsamt från 200 till 400 ft och sikten är god. Uppklarnandet vid Kalmar och den högre basen i Karlskrona bedöms inte nå fältet inom 1–2 timmar med 4 kt nordostvind, och stratusen ligger kvar på 300 ft i Kristianstad och Växjö, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T11:04:33+00:00",
+  "tid": "221104Z",
+  "motivering": "Senaste METAR 1050Z: 07004KT 9999 BKN004 02/01, oförändrat sedan 0950Z, vilket ryms i TEMPO 2209/2215 BKN004; BKN003 kl 0920Z låg mellan grundläget och TEMPO-gruppen. Ingen nederbörd på radar nära fältet, vägstationerna har 20 km sikt och varken grannstationerna (Kristianstad OVC003, Växjö BKN002) eller MEPS 06Z visar tydligt att basen passerar 500 ft eller att sikten går ned de närmaste timmarna, så förslaget står sig."
  }
 ]
