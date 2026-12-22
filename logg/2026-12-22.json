@@ -38,5 +38,11 @@
   "period": "2203/2212",
   "utfardad": "220230Z",
   "korning": "20261222T00Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T03:04:52+00:00",
+  "tid": "220304Z",
+  "motivering": "Senaste METAR 0250Z ger 01001KT, sikt över 10 km och OVC005, alltså en pendling ned från 700 ft som ryms i TEMPO-gruppen med BKN004; grannstationerna ligger kvar på 300–700 ft med god sikt och radarn är tom över Blekinge. Stratustäcket är oförändrat och ingen dimma syns driva in, så förslaget står sig."
  }
 ]
