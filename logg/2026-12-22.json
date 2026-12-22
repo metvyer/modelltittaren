@@ -214,5 +214,11 @@
   "t": "2026-12-22T09:04:16+00:00",
   "tid": "220904Z",
   "motivering": "Senaste METAR 0850Z: 05004KT 9999 BKN003, 02/01 – basen har lyft från 200 till 300 ft, vilket ryms i TEMPO BKN004, och sikten är fortsatt god. Ingen nederbörd på radarn i Blekinge, stratusen ligger kvar över området och inget uppströms tyder på att något ändringskriterium passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T09:34:26+00:00",
+  "tid": "220934Z",
+  "motivering": "METAR 0920Z: 08004KT, sikt över 10 km, BKN003, 02/01 – basen har lyft från 200 till 300 ft, vilket ryms i TEMPO 2209/2215 BKN004. Heltäckande stratus kvar på satellit, ingen nederbörd på radarn i närheten och vägstationerna runt fältet har god sikt, så förslaget står sig."
  }
 ]
