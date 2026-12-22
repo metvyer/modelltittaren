@@ -1,10 +1,10 @@
 {
  "typ": "TAF",
- "t": "2026-12-22T02:34:32+00:00",
- "tid": "220234Z",
- "motivering": "MEPS 00Z ger liksom tidigare körningar median för molnbas under 100 ft och sikt 200–400 m fram till 09Z, med 60–70 % av medlemmarna under 800 m, men utgångsläget stämmer fortfarande inte: fältet har sedan 23Z pendlat mellan OVC003 och OVC007 med sikt 4400 m–10 km och har den senaste timmen lyft till OVC007 med god sikt. Kristianstad och Kalmar ligger stadigt på 700–800 ft, Hanö och Karlskrona på 400–550 ft med god sikt, radarn är tom över Blekinge och satelliten visar ett sammanhängande stratustäcke som hindrar utstrålning. Grundläget höjs därför till BKN006, och pendlingen nedåt som sågs 00–01Z (bas 300–400 ft, sikt 4400–4700 m i dis) läggs i en TEMPO med 4000 m och BKN004 för hela perioden. Dimman finns kvar inne i landet (Växjö 200 m, Ljungby 500 m) och Galtsjön 6 km bort har drygt 4 km, luften är mättad och vinden svag från nordost, så dimrisken behålls som PROB30 med 700 m och bas 100 ft fram till 10Z. Ensemblens förbättring efter 10Z går mot bas 800–1000 ft, vilket ryms i grundläget, så ingen egen grupp för den. Vinden är under 5 kt hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen åter sänker sig under 500 ft mer varaktigt mot morgonen eller ligger kvar på 600–800 ft.",
- "taf": "TAF ESDF 220230Z 2203/2212 03003KT 9999 BKN006 TEMPO 2203/2212 4000 BR BKN004 PROB30 TEMPO 2203/2210 0700 FG BKN001",
- "period": "2203/2212",
- "utfardad": "220230Z",
- "korning": "20261222T00Z"
+ "t": "2026-12-22T05:34:46+00:00",
+ "tid": "220534Z",
+ "motivering": "MEPS 03Z ligger kvar på samma spår som tidigare körningar med medianbas under 100 ft och sikt 200–500 m under morgonen (60–80 % av medlemmarna under 800 m), men det stämmer fortfarande inte med utgångsläget: fältet har haft sikt över 10 km sedan 02Z och basen har pendlat mellan 400 och 700 ft, senast SCT003 BKN004 kl 0520Z. Vägstationerna runt fältet (Galtsjön, Backaryd, Bräkne-Hoby) har alla omkring 20 km sikt, radarn är tom och satelliten visar ett tätt, sammanhängande stratustäcke över hela Götaland som hindrar utstrålning. Trenden den senaste timmen är dock svagt sjunkande bas, och det gäller även grannarna: Kristianstad har OVC002 med 4–6 km, Kalmar OVC003 och Hanö omkring 300 ft. Grundläget sänks därför till BKN004, med en TEMPO BKN005 för hela perioden eftersom basen fortsätter pendla kring 500 ft och ensemblen bara antyder en långsam, osäker höjning under dagen. Modellens dimma tonas ner till en PROB30 fram till 10Z med 3000 m i dis och bas 200 ft, ungefär det Kristianstad har nu; den täta dimman ligger kvar inne i landet (Växjö) och nordostvinden på 4–5 kt talar emot att den når fältet. Vinden blir svag från nordost till ost hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen sänker sig till 200–300 ft kring gryningen, eller om den tvärtom lyfter till 600–700 ft under eftermiddagen.",
+ "taf": "TAF ESDF 220530Z 2206/2215 05004KT 9999 BKN004 TEMPO 2206/2215 BKN005 PROB30 TEMPO 2206/2210 3000 BR BKN002",
+ "period": "2206/2215",
+ "utfardad": "220530Z",
+ "korning": "20261222T03Z"
 }
