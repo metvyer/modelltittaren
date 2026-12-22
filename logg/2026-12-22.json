@@ -662,5 +662,15 @@
   "t": "2026-12-22T20:04:16+00:00",
   "tid": "222004Z",
   "motivering": "Senaste METAR 1950Z: 08003KT, sikt över 10 km, BKN009 BKN025, 03/02 – precis i grundläget BKN009, och taket har legat på 900–1000 ft sedan 1650Z utan sjunkande trend. Uppströms i den svaga ostvinden är baserna oförändrade (Bredåkra ca 900 ft, Karlskrona ca 1100 ft, Utklippan ca 800 ft), vägstationerna har god sikt och radarn är torr; den lägre stratusen vid Hanö och i sydväst täcks av PROB40 TEMPO BKN005 från 21Z, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-22T20:34:23+00:00",
+  "tid": "222034Z",
+  "motivering": "MEPS 18Z ger fortsatt omkring 50 % sannolikhet för molnbas under 200 ft och 30–45 % för sikt under 800 m redan nu, men det stämmer inte: Kallinge har haft 900–1000 ft och sikt över 10 km i fyra timmar, vägstationerna runt fältet har 8–20 km och radarn är torr över Blekinge. Grundläget läggs därför på BKN009 med TEMPO BKN010 för pendlingen uppåt under kvällen. Uppströms i den svaga ostvinden har basen dock sjunkit till omkring 600 ft i Karlskrona och 750 ft vid Utklippan, och i sydväst ligger stratusen på 150–300 ft (Hanö, Kristianstad, Växjö med fuktdis), så en gradvis sänkning till BKN006 läggs in 00–03Z. Mot morgonen vrider vinden mot sydost och drar in luft från Hanöbukten samtidigt som temperaturen närmar sig daggpunkten, vilket ger PROB40 TEMPO 4000 BR BKN003 från 03Z, i linje med morgonens 300–500 ft i samma luftmassa. Dimma enligt ensemblen har jag inte tagit med eftersom modellen legat för lågt och för disig hela dygnet. Största osäkerheten är när och hur långt taket sjunker – stegen på 100 ft under 1000 ft gör tajmningen känslig – och om den låga stratusen i sydväst når fram före 06Z.",
+  "taf": "TAF ESDF 222030Z 2221/2306 08004KT 9999 BKN009 TEMPO 2221/2300 BKN010 BECMG 2300/2303 BKN006 PROB40 TEMPO 2303/2306 4000 BR BKN003",
+  "period": "2221/2306",
+  "utfardad": "222030Z",
+  "korning": "20261222T18Z"
  }
 ]
