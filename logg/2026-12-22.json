@@ -10,5 +10,11 @@
   "t": "2026-12-22T00:34:21+00:00",
   "tid": "220034Z",
   "motivering": "METAR 0020Z: 34001KT 4400 BR SCT003 OVC005 02/02 – sikten har sjunkit under 5000 m i dis men ligger inom PROB40 TEMPO 3000 BR BKN002, och basen 500 ft täcks av TEMPO BKN005. Radarn är tom över Blekinge, stratustäcket ligger kvar och grannstationerna (Galtsjön knappt 3000 m, övriga vägstationer och kusten god sikt) visar ingen snabb försämring utöver det som PROB30-gruppen från 02Z redan har med, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T01:04:16+00:00",
+  "tid": "220104Z",
+  "motivering": "METAR 0050Z: 32001KT 4700 BR BKN004 OVC006 02/02 – molnbasen ligger exakt på grundläget och sikten har sedan 0020Z pendlat strax under 5000 m i dis, vilket ryms i PROB40 TEMPO 3000 BR; vägstationerna närmast har 4700–7200 m, radarn är tom över Blekinge och ingen dimma syns driva in. Förslaget står sig, men blir sikten liggande under 5000 m eller sjunker mot 3000 m vid nästa koll bör grundläget ändras till dis."
  }
 ]
