@@ -650,5 +650,11 @@
   "t": "2026-12-22T19:04:18+00:00",
   "tid": "221904Z",
   "motivering": "Senaste METAR 1850Z: 10004KT 9999 OVC010 03/02, alltså taket åter på 1000 ft och inom TEMPO BKN010 kring grundlägets BKN009; sikten över 10 km på fältet och vid vägstationerna, torr radar. Uppströms ligger baserna kvar på 900–1100 ft (Bredåkra, Karlskrona, Utklippan) och den lägre stratusen i sydväst (Hanö ca 300 ft) täcks av PROB40 TEMPO BKN005 från 21Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T19:34:15+00:00",
+  "tid": "221934Z",
+  "motivering": "Senaste METAR 1920Z 08004KT 9999 BKN009 BKN025 (1850Z OVC010) ligger inom grundlägets BKN009 och TEMPO BKN010, med sikt över 10 km på fältet och vid vägstationerna och torr radar över Blekinge. Uppströms i den svaga ostvinden ligger baserna kvar på 800–1100 ft (Bredåkra, Karlskrona, Utklippan), medan den lägre stratusen i sydväst (Hanö, Kristianstad OVC004) redan täcks av PROB40 TEMPO BKN005 från 21Z, så förslaget står sig."
  }
 ]
