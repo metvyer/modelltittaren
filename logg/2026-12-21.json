@@ -984,7 +984,51 @@
   "taf": "TAF ESDF 212030Z 2121/2206 32004KT 9999 BKN004 TEMPO 2121/2206 BKN005 PROB40 TEMPO 2123/2206 3000 BR BKN002 PROB30 TEMPO 2201/2206 1200 BR BKN001",
   "period": "2121/2206",
   "utfardad": "212030Z",
-  "korning": "20261221T18Z"
+  "korning": "20261221T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 212250Z AUTO 34003KT 9999 OVC006/// 02/02 Q1006",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 80,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN005",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "212100Z–212334Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
