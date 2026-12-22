@@ -250,7 +250,64 @@
   "taf": "TAF ESDF 220830Z 2209/2218 06004KT 9999 BKN002 TEMPO 2209/2215 BKN004 PROB30 TEMPO 2215/2218 4000 BR BKN001",
   "period": "2209/2218",
   "utfardad": "220830Z",
-  "korning": "20261222T06Z"
+  "korning": "20261222T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 220920Z 08004KT 050V110 9999 BKN003 02/01 Q1011",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 221120Z 07003KT 040V100 9999 BKN005 02/01 Q1012",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 5,
+    "tak": 4,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 221120Z 07003KT 040V100 9999 BKN005 02/01 Q1012",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 80,
+    "tak_proc": 95,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 60,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN004",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 10,
+    "total_traff": 95,
+    "total_proc": 89,
+    "gallde": "220900Z–221134Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -290,7 +347,50 @@
   "taf": "TAF ESDF 221130Z 2212/2221 06004KT 9999 BKN003 TEMPO 2212/2215 BKN005 PROB30 TEMPO 2216/2221 4000 BR BKN001",
   "period": "2212/2221",
   "utfardad": "221130Z",
-  "korning": "20261222T09Z"
+  "korning": "20261222T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 221220Z 07004KT 9999 SCT005 BKN008 03/02 Q1013",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 221250Z 06003KT 9999 FEW005 BKN006 03/02 Q1013",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "221200Z–221304Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -312,7 +412,44 @@
   "taf": "TAF AMD ESDF 221303Z 2213/2221 06004KT 9999 BKN005 BECMG 2215/2218 BKN003 PROB30 TEMPO 2218/2221 4000 BR BKN001",
   "period": "2213/2221",
   "utfardad": "221303Z",
-  "korning": "20261222T09Z"
+  "korning": "20261222T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 221320Z 05006KT 9999 FEW005 BKN007 03/02 Q1013",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "221304Z–221334Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -322,7 +459,51 @@
   "taf": "TAF AMD ESDF 221333Z 2213/2221 06004KT 9999 BKN007 TEMPO 2213/2216 BKN005 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
   "period": "2213/2221",
   "utfardad": "221333Z",
-  "korning": "20261222T09Z"
+  "korning": "20261222T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 221350Z 04005KT 9999 SCT005 BKN024 03/02 Q1013",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 221350Z 04005KT 9999 SCT005 BKN024 03/02 Q1013",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 50,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 88,
+    "gallde": "221334Z–221404Z"
+   }
+  }
  },
  {
   "typ": "AMD",
