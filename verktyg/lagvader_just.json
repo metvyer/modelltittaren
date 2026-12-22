@@ -6,6 +6,48 @@
  "2026-12-22T06Z": [],
  "2026-12-22T02Z": [],
  "2026-12-22T04Z": [],
- "2026-12-22T12Z": [],
- "2026-12-22T08Z": []
+ "2026-12-22T12Z": [
+  {
+   "fran": "2026-12-22T12Z",
+   "till": "2026-12-22T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     63.4,
+     15.8
+    ],
+    [
+     63.4,
+     16.7
+    ],
+    [
+     62.8,
+     17.2
+    ],
+    [
+     61.9,
+     17.6
+    ],
+    [
+     61.5,
+     17.3
+    ],
+    [
+     61.5,
+     16.0
+    ],
+    [
+     62.3,
+     15.6
+    ],
+    [
+     63.0,
+     15.5
+    ]
+   ],
+   "motivering": "Stratus i inre Medelpad/Hälsingland som modellen missar: Krångede 260 ft, Torpshammar 300 ft, Delsbo 200 ft/2,4 km, Kuggören 400 ft; svag vind och kyla, ligger kvar in i mörkret (gräns 1200 ft)"
+  }
+ ],
+ "2026-12-22T08Z": [],
+ "2026-12-22T10Z": []
 }
