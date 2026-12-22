@@ -303,5 +303,15 @@
   "t": "2026-12-22T12:34:21+00:00",
   "tid": "221234Z",
   "motivering": "METAR 1220Z: 07004KT 9999 SCT005 BKN008 03/02 – taket har tillfälligt lyft till 800 ft men ligger kvar i intervallet 500–1000 ft som TEMPO 2212/2215 BKN005 täcker, och sikt och vind stämmer. Med SCT005 kvar, 200–400 ft och dimma runt omkring (Kristianstad OVC004, Växjö BKN003, Kalmar VV002) och skymning inom ett par timmar väntas ingen lyftning över 1000 ft utan en återgång mot grundläget, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T13:04:45+00:00",
+  "tid": "221304Z",
+  "motivering": "Basen har inte gått tillbaka till 300 ft utan fortsatt lyfta: BKN005 sedan 1120Z, därefter BKN008 kl 1220Z och BKN006 kl 1250Z, så 500 ft och högre är nu det rådande läget och inte något tillfälligt som TEMPO-gruppen förutsatte. Grundläget höjs därför till BKN005, vilket rymmer 500–900 ft och stämmer med Hanö (ca 450 ft) och Karlskrona/Utklippan (ca 900 ft); sikten är fortsatt 10 km eller mer på fältet och 20 km på vägstationerna. MEPS 09Z är som tidigare för låg (medianbas ca 100 ft, mediansikt under 800 m) och dimman tas inte med. Efter mörkrets inbrott väntas basen sjunka tillbaka till 200–400 ft, som vid Kristianstad (OVC004) och Växjö (BKN003) redan nu, därav BECMG 2215/2218 BKN003, och senare på kvällen finns viss risk för 100 ft och dis med Kalmars dimma uppströms. Största osäkerheten är om basen i stället ligger kvar på 500 ft eller högre hela kvällen.",
+  "taf": "TAF AMD ESDF 221303Z 2213/2221 06004KT 9999 BKN005 BECMG 2215/2218 BKN003 PROB30 TEMPO 2218/2221 4000 BR BKN001",
+  "period": "2213/2221",
+  "utfardad": "221303Z",
+  "korning": "20261222T09Z"
  }
 ]

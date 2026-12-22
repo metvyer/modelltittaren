@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T11:34:38+00:00",
- "tid": "221134Z",
- "motivering": "MEPS 09Z ligger kvar med tät låg stratus hela perioden, svag nordostlig vind (2–3 kt) och ingen nederbörd; medianbasen är 100–300 ft och sannolikheten för bas under 200 ft ligger kring 40 %, under 500 ft kring 50–65 %. Modellen är fortfarande för pessimistisk: den ger mediansikt 350–750 m, medan fältet har 10 km och vägstationerna runt omkring 20 km, och basen har i stället lyft långsamt under förmiddagen från 200 ft kl 0820Z via 300–400 ft till BKN005 kl 1120Z. Lyftningen bedöms vara dygnsgången på sin topp – Hanö har 350 ft och Kristianstad ligger kvar på OVC003 – så grundläget sätts till BKN003 (200–400 ft) och det nuvarande 500 ft täcks med TEMPO BKN005 fram till 15Z, vilket också rymmer en lyftning mot de 800–1200 ft som finns vid Karlskrona och Kalmar. Efter mörkrets inbrott väntas basen sjunka tillbaka till 200–400 ft, och med temperatur nära daggpunkten finns risk för 100 ft och dis kring 4000 m, som i natt; uppströms i nordost är det dock snarare bättre (Kalmar OVC007), därför bara PROB30 från 16Z. Modellens dimma tas inte med. Största osäkerheten är om basen håller sig kvar på 500 ft eller högre in i kvällen i stället för att sjunka tillbaka.",
- "taf": "TAF ESDF 221130Z 2212/2221 06004KT 9999 BKN003 TEMPO 2212/2215 BKN005 PROB30 TEMPO 2216/2221 4000 BR BKN001",
- "period": "2212/2221",
- "utfardad": "221130Z",
+ "typ": "AMD",
+ "t": "2026-12-22T13:04:45+00:00",
+ "tid": "221304Z",
+ "motivering": "Basen har inte gått tillbaka till 300 ft utan fortsatt lyfta: BKN005 sedan 1120Z, därefter BKN008 kl 1220Z och BKN006 kl 1250Z, så 500 ft och högre är nu det rådande läget och inte något tillfälligt som TEMPO-gruppen förutsatte. Grundläget höjs därför till BKN005, vilket rymmer 500–900 ft och stämmer med Hanö (ca 450 ft) och Karlskrona/Utklippan (ca 900 ft); sikten är fortsatt 10 km eller mer på fältet och 20 km på vägstationerna. MEPS 09Z är som tidigare för låg (medianbas ca 100 ft, mediansikt under 800 m) och dimman tas inte med. Efter mörkrets inbrott väntas basen sjunka tillbaka till 200–400 ft, som vid Kristianstad (OVC004) och Växjö (BKN003) redan nu, därav BECMG 2215/2218 BKN003, och senare på kvällen finns viss risk för 100 ft och dis med Kalmars dimma uppströms. Största osäkerheten är om basen i stället ligger kvar på 500 ft eller högre hela kvällen.",
+ "taf": "TAF AMD ESDF 221303Z 2213/2221 06004KT 9999 BKN005 BECMG 2215/2218 BKN003 PROB30 TEMPO 2218/2221 4000 BR BKN001",
+ "period": "2213/2221",
+ "utfardad": "221303Z",
  "korning": "20261222T09Z"
 }
