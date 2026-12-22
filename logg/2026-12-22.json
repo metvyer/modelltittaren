@@ -772,5 +772,11 @@
   "t": "2026-12-22T21:34:15+00:00",
   "tid": "222134Z",
   "motivering": "Senaste METAR 2120Z: VRB01KT 9999 FEW005 OVC010 03/02, alltså inom grundläget BKN009 med TEMPO BKN010 och sikten fortsatt över 10 km, radarn torr över fältet. Basen har sjunkit uppströms (Karlskrona ca 400 ft, Hanö under 300 ft) och FEW005 har dykt upp i Kallinge, men det ligger i linje med den sänkning till BKN006 som redan finns från 00Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T22:04:13+00:00",
+  "tid": "222204Z",
+  "motivering": "Senaste METAR 2150Z: VRB01KT 9999 SCT005 BKN009 03/02 – taket ligger kvar på 900–1000 ft med god sikt och torr radar över fältet, helt inom förslaget. Ett lägre skikt på 500 ft har vuxit från FEW till SCT och basen är 400 ft i Karlskrona, men vinden är nästan stilla och sänkningen täcks av BECMG 2300/2303 BKN006, så ingen ändring nu."
  }
 ]
