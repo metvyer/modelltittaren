@@ -731,7 +731,44 @@
   "taf": "TAF AMD ESDF 221833Z 2218/2303 07005KT 9999 BKN009 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
   "period": "2218/2303",
   "utfardad": "221833Z",
-  "korning": "20261222T15Z"
+  "korning": "20261222T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 4,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN010",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "221835Z–222034Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -759,7 +796,51 @@
   "taf": "TAF ESDF 222030Z 2221/2306 08004KT 9999 BKN009 TEMPO 2221/2300 BKN010 BECMG 2300/2303 BKN006 PROB40 TEMPO 2303/2306 4000 BR BKN003",
   "period": "2221/2306",
   "utfardad": "222030Z",
-  "korning": "20261222T18Z"
+  "korning": "20261222T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 222250Z AUTO 08003KT 9999 BKN005/// OVC008/// 03/02 Q1017",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 4,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 75,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN010",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "222100Z–222304Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
