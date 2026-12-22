@@ -173,7 +173,50 @@
   "taf": "TAF AMD ESDF 220603Z 2206/2215 06004KT 9999 BKN003 TEMPO 2206/2215 BKN004 PROB40 TEMPO 2206/2211 4000 BR BKN002",
   "period": "2206/2215",
   "utfardad": "220603Z",
-  "korning": "20261222T03Z"
+  "korning": "20261222T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 100,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN004",
+      "prob": null,
+      "slog_in": false,
+      "nara": false
+     },
+     {
+      "grupp": "PROB40 TEMPO 4000 BR BKN002",
+      "prob": 40,
+      "slog_in": false,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 13,
+    "total_traff": 100,
+    "total_proc": 87,
+    "gallde": "220604Z–220834Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
