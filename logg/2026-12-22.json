@@ -4,5 +4,11 @@
   "t": "2026-12-22T00:04:22+00:00",
   "tid": "220004Z",
   "motivering": "Senaste METAR 2350Z har stilla vind, 5000 m och OVC003, alltså en långsam sänkning men kvar i samma intervall som grundläget (200–500 ft, sikt minst 5000 m) och dessutom täckt av PROB40 TEMPO 3000 BR BKN002. Radarn är tom över Blekinge, duggregnet över Öresund är långt borta och grannstationerna har 500–900 ft med god sikt, så inget kriterium väntas passeras utanför det förslaget redan har med."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T00:34:21+00:00",
+  "tid": "220034Z",
+  "motivering": "METAR 0020Z: 34001KT 4400 BR SCT003 OVC005 02/02 – sikten har sjunkit under 5000 m i dis men ligger inom PROB40 TEMPO 3000 BR BKN002, och basen 500 ft täcks av TEMPO BKN005. Radarn är tom över Blekinge, stratustäcket ligger kvar och grannstationerna (Galtsjön knappt 3000 m, övriga vägstationer och kusten god sikt) visar ingen snabb försämring utöver det som PROB30-gruppen från 02Z redan har med, så förslaget står sig."
  }
 ]
