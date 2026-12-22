@@ -1,5 +1,4 @@
 {
- "2026-12-21T12Z": [],
  "2026-12-21T14Z": [
   {
    "fran": "2026-12-21T14Z",
@@ -87,51 +86,7 @@
  "2026-12-21T20Z": [],
  "2026-12-21T22Z": [],
  "2026-12-22T00Z": [],
- "2026-12-22T06Z": [
-  {
-   "fran": "2026-12-22T06Z",
-   "till": "2026-12-22T12Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     65.4,
-     21.3
-    ],
-    [
-     65.4,
-     22.6
-    ],
-    [
-     65.75,
-     24.1
-    ],
-    [
-     66.5,
-     23.9
-    ],
-    [
-     67.4,
-     23.6
-    ],
-    [
-     67.6,
-     22.4
-    ],
-    [
-     67.0,
-     21.6
-    ],
-    [
-     66.2,
-     20.9
-    ],
-    [
-     65.8,
-     20.9
-    ]
-   ],
-   "motivering": "Östra Norrbotten/Tornedalen: stratusfältet i rgb_fog 02Z ligger kvar över norra Finland och Tornedalen västerut till ca 21°E. Kl 01–02Z Kallax OVC005, Haparanda 390 ft, Storön 520 ft, Överkalix 230 ft, Lakaträsk 360 ft, Pajala 260 ft/sikt 1200 m, Parkalompolo 100 ft, Ylinenjärvi 660 ft – under 1200 ft i mörkret. Svag vind, stratusen lär ligga kvar, men modellen löser upp den i perioden."
-  }
- ],
- "2026-12-22T02Z": []
+ "2026-12-22T06Z": [],
+ "2026-12-22T02Z": [],
+ "2026-12-22T04Z": []
 }
