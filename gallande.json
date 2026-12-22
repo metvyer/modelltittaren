@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-22T23:04:48+00:00",
- "tid": "222304Z",
- "motivering": "Taket vid Kallinge har sjunkit snabbare än förslaget räknade med: 2250Z BKN005 med OVC008 ovanför, efter en tydlig trend med allt mer moln på 400–600 ft den senaste timmen, medan förslaget hade BKN009 och först BECMG till BKN006 under 00–03Z. Uppströms är det ännu lägre – Karlskrona omkring 300 ft, Hanö 200 ft och Kristianstad OVC003 – så grundläget sätts till BKN005 med en kort TEMPO BKN009 för luckor mot det övre skiktet, och sänkningen till BKN003 tidigareläggs till 01–04Z. Sikten är fortfarande över 10 km vid fältet och vägstationerna, och MEPS 18Z har hela dygnet legat för lågt och för disigt, så dimma tas inte med; mot morgonen ges PROB40 TEMPO 3000 BR BKN002 när vinden vrider mot sydost och luft från Hanöbukten dras in. Nederbördsstråket över Hanöbukten och västra Blekinge bedöms som lätt och påverkar inte kriterierna.",
- "taf": "TAF AMD ESDF 222303Z 2223/2306 08003KT 9999 BKN005 TEMPO 2223/2301 BKN009 BECMG 2301/2304 BKN003 PROB40 TEMPO 2303/2306 3000 BR BKN002",
- "period": "2223/2306",
- "utfardad": "222303Z",
- "korning": "20261222T18Z"
+ "typ": "TAF",
+ "t": "2026-12-22T23:34:37+00:00",
+ "tid": "222334Z",
+ "motivering": "MEPS 21Z har liksom tidigare körningar medianen nere i dimma och tak under 200 ft redan nu, med 45–70 % för sikt under 800 m genom natten, men det stämmer inte med läget: Kallinge har 2320Z OVC006 och 9000 m, och vägstationerna runt fältet ligger nästan alla över 9 km (bara Norr Rödeby nere på drygt 1 km). Däremot sjunker taket stadigt – från 1000 ft vid 21Z till 500–600 ft nu – och uppströms i den svaga ost- till sydostvinden är det lägre: Karlskrona och Hanö omkring 300 ft, Kristianstad OVC003 med 6000 m. Grundläget sätts därför till BKN005 med BECMG till BKN003 redan 00–03Z. Dimman i modellen tonas ned till PROB40 TEMPO 3000 BR BKN002 från 03Z och fram över morgonen, när vinden vrider mot sydost och fuktigare luft från Hanöbukten dras in; ensemblen är också som mest samlad kring låga värden 06–09Z. Det smala nederbördsstråket över Hanöbukten och västra Blekinge ligger väster om fältet och bedöms ge högst lätt duggregn här. Största osäkerheten är om sikten trots allt går ned under 1500 m mot morgonen, och hur fort taket når 300 ft.",
+ "taf": "TAF ESDF 222330Z 2300/2309 09003KT 9999 BKN005 BECMG 2300/2303 BKN003 PROB40 TEMPO 2303/2309 3000 BR BKN002",
+ "period": "2300/2309",
+ "utfardad": "222330Z",
+ "korning": "20261222T21Z"
 }
