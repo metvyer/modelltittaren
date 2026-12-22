@@ -1,11 +1,10 @@
 {
- "2026-12-21T18Z": [],
- "2026-12-21T20Z": [],
- "2026-12-21T22Z": [],
  "2026-12-22T00Z": [],
- "2026-12-22T06Z": [],
  "2026-12-22T02Z": [],
  "2026-12-22T04Z": [],
+ "2026-12-22T06Z": [],
+ "2026-12-22T08Z": [],
+ "2026-12-22T10Z": [],
  "2026-12-22T12Z": [
   {
    "fran": "2026-12-22T12Z",
@@ -88,7 +87,132 @@
    "motivering": "Utbredd stratus i Uppland/Gästrikland/södra Dalarna som modellen har under 50 %: Arlanda OVC003 4500 BR, Västerås BKN002, Borlänge OVC002, Uppsala OVC006, Kerstinbo 200 ft, Film och Svanberga 400 ft, Gävle 600 ft; svag vind, mörkergränsen 1200 ft från ca 14:30Z och nästa period 100 %"
   }
  ],
- "2026-12-22T08Z": [],
- "2026-12-22T10Z": [],
- "2026-12-22T18Z": []
+ "2026-12-22T14Z": [
+  {
+   "fran": "2026-12-22T14Z",
+   "till": "2026-12-22T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.85,
+     11.9
+    ],
+    [
+     57.95,
+     13.5
+    ],
+    [
+     57.6,
+     15.0
+    ],
+    [
+     57.4,
+     16.1
+    ],
+    [
+     56.6,
+     16.3
+    ],
+    [
+     56.1,
+     15.9
+    ],
+    [
+     56.05,
+     14.3
+    ],
+    [
+     55.35,
+     13.6
+    ],
+    [
+     55.35,
+     12.85
+    ],
+    [
+     56.5,
+     12.45
+    ]
+   ],
+   "motivering": "Heltäckande stratus 8/8 över södra Götaland som modellen har under 50 %: Sturup 200 ft, Hörby 260 ft, Hästveda och Ängelholm 300 ft, Halmstad BKN006, Ullared 430 ft, Landvetter BKN005, Rångedala 330 ft, Kosta 300 ft, Målilla 390 ft, Tomtabacken 160 ft, Ronneby BKN007; fuktig SO-vind, mörkergränsen 1200 ft från ca 15Z"
+  },
+  {
+   "fran": "2026-12-22T14Z",
+   "till": "2026-12-22T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     61.4,
+     12.6
+    ],
+    [
+     61.4,
+     14.4
+    ],
+    [
+     61.0,
+     14.9
+    ],
+    [
+     60.6,
+     14.6
+    ],
+    [
+     60.5,
+     13.3
+    ],
+    [
+     60.9,
+     12.5
+    ]
+   ],
+   "motivering": "Låga moln 8/8 i västra Dalarna som modellen missar: Sälen OVC003, Malung 660 ft, Mora 620 ft, Älvdalen 1080 ft; mörkt redan från ca 14:45Z (gräns 1200 ft), nästa period har modellen området"
+  }
+ ],
+ "2026-12-22T18Z": [
+  {
+   "fran": "2026-12-22T18Z",
+   "till": "2026-12-23T00Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     57.75,
+     11.95
+    ],
+    [
+     57.65,
+     12.8
+    ],
+    [
+     56.9,
+     13.2
+    ],
+    [
+     56.0,
+     13.6
+    ],
+    [
+     55.35,
+     13.5
+    ],
+    [
+     55.4,
+     12.85
+    ],
+    [
+     56.2,
+     12.75
+    ],
+    [
+     56.65,
+     12.75
+    ],
+    [
+     57.2,
+     12.1
+    ]
+   ],
+   "motivering": "Halland och västra Skåne saknas i modellen trots stratus nu: Sturup 200 ft, Falsterbo 360 ft/3,5 km, Ängelholm 300 ft, Halmstad BKN006, Ullared 430 ft, Landvetter BKN005; SO-vind från fuktigt Danmark (Kastrup OVC002, Billund OVC002) håller kvar den"
+  }
+ ]
 }
