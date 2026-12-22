@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T20:34:23+00:00",
- "tid": "222034Z",
- "motivering": "MEPS 18Z ger fortsatt omkring 50 % sannolikhet för molnbas under 200 ft och 30–45 % för sikt under 800 m redan nu, men det stämmer inte: Kallinge har haft 900–1000 ft och sikt över 10 km i fyra timmar, vägstationerna runt fältet har 8–20 km och radarn är torr över Blekinge. Grundläget läggs därför på BKN009 med TEMPO BKN010 för pendlingen uppåt under kvällen. Uppströms i den svaga ostvinden har basen dock sjunkit till omkring 600 ft i Karlskrona och 750 ft vid Utklippan, och i sydväst ligger stratusen på 150–300 ft (Hanö, Kristianstad, Växjö med fuktdis), så en gradvis sänkning till BKN006 läggs in 00–03Z. Mot morgonen vrider vinden mot sydost och drar in luft från Hanöbukten samtidigt som temperaturen närmar sig daggpunkten, vilket ger PROB40 TEMPO 4000 BR BKN003 från 03Z, i linje med morgonens 300–500 ft i samma luftmassa. Dimma enligt ensemblen har jag inte tagit med eftersom modellen legat för lågt och för disig hela dygnet. Största osäkerheten är när och hur långt taket sjunker – stegen på 100 ft under 1000 ft gör tajmningen känslig – och om den låga stratusen i sydväst når fram före 06Z.",
- "taf": "TAF ESDF 222030Z 2221/2306 08004KT 9999 BKN009 TEMPO 2221/2300 BKN010 BECMG 2300/2303 BKN006 PROB40 TEMPO 2303/2306 4000 BR BKN003",
- "period": "2221/2306",
- "utfardad": "222030Z",
+ "typ": "AMD",
+ "t": "2026-12-22T23:04:48+00:00",
+ "tid": "222304Z",
+ "motivering": "Taket vid Kallinge har sjunkit snabbare än förslaget räknade med: 2250Z BKN005 med OVC008 ovanför, efter en tydlig trend med allt mer moln på 400–600 ft den senaste timmen, medan förslaget hade BKN009 och först BECMG till BKN006 under 00–03Z. Uppströms är det ännu lägre – Karlskrona omkring 300 ft, Hanö 200 ft och Kristianstad OVC003 – så grundläget sätts till BKN005 med en kort TEMPO BKN009 för luckor mot det övre skiktet, och sänkningen till BKN003 tidigareläggs till 01–04Z. Sikten är fortfarande över 10 km vid fältet och vägstationerna, och MEPS 18Z har hela dygnet legat för lågt och för disigt, så dimma tas inte med; mot morgonen ges PROB40 TEMPO 3000 BR BKN002 när vinden vrider mot sydost och luft från Hanöbukten dras in. Nederbördsstråket över Hanöbukten och västra Blekinge bedöms som lätt och påverkar inte kriterierna.",
+ "taf": "TAF AMD ESDF 222303Z 2223/2306 08003KT 9999 BKN005 TEMPO 2223/2301 BKN009 BECMG 2301/2304 BKN003 PROB40 TEMPO 2303/2306 3000 BR BKN002",
+ "period": "2223/2306",
+ "utfardad": "222303Z",
  "korning": "20261222T18Z"
 }

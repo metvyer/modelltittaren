@@ -784,5 +784,15 @@
   "t": "2026-12-22T22:35:05+00:00",
   "tid": "222235Z",
   "motivering": "Senaste METAR 2220Z: 06002KT 9999 FEW004 SCT006 OVC009, alltså tak 900 ft och god sikt, helt inom grundläget BKN009; vägstationerna runt fältet har 5–19 km och duggregnsstråket på radarn ligger väster om Blekinge över Hanöbukten–Växjö. De lägre molnflaken (FEW/SCT 400–600 ft) och 300 ft i Karlskrona visar att sänkningen är på gång, men den täcks av BECMG 2300/2303 BKN006 som börjar inom en halvtimme, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T23:04:48+00:00",
+  "tid": "222304Z",
+  "motivering": "Taket vid Kallinge har sjunkit snabbare än förslaget räknade med: 2250Z BKN005 med OVC008 ovanför, efter en tydlig trend med allt mer moln på 400–600 ft den senaste timmen, medan förslaget hade BKN009 och först BECMG till BKN006 under 00–03Z. Uppströms är det ännu lägre – Karlskrona omkring 300 ft, Hanö 200 ft och Kristianstad OVC003 – så grundläget sätts till BKN005 med en kort TEMPO BKN009 för luckor mot det övre skiktet, och sänkningen till BKN003 tidigareläggs till 01–04Z. Sikten är fortfarande över 10 km vid fältet och vägstationerna, och MEPS 18Z har hela dygnet legat för lågt och för disigt, så dimma tas inte med; mot morgonen ges PROB40 TEMPO 3000 BR BKN002 när vinden vrider mot sydost och luft från Hanöbukten dras in. Nederbördsstråket över Hanöbukten och västra Blekinge bedöms som lätt och påverkar inte kriterierna.",
+  "taf": "TAF AMD ESDF 222303Z 2223/2306 08003KT 9999 BKN005 TEMPO 2223/2301 BKN009 BECMG 2301/2304 BKN003 PROB40 TEMPO 2303/2306 3000 BR BKN002",
+  "period": "2223/2306",
+  "utfardad": "222303Z",
+  "korning": "20261222T18Z"
  }
 ]
