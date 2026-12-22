@@ -1068,6 +1068,62 @@
   "taf": "TAF ESDF 212330Z 2200/2209 33003KT 9999 BKN004 TEMPO 2200/2209 BKN005 PROB40 TEMPO 2200/2209 3000 BR BKN002 PROB30 TEMPO 2202/2209 0700 FG BKN001",
   "period": "2200/2209",
   "utfardad": "212330Z",
-  "korning": "20261221T21Z"
+  "korning": "20261221T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 5,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 220150Z AUTO 01004KT 9999 FEW002/// BKN006/// OVC008/// 02/02 Q1008",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 220220Z AUTO 02003KT 9999 OVC007/// 02/02 Q1008",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 5,
+    "tak": 5,
+    "vind": 5,
+    "vader": 5,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 94,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 94,
+    "amd_proc": 60,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN005",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     },
+     {
+      "grupp": "PROB40 TEMPO 3000 BR BKN002",
+      "prob": 40,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 97,
+    "gallde": "220000Z–220234Z"
+   }
+  }
  }
 ]
