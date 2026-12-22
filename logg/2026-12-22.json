@@ -546,5 +546,11 @@
   "period": "2216/2224",
   "utfardad": "221603Z",
   "korning": "20261222T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T16:34:11+00:00",
+  "tid": "221634Z",
+  "motivering": "Senaste METAR 1620Z: VRB01KT, sikt över 10 km, SCT008 BKN024 – taket ligger kvar över 1500 ft och täcks av TEMPO BKN015 i ändringen från 1603Z, och de låga flaken på 800 ft är bara SCT. Radarn är tom, sikten god och inget nytt uppströms (Kalmar- och Karlskronahållet fortsatt högre tak, låg stratus kvar västerut mot Hanö/Kristianstad som PROB40-gruppen redan har med), så förslaget står sig."
  }
 ]
