@@ -44,5 +44,11 @@
   "t": "2026-12-22T03:04:52+00:00",
   "tid": "220304Z",
   "motivering": "Senaste METAR 0250Z ger 01001KT, sikt över 10 km och OVC005, alltså en pendling ned från 700 ft som ryms i TEMPO-gruppen med BKN004; grannstationerna ligger kvar på 300–700 ft med god sikt och radarn är tom över Blekinge. Stratustäcket är oförändrat och ingen dimma syns driva in, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T03:34:06+00:00",
+  "tid": "220334Z",
+  "motivering": "Senaste METAR 0320Z ger VRB02KT, sikt över 10 km och OVC006 vid 2/1 grader, efter OVC005 kl 0250Z – inom grundläget BKN006 och pendlingen nedåt täcks av TEMPO med BKN004. Kristianstad och Kalmar ligger kvar på 600–700 ft med god sikt, vägstationerna runt fältet har 20 km och radarn är tom över Blekinge, så inget tyder på att dimma eller lägre stratus är på väg in den närmaste timmen utöver det som PROB30-gruppen redan har med."
  }
 ]
