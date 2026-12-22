@@ -28,5 +28,15 @@
   "t": "2026-12-22T02:04:11+00:00",
   "tid": "220204Z",
   "motivering": "Senaste METAR 0150Z: 01004KT 9999 FEW002 BKN006 OVC008 02/02, efter 4400–4700 m i dis och BKN/OVC004 under 0020–0120Z. Basen pendlar över 500-fotsgränsen precis som TEMPO BKN005 anger, sikten ryms i grundläget och PROB40-gruppen, och varken observationerna runt om (Galtsjön 3500 m, övriga god sikt, bas 400–900 ft), radarn eller satelliten visar något som är på väg att passera ett kriterium utöver det förslaget redan har med."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-22T02:34:32+00:00",
+  "tid": "220234Z",
+  "motivering": "MEPS 00Z ger liksom tidigare körningar median för molnbas under 100 ft och sikt 200–400 m fram till 09Z, med 60–70 % av medlemmarna under 800 m, men utgångsläget stämmer fortfarande inte: fältet har sedan 23Z pendlat mellan OVC003 och OVC007 med sikt 4400 m–10 km och har den senaste timmen lyft till OVC007 med god sikt. Kristianstad och Kalmar ligger stadigt på 700–800 ft, Hanö och Karlskrona på 400–550 ft med god sikt, radarn är tom över Blekinge och satelliten visar ett sammanhängande stratustäcke som hindrar utstrålning. Grundläget höjs därför till BKN006, och pendlingen nedåt som sågs 00–01Z (bas 300–400 ft, sikt 4400–4700 m i dis) läggs i en TEMPO med 4000 m och BKN004 för hela perioden. Dimman finns kvar inne i landet (Växjö 200 m, Ljungby 500 m) och Galtsjön 6 km bort har drygt 4 km, luften är mättad och vinden svag från nordost, så dimrisken behålls som PROB30 med 700 m och bas 100 ft fram till 10Z. Ensemblens förbättring efter 10Z går mot bas 800–1000 ft, vilket ryms i grundläget, så ingen egen grupp för den. Vinden är under 5 kt hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen åter sänker sig under 500 ft mer varaktigt mot morgonen eller ligger kvar på 600–800 ft.",
+  "taf": "TAF ESDF 220230Z 2203/2212 03003KT 9999 BKN006 TEMPO 2203/2212 4000 BR BKN004 PROB30 TEMPO 2203/2210 0700 FG BKN001",
+  "period": "2203/2212",
+  "utfardad": "220230Z",
+  "korning": "20261222T00Z"
  }
 ]
