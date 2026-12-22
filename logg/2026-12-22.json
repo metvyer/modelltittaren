@@ -605,7 +605,58 @@
   "taf": "TAF AMD ESDF 221603Z 2216/2224 06005KT 9999 BKN010 TEMPO 2216/2221 BKN015 PROB40 TEMPO 2217/2224 BKN005",
   "period": "2216/2224",
   "utfardad": "221603Z",
-  "korning": "20261222T12Z"
+  "korning": "20261222T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 221650Z VRB02KT 9999 BKN009 BKN017 03/02 Q1015",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 2,
+    "vind": 3,
+    "vader": 3,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 221650Z VRB02KT 9999 BKN009 BKN017 03/02 Q1015",
+      "miss": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 67,
+    "tak_proc": 83,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 67,
+    "grupper": [
+     {
+      "grupp": "TEMPO BKN015",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 92,
+    "total_proc": 96,
+    "gallde": "221605Z–221736Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -627,7 +678,44 @@
   "taf": "TAF ESDF 221730Z 2218/2303 06004KT 9999 BKN008 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
   "period": "2218/2303",
   "utfardad": "221730Z",
-  "korning": "20261222T15Z"
+  "korning": "20261222T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 221820Z 08006KT 9999 OVC009 03/02 Q1015",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "221800Z–221835Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
