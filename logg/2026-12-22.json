@@ -778,5 +778,11 @@
   "t": "2026-12-22T22:04:13+00:00",
   "tid": "222204Z",
   "motivering": "Senaste METAR 2150Z: VRB01KT 9999 SCT005 BKN009 03/02 – taket ligger kvar på 900–1000 ft med god sikt och torr radar över fältet, helt inom förslaget. Ett lägre skikt på 500 ft har vuxit från FEW till SCT och basen är 400 ft i Karlskrona, men vinden är nästan stilla och sänkningen täcks av BECMG 2300/2303 BKN006, så ingen ändring nu."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T22:35:05+00:00",
+  "tid": "222235Z",
+  "motivering": "Senaste METAR 2220Z: 06002KT 9999 FEW004 SCT006 OVC009, alltså tak 900 ft och god sikt, helt inom grundläget BKN009; vägstationerna runt fältet har 5–19 km och duggregnsstråket på radarn ligger väster om Blekinge över Hanöbukten–Växjö. De lägre molnflaken (FEW/SCT 400–600 ft) och 300 ft i Karlskrona visar att sänkningen är på gång, men den täcks av BECMG 2300/2303 BKN006 som börjar inom en halvtimme, så förslaget står sig."
  }
 ]
