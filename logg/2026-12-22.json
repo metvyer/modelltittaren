@@ -22,5 +22,11 @@
   "t": "2026-12-22T01:34:24+00:00",
   "tid": "220134Z",
   "motivering": "Senaste METAR 0120Z: 36003KT 4600 BR OVC004, 02/02 – molnbasen ligger kvar på grundlägets 400 ft och sikten har sedan 00Z legat stabilt på 4400–4700 m i dis, vilket ryms i PROB40 TEMPO 3000 BR BKN002. Ingen fortsatt försämring syns i trenden eller i närheten (Galtsjön 4400 m, övriga vägstationer 5–15 km, Hanö och Karlskrona 500–700 ft med god sikt, radarn tom över fältet), och dimrisken senare i natt täcks redan av PROB30 TEMPO 0700 FG BKN001, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T02:04:11+00:00",
+  "tid": "220204Z",
+  "motivering": "Senaste METAR 0150Z: 01004KT 9999 FEW002 BKN006 OVC008 02/02, efter 4400–4700 m i dis och BKN/OVC004 under 0020–0120Z. Basen pendlar över 500-fotsgränsen precis som TEMPO BKN005 anger, sikten ryms i grundläget och PROB40-gruppen, och varken observationerna runt om (Galtsjön 3500 m, övriga god sikt, bas 400–900 ft), radarn eller satelliten visar något som är på väg att passera ett kriterium utöver det förslaget redan har med."
  }
 ]
