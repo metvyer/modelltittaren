@@ -94,5 +94,11 @@
   "t": "2026-12-22T06:34:11+00:00",
   "tid": "220634Z",
   "motivering": "METAR 0620Z: 07004KT 9999 BKN004 02/01, alltså inom förslagets BKN003 med TEMPO BKN004; sikten är god både vid fältet och på vägstationerna närmast. Kristianstad har 3600 m i dis med OVC003, vilket ryms i PROB40-gruppen (4000 BR BKN002), och radarn är i stort sett tom – förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T07:04:20+00:00",
+  "tid": "220704Z",
+  "motivering": "Senaste METAR 0650Z: 07004KT 9999 BKN004 02/01, det vill säga inom förslagets BKN003 med TEMPO BKN004, och sikten är fortsatt god vid fältet och vägstationerna runt omkring. Kristianstad har gått ned till 2900 m i dis med OVC003, men inget sådant syns ännu i Blekinge och risken för dis och 200 ft finns redan med som PROB40, så förslaget står sig."
  }
 ]
