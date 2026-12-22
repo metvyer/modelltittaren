@@ -226,5 +226,11 @@
   "t": "2026-12-22T10:04:24+00:00",
   "tid": "221004Z",
   "motivering": "Senaste METAR 0950Z: 07004KT, sikt över 10 km, BKN004 efter BKN003 kl 0850–0920Z och 02/01 – stratusen har lyft långsamt från 200 till 400 ft, vilket ryms mellan grundlägets BKN002 och TEMPO BKN004 fram till 15Z. Satellitbilden visar sammanhängande stratus över Blekinge, radarn är tom i närheten och vägstationerna har 20 km sikt, så inget tyder tydligt på att 500 ft eller någon siktgräns passeras de närmaste timmarna; lättningen över Karlskrona och Utklippan bevakas."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T10:34:27+00:00",
+  "tid": "221034Z",
+  "motivering": "Senaste METAR 1020Z: 06004KT 9999 BKN004, vilket täcks av TEMPO BKN004 till 15Z; basen har lyft långsamt från 200 till 400 ft och sikten är god. Uppklarnandet vid Kalmar och den högre basen i Karlskrona bedöms inte nå fältet inom 1–2 timmar med 4 kt nordostvind, och stratusen ligger kvar på 300 ft i Kristianstad och Växjö, så förslaget står sig."
  }
 ]
