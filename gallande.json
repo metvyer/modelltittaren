@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T17:36:08+00:00",
- "tid": "221736Z",
- "motivering": "MEPS 15Z ligger fortsatt alldeles för lågt: medianen ger molnbas under 200 ft och sikt 300–800 m med 40–60 % dimrisk hela natten, medan Kallinge har 10 km sikt och tak kring 1000 ft (1650Z BKN009, 1720Z OVC010) och vägstationerna runt fältet 10–20 km. Ensemblens dimma och dåliga sikt tas därför inte med. Taket har dock sjunkit stadigt från 1500–2400 ft under eftermiddagen till 900–1000 ft nu, i mättad luft (03/02) och nästan vindstilla, så grundläget sätts strax under 1000-fotsgränsen med BKN008 och TEMPO BKN010 de första timmarna för pendlingen kring gränsen och uppåt. Uppströms är bilden blandad: Kalmar OVC013 och Karlskrona ca 1100 ft, men Hanö ca 400 ft och Kristianstad OVC003 i sydväst, och radarn är torr. Risken att den lägre stratusen sänker sig eller driver in senare i natt tas med som PROB40 TEMPO BKN005 från 21Z. Största osäkerheten är om taket stannar kring 1000 ft eller fortsätter ned mot 500 ft och lägre som i morse.",
- "taf": "TAF ESDF 221730Z 2218/2303 06004KT 9999 BKN008 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
+ "typ": "AMD",
+ "t": "2026-12-22T18:35:15+00:00",
+ "tid": "221835Z",
+ "motivering": "Kallinge har nu två observationer i rad med helmulet på 900 ft (1750Z och 1820Z OVC009) efter OVC010 kl 1720Z, det vill säga i intervallet mellan grundlägets BKN008 och TEMPO BKN010 och därmed utanför det förslaget tillåter. Taket har planat ut snarare än fortsatt ned, och uppströms i den svaga ostvinden ligger baserna på 900–1100 ft (Bredåkra, Karlskrona, Utklippan), så grundläget justeras till BKN009 med TEMPO BKN010 kvar för pendlingen uppåt. Den lägre stratusen ligger kvar i sydväst (Hanö under 300 ft, Kristianstad OVC003, Växjö OVC002 med fuktdis), så PROB40 TEMPO BKN005 från 21Z behålls. Sikten är fortsatt 10 km eller mer på fältet och vid vägstationerna, och radarn är torr över Blekinge; MEPS 15Z med dimma och bas under 200 ft stämmer fortfarande inte med läget.",
+ "taf": "TAF AMD ESDF 221833Z 2218/2303 07005KT 9999 BKN009 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
  "period": "2218/2303",
- "utfardad": "221730Z",
+ "utfardad": "221833Z",
  "korning": "20261222T15Z"
 }

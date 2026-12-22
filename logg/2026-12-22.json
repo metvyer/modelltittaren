@@ -634,5 +634,15 @@
   "t": "2026-12-22T18:04:01+00:00",
   "tid": "221804Z",
   "motivering": "Senaste METAR 1750Z: 07003KT 9999 OVC009 03/02, alltså i samma intervall som grundlägets BKN008 och inom TEMPO BKN010. Sikten är fortsatt 10 km eller mer på fältet och vid vägstationerna runt om, radarn är torr över Blekinge, och den lägre stratusen i sydväst (Hanö ca 400 ft, Kristianstad BKN003) täcks av PROB40 TEMPO BKN005 från 21Z."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T18:35:15+00:00",
+  "tid": "221835Z",
+  "motivering": "Kallinge har nu två observationer i rad med helmulet på 900 ft (1750Z och 1820Z OVC009) efter OVC010 kl 1720Z, det vill säga i intervallet mellan grundlägets BKN008 och TEMPO BKN010 och därmed utanför det förslaget tillåter. Taket har planat ut snarare än fortsatt ned, och uppströms i den svaga ostvinden ligger baserna på 900–1100 ft (Bredåkra, Karlskrona, Utklippan), så grundläget justeras till BKN009 med TEMPO BKN010 kvar för pendlingen uppåt. Den lägre stratusen ligger kvar i sydväst (Hanö under 300 ft, Kristianstad OVC003, Växjö OVC002 med fuktdis), så PROB40 TEMPO BKN005 från 21Z behålls. Sikten är fortsatt 10 km eller mer på fältet och vid vägstationerna, och radarn är torr över Blekinge; MEPS 15Z med dimma och bas under 200 ft stämmer fortfarande inte med läget.",
+  "taf": "TAF AMD ESDF 221833Z 2218/2303 07005KT 9999 BKN009 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
+  "period": "2218/2303",
+  "utfardad": "221833Z",
+  "korning": "20261222T15Z"
  }
 ]
