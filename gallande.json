@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-22T13:34:55+00:00",
- "tid": "221334Z",
- "motivering": "METAR 1320Z gav BKN007 efter BKN008 kl 1220Z och BKN006 kl 1250Z, så basen ligger nu på 600–800 ft och inte på de 500 ft som grundläget angav – med ändringsgränser var 100:e fot under 1000 ft är det utanför förslaget och täcks inte av någon grupp. Grundläget höjs därför till BKN007 med TEMPO BKN005 fram till 16Z för de lägre sjoken; Bredåkra-automaten visar ca 600 ft, Hanö 400 ft och Karlskrona/Utklippan ca 900 ft, och sikten är 10 km eller mer på fältet och 20 km på vägstationerna. Stratustäcket är obrutet på satellit och radarn visar ingen nederbörd i närheten. MEPS 09Z är fortsatt för låg (medianbas ca 100 ft, mediansikt under 800 m) och dess dimma tas inte med. Efter mörkrets inbrott väntas basen sjunka till omkring 400 ft som vid Kristianstad (OVC004) och Växjö (BKN003), med viss risk för 200 ft senare på kvällen då Kalmar uppströms har OVC002; största osäkerheten är om basen i stället ligger kvar på 600–800 ft hela kvällen.",
- "taf": "TAF AMD ESDF 221333Z 2213/2221 06004KT 9999 BKN007 TEMPO 2213/2216 BKN005 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
- "period": "2213/2221",
- "utfardad": "221333Z",
+ "t": "2026-12-22T14:04:31+00:00",
+ "tid": "221404Z",
+ "motivering": "METAR 1350Z gav SCT005 BKN024: det låga stratusskiktet har spruckit upp till SCT och taket blev i stället skiktet på 2400 ft, vilket passerar både 1000 och 1500 ft och inte täcks av någon grupp i förslaget. Samma växling sågs vid Kristianstad 1250–1320Z (SCT003–004 BKN024–025) innan stratusen slöt sig igen till BKN004 kl 1350Z, så uppsprickningen bedöms som tillfällig och läggs in som TEMPO BKN015 fram till 16Z i stället för den tidigare TEMPO BKN005. Grundläget BKN007 behålls eftersom Bredåkra-automaten visar ca 600 ft, Hanö 400 ft och Kalmar har OVC004 uppströms; sikten är fortsatt god och radarn visar ingen nederbörd i närheten. Efter mörkrets inbrott väntas stratusen tätna och sjunka till omkring 400 ft, med viss risk för 200 ft senare på kvällen; MEPS 09Z är fortsatt för låg med bas och sikt och dess dimma tas inte med.",
+ "taf": "TAF AMD ESDF 221403Z 2214/2221 06004KT 9999 BKN007 TEMPO 2214/2216 SCT005 BKN015 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
+ "period": "2214/2221",
+ "utfardad": "221403Z",
  "korning": "20261222T09Z"
 }

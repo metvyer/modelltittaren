@@ -323,5 +323,15 @@
   "period": "2213/2221",
   "utfardad": "221333Z",
   "korning": "20261222T09Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T14:04:31+00:00",
+  "tid": "221404Z",
+  "motivering": "METAR 1350Z gav SCT005 BKN024: det låga stratusskiktet har spruckit upp till SCT och taket blev i stället skiktet på 2400 ft, vilket passerar både 1000 och 1500 ft och inte täcks av någon grupp i förslaget. Samma växling sågs vid Kristianstad 1250–1320Z (SCT003–004 BKN024–025) innan stratusen slöt sig igen till BKN004 kl 1350Z, så uppsprickningen bedöms som tillfällig och läggs in som TEMPO BKN015 fram till 16Z i stället för den tidigare TEMPO BKN005. Grundläget BKN007 behålls eftersom Bredåkra-automaten visar ca 600 ft, Hanö 400 ft och Kalmar har OVC004 uppströms; sikten är fortsatt god och radarn visar ingen nederbörd i närheten. Efter mörkrets inbrott väntas stratusen tätna och sjunka till omkring 400 ft, med viss risk för 200 ft senare på kvällen; MEPS 09Z är fortsatt för låg med bas och sikt och dess dimma tas inte med.",
+  "taf": "TAF AMD ESDF 221403Z 2214/2221 06004KT 9999 BKN007 TEMPO 2214/2216 SCT005 BKN015 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
+  "period": "2214/2221",
+  "utfardad": "221403Z",
+  "korning": "20261222T09Z"
  }
 ]
