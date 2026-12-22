@@ -552,5 +552,11 @@
   "t": "2026-12-22T16:34:11+00:00",
   "tid": "221634Z",
   "motivering": "Senaste METAR 1620Z: VRB01KT, sikt över 10 km, SCT008 BKN024 – taket ligger kvar över 1500 ft och täcks av TEMPO BKN015 i ändringen från 1603Z, och de låga flaken på 800 ft är bara SCT. Radarn är tom, sikten god och inget nytt uppströms (Kalmar- och Karlskronahållet fortsatt högre tak, låg stratus kvar västerut mot Hanö/Kristianstad som PROB40-gruppen redan har med), så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T17:04:33+00:00",
+  "tid": "221704Z",
+  "motivering": "Kallinge 1650Z VRB02KT 9999 BKN009 BKN017 efter SCT008 BKN024 kl 1620Z: taket har sjunkit strax under 1000 ft, vilket ryms i PROB40 TEMPO 2217/2224 BKN005 som börjar gälla nu, och sikten är fortsatt god (vägstationerna 10–20 km). Inget tyder ännu tydligt på tak under 500 ft vid fältet – den lägsta stratusen ligger kvar vid Hanö och Kristianstad i mycket svag vind – så förslaget står sig."
  }
 ]
