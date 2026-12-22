@@ -297,5 +297,11 @@
   "t": "2026-12-22T12:04:47+00:00",
   "tid": "221204Z",
   "motivering": "Senaste METAR 1150Z: 07004KT 9999 BKN005 02/02, oförändrat sedan 1120Z och inom TEMPO BKN005 2212/2215; inga METAR sedan utfärdandet kräver ändring. Heltäckande stratus kvar på satellit, grannarna har 400–700 ft (Kristianstad 400, Kalmar 700), sikten är god runt om och ingen nederbörd finns i närheten, så inget kriterium väntas passeras de närmaste timmarna."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T12:34:21+00:00",
+  "tid": "221234Z",
+  "motivering": "METAR 1220Z: 07004KT 9999 SCT005 BKN008 03/02 – taket har tillfälligt lyft till 800 ft men ligger kvar i intervallet 500–1000 ft som TEMPO 2212/2215 BKN005 täcker, och sikt och vind stämmer. Med SCT005 kvar, 200–400 ft och dimma runt omkring (Kristianstad OVC004, Växjö BKN003, Kalmar VV002) och skymning inom ett par timmar väntas ingen lyftning över 1000 ft utan en återgång mot grundläget, så förslaget står sig."
  }
 ]
