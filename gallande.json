@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-22T16:05:13+00:00",
- "tid": "221605Z",
- "motivering": "Stratusen har inte slutit sig efter mörkrets inbrott som förslaget räknade med: Kallinge har sedan 1350Z haft tak på 1500–2400 ft, senast 1550Z BKN016 utan några lägre molnflak, och TEMPO-gruppen som täcker detta går ut 17Z varefter förslaget anger BKN007 och sedan BKN004. Uppströms i den svaga nordostvinden ligger taket också högre (Kalmar OVC013, Växjö OVC029, Karlskrona-automaten ca 2300 ft) och vägstationerna runt fältet har 16–20 km sikt, så 1000-fotsgränsen ser ut att förbli passerad uppåt även efter 17Z. Grundläget höjs därför till BKN010 med TEMPO BKN015 fram till 21Z, och risken att den låga stratusen (Hanö ca 300 ft, Kristianstad OVC003) driver tillbaka behålls som PROB40 TEMPO BKN005. MEPS 12Z är fortsatt för låg med både bas och sikt och dess dimma tas inte med.",
- "taf": "TAF AMD ESDF 221603Z 2216/2224 06005KT 9999 BKN010 TEMPO 2216/2221 BKN015 PROB40 TEMPO 2217/2224 BKN005",
- "period": "2216/2224",
- "utfardad": "221603Z",
- "korning": "20261222T12Z"
+ "typ": "TAF",
+ "t": "2026-12-22T17:36:08+00:00",
+ "tid": "221736Z",
+ "motivering": "MEPS 15Z ligger fortsatt alldeles för lågt: medianen ger molnbas under 200 ft och sikt 300–800 m med 40–60 % dimrisk hela natten, medan Kallinge har 10 km sikt och tak kring 1000 ft (1650Z BKN009, 1720Z OVC010) och vägstationerna runt fältet 10–20 km. Ensemblens dimma och dåliga sikt tas därför inte med. Taket har dock sjunkit stadigt från 1500–2400 ft under eftermiddagen till 900–1000 ft nu, i mättad luft (03/02) och nästan vindstilla, så grundläget sätts strax under 1000-fotsgränsen med BKN008 och TEMPO BKN010 de första timmarna för pendlingen kring gränsen och uppåt. Uppströms är bilden blandad: Kalmar OVC013 och Karlskrona ca 1100 ft, men Hanö ca 400 ft och Kristianstad OVC003 i sydväst, och radarn är torr. Risken att den lägre stratusen sänker sig eller driver in senare i natt tas med som PROB40 TEMPO BKN005 från 21Z. Största osäkerheten är om taket stannar kring 1000 ft eller fortsätter ned mot 500 ft och lägre som i morse.",
+ "taf": "TAF ESDF 221730Z 2218/2303 06004KT 9999 BKN008 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
+ "period": "2218/2303",
+ "utfardad": "221730Z",
+ "korning": "20261222T15Z"
 }

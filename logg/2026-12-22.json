@@ -558,5 +558,15 @@
   "t": "2026-12-22T17:04:33+00:00",
   "tid": "221704Z",
   "motivering": "Kallinge 1650Z VRB02KT 9999 BKN009 BKN017 efter SCT008 BKN024 kl 1620Z: taket har sjunkit strax under 1000 ft, vilket ryms i PROB40 TEMPO 2217/2224 BKN005 som börjar gälla nu, och sikten är fortsatt god (vägstationerna 10–20 km). Inget tyder ännu tydligt på tak under 500 ft vid fältet – den lägsta stratusen ligger kvar vid Hanö och Kristianstad i mycket svag vind – så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-22T17:36:08+00:00",
+  "tid": "221736Z",
+  "motivering": "MEPS 15Z ligger fortsatt alldeles för lågt: medianen ger molnbas under 200 ft och sikt 300–800 m med 40–60 % dimrisk hela natten, medan Kallinge har 10 km sikt och tak kring 1000 ft (1650Z BKN009, 1720Z OVC010) och vägstationerna runt fältet 10–20 km. Ensemblens dimma och dåliga sikt tas därför inte med. Taket har dock sjunkit stadigt från 1500–2400 ft under eftermiddagen till 900–1000 ft nu, i mättad luft (03/02) och nästan vindstilla, så grundläget sätts strax under 1000-fotsgränsen med BKN008 och TEMPO BKN010 de första timmarna för pendlingen kring gränsen och uppåt. Uppströms är bilden blandad: Kalmar OVC013 och Karlskrona ca 1100 ft, men Hanö ca 400 ft och Kristianstad OVC003 i sydväst, och radarn är torr. Risken att den lägre stratusen sänker sig eller driver in senare i natt tas med som PROB40 TEMPO BKN005 från 21Z. Största osäkerheten är om taket stannar kring 1000 ft eller fortsätter ned mot 500 ft och lägre som i morse.",
+  "taf": "TAF ESDF 221730Z 2218/2303 06004KT 9999 BKN008 TEMPO 2218/2223 BKN010 PROB40 TEMPO 2221/2303 BKN005",
+  "period": "2218/2303",
+  "utfardad": "221730Z",
+  "korning": "20261222T15Z"
  }
 ]
