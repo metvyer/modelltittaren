@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-22T06:04:55+00:00",
- "tid": "220604Z",
- "motivering": "Stratusen har fortsatt sjunka stadigt, från 700 ft kl 02Z via SCT003 BKN004 kl 0520Z till BKN003 kl 0550Z, och förslaget täckte bara 400–500 ft (samt 200 ft i en PROB30), så 300 ft låg utanför. Samma sänkning syns hos grannarna den senaste timmen: Kristianstad OVC002 med 6 km, Kalmar från 600 till 400 ft, Jönköping och Skavsta nere på 200–300 ft med sikt kring 4500 m i dis, och Hanö har omkring 300 ft. Grundläget sänks därför till BKN003 med TEMPO BKN004 för hela perioden, och risken för 200 ft med dis runt 4000 m höjs till PROB40 och förlängs till 11Z. Sikten vid fältet och vägstationerna runt omkring är fortfarande god (20 km), så MEPS 03Z:s täta dimma tas fortsatt inte med; vinden är svag nordostlig och radarn tom.",
- "taf": "TAF AMD ESDF 220603Z 2206/2215 06004KT 9999 BKN003 TEMPO 2206/2215 BKN004 PROB40 TEMPO 2206/2211 4000 BR BKN002",
- "period": "2206/2215",
- "utfardad": "220603Z",
- "korning": "20261222T03Z"
+ "typ": "TAF",
+ "t": "2026-12-22T08:34:37+00:00",
+ "tid": "220834Z",
+ "motivering": "MEPS 06Z håller kvar tät låg stratus hela perioden med svag nordostlig vind (2–3 kt) och ingen nederbörd; medianbasen ligger kring 100–200 ft och sannolikheten för bas under 500 ft sjunker bara långsamt från ca 60 till 40 %. Modellen ligger rätt i molnbas men överdriver dimman kraftigt: den ger mediansikt 250–700 m, medan fältet har 10 km eller mer och vägstationerna runt omkring 14–20 km, så modellens dimma tas inte med. Stratusen har sjunkit stadigt under morgonen från 400 ft kl 0650Z via 300 ft till BKN002 kl 0820Z, och grannarna visar samma bild (Kristianstad OVC003 med dis, Växjö BKN003, Jönköping OVC002), så grundläget sätts till BKN002. Mitt på dagen väntas en liten lyftning i perioder, och TEMPO BKN004 fram till 15Z täcker 300–400 ft; lättningen till 1200 ft i Kalmar och 800 ft i Karlskrona bedöms inte nå in över fältet med den svaga landvinden. Efter mörkrets inbrott ökar risken att basen sjunker till 100 ft med dis kring 4000 m, liksom i natt då sikten låg på 4400–5000 m, därav PROB30 från 15Z. Största osäkerheten är om stratusen i stället lyfter mer än väntat under dagen, och hur tidigt sikten börjar gå ned i kväll.",
+ "taf": "TAF ESDF 220830Z 2209/2218 06004KT 9999 BKN002 TEMPO 2209/2215 BKN004 PROB30 TEMPO 2215/2218 4000 BR BKN001",
+ "period": "2209/2218",
+ "utfardad": "220830Z",
+ "korning": "20261222T06Z"
 }
