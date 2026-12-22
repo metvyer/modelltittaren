@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T05:34:46+00:00",
- "tid": "220534Z",
- "motivering": "MEPS 03Z ligger kvar på samma spår som tidigare körningar med medianbas under 100 ft och sikt 200–500 m under morgonen (60–80 % av medlemmarna under 800 m), men det stämmer fortfarande inte med utgångsläget: fältet har haft sikt över 10 km sedan 02Z och basen har pendlat mellan 400 och 700 ft, senast SCT003 BKN004 kl 0520Z. Vägstationerna runt fältet (Galtsjön, Backaryd, Bräkne-Hoby) har alla omkring 20 km sikt, radarn är tom och satelliten visar ett tätt, sammanhängande stratustäcke över hela Götaland som hindrar utstrålning. Trenden den senaste timmen är dock svagt sjunkande bas, och det gäller även grannarna: Kristianstad har OVC002 med 4–6 km, Kalmar OVC003 och Hanö omkring 300 ft. Grundläget sänks därför till BKN004, med en TEMPO BKN005 för hela perioden eftersom basen fortsätter pendla kring 500 ft och ensemblen bara antyder en långsam, osäker höjning under dagen. Modellens dimma tonas ner till en PROB30 fram till 10Z med 3000 m i dis och bas 200 ft, ungefär det Kristianstad har nu; den täta dimman ligger kvar inne i landet (Växjö) och nordostvinden på 4–5 kt talar emot att den når fältet. Vinden blir svag från nordost till ost hela perioden och ingen nederbörd väntas. Största osäkerheten är om stratusen sänker sig till 200–300 ft kring gryningen, eller om den tvärtom lyfter till 600–700 ft under eftermiddagen.",
- "taf": "TAF ESDF 220530Z 2206/2215 05004KT 9999 BKN004 TEMPO 2206/2215 BKN005 PROB30 TEMPO 2206/2210 3000 BR BKN002",
+ "typ": "AMD",
+ "t": "2026-12-22T06:04:55+00:00",
+ "tid": "220604Z",
+ "motivering": "Stratusen har fortsatt sjunka stadigt, från 700 ft kl 02Z via SCT003 BKN004 kl 0520Z till BKN003 kl 0550Z, och förslaget täckte bara 400–500 ft (samt 200 ft i en PROB30), så 300 ft låg utanför. Samma sänkning syns hos grannarna den senaste timmen: Kristianstad OVC002 med 6 km, Kalmar från 600 till 400 ft, Jönköping och Skavsta nere på 200–300 ft med sikt kring 4500 m i dis, och Hanö har omkring 300 ft. Grundläget sänks därför till BKN003 med TEMPO BKN004 för hela perioden, och risken för 200 ft med dis runt 4000 m höjs till PROB40 och förlängs till 11Z. Sikten vid fältet och vägstationerna runt omkring är fortfarande god (20 km), så MEPS 03Z:s täta dimma tas fortsatt inte med; vinden är svag nordostlig och radarn tom.",
+ "taf": "TAF AMD ESDF 220603Z 2206/2215 06004KT 9999 BKN003 TEMPO 2206/2215 BKN004 PROB40 TEMPO 2206/2211 4000 BR BKN002",
  "period": "2206/2215",
- "utfardad": "220530Z",
+ "utfardad": "220603Z",
  "korning": "20261222T03Z"
 }

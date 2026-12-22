@@ -78,5 +78,15 @@
   "period": "2206/2215",
   "utfardad": "220530Z",
   "korning": "20261222T03Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T06:04:55+00:00",
+  "tid": "220604Z",
+  "motivering": "Stratusen har fortsatt sjunka stadigt, från 700 ft kl 02Z via SCT003 BKN004 kl 0520Z till BKN003 kl 0550Z, och förslaget täckte bara 400–500 ft (samt 200 ft i en PROB30), så 300 ft låg utanför. Samma sänkning syns hos grannarna den senaste timmen: Kristianstad OVC002 med 6 km, Kalmar från 600 till 400 ft, Jönköping och Skavsta nere på 200–300 ft med sikt kring 4500 m i dis, och Hanö har omkring 300 ft. Grundläget sänks därför till BKN003 med TEMPO BKN004 för hela perioden, och risken för 200 ft med dis runt 4000 m höjs till PROB40 och förlängs till 11Z. Sikten vid fältet och vägstationerna runt omkring är fortfarande god (20 km), så MEPS 03Z:s täta dimma tas fortsatt inte med; vinden är svag nordostlig och radarn tom.",
+  "taf": "TAF AMD ESDF 220603Z 2206/2215 06004KT 9999 BKN003 TEMPO 2206/2215 BKN004 PROB40 TEMPO 2206/2211 4000 BR BKN002",
+  "period": "2206/2215",
+  "utfardad": "220603Z",
+  "korning": "20261222T03Z"
  }
 ]
