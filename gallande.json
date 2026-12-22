@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T14:34:28+00:00",
- "tid": "221434Z",
- "motivering": "MEPS 12Z har fortfarande medianbas under 300 ft och mediansikt runt 500 m hela kvällen med 30–50 % dimma, vilket inte stämmer med läget: Kallinge hade 1420Z 9999 SCT008 BKN018, vägstationerna runt fältet visar 12–20 km sikt och Bredåkra-automaten molnbas ca 500 ft. Modellen är alltså alltjämt för låg med både bas och sikt och dess dimma tas inte med; däremot stöds den övre kvartilen (750–1500 ft) av observationerna. Stratusen har under eftermiddagen växlat mellan BKN005–008 och uppsprucket SCT med tak på 1800–2400 ft, samma mönster som vid Kristianstad tidigare, så grundläget BKN007 behålls med TEMPO BKN015 fram till 17Z som täcker uppsprickningarna. Efter mörkrets inbrott väntas skiktet sluta sig och sjunka till omkring 400 ft, i linje med Hanö (ca 400 ft), Ronneby/Kalmar-hållet (OVC004 i Emmaboda–Kalmar-området, SCT001 vid Kalmar) och Kristianstad OVC003. Kristianstad har dessutom fått fuktdis 3300 m i den svaga ostvinden, därför PROB30 TEMPO 3000 BR BKN002 från 19Z. Vinden är svag nordostlig hela perioden och radarn visar ingen nederbörd i närheten. Största osäkerheten är om stratusen verkligen sluter sig i kväll eller om taket ligger kvar på 1500–2500 ft längre än till 17Z.",
- "taf": "TAF ESDF 221430Z 2215/2224 06004KT 9999 BKN007 TEMPO 2215/2217 SCT006 BKN015 BECMG 2217/2219 BKN004 PROB30 TEMPO 2219/2224 3000 BR BKN002",
- "period": "2215/2224",
- "utfardad": "221430Z",
+ "typ": "AMD",
+ "t": "2026-12-22T16:05:13+00:00",
+ "tid": "221605Z",
+ "motivering": "Stratusen har inte slutit sig efter mörkrets inbrott som förslaget räknade med: Kallinge har sedan 1350Z haft tak på 1500–2400 ft, senast 1550Z BKN016 utan några lägre molnflak, och TEMPO-gruppen som täcker detta går ut 17Z varefter förslaget anger BKN007 och sedan BKN004. Uppströms i den svaga nordostvinden ligger taket också högre (Kalmar OVC013, Växjö OVC029, Karlskrona-automaten ca 2300 ft) och vägstationerna runt fältet har 16–20 km sikt, så 1000-fotsgränsen ser ut att förbli passerad uppåt även efter 17Z. Grundläget höjs därför till BKN010 med TEMPO BKN015 fram till 21Z, och risken att den låga stratusen (Hanö ca 300 ft, Kristianstad OVC003) driver tillbaka behålls som PROB40 TEMPO BKN005. MEPS 12Z är fortsatt för låg med både bas och sikt och dess dimma tas inte med.",
+ "taf": "TAF AMD ESDF 221603Z 2216/2224 06005KT 9999 BKN010 TEMPO 2216/2221 BKN015 PROB40 TEMPO 2217/2224 BKN005",
+ "period": "2216/2224",
+ "utfardad": "221603Z",
  "korning": "20261222T12Z"
 }

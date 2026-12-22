@@ -536,5 +536,15 @@
   "t": "2026-12-22T15:34:27+00:00",
   "tid": "221534Z",
   "motivering": "METAR 1520Z: 04005KT 9999 FEW008 BKN015 03/02, det vill säga uppsprucket tak på 1500 ft som täcks av TEMPO 2215/2217 SCT006 BKN015, med svag nordostvind och god sikt som i grundläget. Bredåkra-automaten ger molnbas runt 800 ft och Hanö ca 300 ft, Kalmar och Kristianstad ligger kvar på 300–400 ft, så sänkningen till BKN004 under kvällen står sig och inget kriterium väntas passeras utanför det förslaget redan har med."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-22T16:05:13+00:00",
+  "tid": "221605Z",
+  "motivering": "Stratusen har inte slutit sig efter mörkrets inbrott som förslaget räknade med: Kallinge har sedan 1350Z haft tak på 1500–2400 ft, senast 1550Z BKN016 utan några lägre molnflak, och TEMPO-gruppen som täcker detta går ut 17Z varefter förslaget anger BKN007 och sedan BKN004. Uppströms i den svaga nordostvinden ligger taket också högre (Kalmar OVC013, Växjö OVC029, Karlskrona-automaten ca 2300 ft) och vägstationerna runt fältet har 16–20 km sikt, så 1000-fotsgränsen ser ut att förbli passerad uppåt även efter 17Z. Grundläget höjs därför till BKN010 med TEMPO BKN015 fram till 21Z, och risken att den låga stratusen (Hanö ca 300 ft, Kristianstad OVC003) driver tillbaka behålls som PROB40 TEMPO BKN005. MEPS 12Z är fortsatt för låg med både bas och sikt och dess dimma tas inte med.",
+  "taf": "TAF AMD ESDF 221603Z 2216/2224 06005KT 9999 BKN010 TEMPO 2216/2221 BKN015 PROB40 TEMPO 2217/2224 BKN005",
+  "period": "2216/2224",
+  "utfardad": "221603Z",
+  "korning": "20261222T12Z"
  }
 ]
