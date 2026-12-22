@@ -106,5 +106,11 @@
   "t": "2026-12-22T07:34:13+00:00",
   "tid": "220734Z",
   "motivering": "Senaste METAR 0720Z: 06003KT 9999 BKN003 01/01, efter BKN004 kl 0620Z och 0650Z – precis grundläget BKN003 med TEMPO BKN004, och sikten är fortsatt god vid fältet och vägstationerna runt omkring. Grannarna ligger kvar på 300–400 ft (Kristianstad med dis 3800 m, Kalmar BKN003 och 8 km), radarn är i stort sett tom och inget uppströms tyder på att 200 ft eller sikt under 3000 m är på väg utöver det PROB40-gruppen redan täcker."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T08:04:21+00:00",
+  "tid": "220804Z",
+  "motivering": "Senaste METAR 0750Z: 05005KT 6000 SCT002 BKN003, alltså kvar i förslagets intervall (BKN003, sikt över 5000 m), och en fortsatt sänkning mot 200 ft med dis kring 4000 m täcks redan av PROB40 TEMPO till 11Z. Vägstationerna runt fältet har fortfarande 20 km, Kristianstad har OVC003 med 5000 m och förbättring, radarn är tom och vinden svag nordostlig – ingen ändring behövs."
  }
 ]
