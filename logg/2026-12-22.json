@@ -766,5 +766,11 @@
   "t": "2026-12-22T21:04:13+00:00",
   "tid": "222104Z",
   "motivering": "METAR 2050Z: VRB01KT, sikt över 10 km, FEW006 OVC010, 03/02 – taket pendlar mellan 900 och 1000 ft precis som grundläget och TEMPO BKN010 anger, och vägstationerna runt fältet har 7–20 km. Den lägre stratusen (Karlskrona ca 600 ft, Kristianstad/Hanö 200–400 ft med lätt regn) har inte nått fram, och de första stackarna på 600 ft passar med den sänkning till BKN006 som redan ligger från 00Z."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-22T21:34:15+00:00",
+  "tid": "222134Z",
+  "motivering": "Senaste METAR 2120Z: VRB01KT 9999 FEW005 OVC010 03/02, alltså inom grundläget BKN009 med TEMPO BKN010 och sikten fortsatt över 10 km, radarn torr över fältet. Basen har sjunkit uppströms (Karlskrona ca 400 ft, Hanö under 300 ft) och FEW005 har dykt upp i Kallinge, men det ligger i linje med den sänkning till BKN006 som redan finns från 00Z, så förslaget står sig."
  }
 ]
