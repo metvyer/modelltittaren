@@ -333,5 +333,15 @@
   "period": "2214/2221",
   "utfardad": "221403Z",
   "korning": "20261222T09Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-22T14:34:28+00:00",
+  "tid": "221434Z",
+  "motivering": "MEPS 12Z har fortfarande medianbas under 300 ft och mediansikt runt 500 m hela kvällen med 30–50 % dimma, vilket inte stämmer med läget: Kallinge hade 1420Z 9999 SCT008 BKN018, vägstationerna runt fältet visar 12–20 km sikt och Bredåkra-automaten molnbas ca 500 ft. Modellen är alltså alltjämt för låg med både bas och sikt och dess dimma tas inte med; däremot stöds den övre kvartilen (750–1500 ft) av observationerna. Stratusen har under eftermiddagen växlat mellan BKN005–008 och uppsprucket SCT med tak på 1800–2400 ft, samma mönster som vid Kristianstad tidigare, så grundläget BKN007 behålls med TEMPO BKN015 fram till 17Z som täcker uppsprickningarna. Efter mörkrets inbrott väntas skiktet sluta sig och sjunka till omkring 400 ft, i linje med Hanö (ca 400 ft), Ronneby/Kalmar-hållet (OVC004 i Emmaboda–Kalmar-området, SCT001 vid Kalmar) och Kristianstad OVC003. Kristianstad har dessutom fått fuktdis 3300 m i den svaga ostvinden, därför PROB30 TEMPO 3000 BR BKN002 från 19Z. Vinden är svag nordostlig hela perioden och radarn visar ingen nederbörd i närheten. Största osäkerheten är om stratusen verkligen sluter sig i kväll eller om taket ligger kvar på 1500–2500 ft längre än till 17Z.",
+  "taf": "TAF ESDF 221430Z 2215/2224 06004KT 9999 BKN007 TEMPO 2215/2217 SCT006 BKN015 BECMG 2217/2219 BKN004 PROB30 TEMPO 2219/2224 3000 BR BKN002",
+  "period": "2215/2224",
+  "utfardad": "221430Z",
+  "korning": "20261222T12Z"
  }
 ]

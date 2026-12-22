@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-22T14:04:31+00:00",
- "tid": "221404Z",
- "motivering": "METAR 1350Z gav SCT005 BKN024: det låga stratusskiktet har spruckit upp till SCT och taket blev i stället skiktet på 2400 ft, vilket passerar både 1000 och 1500 ft och inte täcks av någon grupp i förslaget. Samma växling sågs vid Kristianstad 1250–1320Z (SCT003–004 BKN024–025) innan stratusen slöt sig igen till BKN004 kl 1350Z, så uppsprickningen bedöms som tillfällig och läggs in som TEMPO BKN015 fram till 16Z i stället för den tidigare TEMPO BKN005. Grundläget BKN007 behålls eftersom Bredåkra-automaten visar ca 600 ft, Hanö 400 ft och Kalmar har OVC004 uppströms; sikten är fortsatt god och radarn visar ingen nederbörd i närheten. Efter mörkrets inbrott väntas stratusen tätna och sjunka till omkring 400 ft, med viss risk för 200 ft senare på kvällen; MEPS 09Z är fortsatt för låg med bas och sikt och dess dimma tas inte med.",
- "taf": "TAF AMD ESDF 221403Z 2214/2221 06004KT 9999 BKN007 TEMPO 2214/2216 SCT005 BKN015 BECMG 2216/2218 BKN004 PROB30 TEMPO 2218/2221 BKN002",
- "period": "2214/2221",
- "utfardad": "221403Z",
- "korning": "20261222T09Z"
+ "typ": "TAF",
+ "t": "2026-12-22T14:34:28+00:00",
+ "tid": "221434Z",
+ "motivering": "MEPS 12Z har fortfarande medianbas under 300 ft och mediansikt runt 500 m hela kvällen med 30–50 % dimma, vilket inte stämmer med läget: Kallinge hade 1420Z 9999 SCT008 BKN018, vägstationerna runt fältet visar 12–20 km sikt och Bredåkra-automaten molnbas ca 500 ft. Modellen är alltså alltjämt för låg med både bas och sikt och dess dimma tas inte med; däremot stöds den övre kvartilen (750–1500 ft) av observationerna. Stratusen har under eftermiddagen växlat mellan BKN005–008 och uppsprucket SCT med tak på 1800–2400 ft, samma mönster som vid Kristianstad tidigare, så grundläget BKN007 behålls med TEMPO BKN015 fram till 17Z som täcker uppsprickningarna. Efter mörkrets inbrott väntas skiktet sluta sig och sjunka till omkring 400 ft, i linje med Hanö (ca 400 ft), Ronneby/Kalmar-hållet (OVC004 i Emmaboda–Kalmar-området, SCT001 vid Kalmar) och Kristianstad OVC003. Kristianstad har dessutom fått fuktdis 3300 m i den svaga ostvinden, därför PROB30 TEMPO 3000 BR BKN002 från 19Z. Vinden är svag nordostlig hela perioden och radarn visar ingen nederbörd i närheten. Största osäkerheten är om stratusen verkligen sluter sig i kväll eller om taket ligger kvar på 1500–2500 ft längre än till 17Z.",
+ "taf": "TAF ESDF 221430Z 2215/2224 06004KT 9999 BKN007 TEMPO 2215/2217 SCT006 BKN015 BECMG 2217/2219 BKN004 PROB30 TEMPO 2219/2224 3000 BR BKN002",
+ "period": "2215/2224",
+ "utfardad": "221430Z",
+ "korning": "20261222T12Z"
 }
