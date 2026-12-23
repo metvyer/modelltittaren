@@ -299,5 +299,11 @@
   "t": "2026-12-23T09:34:21+00:00",
   "tid": "230934Z",
   "motivering": "METAR 0920Z har 18006KT 9999 OVC005, alltså molnbas 500 ft och god sikt precis som grundläget (8000 BKN005), och inget ändringskriterium är passerat. Hanö uppströms har fortfarande ca 200 ft och drygt 2 km, men sådana tillfälliga återfall täcks av TEMPO till 11Z, och Karlskrona med ca 700 ft stöder den väntade lyftningen mitt på dagen."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T10:04:39+00:00",
+  "tid": "231004Z",
+  "motivering": "METAR 0950Z har 18005KT 7000 -RA BKN004: basen har tillfälligt gått ned till 400 ft i en lätt skur från Hanöbukten, vilket ryms i TEMPO 2309/2311 4000 BR BKN003, och sikten ligger kvar över 5000 m. Skurarna på radarn är små och spridda, Bredåkra-automaten har ca 500 ft, Karlskrona ca 700 ft och Kristianstad har lättat till SCT009, så lyftningen mot 500–700 ft står sig tills vidare – men Hanö uppströms har ca 200 ft och 2 km, så blir basen kvar på 400 ft efter 11Z får förslaget ändras då."
  }
 ]
