@@ -815,5 +815,15 @@
   "t": "2026-12-23T18:04:35+00:00",
   "tid": "231804Z",
   "motivering": "METAR 1750Z: 18005KT 4000 -RA BR SCT002 OVC004, vilket ligger i samma intervall som grundläget 3000 OVC003 (sikt 3000–5000 m, bas 200–500 ft) och inom TEMPO 5000; vägstationerna runt fältet har 2,6–4 km i lätt regn och Hanö/Karlskrona 7 km med bas 100–120 m. Inget i observationerna visar att sikt eller molnbas passerar något kriterium tidigare än den PROB30-dimma från 20Z som redan finns med, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T18:35:00+00:00",
+  "tid": "231835Z",
+  "motivering": "Molnbasen har legat på 400 ft i tre METAR i rad (1720, 1750 och 1820Z: 18010KT 5000 -RA SCT002 BKN004 OVC006), ett intervall över grundlägets OVC003, så grundläget höjs till OVC004 så länge regnbandet över Blekinge ligger kvar. Radarn 1820Z har fältet vid bandets västkant och det drar österut; i uppehållet bakom väntas basen gå tillbaka till 300 ft som i eftermiddags (ensemblen MEPS 15Z har median 200–280 ft men har i dag legat cirka 100 ft för lågt), därav BECMG 19–21Z OVC003. Sikten har pendlat 4000–5000 m mot ensemblens 2400 m, så TEMPO 5000 förlängs till 21Z, medan PROB30 för dimma 20–23Z och regnet från Själland 00–03Z står kvar, det senare nu med OVC004 eftersom basen lyft till 400 ft i regn.",
+  "taf": "TAF AMD ESDF 231833Z 2318/2403 19008KT 3000 -RA BR OVC004 TEMPO 2318/2321 5000 -RA BECMG 2319/2321 OVC003 PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR OVC004",
+  "period": "2318/2403",
+  "utfardad": "231833Z",
+  "korning": "20261223T15Z"
  }
 ]

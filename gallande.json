@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-23T17:34:52+00:00",
- "tid": "231734Z",
- "motivering": "Ensemblen (MEPS 15Z) har helmulet med bas kring 200–450 ft och mediansikt 2–3,5 km hela perioden, sydsydvästlig vind 6–8 kt. Det stämmer bra med läget nu: METAR 1720Z har 5000 m i duggregn och OVC004, Hanö och Karlskrona 7 km med bas 100–120 m, vägstationerna runt fältet 4–5 km, så grundläget blir 3000 m OVC003 med TEMPO 5000 DZ medan regnbandet över Blekinge drar österut fram till 20Z. Bakom bandet sjunker ensemblen tydligt (mediansikt under 500 m kl. 21–22Z, 30–40 % under 800 m på fältet och nära 100 % i grannrutorna, bas under 200 ft hos 50–75 %), men modellen har i dag varit för pessimistisk med sikten på fältet när kustluften ligger på, därför PROB30 20–23Z med 0500 FG VV001 och inte mer. Nästa regnområde ligger över Själland på radarn och ensemblen ger nederbörd hos över 90 % från 01Z med sikt under 3000 m hos ungefär hälften, därav TEMPO 00–03Z 2000 m i måttligt regn. Största osäkerheten är om dimman längre in (Norr Rödeby under 700 m) når fältet i uppehållet mellan regnområdena.",
- "taf": "TAF ESDF 231730Z 2318/2403 20007KT 3000 -RADZ BR OVC003 TEMPO 2318/2320 5000 DZ PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR",
+ "typ": "AMD",
+ "t": "2026-12-23T18:35:00+00:00",
+ "tid": "231835Z",
+ "motivering": "Molnbasen har legat på 400 ft i tre METAR i rad (1720, 1750 och 1820Z: 18010KT 5000 -RA SCT002 BKN004 OVC006), ett intervall över grundlägets OVC003, så grundläget höjs till OVC004 så länge regnbandet över Blekinge ligger kvar. Radarn 1820Z har fältet vid bandets västkant och det drar österut; i uppehållet bakom väntas basen gå tillbaka till 300 ft som i eftermiddags (ensemblen MEPS 15Z har median 200–280 ft men har i dag legat cirka 100 ft för lågt), därav BECMG 19–21Z OVC003. Sikten har pendlat 4000–5000 m mot ensemblens 2400 m, så TEMPO 5000 förlängs till 21Z, medan PROB30 för dimma 20–23Z och regnet från Själland 00–03Z står kvar, det senare nu med OVC004 eftersom basen lyft till 400 ft i regn.",
+ "taf": "TAF AMD ESDF 231833Z 2318/2403 19008KT 3000 -RA BR OVC004 TEMPO 2318/2321 5000 -RA BECMG 2319/2321 OVC003 PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR OVC004",
  "period": "2318/2403",
- "utfardad": "231730Z",
+ "utfardad": "231833Z",
  "korning": "20261223T15Z"
 }
