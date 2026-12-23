@@ -180,235 +180,88 @@
    "motivering": "Inre södra Lappland/norra Ångermanland utan låga moln i sydlig lävind, modellen har molnbas ~200 ft: Vilhelmina, Gubbhögen, Hoting och Junsele utan molntak med sikt 20–97 km, Föllinge 12800 ft; lågt bara österut (Lycksele 800 ft, Malå sikt 2,5 km) och på Hallhåxåsen"
   }
  ],
- "2026-12-23T14Z": [
+ "2026-12-23T18Z": [
   {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
+   "fran": "2026-12-23T18Z",
+   "till": "2026-12-24T00Z",
    "typ": "lagg_till",
    "polygon": [
     [
-     67.25,
-     19.3
+     67.6,
+     18.7
     ],
     [
-     67.2,
-     20.4
+     67.55,
+     19.6
     ],
     [
-     67.5,
-     21.3
+     67.6,
+     20.6
+    ],
+    [
+     67.75,
+     21.1
     ],
     [
      68.0,
-     21.2
-    ],
-    [
-     68.3,
-     20.5
-    ],
-    [
-     68.1,
-     19.5
-    ],
-    [
-     67.7,
-     19.1
-    ]
-   ],
-   "motivering": "Kiruna–Gällivare: låga moln ligger kvar trots modellens uppklarning – ESNQ OVC006, Kiruna flygplats 690 ft, Parkalompolo 850 ft, Latnivaara sikt 1,9 km; perioden är mörk (gräns 1200 ft)"
-  },
-  {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     63.7,
-     15.3
-    ],
-    [
-     63.7,
-     17.6
-    ],
-    [
-     64.4,
-     19.6
-    ],
-    [
-     65.6,
-     21.8
-    ],
-    [
-     66.4,
-     22.0
-    ],
-    [
-     67.3,
      21.0
     ],
     [
-     67.3,
+     68.15,
+     20.3
+    ],
+    [
+     68.05,
+     19.3
+    ],
+    [
+     67.85,
+     18.7
+    ]
+   ],
+   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004, Kiruna flygplats 490 ft, Nikkaluokta 100 ft och sikt 900 m; mörkt (gräns 1200 ft). Gällivare och Rensjön utan molntak, därför bara Kirunaområdet; inget i modellen tyder på att molnen löses upp"
+  }
+ ],
+ "2026-12-23T16Z": [
+  {
+   "fran": "2026-12-23T16Z",
+   "till": "2026-12-23T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     67.6,
+     18.7
+    ],
+    [
+     67.55,
      19.6
     ],
     [
-     66.4,
-     17.4
+     67.6,
+     20.6
     ],
     [
-     65.3,
-     16.6
+     67.75,
+     21.1
     ],
     [
-     64.4,
-     15.3
+     68.0,
+     21.0
+    ],
+    [
+     68.15,
+     20.3
+    ],
+    [
+     68.05,
+     19.3
+    ],
+    [
+     67.85,
+     18.7
     ]
    ],
-   "motivering": "Inre Norrland: mörkt och molnbaser under 1200 ft – Lycksele OVC003, Arvidsjaur OVC003, Åsele och Fredrika 200 ft, Petisträsk 230 ft, Tjåkaape 300 ft, Gunnarn 560 ft, Buresjön 590 ft, Arjeplog 790 ft, Lakaträsk 980 ft"
-  },
-  {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     59.4,
-     11.8
-    ],
-    [
-     59.3,
-     12.7
-    ],
-    [
-     58.8,
-     13.4
-    ],
-    [
-     58.0,
-     13.4
-    ],
-    [
-     56.9,
-     13.2
-    ],
-    [
-     56.2,
-     13.0
-    ],
-    [
-     56.3,
-     12.5
-    ],
-    [
-     57.3,
-     11.9
-    ],
-    [
-     58.3,
-     11.2
-    ],
-    [
-     59.0,
-     11.0
-    ]
-   ],
-   "motivering": "Västsverige (Dalsland–Västergötland–Halland–NV Skåne): obsrättningen kl 13 använde dagergränsen 400 ft men perioden blir mörk och modellen har 80–100 % från 16Z – Kroppefjäll 160 ft, Nordkoster 230 ft, ESGG OVC003, Blomskog 430 ft, Halmstad 490 ft/ESMT BKN007, Ängelholm 490 ft, Ullared 560 ft, Såtenäs 790 ft, Hällum 890 ft, Naven 980 ft"
-  },
-  {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     58.0,
-     15.4
-    ],
-    [
-     58.0,
-     16.6
-    ],
-    [
-     57.5,
-     16.7
-    ],
-    [
-     56.9,
-     16.4
-    ],
-    [
-     56.9,
-     15.4
-    ],
-    [
-     57.4,
-     15.2
-    ]
-   ],
-   "motivering": "Östra Småland: mörker och molnbas under 1200 ft – Kalmar 300 ft, Malexander 390 ft, Horn 490 ft, Målilla 590 ft, Gladhammar sikt 3,1 km; modellen har lågväder från 16Z"
-  },
-  {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     61.6,
-     14.3
-    ],
-    [
-     61.6,
-     15.9
-    ],
-    [
-     61.2,
-     16.8
-    ],
-    [
-     60.75,
-     16.7
-    ],
-    [
-     60.75,
-     14.3
-    ],
-    [
-     61.1,
-     14.0
-    ]
-   ],
-   "motivering": "Siljan–Södra Hälsingland: mörker och låga moln – Älvdalen 360 ft, Mora 430 ft, Åmot 690 ft, Edsbyn 790 ft, Hamra sikt 200 m; modellen 80–100 % från 15Z"
-  },
-  {
-   "fran": "2026-12-23T14Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     63.3,
-     15.3
-    ],
-    [
-     63.3,
-     16.6
-    ],
-    [
-     62.7,
-     16.7
-    ],
-    [
-     62.3,
-     16.4
-    ],
-    [
-     62.4,
-     15.0
-    ],
-    [
-     62.9,
-     14.9
-    ]
-   ],
-   "motivering": "Östra Jämtland–Medelpad: Hunge 690 ft, Krångede 820 ft, Torpshammar 1180 ft, modellen 90–100 % från 15Z (lä-uppklarningen gäller bara kring Östersund, ESNZ CAVOK)"
+   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004, Kiruna flygplats 490 ft, Nikkaluokta 100 ft och sikt 900 m; mörkt (gräns 1200 ft). Gällivare och Rensjön utan molntak, därför bara Kirunaområdet"
   }
- ],
- "2026-12-23T18Z": []
+ ]
 }
