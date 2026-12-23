@@ -140,5 +140,43 @@
    "motivering": "Inre Lappland utan låga moln i sydlig (lä-)vind trots 93–100 % i modellen: Vilhelmina, Gubbhögen, Hoting och Malå utan molntak, Åsele 6100 ft, Gunnarn 1200 ft; lågt bara österut (Lycksele OVC005, Fredrika 200 ft)"
   }
  ],
- "2026-12-23T12Z": []
+ "2026-12-23T12Z": [
+  {
+   "fran": "2026-12-23T12Z",
+   "till": "2026-12-23T18Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     67.25,
+     19.3
+    ],
+    [
+     67.2,
+     20.4
+    ],
+    [
+     67.5,
+     21.3
+    ],
+    [
+     68.0,
+     21.2
+    ],
+    [
+     68.3,
+     20.5
+    ],
+    [
+     68.1,
+     19.5
+    ],
+    [
+     67.7,
+     19.1
+    ]
+   ],
+   "motivering": "Kiruna–Gällivare: modellen klarnar upp (lä) men har redan fel nu – Kiruna OVC005/150 m 8/8, Latnivaara sikt 2,5 km, Nattavaara och Parkalompolo 100 m; i mörker räcker < 1200 ft"
+  }
+ ],
+ "2026-12-23T08Z": []
 }
