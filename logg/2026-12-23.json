@@ -467,5 +467,15 @@
   "t": "2026-12-23T12:34:14+00:00",
   "tid": "231234Z",
   "motivering": "METAR 1220Z ger 17005KT 5000 OVC003, precis som grundläget (5000 BR OVC003), och Hanö, Karlskrona och Bornholm ligger kvar på bas 200–600 ft utan sjunkande trend. Regnområdet ligger fortfarande över Öresund och västra Skåne enligt radarn och hinner inte fram före den BECMG som börjar 17Z, så förslaget står sig."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T13:04:39+00:00",
+  "tid": "231304Z",
+  "motivering": "METAR 1250Z gav 3000 m i dis och OVC002, alltså både sikt och molnbas en klass under förslagets 5000 m och OVC003, och ingen grupp täckte det. Basen har sjunkit stadigt från 500 ft sedan förmiddagen, daggpunktsspridningen är noll, skymningen närmar sig och Hanö, Kristianstad och Bornholm ligger också på 200–300 ft, så det låga läget väntas bestå; grundläget sätts därför till 3000 m och OVC002. Sikten har pendlat mellan 3000 och 9000 m och vägväderstationerna intill visar 3700–5600 m, vilket ger TEMPO 5000 till 18Z. MEPS 09Z ligger ungefär 200 ft för högt med basen just nu, så sänkningen till OVC001 och 1500 m i samband med regnet från väster tidigareläggs en timme till 18–20Z.",
+  "taf": "TAF AMD ESDF 231303Z 2313/2321 19006KT 3000 BR OVC002 TEMPO 2313/2318 5000 BECMG 2318/2320 1500 -RA BR OVC001",
+  "period": "2313/2321",
+  "utfardad": "231303Z",
+  "korning": "20261223T09Z"
  }
 ]

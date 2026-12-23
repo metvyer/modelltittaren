@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-23T11:34:41+00:00",
- "tid": "231134Z",
- "motivering": "MEPS 09Z har medianbas 370–560 ft under eftermiddagen med 25–40 % risk under 500 ft, men ligger just nu för högt och med för dålig sikt: senaste METAR ger OVC003 med SCT002 och 5000 m, Hanö och Bornholm har också bas kring 300 ft medan Karlskrona ligger på ca 700 ft. Grundläget läggs därför på OVC003 och 5000 m i dis, med TEMPO BKN005 till 17Z för de stunder basen lyfter som den gjorde vid 09Z. Regnområdet över Öresund och västra Skåne rör sig österut och ensemblen ger regn med nära 90–100 % sannolikhet 18–20Z, med siktmedian 2200–2700 m; eftersom modellen underskattar sikten nu sätts 3000 m i lätt regn från 17–19Z. Bakom regnet sjunker basen enligt ensemblen till 100–200 ft (83 % under 200 ft kl. 21Z) med sikt under 1500 m i knappt hälften av medlemmarna, så perioden avslutas med 1500 m och OVC001. Vinden är sydsydvästlig kring 6 kt hela tiden och ger ingen grupp. Största osäkerheten är hur snabbt basen och sikten går ner efter regnet mot 21Z, och om sikten redan i eftermiddag pendlar under 5000 m.",
- "taf": "TAF ESDF 231130Z 2312/2321 19006KT 5000 BR OVC003 TEMPO 2312/2317 BKN005 BECMG 2317/2319 3000 -RA BR BECMG 2319/2321 1500 BR OVC001",
- "period": "2312/2321",
- "utfardad": "231130Z",
+ "typ": "AMD",
+ "t": "2026-12-23T13:04:39+00:00",
+ "tid": "231304Z",
+ "motivering": "METAR 1250Z gav 3000 m i dis och OVC002, alltså både sikt och molnbas en klass under förslagets 5000 m och OVC003, och ingen grupp täckte det. Basen har sjunkit stadigt från 500 ft sedan förmiddagen, daggpunktsspridningen är noll, skymningen närmar sig och Hanö, Kristianstad och Bornholm ligger också på 200–300 ft, så det låga läget väntas bestå; grundläget sätts därför till 3000 m och OVC002. Sikten har pendlat mellan 3000 och 9000 m och vägväderstationerna intill visar 3700–5600 m, vilket ger TEMPO 5000 till 18Z. MEPS 09Z ligger ungefär 200 ft för högt med basen just nu, så sänkningen till OVC001 och 1500 m i samband med regnet från väster tidigareläggs en timme till 18–20Z.",
+ "taf": "TAF AMD ESDF 231303Z 2313/2321 19006KT 3000 BR OVC002 TEMPO 2313/2318 5000 BECMG 2318/2320 1500 -RA BR OVC001",
+ "period": "2313/2321",
+ "utfardad": "231303Z",
  "korning": "20261223T09Z"
 }
