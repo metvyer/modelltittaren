@@ -272,7 +272,44 @@
   "taf": "TAF AMD ESDF 230803Z 2308/2315 17005KT 5000 OVC002 TEMPO 2308/2311 3000 BR BECMG 2311/2314 BKN005",
   "period": "2308/2315",
   "utfardad": "230803Z",
-  "korning": "20261223T03Z"
+  "korning": "20261223T03Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 230820Z 19007KT 6000 BKN004 04/04 Q1016",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "230804Z–230834Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -282,7 +319,37 @@
   "taf": "TAF ESDF 230830Z 2309/2318 19006KT 6000 BKN004 TEMPO 2309/2311 3000 BR BKN002 BECMG 2311/2313 BKN006 BECMG 2316/2318 3000 -RA BR BKN004",
   "period": "2309/2318",
   "utfardad": "230830Z",
-  "korning": "20261223T06Z"
+  "korning": "20261223T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 0,
+    "amd_behov": 0,
+    "amd": [],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 0,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 0,
+    "vind_traff": 0,
+    "vind_proc": 0,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 0,
+    "total_proc": 0,
+    "gallde": "230900Z–230905Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -292,7 +359,64 @@
   "taf": "TAF AMD ESDF 230904Z 2309/2318 19006KT 8000 BKN005 TEMPO 2309/2311 4000 BR BKN003 BECMG 2311/2313 BKN007 BECMG 2316/2318 3000 -RA BR BKN004",
   "period": "2309/2318",
   "utfardad": "230904Z",
-  "korning": "20261223T06Z"
+  "korning": "20261223T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 3,
+    "amd_behov": 2,
+    "amd": [
+     {
+      "metar": "METAR ESDF 230950Z 18005KT 7000 -RA BKN004 05/04 Q1015",
+      "skal": [
+       "tak"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 231020Z 19007KT 8000 FEW003 BKN004 05/04 Q1015",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 3,
+    "vind": 3,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 230950Z 18005KT 7000 -RA BKN004 05/04 Q1015",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 67,
+    "vader_proc": 67,
+    "amd_proc": 33,
+    "grupper": [
+     {
+      "grupp": "TEMPO 4000 BR BKN003",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 92,
+    "total_proc": 92,
+    "gallde": "230905Z–231034Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
