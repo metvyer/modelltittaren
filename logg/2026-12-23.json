@@ -690,5 +690,11 @@
   "period": "2315/2324",
   "utfardad": "231430Z",
   "korning": "20261223T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T15:04:49+00:00",
+  "tid": "231504Z",
+  "motivering": "METAR 1450Z ger 19009KT 4000 BR OVC003: sikten ligger inom TEMPO-gruppens intervall 3000–5000 m och molnbasen i samma intervall (200–500 ft) som förslagets OVC002, vinden oförändrat sydlig under 10 kt. Regnbandet över östra Skåne och Bornholm rör sig österut i takt med förslagets BECMG 18–20Z, så inget ändringskriterium är passerat eller tydligt på väg att passeras."
  }
 ]
