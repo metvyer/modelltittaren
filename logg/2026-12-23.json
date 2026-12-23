@@ -13,7 +13,44 @@
   "taf": "TAF AMD ESDF 230033Z 2300/2309 VRB02KT 8000 OVC002 BECMG 2302/2305 3000 BR OVC001 PROB30 TEMPO 2305/2309 0500 FG VV001",
   "period": "2300/2309",
   "utfardad": "230033Z",
-  "korning": "20261222T21Z"
+  "korning": "20261222T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 230050Z AUTO 10002KT 7000 OVC003/// 03/03 Q1017",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 4,
+    "tak": 4,
+    "vind": 4,
+    "vader": 4,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 75,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "230034Z–230234Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
