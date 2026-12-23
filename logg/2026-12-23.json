@@ -305,5 +305,15 @@
   "t": "2026-12-23T10:04:39+00:00",
   "tid": "231004Z",
   "motivering": "METAR 0950Z har 18005KT 7000 -RA BKN004: basen har tillfälligt gått ned till 400 ft i en lätt skur från Hanöbukten, vilket ryms i TEMPO 2309/2311 4000 BR BKN003, och sikten ligger kvar över 5000 m. Skurarna på radarn är små och spridda, Bredåkra-automaten har ca 500 ft, Karlskrona ca 700 ft och Kristianstad har lättat till SCT009, så lyftningen mot 500–700 ft står sig tills vidare – men Hanö uppströms har ca 200 ft och 2 km, så blir basen kvar på 400 ft efter 11Z får förslaget ändras då."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T10:34:51+00:00",
+  "tid": "231034Z",
+  "motivering": "Molnbasen har gått tillbaka till 400 ft i två METAR i rad (0950Z med lätt regn, 1020Z med FEW003 BKN004) och täcks bara av en TEMPO som går ut 11Z, varefter förslaget hade 500 ft och lyftning till 700 ft. Uppströms i sydsydvästlig vind är det lägre, inte högre: Hanö har bas kring 200 ft och sikt drygt 1 km, Kristianstad ligger kvar på 400 ft, och radarn visar små skurar utanför Blekingekusten. MEPS 06Z har medianbas runt 450 ft kl. 12–13Z och fortfarande 35–40 % risk under 500 ft, så någon säker lyftning över 500 ft finns inte. Grundläget sänks därför till BKN004 för hela perioden, med TEMPO BKN006 till 16Z för de stunder basen lyfter (Karlskrona har ca 600 ft), och regnet med 3000 m mot kvällen ligger kvar.",
+  "taf": "TAF AMD ESDF 231033Z 2310/2318 19006KT 7000 BKN004 TEMPO 2310/2316 BKN006 BECMG 2316/2318 3000 -RA BR",
+  "period": "2310/2318",
+  "utfardad": "231033Z",
+  "korning": "20261223T06Z"
  }
 ]
