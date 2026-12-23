@@ -706,5 +706,11 @@
   "period": "2315/2324",
   "utfardad": "231533Z",
   "korning": "20261223T12Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T16:04:34+00:00",
+  "tid": "231604Z",
+  "motivering": "METAR 1550Z ger 19008KT 4000 BR OVC003, vilket ligger inom grundläget 3000 m OVC003 (TEMPO 5000 m täcker tillfälligt bättre sikt). Regnbandet ligger på radarn över östra Skåne och Hanöbukten på väg in i den takt som BECMG 17–19Z redan beskriver, och inget uppströms tyder på att något kriterium passeras tidigare."
  }
 ]
