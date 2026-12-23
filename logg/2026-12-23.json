@@ -42,5 +42,11 @@
   "period": "2303/2312",
   "utfardad": "230230Z",
   "korning": "20261223T00Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T03:04:19+00:00",
+  "tid": "230304Z",
+  "motivering": "Senaste METAR 0250Z har 12003KT, 6000 m och OVC002, alltså samma intervall som grundläget 5000 BR OVC002, och inga METAR sedan utfärdandet kräver ändring. Vägstationerna nära fältet har 2400–3500 m och Bokön drygt 400 m, vilket täcks av TEMPO 3000 OVC001 och dimrisken från 05Z; radarn visar ingen nederbörd av betydelse på väg in."
  }
 ]
