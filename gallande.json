@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-23T15:34:43+00:00",
- "tid": "231534Z",
- "motivering": "METAR 1450Z och 1520Z visar 4000 respektive 5000 m och OVC003 med sydsydvästlig vind 9 kt, alltså utanför grundläget 1500 m OVC002 och nu även utanför TEMPO 3000 m. Kustluften har tagit över på fältet (Hanö och Karlskrona 8 km, Galtsjön knappt 7 km, bas 120–150 m vid kusten) medan dimman ligger kvar längre in (Norr Rödeby 600 m), så grundläget lyfts till 3000 m OVC003 med TEMPO 5000 m fram till regnet. Radarn har regnbandet över östra Skåne på väg österut och ensemblen ger nederbörd hos 53 % kl. 17Z och 93 % kl. 18Z, med mediansikt 2–2,5 km och bas kring 300 ft där modellen fortsatt ligger något för högt, därför BECMG 17–19Z till 2000 m i lätt regn och OVC002 i stället för 1200 m OVC001. Dimrisken bakom regnet (mediansikt 400–600 m kl. 21–22Z, över 70 % under 800 m i grannrutorna) står kvar som PROB40 från 20Z.",
- "taf": "TAF AMD ESDF 231533Z 2315/2324 20008KT 3000 BR OVC003 TEMPO 2315/2317 5000 BR BECMG 2317/2319 2000 -RA BR OVC002 PROB40 2320/2324 0500 FG VV001",
- "period": "2315/2324",
- "utfardad": "231533Z",
- "korning": "20261223T12Z"
+ "typ": "TAF",
+ "t": "2026-12-23T17:34:52+00:00",
+ "tid": "231734Z",
+ "motivering": "Ensemblen (MEPS 15Z) har helmulet med bas kring 200–450 ft och mediansikt 2–3,5 km hela perioden, sydsydvästlig vind 6–8 kt. Det stämmer bra med läget nu: METAR 1720Z har 5000 m i duggregn och OVC004, Hanö och Karlskrona 7 km med bas 100–120 m, vägstationerna runt fältet 4–5 km, så grundläget blir 3000 m OVC003 med TEMPO 5000 DZ medan regnbandet över Blekinge drar österut fram till 20Z. Bakom bandet sjunker ensemblen tydligt (mediansikt under 500 m kl. 21–22Z, 30–40 % under 800 m på fältet och nära 100 % i grannrutorna, bas under 200 ft hos 50–75 %), men modellen har i dag varit för pessimistisk med sikten på fältet när kustluften ligger på, därför PROB30 20–23Z med 0500 FG VV001 och inte mer. Nästa regnområde ligger över Själland på radarn och ensemblen ger nederbörd hos över 90 % från 01Z med sikt under 3000 m hos ungefär hälften, därav TEMPO 00–03Z 2000 m i måttligt regn. Största osäkerheten är om dimman längre in (Norr Rödeby under 700 m) når fältet i uppehållet mellan regnområdena.",
+ "taf": "TAF ESDF 231730Z 2318/2403 20007KT 3000 -RADZ BR OVC003 TEMPO 2318/2320 5000 DZ PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR",
+ "period": "2318/2403",
+ "utfardad": "231730Z",
+ "korning": "20261223T15Z"
 }

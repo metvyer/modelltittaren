@@ -724,5 +724,15 @@
   "t": "2026-12-23T17:04:20+00:00",
   "tid": "231704Z",
   "motivering": "METAR 1650Z: 20008KT 5000 -RA OVC003 – regnbandet har nått fältet enligt tidtabellen och radarn har det rakt över Blekinge, så BECMG 2317/2319 mot 2000 m i lätt regn och OVC002 är precis på väg in (Bokön redan 2 km, bas 90 m vid Bredåkra). Vind, molnbas och sikt ligger inom det förslaget tillåter och dimrisken efter regnet finns redan med som PROB40 från 20Z, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T17:34:52+00:00",
+  "tid": "231734Z",
+  "motivering": "Ensemblen (MEPS 15Z) har helmulet med bas kring 200–450 ft och mediansikt 2–3,5 km hela perioden, sydsydvästlig vind 6–8 kt. Det stämmer bra med läget nu: METAR 1720Z har 5000 m i duggregn och OVC004, Hanö och Karlskrona 7 km med bas 100–120 m, vägstationerna runt fältet 4–5 km, så grundläget blir 3000 m OVC003 med TEMPO 5000 DZ medan regnbandet över Blekinge drar österut fram till 20Z. Bakom bandet sjunker ensemblen tydligt (mediansikt under 500 m kl. 21–22Z, 30–40 % under 800 m på fältet och nära 100 % i grannrutorna, bas under 200 ft hos 50–75 %), men modellen har i dag varit för pessimistisk med sikten på fältet när kustluften ligger på, därför PROB30 20–23Z med 0500 FG VV001 och inte mer. Nästa regnområde ligger över Själland på radarn och ensemblen ger nederbörd hos över 90 % från 01Z med sikt under 3000 m hos ungefär hälften, därav TEMPO 00–03Z 2000 m i måttligt regn. Största osäkerheten är om dimman längre in (Norr Rödeby under 700 m) når fältet i uppehållet mellan regnområdena.",
+  "taf": "TAF ESDF 231730Z 2318/2403 20007KT 3000 -RADZ BR OVC003 TEMPO 2318/2320 5000 DZ PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR",
+  "period": "2318/2403",
+  "utfardad": "231730Z",
+  "korning": "20261223T15Z"
  }
 ]
