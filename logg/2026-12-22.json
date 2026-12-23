@@ -874,7 +874,44 @@
   "taf": "TAF AMD ESDF 222303Z 2223/2306 08003KT 9999 BKN005 TEMPO 2223/2301 BKN009 BECMG 2301/2304 BKN003 PROB40 TEMPO 2303/2306 3000 BR BKN002",
   "period": "2223/2306",
   "utfardad": "222303Z",
-  "korning": "20261222T18Z"
+  "korning": "20261222T18Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 222320Z AUTO 09003KT 9000 OVC006/// 03/02 Q1016",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "222304Z–222334Z"
+   }
+  }
  },
  {
   "typ": "TAF",
@@ -884,6 +921,43 @@
   "taf": "TAF ESDF 222330Z 2300/2309 09003KT 9999 BKN005 BECMG 2300/2303 BKN003 PROB40 TEMPO 2303/2309 3000 BR BKN002",
   "period": "2300/2309",
   "utfardad": "222330Z",
-  "korning": "20261222T21Z"
+  "korning": "20261222T21Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 230020Z AUTO 00000KT 8000 OVC002/// 03/02 Q1017",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "230000Z–230034Z"
+   }
+  }
  }
 ]
