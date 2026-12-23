@@ -497,5 +497,15 @@
   "period": "2314/2321",
   "utfardad": "231403Z",
   "korning": "20261223T09Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T14:35:15+00:00",
+  "tid": "231435Z",
+  "motivering": "MEPS 12Z ger under kvällens första timmar molnbas kring 450–550 ft och sikt 4–5 km, men METAR 1420Z visar 1500 m och OVC002, så modellen ligger fortfarande för högt med både bas och sikt och grundläget sätts efter observationen. Fältet ligger kvar i gränsen mellan kustluften i sydlig vind (6–9 km vid Hanö, Utklippan och Bräkne-Hoby) och dimman i inlandet (Bokön 300 m, Eringsboda 700 m), och sikten har pendlat mellan 1500 och 3000 m sedan 13Z, därför TEMPO 3000 m till 18Z. Radarn visar regnbandet över östra Skåne och Bornholm på väg österut och ensemblen ger nederbörd med över 90 % sannolikhet från 18Z, med basen under 200 ft hos 55–80 % av medlemmarna 20–21Z, så försämringen till 1200 m och OVC001 läggs 18–20Z. Bakom regnet ger ensemblen mediansikt 400–600 m kl. 21–22Z och under 800 m i grannrutorna hos över 70 %, vilket med tanke på att modellen nu är för optimistisk motiverar PROB40 för dimma 500 m och VV001 från 20Z. Vinden blir kvar sydlig 5–8 kt utan ändringskriterium. Största osäkerheten är om sikten i regnet verkligen går under 1500 m eller stannar på 2–3 km, och hur länge dimman ligger kvar innan nästa regnområde kommer in runt midnatt.",
+  "taf": "TAF ESDF 231430Z 2315/2324 19007KT 1500 BR OVC002 TEMPO 2315/2318 3000 BR BECMG 2318/2320 1200 -RA BR OVC001 PROB40 2320/2324 0500 FG VV001",
+  "period": "2315/2324",
+  "utfardad": "231430Z",
+  "korning": "20261223T12Z"
  }
 ]
