@@ -283,5 +283,15 @@
   "period": "2309/2318",
   "utfardad": "230830Z",
   "korning": "20261223T06Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T09:05:28+00:00",
+  "tid": "230905Z",
+  "motivering": "METAR 0850Z har 9000 m och BKN005, alltså har molnbasen nått 500 ft två timmar före den lyftning förslaget hade först från 11Z, och trenden är tydlig (200 ft kl. 0750Z, 400 ft kl. 0820Z, 500 ft kl. 0850Z, sikten från 5000 till 9000 m). Vägstationerna närmast fältet har 9–10 km, Karlskrona har bas kring 700 ft och Kristianstad har lyft till OVC005, medan MEPS 06Z fortfarande ligger klart för lågt (median under 200 ft kl. 09–10Z). Grundläget höjs därför till BKN005 och lyftningen mitt på dagen till BKN007, med en TEMPO till 11Z för tillfälliga återfall mot 300 ft och 4000 m eftersom stationerna norr om fältet har 4–6 km och Hanö uppströms ca 400 ft. Regnet söderifrån mot kvällen med 3000 m och BKN004 ligger kvar oförändrat.",
+  "taf": "TAF AMD ESDF 230904Z 2309/2318 19006KT 8000 BKN005 TEMPO 2309/2311 4000 BR BKN003 BECMG 2311/2313 BKN007 BECMG 2316/2318 3000 -RA BR BKN004",
+  "period": "2309/2318",
+  "utfardad": "230904Z",
+  "korning": "20261223T06Z"
  }
 ]

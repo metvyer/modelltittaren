@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-23T08:34:41+00:00",
- "tid": "230834Z",
- "motivering": "MEPS 06Z har kvar mycket låg stratus och dålig sikt under förmiddagen (median bas under 200 ft och sikt kring 300–600 m kl. 09–10Z) och lyfter först mot 500–650 ft kl. 13–16Z. Det stämmer dåligt med läget nu: METAR 0820Z har 6000 m och BKN004 med sydvind 7 kt, och vägstationerna närmast fältet har 10–12 km. Grundläget följer därför observationerna, men eftersom basen låg på 200 ft i flera timmar fram till 0750Z, Kristianstad uppströms har 3600 m och OVC004 och stationerna norr om fältet har under 2 km tas en TEMPO med 3000 m och BKN002 fram till 11Z. Med sydlig vind från kusten (Hanö ca 400 ft, Karlskrona ca 700 ft) och ensemblens lyft mitt på dagen sätts BECMG till BKN006 kl. 11–13Z, något över modellens median eftersom den ligger för lågt nu. Mot kvällen kommer regn in söderifrån (P nederbörd 77 % kl. 18Z) med sikt kring 3000–4000 m och bas som sjunker mot 300–400 ft, därav BECMG 16–18Z. Största osäkerheten är hur högt stratusen lyfter under dagen och om den låga basen återkommer under förmiddagen.",
- "taf": "TAF ESDF 230830Z 2309/2318 19006KT 6000 BKN004 TEMPO 2309/2311 3000 BR BKN002 BECMG 2311/2313 BKN006 BECMG 2316/2318 3000 -RA BR BKN004",
+ "typ": "AMD",
+ "t": "2026-12-23T09:05:28+00:00",
+ "tid": "230905Z",
+ "motivering": "METAR 0850Z har 9000 m och BKN005, alltså har molnbasen nått 500 ft två timmar före den lyftning förslaget hade först från 11Z, och trenden är tydlig (200 ft kl. 0750Z, 400 ft kl. 0820Z, 500 ft kl. 0850Z, sikten från 5000 till 9000 m). Vägstationerna närmast fältet har 9–10 km, Karlskrona har bas kring 700 ft och Kristianstad har lyft till OVC005, medan MEPS 06Z fortfarande ligger klart för lågt (median under 200 ft kl. 09–10Z). Grundläget höjs därför till BKN005 och lyftningen mitt på dagen till BKN007, med en TEMPO till 11Z för tillfälliga återfall mot 300 ft och 4000 m eftersom stationerna norr om fältet har 4–6 km och Hanö uppströms ca 400 ft. Regnet söderifrån mot kvällen med 3000 m och BKN004 ligger kvar oförändrat.",
+ "taf": "TAF AMD ESDF 230904Z 2309/2318 19006KT 8000 BKN005 TEMPO 2309/2311 4000 BR BKN003 BECMG 2311/2313 BKN007 BECMG 2316/2318 3000 -RA BR BKN004",
  "period": "2309/2318",
- "utfardad": "230830Z",
+ "utfardad": "230904Z",
  "korning": "20261223T06Z"
 }
