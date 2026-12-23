@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-23T13:04:39+00:00",
- "tid": "231304Z",
- "motivering": "METAR 1250Z gav 3000 m i dis och OVC002, alltså både sikt och molnbas en klass under förslagets 5000 m och OVC003, och ingen grupp täckte det. Basen har sjunkit stadigt från 500 ft sedan förmiddagen, daggpunktsspridningen är noll, skymningen närmar sig och Hanö, Kristianstad och Bornholm ligger också på 200–300 ft, så det låga läget väntas bestå; grundläget sätts därför till 3000 m och OVC002. Sikten har pendlat mellan 3000 och 9000 m och vägväderstationerna intill visar 3700–5600 m, vilket ger TEMPO 5000 till 18Z. MEPS 09Z ligger ungefär 200 ft för högt med basen just nu, så sänkningen till OVC001 och 1500 m i samband med regnet från väster tidigareläggs en timme till 18–20Z.",
- "taf": "TAF AMD ESDF 231303Z 2313/2321 19006KT 3000 BR OVC002 TEMPO 2313/2318 5000 BECMG 2318/2320 1500 -RA BR OVC001",
+ "t": "2026-12-23T13:34:50+00:00",
+ "tid": "231334Z",
+ "motivering": "METAR 1320Z gav 2000 m i dis, en klass under förslagets 3000 m, och ingen grupp täckte det. Sikten har fallit stadigt från 9000 m sedan 1150Z, daggpunktsspridningen är noll, skymningen är nära och vägväderstationerna i inlandet norr och öster om fältet (Bokön, Eringsboda) ligger redan under 500 m, medan kusten håller 5–8 km i sydlig vind; grundläget sätts därför till 2000 m och OVC002 med TEMPO 1200 m och OVC001 till 18Z. MEPS 09Z ligger tydligt för högt med både sikt och molnbas just nu (median 3700–5000 m), så dess försämring kring 20–21Z i och efter regnet från väster bedöms som trolig: 1200 m och OVC001 från 18–20Z och 40 % risk för dimma 700 m med vertikalsikt 100 ft mot slutet.",
+ "taf": "TAF AMD ESDF 231333Z 2313/2321 19006KT 2000 BR OVC002 TEMPO 2313/2318 1200 BR OVC001 BECMG 2318/2320 1200 -RA BR OVC001 PROB40 2319/2321 0700 FG VV001",
  "period": "2313/2321",
- "utfardad": "231303Z",
+ "utfardad": "231333Z",
  "korning": "20261223T09Z"
 }
