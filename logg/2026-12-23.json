@@ -438,7 +438,51 @@
   "taf": "TAF AMD ESDF 231033Z 2310/2318 19006KT 7000 BKN004 TEMPO 2310/2316 BKN006 BECMG 2316/2318 3000 -RA BR",
   "period": "2310/2318",
   "utfardad": "231033Z",
-  "korning": "20261223T06Z"
+  "korning": "20261223T06Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231120Z 18006KT 5000 BR SCT002 OVC003 04/04 Q1014",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 2,
+    "tak": 2,
+    "vind": 2,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231120Z 18006KT 5000 BR SCT002 OVC003 04/04 Q1014",
+      "miss": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 88,
+    "total_proc": 88,
+    "gallde": "231034Z–231134Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -454,7 +498,58 @@
   "taf": "TAF ESDF 231130Z 2312/2321 19006KT 5000 BR OVC003 TEMPO 2312/2317 BKN005 BECMG 2317/2319 3000 -RA BR BECMG 2319/2321 1500 BR OVC001",
   "period": "2312/2321",
   "utfardad": "231130Z",
-  "korning": "20261223T09Z"
+  "korning": "20261223T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 2,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231250Z 19007KT 3000 BR OVC002 04/04 Q1014",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 2,
+    "vind": 2,
+    "vader": 1,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231220Z 17005KT 5000 OVC003 04/04 Q1014",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 231250Z 19007KT 3000 BR OVC002 04/04 Q1014",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 50,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 50,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 81,
+    "gallde": "231200Z–231304Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -476,7 +571,51 @@
   "taf": "TAF AMD ESDF 231303Z 2313/2321 19006KT 3000 BR OVC002 TEMPO 2313/2318 5000 BECMG 2318/2320 1500 -RA BR OVC001",
   "period": "2313/2321",
   "utfardad": "231303Z",
-  "korning": "20261223T09Z"
+  "korning": "20261223T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231320Z 18006KT 2000 BR OVC002 04/04 Q1013",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231320Z 18006KT 2000 BR OVC002 04/04 Q1013",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 50,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 88,
+    "gallde": "231304Z–231334Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -486,7 +625,51 @@
   "taf": "TAF AMD ESDF 231333Z 2313/2321 19006KT 2000 BR OVC002 TEMPO 2313/2318 1200 BR OVC001 BECMG 2318/2320 1200 -RA BR OVC001 PROB40 2319/2321 0700 FG VV001",
   "period": "2313/2321",
   "utfardad": "231333Z",
-  "korning": "20261223T09Z"
+  "korning": "20261223T09Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231350Z COR 18007KT 3000 BR OVC002 04/04 Q1013",
+      "skal": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231350Z COR 18007KT 3000 BR OVC002 04/04 Q1013",
+      "miss": [
+       "sikt"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 75,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 75,
+    "total_proc": 94,
+    "gallde": "231334Z–231404Z"
+   }
+  }
  },
  {
   "typ": "AMD",
