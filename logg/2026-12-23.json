@@ -20,5 +20,11 @@
   "t": "2026-12-23T01:04:37+00:00",
   "tid": "230104Z",
   "motivering": "METAR 0050Z: 10002KT 7000 OVC003, 03/03 – taket pendlar mellan 200 och 300 ft, vilket ligger kvar i samma intervall (200–499 ft) som förslagets OVC002, och sikten 7000 m ryms i 8000. Karlskrona har 200 ft, flera vägstationer inåt landet 600–2000 m och MEPS 21Z håller 50–60 % för tak under 200 ft från 02Z, så övergången till OVC001/3000 BR 02–05Z står kvar; ingen ändring."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T01:34:16+00:00",
+  "tid": "230134Z",
+  "motivering": "METAR 0120Z: 11003KT 6000 OVC002, 3/3 grader – taket tillbaka på 200 ft efter en tillfällig lyftning till 300 ft 0050Z, och sikten sjunker sakta (8000–7000–6000 m) precis som övergången till 3000 m och OVC001 under 02–05Z förutsätter. Inget nederbörd på radarn nära fältet, vägstationerna intill har 5 km medan Bokön och Norr Rödeby ligger kring 500 m, vilket täcks av PROB30 TEMPO från 05Z först om det når fältet tidigare; förslaget står sig."
  }
 ]
