@@ -66,5 +66,11 @@
   "t": "2026-12-23T04:34:22+00:00",
   "tid": "230434Z",
   "motivering": "Senaste METAR 0420Z: 13002KT 4600 OVC002, alltså oförändrat tak 200 ft och sikt som pendlar 4600–5000 m, vilket ryms i grundläget tillsammans med TEMPO 3000 BR OVC001. Vägstationerna närmast har drygt 3 km och bara enstaka småskurar syns på radar; risken för tät dimma mot gryningen finns redan med som PROB30 TEMPO från 05Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T05:04:10+00:00",
+  "tid": "230504Z",
+  "motivering": "Senaste METAR 0450Z: 13004KT 4000 -SHRA OVC002, alltså tak 200 ft och sikt 4000–5000 m som under hela natten, med bara enstaka svaga skurar på radar. Det ligger inom grundläget och TEMPO-gruppen 3000 BR OVC001, vägstationerna närmast har 3200–3400 m och ingen tydlig trend mot dimma syns, så förslaget står sig."
  }
 ]
