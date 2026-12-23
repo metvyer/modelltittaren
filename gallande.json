@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-23T19:35:37+00:00",
- "tid": "231935Z",
- "motivering": "METAR 1920Z ger 21010KT 9999 OVC005: regnbandet har dragit österut (radar 1920Z har det över östra Blekinge och Kalmarsund), sikten har gått över 5000 m och basen har lyft till 500 ft, medan förslaget hade 3000 m och OVC004 på väg mot OVC003 – molnbasen har alltså nått 500 ft-gränsen åt fel håll. Vägstationerna närmast fältet har uppehåll och sikt över 10 km, och uppströms ligger baserna på cirka 400 ft (Kristianstad, Bornholm), så uppehållsläget skrivs som 9999 OVC005 med TEMPO 4000 BR OVC004 till 22Z; sänkningen till 300 ft och dimrisken stryks eftersom ensemblen (MEPS 15Z) fortsatt ligger omkring 100 ft för lågt och vinden håller 10 kt. Regnområdet över västra Skåne väntas in 22–00Z med 3000 m och OVC004, tidvis måttligt regn och 2000 m efter midnatt. Största osäkerheten är om basen pendlar mellan 400 och 500 ft redan före regnet och när regnet från Skåne når fram.",
- "taf": "TAF AMD ESDF 231934Z 2319/2403 21010KT 9999 OVC005 TEMPO 2319/2322 4000 BR OVC004 BECMG 2322/2400 3000 -RA BR OVC004 TEMPO 2400/2403 2000 RA BR OVC004",
- "period": "2319/2403",
- "utfardad": "231934Z",
+ "t": "2026-12-23T20:04:54+00:00",
+ "tid": "232004Z",
+ "motivering": "METAR 1950Z ger 0400 FG OVC001 efter 9999 OVC005 halvtimmen innan: dimma och mycket låg stratus har drivit in från Hanöbukten i sydsydvästvinden (Hanö har 200 m sikt och bas 40 m, vägstationerna närmast fältet 1000–2600 m), vilket passerar flera sikt- och molnbasgränser som förslaget inte hade med. Ensemblen (MEPS 15Z) har störst dimrisk just 20–22Z, så dimman skrivs som grundläge med TEMPO 2000 m och OVC003 för luckor. När regnområdet över Skåne når fram 22–00Z väntas dimman lösas upp till 3000 m och bas 300 ft i lätt regn, tidvis måttligt regn och 2000 m efter midnatt. Största osäkerheten är hur länge dimman ligger kvar – den kan lätta redan före regnet eller hänga kvar in i det.",
+ "taf": "TAF AMD ESDF 232003Z 2320/2403 20009KT 0400 FG OVC001 TEMPO 2320/2322 2000 BR OVC003 BECMG 2322/2400 3000 -RA BR OVC003 TEMPO 2400/2403 2000 RA BR",
+ "period": "2320/2403",
+ "utfardad": "232003Z",
  "korning": "20261223T15Z"
 }
