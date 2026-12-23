@@ -4,5 +4,15 @@
   "t": "2026-12-23T00:04:23+00:00",
   "tid": "230004Z",
   "motivering": "METAR 2350Z: VRB02KT 9000 BKN003 OVC005, 03/02 – taket har sjunkit till 300 ft precis som pågående BECMG 2300/2303 BKN003 anger, och sikten håller 9000 m. Vägstationerna närmast fältet ligger kvar kring 8–15 km och nederbördsstråket över västra Blekinge ligger väster om fältet, så inget kriterium väntas passeras de närmaste timmarna utöver det som PROB40 TEMPO från 03Z redan täcker."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T00:34:49+00:00",
+  "tid": "230034Z",
+  "motivering": "Taket har sjunkit betydligt fortare än förslaget räknade med: från OVC006 vid 2320Z till OVC002 vid 0020Z, medan förslaget hade BKN005 med övergång till BKN003 först mot 03Z och 200 ft bara som PROB40 från 03Z. Sikten håller sig ännu på 8000 m och vägstationerna närmast fältet ligger kring 8 km, men Karlskrona har också 200 ft och 7 km, och Norr Rödeby och Bokön är nere på 1–4 km. Med nästan vindstilla, 3/2 grader och en så tydlig sjunkande trend bedöms taket fortsätta ned till 100 ft under de närmaste timmarna med dis kring 3000 m, i linje med MEPS 21Z som har 50–80 % för tak under 200 ft genom natten. Modellens täta dimma har hittills inte slagit in och tas därför bara med som PROB30 TEMPO från 05Z, när ensemblen är som mest samlad. Största osäkerheten är om taket stannar på 200 ft och hur långt sikten faller.",
+  "taf": "TAF AMD ESDF 230033Z 2300/2309 VRB02KT 8000 OVC002 BECMG 2302/2305 3000 BR OVC001 PROB30 TEMPO 2305/2309 0500 FG VV001",
+  "period": "2300/2309",
+  "utfardad": "230033Z",
+  "korning": "20261222T21Z"
  }
 ]

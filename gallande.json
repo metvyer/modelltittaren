@@ -1,10 +1,10 @@
 {
- "typ": "TAF",
- "t": "2026-12-22T23:34:37+00:00",
- "tid": "222334Z",
- "motivering": "MEPS 21Z har liksom tidigare körningar medianen nere i dimma och tak under 200 ft redan nu, med 45–70 % för sikt under 800 m genom natten, men det stämmer inte med läget: Kallinge har 2320Z OVC006 och 9000 m, och vägstationerna runt fältet ligger nästan alla över 9 km (bara Norr Rödeby nere på drygt 1 km). Däremot sjunker taket stadigt – från 1000 ft vid 21Z till 500–600 ft nu – och uppströms i den svaga ost- till sydostvinden är det lägre: Karlskrona och Hanö omkring 300 ft, Kristianstad OVC003 med 6000 m. Grundläget sätts därför till BKN005 med BECMG till BKN003 redan 00–03Z. Dimman i modellen tonas ned till PROB40 TEMPO 3000 BR BKN002 från 03Z och fram över morgonen, när vinden vrider mot sydost och fuktigare luft från Hanöbukten dras in; ensemblen är också som mest samlad kring låga värden 06–09Z. Det smala nederbördsstråket över Hanöbukten och västra Blekinge ligger väster om fältet och bedöms ge högst lätt duggregn här. Största osäkerheten är om sikten trots allt går ned under 1500 m mot morgonen, och hur fort taket når 300 ft.",
- "taf": "TAF ESDF 222330Z 2300/2309 09003KT 9999 BKN005 BECMG 2300/2303 BKN003 PROB40 TEMPO 2303/2309 3000 BR BKN002",
+ "typ": "AMD",
+ "t": "2026-12-23T00:34:49+00:00",
+ "tid": "230034Z",
+ "motivering": "Taket har sjunkit betydligt fortare än förslaget räknade med: från OVC006 vid 2320Z till OVC002 vid 0020Z, medan förslaget hade BKN005 med övergång till BKN003 först mot 03Z och 200 ft bara som PROB40 från 03Z. Sikten håller sig ännu på 8000 m och vägstationerna närmast fältet ligger kring 8 km, men Karlskrona har också 200 ft och 7 km, och Norr Rödeby och Bokön är nere på 1–4 km. Med nästan vindstilla, 3/2 grader och en så tydlig sjunkande trend bedöms taket fortsätta ned till 100 ft under de närmaste timmarna med dis kring 3000 m, i linje med MEPS 21Z som har 50–80 % för tak under 200 ft genom natten. Modellens täta dimma har hittills inte slagit in och tas därför bara med som PROB30 TEMPO från 05Z, när ensemblen är som mest samlad. Största osäkerheten är om taket stannar på 200 ft och hur långt sikten faller.",
+ "taf": "TAF AMD ESDF 230033Z 2300/2309 VRB02KT 8000 OVC002 BECMG 2302/2305 3000 BR OVC001 PROB30 TEMPO 2305/2309 0500 FG VV001",
  "period": "2300/2309",
- "utfardad": "222330Z",
+ "utfardad": "230033Z",
  "korning": "20261222T21Z"
 }
