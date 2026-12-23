@@ -461,5 +461,11 @@
   "t": "2026-12-23T12:04:37+00:00",
   "tid": "231204Z",
   "motivering": "Senaste METAR 1150Z ger 19007KT, 9000 m och OVC003, vilket ligger inom förslagets grundläge (5000 m eller bättre, bas 300 ft); grannstationerna har bas 300–700 ft och inget tyder på att basen går under 200 ft de närmaste timmarna. Regnområdet ligger kvar över Öresund och västra Skåne och väntas som i förslaget först mot kvällen, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T12:34:14+00:00",
+  "tid": "231234Z",
+  "motivering": "METAR 1220Z ger 17005KT 5000 OVC003, precis som grundläget (5000 BR OVC003), och Hanö, Karlskrona och Bornholm ligger kvar på bas 200–600 ft utan sjunkande trend. Regnområdet ligger fortfarande över Öresund och västra Skåne enligt radarn och hinner inte fram före den BECMG som börjar 17Z, så förslaget står sig."
  }
 ]
