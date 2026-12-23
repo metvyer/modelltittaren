@@ -780,7 +780,67 @@
   "taf": "TAF AMD ESDF 231533Z 2315/2324 20008KT 3000 BR OVC003 TEMPO 2315/2317 5000 BR BECMG 2317/2319 2000 -RA BR OVC002 PROB40 2320/2324 0500 FG VV001",
   "period": "2315/2324",
   "utfardad": "231533Z",
-  "korning": "20261223T12Z"
+  "korning": "20261223T12Z",
+  "utvardering": {
+   "poang": {
+    "antal": 4,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231720Z 19006KT 5000 DZ SCT002 OVC004 04/04 Q1012",
+      "skal": [
+       "sikt",
+       "tak",
+       "väder"
+      ]
+     }
+    ],
+    "sikt": 3,
+    "tak": 4,
+    "vind": 4,
+    "vader": 2,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 1,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231650Z 20008KT 5000 -RA OVC003 04/04 Q1012",
+      "miss": [
+       "väder"
+      ]
+     },
+     {
+      "metar": "METAR ESDF 231720Z 19006KT 5000 DZ SCT002 OVC004 04/04 Q1012",
+      "miss": [
+       "sikt",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 75,
+    "sikt_proc": 94,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 50,
+    "vader_proc": 50,
+    "amd_proc": 75,
+    "grupper": [
+     {
+      "grupp": "TEMPO 5000 BR",
+      "prob": null,
+      "slog_in": true,
+      "nara": false
+     }
+    ],
+    "avdrag_grupper": 0,
+    "total_traff": 81,
+    "total_proc": 86,
+    "gallde": "231534Z–231734Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -808,7 +868,44 @@
   "taf": "TAF ESDF 231730Z 2318/2403 20007KT 3000 -RADZ BR OVC003 TEMPO 2318/2320 5000 DZ PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR",
   "period": "2318/2403",
   "utfardad": "231730Z",
-  "korning": "20261223T15Z"
+  "korning": "20261223T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231820Z COR 18010KT 5000 -RA SCT002 BKN004 OVC006 04/04 Q1011",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "231800Z–231835Z"
+   }
+  }
  },
  {
   "typ": "KOLL",
@@ -824,7 +921,44 @@
   "taf": "TAF AMD ESDF 231833Z 2318/2403 19008KT 3000 -RA BR OVC004 TEMPO 2318/2321 5000 -RA BECMG 2319/2321 OVC003 PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR OVC004",
   "period": "2318/2403",
   "utfardad": "231833Z",
-  "korning": "20261223T15Z"
+  "korning": "20261223T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231850Z 20010KT 4000 DZ BR SCT002 OVC004 04/04 Q1011",
+      "skal": [
+       "väder"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 1,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 0,
+    "missar": [],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 100,
+    "tak_proc": 100,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 100,
+    "total_proc": 100,
+    "gallde": "231835Z–231905Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -834,7 +968,52 @@
   "taf": "TAF AMD ESDF 231903Z 2319/2403 20008KT 3000 -RA BR OVC004 TEMPO 2319/2321 5000 DZ BECMG 2319/2321 OVC003 PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR OVC004",
   "period": "2319/2403",
   "utfardad": "231903Z",
-  "korning": "20261223T15Z"
+  "korning": "20261223T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231920Z 21010KT 9999 OVC005 04/04 Q1010",
+      "skal": [
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 1,
+    "tak": 0,
+    "vind": 1,
+    "vader": 0,
+    "sikt_optimistisk": 0,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 0,
+    "tak_pessimistisk": 1,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231920Z 21010KT 9999 OVC005 04/04 Q1010",
+      "miss": [
+       "tak",
+       "väder"
+      ]
+     }
+    ],
+    "sikt_traff": 100,
+    "sikt_proc": 100,
+    "tak_traff": 0,
+    "tak_proc": 75,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 0,
+    "vader_proc": 0,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 50,
+    "total_proc": 69,
+    "gallde": "231905Z–231935Z"
+   }
+  }
  },
  {
   "typ": "AMD",
@@ -844,7 +1023,53 @@
   "taf": "TAF AMD ESDF 231934Z 2319/2403 21010KT 9999 OVC005 TEMPO 2319/2322 4000 BR OVC004 BECMG 2322/2400 3000 -RA BR OVC004 TEMPO 2400/2403 2000 RA BR OVC004",
   "period": "2319/2403",
   "utfardad": "231934Z",
-  "korning": "20261223T15Z"
+  "korning": "20261223T15Z",
+  "utvardering": {
+   "poang": {
+    "antal": 1,
+    "amd_behov": 1,
+    "amd": [
+     {
+      "metar": "METAR ESDF 231950Z COR 20009KT 0400 FG OVC001 04/04 Q1010",
+      "skal": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt": 0,
+    "tak": 0,
+    "vind": 1,
+    "vader": 1,
+    "sikt_optimistisk": 1,
+    "sikt_pessimistisk": 0,
+    "tak_optimistisk": 1,
+    "tak_pessimistisk": 0,
+    "missar": [
+     {
+      "metar": "METAR ESDF 231950Z COR 20009KT 0400 FG OVC001 04/04 Q1010",
+      "miss": [
+       "sikt",
+       "tak"
+      ]
+     }
+    ],
+    "sikt_traff": 0,
+    "sikt_proc": 0,
+    "tak_traff": 0,
+    "tak_proc": 50,
+    "vind_traff": 100,
+    "vind_proc": 100,
+    "vader_traff": 100,
+    "vader_proc": 100,
+    "amd_proc": 0,
+    "grupper": [],
+    "avdrag_grupper": 0,
+    "total_traff": 50,
+    "total_proc": 62,
+    "gallde": "231935Z–232004Z"
+   }
+  }
  },
  {
   "typ": "AMD",
