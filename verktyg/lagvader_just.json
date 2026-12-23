@@ -219,7 +219,7 @@
      18.7
     ]
    ],
-   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004, Kiruna flygplats 490 ft, Nikkaluokta 100 ft och sikt 900 m; mörkt (gräns 1200 ft). Gällivare och Rensjön utan molntak, därför bara Kirunaområdet; inget i modellen tyder på att molnen löses upp"
+   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004 17:50Z (oförändrat sedan eftermiddagen), Kiruna flygplats 490 ft; mörkt (gräns 1200 ft). Gällivare och Nikkaluokta utan lågt tak, därför bara Kirunaområdet"
   }
  ],
  "2026-12-23T16Z": [
@@ -262,6 +262,48 @@
     ]
    ],
    "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004, Kiruna flygplats 490 ft, Nikkaluokta 100 ft och sikt 900 m; mörkt (gräns 1200 ft). Gällivare och Rensjön utan molntak, därför bara Kirunaområdet"
+  }
+ ],
+ "2026-12-24T00Z": [
+  {
+   "fran": "2026-12-24T00Z",
+   "till": "2026-12-24T06Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     67.6,
+     18.7
+    ],
+    [
+     67.55,
+     19.6
+    ],
+    [
+     67.6,
+     20.6
+    ],
+    [
+     67.75,
+     21.1
+    ],
+    [
+     68.0,
+     21.0
+    ],
+    [
+     68.15,
+     20.3
+    ],
+    [
+     68.05,
+     19.3
+    ],
+    [
+     67.85,
+     18.7
+    ]
+   ],
+   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004 17:50Z (oförändrat sedan eftermiddagen), Kiruna flygplats 490 ft; mörkt (gräns 1200 ft). Gällivare och Nikkaluokta utan lågt tak, därför bara Kirunaområdet; vinden ligger kvar sydlig och inget tyder på att molnen löses upp under natten"
   }
  ]
 }
