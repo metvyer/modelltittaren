@@ -835,5 +835,15 @@
   "period": "2319/2403",
   "utfardad": "231903Z",
   "korning": "20261223T15Z"
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T19:35:37+00:00",
+  "tid": "231935Z",
+  "motivering": "METAR 1920Z ger 21010KT 9999 OVC005: regnbandet har dragit österut (radar 1920Z har det över östra Blekinge och Kalmarsund), sikten har gått över 5000 m och basen har lyft till 500 ft, medan förslaget hade 3000 m och OVC004 på väg mot OVC003 – molnbasen har alltså nått 500 ft-gränsen åt fel håll. Vägstationerna närmast fältet har uppehåll och sikt över 10 km, och uppströms ligger baserna på cirka 400 ft (Kristianstad, Bornholm), så uppehållsläget skrivs som 9999 OVC005 med TEMPO 4000 BR OVC004 till 22Z; sänkningen till 300 ft och dimrisken stryks eftersom ensemblen (MEPS 15Z) fortsatt ligger omkring 100 ft för lågt och vinden håller 10 kt. Regnområdet över västra Skåne väntas in 22–00Z med 3000 m och OVC004, tidvis måttligt regn och 2000 m efter midnatt. Största osäkerheten är om basen pendlar mellan 400 och 500 ft redan före regnet och när regnet från Skåne når fram.",
+  "taf": "TAF AMD ESDF 231934Z 2319/2403 21010KT 9999 OVC005 TEMPO 2319/2322 4000 BR OVC004 BECMG 2322/2400 3000 -RA BR OVC004 TEMPO 2400/2403 2000 RA BR OVC004",
+  "period": "2319/2403",
+  "utfardad": "231934Z",
+  "korning": "20261223T15Z"
  }
 ]

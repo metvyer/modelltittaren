@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-23T19:05:08+00:00",
- "tid": "231905Z",
- "motivering": "METAR 1850Z har måttligt duggregn (20010KT 4000 DZ BR SCT002 OVC004), för andra gången i kväll (även 1720Z), medan förslaget bara har lätt regn – övergången lätt till måttlig nederbörd är ett ändringskriterium och täcktes inte av någon grupp. Radarn 1850Z har Kallinge kvar i västkanten av regnbandet över östra Blekinge och vägstationerna strax norr och öster om fältet anger fortsatt regn, så duggregn av måttlig intensitet läggs in som TEMPO till 21Z tillsammans med sikt upp mot 5000 m. I övrigt står bedömningen kvar: bas 400 ft i nederbörden och 300 ft i uppehållet bakom bandet (ensemblen MEPS 15Z har median 200–280 ft men har legat cirka 100 ft för lågt), viss dimrisk 20–23Z och regnet från Själland 00–03Z. Största osäkerheten är om basen verkligen sjunker till 300 ft när bandet dragit förbi.",
- "taf": "TAF AMD ESDF 231903Z 2319/2403 20008KT 3000 -RA BR OVC004 TEMPO 2319/2321 5000 DZ BECMG 2319/2321 OVC003 PROB30 2320/2323 0500 FG VV001 TEMPO 2400/2403 2000 RA BR OVC004",
+ "t": "2026-12-23T19:35:37+00:00",
+ "tid": "231935Z",
+ "motivering": "METAR 1920Z ger 21010KT 9999 OVC005: regnbandet har dragit österut (radar 1920Z har det över östra Blekinge och Kalmarsund), sikten har gått över 5000 m och basen har lyft till 500 ft, medan förslaget hade 3000 m och OVC004 på väg mot OVC003 – molnbasen har alltså nått 500 ft-gränsen åt fel håll. Vägstationerna närmast fältet har uppehåll och sikt över 10 km, och uppströms ligger baserna på cirka 400 ft (Kristianstad, Bornholm), så uppehållsläget skrivs som 9999 OVC005 med TEMPO 4000 BR OVC004 till 22Z; sänkningen till 300 ft och dimrisken stryks eftersom ensemblen (MEPS 15Z) fortsatt ligger omkring 100 ft för lågt och vinden håller 10 kt. Regnområdet över västra Skåne väntas in 22–00Z med 3000 m och OVC004, tidvis måttligt regn och 2000 m efter midnatt. Största osäkerheten är om basen pendlar mellan 400 och 500 ft redan före regnet och när regnet från Skåne når fram.",
+ "taf": "TAF AMD ESDF 231934Z 2319/2403 21010KT 9999 OVC005 TEMPO 2319/2322 4000 BR OVC004 BECMG 2322/2400 3000 -RA BR OVC004 TEMPO 2400/2403 2000 RA BR OVC004",
  "period": "2319/2403",
- "utfardad": "231903Z",
+ "utfardad": "231934Z",
  "korning": "20261223T15Z"
 }
