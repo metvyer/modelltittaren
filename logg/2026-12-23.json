@@ -1114,5 +1114,11 @@
   "t": "2026-12-23T22:34:28+00:00",
   "tid": "232234Z",
   "motivering": "METAR 2220Z ger 19009KT 2600 BR OVC002, alltså inom förslagets grundläge (1500 m, 200 ft), och dimman från kvällen har lättat som TEMPO-gruppen förutsatte. Regnet över nordöstra Skåne och västra Blekinge är på väg in enligt radar och stationerna runt fältet har 2000–3000 m, vilket stämmer med BECMG 2323/2401 mot 3000 m och 300 ft."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T23:04:35+00:00",
+  "tid": "232304Z",
+  "motivering": "METAR 2250Z ger 19010KT 3900 -RA BR OVC003, alltså just det läge som BECMG 2323/2401 (3000 -RA BR OVC003) leder till – den mekaniska flaggan för sikt och tak täcks av den pågående BECMG-gruppen, dimman har löst upp i det lätta regnet som väntat. Kraftigare regn över Öresund och Skåne är på väg in efter midnatt och täcks av TEMPO 2401/2406 1500 RA BR OVC002, i linje med MEPS 21Z (bas 200–450 ft, sikt 2000–2700 m), så förslaget står sig."
  }
 ]
