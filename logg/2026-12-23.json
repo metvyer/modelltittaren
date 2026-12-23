@@ -855,5 +855,15 @@
   "period": "2320/2403",
   "utfardad": "232003Z",
   "korning": "20261223T15Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T20:34:53+00:00",
+  "tid": "232034Z",
+  "motivering": "Ensemblen (MEPS 18Z) har bas under 500 ft hela natten (median omkring 300 ft) och störst risk för sikt under 800 m fram till 22Z, i grannrutorna över 70–90 %, därefter sikt kring 2000–3000 m i regn. Det stämmer väl med läget: METAR 2020Z ger 1500 m och OVC002 efter 0400 FG OVC001 halvtimmen innan, och rakt uppströms i sydsydvästvinden har Hanö fortfarande under 200 m sikt och bas 30 m, medan vägstationerna runt fältet ligger på 1100–2500 m. Grundläget sätts därför till 1500 m och 200 ft med TEMPO dimma 400 m och OVC001 fram till 23Z. Regnområdet över Skåne och Öresund rör sig nordost och väntas nå fältet 23–01Z; i regnet uppströms ligger sikten på 3000–6000 m och basen på 400 ft, så dimman bör lösas upp till 3000 m och 300 ft. Efter midnatt har ensemblen 50–90 % för sikt under 3000 m och 15–25 % för bas under 200 ft, vilket ges som TEMPO 1500 m och OVC002 med tidvis måttligt regn. Vinden blir kvar under 10 kt och vrider sakta mot sydost, ingen vindgrupp behövs. Största osäkerheten är hur länge dimbankarna från Hanöbukten fortsätter driva in före regnet och om basen efter midnatt lägger sig på 200 eller 300 ft.",
+  "taf": "TAF ESDF 232030Z 2321/2406 21009KT 1500 BR OVC002 TEMPO 2321/2323 0400 FG OVC001 BECMG 2323/2401 3000 -RA BR OVC003 TEMPO 2401/2406 1500 RA BR OVC002",
+  "period": "2321/2406",
+  "utfardad": "232030Z",
+  "korning": "20261223T18Z"
  }
 ]

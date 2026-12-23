@@ -1,10 +1,10 @@
 {
- "typ": "AMD",
- "t": "2026-12-23T20:04:54+00:00",
- "tid": "232004Z",
- "motivering": "METAR 1950Z ger 0400 FG OVC001 efter 9999 OVC005 halvtimmen innan: dimma och mycket låg stratus har drivit in från Hanöbukten i sydsydvästvinden (Hanö har 200 m sikt och bas 40 m, vägstationerna närmast fältet 1000–2600 m), vilket passerar flera sikt- och molnbasgränser som förslaget inte hade med. Ensemblen (MEPS 15Z) har störst dimrisk just 20–22Z, så dimman skrivs som grundläge med TEMPO 2000 m och OVC003 för luckor. När regnområdet över Skåne når fram 22–00Z väntas dimman lösas upp till 3000 m och bas 300 ft i lätt regn, tidvis måttligt regn och 2000 m efter midnatt. Största osäkerheten är hur länge dimman ligger kvar – den kan lätta redan före regnet eller hänga kvar in i det.",
- "taf": "TAF AMD ESDF 232003Z 2320/2403 20009KT 0400 FG OVC001 TEMPO 2320/2322 2000 BR OVC003 BECMG 2322/2400 3000 -RA BR OVC003 TEMPO 2400/2403 2000 RA BR",
- "period": "2320/2403",
- "utfardad": "232003Z",
- "korning": "20261223T15Z"
+ "typ": "TAF",
+ "t": "2026-12-23T20:34:53+00:00",
+ "tid": "232034Z",
+ "motivering": "Ensemblen (MEPS 18Z) har bas under 500 ft hela natten (median omkring 300 ft) och störst risk för sikt under 800 m fram till 22Z, i grannrutorna över 70–90 %, därefter sikt kring 2000–3000 m i regn. Det stämmer väl med läget: METAR 2020Z ger 1500 m och OVC002 efter 0400 FG OVC001 halvtimmen innan, och rakt uppströms i sydsydvästvinden har Hanö fortfarande under 200 m sikt och bas 30 m, medan vägstationerna runt fältet ligger på 1100–2500 m. Grundläget sätts därför till 1500 m och 200 ft med TEMPO dimma 400 m och OVC001 fram till 23Z. Regnområdet över Skåne och Öresund rör sig nordost och väntas nå fältet 23–01Z; i regnet uppströms ligger sikten på 3000–6000 m och basen på 400 ft, så dimman bör lösas upp till 3000 m och 300 ft. Efter midnatt har ensemblen 50–90 % för sikt under 3000 m och 15–25 % för bas under 200 ft, vilket ges som TEMPO 1500 m och OVC002 med tidvis måttligt regn. Vinden blir kvar under 10 kt och vrider sakta mot sydost, ingen vindgrupp behövs. Största osäkerheten är hur länge dimbankarna från Hanöbukten fortsätter driva in före regnet och om basen efter midnatt lägger sig på 200 eller 300 ft.",
+ "taf": "TAF ESDF 232030Z 2321/2406 21009KT 1500 BR OVC002 TEMPO 2321/2323 0400 FG OVC001 BECMG 2323/2401 3000 -RA BR OVC003 TEMPO 2401/2406 1500 RA BR OVC002",
+ "period": "2321/2406",
+ "utfardad": "232030Z",
+ "korning": "20261223T18Z"
 }
