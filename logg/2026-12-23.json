@@ -26,5 +26,11 @@
   "t": "2026-12-23T01:34:16+00:00",
   "tid": "230134Z",
   "motivering": "METAR 0120Z: 11003KT 6000 OVC002, 3/3 grader – taket tillbaka på 200 ft efter en tillfällig lyftning till 300 ft 0050Z, och sikten sjunker sakta (8000–7000–6000 m) precis som övergången till 3000 m och OVC001 under 02–05Z förutsätter. Inget nederbörd på radarn nära fältet, vägstationerna intill har 5 km medan Bokön och Norr Rödeby ligger kring 500 m, vilket täcks av PROB30 TEMPO från 05Z först om det når fältet tidigare; förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T02:04:21+00:00",
+  "tid": "230204Z",
+  "motivering": "Senaste METAR 0150Z: 12003KT, 5000 m, OVC002, 3/3 – taket ligger kvar på 200 ft och sikten sjunker stadigt (8000 m vid 0020Z till 5000 m nu), vilket är just den utveckling som den pågående BECMG 2302/2305 mot 3000 BR OVC001 beskriver; avvikelsen OVC003 vid 0050Z var tillfällig. Vägstationerna närmast ligger på 4,5–5 km och tät dimma finns bara fläckvis (Bokön 400 m), så dimman står kvar som PROB30 TEMPO från 05Z och förslaget står sig."
  }
 ]
