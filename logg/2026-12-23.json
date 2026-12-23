@@ -718,5 +718,11 @@
   "t": "2026-12-23T16:34:40+00:00",
   "tid": "231634Z",
   "motivering": "METAR 1620Z har 19007KT 4000 BR SCT002 OVC003, alltså inom grundläget 3000 m OVC003 med svag sydlig vind. Regnbandet ligger enligt radarn precis väster om fältet och vägstationerna intill har börjat rapportera regn, vilket stämmer med BECMG 17–19Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T17:04:20+00:00",
+  "tid": "231704Z",
+  "motivering": "METAR 1650Z: 20008KT 5000 -RA OVC003 – regnbandet har nått fältet enligt tidtabellen och radarn har det rakt över Blekinge, så BECMG 2317/2319 mot 2000 m i lätt regn och OVC002 är precis på väg in (Bokön redan 2 km, bas 90 m vid Bredåkra). Vind, molnbas och sikt ligger inom det förslaget tillåter och dimrisken efter regnet finns redan med som PROB40 från 20Z, så förslaget står sig."
  }
 ]
