@@ -455,5 +455,11 @@
   "period": "2312/2321",
   "utfardad": "231130Z",
   "korning": "20261223T09Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T12:04:37+00:00",
+  "tid": "231204Z",
+  "motivering": "Senaste METAR 1150Z ger 19007KT, 9000 m och OVC003, vilket ligger inom förslagets grundläge (5000 m eller bättre, bas 300 ft); grannstationerna har bas 300–700 ft och inget tyder på att basen går under 200 ft de närmaste timmarna. Regnområdet ligger kvar över Öresund och västra Skåne och väntas som i förslaget först mot kvällen, så förslaget står sig."
  }
 ]
