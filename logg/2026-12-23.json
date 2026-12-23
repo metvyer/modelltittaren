@@ -809,5 +809,11 @@
   "period": "2318/2403",
   "utfardad": "231730Z",
   "korning": "20261223T15Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T18:04:35+00:00",
+  "tid": "231804Z",
+  "motivering": "METAR 1750Z: 18005KT 4000 -RA BR SCT002 OVC004, vilket ligger i samma intervall som grundläget 3000 OVC003 (sikt 3000–5000 m, bas 200–500 ft) och inom TEMPO 5000; vägstationerna runt fältet har 2,6–4 km i lätt regn och Hanö/Karlskrona 7 km med bas 100–120 m. Inget i observationerna visar att sikt eller molnbas passerar något kriterium tidigare än den PROB30-dimma från 20Z som redan finns med, så förslaget står sig."
  }
 ]
