@@ -696,5 +696,15 @@
   "t": "2026-12-23T15:04:49+00:00",
   "tid": "231504Z",
   "motivering": "METAR 1450Z ger 19009KT 4000 BR OVC003: sikten ligger inom TEMPO-gruppens intervall 3000–5000 m och molnbasen i samma intervall (200–500 ft) som förslagets OVC002, vinden oförändrat sydlig under 10 kt. Regnbandet över östra Skåne och Bornholm rör sig österut i takt med förslagets BECMG 18–20Z, så inget ändringskriterium är passerat eller tydligt på väg att passeras."
+ },
+ {
+  "typ": "AMD",
+  "t": "2026-12-23T15:34:43+00:00",
+  "tid": "231534Z",
+  "motivering": "METAR 1450Z och 1520Z visar 4000 respektive 5000 m och OVC003 med sydsydvästlig vind 9 kt, alltså utanför grundläget 1500 m OVC002 och nu även utanför TEMPO 3000 m. Kustluften har tagit över på fältet (Hanö och Karlskrona 8 km, Galtsjön knappt 7 km, bas 120–150 m vid kusten) medan dimman ligger kvar längre in (Norr Rödeby 600 m), så grundläget lyfts till 3000 m OVC003 med TEMPO 5000 m fram till regnet. Radarn har regnbandet över östra Skåne på väg österut och ensemblen ger nederbörd hos 53 % kl. 17Z och 93 % kl. 18Z, med mediansikt 2–2,5 km och bas kring 300 ft där modellen fortsatt ligger något för högt, därför BECMG 17–19Z till 2000 m i lätt regn och OVC002 i stället för 1200 m OVC001. Dimrisken bakom regnet (mediansikt 400–600 m kl. 21–22Z, över 70 % under 800 m i grannrutorna) står kvar som PROB40 från 20Z.",
+  "taf": "TAF AMD ESDF 231533Z 2315/2324 20008KT 3000 BR OVC003 TEMPO 2315/2317 5000 BR BECMG 2317/2319 2000 -RA BR OVC002 PROB40 2320/2324 0500 FG VV001",
+  "period": "2315/2324",
+  "utfardad": "231533Z",
+  "korning": "20261223T12Z"
  }
 ]
