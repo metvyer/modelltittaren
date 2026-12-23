@@ -175,8 +175,90 @@
      19.1
     ]
    ],
-   "motivering": "Kiruna–Gällivare: modellen klarnar upp (lä) men har redan fel nu – Kiruna OVC005/150 m 8/8, Latnivaara sikt 2,5 km, Nattavaara och Parkalompolo 100 m; i mörker räcker < 1200 ft"
+   "motivering": "Kiruna–Gällivare: modellen klarnar upp (lä) men har fel nu – Kiruna BKN009 (Kiruna flygplats 890 ft), Latnivaara sikt 2,4 km, Gällivare 4 km; i mörker räcker < 1200 ft"
+  },
+  {
+   "fran": "2026-12-23T12Z",
+   "till": "2026-12-23T18Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     64.9,
+     15.8
+    ],
+    [
+     64.9,
+     17.4
+    ],
+    [
+     64.4,
+     17.6
+    ],
+    [
+     63.9,
+     17.3
+    ],
+    [
+     63.55,
+     16.9
+    ],
+    [
+     63.6,
+     16.2
+    ],
+    [
+     64.0,
+     15.6
+    ],
+    [
+     64.4,
+     15.4
+    ]
+   ],
+   "motivering": "Inre södra Lappland/norra Ångermanland utan låga moln i sydlig lävind, modellen har molnbas ~200 ft: Vilhelmina, Gubbhögen, Hoting och Junsele utan molntak med sikt 20–97 km, Föllinge 12800 ft; lågt bara österut (Lycksele 800 ft, Malå sikt 2,5 km) och på Hallhåxåsen"
   }
  ],
- "2026-12-23T08Z": []
+ "2026-12-23T08Z": [],
+ "2026-12-23T10Z": [
+  {
+   "fran": "2026-12-23T10Z",
+   "till": "2026-12-23T12Z",
+   "typ": "ta_bort",
+   "polygon": [
+    [
+     64.9,
+     15.8
+    ],
+    [
+     64.9,
+     17.4
+    ],
+    [
+     64.4,
+     17.6
+    ],
+    [
+     63.9,
+     17.3
+    ],
+    [
+     63.55,
+     16.9
+    ],
+    [
+     63.6,
+     16.2
+    ],
+    [
+     64.0,
+     15.6
+    ],
+    [
+     64.4,
+     15.4
+    ]
+   ],
+   "motivering": "Inre södra Lappland/norra Ångermanland utan låga moln i sydlig lävind, modellen har molnbas ~200 ft: Vilhelmina, Gubbhögen, Hoting och Junsele utan molntak med sikt 20–97 km, Föllinge 12800 ft; lågt bara österut (Lycksele 800 ft, Malå sikt 2,5 km) och på Hallhåxåsen"
+  }
+ ]
 }
