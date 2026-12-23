@@ -293,5 +293,11 @@
   "period": "2309/2318",
   "utfardad": "230904Z",
   "korning": "20261223T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T09:34:21+00:00",
+  "tid": "230934Z",
+  "motivering": "METAR 0920Z har 18006KT 9999 OVC005, alltså molnbas 500 ft och god sikt precis som grundläget (8000 BKN005), och inget ändringskriterium är passerat. Hanö uppströms har fortfarande ca 200 ft och drygt 2 km, men sådana tillfälliga återfall täcks av TEMPO till 11Z, och Karlskrona med ca 700 ft stöder den väntade lyftningen mitt på dagen."
  }
 ]
