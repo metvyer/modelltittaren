@@ -1096,5 +1096,11 @@
   "t": "2026-12-23T21:04:36+00:00",
   "tid": "232104Z",
   "motivering": "METAR 2050Z ger 21008KT 0400 FG OVC001, vilket täcks av TEMPO 2321/2323 0400 FG OVC001; dimbankarna från Hanöbukten driver fortfarande in (Hanö 160 m, vägstationerna 600–2400 m). Regnområdet över Skåne rör sig nordost enligt plan och väntas nå fältet 23–01Z, så förslaget står sig."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T21:34:21+00:00",
+  "tid": "232134Z",
+  "motivering": "METAR 2120Z ger 20010KT 1700 BR OVC002 efter 0400 FG OVC001 vid 2050Z – båda ryms i grundläget 1500 BR OVC002 och TEMPO-gruppen med dimma till 23Z. Hanö har 1000 m och vägstationerna runt fältet 800–2300 m, och regnet över Skåne närmar sig enligt radarn i takt med BECMG 2323/2401, så förslaget står sig."
  }
 ]
