@@ -32,5 +32,15 @@
   "t": "2026-12-23T02:04:21+00:00",
   "tid": "230204Z",
   "motivering": "Senaste METAR 0150Z: 12003KT, 5000 m, OVC002, 3/3 – taket ligger kvar på 200 ft och sikten sjunker stadigt (8000 m vid 0020Z till 5000 m nu), vilket är just den utveckling som den pågående BECMG 2302/2305 mot 3000 BR OVC001 beskriver; avvikelsen OVC003 vid 0050Z var tillfällig. Vägstationerna närmast ligger på 4,5–5 km och tät dimma finns bara fläckvis (Bokön 400 m), så dimman står kvar som PROB30 TEMPO från 05Z och förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T02:34:48+00:00",
+  "tid": "230234Z",
+  "motivering": "MEPS 00Z har fortsatt mycket låga moln hela perioden, med 40–75 % för tak under 200 ft och 35–65 % för sikt under 800 m, som mest samlat kring 08–09Z, och därefter en långsam lättnad när vinden vrider till syd och ökar något mot middagstid. Mot observationerna ligger modellen för lågt i sikt: Kallinge har hållit OVC002 och 5000–6000 m i två timmar utan vidare sjunkande trend, medan modellens median redan nu är under 500 m. Grundläget sätts därför till det som faktiskt observeras, OVC002 och 5000 m, i stället för den tidigare väntade nedgången till 100 ft. Vägstationerna närmast fältet har 3,6–3,7 km och Bokön knappt 400 m, så perioder med 3000 m och tak 100 ft tas med som TEMPO fram till 10Z. Tät dimma hålls kvar som PROB30 TEMPO 05–10Z eftersom Kristianstad har dimbankar och ensemblen är som mest samlad på morgonen, men modellen har överdrivit dimman hela natten. Från 10–12Z väntas taket lyfta till omkring 400 ft med svag sydlig vind. Största osäkerheten är om stratusen sänker sig till dimma mot gryningen och hur snabbt taket lyfter på förmiddagen.",
+  "taf": "TAF ESDF 230230Z 2303/2312 12003KT 5000 BR OVC002 TEMPO 2303/2310 3000 BR OVC001 PROB30 TEMPO 2305/2310 0500 FG VV001 BECMG 2310/2312 BKN004",
+  "period": "2303/2312",
+  "utfardad": "230230Z",
+  "korning": "20261223T00Z"
  }
 ]
