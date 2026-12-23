@@ -72,5 +72,15 @@
   "t": "2026-12-23T05:04:10+00:00",
   "tid": "230504Z",
   "motivering": "Senaste METAR 0450Z: 13004KT 4000 -SHRA OVC002, alltså tak 200 ft och sikt 4000–5000 m som under hela natten, med bara enstaka svaga skurar på radar. Det ligger inom grundläget och TEMPO-gruppen 3000 BR OVC001, vägstationerna närmast har 3200–3400 m och ingen tydlig trend mot dimma syns, så förslaget står sig."
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T05:35:28+00:00",
+  "tid": "230535Z",
+  "motivering": "MEPS 03Z håller kvar mycket låga moln hela förmiddagen, med 50–70 % för tak under 200 ft och 45–60 % för sikt under 800 m kring 07–09Z, och därefter en lättnad när vinden vrider till syd-sydväst: medianen för molnbasen når drygt 500 ft och sikten över 5000 m till 15Z. Mot observationerna ligger modellen fortsatt för lågt i sikt – Kallinge har OVC002 och 4000 m medan modellens median är under 500 m – men sikten har sjunkit långsamt från 6000 till 4000 m under natten. Grundläget sätts därför till det observerade, 4000 m och OVC002. Vägstationerna norr och öster om fältet har 400–900 m, de närmaste drygt 3 km, och Kristianstad och Jönköping har haft dimma, så perioder med 1500 m och tak 100 ft tas med fram till 11Z och tät dimma hålls kvar som PROB30 TEMPO. Längs kusten (Hanö, Karlskrona) ligger basen redan kring 600–700 ft med god sikt, och det är den luften som väntas dras in med sydvinden, därför BECMG 11–14Z till 5000 m och BKN005. Största osäkerheten är om stratusen sänker sig till dimma kring gryningen och om lyftet till 500 ft hinner komma före 14Z med så svag vind.",
+  "taf": "TAF ESDF 230530Z 2306/2315 14004KT 4000 BR OVC002 TEMPO 2306/2311 1500 BR OVC001 PROB30 TEMPO 2306/2311 0500 FG VV001 BECMG 2311/2314 5000 BKN005",
+  "period": "2306/2315",
+  "utfardad": "230530Z",
+  "korning": "20261223T03Z"
  }
 ]
