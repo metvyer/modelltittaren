@@ -1,10 +1,10 @@
 {
  "typ": "AMD",
- "t": "2026-12-23T13:34:50+00:00",
- "tid": "231334Z",
- "motivering": "METAR 1320Z gav 2000 m i dis, en klass under förslagets 3000 m, och ingen grupp täckte det. Sikten har fallit stadigt från 9000 m sedan 1150Z, daggpunktsspridningen är noll, skymningen är nära och vägväderstationerna i inlandet norr och öster om fältet (Bokön, Eringsboda) ligger redan under 500 m, medan kusten håller 5–8 km i sydlig vind; grundläget sätts därför till 2000 m och OVC002 med TEMPO 1200 m och OVC001 till 18Z. MEPS 09Z ligger tydligt för högt med både sikt och molnbas just nu (median 3700–5000 m), så dess försämring kring 20–21Z i och efter regnet från väster bedöms som trolig: 1200 m och OVC001 från 18–20Z och 40 % risk för dimma 700 m med vertikalsikt 100 ft mot slutet.",
- "taf": "TAF AMD ESDF 231333Z 2313/2321 19006KT 2000 BR OVC002 TEMPO 2313/2318 1200 BR OVC001 BECMG 2318/2320 1200 -RA BR OVC001 PROB40 2319/2321 0700 FG VV001",
- "period": "2313/2321",
- "utfardad": "231333Z",
+ "t": "2026-12-23T14:04:43+00:00",
+ "tid": "231404Z",
+ "motivering": "METAR 1350Z gav åter 3000 m, på gränsen över förslagets 2000 m, och sikten har pendlat 3000/2000/3000 m den senaste timmen utan att någon grupp täcker det övre läget. Fältet ligger i kanten mellan kustluften i sydlig vind (5–8 km vid Galtsjön, Bräkne-Hoby och Karlshamn) och dimman i inlandet (Backaryd 1600 m, Bokön och Eringsboda under 500 m), så grundläget sätts till 3000 m och OVC002 med TEMPO 1500 m och OVC001 till 18Z, vilket täcker pendlingen ner mot 2000 m i skymningen. Försämringen till 1200 m och OVC001 i regnet från väster 18–20Z och 40 % risk för dimma mot slutet står kvar, eftersom MEPS 09Z fortfarande ligger för högt med sikten och radarn visar nederbörden över Skåne på väg österut.",
+ "taf": "TAF AMD ESDF 231403Z 2314/2321 19006KT 3000 BR OVC002 TEMPO 2314/2318 1500 BR OVC001 BECMG 2318/2320 1200 -RA BR OVC001 PROB40 2319/2321 0700 FG VV001",
+ "period": "2314/2321",
+ "utfardad": "231403Z",
  "korning": "20261223T09Z"
 }
