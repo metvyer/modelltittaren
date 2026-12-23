@@ -315,5 +315,11 @@
   "period": "2310/2318",
   "utfardad": "231033Z",
   "korning": "20261223T06Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T11:04:22+00:00",
+  "tid": "231104Z",
+  "motivering": "METAR 1050Z: 19007KT 9000 SCT003 BKN004, alltså kvar på 400 ft och god sikt, helt inom grundläget BKN004 (lyft till 600 ft täcks av TEMPO). Uppströms är det oförändrat lågt (Hanö ca 200 ft, Kristianstad 300 ft), bara enstaka småskurar utanför kusten, och regnområdet över Själland ligger i fas med BECMG 2316/2318 – inget kriterium väntas passeras de närmaste timmarna."
  }
 ]
