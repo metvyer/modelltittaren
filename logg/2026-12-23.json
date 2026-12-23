@@ -153,5 +153,15 @@
   "period": "2308/2315",
   "utfardad": "230803Z",
   "korning": "20261223T03Z"
+ },
+ {
+  "typ": "TAF",
+  "t": "2026-12-23T08:34:41+00:00",
+  "tid": "230834Z",
+  "motivering": "MEPS 06Z har kvar mycket låg stratus och dålig sikt under förmiddagen (median bas under 200 ft och sikt kring 300–600 m kl. 09–10Z) och lyfter först mot 500–650 ft kl. 13–16Z. Det stämmer dåligt med läget nu: METAR 0820Z har 6000 m och BKN004 med sydvind 7 kt, och vägstationerna närmast fältet har 10–12 km. Grundläget följer därför observationerna, men eftersom basen låg på 200 ft i flera timmar fram till 0750Z, Kristianstad uppströms har 3600 m och OVC004 och stationerna norr om fältet har under 2 km tas en TEMPO med 3000 m och BKN002 fram till 11Z. Med sydlig vind från kusten (Hanö ca 400 ft, Karlskrona ca 700 ft) och ensemblens lyft mitt på dagen sätts BECMG till BKN006 kl. 11–13Z, något över modellens median eftersom den ligger för lågt nu. Mot kvällen kommer regn in söderifrån (P nederbörd 77 % kl. 18Z) med sikt kring 3000–4000 m och bas som sjunker mot 300–400 ft, därav BECMG 16–18Z. Största osäkerheten är hur högt stratusen lyfter under dagen och om den låga basen återkommer under förmiddagen.",
+  "taf": "TAF ESDF 230830Z 2309/2318 19006KT 6000 BKN004 TEMPO 2309/2311 3000 BR BKN002 BECMG 2311/2313 BKN006 BECMG 2316/2318 3000 -RA BR BKN004",
+  "period": "2309/2318",
+  "utfardad": "230830Z",
+  "korning": "20261223T06Z"
  }
 ]
