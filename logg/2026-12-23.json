@@ -131,5 +131,11 @@
   "t": "2026-12-23T06:34:26+00:00",
   "tid": "230634Z",
   "motivering": "METAR 0620Z: 14005KT 4000 BR OVC002, oförändrat sedan 0520Z och precis som grundläget. Vägstationerna runt fältet har 1300–5800 m (Bokön 400 m) och kusten 600–1300 ft med god sikt, vilket ryms i TEMPO- och PROB30-grupperna till 11Z och i den väntade lättnaden därefter – inget kriterium passerat eller på väg att passeras."
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T07:04:22+00:00",
+  "tid": "230704Z",
+  "motivering": "Senaste METAR 0650Z ger 15004KT, 3500 m i fuktdis och OVC002, vilket ligger i samma intervall som grundläget (4000 m, OVC002), och den långsamma försämringen täcks av TEMPO 1500 m/OVC001 och PROB30 TEMPO med dimma fram till 11Z. Vägstationerna runt fältet har mest 2–5 km, kusten har bas 600–1200 ft med god sikt och radarn visar bara enstaka svaga ekon, så inget kriterium väntas passeras utanför det förslaget redan har med."
  }
 ]
