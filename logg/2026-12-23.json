@@ -14,5 +14,11 @@
   "period": "2300/2309",
   "utfardad": "230033Z",
   "korning": "20261222T21Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T01:04:37+00:00",
+  "tid": "230104Z",
+  "motivering": "METAR 0050Z: 10002KT 7000 OVC003, 03/03 – taket pendlar mellan 200 och 300 ft, vilket ligger kvar i samma intervall (200–499 ft) som förslagets OVC002, och sikten 7000 m ryms i 8000. Karlskrona har 200 ft, flera vägstationer inåt landet 600–2000 m och MEPS 21Z håller 50–60 % för tak under 200 ft från 02Z, så övergången till OVC001/3000 BR 02–05Z står kvar; ingen ändring."
  }
 ]
