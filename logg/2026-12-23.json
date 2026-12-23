@@ -119,5 +119,11 @@
   "period": "2306/2315",
   "utfardad": "230530Z",
   "korning": "20261223T03Z"
+ },
+ {
+  "typ": "KOLL",
+  "t": "2026-12-23T06:04:21+00:00",
+  "tid": "230604Z",
+  "motivering": "METAR 0550Z ger 14004KT, 4000 m i fuktdis och OVC002, alltså exakt grundläget i förslaget; vägstationerna närmast ligger på 3–5 km medan Bokön och Eringsboda har 400–1800 m, vilket ryms i TEMPO- och PROB30-grupperna. Radarn visar bara enstaka svaga ekon och inget uppströms tyder på att något kriterium passeras utöver det som redan är med, så förslaget står sig."
  }
 ]
