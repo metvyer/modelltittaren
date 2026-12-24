@@ -41,48 +41,6 @@
    "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004 17:50Z (oförändrat sedan eftermiddagen), Kiruna flygplats 490 ft; mörkt (gräns 1200 ft). Gällivare och Nikkaluokta utan lågt tak, därför bara Kirunaområdet"
   }
  ],
- "2026-12-23T16Z": [
-  {
-   "fran": "2026-12-23T16Z",
-   "till": "2026-12-23T18Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     67.6,
-     18.7
-    ],
-    [
-     67.55,
-     19.6
-    ],
-    [
-     67.6,
-     20.6
-    ],
-    [
-     67.75,
-     21.1
-    ],
-    [
-     68.0,
-     21.0
-    ],
-    [
-     68.15,
-     20.3
-    ],
-    [
-     68.05,
-     19.3
-    ],
-    [
-     67.85,
-     18.7
-    ]
-   ],
-   "motivering": "Kiruna–Nikkaluokta: låga moln ligger kvar i sydlig vind trots modellens 0–20 % – ESNQ OVC004, Kiruna flygplats 490 ft, Nikkaluokta 100 ft och sikt 900 m; mörkt (gräns 1200 ft). Gällivare och Rensjön utan molntak, därför bara Kirunaområdet"
-  }
- ],
  "2026-12-24T00Z": [
   {
    "fran": "2026-12-24T00Z",
@@ -207,9 +165,10 @@
      18.6
     ]
    ],
-   "motivering": "Kiruna–Abisko: låga moln och dis ligger kvar i svag sydvästlig vind trots modellens 0–40 % – ESNQ OVC002 och sikt 1000–2700 m oavbrutet sedan i går eftermiddag, Abisko 300 ft och sikt 2000 m; inget tecken på upplösning (gräns 1200 ft i mörker, 400 ft kring middagstid)"
+   "motivering": "Kiruna–Abisko: låga moln och dis ligger kvar i svag vind trots modellens 0–40 % – ESNQ OVC003 och sikt 3200 m 05:20Z, oavbrutet sedan i går eftermiddag, Abisko 300 ft; inget tecken på upplösning (gräns 1200 ft i mörker, 400 ft kring middagstid)"
   }
  ],
  "2026-12-24T02Z": [],
- "2026-12-24T04Z": []
+ "2026-12-24T04Z": [],
+ "2026-12-24T12Z": []
 }
