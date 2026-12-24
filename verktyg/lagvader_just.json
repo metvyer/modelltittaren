@@ -170,5 +170,39 @@
  ],
  "2026-12-24T02Z": [],
  "2026-12-24T04Z": [],
- "2026-12-24T12Z": []
+ "2026-12-24T12Z": [],
+ "2026-12-24T08Z": [
+  {
+   "fran": "2026-12-24T08Z",
+   "till": "2026-12-24T12Z",
+   "typ": "lagg_till",
+   "polygon": [
+    [
+     65.4,
+     21.3
+    ],
+    [
+     65.4,
+     22.6
+    ],
+    [
+     65.75,
+     23.2
+    ],
+    [
+     66.05,
+     22.7
+    ],
+    [
+     66.05,
+     21.5
+    ],
+    [
+     65.7,
+     20.9
+    ]
+   ],
+   "motivering": "Luleåområdet: dimma/låga moln sedan 04Z trots modellens 20 % – ESPA OVC002 och 2500 m BR 07:50Z (FG 250–800 m tidigare), Älvsbyn och Haparanda ca 400 ft, Överkalix 260 ft och 1800 m; svag sydlig vind, ingen tydlig upplösning (gräns 1200 ft i mörker, 400 ft kring middag)"
+  }
+ ]
 }
