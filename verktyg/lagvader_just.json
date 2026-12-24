@@ -1,48 +1,4 @@
 {
- "2026-12-24T00Z": [
-  {
-   "fran": "2026-12-24T00Z",
-   "till": "2026-12-24T06Z",
-   "typ": "lagg_till",
-   "polygon": [
-    [
-     67.6,
-     18.7
-    ],
-    [
-     67.55,
-     19.6
-    ],
-    [
-     67.6,
-     20.6
-    ],
-    [
-     67.75,
-     21.1
-    ],
-    [
-     68.0,
-     21.0
-    ],
-    [
-     68.15,
-     20.3
-    ],
-    [
-     68.05,
-     19.3
-    ],
-    [
-     67.85,
-     18.7
-    ]
-   ],
-   "motivering": "Kiruna: låga moln ligger kvar i sydvästlig vind trots modellens 0 % – ESNQ OVC003 21:50Z (oförändrat sedan eftermiddagen), Kiruna flygplats 300 ft; mörkt (gräns 1200 ft). Vinden ligger kvar sydlig–sydvästlig och inget tyder på att molnen löses upp under natten"
-  }
- ],
- "2026-12-24T02Z": [],
- "2026-12-24T04Z": [],
  "2026-12-24T06Z": [
   {
    "fran": "2026-12-24T06Z",
@@ -122,6 +78,7 @@
  "2026-12-24T10Z": [],
  "2026-12-24T12Z": [],
  "2026-12-24T14Z": [],
+ "2026-12-24T16Z": [],
  "2026-12-24T18Z": [],
- "2026-12-24T16Z": []
+ "2026-12-25T00Z": []
 }
