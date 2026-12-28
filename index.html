@@ -674,6 +674,7 @@ body.rosKarta #karta { cursor: crosshair; }
 .bestlista span.pagar { border-color: #f59e0b; background: #fef3c7; color: #78350f; } .bestlista span.fel { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
 .bestlista button { border: 0; background: none; cursor: pointer; padding: 0 0 0 4px; color: inherit; }
 .beststatus { margin-top: 6px; color: var(--dim); } .beststatus.pagar { color: #92400e; } .beststatus.ok { color: #15803d; }
+.tsGammal{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:.92em}
 </style>
 </head>
 <body>
@@ -1342,6 +1343,7 @@ body.rosKarta #karta { cursor: crosshair; }
   <div class="tsRad"><button id="tsRita">Rita</button>
     <span class="tsLagg" id="tsLagg">Lägg till: <button class="sek liten" data-t="moln">☁ Moln</button><button class="sek liten" data-t="cb">CB</button><button class="sek liten" data-t="sno">✱ Snö</button><button class="sek liten" data-t="regn">• Regn</button><button class="sek liten" data-t="is">Is</button><button class="sek liten" data-t="turb">Turbulens</button><button class="sek liten" data-t="ts">Åska</button><button class="sek liten" data-t="dimma">≡ Dimma</button><button class="sek liten" data-t="text">Text</button></span>
     <button class="sek liten" id="tsTaBort" disabled title="Ta bort valt objekt (Delete)">Ta bort</button>
+    <button class="sek liten" id="tsKornKnapp" aria-pressed="false" title="Senaste: den nyaste körningen, förhämtad och snabb (timmar före körningens start får ingen modell). Från TAF:ens start: körningen som startade senast vid TAF:ens början – som prognosmeteorologen hade, hämtas från met.no (2–5 min). En utgången TAF använder alltid körningen från starten.">Körning: senaste</button>
     <button class="sek liten" id="tsTidKnapp" aria-pressed="true" title="Anpassad: tider där mycket händer får mer plats på tidsaxeln (styckvis linjär mellan gruppernas tider). Jämn: linjär tid.">Tid: anpassad</button>
     <button class="sek liten" id="tsJustKnapp" aria-pressed="true" title="Modellens temperatur nära marken flyttas mot senaste METAR: full skillnad vid marken, avtar till 0 vid 1500 ft, gäller fram till obs-tiden och avtar till 0 tre timmar efter. Påverkar 0°-linjerna, underkylt skikt, nederbördens fas och FZRA?-varningen.">Justera temp mot obs</button>
     <button class="sek liten" id="tsVindKnapp" aria-pressed="false" title="Vindlinjer (isotacher) ur modellen: 25, 50, 75 ... kt, som i Ogimets GRAMET. Vinden finns var 3:e timme - linjerna är linjära däremellan.">Vindlinjer</button>
@@ -4851,7 +4853,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261219-2140"></script>
+<script src="sannolikhet.js?v=20261228-0930"></script>
 <script src="kombo.js?v=20261214-1215"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261215-0930"></script><script src="favovr.js?v=20261211-1230"></script>

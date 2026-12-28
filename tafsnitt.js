@@ -139,7 +139,11 @@ async function tsModell(lat, lon) {
   /* 16/12 (Jakob, ESSA 151130Z sedd dagen efter: 0°-linjen och modellmolnen saknades de första 18 h): en äldre TAF ritas med
      den senaste körningen som startat senast vid TAF:ens början (Profilens lista Körning, ca ett dygn bakåt) - inte med den nyaste */
   const T_ = TS.T, ks = $("korning"), alla = ks ? [...ks.options].map(o => o.value).filter(v => /^\d{8}T\d\dZ$/.test(v)).sort() : [];
-  let vill = "senaste"; if (T_ && alla.length && dtgDatum(alla[alla.length - 1]).getTime() > T_.fran) { const f = alla.filter(v => dtgDatum(v).getTime() <= T_.fran); vill = f.length ? f[f.length - 1] : alla[0]; }
+  // 28/12 (Jakob "Kör alla 3", rapport 45): en TAF som gäller nu ritas med den senaste (förhämtade, snabba) körningen - timmarna
+  // före körningens start får då ingen modell. Knappen "Körning: från TAF:ens start" (TS.franStart) eller en utgången TAF ger
+  // det gamla valet: senaste körning som startat senast vid TAF:ens början (hämtas från met.no, 2-5 min).
+  const franStart = TS.franStart || tsUtgangen(T_);
+  let vill = "senaste"; if (franStart && T_ && alla.length && dtgDatum(alla[alla.length - 1]).getTime() > T_.fran) { const f = alla.filter(v => dtgDatum(v).getTime() <= T_.fran); vill = f.length ? f[f.length - 1] : alla[0]; }
   const har = () => typeof M !== "undefined" && M && M.stat && tsNara(r) && (vill === "senaste" || M.dtg === vill);
   if (har() && Date.now() - (TS.mT || 0) < 20 * 60e3) return true;
   if (ks && ks.value !== vill) ks.value = vill;
@@ -548,6 +552,9 @@ function tsRita() {
   tsText(bas, 14, 22, "Time Cross Section " + namn, { a: "start", fs: 16, w: 700, f: "#1f3b63" });
   tsText(bas, 14, 38, (T.amd ? "TAF AMD " : "TAF ") + T.icao + (T.utgTxt ? " " + T.utgTxt : "") + " · " + tsP2(d0.getUTCDate()) + tsP2(d0.getUTCHours()) + "/" + tsP2(new Date(T.till).getUTCDate()) + tsP2(new Date(T.till).getUTCHours()) + (mOK ? " · modell MEPS " + M.dtg.slice(9) : ""), { a: "start", fs: 10, w: 400, f: "#334" });
   tsText(bas, TS_W - 14, 22, d0.getUTCFullYear() + "-" + tsP2(d0.getUTCMonth() + 1) + "-" + tsP2(d0.getUTCDate()), { a: "end", fs: 13, w: 700, f: "#1f3b63" });
+  // 28/12 (Jakob "Kör alla 3"): utgången TAF får en stämpel i bilden (följer med i PNG och PowerPoint)
+  if (tsUtgangen(T)) { bas.append(tsEl("rect", { x: TS_X1 - 226, y: 27, width: 222, height: 16, rx: 3, fill: "#fde68a", stroke: "#b45309", "stroke-width": 1 }));
+    tsText(bas, TS_X1 - 115, 39, "UTGÅNGEN – gällde till " + tsTidTxt(T.till), { a: "middle", fs: 10.5, w: 700, f: "#92400e", halo: 0 }); }
   // rader under
   const RY = { tid: TS_Y1 + 15, vind: TS_Y1 + 32, qnh: TS_Y1 + 49, dag: TS_Y1 + 66 };
   for (const [k, t] of [["vind", "Wind"], ["qnh", "QNH"], ["dag", "Daylight"]]) tsText(bas, TS_X0 - 6, RY[k], t, { a: "end", fs: 9.5, w: 400, f: "#334" });
@@ -1138,6 +1145,7 @@ async function tsHamtaTaf0() {
   $("tsTaf").value = t.rawTAF.replace(/\s+(BECMG|TEMPO|PROB\d{2}|FM\d{6})/g, "\n$1"); await tsKor();
 }
 async function tsKor() {
+  { const g = $("tsGammal"); if (g) g.remove(); }
   const raw = $("tsTaf").value.trim(); if (!raw) { tsStatus("Klistra in en TAF eller hämta en."); return; }
   const T = tsTolka(raw.replace(/\s+/g, " ")); if (!T || !T.grupper.length) { tsStatus("Kunde inte tolka TAF:en – kontrollera giltighetstiden (ddhh/ddhh)."); return; }
   TS.T = T; TS.raw = raw; TS.plats = tsPlats(T.icao); $("tsIcao").value = T.icao; lagra("mt:tsTaf", raw);
@@ -1160,13 +1168,29 @@ async function tsKor() {
       if (m) { let tc = m.temp; if (!isFinite(tc)) { const mm = /\s(M?\d\d)\/(M?\d\d)?\s/.exec(m.rawOb); tc = (mm[1][0] === "M" ? -1 : 1) * +mm[1].replace("M", ""); }
         TS.obs = { icao: T.icao, t: m.obsTime * 1000, T: tc, raw: m.rawOb }; } } catch (e) { /* ingen METAR - ingen justering */ }
     if (ok && TS.T === T) { TS.mOK = true; const tack = [...Array(Math.round((T.till - T.fran) / 3600e3))].map((_, h) => tsMi(T.fran + h * 3600e3)).filter(i => i >= 0).length;
-      tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar)" + tsObjsTxt() + ". Dra i objekten, dubbelklicka på texter för att skriva om."); }
+      tsRita(); tsStatus("Klart: TAF " + T.icao + " med modell (MEPS " + M.dtg + (TS.franStart || tsUtgangen(T) ? "" : ", senaste körningen – byt med knappen Körning") + ", " + tack + " av " + Math.round((T.till - T.fran) / 3600e3) + " timmar)" + tsObjsTxt() + ". Dra i objekten, dubbelklicka på texter för att skriva om."); }
     else tsStatus("Ritat efter TAF:en. " + (isFinite(TS.plats.lat) && !ruta(TS.plats.lat, TS.plats.lon) ? T.icao + " ligger utanför MEPS-området – ingen modell, bara TAF:en." : "Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + ".")));
   } else tsStatus("Ritat efter TAF:en" + (TS.modell ? " (okänd position för " + T.icao + " – ingen modell)" : "") + ". Dra i objekten, dubbelklicka på texter för att skriva om.");
 }
 function tsLage(nytt) {
   const pa = nytt === "tsn", v = $("vyTS"); if (!v) return; v.hidden = !pa; $("flikTS").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("tsn", pa);
-  if (pa) { $("underrubrik").textContent = "TAF-snitt · TAF som tid-höjd-bild (Labb)"; if (!TS.ritad && $("tsTaf").value.trim()) tsKor(); }
+  if (pa) { $("underrubrik").textContent = "TAF-snitt · TAF som tid-höjd-bild (Labb)"; if (!TS.ritad && $("tsTaf").value.trim()) { if (!tsGammalRad()) tsKor(); } }
+}
+// 28/12 (Jakob "Kör alla 3"): en sparad TAF som slutat gälla ritas inte automatiskt när fliken öppnas - gul rad med val i stället
+const tsUtgangen = T => !!T && isFinite(T.till) && T.till < Date.now();
+const tsTidTxt = ms => { const d = new Date(ms); return d.getUTCDate() + "/" + (d.getUTCMonth() + 1) + " " + tsP2(d.getUTCHours()) + "Z"; };
+function tsGammalRad() {
+  const g = $("tsGammal"); if (g) g.remove();
+  let T = null; try { T = tsTolka($("tsTaf").value.trim().replace(/\s+/g, " ")); } catch (e) {}
+  if (!tsUtgangen(T)) return false;
+  const r = document.createElement("div"); r.id = "tsGammal"; r.className = "tsGammal";
+  r.innerHTML = "⚠ Sparad TAF " + tsEsc(T.icao + (T.utgTxt ? " " + T.utgTxt : "")) + " gällde till <b>" + tsTidTxt(T.till) + "</b> – den är gammal och ritas inte automatiskt. " +
+    '<button class="liten" id="tsGamHamta">Hämta aktuell TAF för ' + tsEsc(T.icao) + '</button> <button class="sek liten" id="tsGamRita">Rita den ändå</button>';
+  $("tsStatus").before(r);
+  $("tsGamHamta").addEventListener("click", () => { r.remove(); $("tsIcao").value = T.icao; tsHamtaTaf(); });
+  $("tsGamRita").addEventListener("click", () => { r.remove(); tsKor(); });
+  tsStatus("Gammal TAF sparad – välj ovan, eller klistra in en ny.");
+  return true;
 }
 (function tsInit() {
   const b = $("flikTS"); if (!b) return;
@@ -1174,6 +1198,9 @@ function tsLage(nytt) {
   $("tsRita").addEventListener("click", tsKor); if ($("tsUtkast")) $("tsUtkast").addEventListener("click", tsSkrivUtkast); if ($("tsBestKnapp")) $("tsBestKnapp").addEventListener("click", tbBestall); tbVisa(); $("tsHamta").addEventListener("click", tsHamtaTaf);
   $("tsIcao").addEventListener("keydown", e => { if (e.key === "Enter") tsHamtaTaf(); });
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
+  { const b = $("tsKornKnapp"); if (b) { const satt = () => { b.textContent = TS.franStart ? "Körning: från TAF:ens start" : "Körning: senaste"; b.setAttribute("aria-pressed", String(!!TS.franStart)); };
+    TS.franStart = lasa("mt:tsKorn") === "start"; satt();
+    b.addEventListener("click", () => { TS.franStart = !TS.franStart; lagra("mt:tsKorn", TS.franStart ? "start" : "senaste"); satt(); TS.mT = 0; if (TS.T) tsKor(); }); } }
   { const b = $("tsTidKnapp"); if (b) { const satt = () => { b.textContent = TS.anpassad ? "Tid: anpassad" : "Tid: jämn"; b.setAttribute("aria-pressed", String(TS.anpassad)); };
     satt(); b.addEventListener("click", () => { TS.anpassad = !TS.anpassad; lagra("mt:tsTid", TS.anpassad ? "anpassad" : "jamn"); satt(); if (TS.T) tsRita(); }); } }
   for (const [id, nyck, kl] of [["tsMorkKnapp", "mork", "mt:tsMork"], ["tsManKnapp", "manljus", "mt:tsManljus"], ["tsVindKnapp", "vindl", "mt:tsVindl"], ["tsJustKnapp", "justera", "mt:tsJustera"]]) { const b = $(id); if (!b) continue;
