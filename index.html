@@ -3185,6 +3185,9 @@ function skewDelar(a, b, medLw) {
   let k1 = NIV - 1, kw = NIV - 1, s = false, tq = false, w = false, lw = false, gr = false, pp = false;
   for (let t = a; t <= b; t++) { const q = skewBehov(t); k1 = Math.min(k1, q.k1); kw = Math.min(kw, q.kw); s = s || q.s; tq = tq || q.tq; w = w || q.w; lw = lw || q.lw; gr = gr || q.gr; pp = pp || q.pp; }
   if (SKEW_UTAN_PART) { lw = gr = pp = false; }   // 19/12: hämtas som egna, parallella frågor (partBitar)
+  // 28/12 (felloggen 27/12: 200 st "multiple references to same variable"): i rutan följer molnvattnet redan med T/q-delen.
+  // Behövs båda: låt T/q-delen börja på den lägsta nivån och skippa den separata molnvattendelen - annars står variabeln två gånger i samma fråga.
+  if (!M.vc && tq && lw) { k1 = Math.min(k1, kw); lw = false; }
   if (M.vc && medLw && !lw) for (let t = a; t <= b && !lw; t++) for (let k = Math.min(k1, kw); k < NIV; k++) if (!M.lwHar[t * NIV + k]) { lw = true; kw = Math.min(k1, kw); break; }
   const yx = "[" + M.iy + "][" + M.ix + "]", tt = "[" + a + ":" + b + "]", v = [], e = [], vV = [], eV = [];
   // 19/12 (Jakob "Kör"): vc-punkt -> temperatur, fukt och vind på nivåerna ur vertikalsnitt-filen (vc.js); molnvattnet då bara när det behövs
