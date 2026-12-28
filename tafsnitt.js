@@ -786,9 +786,10 @@ function tsRita() {
       if (tempo && !m.typ && x1 - x0 > 50) { const rr = tsSlump(nr * 13 + 5), w = x1 - x0, n = s.typ === "TEMPO" ? Math.max(2, Math.min(4, Math.round(w / 90))) : w > 160 ? 2 : 1, st = w / n;
         bitar = []; for (let k = 0; k < n; k++) { const bw = Math.max(24, st * (s.typ === "TEMPO" ? 0.55 + rr() * 0.2 : 0.7 + rr() * 0.15)), c = x0 + st * (k + 0.5) + (rr() - 0.5) * (st - bw) * 0.8;
           bitar.push([Math.max(x0, c - bw / 2), Math.min(x1, c + bw / 2)]); } }
+      const ma_ = { f: "multi", cb: m.typ === "CB", kv: !!kv, n: m.n, inre: !tempo, bitar: bitar.map(q => q.slice()), yb, yt, nr0: nr };   // 28/12: för storleksändring
       m._bitar = bitar; let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
         : tsSkiktBitar(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n)) + " ";
-      g.append(tsEl("path", { d: dd, fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
+      g.append(tsEl("path", { d: dd, "data-ma": JSON.stringify(ma_), fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
       if (m.typ) tsText(g, (x0 + x1) / 2, (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 });
       if (m.n === "BKN" || m.n === "OVC" || m.typ) lagst.push(m);
     }
@@ -932,18 +933,78 @@ function tsRita() {
 
 // ---------- redigering: välj, dra, skriv om, ta bort, lägg till ----------
 function tsPunkt(e) { const svg = $("tsSvg"), p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
-function tsFlytta(g, dx, dy) { const x = (+g.dataset.dx || 0) + dx, y = (+g.dataset.dy || 0) + dy; g.dataset.dx = x; g.dataset.dy = y; g.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")"); }
+function tsFlytta(g, dx, dy) { const x = (+g.dataset.dx || 0) + dx, y = (+g.dataset.dy || 0) + dy; g.dataset.dx = x; g.dataset.dy = y; g.setAttribute("transform", "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ")"); if (g === TS.vald) tsHandtag(); }
+// ===================================================================
+//  28/12 (Jakob "Kör möjlighet att ändra molnstorlekar"): STORLEK. Valt objekt får en ram med 8 handtag (4 hörn + 4 sidor).
+//  Sidhandtag ändrar åt det hållet, hörn både bredd och höjd. Moln/CB med sparade mått (data-ma: tillagda och TAF:ens moln)
+//  ritas OM i den nya storleken (bucklorna blir inte utdragna); övrig grafik skalas (strecken behåller sin tjocklek).
+//  Texter flyttas med men behåller sin storlek. Ramen ligger utanför #tsObj och följer inte med i PNG/PowerPoint.
+// ===================================================================
+function tsMaD(m) {
+  if (m.f === "moln") return tsMolnPath(m.x0, m.x1, m.yb, m.yt, m.fro);
+  if (m.f === "cb") return tsCbPath(m.x0, m.x1, m.yb, m.yt);
+  if (m.f === "multi") { let nr = m.nr0, d = ""; for (const [xa, xb] of m.bitar) d += (m.cb ? tsCbPath(xa + 4, xb - 4, m.yb, m.yt) : m.kv ? tsMolnPath(xa + 2, xb - 2, m.yb, m.yt, nr++ * 7919, m.n, m.inre)
+    : tsSkiktBitar(xa + 2, xb - 2, m.yb, m.yt, nr++ * 7919, m.n)) + " "; return d; }
+  return "";
+}
+const TS_HT = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]], TS_HT_MARKOR = { "-1-1": "nwse", "11": "nwse", "1-1": "nesw", "-11": "nesw", "0-1": "ns", "01": "ns", "-10": "ew", "10": "ew" };
+function tsLokalRuta(g) { let b = null; try { b = g.getBBox(); } catch (e) {} return b && b.width > 0 && b.height > 0 ? { x0: b.x, y0: b.y, x1: b.x + b.width, y1: b.y + b.height } : null; }
+function tsHandtag() {
+  const svg = $("tsSvg"); if (!svg) return; let h = svg.querySelector("#tsHandtag"); if (h) h.remove();
+  const g = TS.vald; if (!g || !g.isConnected) return; const b = tsLokalRuta(g); if (!b) return;
+  const dx = +g.dataset.dx || 0, dy = +g.dataset.dy || 0, x0 = b.x0 + dx - 3, y0 = b.y0 + dy - 3, x1 = b.x1 + dx + 3, y1 = b.y1 + dy + 3;
+  h = tsEl("g", { id: "tsHandtag" }); svg.append(h);
+  h.append(tsEl("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0, fill: "none", stroke: "#1f6fd6", "stroke-width": 0.8, "stroke-dasharray": "3 2", "pointer-events": "none" }));
+  for (const [hx, hy] of TS_HT) { const cx = hx < 0 ? x0 : hx > 0 ? x1 : (x0 + x1) / 2, cy = hy < 0 ? y0 : hy > 0 ? y1 : (y0 + y1) / 2;
+    const r = tsEl("rect", { x: cx - 4, y: cy - 4, width: 8, height: 8, fill: "#ffffff", stroke: "#1f6fd6", "stroke-width": 1.3, class: "tsHt", "data-hx": hx, "data-hy": hy });
+    r.style.cursor = TS_HT_MARKOR[String(hx) + String(hy)] + "-resize"; h.append(r); }
+}
+function tsStorlekStart(g, hx, hy, p) {
+  const b = tsLokalRuta(g); if (!b) return null;
+  // övrig grafik (inte text, inte data-ma) läggs i en inre grupp som skalas
+  let ig = g.querySelector(":scope > g.tsSk");
+  const losa = [...g.children].filter(c => c !== ig && c.tagName !== "title" && c.tagName !== "text" && !c.hasAttribute("data-ma") && !(c.classList && c.classList.contains("tsSk")));
+  if (losa.length) { if (!ig) { ig = tsEl("g", { class: "tsSk" }); g.append(ig); } for (const c of losa) ig.append(c);
+    for (const e of ig.querySelectorAll("path, line, polyline, polygon, circle, ellipse, rect")) e.setAttribute("vector-effect", "non-scaling-stroke"); }
+  const st = { g, hx, hy, b, px: p.x, py: p.y, ma: [], tx: [], ig: null };
+  for (const e of g.querySelectorAll(":scope > path[data-ma]")) { try { st.ma.push({ e, m: JSON.parse(e.getAttribute("data-ma")) }); } catch (x) {} }
+  for (const t of g.querySelectorAll(":scope > text")) st.tx.push({ t, x: +t.getAttribute("x"), y: +t.getAttribute("y") });
+  if (ig) { let b0 = null; try { b0 = ig.getBBox(); } catch (x) {}
+    const m = (ig.getAttribute("transform") || "").match(/matrix\(([^)]+)\)/), v = m ? m[1].split(/[ ,]+/).map(Number) : [1, 0, 0, 1, 0, 0];
+    if (b0 && b0.width > 0) st.ig = { ig, b0, sx: v[0], sy: v[3], tx: v[4], ty: v[5] }; }
+  return st;
+}
+function tsStorlekDra(st, p) {
+  const { b, hx, hy } = st, MIN = 8; let x0 = b.x0, x1 = b.x1, y0 = b.y0, y1 = b.y1; const dx = p.x - st.px, dy = p.y - st.py;
+  if (hx < 0) x0 = Math.min(b.x0 + dx, x1 - MIN); if (hx > 0) x1 = Math.max(b.x1 + dx, x0 + MIN);
+  if (hy < 0) y0 = Math.min(b.y0 + dy, y1 - MIN); if (hy > 0) y1 = Math.max(b.y1 + dy, y0 + MIN);
+  const sx = (x1 - x0) / (b.x1 - b.x0), sy = (y1 - y0) / (b.y1 - b.y0), X = x => x0 + (x - b.x0) * sx, Y = y => y0 + (y - b.y0) * sy;
+  for (const { e, m } of st.ma) { const n = JSON.parse(JSON.stringify(m));
+    if (n.f === "multi") { n.bitar = m.bitar.map(([a, c]) => [X(a), X(c)]); } else { n.x0 = X(m.x0); n.x1 = X(m.x1); }
+    n.yb = Y(m.yb); n.yt = Y(m.yt); e.setAttribute("d", tsMaD(n)); e.setAttribute("data-ma", JSON.stringify(n)); e._ny = n; }
+  for (const q of st.tx) { q.t.setAttribute("x", X(q.x).toFixed(1)); q.t.setAttribute("y", Y(q.y).toFixed(1)); }
+  if (st.ig) { const i = st.ig, nsx = i.sx * sx, nsy = i.sy * sy, a = X(i.tx), c = Y(i.ty);
+    // ny avbildning: punkt u i inre grupp -> X(i.sx*u + i.tx) = x0 + (i.sx*u + i.tx - b.x0)*sx
+    i.ig.setAttribute("transform", "matrix(" + nsx.toFixed(4) + " 0 0 " + nsy.toFixed(4) + " " + a.toFixed(2) + " " + c.toFixed(2) + ")"); }
+  tsHandtag();
+}
 function tsMarkera() {
   const svg = $("tsSvg"); if (!svg) return; for (const e of svg.querySelectorAll(".tso.vald")) e.classList.remove("vald");
-  if (TS.vald) TS.vald.classList.add("vald"); $("tsTaBort").disabled = !TS.vald;
-  const t = TS.vald && TS.vald.querySelector("title"); $("tsValdInfo").textContent = TS.vald ? (t ? t.textContent : TS.vald.dataset.typ) + " – dra för att flytta, dubbelklicka på text för att skriva om, Delete tar bort" : "";
+  if (TS.vald) TS.vald.classList.add("vald"); $("tsTaBort").disabled = !TS.vald; tsHandtag();
+  const t = TS.vald && TS.vald.querySelector("title"); $("tsValdInfo").textContent = TS.vald ? (t ? t.textContent : TS.vald.dataset.typ) + " – dra för att flytta, dra i de blå handtagen för att ändra storlek, dubbelklicka på text för att skriva om, Delete tar bort" : "";
 }
 function tsKopplaRedigering() {
   const svg = $("tsSvg"); if (svg.dataset.kopplad) return; svg.dataset.kopplad = "1";
   let drag = null;
-  svg.addEventListener("pointerdown", e => { const g = e.target.closest(".tso"); TS.vald = g || null; tsMarkera(); if (!g) return;
+  svg.addEventListener("pointerdown", e => {
+    const ht = e.target.closest && e.target.closest(".tsHt");   // 28/12: handtag -> ändra storlek
+    if (ht && TS.vald) { const p = tsPunkt(e), dxv = +TS.vald.dataset.dx || 0, dyv = +TS.vald.dataset.dy || 0;
+      const st = tsStorlekStart(TS.vald, +ht.dataset.hx, +ht.dataset.hy, { x: p.x - dxv, y: p.y - dyv }); if (st) { drag = { storlek: st, dxv, dyv }; try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); return; } }
+    const g = e.target.closest(".tso"); TS.vald = g || null; tsMarkera(); if (!g) return;
     const p = tsPunkt(e); drag = { g, x: p.x, y: p.y, id: e.pointerId }; try { svg.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
-  svg.addEventListener("pointermove", e => { if (!drag) return; const p = tsPunkt(e); tsFlytta(drag.g, p.x - drag.x, p.y - drag.y); drag.x = p.x; drag.y = p.y; });
+  svg.addEventListener("pointermove", e => { if (!drag) return; const p = tsPunkt(e);
+    if (drag.storlek) { tsStorlekDra(drag.storlek, { x: p.x - drag.dxv, y: p.y - drag.dyv }); return; }
+    tsFlytta(drag.g, p.x - drag.x, p.y - drag.y); drag.x = p.x; drag.y = p.y; });
   const slapp = () => { drag = null; }; svg.addEventListener("pointerup", slapp); svg.addEventListener("pointercancel", slapp);
   svg.addEventListener("dblclick", e => { const u = document.elementFromPoint(e.clientX, e.clientY) || e.target, t = u.closest && u.closest("text.tst");   /* pekarfångsten gör svg till mål - ta elementet under pekaren */ if (!t || !t.closest(".tso")) return; tsSkrivOm(t); });
   document.addEventListener("keydown", e => { if (lage !== "tsn" || !TS.vald || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
@@ -962,8 +1023,8 @@ function tsTaBort() { if (!TS.vald) return; TS.vald.remove(); TS.vald = null; ts
 function tsLaggTill(typ) {
   if (!TS.ritad) return; const obj = $("tsObj"), x = (TS_X0 + TS_X1) / 2, y = (TS_Y0 + TS_Y1) / 2;
   const g = tsObj(obj, "fri", "Fri symbol (" + typ + ") – påverkar inte TAF:en");
-  if (typ === "moln") g.append(tsEl("path", { d: tsMolnPath(x - 40, x + 40, y + 14, y - 10, Date.now() & 0xffff), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1.1 }));
-  else if (typ === "cb") g.append(tsEl("path", { d: tsCbPath(x - 18, x + 18, y + 60, y - 60), fill: "#c9cfd8", "fill-opacity": 0.9, stroke: "#7b8794" }));
+  if (typ === "moln") { const ma = { f: "moln", x0: x - 40, x1: x + 40, yb: y + 14, yt: y - 10, fro: Date.now() & 0xffff }; g.append(tsEl("path", { d: tsMaD(ma), "data-ma": JSON.stringify(ma), fill: "#ffffff", "fill-opacity": 0.95, stroke: "#222", "stroke-width": 1.1 })); }
+  else if (typ === "cb") { const ma = { f: "cb", x0: x - 18, x1: x + 18, yb: y + 60, yt: y - 60 }; g.append(tsEl("path", { d: tsMaD(ma), "data-ma": JSON.stringify(ma), fill: "#c9cfd8", "fill-opacity": 0.9, stroke: "#7b8794" })); }
   else if (typ === "sno") for (let i = 0; i < 9; i++) tsStjarna(g, x - 24 + (i % 3) * 24 + (i % 2) * 6, y - 14 + Math.floor(i / 3) * 16);
   else if (typ === "regn") for (let i = 0; i < 12; i++) g.append(tsEl("circle", { cx: x - 24 + (i % 4) * 16 + (i % 3) * 3, cy: y - 14 + Math.floor(i / 4) * 14, r: 2, fill: "#111" }));
   else if (typ === "is") tsIsSym(g, x, y, 2, "#d62728");
@@ -979,6 +1040,7 @@ function tsSvgText(rot, bara) {   // bara = ett objekt (g) -> svg med bara det, 
   const kl = rot.cloneNode(true); kl.setAttribute("xmlns", TS_SVG); kl.setAttribute("width", TS_W); kl.setAttribute("height", TS_H);
   for (const e of kl.querySelectorAll(".vald")) e.classList.remove("vald");
   for (const e of kl.querySelectorAll("title")) e.remove();
+  { const h = kl.querySelector("#tsHandtag"); if (h) h.remove(); }   // 28/12: storleksramen följer inte med
   if (bara !== undefined) { const ob = kl.querySelector("#tsObj"), bs = kl.querySelector("#tsBas"); if (bara === null) { if (ob) ob.remove(); } else { if (bs) bs.remove(); if (ob) for (const [i, c] of [...ob.children].entries()) if (i !== bara) c.remove(); } }
   return new XMLSerializer().serializeToString(kl);
 }
