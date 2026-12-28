@@ -377,7 +377,8 @@ function tsBandPath(x0, x1, yc, h, r, utanStreck) {
   d += " L" + f(x1) + "," + f(yc);
   for (let x = x1 - st; x > x0; x -= st) d += " Q" + f(x + st / 2) + "," + f(top(x + st / 2) - 1 - r() * 2.2) + " " + f(x) + "," + f(top(x));
   d += " Z";
-  if (!utanStreck && w >= 80) for (let k = 0; k < 2; k++) { const y = yc - 1 + k * 3; d += " M" + f(x1 - 4) + "," + f(y) + " q" + f(9 + r() * 6) + "," + f(0.5 + r()) + " " + f(16 + r() * 10) + "," + f(k ? 2 : -1); }   // streck i bakkanten
+  // 28/12 (Jakob: strecken i bakkanten "ser lite konstiga ut") - avstängda, flaket ritas rent som de korta flaken
+  if (false && !utanStreck && w >= 80) for (let k = 0; k < 2; k++) { const y = yc - 1 + k * 3; d += " M" + f(x1 - 4) + "," + f(y) + " q" + f(9 + r() * 6) + "," + f(0.5 + r()) + " " + f(16 + r() * 10) + "," + f(k ? 2 : -1); }   // streck i bakkanten
   return d;
 }
 function tsBandPathGammal(x0, x1, yc, h, r) {
