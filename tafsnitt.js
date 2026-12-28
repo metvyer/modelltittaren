@@ -6,7 +6,7 @@
 //   - TAF-objekt: moln (mängd/bas, "B/005"), VV, sikt i km (9999 -> ">10"), väder (snö, regn, dugg, skurar, åska, dimma),
 //     färg per TEMPO/PROB-grupp (svart = huvudförloppet), T-markeringar på tidsraden, vind och QNH under
 //   - modellobjekt (MEPS medlem 0 i punkten, samma data som Profil): moln ovanför högsta TAF-bas, molntoppar,
-//     0°-nivån, isbildning (met.no:s isbildningsindex), vind på höjd. TAF:en vinner nedanför högsta TAF-bas.
+//     0°-nivån, isbildning (egen beräkning som Profil, Makkonen; met.no:s index som reserv), vind på höjd. TAF:en vinner nedanför högsta TAF-bas.
 // Redigering: alla objekt kan dras, dubbelklick på en text skriver om den, "Lägg till" ger fria symboler, Delete tar bort.
 // Export: PNG, och PowerPoint (.pptx, 660 x 404 pt) där bakgrunden är en bild, varje objekt en egen bild
 // och texterna egna textrutor (flyttbara och skrivbara i PowerPoint, molnformerna går inte att forma om där).
@@ -168,6 +168,17 @@ async function tsModell(lat, lon) {
       try { const bu = skewDelar(a, b, true); if (!bu) continue;
         if (typeof hamtaBu === "function") await hamtaBu(bu, a, b, false, () => skewDelar(a, b, true));   // 19/12: vc-punkt -> nivåerna ur vc, molnvattnet ur rutan
         else { const res = await hamta(bu.url); if (res.st === 200) { if (typeof sparaBit === "function") await sparaBit(a, b, bu.etikett, res.txt); laggIn(res.txt, a, b, bu.etikett); } } } catch (e) {} } }
+  /* 28/12 (Jakob: "kan TAF-snitt använda samma isbildning som Profil?"): Makkonen-beräkningen (isbProfil) kräver molnvatten på
+     nivåerna. Förhämtade punkter har T/q men inte molnvattnet -> då föll TAF-snittet tillbaka på met.no:s index. Nu hämtas
+     molnvattnet för TAF:ens timmar (en fråga per 6 h, parallellt) när det saknas. */
+  if (har() && T_ && typeof hamtaBu === "function" && typeof BAS !== "undefined" && typeof FIL === "function") {
+    const a0 = Math.max(0, tsMi(T_.fran)), b0 = tsMi(T_.till - 1) >= 0 ? tsMi(T_.till - 1) : M.nt - 1, jobb = [];
+    for (let a = a0; a <= b0; a += 6) { const b = Math.min(b0, a + 5); let behov = false; for (let t = a; t <= b; t++) if (M.tqHar[t * NIV + NIV - 1] && !M.lwHar[t * NIV + NIV - 1]) behov = true; if (!behov) continue;
+      let k0 = NIV - 1; while (k0 > 0 && M.tqHar[a * NIV + k0 - 1]) k0--;
+      const url = BAS + FIL(M.dtg) + ".ascii?" + enc("mass_fraction_of_cloud_condensed_water_in_air_ml[" + a + ":" + b + "][" + k0 + ":" + (NIV - 1) + "][" + M.iy + "][" + M.ix + "]");
+      jobb.push(hamtaBu({ url, etikett: "W" + k0 + "-" + (NIV - 1), vcUrl: null }, a, b, false, null).catch(() => null)); }
+    if (jobb.length) { tsStatus("Hämtar molnvattnet för isbildningen (" + jobb.length + " del" + (jobb.length > 1 ? "ar" : "") + ") …"); await Promise.all(jobb); }
+  }
   TS.mT = Date.now(); return har();
 }
 const tsMi = t => { if (!M || !M.tid) return -1; const i = Math.round((t / 1000 - M.tid[0]) / 3600); return i >= 0 && i < M.nt ? i : -1; };
