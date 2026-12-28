@@ -1211,7 +1211,7 @@ async function tsKor() {
   { const g = $("tsGammal"); if (g) g.remove(); }
   const raw = $("tsTaf").value.trim(); if (!raw) { tsStatus("Klistra in en TAF eller hämta en."); return; }
   const T = tsTolka(raw.replace(/\s+/g, " ")); if (!T || !T.grupper.length) { tsStatus("Kunde inte tolka TAF:en – kontrollera giltighetstiden (ddhh/ddhh)."); return; }
-  TS.T = T; TS.raw = raw; TS.plats = tsPlats(T.icao); $("tsIcao").value = T.icao; lagra("mt:tsTaf", raw);
+  TS.T = T; TS.raw = raw; TS.plats = tsPlats(T.icao); $("tsIcao").value = T.icao; lagra("mt:tsTaf", raw); tsKartaRita();
   // 15/12 (Jakob: "bara svenska flygplatser?"): okänd position -> läs Europa-listan (ca 1000 flygplatser) och försök igen
   if (!isFinite(TS.plats.lat) && typeof tafLaddaEuropa === "function") { try { await tafLaddaEuropa(); } catch (e) {} TS.plats = tsPlats(T.icao); }
   TS.modell = $("tsModell").checked; TS.mOK = false;
@@ -1235,8 +1235,28 @@ async function tsKor() {
     else tsStatus("Ritat efter TAF:en. " + (isFinite(TS.plats.lat) && !ruta(TS.plats.lat, TS.plats.lon) ? T.icao + " ligger utanför MEPS-området – ingen modell, bara TAF:en." : "Modelldata kunde inte hämtas – " + (isFinite(TS.plats.lat) ? "försök igen eller se Profil." : "okänd position för " + T.icao + ".")));
   } else tsStatus("Ritat efter TAF:en" + (TS.modell ? " (okänd position för " + T.icao + " – ingen modell)" : "") + ". Dra i objekten, dubbelklicka på texter för att skriva om.");
 }
+// ===================================================================
+//  28/12 (Jakob "Kör dina förslag"): KARTA I TAF-SNITT. Knappen 🗺 Karta visar sidans karta bredvid snittet (body.tsKarta,
+//  sparas i mt:tsKarta). Flygplatserna är kartans vanliga prickar (svenska/nordiska; utzoomat även Europa-listan).
+//  Klick på en flygplats (eller nära) -> ICAO fylls i, gällande TAF hämtas och ritas. Vald flygplats får en ring (g#kTsn).
+// ===================================================================
+function tsKartaSatt() {
+  const pa = !!TS.karta && typeof lage !== "undefined" && lage === "tsn", b = $("tsKartKnapp"); if (b) b.setAttribute("aria-pressed", String(!!TS.karta));
+  const var_ = document.body.classList.contains("tsKarta"); document.body.classList.toggle("tsKarta", pa);
+  if (pa && typeof tafLaddaEuropa === "function") tafLaddaEuropa().then(() => { try { ritaMarkorer(); } catch (e) {} });
+  if (pa !== var_) setTimeout(() => { dispatchEvent(new Event("resize")); try { ritaMarkorer(); } catch (e) {} tsKartaRita(); }, 50);
+}
+function tsKartaRita() {
+  const g = $("kTsn"); if (!g) return; g.textContent = ""; if (!TS.karta || lage !== "tsn") return;
+  const ic = ($("tsIcao").value || "").trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(ic) || typeof tafPlats !== "function") return;
+  const [, la, lo] = tafPlats(ic); if (!isFinite(la)) return;
+  const svg = $("karta"), ppu = (svg.clientWidth || 600) / vb.w, px = v => v / ppu, k = tillKarta(la, lo);
+  g.appendChild(el("circle", { cx: k.x, cy: k.y, r: px(11), fill: "none", stroke: "#dc2626", "stroke-width": px(3) }));
+  g.appendChild(el("text", { x: k.x, y: k.y + px(25), "font-size": px(12), "font-weight": 700, "text-anchor": "middle", fill: "#dc2626", stroke: "#fff", "stroke-width": px(3), "paint-order": "stroke" }, ic));
+}
+function tsValjFlygplats(icao) { $("tsIcao").value = icao; tsKartaRita(); tsHamtaTaf(); }
 function tsLage(nytt) {
-  const pa = nytt === "tsn", v = $("vyTS"); if (!v) return; v.hidden = !pa; $("flikTS").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("tsn", pa);
+  const pa = nytt === "tsn", v = $("vyTS"); if (!v) return; v.hidden = !pa; $("flikTS").setAttribute("aria-selected", String(pa)); document.body.classList.toggle("tsn", pa); tsKartaSatt();
   if (pa) { $("underrubrik").textContent = "TAF-snitt · TAF som tid-höjd-bild (Labb)"; if (!TS.ritad && $("tsTaf").value.trim()) { if (!tsGammalRad()) tsKor(); } }
 }
 // 28/12 (Jakob "Kör alla 3"): en sparad TAF som slutat gälla ritas inte automatiskt när fliken öppnas - gul rad med val i stället
@@ -1261,6 +1281,9 @@ function tsGammalRad() {
   $("tsRita").addEventListener("click", tsKor); if ($("tsUtkast")) $("tsUtkast").addEventListener("click", tsSkrivUtkast); if ($("tsBestKnapp")) $("tsBestKnapp").addEventListener("click", tbBestall); tbVisa(); $("tsHamta").addEventListener("click", tsHamtaTaf);
   $("tsIcao").addEventListener("keydown", e => { if (e.key === "Enter") tsHamtaTaf(); });
   $("tsTaBort").addEventListener("click", tsTaBort); $("tsPng").addEventListener("click", tsPng); $("tsPptx").addEventListener("click", tsPptx);
+  { const b = $("tsKartKnapp"); if (b) { TS.karta = lasa("mt:tsKarta") === "pa";
+    b.addEventListener("click", () => { TS.karta = !TS.karta; lagra("mt:tsKarta", TS.karta ? "pa" : "av"); tsKartaSatt(); }); }
+    if (typeof ritaMarkorer === "function" && !ritaMarkorer._ts) { const o = ritaMarkorer; ritaMarkorer = function () { const r = o.apply(this, arguments); try { tsKartaRita(); } catch (e) {} return r; }; ritaMarkorer._ts = true; } }
   { const b = $("tsKornKnapp"); if (b) { const satt = () => { b.textContent = TS.franStart ? "Körning: från TAF:ens start" : "Körning: senaste"; b.setAttribute("aria-pressed", String(!!TS.franStart)); };
     TS.franStart = lasa("mt:tsKorn") === "start"; satt();
     b.addEventListener("click", () => { TS.franStart = !TS.franStart; lagra("mt:tsKorn", TS.franStart ? "start" : "senaste"); satt(); TS.mT = 0; if (TS.T) tsKor(); }); } }
