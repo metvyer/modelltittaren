@@ -4541,7 +4541,7 @@ function ritaMarkorer() {
     v.appendChild(el("circle", { r: 2.6, style: "fill:var(--mkhamt)" })); g.appendChild(v);
     flyttMal = b;
   }
-  if (!obsL && !tafL && isFinite(lat) && isFinite(lon) && ruta(lat, lon)) {
+  if (!obsL && !tafL && lage !== "tsn" && isFinite(lat) && isFinite(lon) && ruta(lat, lon)) {   // 28/12 (Jakob): inget Profil-sikte i TAF-snitt
     const k = flyttMal || tillKarta(lat, lon), v = el("g", { transform: "translate(" + k.x + "," + k.y + ") scale(" + s + ")", style: "pointer-events:none" });
     // 19/12 (Jakob): i "Skew-T följer musen" är det bara skew-T-siktet som är rött - tid-höjds punkt blir grå (diagrammet är gråat)
     const rf = document.body.classList.contains("skfPa") ? "#9ca3af" : "var(--red)";
