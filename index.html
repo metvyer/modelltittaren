@@ -1946,6 +1946,9 @@ async function hamta(url, medRetry = true, binar = false, maxS = 0, sig = null) 
     }
     if (st === 200) return { st, txt, buf, cache };
     if (st === 404 && typeof korningBorta === "function") korningBorta(orig);   // 27/11: tid-hojdens korning kan ha tagits bort hos met.no
+    // 28/12 (Jakob "Kör"): 400 med ConstraintException/syntaxfel = SIDAN frågade fel (programfel), inte körningen som är trasig.
+    // Noteras så att Tid-höjd inte byter till äldre körningar och försöker om och om igen (felloggen 27/12: 200 försök på en timme).
+    if (st === 400 && /ConstraintException|Implementation limitation|syntax error|Parse Error/i.test(String(txt || ""))) FRAGEFEL = { t: Date.now(), url: orig };
     if (st === 404 || st === 400 || st === 403) return { st, txt };
     if (!medRetry && st !== 429) return { st, txt };
     if (f < 4) {
@@ -2033,6 +2036,8 @@ function korningsLista() {
 //  Bara när "senaste" är vald - en vald körning hålls. Halvtrasiga körningar (en del kom) byter inte (ingen blandning).
 // ===================================================================
 const TRASIG = {}, TRASIG_MS = 5 * 60e3, RESERV = {};
+let FRAGEFEL = null;   // 28/12: senaste "sidan frågade fel" (400 ConstraintException) - då ingen reservkörning
+const nyttFragefel = () => !!FRAGEFEL && Date.now() - FRAGEFEL.t < 120e3;
 const arTrasig = (dtg, typ = "det") => !!dtg && !!TRASIG[typ + dtg] && Date.now() - TRASIG[typ + dtg] < TRASIG_MS;   // typ: det (Tid-höjd, MBR0) eller ens (Sannolikhet)
 const kortDtg = dtg => dtg ? dtg.slice(6, 8) + "/" + (+dtg.slice(4, 6)) + " " + dtg.slice(9, 12) : "";
 function reservNotera(flik, ny, aterprov) {
@@ -4018,6 +4023,11 @@ async function hamtaAllt() {
     if (THL.nere && !koad && !stoppad && e.message !== "stoppad") {
       if (M && M.stat) status("Visar det förhämtade för punkten. Resten kan inte hämtas nu – thredds.met.no svarar inte (se raden överst).", "");
       else status(e.message === TH_NERE_TXT || /thredds\.met\.no svarar inte/.test(e.message) ? e.message : TH_NERE_TXT, "fel");
+    } else
+    // 28/12: sidan frågade fel (programfel) - samma fel kommer för alla körningar, så byt inte och försök inte igen
+    if (/svar 400/.test(e.message) && nyttFragefel() && !stoppad) {
+      console.error("Frågefel mot met.no (programfel):", FRAGEFEL.url);
+      status("Sidan ställde en felaktig fråga till met.no (programfel, inte körningen) – försöker inte igen. Tryck gärna Rapportera fel. Tryck Hämta för att prova en gång till.", "fel");
     } else
     if (thSenaste && thDtg && !thData && !koad && !stoppad && e.message !== "stoppad" && !arTrasig(thDtg)) {
       reservNotera("th", thDtg, () => { if (lage === "th" && !upptagen && $("korning").value === "senaste") hamtaAllt(); });
