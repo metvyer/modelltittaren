@@ -48,6 +48,11 @@ GitHub-trafiken räknas av sidorna själva (sedan 23/11) – besökare som har m
 <p class="dim">Per timme (UTC) när platserna öppnades:</p>
 <div class="tab"><table id="thTimme"></table></div>
 
+<h2>Besökare (31 dagar)</h2>
+<p>Räknas sedan 28/12. Varje webbläsare får ett slumpat, anonymt id (sparas bara där). Ort och land kommer från Cloudflare
+(ungefärligt, efter nätet man sitter på - mobilnät kan visa en annan ort). IP-adresser sparas inte. Kräver nyckeln.</p>
+<div class="tab"><table id="besok"><tr><td class="v">Hämtar …</td></tr></table></div>
+
 <h2>Flikar per enhet (31 dagar)</h2>
 <p>Räknas sedan 5/12: hur många besök som använt varje flik, uppdelat på dator, mobil (webbläsare), mobil som hemskärmsapp och surfplatta.
 Varje flik räknas högst en gång per besök. Besökare med mellanservern <i>Av</i> räknas inte.</p>
@@ -125,6 +130,18 @@ async function mellan() {
     // 23/11: hur manga av oppningarna som var "Bara skew-T"
     const sk = sum(r => r.vy === "skew"), alla = sum(() => true);
     if (alla) $("thTimme").insertAdjacentHTML("afterend", '<p class="dim" id="thSkew">Varav <b>Bara skew-T</b>: ' + sk + " av " + alla + " öppningar.</p>"); }
+  // 28/12: besökare per anonym enhet
+  { const NK = { start: "", flikF: "Fav", flikTH: "Tid-höjd", flikP: "Sannolikhet", flikM0: "MBR0", flikSat: "Satellit", flikRad: "Radar", flikExp: "Exp", flikBrand: "Brand",
+      flikLed: "Ledskikt", flikObsv: "Obs", flikFjall: "Fjäll", flikRymd: "Rymd", flikLjus: "Ljus", flikKlim: "Klimat", flikFall: "Väderfall", flikTAF: "TAF", flikSnitt: "Snitt", flikTS: "TAF-snitt" };
+    const rr = d.besok; let h;
+    if (!d.detaljer) h = '<tr><td class="v">Kräver nyckeln (se längst ner).</td></tr>';
+    else if (!rr || !rr.length) h = '<tr><td class="v">Inga besök registrerade än (räknaren startade 28/12).</td></tr>';
+    else { const lok = t => t ? new Date(t + "Z").toLocaleString("sv-SE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+      h = '<tr><th class="v">Enhet</th><th class="v">Typ</th><th class="v">Ort</th><th>Dagar</th><th>Öppnat</th><th class="v">Först</th><th class="v">Senast</th><th class="v">Flikar</th></tr>';
+      rr.forEach((r, i) => { const fl = [...new Set(String(r.flikar || "").split(/\s+/).filter(Boolean))].map(f => NK[f] !== undefined ? NK[f] : f).filter(Boolean).join(", ");
+        h += `<tr><td class="v" title="${esc(r.id)}">${i + 1}</td><td class="v">${esc(r.enhet === "dator" ? "dator" : r.enhet + ", " + r.app)}</td><td class="v">${esc((r.orter || "?") + (r.land && r.land !== "SE" ? " (" + r.land + ")" : ""))}</td>` +
+          `<td>${r.dagar}</td><td>${r.oppn}</td><td class="v">${lok(r.forst)}</td><td class="v">${lok(r.senast)}</td><td class="v">${esc(fl)}</td></tr>`; }); }
+    $("besok").innerHTML = h; }
   // 5/12: flikar per enhet
   { const NAMN = { start: "Sidan öppnad", flikF: "★ Favoriter", flikTH: "Tid-höjd", flikP: "Sannolikhet", flikM0: "Karta MBR0", flikSat: "Satellit", flikRad: "Radar",
       flikExp: "Experiment", flikBrand: "Brandrisk", flikLed: "Ledskikt", flikObsv: "Observationer", flikFjall: "Fjällvind", flikRymd: "Rymdväder", flikLjus: "Ljus",

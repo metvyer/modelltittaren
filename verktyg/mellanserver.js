@@ -716,6 +716,19 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS flik_oppningar (datum TEXT, flik TEXT, enhet TEXT, app TEXT, n INTEGER, PRIMARY KEY (datum, flik, enhet, app))").run();
         await env.DB.prepare("INSERT INTO flik_oppningar (datum, flik, enhet, app, n) VALUES (?, ?, ?, ?, 1) ON CONFLICT(datum, flik, enhet, app) DO UPDATE SET n = n + 1").bind(idag(), f, e, a).run();
       } catch (x) {}
+      // 28/12 (Jakob "Kör 1 och 2"): BESÖKARE per anonymt enhets-id (slumpat i webbläsaren) och dag, med ort/region/land
+      // ur Cloudflares geolokalisering (req.cf). IP-adressen sparas INTE. n = antal sidöppningar, flikar = flikar som använts.
+      const id = url.searchParams.get("id") || "";
+      if (/^[a-z0-9]{10}$/.test(id)) try {
+        const cf = req.cf || {}, kort = (x, n) => String(x || "").replace(/[^\p{L}\p{N} .,'()-]/gu, "").slice(0, n);
+        const ort = kort(cf.city, 40), region = kort(cf.region, 40), land = kort(cf.country, 4), nu = new Date().toISOString().slice(0, 16);
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS besok (id TEXT, datum TEXT, enhet TEXT, app TEXT, ort TEXT, region TEXT, land TEXT, n INTEGER, flikar TEXT, forst TEXT, senast TEXT, PRIMARY KEY (id, datum))").run();
+        await env.DB.prepare("INSERT INTO besok (id, datum, enhet, app, ort, region, land, n, flikar, forst, senast) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+          "ON CONFLICT(id, datum) DO UPDATE SET n = n + excluded.n, senast = excluded.senast, enhet = excluded.enhet, app = excluded.app, " +
+          "ort = CASE WHEN excluded.ort <> '' THEN excluded.ort ELSE ort END, region = CASE WHEN excluded.region <> '' THEN excluded.region ELSE region END, land = CASE WHEN excluded.land <> '' THEN excluded.land ELSE land END, " +
+          "flikar = CASE WHEN excluded.flikar = '' OR instr(' ' || flikar || ' ', ' ' || excluded.flikar || ' ') > 0 THEN flikar ELSE trim(flikar || ' ' || excluded.flikar) END")
+          .bind(id, idag(), e, a, ort, region, land, f === "start" ? 1 : 0, f === "start" ? "" : f, nu, nu).run();
+      } catch (x) {}
       return new Response(null, { status: 204, headers: cors });
     }
 
@@ -1266,6 +1279,8 @@ export default {
         try { const r = await env.DB.prepare("SELECT 1").run(); ut.d1Byte = r.meta && r.meta.size_after; } catch (e) {}
         try { ut.thOppning = (await env.DB.prepare("SELECT kor, kalla, timme, vy, SUM(n) n FROM th_oppningar WHERE datum >= date('now', '-31 day') GROUP BY kor, kalla, timme, vy").all()).results; } catch (e) { ut.thOppning = []; }
         try { ut.flikar = (await env.DB.prepare("SELECT flik, enhet, app, SUM(n) n FROM flik_oppningar WHERE datum >= date('now', '-31 day') GROUP BY flik, enhet, app").all()).results; } catch (e) { ut.flikar = []; }   // 5/12
+        // 28/12: besökare per anonym enhet (bara med nyckeln - visar ort)
+        if (giltig) try { ut.besok = (await env.DB.prepare("SELECT id, MAX(enhet) enhet, MAX(app) app, group_concat(DISTINCT ort) orter, MAX(land) land, COUNT(*) dagar, SUM(n) oppn, MIN(forst) forst, MAX(senast) senast, group_concat(flikar, ' ') flikar FROM besok WHERE datum >= date('now', '-31 day') GROUP BY id ORDER BY MAX(senast) DESC LIMIT 200").all()).results; } catch (e) { ut.besok = []; }
         if (giltig) { ut.detaljer = true; ut.senaste = (await env.DB.prepare("SELECT tid, typ, vad, status, byte, ms FROM senaste ORDER BY id DESC LIMIT 200").all()).results; }
       }
       if (req.headers.get("X-Mt-Nyckel") && !giltig) ut.felnyckel = true;
