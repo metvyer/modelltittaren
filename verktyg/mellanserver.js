@@ -837,7 +837,7 @@ export default {
         const iph = [...new Uint8Array(h)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
         const egen = await DB.prepare("SELECT COUNT(*) n FROM felrapporter WHERE iph = ? AND tid > ?").bind(iph, nu - 3600e3).first();
         const alla = await DB.prepare("SELECT COUNT(*) n FROM felrapporter WHERE tid > ?").bind(nu - 86400e3).first();
-        if ((egen && egen.n >= 6) || (alla && alla.n >= 60)) return json({ fel: "för många rapporter just nu – försök senare" }, 429);
+        if ((egen && egen.n >= 12) || (alla && alla.n >= 120)) return json({ fel: "för många rapporter just nu – försök senare" }, 429);   // 31/12 (Jakob): fördubblat, 12 per timme och enhet, 120 per dygn totalt
         const bild = typeof b.bild === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(b.bild) && b.bild.length < 2000000 ? b.bild : "";
         const skarmbild = typeof b.skarmbild === "string" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(b.skarmbild) && b.skarmbild.length < 2000000 ? b.skarmbild : "";   // 16/12 (Jakob): riktig skärmdump
         const r = await DB.prepare("INSERT INTO felrapporter (tid, namn, text, flik, lage, klick, fel, status, ver, ua, skarm, harbild, iph) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
