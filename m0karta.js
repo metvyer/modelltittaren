@@ -436,7 +436,8 @@ function m0AckVisa() { const e = $("m0AckFalt"); if (!e) return; const pa = M0P[
       lagra("mt:m0Tr:" + lv, v.join(";")); m0Rita(); m0Forklaring(); }, 400); };
     $("m0Tr1").addEventListener("input", tr); $("m0Tr2").addEventListener("input", tr); }
   $("m0Param").value = M0F.v; $("m0Linjer").value = M0F.v2;
-  $("m0Param").addEventListener("change", () => { M0F.v = $("m0Param").value; lagra("mt:m0Param", M0F.v); m0AckVisa(); m0Uppdatera(); });
+  $("m0Param").addEventListener("change", () => { M0F.v = $("m0Param").value; lagra("mt:m0Param", M0F.v); try { m0AckVisa(); } catch (e) {} m0Uppdatera(); });
+  M0F.lyssnar = true;   // 31/12 (rapport 55): felrapporten visar om fältvalet har sin lyssnare
   if ($("m0Ack")) { $("m0Ack").value = String(M0_ACK); $("m0Ack").addEventListener("change", () => { M0_ACK = +$("m0Ack").value; lagra("mt:m0Ack", String(M0_ACK)); m0AckSatt(); M0F.data = M0F.data2 = null; if (typeof m0Forklaring === "function") m0Forklaring(); m0Uppdatera(); }); m0AckVisa(); }
   $("m0Linjer").addEventListener("change", () => { setTimeout(m0AckVisa, 0); M0F.v2 = $("m0Linjer").value; lagra("mt:m0Linje", M0F.v2); m0Uppdatera(); });
   $("m0Bak").addEventListener("click", () => m0Stega(-1)); $("m0Fram").addEventListener("click", () => m0Stega(1));

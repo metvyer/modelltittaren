@@ -2,6 +2,7 @@
 // läge, de senaste klicken/valen, felmeddelanden, statusrader och en bild av kartan skickas till mellanservern
 // (/felrapport -> D1). Claude läser rapporterna direkt i databasen. Inget skickas förrän man trycker Skicka.
 const FR = { klick: [], fel: [], status: [], start: Date.now() };
+try { for (const f of (window.__tidigaFel || [])) FR.fel.push({ ...f, tidigt: true }); } catch (e) {}   // 31/12: fel från innan den här filen laddades
 const FR_URL = "https://modelltittaren.metvyer.workers.dev/felrapport";
 const frRing = (a, o, max) => { a.push(o); if (a.length > max) a.splice(0, a.length - max); };
 const frTid = () => new Date().toISOString().slice(11, 19) + "Z";
@@ -36,7 +37,7 @@ function frLage() {
     kombo: v("pKombo"), lat: v("lat"), lon: v("lon"), detalj: !!P.detalj, upptagen: !!P.upptagen, vis: P.varden ? P.varden.vis.map(r => r.o.s + ":" + r.o.ny + "x" + r.o.nx) : null }; } catch (e) {}
   try { L.svidx = typeof SVIDX !== "undefined" && SVIDX ? { dtg: SVIDX.dtg, vs: SVIDX.vs, n: (SVIDX.tider || []).length } : null; } catch (e) {}
   try { L.vy = typeof vb !== "undefined" ? { x: Math.round(vb.x), y: Math.round(vb.y), w: Math.round(vb.w) } : null; } catch (e) {}
-  try { if (typeof M0F !== "undefined") L.m0 = { v: M0F.v, v2: M0F.v2, t: M0F.t, dtg: M0F.dtg, favOvr: typeof FOVR !== "undefined" && FOVR.pa }; } catch (e) {}
+  try { if (typeof M0F !== "undefined") L.m0 = { v: M0F.v, v2: M0F.v2, t: M0F.t, dtg: M0F.dtg, lyssnar: !!M0F.lyssnar, valt: $("m0Param") ? $("m0Param").value : null, favOvr: typeof FOVR !== "undefined" && FOVR.pa }; } catch (e) {}
   try { if (typeof OBS !== "undefined" && OBS.lage) L.obs = { lage: OBS.lage, i: OBS.i, n: OBS.ramar.length, t: OBS.ramar[OBS.i] && OBS.ramar[OBS.i].t, modNb: typeof RMOD !== "undefined" && RMOD.pa }; } catch (e) {}
   L.texter = { kartTid: txt("kartTid"), kartTidM0: txt("kartTidM0"), status: txt("pStatus"), sam: txt("pSam"), obsStatus: txt("obsStatus"), m0Status: txt("m0Status"),
     profilStatus: txt("iStatus"), punkt: (() => { const e = $("gitterNot"); return e && !e.hidden ? txt("gitterNot") : ""; })() };   // 14/12 (Jakob): Profils statusrad och raden "Punkt" - rapport 12 gick inte att avgöra utan dem
