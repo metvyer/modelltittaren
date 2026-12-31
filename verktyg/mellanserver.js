@@ -1253,7 +1253,7 @@ export default {
     if (r2m) {
       if (!env.R2) return new Response("ingen R2", { status: 503, headers: cors });
       // 30/11: klimatarkivet byts manadsvis -> 1 h cache (inte "immutable" i Cloudflares cache)
-      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/") || r2m[1].startsWith("thg/") || r2m[1].startsWith("fall/") || r2m[1].startsWith("lagvader/") || r2m[1] === "fjall/index.json" || r2m[1] === "sat/index.json" || r2m[1] === "sst/index.json" || r2m[1] === "salt/index.json"   /* 2/12: sparade fall fylls på under dagen */   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1]);
+      const klim = r2m[1].startsWith("klimat/"), idx = /(index|senaste|meta|tle)\.json$/.test(r2m[1]) || klim || r2m[1].startsWith("kluster/") || r2m[1].startsWith("thg/") || r2m[1].startsWith("fall/") || r2m[1].startsWith("lagvader/") || r2m[1] === "fjall/index.json" || r2m[1] === "sat/index.json" || r2m[1] === "sst/index.json" || r2m[1] === "salt/index.json"   /* 2/12: sparade fall fylls på under dagen */   /* 2/12: klusterfilerna skrivs över */   /* 1/12: + pol/tle.json (byts var 6:e h) */, ck = new Request("https://r2.cache/" + r2m[1] + (/^[a-z]$/.test(url.searchParams.get("m0") || "") ? "?m0=" + url.searchParams.get("m0") : ""))   /* 31/12: ?m0= ingår i cachenyckeln - filen skrivs om när medlem 0 fylls i, annars serverades den gamla (tom medlem 0) */;
       let svar = idx ? null : await caches.default.match(ck);
       if (!svar) {
         const o = await env.R2.get(r2m[1]); if (!o) return new Response("Finns inte", { status: 404, headers: cors });
