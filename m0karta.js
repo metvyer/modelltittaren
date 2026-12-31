@@ -430,7 +430,9 @@ function m0AckVisa() { const e = $("m0AckFalt"); if (!e) return; const pa = M0P[
     const grp = {}; for (const k in M0P) { const g = M0P[k].g; if (!grp[g]) { grp[g] = document.createElement("optgroup"); grp[g].label = g; sel.appendChild(grp[g]); }
       grp[g].appendChild(new Option(M0P[k].namn + (M0P[k].enh ? " (" + M0P[k].enh + ")" : ""), k)); } };
   fyll($("m0Param"), false); fyll($("m0Linjer"), true);
-  $("m0Linjer").add(new Option("= samma som fältet", "="), 1);   // 22/11 kvall
+  // 22/11 kvall. 31/12 (rapport 56): .add(opt, 1) pekar på ett alternativ INNE i en optgroup - Safari 17 kastar då
+  // NotFoundError och resten av m0Init (bl.a. fältvalets lyssnare) kördes aldrig. Lägg in direkt efter "– inga linjer –".
+  { const s0 = $("m0Linjer"), f0 = s0.options[0]; s0.insertBefore(new Option("= samma som fältet", "="), f0 ? f0.nextSibling : s0.firstChild); }
   { let tm = 0; const tr = () => { clearTimeout(tm); tm = setTimeout(() => { const lv = m0Lv(); if (!lv) return;
       const v = [$("m0Tr1").value, $("m0Tr2").value].map(x => x.trim().replace(",", ".")).filter(x => x !== "" && isFinite(parseFloat(x)));
       lagra("mt:m0Tr:" + lv, v.join(";")); m0Rita(); m0Forklaring(); }, 400); };
