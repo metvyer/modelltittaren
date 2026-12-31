@@ -172,8 +172,11 @@ function ovsRita() {
     } }
   // rubrik i kartan
   const d = new Date(D.giltig), dag = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][d.getUTCDay()];
-  g.appendChild(el("text", { x: vb.x + 8 * pm, y: vb.y + 18 * pm, "font-size": 14 * pm, "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": 3 * pm, "paint-order": "stroke" },
-    "Översikt MBR0 · " + dag + " " + String(d.getUTCHours()).padStart(2, "0") + " UTC · körning " + idx.dtg.slice(9, 12) + " +" + D.t));
+  // 31/12 (rapport 53): rubriken i en vit ruta (som de andra kartornas rubrik) - annars hamnade den bland T, vind och isobarer
+  const rr = el("rect", { x: vb.x + 4 * pm, y: vb.y + 4 * pm, width: 10, height: 22 * pm, rx: 4 * pm, fill: "#fff", "fill-opacity": 0.93, stroke: "#cbd5e1", "stroke-width": 0.8 * pm, style: "pointer-events:none" });
+  const tx = el("text", { x: vb.x + 10 * pm, y: vb.y + 20 * pm, "font-size": 14 * pm, "font-weight": 700, fill: "#111", style: "pointer-events:none" },
+    "Översikt MBR0 · " + dag + " " + String(d.getUTCHours()).padStart(2, "0") + " UTC · körning " + idx.dtg.slice(9, 12) + " +" + D.t);
+  g.append(rr, tx); let bw = 0; try { bw = tx.getBBox().width; } catch (e) {} rr.setAttribute("width", (bw || 330 * pm) + 12 * pm);
 }
 // 31/12 (Jakob): standardtecknet för duggregn - en fylld prick med en krok nedåt åt vänster (som ett kommatecken).
 // Underkylt duggregn: samma tecken i rött med den vågiga linjen (frys) igenom, som i SYNOP-symbolerna.

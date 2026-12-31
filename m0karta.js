@@ -276,7 +276,10 @@ async function m0Uppdatera() {
   const fo = typeof favOvrPa === "function" && favOvrPa();   // 10/12 kväll: Övriga fält i Favoriter
   if (lage !== "m0" && !fo) return;
   $("m0Param").value = M0F.v; $("m0Linjer").value = M0F.v2;
-  if (!await m0Korning()) return;
+  // 31/12 (rapport 52): rubriken byter fält direkt och visar att något händer medan körningen letas (kan ta 10+ s)
+  M0F.laddar = "letar körning …"; m0KartTid();
+  if (!await m0Korning()) { M0F.laddar = ""; m0KartTid(); return; }
+  if (fo && /^Letar körning/.test(($("pStatus") || {}).textContent || "")) status("");   // sokKorning:s text ska inte stå kvar
   if (fo && FOVR.giltig && M0F.t0) M0F.t = Math.round((FOVR.giltig - M0F.t0) / 3600e3);   // Favoriters tid (Till)
   M0F.t = Math.max(0, Math.min(M0F.nt - 1, M0F.t)); $("m0Tid").textContent = m0TidText(M0F.t); m0KartTid(); $("m0Reglage").max = M0F.nt - 1; $("m0Reglage").value = M0F.t;
   $("m0Korn").textContent = reservText("m0", M0F.dtg) + M0F.dtg + " (MEPS medlem 0, det-körningen)";
