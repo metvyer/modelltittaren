@@ -6,7 +6,11 @@
 // Allt ur den förhämtade översikten (R2): lm/mm/hm, bas, sikt, nb, ptyp, qff, t2, u10, v10 (t2/u10/v10 bara vintertid).
 // Rastret ritas om för det som syns på skärmen vid varje zoom/panorering (skarpa streck), och tal/pilar blir tätare
 // ju mer man zoomar in. Upplägg: Allt / Flyg / Synoptisk / Eget (bockarna), Låga moln: genomskinligt / rastrerat / kontur.
-const OVS = { pa: false, data: null, nyckel: "", laddar: false, timer: 0 };
+const OVS = { pa: false, data: null, nyckel: "", laddar: false, timer: 0, minne: new Map(), forDtg: "" };
+// 31/12 (Jakob: "Översikt laddar om varje gång man byter tid"): avkodade fält sparas i minnet (dtg:v:t), och när Översikt
+// slås på laddas ALLA förhämtade timmar i bakgrunden (4 åt gången) - som de andra favoriterna. Filerna är samma som
+// de andra favoriterna använder, så det man redan tittat på (nederbörd, sikt …) ligger i webbläsarens cache.
+const OVS_V = ["lm", "mm", "hm", "bas", "sikt", "nb", "ptyp", "qff", "t2", "u10", "v10"];
 const favOvsPa = () => typeof fav !== "undefined" && fav && OVS.pa;
 const OVS_LAGER = [["hm", "Höga moln"], ["mm", "Medelhöga moln"], ["lm", "Låga moln"], ["nb", "Nederbörd"], ["dz", "Duggregn"], ["sikt", "Sikt"], ["iso", "Isobarer"], ["t", "Temperatur"], ["vind", "Vind"]];
 const OVS_UPP = {
@@ -27,6 +31,13 @@ function ovsInst() {
 // ---------- data ur den förhämtade översikten ----------
 function ovsGiltig() { return typeof favOvrGiltig === "function" ? favOvrGiltig() : Math.round(Date.now() / 3600e3) * 3600e3; }
 async function ovsFalt(idx, v, t) {
+  const nk = idx.dtg + ":" + v + ":" + t + ":" + ((idx.m0_saknas || []).includes(v) ? "s" : "k");
+  if (OVS.minne.has(nk)) return OVS.minne.get(nk);
+  const f = await ovsFalt0(idx, v, t); OVS.minne.set(nk, f);
+  if (OVS.minne.size > 1500) OVS.minne.delete(OVS.minne.keys().next().value);
+  return f;
+}
+async function ovsFalt0(idx, v, t) {
   const lang = idx.lang && idx.lang.tider.includes(t), S = lang ? idx.lang.s : svS(idx, v);
   const NY = Math.floor((idx.y1 - idx.y0) / S) + 1, NX = Math.floor((idx.x1 - idx.x0) / S) + 1, n = NY * NX;
   if (!(idx.v || []).includes(v)) return null;
@@ -43,9 +54,10 @@ async function ovsLadda() {
   const idx = await svIndex(); if (!idx || !idx.dtg) { status("Översikt: ingen förhämtad översikt hittades.", "fel"); return null; }
   const giltig = ovsGiltig(), t0 = Math.round((giltig - dtgDatum(idx.dtg).getTime()) / 3600e3);
   const tider = idx.tider || []; let t = tider.includes(t0) ? t0 : tider.filter(x => x <= t0).pop(); if (t === undefined) t = tider[0];
-  const ny = idx.dtg + ":" + t; if (OVS.data && OVS.nyckel === ny) return OVS.data;
-  status("Översikt: laddar fälten för +" + t + " h ur den förhämtade översikten …");
-  const V = ["lm", "mm", "hm", "bas", "sikt", "nb", "ptyp", "qff", "t2", "u10", "v10"], F = {};
+  const ny = idx.dtg + ":" + t + ":" + (idx.m0_saknas || []).join(","); if (OVS.data && OVS.nyckel === ny) return OVS.data;
+  if (!OVS.minne.has(idx.dtg + ":t2:" + t + ":k") && !OVS.minne.has(idx.dtg + ":nb:" + t + ":k")) status("Översikt: laddar +" + t + " h …");
+  const V = OVS_V, F = {};
+  ovsForladda(idx);
   await Promise.all(V.map(async v => { F[v] = await ovsFalt(idx, v, t); }));
   // medlem 0:s det-fält (moln, molnbas, sikt, typ) saknas tills det-körningen är klar - ta dem då ur förra körningens
   // medlem 0 vid samma giltighetstid (samma reserv som nederbördstypen i Favoriter)
@@ -66,6 +78,15 @@ async function ovsLadda() {
   // kort statusrad (på mobil blir den en ruta mitt i kartan)
   status("Översikt " + idx.dtg.slice(9, 12) + " +" + t + " h" + (ersN.length ? " · " + ersN.join(", ") + " ur förra körningen" : "") + (saknas.length ? " · saknas: " + saknas.join(", ") : ""));
   return OVS.data;
+}
+async function ovsForladda(idx) {
+  if (OVS.forDtg === idx.dtg) return; OVS.forDtg = idx.dtg;
+  const jobb = []; for (const t of idx.tider || []) for (const v of OVS_V) jobb.push([v, t]);
+  let i = 0, klara = 0;
+  const arb = async () => { while (i < jobb.length && OVS.forDtg === idx.dtg) { const [v, t] = jobb[i++]; try { await ovsFalt(idx, v, t); } catch (e) {} klara++;
+    if (klara % 40 === 0 && favOvsPa()) { const e = $("ovsLadd"); if (e) e.textContent = "Förladdar timmarna: " + Math.round(100 * klara / jobb.length) + " %"; } } };
+  await Promise.all([arb(), arb(), arb(), arb()]);
+  const e = $("ovsLadd"); if (e) e.textContent = OVS.forDtg === idx.dtg ? "Alla " + (idx.tider || []).length + " timmar laddade – tidsstegen går direkt." : "";
 }
 // värde i en kartpunkt (karta: x = ix, y = KY-1-iy) - närmaste ruta
 function ovsVid(f, idx, ix, iy) {
@@ -124,7 +145,7 @@ function ovsRita() {
   if (L.has("dz") && F.ptyp && F.nb) { const st = Math.max(1, Math.round(38 * pm)), gs = el("g", { "pointer-events": "none" }); g.appendChild(gs);
     for (let my = Math.ceil(vb.y / st) * st; my < vb.y + vb.h; my += st) for (let mx = Math.ceil(vb.x / st) * st; mx < vb.x + vb.w; mx += st) {
       const iy = KY - 1 - my, ty = ovsTyp(ovsVid(F.ptyp, idx, mx, iy)), r = ovsVid(F.nb, idx, mx, iy); if (!(r >= 0.02) || (ty !== "dz" && ty !== "fzdz")) continue;
-      gs.appendChild(el("text", { x: mx, y: my, "font-size": 20 * pm, "font-weight": 700, "text-anchor": "middle", fill: ty === "fzdz" ? "#dc2626" : "#15803d" }, ty === "fzdz" ? "~," : ",")); } }
+      ovsDugg(gs, mx, my, pm, ty === "fzdz"); } }
   // temperatur 2 m och vindpilar - tätare ju mer man zoomar in
   const st = Math.max(1, Math.round(44 * pm));   // 31/12 (Jakob): tätare (förut 64 px)
   if ((L.has("t") && F.t2) || (L.has("vind") && F.u10 && F.v10)) { const gt = el("g", { "pointer-events": "none" }); g.appendChild(gt);
@@ -138,6 +159,14 @@ function ovsRita() {
   const d = new Date(D.giltig), dag = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][d.getUTCDay()];
   g.appendChild(el("text", { x: vb.x + 8 * pm, y: vb.y + 18 * pm, "font-size": 14 * pm, "font-weight": 700, fill: "#111", stroke: "#fff", "stroke-width": 3 * pm, "paint-order": "stroke" },
     "Översikt MBR0 · " + dag + " " + String(d.getUTCHours()).padStart(2, "0") + " UTC · körning " + idx.dtg.slice(9, 12) + " +" + D.t));
+}
+// 31/12 (Jakob): standardtecknet för duggregn - en fylld prick med en krok nedåt åt vänster (som ett kommatecken).
+// Underkylt duggregn: samma tecken i rött med den vågiga linjen (frys) igenom, som i SYNOP-symbolerna.
+function ovsDugg(g, x, y, pm, frys) {
+  const r = 2.6 * pm, f = frys ? "#dc2626" : "#15803d";
+  g.appendChild(el("circle", { cx: x, cy: y, r, fill: f, stroke: "#fff", "stroke-width": 0.8 * pm, "paint-order": "stroke" }));
+  g.appendChild(el("path", { d: "M" + (x + r * 0.9) + " " + (y + r * 0.2) + "Q" + (x + r * 0.8) + " " + (y + r * 2.6) + " " + (x - r * 1.1) + " " + (y + r * 3.3), fill: "none", stroke: f, "stroke-width": 1.5 * pm, "stroke-linecap": "round" }));
+  if (frys) g.appendChild(el("path", { d: "M" + (x - r * 3.2) + " " + (y + r * 0.5) + "q" + (r * 1.6) + " " + (-r * 2.2) + " " + (r * 3.2) + " 0t" + (r * 3.2) + " 0t" + (r * 3.2) + " 0", fill: "none", stroke: f, "stroke-width": 1.2 * pm }));
 }
 // vindpil (knop): stav mot där vinden kommer ifrån, fjädrar 10 kt, halva 5 kt, flagga 50 kt. u, w gitterriktade m/s.
 function ovsPil(g, x, y, u, w, pm) {
@@ -206,7 +235,7 @@ function ovsForkl() {
   if (L.has("mm")) h += sw(OVS_F.mm[0], "medel SCT") + sw(OVS_F.mm[1], "medel BKN+");
   if (L.has("hm")) h += sw(OVS_F.hm[0], "höga SCT") + sw(OVS_F.hm[1], "höga BKN+");
   if (L.has("nb")) h += sw(OVS_F.regn, "regn") + sw(OVS_F.sno, "snö") + sw(OVS_F.bland, "snöblandat") + sw(OVS_F.under, "underkylt") + "<span>glesa streck &lt; 0,5 · tätare 0,5–2 · täta &gt; 2 mm/h</span>";
-  if (L.has("dz")) h += '<span><b style="color:#15803d">,</b> duggregn · <b style="color:#dc2626">~,</b> underkylt duggregn</span>';
+  if (L.has("dz")) h += '<span><svg width="12" height="14" viewBox="-6 -5 12 14"><circle r="2.6" fill="#15803d"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/></svg> duggregn · <svg width="22" height="14" viewBox="-11 -5 22 14"><circle r="2.6" fill="#dc2626"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/><path d="M-8.3 1.3q4.2-5.7 8.3 0t8.3 0" fill="none" stroke="#dc2626" stroke-width="1.2"/></svg> underkylt duggregn</span>';
   if (L.has("sikt")) h += '<span style="color:#dc2626">⧄ sikt &lt; 5 km · ▦ &lt; 1000 m</span>';
   if (L.has("t")) h += '<span><b style="color:#b91c1c">5</b>/<b style="color:#1d4ed8">-3</b> temperatur 2 m</span>';
   e.innerHTML = h;
@@ -232,7 +261,8 @@ function ovsForkl() {
   upp.addEventListener("change", () => { lagra("mt:ovsUpp", upp.value); satt(); ovsRita(); ovsForkl(); });
   lag.addEventListener("change", () => { lagra("mt:ovsLag", lag.value); ovsRita(); });
   const fk = document.createElement("div"); fk.id = "ovsForkl"; fk.className = "ovsForkl";
-  ob.append(upp, " ", lag, bockar, fk); satt(); ovsForkl();
+  const ld = document.createElement("div"); ld.id = "ovsLadd"; ld.className = "dim"; ld.style.fontSize = "11.5px";
+  ob.append(upp, " ", lag, bockar, fk, ld); satt(); ovsForkl();
   // andra favoriter avslutar Översikt (de anropar favOvrAv), och Övriga fält avslutar den också
   if (typeof favOvrAv === "function") { const o1 = favOvrAv; favOvrAv = function () { favOvsAv(); return o1.apply(this, arguments); }; }
   if (typeof favOvrIn === "function") { const o2 = favOvrIn; favOvrIn = function () { favOvsAv(); return o2.apply(this, arguments); }; }
