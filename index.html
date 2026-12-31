@@ -681,6 +681,7 @@ body.rosKarta #karta { cursor: crosshair; }
 .tsGammal{background:#fef3c7;border:1px solid #f59e0b;color:#78350f;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:.92em}
 /* 31/12: Översikt i Favoriter */
 body.favOvs #kProb, body.favOvs #kSiff, body.favOvs #kartTid, body.favOvs #kartLegend, body.favOvs #kartBland, body.favOvs #pForkl, body.favOvs #kM0 { display: none !important; }
+body.favOvs .favpanel + .pkontroller, body.favOvs #pIsoProbFalt, body.favOvs #m0Linje, body.favOvs #siffror, body.favOvs #visaIso { display: none !important; } /* 31/12 (Jakob): sannolikhetens kontroller gäller inte Översikt */
 body:not(.favOvs) #kOvs { display: none; } .favOvsBox { margin: 4px 0 8px; } .favOvsBox[hidden] { display: none; }
 .ovsBockar { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0; font-size: 12.5px; } .ovsBockar label { white-space: nowrap; cursor: pointer; }
 .ovsForkl { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; } .ovsForkl i { display: inline-block; width: 12px; height: 10px; margin-right: 3px; vertical-align: -1px; border: 1px solid #0002; }
