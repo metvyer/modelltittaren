@@ -41,7 +41,10 @@ async function ovsFalt0(idx, v, t) {
   const lang = idx.lang && idx.lang.tider.includes(t), S = lang ? idx.lang.s : svS(idx, v);
   const NY = Math.floor((idx.y1 - idx.y0) / S) + 1, NX = Math.floor((idx.x1 - idx.x0) / S) + 1, n = NY * NX;
   if (!(idx.v || []).includes(v)) return null;
-  const d = await svFil(idx.dtg, v, t, idx.bas, ["sikt", "bas", "ptyp", "lm", "mm", "hm"].includes(v) ? ((idx.m0_saknas || []).includes(v) ? "s" : "k") : ""); if (!d) return null;
+  const q = ["sikt", "bas", "ptyp", "lm", "mm", "hm"].includes(v) ? ((idx.m0_saknas || []).includes(v) ? "s" : "k") : "";
+  // 31/12: egen liten fil med bara medlem 0 (m0_<v>_<t>, ca 0,1 MB) om förhämtningen har gjort den - annars hela ensemblefilen
+  let d = (idx.m0f || []).includes(v) ? await svFil(idx.dtg, "m0_" + v, t, idx.bas, q) : null;
+  if (!d) d = await svFil(idx.dtg, v, t, idx.bas, q); if (!d) return null;
   const b16 = v === "nb" || v === "qff", ut = new Float32Array(n).fill(NaN);
   if (b16) { const u = new Uint16Array(d.buffer, d.byteOffset, d.byteLength >> 1), st = (idx.vsteg && idx.vsteg[v]) || 0.1;
     for (let i = 0; i < n && i < u.length; i++) if (u[i] !== 65535) ut[i] = u[i] * st; }
@@ -85,19 +88,20 @@ async function ovsLadda() {
   status("Översikt " + idx.dtg.slice(9, 12) + " +" + t + " h" + (ersN.length ? " · " + ersN.join(", ") + " ur förra körningen" : "") + (saknas.length ? " · saknas: " + saknas.join(", ") : ""));
   return OVS.data;
 }
-// 31/12 (rapport 50): förladdar BARA de små filerna med enbart medlem 0 (moln lm/mm/hm, nederbördstyp, ca 0,1 MB per timme).
+// 31/12 (rapport 50): förladdar BARA små filer med enbart medlem 0 - nedan, plus fälten i idx.m0f (egna m0_-filer, Kör 31/12) (moln lm/mm/hm, nederbördstyp, ca 0,1 MB per timme).
 // Sikt, molnbas, nederbörd, T2m och vind ligger i filer med hela ensemblen (ca 8 MB per timme) - att förladda alla
 // timmar blev 300-400 MB och tog all bandbredd, så att Sannolikhet stod och "tuggade". De laddas per timme i stället.
 // Förladdningen avbryts när man lämnar Översikt (och fortsätter där den var när man kommer tillbaka).
 const OVS_FORLADDA = ["lm", "mm", "hm", "ptyp"];
 async function ovsForladda(idx) {
   if (OVS.forDtg === idx.dtg) return; OVS.forDtg = idx.dtg;
-  const jobb = []; for (const t of idx.tider || []) for (const v of OVS_FORLADDA) if ((idx.v || []).includes(v)) jobb.push([v, t]);
+  const lista = [...OVS_FORLADDA, ...(idx.m0f || []).filter(v => OVS_V.includes(v))];   // 31/12: + fälten med egna medlem 0-filer
+  const jobb = []; for (const t of idx.tider || []) for (const v of lista) if ((idx.v || []).includes(v)) jobb.push([v, t]);
   let i = 0, klara = 0;
   const arb = async () => { while (i < jobb.length && OVS.forDtg === idx.dtg) { if (!favOvsPa()) { OVS.forDtg = null; return; } const [v, t] = jobb[i++]; try { await ovsFalt(idx, v, t); } catch (e) {} klara++;
     if (klara % 40 === 0 && favOvsPa()) { const e = $("ovsLadd"); if (e) e.textContent = "Förladdar timmarna: " + Math.round(100 * klara / jobb.length) + " %"; } } };
   await Promise.all([arb(), arb(), arb(), arb()]);
-  const e = $("ovsLadd"); if (e) e.textContent = OVS.forDtg === idx.dtg ? "Molnen för alla " + (idx.tider || []).length + " timmar är laddade." : "";
+  const e = $("ovsLadd"); if (e) e.textContent = OVS.forDtg === idx.dtg ? ((idx.m0f || []).length ? "Alla " + (idx.tider || []).length + " timmar laddade – tidsstegen går direkt." : "Molnen för alla " + (idx.tider || []).length + " timmar är laddade.") : "";
 }
 // värde i en kartpunkt (karta: x = ix, y = KY-1-iy) - närmaste ruta
 function ovsVid(f, idx, ix, iy) {

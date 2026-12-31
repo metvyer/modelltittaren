@@ -782,7 +782,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
                     with gzip.open(fn, "wb", compresslevel=6) as f: f.write(arr.tobytes())
         if not ok: kvar.append(v)
         print(f"  medlem 0 {v}: {'ifylld' if ok else 'misslyckades'} ({time.time() - t0:.0f} s)", flush=True)
-    gammal["m0_saknas"] = kvar
+    gammal["m0_saknas"] = kvar; gammal["m0f"] = m0_filer(dirn)
     with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
     print(f"Sverige: {dtg} medlem 0 ifylld i efterhand ({STAT['anrop']} anrop)")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
@@ -838,6 +838,24 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas, forra_steg=0.1):
     return True
 
 
+# 31/12 (Jakob "Kör"): egna små filer med BARA medlem 0 för Översikt i Favoriter (m0_<v>_<t>.bin.gz bredvid de vanliga).
+# De vanliga filerna för ensemblefälten har alla 30 medlemmarna (nederbörd ca 3,7 MB per timme) - Översikt behöver
+# bara medlem 0 (ca 0,1 MB). Byggs om ur de vanliga filerna efter varje ändring (ny körning, förlängning, medlem 0 ifylld).
+M0_FALT = ("sikt", "bas", "nb", "t2", "u10", "v10")
+def m0_filer(dirn):
+    import gzip, re
+    gjorda = set(); t0 = time.time()
+    for fn in os.listdir(dirn):
+        m = re.match(r"^(" + "|".join(M0_FALT) + r")_(\d+)\.bin\.gz$", fn)
+        if not m: continue
+        with gzip.open(os.path.join(dirn, fn), "rb") as f: raa = f.read()
+        if len(raa) % ENS_MEDL: continue
+        with gzip.open(os.path.join(dirn, "m0_" + fn), "wb", compresslevel=6) as f: f.write(raa[:len(raa) // ENS_MEDL])
+        gjorda.add(m.group(1))
+    print(f"  medlem 0-filer för Översikt: {', '.join(sorted(gjorda)) or 'inga'} ({time.time() - t0:.0f} s)", flush=True)
+    return sorted(gjorda)
+
+
 def ens_3h(ut, endir, idxfil, gammal, dtg):
     """3-timmarskörningen (subset-filen) som förut: medlem 0-14 nya, 15-29 ur förra 3-timmarskörningen."""
     import gzip
@@ -853,6 +871,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
             if not sv_lang(v, pa, dtg, os.path.join(endir, dtg), endir, None, m0): return 1
             print(f"  {v} förlängning klar ({time.time() - t0:.0f} s)", flush=True)
         gammal["tider"] = SV_TIDER + SV_LANG["tider"]; gammal["lang"] = SV_LANG; gammal["m0_saknas"] = sorted(m0)
+        gammal["m0f"] = m0_filer(os.path.join(endir, dtg))
         with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
         print(f"Sverige: {dtg} förlängd till +{SV_LANG['tider'][-1]} ({time.time() - t0:.0f} s, {STAT['byte'] / 1e6:.0f} MB fran thredds)")
         with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
@@ -933,8 +952,8 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
     for d in os.listdir(endir):
         if d != dtg and os.path.isdir(os.path.join(endir, d)):
             import shutil; shutil.rmtree(os.path.join(endir, d))
-    s_ = SV["s"]
-    idx = {"dtg": dtg, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
+    s_ = SV["s"]; m0f = m0_filer(dirn)
+    idx = {"dtg": dtg, "m0f": m0f, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
            "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vsteg": vsteg(params), "vinter": vinter, "m0_saknas": sorted(m0_saknas),
            "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
