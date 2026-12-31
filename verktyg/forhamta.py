@@ -863,6 +863,11 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
     params = dict(SV_PARAM); params.update(SV_VINTER if vinter else {})
     if gammal.get("dtg") == dtg and gammal.get("klar") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and gammal.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")} and gammal.get("lang") == SV_LANG:
         if gammal.get("m0_saknas"): return sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params)   # 30/11
+        if "m0f" not in gammal and os.path.isdir(os.path.join(endir, dtg)):   # 31/12: körning från före medlem 0-filerna
+            gammal["m0f"] = m0_filer(os.path.join(endir, dtg))
+            with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
+            with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
+            print(f"Sverige: {dtg} fanns - medlem 0-filerna tillagda."); return 0
         print(f"Sverige: {dtg} finns redan."); return 0
     # 3/12: körningen finns men utan förlängningen -> bara +39..+60 läggs till (inte hela körningen om)
     if gammal.get("dtg") == dtg and gammal.get("klar") and not gammal.get("lang") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and all(gsteg(gammal, v_) == pa_["steg"] for v_, pa_ in params.items() if pa_.get("bitar") == 16) and set(gammal.get("v", [])) == set(params) and os.path.isdir(os.path.join(endir, dtg)):
