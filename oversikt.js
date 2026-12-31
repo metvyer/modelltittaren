@@ -19,7 +19,7 @@ const OVS_UPP = {
   syn: { namn: "Synoptisk", lager: ["hm", "mm", "nb", "iso", "t", "vind"], tunnMoln: true },
 };
 const OVS_F = {   // färger (r, g, b)
-  hm: [[186, 226, 250], [125, 196, 240]], mm: [[214, 190, 160], [168, 130, 92]], lm: [[253, 230, 120], [240, 196, 40]], lmLag: [[251, 170, 90], [234, 110, 30]],
+  hm: [[186, 226, 250], [125, 196, 240]], mm: [[214, 190, 160], [168, 130, 92]], lm: [[253, 230, 120], [240, 196, 40]], lmLag: [[252, 205, 95], [238, 158, 28]],
   regn: [22, 140, 60], sno: [37, 99, 235], bland: [8, 145, 178], under: [192, 38, 211], sikt: [220, 38, 38] };
 function ovsInst() {
   let u = lasa("mt:ovsUpp") || "allt"; if (!OVS_UPP[u] && u !== "eget") u = "allt";
@@ -138,7 +138,7 @@ function ovsRita() {
         // 31/12 (Jakob): "brun" - de medelhöga (bruna) ligger överst; där det finns medelhöga blir de låga prickar
         // ovanpå det bruna, utan medelhöga ritas de låga heltäckande som vanligt
         if (I.lag === "brun") { const mmc = L.has("mm") && F.mm ? v(F.mm, x, y) : NaN;
-          if (mmc >= SCT) { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 1.6 : 0.9)) blanda(o, col, 1); }   // 31/12: mindre prickar
+          if (mmc >= SCT) { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 1.1 : 0.6)) blanda(o, col, 1); }   // 31/12: mindre prickar (två gånger)
           else blanda(o, col, 0.85); }
         else if (I.lag === "genom") blanda(o, col, lmA);
         else if (I.lag === "raster") { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 3.2 : 1.8)) blanda(o, col, 0.95); }
