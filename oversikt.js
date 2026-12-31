@@ -3,7 +3,7 @@
 // molnbasen är under 1000 ft), nederbörd som snedstreck (tätare/tjockare = mer, färg efter typ), duggregn som
 // kommatecken, sikt i rött (streckat < 5 km, rutigt < 1000 m), isobarer med L/H, temperatur 2 m (röd plus, blå minus)
 // och vind 10 m (vindpilar). Molnmängd: ljus = SCT (3-4/8), mörk = BKN/OVC (5/8 eller mer).
-// Allt ur den förhämtade översikten (R2): lm/mm/hm, bas, sikt, nb, ptyp, qff, t2, u10, v10 (t2/u10/v10 bara vintertid).
+// Ur den förhämtade översikten (R2): lm/mm/hm, bas, sikt, nb, ptyp, t2, u10, v10; isobarerna ur QFF för hela MEPS-området (qff.js, 10 km).
 // Rastret ritas om för det som syns på skärmen vid varje zoom/panorering (skarpa streck), och tal/pilar blir tätare
 // ju mer man zoomar in. Upplägg: Allt / Flyg / Synoptisk / Eget (bockarna), Låga moln: genomskinligt / rastrerat / kontur.
 const OVS = { pa: false, data: null, nyckel: "", laddar: false, timer: 0, minne: new Map(), forDtg: "" };
@@ -72,8 +72,12 @@ async function ovsLadda() {
     if (a && a.NY === F.nb.NY && a.NX === F.nb.NX) { const h = t - tp; for (let i = 0; i < F.nb.d.length; i++) F.nb.d[i] = isFinite(F.nb.d[i]) && isFinite(a.d[i]) ? Math.max(0, F.nb.d[i] - a.d[i]) / h : NaN; }
     else F.nb = null; }
   else F.nb = null;
-  OVS.data = { idx, t, F, giltig: dtgDatum(idx.dtg).getTime() + t * 3600e3 }; OVS.nyckel = ny;
-  const saknas = V.filter(v => !F[v] && v !== "u10" && v !== "v10").map(v => ({ lm: "låga moln", mm: "medelhöga moln", hm: "höga moln", bas: "molnbas", sikt: "sikt", nb: "nederbörd", ptyp: "nederbördstyp", qff: "lufttryck", t2: "temperatur" })[v]);
+  // 31/12 (rapport 48): isobarerna ur QFF för HELA MEPS-området (10 km, samma som knappen Isobarer) - Sverigerutans qff är reserv
+  let QH = null; const gT = dtgDatum(idx.dtg).getTime() + t * 3600e3;
+  if (typeof qffFalt === "function") try { const q = await qffFalt(gT);
+    if (q && q.f && q.o) QH = { d: typeof qffJamna === "function" ? qffJamna(q.f, q.o) : q.f, NY: q.o.ny, NX: q.o.nx, S: q.o.s, x0: q.o.x0, y0: q.o.y0 }; } catch (e) {}
+  OVS.data = { idx, t, F, QH, giltig: gT }; OVS.nyckel = ny;
+  const saknas = V.filter(v => !F[v] && !(v === "qff" && QH) && v !== "u10" && v !== "v10").map(v => ({ lm: "låga moln", mm: "medelhöga moln", hm: "höga moln", bas: "molnbas", sikt: "sikt", nb: "nederbörd", ptyp: "nederbördstyp", qff: "lufttryck", t2: "temperatur" })[v]);
   const ersN = ers.map(v => ({ lm: "låga", mm: "medelhöga", hm: "höga moln", bas: "molnbas", sikt: "sikt", ptyp: "typ" })[v]);
   // kort statusrad (på mobil blir den en ruta mitt i kartan)
   status("Översikt " + idx.dtg.slice(9, 12) + " +" + t + " h" + (ersN.length ? " · " + ersN.join(", ") + " ur förra körningen" : "") + (saknas.length ? " · saknas: " + saknas.join(", ") : ""));
@@ -140,7 +144,7 @@ function ovsRita() {
   g.appendChild(el("image", { href: cv.toDataURL(), x: vb.x, y: vb.y, width: vb.w, height: vb.h, preserveAspectRatio: "none", style: "pointer-events:none" }));
   const pm = vb.w / cw;   // kartenheter per skärmpixel
   // isobarer (marching squares på qff-rutnätet)
-  if (L.has("iso") && F.qff) ovsIsobarer(g, F.qff, idx, pm, I.tunnIso);
+  if (L.has("iso") && (D.QH || F.qff)) ovsIsobarer(g, D.QH || F.qff, D.QH || idx, pm, I.tunnIso);
   // duggregn: kommatecken (grönt), underkylt duggregn: rött med tilde
   if (L.has("dz") && F.ptyp && F.nb) { const st = Math.max(1, Math.round(38 * pm)), gs = el("g", { "pointer-events": "none" }); g.appendChild(gs);
     for (let my = Math.ceil(vb.y / st) * st; my < vb.y + vb.h; my += st) for (let mx = Math.ceil(vb.x / st) * st; mx < vb.x + vb.w; mx += st) {
