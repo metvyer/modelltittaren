@@ -782,7 +782,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
                     with gzip.open(fn, "wb", compresslevel=6) as f: f.write(arr.tobytes())
         if not ok: kvar.append(v)
         print(f"  medlem 0 {v}: {'ifylld' if ok else 'misslyckades'} ({time.time() - t0:.0f} s)", flush=True)
-    gammal["m0_saknas"] = kvar; gammal["m0f"] = m0_filer(dirn)
+    gammal["m0_saknas"] = kvar
     with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
     print(f"Sverige: {dtg} medlem 0 ifylld i efterhand ({STAT['anrop']} anrop)")
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
@@ -863,11 +863,6 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
     params = dict(SV_PARAM); params.update(SV_VINTER if vinter else {})
     if gammal.get("dtg") == dtg and gammal.get("klar") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and set(gammal.get("v", [])) == set(params) and gammal.get("vs", {}) == {v: pa["s"] for v, pa in params.items() if pa.get("s")} and gammal.get("lang") == SV_LANG:
         if gammal.get("m0_saknas"): return sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params)   # 30/11
-        if "m0f" not in gammal and os.path.isdir(os.path.join(endir, dtg)):   # 31/12: körning från före medlem 0-filerna
-            gammal["m0f"] = m0_filer(os.path.join(endir, dtg))
-            with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
-            with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
-            print(f"Sverige: {dtg} fanns - medlem 0-filerna tillagda."); return 0
         print(f"Sverige: {dtg} finns redan."); return 0
     # 3/12: körningen finns men utan förlängningen -> bara +39..+60 läggs till (inte hela körningen om)
     if gammal.get("dtg") == dtg and gammal.get("klar") and not gammal.get("lang") and all(gammal.get(k) == SV[k] for k in ("y0", "y1", "x0", "x1", "s")) and all(gsteg(gammal, v_) == pa_["steg"] for v_, pa_ in params.items() if pa_.get("bitar") == 16) and set(gammal.get("v", [])) == set(params) and os.path.isdir(os.path.join(endir, dtg)):
@@ -876,7 +871,6 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
             if not sv_lang(v, pa, dtg, os.path.join(endir, dtg), endir, None, m0): return 1
             print(f"  {v} förlängning klar ({time.time() - t0:.0f} s)", flush=True)
         gammal["tider"] = SV_TIDER + SV_LANG["tider"]; gammal["lang"] = SV_LANG; gammal["m0_saknas"] = sorted(m0)
-        gammal["m0f"] = m0_filer(os.path.join(endir, dtg))
         with open(idxfil, "w", encoding="utf-8") as f: json.dump(gammal, f, ensure_ascii=False)
         print(f"Sverige: {dtg} förlängd till +{SV_LANG['tider'][-1]} ({time.time() - t0:.0f} s, {STAT['byte'] / 1e6:.0f} MB fran thredds)")
         with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
@@ -957,8 +951,8 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
     for d in os.listdir(endir):
         if d != dtg and os.path.isdir(os.path.join(endir, d)):
             import shutil; shutil.rmtree(os.path.join(endir, d))
-    s_ = SV["s"]; m0f = m0_filer(dirn)
-    idx = {"dtg": dtg, "m0f": m0f, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
+    s_ = SV["s"]
+    idx = {"dtg": dtg, "bas3": dtg, "tim": False, "klar": True, "y0": y0, "y1": y1, "x0": x0, "x1": x1, "s": s_, "tider": SV_TIDER + SV_LANG["tider"], "lang": SV_LANG, "v": list(params),
            "vs": {v: pa["s"] for v, pa in params.items() if pa.get("s")}, "vsteg": vsteg(params), "vinter": vinter, "m0_saknas": sorted(m0_saknas),
            "lagringMB": round(sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(ut) for f in fs) / 1048576, 1),
            "skapad": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")}
@@ -1149,6 +1143,23 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
 
 
 def varv_ens(ut):
+    """31/12: kör översikten och gör sedan om medlem 0-filerna (m0_<v>_<t>) om indexet ändrats eller saknar "m0f"."""
+    idxfil = os.path.join(ut, "ens", "index.json")
+    fore = os.path.getmtime(idxfil) if os.path.exists(idxfil) else 0
+    rv = _varv_ens(ut)
+    try:
+        if os.path.exists(idxfil):
+            with open(idxfil, encoding="utf-8") as f: idx = json.load(f)
+            dirn = os.path.join(ut, "ens", idx.get("dtg", ""))
+            if idx.get("dtg") and os.path.isdir(dirn) and (os.path.getmtime(idxfil) != fore or "m0f" not in idx):
+                idx["m0f"] = m0_filer(dirn)
+                with open(idxfil, "w", encoding="utf-8") as f: json.dump(idx, f, ensure_ascii=False)
+                with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as f: f.write("andrat=ja\n")
+    except Exception as e: print(f"  medlem 0-filerna misslyckades: {e}", flush=True)
+    return rv
+
+
+def _varv_ens(ut):
     endir = os.path.join(ut, "ens"); os.makedirs(endir, exist_ok=True)
     idxfil = os.path.join(endir, "index.json")
     def las():
