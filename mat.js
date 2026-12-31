@@ -56,6 +56,10 @@ function matRita() {
 function matInfo() {
   const k = $("matKnapp"); if (k) { k.setAttribute("aria-pressed", String(MAT.aktiv || MAT.p.length > 0)); k.textContent = MAT.aktiv ? "📏 Mäter – klar" : MAT.p.length ? "📏 Rensa mätning" : "📏 Mät"; }
   const t = $("matTips"); if (t) t.hidden = !MAT.aktiv;
+  // 31/12 (Jakob: "hur blir jag av med avståndsmätningen på mobil?"): flytande knapp i kartans hörn så länge en mätning finns
+  let f = $("matFlyt"); if (!f) { const ram = document.querySelector(".kartram"); if (ram) { f = document.createElement("button"); f.id = "matFlyt"; f.className = "matFlyt";
+    f.addEventListener("click", ev => { ev.stopPropagation(); if (MAT.aktiv) matKlar(); else matRensa(); }); ram.appendChild(f); } }
+  if (f) { f.hidden = !(MAT.aktiv || MAT.p.length); f.textContent = MAT.aktiv ? "📏 Klar" : "✕ Ta bort mätningen"; }
 }
 function matStart(ll) { MAT.p = ll ? [ll] : []; MAT.aktiv = true; MAT.mus = null; matSpara(); matRita(); matInfo(); if (typeof delaAndrat === "function") delaAndrat(); }
 function matKlar() { MAT.aktiv = false; MAT.mus = null; if (MAT.p.length < 2) MAT.p = []; matSpara(); matRita(); matInfo(); if (typeof delaAndrat === "function") delaAndrat(); }

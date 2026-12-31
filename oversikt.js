@@ -47,6 +47,13 @@ async function ovsLadda() {
   status("Översikt: laddar fälten för +" + t + " h ur den förhämtade översikten …");
   const V = ["lm", "mm", "hm", "bas", "sikt", "nb", "ptyp", "qff", "t2", "u10", "v10"], F = {};
   await Promise.all(V.map(async v => { F[v] = await ovsFalt(idx, v, t); }));
+  // medlem 0:s det-fält (moln, molnbas, sikt, typ) saknas tills det-körningen är klar - ta dem då ur förra körningens
+  // medlem 0 vid samma giltighetstid (samma reserv som nederbördstypen i Favoriter)
+  const ers = [];
+  if (typeof ENS_LAGG_H !== "undefined") { const fr = dtgText(new Date(dtgDatum(idx.dtg).getTime() - ENS_LAGG_H * 3600e3));
+    const sakn = V.filter(v => !F[v] && ["lm", "mm", "hm", "bas", "sikt", "ptyp"].includes(v));
+    if (sakn.length) { const idxF = await svIndexKor(fr); if (idxF && (idxF.tider || []).includes(t + ENS_LAGG_H))
+      await Promise.all(sakn.map(async v => { const f = await ovsFalt(idxF, v, t + ENS_LAGG_H); if (f) { F[v] = f; ers.push(v); } })); } }
   // nederbörd per timme = skillnaden mot förra tiden i översikten (förlängningen: 3 h -> delat med 3)
   const tp = tider.filter(x => x < t).pop();
   if (F.nb && tp !== undefined) { const a = await ovsFalt(idx, "nb", tp);
@@ -55,7 +62,9 @@ async function ovsLadda() {
   else F.nb = null;
   OVS.data = { idx, t, F, giltig: dtgDatum(idx.dtg).getTime() + t * 3600e3 }; OVS.nyckel = ny;
   const saknas = V.filter(v => !F[v] && v !== "u10" && v !== "v10").map(v => ({ lm: "låga moln", mm: "medelhöga moln", hm: "höga moln", bas: "molnbas", sikt: "sikt", nb: "nederbörd", ptyp: "nederbördstyp", qff: "lufttryck", t2: "temperatur" })[v]);
-  status("Översikt klar: körning " + idx.dtg.slice(9, 12) + ", +" + t + " h" + (saknas.length ? " · saknas i förhämtningen: " + saknas.join(", ") + (saknas.some(s => /moln$/.test(s)) ? " (molnlagren förhämtas från körningen efter 31/12 kl 09)" : "") : ""));
+  const ersN = ers.map(v => ({ lm: "låga", mm: "medelhöga", hm: "höga moln", bas: "molnbas", sikt: "sikt", ptyp: "typ" })[v]);
+  // kort statusrad (på mobil blir den en ruta mitt i kartan)
+  status("Översikt " + idx.dtg.slice(9, 12) + " +" + t + " h" + (ersN.length ? " · " + ersN.join(", ") + " ur förra körningen" : "") + (saknas.length ? " · saknas: " + saknas.join(", ") : ""));
   return OVS.data;
 }
 // värde i en kartpunkt (karta: x = ix, y = KY-1-iy) - närmaste ruta
@@ -117,13 +126,13 @@ function ovsRita() {
       const iy = KY - 1 - my, ty = ovsTyp(ovsVid(F.ptyp, idx, mx, iy)), r = ovsVid(F.nb, idx, mx, iy); if (!(r >= 0.02) || (ty !== "dz" && ty !== "fzdz")) continue;
       gs.appendChild(el("text", { x: mx, y: my, "font-size": 20 * pm, "font-weight": 700, "text-anchor": "middle", fill: ty === "fzdz" ? "#dc2626" : "#15803d" }, ty === "fzdz" ? "~," : ",")); } }
   // temperatur 2 m och vindpilar - tätare ju mer man zoomar in
-  const st = Math.max(1, Math.round(64 * pm));
+  const st = Math.max(1, Math.round(44 * pm));   // 31/12 (Jakob): tätare (förut 64 px)
   if ((L.has("t") && F.t2) || (L.has("vind") && F.u10 && F.v10)) { const gt = el("g", { "pointer-events": "none" }); g.appendChild(gt);
     for (let my = Math.ceil(vb.y / st) * st + st / 2; my < vb.y + vb.h; my += st) for (let mx = Math.ceil(vb.x / st) * st + st / 2; mx < vb.x + vb.w; mx += st) {
       const iy = KY - 1 - my;
-      if (L.has("vind") && F.u10 && F.v10) { const u = ovsVid(F.u10, idx, mx, iy), w = ovsVid(F.v10, idx, mx, iy); if (isFinite(u) && isFinite(w)) ovsPil(gt, mx - 10 * pm, my, u, w, pm); }
+      if (L.has("vind") && F.u10 && F.v10) { const u = ovsVid(F.u10, idx, mx, iy), w = ovsVid(F.v10, idx, mx, iy); if (isFinite(u) && isFinite(w)) ovsPil(gt, mx - 7 * pm, my, u, w, pm); }
       if (L.has("t") && F.t2) { const T = ovsVid(F.t2, idx, mx, iy); if (isFinite(T))
-        gt.appendChild(el("text", { x: mx + 6 * pm, y: my + 5 * pm, "font-size": 13 * pm, "font-weight": 700, fill: T < 0 ? "#1d4ed8" : "#b91c1c", stroke: "#fff", "stroke-width": 2.5 * pm, "paint-order": "stroke" }, String(Math.round(T)))); }
+        gt.appendChild(el("text", { x: mx + 5 * pm, y: my + 4 * pm, "font-size": 10.5 * pm, "font-weight": 700, fill: T < 0 ? "#1d4ed8" : "#b91c1c", stroke: "#fff", "stroke-width": 2.5 * pm, "paint-order": "stroke" }, String(Math.round(T)))); }
     } }
   // rubrik i kartan
   const d = new Date(D.giltig), dag = ["Sön", "Mån", "Tis", "Ons", "Tor", "Fre", "Lör"][d.getUTCDay()];
@@ -133,7 +142,7 @@ function ovsRita() {
 // vindpil (knop): stav mot där vinden kommer ifrån, fjädrar 10 kt, halva 5 kt, flagga 50 kt. u, w gitterriktade m/s.
 function ovsPil(g, x, y, u, w, pm) {
   const kt = Math.hypot(u, w) * 1.943844; if (kt < 2.5) { g.appendChild(el("circle", { cx: x, cy: y, r: 3 * pm, fill: "none", stroke: "#111", "stroke-width": pm })); return; }
-  const dx = -u / Math.hypot(u, w), dy = w / Math.hypot(u, w), Ls = 22 * pm, ex = x + dx * Ls, ey = y + dy * Ls, nx = -dy, ny = dx;   // kartans y nedåt
+  const dx = -u / Math.hypot(u, w), dy = w / Math.hypot(u, w), Ls = 17 * pm, ex = x + dx * Ls, ey = y + dy * Ls, nx = -dy, ny = dx;   // kartans y nedåt
   let d = "M" + x.toFixed(2) + " " + y.toFixed(2) + "L" + ex.toFixed(2) + " " + ey.toFixed(2), rest = Math.round(kt / 5) * 5, p = 0;
   while (rest >= 50) { const ax = ex - dx * p, ay = ey - dy * p; d += "M" + ax + " " + ay + "L" + (ax + nx * 9 * pm - dx * 2 * pm) + " " + (ay + ny * 9 * pm - dy * 2 * pm) + "L" + (ax - dx * 5 * pm) + " " + (ay - dy * 5 * pm) + "Z"; p += 7 * pm; rest -= 50; }
   while (rest >= 10) { const ax = ex - dx * p, ay = ey - dy * p; d += "M" + ax + " " + ay + "L" + (ax + nx * 9 * pm + dx * 3 * pm) + " " + (ay + ny * 9 * pm + dy * 3 * pm); p += 4 * pm; rest -= 10; }
@@ -148,6 +157,7 @@ function ovsIsobarer(g, f, idx, pm, tunn) {
   // bara den del som syns (+ marginal)
   const y0 = Math.max(0, Math.floor((KY - 1 - (vb.y + vb.h) - idx.y0) / S) - 1), y1 = Math.min(NY - 2, Math.ceil((KY - 1 - vb.y - idx.y0) / S) + 1);
   const x0 = Math.max(0, Math.floor((vb.x - idx.x0) / S) - 1), x1 = Math.min(NX - 2, Math.ceil((vb.x + vb.w - idx.x0) / S) + 1);
+  const lagda = [], ledig = (x, y) => lagda.every(([a, b]) => Math.hypot(a - x, b - y) > 120 * pm);   // 31/12: etiketterna krockade
   for (let niv = Math.ceil(lo / steg) * steg; niv <= hi; niv += steg) {
     let d = ""; const etik = [];
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
@@ -159,7 +169,7 @@ function ovsIsobarer(g, f, idx, pm, tunn) {
     if (!d) continue;
     const huvud = niv % 8 === 0 && !tunn;
     gi.appendChild(el("path", { d, fill: "none", stroke: "#111", "stroke-width": (tunn ? 0.8 : huvud ? 2 : 1.3) * pm, "stroke-linecap": "round" }));
-    for (const [ex, ey] of etik.slice(0, 6)) if (ex > vb.x && ex < vb.x + vb.w && ey > vb.y && ey < vb.y + vb.h)
+    for (const [ex, ey] of etik) if (ex > vb.x && ex < vb.x + vb.w && ey > vb.y && ey < vb.y + vb.h && ledig(ex, ey) && (lagda.push([ex, ey]), true))
       gi.appendChild(el("text", { x: ex, y: ey, "font-size": 11 * pm, "text-anchor": "middle", fill: "#111", stroke: "#fff", "stroke-width": 3 * pm, "paint-order": "stroke" }, String(Math.round(niv))));
   }
   // L och H: lokala min/max i ett fönster (ca 200 km) med minst 2 hPa djup
