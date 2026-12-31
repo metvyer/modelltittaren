@@ -56,8 +56,13 @@ async function ovsLadda() {
   const tider = idx.tider || []; let t = tider.includes(t0) ? t0 : tider.filter(x => x <= t0).pop(); if (t === undefined) t = tider[0];
   const ny = idx.dtg + ":" + t + ":" + (idx.m0_saknas || []).join(","); if (OVS.data && OVS.nyckel === ny) return OVS.data;
   if (!OVS.minne.has(idx.dtg + ":t2:" + t + ":k") && !OVS.minne.has(idx.dtg + ":nb:" + t + ":k")) status("Översikt: laddar +" + t + " h …");
-  const V = OVS_V, F = {};
+  const F = {};
   ovsForladda(idx);
+  // 31/12: QFF för hela området först - lyckas den behövs inte Sverigerutans qff-fil (hela ensemblen, ca 0,5 MB per timme)
+  let QH = null; const gT = dtgDatum(idx.dtg).getTime() + t * 3600e3;
+  if (typeof qffFalt === "function") try { const q = await qffFalt(gT);
+    if (q && q.f && q.o) QH = { d: typeof qffJamna === "function" ? qffJamna(q.f, q.o) : q.f, NY: q.o.ny, NX: q.o.nx, S: q.o.s, x0: q.o.x0, y0: q.o.y0 }; } catch (e) {}
+  const V = OVS_V.filter(v => !(v === "qff" && QH));
   await Promise.all(V.map(async v => { F[v] = await ovsFalt(idx, v, t); }));
   // medlem 0:s det-fält (moln, molnbas, sikt, typ) saknas tills det-körningen är klar - ta dem då ur förra körningens
   // medlem 0 vid samma giltighetstid (samma reserv som nederbördstypen i Favoriter)
@@ -72,10 +77,7 @@ async function ovsLadda() {
     if (a && a.NY === F.nb.NY && a.NX === F.nb.NX) { const h = t - tp; for (let i = 0; i < F.nb.d.length; i++) F.nb.d[i] = isFinite(F.nb.d[i]) && isFinite(a.d[i]) ? Math.max(0, F.nb.d[i] - a.d[i]) / h : NaN; }
     else F.nb = null; }
   else F.nb = null;
-  // 31/12 (rapport 48): isobarerna ur QFF för HELA MEPS-området (10 km, samma som knappen Isobarer) - Sverigerutans qff är reserv
-  let QH = null; const gT = dtgDatum(idx.dtg).getTime() + t * 3600e3;
-  if (typeof qffFalt === "function") try { const q = await qffFalt(gT);
-    if (q && q.f && q.o) QH = { d: typeof qffJamna === "function" ? qffJamna(q.f, q.o) : q.f, NY: q.o.ny, NX: q.o.nx, S: q.o.s, x0: q.o.x0, y0: q.o.y0 }; } catch (e) {}
+  // 31/12 (rapport 48): isobarerna ur QFF för HELA MEPS-området (QH, 10 km, samma som knappen Isobarer) - Sverigerutans qff är reserv
   OVS.data = { idx, t, F, QH, giltig: gT }; OVS.nyckel = ny;
   const saknas = V.filter(v => !F[v] && !(v === "qff" && QH) && v !== "u10" && v !== "v10").map(v => ({ lm: "låga moln", mm: "medelhöga moln", hm: "höga moln", bas: "molnbas", sikt: "sikt", nb: "nederbörd", ptyp: "nederbördstyp", qff: "lufttryck", t2: "temperatur" })[v]);
   const ersN = ers.map(v => ({ lm: "låga", mm: "medelhöga", hm: "höga moln", bas: "molnbas", sikt: "sikt", ptyp: "typ" })[v]);
@@ -83,14 +85,19 @@ async function ovsLadda() {
   status("Översikt " + idx.dtg.slice(9, 12) + " +" + t + " h" + (ersN.length ? " · " + ersN.join(", ") + " ur förra körningen" : "") + (saknas.length ? " · saknas: " + saknas.join(", ") : ""));
   return OVS.data;
 }
+// 31/12 (rapport 50): förladdar BARA de små filerna med enbart medlem 0 (moln lm/mm/hm, nederbördstyp, ca 0,1 MB per timme).
+// Sikt, molnbas, nederbörd, T2m och vind ligger i filer med hela ensemblen (ca 8 MB per timme) - att förladda alla
+// timmar blev 300-400 MB och tog all bandbredd, så att Sannolikhet stod och "tuggade". De laddas per timme i stället.
+// Förladdningen avbryts när man lämnar Översikt (och fortsätter där den var när man kommer tillbaka).
+const OVS_FORLADDA = ["lm", "mm", "hm", "ptyp"];
 async function ovsForladda(idx) {
   if (OVS.forDtg === idx.dtg) return; OVS.forDtg = idx.dtg;
-  const jobb = []; for (const t of idx.tider || []) for (const v of OVS_V) jobb.push([v, t]);
+  const jobb = []; for (const t of idx.tider || []) for (const v of OVS_FORLADDA) if ((idx.v || []).includes(v)) jobb.push([v, t]);
   let i = 0, klara = 0;
-  const arb = async () => { while (i < jobb.length && OVS.forDtg === idx.dtg) { const [v, t] = jobb[i++]; try { await ovsFalt(idx, v, t); } catch (e) {} klara++;
+  const arb = async () => { while (i < jobb.length && OVS.forDtg === idx.dtg) { if (!favOvsPa()) { OVS.forDtg = null; return; } const [v, t] = jobb[i++]; try { await ovsFalt(idx, v, t); } catch (e) {} klara++;
     if (klara % 40 === 0 && favOvsPa()) { const e = $("ovsLadd"); if (e) e.textContent = "Förladdar timmarna: " + Math.round(100 * klara / jobb.length) + " %"; } } };
   await Promise.all([arb(), arb(), arb(), arb()]);
-  const e = $("ovsLadd"); if (e) e.textContent = OVS.forDtg === idx.dtg ? "Alla " + (idx.tider || []).length + " timmar laddade – tidsstegen går direkt." : "";
+  const e = $("ovsLadd"); if (e) e.textContent = OVS.forDtg === idx.dtg ? "Molnen för alla " + (idx.tider || []).length + " timmar är laddade." : "";
 }
 // värde i en kartpunkt (karta: x = ix, y = KY-1-iy) - närmaste ruta
 function ovsVid(f, idx, ix, iy) {

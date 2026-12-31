@@ -331,7 +331,7 @@ async function nbTypGrid(o, lista, m) {
 // laddar medlem 0:s typ för perioden i bakgrunden (förhämtat, samma filer som Typkarta MBR0) och ritar om
 async function favTypLadda(lista) {
   const nyck = P.dtg + ":" + lista.join(","); if (P.typLaddat === nyck || P.typLaddar) return; P.typLaddar = true;
-  try { const o = { ...berakna(), v: "ptKod", dtg: P.dtg }, sakn = saknadeTimmar(o, lista); if (sakn.length) await svFas(o, sakn); P.typLaddat = nyck; } catch (e) {}
+  try { const o = { ...berakna(), v: "ptKod", dtg: P.dtg, tyst: true }, sakn = saknadeTimmar(o, lista); if (sakn.length) await svFas(o, sakn); P.typLaddat = nyck; } catch (e) {}   // 31/12 (rapport 50): tyst - annars stod "Hämtar ... +4 h" kvar fast allt var klart
   P.typLaddar = false; if (lage === "p" && fav) probVisa();
 }
 // 1/12 (Jakob): valbar byvindsskala. "Flyg" = ofargat under 25 kt, tydliga granser vid 32 kt (orange -> magenta)
