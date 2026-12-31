@@ -2484,7 +2484,8 @@ function favNbValLista() {
   return s;
 }
 function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en kombination är vald, annars tröskelknappen
-  const ovr = typeof favOvrPa === "function" && favOvrPa();   // 10/12 kväll: Övriga fält - inga andra rader valda
+  const ovs = typeof favOvsPa === "function" && favOvsPa();   // 31/12 (Jakob): Översikt - inga andra rader markerade
+  const ovr = (typeof favOvrPa === "function" && favOvrPa()) || ovs;   // 10/12 kväll: Övriga fält - inga andra rader valda
   const kb = $("pKombo") ? $("pKombo").value : "";
   // 10/12 kväll (Jakob): MBR0 vald - raden Medlemmar/Visa behövs inte (döljs med CSS body.favM0)
   document.body.classList.toggle("favM0", !!fav && !ovr && ((!kb && /^m\d+$/.test(visaLage())) || (!!kb && !!P.smhiM0)));
@@ -2505,7 +2506,7 @@ function favMarkera() {   // 22/11: bara EN knapp blå - vinterknappen när en k
     if (lr) { if (ut) { if (lr.parentNode !== ut.parentNode.parentNode || lr.previousElementSibling !== ut.parentNode) ut.parentNode.after(lr); lr.classList.add("favLinjeUnder"); }
       else lr.classList.remove("favLinjeUnder"); }
     { const tf = $("favNbTyp"); if (tf) tf.hidden = !(!kb && $("pParam").value === "nb" && visaLage() === "m0"); }   // 7/12
-    const pv = fv, radId = typeof favOvrPa === "function" && favOvrPa() ? "favOvr" : kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
+    const pv = fv, radId = ovs ? "favOvs" : typeof favOvrPa === "function" && favOvrPa() ? "favOvr" : kb ? (/^smhi/.test(kb) ? "favSmhi" : kb === "nedis" ? "favNedis" : "favVinter") : { by: "favBy", sikt: "favSikt", bas: "favBas", nb: "favNb" }[pv] || (/^pt/.test(pv) ? "favNb" : "");
     document.querySelectorAll("#favPanel .favrad").forEach(r => { const akt = !!radId && !!r.querySelector("#" + radId); r.classList.toggle("favAktiv", akt); r.classList.toggle("favTona", !!radId && !akt && r.id !== "favLinjeRad" && !r.querySelector("#favDetalj")); }); }
   document.querySelectorAll("#favVinter button").forEach(b => b.setAttribute("aria-pressed", String(!!kb && b.dataset.k === kb)));
   if (typeof VT_TYP !== "undefined") { const sm = /^smhi/.test(kb || ""), m0 = sm && !!P.smhiM0;   // 10/12: SMHI-raden
