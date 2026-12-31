@@ -25,7 +25,7 @@ function ovsInst() {
   let u = lasa("mt:ovsUpp") || "allt"; if (!OVS_UPP[u] && u !== "eget") u = "allt";
   let eg = null; try { eg = JSON.parse(lasa("mt:ovsEget") || "null"); } catch (e) {}
   const lager = new Set(u === "eget" && Array.isArray(eg) ? eg : OVS_UPP[u === "eget" ? "allt" : u].lager);
-  const lag = ["genom", "raster", "kontur"].includes(lasa("mt:ovsLag")) ? lasa("mt:ovsLag") : "genom";
+  const lag = ["genom", "raster", "kontur", "brun"].includes(lasa("mt:ovsLag")) ? lasa("mt:ovsLag") : "genom";
   return { u, lager, lag, tunnIso: u === "flyg", tunnMoln: u === "syn" };
 }
 // ---------- data ur den förhämtade översikten ----------
@@ -135,7 +135,12 @@ function ovsRita() {
     if (L.has("mm") && F.mm) { const c = v(F.mm, x, y); if (c >= SCT) blanda(o, OVS_F.mm[c >= BKN ? 1 : 0], molnA); }
     if (L.has("lm") && F.lm) { const c = v(F.lm, x, y);
       if (c >= SCT) { const col = (lmLag(x, y) ? OVS_F.lmLag : OVS_F.lm)[c >= BKN ? 1 : 0];
-        if (I.lag === "genom") blanda(o, col, lmA);
+        // 31/12 (Jakob): "brun" - de medelhöga (bruna) ligger överst; där det finns medelhöga blir de låga prickar
+        // ovanpå det bruna, utan medelhöga ritas de låga heltäckande som vanligt
+        if (I.lag === "brun") { const mmc = L.has("mm") && F.mm ? v(F.mm, x, y) : NaN;
+          if (mmc >= SCT) { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 3.2 : 1.8)) blanda(o, col, 0.95); }
+          else blanda(o, col, 0.85); }
+        else if (I.lag === "genom") blanda(o, col, lmA);
         else if (I.lag === "raster") { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 3.2 : 1.8)) blanda(o, col, 0.95); }
         else { // kontur: kant där grannen (3 px bort) inte har låga moln
           const d = Math.round(2 * k), nb_ = (xx, yy) => xx < 0 || yy < 0 || xx >= W || yy >= H || !(v(F.lm, xx, yy) >= SCT);
@@ -269,7 +274,7 @@ function ovsForkl() {
   for (const [k, n] of [["allt", "Allt"], ["flyg", "Flyg"], ["syn", "Synoptisk"], ["eget", "Eget"]]) { const o = document.createElement("option"); o.value = k; o.textContent = "Upplägg: " + n; upp.appendChild(o); }
   upp.value = I.u;
   const lag = document.createElement("select"); lag.className = "liten"; lag.id = "ovsLag"; lag.title = "Hur de låga molnen ritas ovanpå de medelhöga/höga";
-  for (const [k, n] of [["genom", "genomskinligt"], ["raster", "rastrerat"], ["kontur", "kontur"]]) { const o = document.createElement("option"); o.value = k; o.textContent = "Låga moln: " + n; lag.appendChild(o); }
+  for (const [k, n] of [["genom", "genomskinligt"], ["raster", "rastrerat"], ["kontur", "kontur"], ["brun", "prickar under medelhöga"]]) { const o = document.createElement("option"); o.value = k; o.textContent = "Låga moln: " + n; lag.appendChild(o); }
   lag.value = I.lag;
   const bockar = document.createElement("span"); bockar.className = "ovsBockar";
   const satt = () => { const J = ovsInst(); for (const c of bockar.querySelectorAll("input")) c.checked = J.lager.has(c.value); upp.value = J.u; lag.value = J.lag; };
