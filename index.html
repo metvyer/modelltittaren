@@ -686,6 +686,7 @@ body:not(.favOvs) #kOvs { display: none; } .favOvsBox { margin: 4px 0 8px; } .fa
 .ovsBockar { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 6px 0; font-size: 12.5px; } .ovsBockar label { white-space: nowrap; cursor: pointer; }
 .ovsForkl { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11.5px; } .ovsForkl i { display: inline-block; width: 12px; height: 10px; margin-right: 3px; vertical-align: -1px; border: 1px solid #0002; }
 .kartram { position: relative; } .matFlyt { position: absolute; right: 8px; top: 8px; z-index: 6; padding: 6px 10px; font-size: 13px; border-radius: 8px; background: #fff; color: #0f172a; border: 1.5px solid #0f172a; box-shadow: 0 2px 6px #0003; } .matFlyt[hidden] { display: none; }
+  #m0Linje.m0Gomd { display: none !important; }   /* 31/12: göms i MBR0-läget */
 </style>
 </head>
 <body>
@@ -4877,7 +4878,7 @@ function sattPunkt() { const sel = $("punkt"); if (sel.value !== "egen") { const
   $("skroll").addEventListener("scroll", gomTips);
 })();
 </script>
-<script src="sannolikhet.js?v=20261231-1150"></script>
+<script src="sannolikhet.js?v=20261231-1210"></script>
 <script src="kombo.js?v=20261214-1215"></script>
 <script src="smhitrosk.js?v=20261210-1700"></script>
 <script src="m0karta.js?v=20261215-0930"></script><script src="favovr.js?v=20261211-1230"></script><script src="oversikt.js?v=20261231-1150"></script>

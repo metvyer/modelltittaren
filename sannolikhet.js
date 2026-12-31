@@ -2542,8 +2542,9 @@ function favM0(v) {
 }
 // MBR0-linjen i Favoriter: tand som standard, foljer vald troskel, egen troskel i rutan
 let favLinjePa = lasa("mt:favLinje") !== "nej";
-const linjeAktiv = () => fav ? favLinjePa : visaM0Linje;
-const m0LinjeKnapp = () => { const k = $("m0Linje"); if (k) k.setAttribute("aria-pressed", String(linjeAktiv())); };
+// 31/12 (rapport 51): i MBR0-läget (färgerna ÄR medlem 0) är m0-linjen överflödig - knappen göms och linjen ritas inte
+const linjeAktiv = () => visaLage() === "m0" ? false : fav ? favLinjePa : visaM0Linje;
+const m0LinjeKnapp = () => { const k = $("m0Linje"); if (k) { k.setAttribute("aria-pressed", String(linjeAktiv())); k.classList.toggle("m0Gomd", visaLage() === "m0"); } };
 const linjeTrosk = trosk => fav && isFinite(P.linjeTrosk) ? P.linjeTrosk : trosk;
 function favLinjeRad() {
   const b = $("favLinje"), i = $("favLinjeTr"), e = $("favLinjeEnh"); if (!b) return;
