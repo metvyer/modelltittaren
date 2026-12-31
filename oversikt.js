@@ -138,7 +138,7 @@ function ovsRita() {
         // 31/12 (Jakob): "brun" - de medelhöga (bruna) ligger överst; där det finns medelhöga blir de låga prickar
         // ovanpå det bruna, utan medelhöga ritas de låga heltäckande som vanligt
         if (I.lag === "brun") { const mmc = L.has("mm") && F.mm ? v(F.mm, x, y) : NaN;
-          if (mmc >= SCT) { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 3.2 : 1.8)) blanda(o, col, 0.95); }
+          if (mmc >= SCT) { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 1.6 : 0.9)) blanda(o, col, 1); }   // 31/12: mindre prickar
           else blanda(o, col, 0.85); }
         else if (I.lag === "genom") blanda(o, col, lmA);
         else if (I.lag === "raster") { const sx = x / k, sy = y / k, r = (sx % 5 - 2.5) ** 2 + (sy % 5 - 2.5) ** 2; if (r < (c >= BKN ? 3.2 : 1.8)) blanda(o, col, 0.95); }
@@ -161,10 +161,12 @@ function ovsRita() {
   const pm = vb.w / cw;   // kartenheter per skärmpixel
   // isobarer (marching squares på qff-rutnätet)
   if (L.has("iso") && (D.QH || F.qff)) ovsIsobarer(g, D.QH || F.qff, D.QH || idx, pm, I.tunnIso);
-  // duggregn: kommatecken (grönt), underkylt duggregn: rött med tilde
+  // duggregn: kommatecken (grönt), underkylt duggregn: rött kommatecken, underkylt regn (>= 0,1 mm/h): eget rött tecken
   if (L.has("dz") && F.ptyp && F.nb) { const st = Math.max(1, Math.round(38 * pm)), gs = el("g", { "pointer-events": "none" }); g.appendChild(gs);
     for (let my = Math.ceil(vb.y / st) * st; my < vb.y + vb.h; my += st) for (let mx = Math.ceil(vb.x / st) * st; mx < vb.x + vb.w; mx += st) {
-      const iy = KY - 1 - my, ty = ovsTyp(ovsVid(F.ptyp, idx, mx, iy)), r = ovsVid(F.nb, idx, mx, iy); if (!(r >= 0.02) || (ty !== "dz" && ty !== "fzdz")) continue;
+      const iy = KY - 1 - my, ty = ovsTyp(ovsVid(F.ptyp, idx, mx, iy)), r = ovsVid(F.nb, idx, mx, iy);
+      if (ty === "under" && r >= 0.1) { ovsUnderRegn(gs, mx, my, pm); continue; }   // 31/12: underkylt regn får eget tecken
+      if (!(r >= 0.02) || (ty !== "dz" && ty !== "fzdz")) continue;
       ovsDugg(gs, mx, my, pm, ty === "fzdz"); } }
   // temperatur 2 m och vindpilar - tätare ju mer man zoomar in
   const st = Math.max(1, Math.round(44 * pm));   // 31/12 (Jakob): tätare (förut 64 px)
@@ -184,12 +186,18 @@ function ovsRita() {
   g.append(rr, tx); let bw = 0; try { bw = tx.getBBox().width; } catch (e) {} rr.setAttribute("width", (bw || 330 * pm) + 12 * pm);
 }
 // 31/12 (Jakob): standardtecknet för duggregn - en fylld prick med en krok nedåt åt vänster (som ett kommatecken).
-// Underkylt duggregn: samma tecken i rött med den vågiga linjen (frys) igenom, som i SYNOP-symbolerna.
+// Underkylt duggregn: samma tecken i rött (31/12: utan den vågiga linjen - Jakob).
 function ovsDugg(g, x, y, pm, frys) {
   const r = 2.6 * pm, f = frys ? "#dc2626" : "#15803d";
   g.appendChild(el("circle", { cx: x, cy: y, r, fill: f, stroke: "#fff", "stroke-width": 0.8 * pm, "paint-order": "stroke" }));
   g.appendChild(el("path", { d: "M" + (x + r * 0.9) + " " + (y + r * 0.2) + "Q" + (x + r * 0.8) + " " + (y + r * 2.6) + " " + (x - r * 1.1) + " " + (y + r * 3.3), fill: "none", stroke: f, "stroke-width": 1.5 * pm, "stroke-linecap": "round" }));
-  if (frys) g.appendChild(el("path", { d: "M" + (x - r * 3.2) + " " + (y + r * 0.5) + "q" + (r * 1.6) + " " + (-r * 2.2) + " " + (r * 3.2) + " 0t" + (r * 3.2) + " 0t" + (r * 3.2) + " 0", fill: "none", stroke: f, "stroke-width": 1.2 * pm }));
+}
+// 31/12 (Jakob): underkylt regn - röd prick i den vänstra slingan av en liggande S-kurva (som SYNOP-tecknet för underkylt regn)
+function ovsUnderRegn(g, x, y, pm) {
+  const r = 2.6 * pm, f = "#dc2626", P = (a, b) => (x + a * r).toFixed(2) + " " + (y + b * r).toFixed(2);
+  g.appendChild(el("circle", { cx: x - r * 0.9, cy: y, r, fill: f, stroke: "#fff", "stroke-width": 0.8 * pm, "paint-order": "stroke" }));
+  g.appendChild(el("path", { d: "M" + P(0.5, -2.4) + "C" + P(-4.4, -3.2) + " " + P(-4.4, 3.2) + " " + P(0.5, 2.4) + "C" + P(2, 1.6) + " " + P(2.8, -1.2) + " " + P(4.2, -2.4),
+    fill: "none", stroke: f, "stroke-width": 1.3 * pm, "stroke-linecap": "round", "paint-order": "stroke" }));
 }
 // vindpil (knop): stav mot där vinden kommer ifrån, fjädrar 10 kt, halva 5 kt, flagga 50 kt. u, w gitterriktade m/s.
 function ovsPil(g, x, y, u, w, pm) {
@@ -258,7 +266,7 @@ function ovsForkl() {
   if (L.has("mm")) h += sw(OVS_F.mm[0], "medel SCT") + sw(OVS_F.mm[1], "medel BKN+");
   if (L.has("hm")) h += sw(OVS_F.hm[0], "höga SCT") + sw(OVS_F.hm[1], "höga BKN+");
   if (L.has("nb")) h += sw(OVS_F.regn, "regn") + sw(OVS_F.sno, "snö") + sw(OVS_F.bland, "snöblandat") + sw(OVS_F.under, "underkylt") + "<span>glesa streck &lt; 0,5 · tätare 0,5–2 · täta &gt; 2 mm/h</span>";
-  if (L.has("dz")) h += '<span><svg width="12" height="14" viewBox="-6 -5 12 14"><circle r="2.6" fill="#15803d"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/></svg> duggregn · <svg width="22" height="14" viewBox="-11 -5 22 14"><circle r="2.6" fill="#dc2626"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/><path d="M-8.3 1.3q4.2-5.7 8.3 0t8.3 0" fill="none" stroke="#dc2626" stroke-width="1.2"/></svg> underkylt duggregn</span>';
+  if (L.has("dz")) h += '<span><svg width="12" height="14" viewBox="-6 -5 12 14"><circle r="2.6" fill="#15803d"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linecap="round"/></svg> duggregn · <svg width="12" height="14" viewBox="-6 -5 12 14"><circle r="2.6" fill="#dc2626"/><path d="M2.3 0.5Q2 6.8-2.9 8.6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round"/></svg> underkylt duggregn · <svg width="24" height="16" viewBox="-12 -8 24 16"><circle cx="-2.3" r="2.6" fill="#dc2626"/><path d="M1.3-6.2C-11.4-8.3-11.4 8.3 1.3 6.2C5.2 4.2 7.3-3.1 10.9-6.2" fill="none" stroke="#dc2626" stroke-width="1.3" stroke-linecap="round"/></svg> underkylt regn</span>';
   if (L.has("sikt")) h += '<span style="color:#dc2626">⧄ sikt &lt; 5 km · ▦ &lt; 1000 m</span>';
   if (L.has("t")) h += '<span><b style="color:#b91c1c">5</b>/<b style="color:#1d4ed8">-3</b> temperatur 2 m</span>';
   e.innerHTML = h;

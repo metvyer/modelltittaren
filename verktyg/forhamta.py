@@ -680,6 +680,12 @@ def vintersasong(dtg):
     return d.month in (11, 12, 1, 2, 3) or (d.month == 10 and d.day >= 15)
 
 
+def _tom(pa, kod):
+    """31/12: True om ALLA värden saknas - det-filen fanns men var inte skriven än (thredds ger då bara fyllvärden).
+    Förut räknades det som ifyllt, och medlem 0:s molnbas/sikt blev tom för hela körningen (06Z 31/12)."""
+    return bool((kod == (65535 if pa.get("bitar") == 16 else 255)).all())
+
+
 def _koda_np(pa, a):
     """Som koda() i sannolikhet.js men for en hel numpy-vektor (float32) -> uint8 (255 = saknas) eller uint16 (65535)."""
     import numpy as np
@@ -763,6 +769,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
             vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{a}:1:{b}][0][{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"), nt * n)
             if vals is None: ok = False; break
             kod = _koda_np(pa, vals)
+            if _tom(pa, kod): ok = False; break
             for k in range(nt):
                 fn = os.path.join(dirn, f"{v}_{a + k}.bin.gz")
                 with gzip.open(fn, "rb") as f: arr = np.frombuffer(f.read(), dtype=dt_).copy()
@@ -771,7 +778,7 @@ def sv_fyll_m0(ut, endir, idxfil, gammal, dtg, params):
         if ok and gammal.get("lang"):   # 3/12: förlängningen +39..+60 (10 km)
             T = SV_LANG["tider"]; sl = SV_LANG["s"]; nyl, nxl = (y1 - y0) // sl + 1, (x1 - x0) // sl + 1; nl = nyl * nxl
             vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0][{y0}:{sl}:{y1}][{x0}:{sl}:{x1}]"), len(T) * nl)
-            if vals is None: ok = False
+            if vals is None or _tom(pa, _koda_np(pa, vals)): ok = False
             else:
                 kod = _koda_np(pa, vals)
                 for k, t in enumerate(T):
@@ -800,7 +807,7 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas, forra_steg=0.1):
     koder = [np.full(ENS_MEDL * n, sakn, dtype=dt_) for _ in range(nt)]
     if pa.get("bara_m0"):   # 3/12: bara medlem 0 ur det-filen
         vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0]{yx}"), nt * n) if antal_tider(dtg) > T[-1] else None
-        if vals is not None:
+        if vals is not None and not _tom(pa, _koda_np(pa, vals)):   # 31/12: helt tomt = inte skrivet än
             kod = _koda_np(pa, vals)
             for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
         else: m0_saknas.add(v)
@@ -829,7 +836,7 @@ def sv_lang(v, pa, dtg, dirn, endir, forra, m0_saknas, forra_steg=0.1):
         for kk in range(kb - ka + 1): koder[ka + kk][ENS_NYA * n:] = kod[kk * ENS_NYA * n:(kk + 1) * ENS_NYA * n]
     if v in ("sikt", "bas") and all((ko[:n] == sakn).all() for ko in koder):
         vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{T[0]}:3:{T[-1]}][0]{yx}"), nt * n) if antal_tider(dtg) > T[-1] else None
-        if vals is not None:
+        if vals is not None and not _tom(pa, _koda_np(pa, vals)):   # 31/12: helt tomt = inte skrivet än
             kod = _koda_np(pa, vals)
             for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
         else: m0_saknas.add(v)
@@ -900,7 +907,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
             koder = [np.full(ENS_MEDL * n, sakn, dtype=dt_) for _ in range(nt)]
             if pa.get("bara_m0"):   # 3/12: bara medlem 0 ur det-filen
                 vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + enc(f"{pa['var']}[{a}:1:{b}][0][{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]"), nt * n) if antal_tider(dtg) > b else None
-                if vals is not None:
+                if vals is not None and not _tom(pa, _koda_np(pa, vals)):   # 31/12: helt tomt = inte skrivet än
                     kod = _koda_np(pa, vals)
                     for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
                 else: m0_saknas.add(v)
@@ -937,7 +944,7 @@ def ens_3h(ut, endir, idxfil, gammal, dtg):
             if v in ("sikt", "bas") and all((ko[:n] == sakn).all() for ko in koder):
                 fr = enc(f"{pa['var']}[{a}:1:{b}][0][{y0}:{s_}:{y1}][{x0}:{s_}:{x1}]")
                 vals = hamta_bin(BAS + FIL(dtg) + ".dods?" + fr, nt * n) if antal_tider(dtg) > b else None
-                if vals is not None:
+                if vals is not None and not _tom(pa, _koda_np(pa, vals)):   # 31/12: helt tomt = inte skrivet än
                     kod = _koda_np(pa, vals)
                     for k in range(nt): koder[k][:n] = kod[k * n:(k + 1) * n]
                 else: m0_saknas.add(v); print(f"  {v} +{a}..+{b}: medlem 0 saknas - det-korningen {dtg} inte klar, fylls i senare", flush=True)
@@ -1090,6 +1097,7 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                     vals = hamta_bin(BAS + FIL(kor_d) + ".dods?" + enc(f"{pa['var']}[{ta + off_d}:{st}:{tb + off_d}][0]{yx}"), nt * n) if antal_tider(kor_d) > tb + off_d else None
                     if vals is None: m0_saknas.add(v); continue
                     kod = _koda_np(pa, vals)
+                    if _tom(pa, kod): m0_saknas.add(v); continue
                     for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
                     hamtade += 1; continue
                 grp = []
@@ -1108,9 +1116,9 @@ def ens_steg(ut, endir, idxfil, gammal, T, params):
                 # medlem 0:s sikt/molnbas saknas i ensemblefilerna -> det-filen för samma körning
                 if v in ("sikt", "bas") and 0 in idx_:
                     vals = hamta_bin(BAS + FIL(kor_d) + ".dods?" + enc(f"{pa['var']}[{ta + off_d}:{st}:{tb + off_d}][0]{yx}"), nt * n) if antal_tider(kor_d) > tb + off_d else None
-                    if vals is None: m0_saknas.add(v)
+                    kod = _koda_np(pa, vals) if vals is not None else None
+                    if kod is None or _tom(pa, kod): m0_saknas.add(v)
                     else:
-                        kod = _koda_np(pa, vals)
                         for q, t in enumerate(bl): koder[t][:n] = kod[q * n:(q + 1) * n]
             if v in (gammal.get("m0_saknas") or []) and plan[0][0] == "G": m0_saknas.add(v)
             for t in tider:
