@@ -1614,6 +1614,7 @@ async function probVisa() {
   svM0Rensa().then(b => { if (b) probVisa(); }).catch(() => {});
   const g = $("kProb"); ritaPForklaring(); ritaTidslinje(); kartTomSkylt(""); if ($("kartBland")) $("kartBland").hidden = true;
   if (typeof favOvrPa === "function" && favOvrPa()) { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; favOvrTid(); return; }   // 10/12 kväll: Övriga fält
+  if (typeof favOvsPa === "function" && favOvsPa()) { g.textContent = ""; P.varden = null; $("pSam").textContent = ""; ovsTid(); return; }   // 31/12: Översikt
   // meteogrammet foljer med: annan parameter/korning -> hamta om, annars rita om (period, troskel)
   if (P.meteo) { if (P.meteo.v !== (P.meteoV || $("pParam").value) || P.meteo.dtg !== P.dtg) visaMeteogram(); else ritaMeteogram(); }
   // 13/12 (Jakob: första gången ett tidssteg visas blinkar kartan till): lagret tömdes och den nya bilden lades in

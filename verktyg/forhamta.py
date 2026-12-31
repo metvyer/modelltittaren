@@ -637,6 +637,10 @@ SV_PARAM = {
     "ptyp": {"var": "precipitation_type", "konv": lambda v: v, "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
     # 9/12 (Jakob): lufttryck vid havsytan för frimärkenas isobarer, alla 30 medlemmar, 10 km, 0,1 hPa i 16 bitar (= PPARAM.qff)
     "qff": {"var": "air_pressure_at_sea_level", "konv": lambda v: v / 100.0, "tabell": None, "steg": 0.1, "bitar": 16, "s": 4},
+    # 31/12 (Jakob "Kör", Översikt i Favoriter): låga/medelhöga/höga moln i procent, bara medlem 0 (det-filen), 5 km
+    "lm": {"var": "low_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
+    "mm": {"var": "medium_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
+    "hm": {"var": "high_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
 }
 
 
