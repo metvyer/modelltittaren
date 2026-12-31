@@ -474,6 +474,38 @@ function tsCbPath(x0, x1, yb, yt) {
     d += " A" + f((yb_ - ya_) * 0.6) + "," + f((yb_ - ya_) * 0.55) + " 0 0 0 " + f(sid(k - 1, -1) - (r() - 0.3) * 4) + "," + f(yb_); }
   return d + " Z";
 }
+// 31/12 (Jakob, felrapport 46: "alla moln ska vara egna objekt"): ett molnobjekt vars path består av flera fristående
+// moln (slutna delbanor, t.ex. SCT-bubblor eller modellmolnets delar) delas upp - ett objekt per slutet moln. Öppna
+// delbanor (inre streck) följer med det moln vars ruta de börjar i. Delarna skalas vid storleksändring (inget data-ma).
+function tsDelaMoln(obj) {
+  for (const g of [...obj.querySelectorAll('g.tso[data-typ="moln"], g.tso[data-typ="modellmoln"]')]) {
+    const paths = [...g.children].filter(c => c.tagName === "path"); if (paths.length !== 1 || [...g.children].some(c => c.tagName === "text")) continue;
+    const P0 = paths[0], d = P0.getAttribute("d") || "", subs = d.match(/M[^M]*/gi) || []; if (subs.length < 2) continue;
+    const slutna = subs.filter(x => /z\s*$/i.test(x)); if (slutna.length < 2) continue;
+    const ruta = x => { const t = tsEl("path", { d: x }); obj.append(t); let b = null; try { b = t.getBBox(); } catch (e) {} t.remove(); return b; };
+    const grp = slutna.map(x => ({ d: x, b: ruta(x) })).filter(q => q.b);
+    if (grp.length < 2) continue;
+    for (const x of subs.filter(y => !/z\s*$/i.test(y))) { const m = x.match(/M\s*(-?[\d.]+)[ ,](-?[\d.]+)/i); if (!m) continue; const px = +m[1], py = +m[2];
+      const h = grp.find(q => px >= q.b.x - 2 && px <= q.b.x + q.b.width + 2 && py >= q.b.y - 2 && py <= q.b.y + q.b.height + 2) || grp[0]; h.d += " " + x; }
+    const titel = (g.querySelector("title") || {}).textContent || "moln";
+    for (const q of grp) { const ng = tsObj(obj, g.dataset.typ, titel); const np = P0.cloneNode(false); np.removeAttribute("data-ma"); np.setAttribute("d", q.d); ng.append(np); g.parentNode.insertBefore(ng, g); }
+    g.remove();
+  }
+}
+// 31/12 (Jakob, felrapport 46): TCU som ett litet CB - högt cumulustorn med bubbliga sidor och blomkålstopp, inget städ
+function tsTcuPath(x0, x1, yb, yt) {
+  const r = tsSlump(Math.round(x0 * 5 + yb)), f = v => v.toFixed(1), w = Math.max(22, Math.min(56, x1 - x0)), m = (x0 + x1) / 2, h = Math.max(30, yb - yt), tw = w / 2, ytop = yb - h;
+  const yS = ytop + Math.min(h * 0.35, tw * 1.1), nb = Math.max(2, Math.round((yb - yS) / 20)), sid = (k, dir) => m + dir * tw * (1 - 0.18 * k / nb);
+  let d = "M" + f(m - tw) + "," + f(yb) + " L" + f(m + tw) + "," + f(yb);
+  for (let k = 0; k < nb; k++) { const ya_ = yb - (yb - yS) * k / nb, yb_ = yb - (yb - yS) * (k + 1) / nb;   // högra sidan uppåt: bubblor
+    d += " A" + f((ya_ - yb_) * 0.6) + "," + f((ya_ - yb_) * 0.55) + " 0 0 0 " + f(sid(k + 1, 1) + (r() - 0.3) * 3) + "," + f(yb_); }
+  // blomkålstoppen: tre kupoler, den mittersta högst
+  const xr = sid(nb, 1), xl = sid(nb, -1), p = [[m + tw * 0.38, ytop + (yS - ytop) * (0.25 + r() * 0.15)], [m - tw * 0.12, ytop], [m - tw * 0.55, ytop + (yS - ytop) * (0.3 + r() * 0.15)], [xl, yS]];
+  let q = [xr, yS]; for (const [x, y] of p) { const rr = Math.hypot(x - q[0], y - q[1]) * 0.62; d += " A" + f(rr) + "," + f(rr * 0.95) + " 0 0 0 " + f(x) + "," + f(y); q = [x, y]; }
+  for (let k = nb; k > 0; k--) { const ya_ = yb - (yb - yS) * k / nb, yb_ = yb - (yb - yS) * (k - 1) / nb;   // vänstra sidan neråt
+    d += " A" + f((yb_ - ya_) * 0.6) + "," + f((yb_ - ya_) * 0.55) + " 0 0 0 " + f(sid(k - 1, -1) - (r() - 0.3) * 3) + "," + f(yb_); }
+  return d + " Z";
+}
 function tsCbPathGammal(x0, x1, yb, yt) {   // CB: torn med städ (städet hålls inom diagrammet)
   const w = x1 - x0, m = (x0 + x1) / 2, sw = Math.min(Math.max(w, 40), (Math.min(m - TS_X0, TS_X1 - m) - 2) / 0.75 * 1, Math.max(w, 40));
   return "M" + x0 + "," + yb + " L" + x1 + "," + yb + " Q" + (x1 + 4) + "," + (yb + yt) / 2 + " " + (m + w * 0.3) + "," + (yt + 14) + " L" + (m + sw * 0.75) + "," + (yt + 4) + " L" + (m + sw * 0.6) + "," + yt +
@@ -797,11 +829,17 @@ function tsRita() {
       if (tempo && !m.typ && x1 - x0 > 50) { const rr = tsSlump(nr * 13 + 5), w = x1 - x0, n = s.typ === "TEMPO" ? Math.max(2, Math.min(4, Math.round(w / 90))) : w > 160 ? 2 : 1, st = w / n;
         bitar = []; for (let k = 0; k < n; k++) { const bw = Math.max(24, st * (s.typ === "TEMPO" ? 0.55 + rr() * 0.2 : 0.7 + rr() * 0.15)), c = x0 + st * (k + 0.5) + (rr() - 0.5) * (st - bw) * 0.8;
           bitar.push([Math.max(x0, c - bw / 2), Math.min(x1, c + bw / 2)]); } }
-      const ma_ = { f: "multi", cb: m.typ === "CB", kv: !!kv, n: m.n, inre: !tempo, bitar: bitar.map(q => q.slice()), yb, yt, nr0: nr };   // 28/12: för storleksändring
-      m._bitar = bitar; let dd = ""; for (const [xa, xb] of bitar) dd += (m.typ === "CB" ? tsCbPath(xa + 4, xb - 4, yb, yt) : kv ? tsMolnPath(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n, !tempo)
-        : tsSkiktBitar(xa + 2, xb - 2, yb, yt, nr++ * 7919, m.n)) + " ";
-      g.append(tsEl("path", { d: dd, "data-ma": JSON.stringify(ma_), fill: m.typ === "CB" ? "#c9cfd8" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
-      if (m.typ) tsText(g, (x0 + x1) / 2, (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 });
+      // 31/12 (Jakob, felrapport 46/47): VARJE molnbit är ett eget objekt (förut flyttades/ändrades alla bitar i lagret
+      // samtidigt). TCU/CB-texten sitter i sin bits objekt och följer med (ligger kvar mitt i molnet vid storleksändring).
+      // TCU ritas som ett "mini-CB": ett högt cumulustorn med blomkålstopp men utan städ.
+      m._bitar = bitar; g.remove(); const gNamn = titel + ": " + m.n + tsP2(m.h / 100).padStart(3, "0") + m.typ;
+      for (const [xa, xb] of bitar) {
+        const ma_ = m.typ === "CB" ? { f: "cb", x0: xa + 4, x1: xb - 4, yb, yt } : m.typ === "TCU" ? { f: "tcu", x0: xa + 4, x1: xb - 4, yb, yt }
+          : kv ? { f: "kv", x0: xa + 2, x1: xb - 2, yb, yt, fro: nr++ * 7919, n: m.n, inre: !tempo } : { f: "skikt", x0: xa + 2, x1: xb - 2, yb, yt, fro: nr++ * 7919, n: m.n };
+        const gb = tsObj(obj, "moln", gNamn + (bitar.length > 1 ? " (del)" : ""));
+        gb.append(tsEl("path", { d: tsMaD(ma_), "data-ma": JSON.stringify(ma_), fill: m.typ === "CB" ? "#c9cfd8" : m.typ === "TCU" ? "#eef1f5" : gra ? "url(#tsFlakGr)" : "#ffffff", "fill-opacity": m.typ === "CB" && tempo ? 0.55 : 0.95, stroke: tempo ? farg : "#222", "stroke-width": tempo ? 1.4 : 1.1 }));
+        if (m.typ) { const tt = tsText(gb, (xa + xb) / 2, m.typ === "TCU" ? yb - Math.min(18, (yb - yt) * 0.3) : (yb + yt) / 2 + 4, m.typ, { f: farg, fs: 11, w: 700 }); if (tt && tt.setAttribute) tt.setAttribute("data-mitt", m.typ === "TCU" ? "botten" : "mitt"); }
+      }
       if (m.n === "BKN" || m.n === "OVC" || m.typ) lagst.push(m);
     }
     const b = lagst.sort((a, c) => a.h - c.h)[0], bas3 = h => String(h / 100).padStart(3, "0");
@@ -922,6 +960,7 @@ function tsRita() {
     for (const r of runs.filter(r => r.length)) { const g = tsObj(obj, "fzvarn", "Modellen: varmt skikt över minusgrader vid marken - underkylt regn möjligt, TAF:en har inget FZ");
       tsText(g, (r[0] + r[r.length - 1]) / 2, TS_Y1 - 68, "FZRA?", { f: "#6b7280", fs: 12, w: 700, halo: 3 }); } }
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="nasa"], g.tso[data-typ="is"], g.tso[data-typ="byte"], g.tso[data-typ="mane"]')]) obj.append(g);
+  tsDelaMoln(obj);   // 31/12 (Jakob, felrapport 46): varje fristående moln blir ett eget objekt
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="dimmoln"]')].reverse()) obj.insertBefore(g, obj.firstChild);   /* 15/12 (Jakob): dimmolnet bakom alla andra moln */   // 15/12: isbildningen alltid framför molnen   // bandet tonar molnen, texterna hamnar ovanpå
   // 15/12 (Jakob): texterna (baser, sannolikhet, VV, sikt, modelletiketter) ligger alltid över molnen
   for (const g of [...obj.querySelectorAll('g.tso[data-typ="bas"], g.tso[data-typ="prob"], g.tso[data-typ="vv"], g.tso[data-typ="modelltext"], g.tso[data-typ="sikt"], g.tso[data-typ="cavok"], g.tso[data-typ="noll"]')]) obj.append(g);
@@ -954,6 +993,9 @@ function tsFlytta(g, dx, dy) { const x = (+g.dataset.dx || 0) + dx, y = (+g.data
 function tsMaD(m) {
   if (m.f === "moln") return tsMolnPath(m.x0, m.x1, m.yb, m.yt, m.fro);
   if (m.f === "cb") return tsCbPath(m.x0, m.x1, m.yb, m.yt);
+  if (m.f === "tcu") return tsTcuPath(m.x0, m.x1, m.yb, m.yt);
+  if (m.f === "kv") return tsMolnPath(m.x0, m.x1, m.yb, m.yt, m.fro, m.n, m.inre);
+  if (m.f === "skikt") return tsSkiktBitar(m.x0, m.x1, m.yb, m.yt, m.fro, m.n);
   if (m.f === "multi") { let nr = m.nr0, d = ""; for (const [xa, xb] of m.bitar) d += (m.cb ? tsCbPath(xa + 4, xb - 4, m.yb, m.yt) : m.kv ? tsMolnPath(xa + 2, xb - 2, m.yb, m.yt, nr++ * 7919, m.n, m.inre)
     : tsSkiktBitar(xa + 2, xb - 2, m.yb, m.yt, nr++ * 7919, m.n)) + " "; return d; }
   return "";
@@ -993,7 +1035,9 @@ function tsStorlekDra(st, p) {
   for (const { e, m } of st.ma) { const n = JSON.parse(JSON.stringify(m));
     if (n.f === "multi") { n.bitar = m.bitar.map(([a, c]) => [X(a), X(c)]); } else { n.x0 = X(m.x0); n.x1 = X(m.x1); }
     n.yb = Y(m.yb); n.yt = Y(m.yt); e.setAttribute("d", tsMaD(n)); e.setAttribute("data-ma", JSON.stringify(n)); e._ny = n; }
-  for (const q of st.tx) { q.t.setAttribute("x", X(q.x).toFixed(1)); q.t.setAttribute("y", Y(q.y).toFixed(1)); }
+  for (const q of st.tx) { const mt = q.t.getAttribute("data-mitt");   // 31/12: TCU/CB-texten ligger kvar i molnet
+    if (mt) { q.t.setAttribute("x", ((x0 + x1) / 2).toFixed(1)); q.t.setAttribute("y", (mt === "botten" ? y1 - Math.min(18, (y1 - y0) * 0.3) : (y0 + y1) / 2 + 4).toFixed(1)); continue; }
+    q.t.setAttribute("x", X(q.x).toFixed(1)); q.t.setAttribute("y", Y(q.y).toFixed(1)); }
   if (st.ig) { const i = st.ig, nsx = i.sx * sx, nsy = i.sy * sy, a = X(i.tx), c = Y(i.ty);
     // ny avbildning: punkt u i inre grupp -> X(i.sx*u + i.tx) = x0 + (i.sx*u + i.tx - b.x0)*sx
     i.ig.setAttribute("transform", "matrix(" + nsx.toFixed(4) + " 0 0 " + nsy.toFixed(4) + " " + a.toFixed(2) + " " + c.toFixed(2) + ")"); }
