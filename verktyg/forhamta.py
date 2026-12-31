@@ -641,6 +641,10 @@ SV_PARAM = {
     "lm": {"var": "low_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
     "mm": {"var": "medium_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
     "hm": {"var": "high_type_cloud_area_fraction", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 2, "bara_m0": True},
+    # 31/12 (Jakob "Ändra så temp och vind hämtas året om"): temperatur 2 m och vind 10 m flyttade från SV_VINTER - alla 30 medlemmar, 10 km
+    "t2": {"var": "air_temperature_2m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
+    "u10": {"var": "x_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
+    "v10": {"var": "y_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
 }
 
 
@@ -650,12 +654,9 @@ SV_VINTER = {
     # 23/11 em: nederbord och snofall i 5 km (s = 2) - skurar/snobyar syns battre. Lagras i R2.
     "sno": {"var": "snowfall_amount_acc", "konv": lambda v: v, "tabell": None, "steg": 0.01, "bitar": 16, "s": 2},   # 10/12: 0,01 mm
     "t0": {"var": "air_temperature_0m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
-    "t2": {"var": "air_temperature_2m", "konv": lambda v: v - 273.15, "tabell": _trapp([[-50, 40, 1]]), "s": 4},
     "rh": {"var": "relative_humidity_2m", "konv": lambda v: __import__("numpy").minimum(100, __import__("numpy").where(v > 1.5, v, v * 100)), "tabell": None, "steg": 1, "s": 4},
     # 10/12 (Jakob "Kör"): medelvind 10 m för SMHI snöfall + vind (Favoriter). Komponenterna kan vara negativa:
     # lagras som (v + 64) / 0,5 i 8 bitar = samma som sidans PPARAM u10/v10 (off 64, steg 0,5).
-    "u10": {"var": "x_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
-    "v10": {"var": "y_wind_10m", "konv": lambda v: v + 64, "tabell": None, "steg": 0.5, "s": 4},
 }
 
 
